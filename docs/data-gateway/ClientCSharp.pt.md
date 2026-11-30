@@ -1,0 +1,161 @@
+# Cliente C# {#csharp}
+
+[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) (namespace
+`LambdaOrm.DataGateway`) é o mesmo cliente em C#: as mesmas strings de conexão, os mesmos cinco transportes, as
+mesmas operações e os mesmos códigos de erro, e passa na mesma suíte de conformidade. Precisa de .NET 8 ou posterior e
+não tem dependências: `HttpClient`, `ClientWebSocket` e `System.Text.Json`.
+
+## Antes de começar {#before-you-start}
+
+Estes passos usam o gateway de [Primeiros passos](GettingStarted.md)
+(Northwind, seus passos 1 a 3: `docker compose up -d` e os dados importados):
+
+| Transporte | String de conexão | |
+| --- | --- | --- |
+| REST | `http://localhost:8080/` | a escolha padrão |
+| WebSocket | `ws://localhost:8083/` | uma conexão para todas as operações; assinaturas e notificações |
+| MCP | `mcp+http://localhost:8081/` | quando só a porta do MCP está aberta |
+
+O caminho depois da porta é a **rota do esquema**: `/` ali, porque esse exemplo serve um só esquema na raiz; num gateway
+com vários, `http://gateway:8080/iot/v1`. As credenciais são suas chaves `reader-demo-key` (lê) e `backend-demo-key`
+(também grava).
+
+## 1. Criar o projeto {#csharp-in-a-project}
+
+```sh
+dotnet new console -o Shop && cd Shop
+```
+
+## 2. Adicionar o cliente
+
+```sh
+dotnet add package LambdaOrm.DataGateway.Client
+```
+
+## 3. Dizer onde está o gateway
+
+As mesmas variáveis que em Node e Go:
+
+```sh
+export DATA_GATEWAY_URL=http://localhost:8080/
+export DATA_GATEWAY_API_KEY=reader-demo-key
+```
+
+(no PowerShell, `$env:DATA_GATEWAY_URL = "http://localhost:8080/"`).
+
+## 4. Conectar, consultar, tratar os erros
+
+`Program.cs`:
+
+```csharp
+using LambdaOrm.DataGateway;
+
+// null usa DATA_GATEWAY_URL; a chave, DATA_GATEWAY_API_KEY (ou new GatewayOptions { ApiKey = … })
+await using var gw = await GatewayClient.ConnectAsync(null);
+
+var products = await gw.ExecuteAsync<List<Product>>(
+    "Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, price: p.price })).sort(p => desc(p.price)).page(1, 3)",
+    new { minPrice = 50 });
+foreach (var p in products)
+    Console.WriteLine(FormattableString.Invariant($"{p.Name} {p.Price:F2}"));
+
+try
+{
+    await gw.ExecuteAsync("Categories.insert()", new { name = "Beverages" });
+    Console.WriteLine("added");
+}
+catch (GatewayException e) when (e.Code == ErrorCode.Unique)
+{
+    Console.WriteLine("it already exists");
+}
+catch (GatewayException e)
+{
+    Console.WriteLine($"{e.Code.Text()}: {e.Message}");
+}
+
+record Product(string Name, double Price);
+```
+
+## 5. Executar
+
+```sh
+dotnet run
+```
+
+```text
+Côte de Blaye 263.50
+Thüringer Rostbratwurst 123.79
+Mishi Kobe Niku 97.00
+forbidden: the credential "reader" does not have the "write" permission
+```
+
+e com a chave que grava, o banco recusa a categoria repetida, com o mesmo código em todos os bancos:
+
+```sh
+DATA_GATEWAY_API_KEY=backend-demo-key dotnet run
+```
+
+```text
+Côte de Blaye 263.50
+Thüringer Rostbratwurst 123.79
+Mishi Kobe Niku 97.00
+it already exists
+```
+
+`ExecuteAsync<T>` decodifica o resultado num tipo (um record ou uma classe pelas suas propriedades, uma lista deles);
+sem `<T>` o dá como um `JsonNode`. `data` é qualquer objeto (`new { minPrice = 50 }`, um record, um dicionário),
+escrito em camelCase como o gateway. Toda operação recebe um `CancellationToken` opcional.
+
+## 6. Outro transporte
+
+```sh
+DATA_GATEWAY_URL=ws://localhost:8083/ dotnet run          # WebSocket
+DATA_GATEWAY_URL=mcp+http://localhost:8081/ dotnet run    # MCP
+```
+
+## 7. Num servidor
+
+Um `GatewayClient` atende toda a aplicação (pode ser usado por várias requisições ao mesmo tempo): um singleton do
+ASP.NET Core (`dotnet new web`):
+
+```csharp
+using LambdaOrm.DataGateway;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(await GatewayClient.ConnectAsync(builder.Configuration["DataGateway:Url"]));
+var app = builder.Build();
+
+app.MapGet("/products", async (GatewayClient gw, CancellationToken cancel) =>
+{
+    try
+    {
+        return Results.Ok(await gw.ExecuteAsync("Products.map(p => ({ name: p.name, price: p.price })).page(1, 20)", cancel: cancel));
+    }
+    catch (GatewayException e) when (e.Code == ErrorCode.Forbidden)
+    {
+        return Results.StatusCode(StatusCodes.Status403Forbidden);
+    }
+    catch (GatewayException e)
+    {
+        return Results.Problem(e.Message, statusCode: StatusCodes.Status502BadGateway);
+    }
+});
+
+app.Run();
+```
+
+## O que mais faz {#csharp-more}
+
+As opções de `ConnectAsync`, em `GatewayOptions`: `ApiKey`, `ApiKeyHeader`, `Token`, `TokenProvider` (o token de um
+provedor de identidade, pedido a cada requisição), `Headers`, `Timeout` (30 s por padrão), `Stage`, `TruncatedRows`
+(MCP: as linhas cortadas em `mcp.maxRows` em vez do erro `Truncated`) e `HttpClient`. O resto da API é o do Node com
+os nomes do .NET: `ExecuteScriptAsync`, `ExecuteQueuedAsync`, `PlanAsync`, `MetadataAsync`, `QueriesAsync`,
+`QueryAsync`, `ApprovalAsync`, `WhoamiAsync`, `gw.Schema.SearchAsync`, `gw.Stage.ExportAsync`,
+`gw.General.HealthAsync`, … Um erro é uma `GatewayException` com seu `Code`, `Name`, `Status`, `DbCode` e
+`Suggestions`. Com uma conexão `ws://`, `SubscribeAsync` fica sabendo das [mudanças dos dados](Changes.md) e `On`
+recebe as [notificações](WebSocket.md#notifications):
+
+```csharp
+await using var subscription = await gw.SubscribeAsync(new SubscribeTarget { Entity = "Orders" },
+    e => Console.WriteLine($"{e.Type} {e.Params["action"]}")); // na thread que lê o socket: não bloqueá-la
+```

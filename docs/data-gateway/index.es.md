@@ -96,6 +96,6 @@ ralentiza a otro; un esquema cuya base de datos está caída responde `503` y se
 - [Seguridad](Security.md): autenticación, permisos, auditoría, límites y errores.
 - [Administración](Admin.md): los workspaces editados desde el IDE, los comandos, la concurrencia.
 - [UI](../ide/index.md): el IDE: conexiones, explorador, formularios de entidades, consultas, consultas guardadas y diagramas.
-- [Clientes](Clients.md): `@lambdaorm/client`, la CLI y el documento OpenAPI.
+- [Clientes](Clients.md): Node, Go, Rust, C# y Java, `@lambdaorm/client`, la CLI y el documento OpenAPI.
 - [Operaciones](Operations.md): Docker, Kubernetes, salud, métricas y logs.
 - [Registro de cambios](CHANGELOG.md)

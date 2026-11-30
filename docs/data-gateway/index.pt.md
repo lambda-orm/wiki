@@ -96,6 +96,6 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 - [Segurança](Security.md): autenticação, permissões, auditoria, limites e erros.
 - [Administração](Admin.md): os workspaces editados a partir do IDE, os comandos, a concorrência.
 - [UI](../ide/index.md): a IDE: conexões, explorador, formulários de entidades, consultas, consultas salvas e diagramas.
-- [Clientes](Clients.md): `@lambdaorm/client`, a CLI e o documento OpenAPI.
+- [Clientes](Clients.md): Node, Go, Rust, C# e Java, `@lambdaorm/client`, a CLI e o documento OpenAPI.
 - [Operações](Operations.md): Docker, Kubernetes, saúde, métricas e logs.
 - [Registro de alterações](CHANGELOG.md)

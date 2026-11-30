@@ -1,12 +1,12 @@
 # Clientes {#clients}
 
 Un Data Gateway es HTTP, WebSocket y MCP simples: cualquier lenguaje puede llamarlo. Esta página lista los clientes
-hechos para él: los clientes de Node y Go, la CLI, un cliente generado a partir de su documento OpenAPI y un agente de IA por
+hechos para él: los clientes de Node, Go, Rust, C# y Java, la CLI, un cliente generado a partir de su documento OpenAPI y un agente de IA por
 MCP.
 
 ## Paso a paso {#step-by-step}
 
-Los dos clientes, Node y Go, se usan igual: una **cadena de conexión** dice dónde está el gateway y por qué transporte,
+Los clientes (Node, Go, Rust, C# y Java) se usan igual: una **cadena de conexión** dice dónde está el gateway y por qué transporte,
 una **credencial** dice quién llama, y cada operación responde lo que responde el gateway o un error con un `code` que
 es el mismo en todos los transportes. Estos pasos usan el gateway de [Primeros pasos](GettingStarted.md) (Northwind,
 sus pasos 1 a 3: `docker compose up -d` y los datos importados):
@@ -21,7 +21,8 @@ El camino después del puerto es la **ruta del esquema**: `/` ahí, porque ese e
 en un gateway con varios, `http://gateway:8080/iot/v1`. Las credenciales son sus claves `reader-demo-key` (lee) y
 `backend-demo-key` (también escribe).
 
-Cada uno paso a paso, en su propia página: [Node](ClientNode.md) y [Go](ClientGo.md).
+Cada uno paso a paso, en su propia página: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
+[C#](ClientCSharp.md) y [Java](ClientJava.md).
 
 ## Node: @lambdaorm/data-gateway-client-node {#node}
 
@@ -42,7 +43,31 @@ dependencia es [`github.com/coder/websocket`](https://github.com/coder/websocket
 
 Paso a paso: [el cliente de Go](ClientGo.md).
 
-## Node y Go, lado a lado {#side-by-side}
+## Rust: lambdaorm-data-gateway-client {#rust}
+
+[`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) (crate `lambdaorm_gateway`) es
+el mismo cliente en Rust, `async` sobre tokio: las mismas cadenas de conexión, transportes, operaciones y códigos de
+error, y la misma suite de conformidad. Necesita Rust 1.80 o posterior.
+
+Paso a paso: [el cliente de Rust](ClientRust.md).
+
+## C#: LambdaOrm.DataGateway.Client {#csharp}
+
+[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) es el mismo cliente en C#,
+`async` con `Task`: las mismas cadenas de conexión, transportes, operaciones y códigos de error, y la misma suite de
+conformidad. Necesita .NET 8 o posterior y no tiene dependencias.
+
+Paso a paso: [el cliente de C#](ClientCSharp.md).
+
+## Java: io.github.lambda-orm:data-gateway-client {#java}
+
+[`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client)
+es el mismo cliente en Java, sobre `java.net.http` y Jackson: las mismas cadenas de conexión, transportes, operaciones y
+códigos de error, y la misma suite de conformidad. Necesita Java 17 o posterior.
+
+Paso a paso: [el cliente de Java](ClientJava.md).
+
+## Lado a lado {#side-by-side}
 
 | | Node | Go |
 | --- | --- | --- |
@@ -54,6 +79,17 @@ Paso a paso: [el cliente de Go](ClientGo.md).
 | Un error | `error instanceof GatewayError && error.code === 'unique'` | `gateway.IsCode(err, gateway.CodeUnique)` |
 | Cambios de los datos (`ws://`) | `await gw.subscribe({ entity }, listener)` | `gw.Subscribe(ctx, gateway.SubscribeTarget{Entity: …}, listener)` |
 | Cerrar | `await gw.close()` | `gw.Close()` |
+
+| | Rust | C# | Java |
+| --- | --- | --- | --- |
+| Conectar | `Client::connect(url, Options::new().api_key(key)).await?` | `await GatewayClient.ConnectAsync(url, new() { ApiKey = key })` | `GatewayClient.connect(url, GatewayOptions.builder().apiKey(key).build())` |
+| Una consulta | `gw.execute_as::<Vec<Product>>(query, data, None).await?` | `await gw.ExecuteAsync<List<Product>>(query, data)` | `gw.execute(query, data, null, new TypeReference<List<Product>>() {})` |
+| Un script | `gw.execute_script(script, data, None).await?` | `await gw.ExecuteScriptAsync(script, data)` | `gw.executeScript(script, data, null)` |
+| Una consulta con nombre | `gw.query(name, data, None).await?` | `await gw.QueryAsync(name, data)` | `gw.query(name, data, null)` |
+| El esquema | `gw.schema().search(text).await?` | `await gw.Schema.SearchAsync(text)` | `gw.schema().search(text)` |
+| Un error | `e.is(ErrorCode::Unique)` | `catch (GatewayException e) when (e.Code == ErrorCode.Unique)` | `e.is(ErrorCode.UNIQUE)` |
+| Cambios de los datos (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
+| Cerrar | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
 ## Node: @lambdaorm/client {#node-lambdaormclient}
 

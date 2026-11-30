@@ -96,6 +96,6 @@ slow down another; a schema whose database is down answers `503` and is retried,
 - [Security](Security.md): authentication, permissions, audit, limits and errors.
 - [Administration](Admin.md): the workspaces edited from the IDE, the commands, the concurrency.
 - [UI](../ide/index.md): the IDE: connections, explorer, entity forms, queries, saved queries and diagrams.
-- [Clients](Clients.md): `@lambdaorm/client`, the CLI and the OpenAPI document.
+- [Clients](Clients.md): Node, Go, Rust, C# and Java, `@lambdaorm/client`, the CLI and the OpenAPI document.
 - [Operations](Operations.md): Docker, Kubernetes, health, metrics and logs.
 - [Change log](CHANGELOG.md)

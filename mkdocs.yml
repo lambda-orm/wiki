@@ -306,6 +306,9 @@ nav:
           - Overview: data-gateway/Clients.md
           - Node: data-gateway/ClientNode.md
           - Go: data-gateway/ClientGo.md
+          - Rust: data-gateway/ClientRust.md
+          - 'C#': data-gateway/ClientCSharp.md
+          - Java: data-gateway/ClientJava.md
       - Operations: data-gateway/Operations.md
       - Change log: data-gateway/CHANGELOG.md
   - Data Gateway IDE:

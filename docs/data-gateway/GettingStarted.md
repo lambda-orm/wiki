@@ -376,7 +376,8 @@ Over WebSocket these are JSON-RPC messages:
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-The clients, step by step in a project of your own: [Node](ClientNode.md) and [Go](ClientGo.md). The messages:
+The clients, step by step in a project of your own: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
+[C#](ClientCSharp.md) and [Java](ClientJava.md). The messages:
 [WebSocket API](WebSocket.md).
 
 ## 12. Stop it

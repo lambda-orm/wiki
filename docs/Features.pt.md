@@ -99,5 +99,6 @@ Uma visão geral do que o λORM faz hoje, com links para as páginas que descrev
 - A [IDE](ide/index.md) do Data Gateway (Docker ou desktop): conexões, explorador, formulários de entidades, consultas
   com autocompletar, diagramas e administração; seus componentes React são [`@lambdaorm/ui`](ide/Embedding.md).
 - [Clientes](data-gateway/Clients.md):
+    - os clientes do gateway em Node, Go, Rust, C# e Java: uma API por REST, WebSocket e MCP;
     - o cliente Node.js (`@lambdaorm/client`, REST ou WebSocket), com a interface da biblioteca;
     - outras linguagens: gerar um cliente a partir do documento OpenAPI 3 do Data Gateway.

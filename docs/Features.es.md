@@ -100,5 +100,6 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
   consultas con autocompletado, diagramas y administración; sus componentes de React son
   [`@lambdaorm/ui`](ide/Embedding.md).
 - [Clientes](data-gateway/Clients.md):
+    - los clientes del gateway en Node, Go, Rust, C# y Java: una API por REST, WebSocket y MCP;
     - el cliente de Node.js (`@lambdaorm/client`, REST o WebSocket), con la interfaz de la librería;
     - otros lenguajes: generar un cliente a partir del documento OpenAPI 3 del Data Gateway.
