@@ -35,7 +35,7 @@ Para a entidade `States`, os nomes da tabela e de suas colunas são diferentes, 
 - [Expressões](SchemaDefinition-Expressions.md), [Variáveis de ambiente](SchemaDefinition-EnvironmentVariables.md) e [Entidades compostas](SchemaDefinition-Composite.md).
 - [Uso do esquema](Schema-Use.md): como carregar o esquema e gerar o modelo.
 - Exemplos: [Básico](SchemaExample-Basic.md), [Extend](SchemaExample-Extend.md), [Múltiplos stages](SchemaExample-MultiplesStages.md), [Stage com múltiplas fontes](SchemaExample-StageMultiplesSources.md), [Composto](SchemaExample-Composite.md) e [Listener](SchemaExample-Listener.md).
-- [Views](Views.md), [Contexto e filtros de linhas](Context.md), [Observabilidade](Observability.md) e [Uma API REST como fonte](HttpSource.md).
+- [Views](Views.md), [Papéis](Roles.md), [Contexto e filtros de linhas](Context.md), [Observabilidade](Observability.md) e [Uma API REST como fonte](HttpSource.md).
 - [Sincronização](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migrações](SchemaSynchronization-Migrations.md) e [seed](SchemaSynchronization-Seed.md).
 - [Mecanismos de banco de dados](Engines.md): diferenças entre os mecanismos de banco de dados (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite e MongoDB).
 

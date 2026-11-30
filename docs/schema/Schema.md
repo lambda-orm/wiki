@@ -35,7 +35,7 @@ For the `States` entity, the names of the table and its columns are different, s
 - [Expressions](SchemaDefinition-Expressions.md), [Environment variables](SchemaDefinition-EnvironmentVariables.md) and [Composite entities](SchemaDefinition-Composite.md).
 - [Schema Use](Schema-Use.md): how to load the schema and generate the model.
 - Examples: [Basic](SchemaExample-Basic.md), [Extend](SchemaExample-Extend.md), [Multiple stages](SchemaExample-MultiplesStages.md), [Stage with multiple sources](SchemaExample-StageMultiplesSources.md), [Composite](SchemaExample-Composite.md) and [Listener](SchemaExample-Listener.md).
-- [Views](Views.md), [Context and row filters](Context.md), [Observability](Observability.md) and [A REST API as a source](HttpSource.md).
+- [Views](Views.md), [Roles](Roles.md), [Context and row filters](Context.md), [Observability](Observability.md) and [A REST API as a source](HttpSource.md).
 - [Synchronization](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migrations](SchemaSynchronization-Migrations.md) and [seed](SchemaSynchronization-Seed.md).
 - [Engines](Engines.md): differences between database engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB).
 

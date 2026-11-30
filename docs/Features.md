@@ -63,6 +63,8 @@ An overview of what λORM does today, with links to the pages that describe each
 ## Access control
 
 - [Views](schema/Views.md): restrict entities and properties, mask them, add computed ones, mark personal data (PII).
+- [Roles](schema/Roles.md): what each role of a view reads and writes, which rows and which properties; checked
+  when the sentence is built, and visible in `orm.plan`.
 - [Context and row filters](schema/Context.md): who runs a query, and the rows each view sees.
 - The [Data Gateway](data-gateway/Security.md): credentials with permissions, and an audit of every write.
 

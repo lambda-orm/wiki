@@ -26,8 +26,13 @@ export class ProductRepository extends Repository<Product, QryProduct> {
 ```
 
 O construtor recebe o stage (opcional: quando omitido, é usado o stage padrão) e, opcionalmente, a instância `orm` e a
-[view](../schema/Views.md) que suas consultas usam. Com `lambdaorm build --view <nome>`, a view é o valor padrão do
-construtor gerado.
+[view](../schema/Views.md) que suas consultas usam (`view` ou `view.papel`). Com `lambdaorm build --view <nome>`, a view é
+o valor padrão do construtor gerado.
+
+Com um [papel](../schema/Roles.md) (`lambdaorm build --view crm.customer`), cada repositório tem os métodos que o papel
+permite com a sua entidade: uma que lê e escreve estende `Repository`; uma que só lê, `ReadRepository` (`list`,
+`distinct`, `first`, `last`, `query`); uma que só escreve, `WriteRepository` (`insert`, `bulkInsert`, `update`,
+`delete`).
 
 ## Exemplo {#example}
 

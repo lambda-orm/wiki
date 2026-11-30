@@ -1,0 +1,227 @@
+# Rollen {#roles}
+
+Eine [Sicht](Views.md) legt fest, **was existiert** für den, der sie verwendet. Eine **Rolle** der Sicht legt fest,
+**was er damit tun kann**:
+
+1. **welche Entitäten** der Sicht er lesen (`read`) und schreiben (`write`) kann;
+2. **welche Zeilen**: einen Filter der Zeilen, die er liest (`readExp`), und einen der Zeilen, die er schreibt
+   (`writeExp`), mit dem [Kontext](Context.md) dessen, der die Abfrage ausführt;
+3. **welche Eigenschaften** jeder Entität, und ob jede gelesen, geschrieben oder beides wird.
+
+Was die Rolle nicht nennt, **existiert für die Rolle nicht**, wie eine Entität, die nicht in der Sicht ist. Die
+Schlüssel stehen in der [Definition](SchemaDefinition.md#role).
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers, childs: true }
+        - { name: Locations }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }          # alles in der Sicht
+        - name: auditor
+          entities:
+            - { name: Company*, read: true }
+        - name: operator
+          extends: auditor                                    # das des auditor, und schreibt außerdem
+          entities:
+            - { name: Companies, write: true }
+        - name: company
+          entities:
+            - { name: Customers, readExp: 'companyId == context.companyId' }
+            - { name: Locations, readExp: 'companyId == context.companyId' }
+        - name: customer
+          entities:
+            - name: Companies
+              readExp: 'id == context.companyId'
+              properties:
+                - { name: id, read: true }
+                - { name: name, read: true }
+            - name: Locations
+              readExp: 'customerId == context.customerId'
+              writeExp: 'customerId == context.customerId'
+```
+
+## Sicht und Rolle wählen {#choosing-the-view-and-the-role}
+
+Eine Abfrage nennt beide, `options.view: 'view.role'`:
+
+```ts
+await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+// SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
+await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+// AuthorizationError: the role company of the view crm can't write Customers
+```
+
+| `options.view` | Was verwendet wird |
+| --- | --- |
+| kein `view`, oder `default` | `default.owner`: die ganze Domäne, ohne Einschränkungen |
+| `support` (eine Sicht ohne Rollen) | die Domäne der Sicht, mit Lesen und Schreiben auf allen ihren Entitäten |
+| `crm` (eine Sicht mit Rollen) | `ViewError: the view crm requires a role (admin, auditor, operator, company, customer)` |
+| `crm.company` | die Domäne der Rolle `company` der Sicht `crm` |
+| `crm.nobody` | `SchemaError: Role: nobody not found in the view crm` |
+
+- Eine Sicht mit Rollen **verlangt** eine Rolle (außer `default`, das `default.owner` ist): es gibt keinen Zugriff
+  „ohne Rolle", der die Autorisierung überspringt. Wer alles braucht, verwendet eine Rolle wie `admin` mit `"*"`.
+- Die Namen von Sichten und Rollen dürfen keinen `.` enthalten.
+- Transaktionen und Skripte erben Sicht und Rolle; Listener laufen mit `default.owner`
+  ([Sichten](Views.md#the-whole-api)).
+- In der Bibliothek wählt `view.role`, wer sie aufruft; im [Data Gateway](../data-gateway/index.md) das Gateway, aus
+  den Zugangsdaten oder den Claims, nie der Client.
+
+## Die Domäne einer Rolle {#the-domain-of-a-role}
+
+Beim Laden des Schemas berechnet λORM **die Domäne jeder `view.role`**: die Domäne der Sicht, eingeschränkt auf das,
+was die Rolle erlaubt. Eine Abfrage mit `view: 'crm.company'` wird gegen sie kompiliert:
+
+- eine Entität, die die Rolle nicht auflistet, ist nicht da: sie zu nennen (als Wurzel, in einem `include`, in einem
+  Filter über eine Beziehung) ist der Fehler einer Entität, die nicht in der Sicht ist, mit Vorschlägen unter denen der
+  Rolle;
+- die Beziehungen zu einer Entität, die die Rolle nicht auflistet, existieren für die Rolle nicht;
+- eine Entität mit `properties` in der Rolle hat nur diese: „alle Felder" (`Companies`, ein `include` ohne `map`) sind
+  diese;
+- die Metadaten, die Typen und der erzeugte Code sind die der Rolle.
+
+## Die Entitäten einer Rolle {#the-entities-of-a-role}
+
+| Schlüssel | Beschreibung |
+| --- | --- |
+| `name` | Eine Entität **der Sicht** oder ein Muster mit `*` (`*`, `Area*`, `*Files`), verglichen mit den Entitäten der Sicht. |
+| `read` | `true`: sie kann die Entität lesen (`select`, und als `include` oder Join einer anderen). |
+| `write` | `true`: sie kann sie schreiben (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
+| `readExp` | Der Filter der Zeilen, die sie liest. Impliziert `read: true`. |
+| `writeExp` | Der Filter der Zeilen, die sie schreibt. Impliziert `write: true`. |
+| `properties` | Die Eigenschaften, auf die die Rolle zugreift, jede mit ihrem `read` und `write`. Ohne `properties` alle der Sicht. |
+
+- **`read` und `write` sind unabhängig:** `write` gibt kein `read`. Eine Rolle, die schreibt, ohne zu lesen, kann
+  einfügen, aber ein `update`/`delete` mit einem Filter über andere Eigenschaften oder ein `upsert` braucht auch
+  `read`.
+- **Mehrere Einträge für dieselbe Entität** (`AreaType*` mit `read` und `AreaTypes` mit `write`): `read` und `write`
+  addieren sich; `readExp`, `writeExp` und `properties` gibt der spezifischste Eintrag (der genaue Name gewinnt gegen
+  ein Muster; unter Mustern das längste). Zwei gleich spezifische Einträge mit verschiedenen Ausdrücken sind ein
+  `SchemaError`.
+- Ein Muster, das keine Entität der Sicht findet, ist ein `SchemaError`: ein falsch geschriebener Name bleibt nicht als
+  stille Berechtigung stehen. Die Rolle kann nicht mehr geben als die Sicht.
+
+## Die Filter der Zeilen: `readExp` und `writeExp` {#the-filters-of-the-rows-readexp-and-writeexp}
+
+Es sind Bedingungen über die Eigenschaften **der Domäne** der Entität (auch die, die die Sicht oder die Rolle
+verbirgt) und den Kontext (`context.x`). Sie werden beim Laden des Schemas validiert und verwenden nur Eigenschaften
+der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung über die Zeile, im `WHERE`, ohne Joins).
+
+| Filter | Gilt für | Wie |
+| --- | --- | --- |
+| `readExp` | `select` und jedes Lesen der Entität: `include`, Joins über eine Beziehung, Filter über eine Beziehung, Unterabfragen | Wird mit `&&` zum Filter des Satzes hinzugefügt |
+| `writeExp` | `update`, `delete` | Wird mit `&&` zum Filter hinzugefügt: nur Zeilen, die ihn erfüllen, werden berührt |
+| `writeExp` | die neuen Werte eines `update` | Eine zweite Bedingung im Satz, mit den Werten des `set`: eine Zeile, die ihn verlassen würde, wird nicht aktualisiert |
+| `writeExp` | `insert`, `bulkInsert` | **Im Speicher**, auf jeder einzufügenden Zeile (nach den `default` und `writeValue`); eine, die ihn nicht erfüllt, ist ein `AuthorizationError`, und nichts wird gesendet (wie `WITH CHECK` in PostgreSQL) |
+
+- **`write` ohne `writeExp`, mit `readExp`:** der Filter der Schreibvorgänge ist der `readExp`, so kann eine Rolle, die
+  nur ihre Zeilen sieht, nicht die anderer schreiben, weil der `writeExp` vergessen wurde. Um ohne Filter zu schreiben:
+  `writeExp: 'true'`.
+- Sie addieren sich zum `filter` der Sicht und des Mappings ([Kontext](Context.md)).
+- Ein Wert des Kontexts, den der Filter braucht und die Ausführung nicht mitbringt, ist ein `ContextError`, nicht null
+  Zeilen.
+- Sie werden als **Parameter** übergeben: der kompilierte Satz dient allen, die die Rolle verwenden, und `orm.plan`
+  zeigt ihn mit den bereits hinzugefügten Filtern. Was im Plan zu sehen ist, ist genau das, was gesendet wird.
+- Mit einer Rolle ist ein `update` **per Schlüssel**, das keine Zeile berührt, ein `AuthorizationError` (`can't write
+  that row of Orders (or it doesn't exist)`), kein stiller Erfolg.
+
+## Die Eigenschaften einer Rolle {#the-properties-of-a-role}
+
+```yaml
+- name: Companies
+  readExp: 'id == context.companyId'
+  properties:
+    - { name: id, read: true }
+    - { name: name, read: true, write: true }
+    - { name: address*, read: true }                # ein Muster, wie bei den Entitäten
+```
+
+- Mit `properties` greift die Rolle **nur** auf diese zu (unter denen, die die Sicht hat). Die anderen existieren für
+  die Rolle nicht: sie in `map`, `filter`, `sort`, `insert` oder `update` zu nennen, ist der Fehler einer Eigenschaft,
+  die nicht existiert.
+- Jede Eigenschaft hat ihr `read` und ihr `write`; ohne sie übernimmt sie die der Entität. Eine Eigenschaft mit `read`
+  und ohne `write`, in einer Entität, die die Rolle schreibt, ist **nur lesbar**: sie in einem `insert`/`update` zu
+  nennen, ist ein `AuthorizationError`.
+- Der Primärschlüssel ist immer da (zum Lesen), auch wenn er nicht aufgelistet ist.
+- Die Eigenschaften, die die Rolle nicht sieht, erhalten bei einem Insert weiterhin ihren `default` und ihren
+  `writeValue` der Domäne (zum Beispiel `createdBy: context.username`).
+
+## `extends` {#extends}
+
+```yaml
+- name: auditor
+  entities:
+    - { name: Customers, read: true }
+- name: operator
+  extends: auditor
+  entities:
+    - { name: Customers, write: true }         # Customers: read (vom auditor) + write
+```
+
+- Eine Rolle erweitert eine andere **derselben Sicht**: zuerst die Eltern-Rolle, vollständig; dann die Einträge des
+  Kindes. Für jede Entität addieren sich `read` und `write`, und `readExp`, `writeExp` und `properties` des Kindes,
+  wenn es sie hat, ersetzen die der Eltern-Rolle.
+- `read: false` / `write: false` im Kind **entfernen** eine Berechtigung, die die Eltern-Rolle gibt.
+- Ein `extends` auf eine Rolle, die nicht existiert, oder ein Zyklus (`a → b → a`) ist ein `SchemaError`.
+
+## Die Berechtigung jeder Operation {#the-permission-of-each-operation}
+
+| Operation | Berechtigung auf der Entität | Filter |
+| --- | --- | --- |
+| `select` (und `first`, `distinct`, Aggregate) | `read` | `readExp` |
+| `include`, Join oder Filter über eine Beziehung zu einer anderen Entität | `read` der anderen | `readExp` der anderen |
+| `insert`, `bulkInsert` | `write` | `writeExp` im Speicher, auf den Zeilen |
+| `update` per Schlüssel oder mit einem Filter | `write`; auch `read`, wenn der Filter andere Eigenschaften als den Schlüssel nennt oder die neuen Werte die aktuellen verwenden (`p.count + 1`) | `writeExp` im Filter und auf den neuen Werten |
+| `delete` per Schlüssel oder mit einem Filter | `write`; auch `read`, wenn der Filter andere Eigenschaften als den Schlüssel nennt | `writeExp` im Filter |
+| `upsert`, `merge`, `bulkMerge` | `read` und `write` | Mit einem Filter der Schreibvorgänge (`writeExp`, der `readExp`, der ihn ersetzt, oder der `filter` der Sicht) **nicht erlaubt** (`AuthorizationError`): ihr Update per Schlüssel würde die Zeile eines anderen überschreiben. Verwenden Sie `insert` und `update` |
+| `bulkDelete`, `insertConditional` | `write` | Mit einem Filter der Schreibvorgänge ebenfalls nicht: ihr Satz kann ihn nicht anwenden |
+| `include` in einem Schreibvorgang (die Kinder einer Komposition) | `write` jeder eingeschlossenen Entität | der `writeExp` jeder |
+| Stage-Befehle (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | nicht mit einer Rolle: sie sind Administration | — |
+
+## Fehler {#errors}
+
+| Situation | Fehler |
+| --- | --- |
+| Eine Sicht mit Rollen, ohne Rolle | `ViewError: the view crm requires a role (...)` |
+| Eine Rolle, die in der Sicht nicht existiert | `SchemaError: Role: x not found in the view crm` |
+| Eine Entität, die nicht in der Sicht oder in der Rolle ist | `ViewError: the entity Devices is not in the view crm` |
+| Eine Aktion, eine Zeile oder eine Eigenschaft, die die Rolle nicht erlaubt | `AuthorizationError`, mit `view`, `role`, `entity`, `action` und, wenn es eine Eigenschaft ist, `property` |
+| Ein Wert des Kontexts, den ein Filter braucht | `ContextError: context.companyId is required by ...` |
+| Eine falsch geschriebene Rolle (eine Entität, ein Muster oder eine Eigenschaft, die nichts findet, ein Ausdruck, der nicht kompiliert oder eine Beziehung verwendet, ein `extends`, das nicht existiert, oder ein Zyklus, ein `.` in einem Namen) | `SchemaError` beim Laden des Schemas |
+
+`ViewError` und `AuthorizationError` werden von `@lambdaorm/base` exportiert; im Data Gateway sind beide ein 403.
+
+## Erzeugter Code {#generated-code}
+
+[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) erzeugt das `model.ts` und die Repositories **der
+Rolle**: nur ihre Entitäten, Eigenschaften und Beziehungen, mit den nur lesbaren Eigenschaften als `readonly`. Jedes
+Repository verwendet die Sicht und die Rolle (`constructor (stage?, orm?, view = 'crm.customer')`) und hat die
+Methoden, die die Rolle erlaubt:
+
+| Die Rolle mit der Entität | Das Repository erweitert | Methoden |
+| --- | --- | --- |
+| liest und schreibt | `Repository` | alle (mit einem Filter der Schreibvorgänge sind `upsert`, `merge`, `bulkMerge` und `bulkDelete` ein `AuthorizationError`) |
+| liest nur | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
+| schreibt nur | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (per Schlüssel) |
+
+`lambdaorm build --view crm --all-roles` erzeugt das Modell und die Repositories jeder Rolle der Sicht, jede in ihrem
+Ordner (`domain/admin/`, `domain/customer/`…). Ohne `--view` oder mit `--view default` ist es `default.owner`: die
+Domäne. `--view crm` auf einer Sicht mit Rollen ist ein Fehler, wie `options.view`.
+
+## Leistung {#performance}
+
+Alle Sichten und Rollen werden **beim Laden des Schemas** (und beim Neuladen) berechnet: ihre Domäne, ihre
+Berechtigungen und ihre Filter, mit aufgelöstem `extends`, Mustern und `childs`. Jede `view.role` hat ihre eigene
+Kompilierung und ihren Cache, und der Satz im Cache hat seine Filter bereits und ist bereits autorisiert: ihn zu bauen
+und zu prüfen geschieht einmal pro Ausdruck und Rolle, nicht bei jeder Ausführung. Eine Rolle, die alles ohne Filter
+kann (`default.owner`, ein `admin` mit `"*"`), wird nicht geprüft, so kostet eine Abfrage ohne Sicht dasselbe wie
+zuvor.
+
+Der Filter einer Rolle steht in jedem Satz ihrer Entität: ihre Eigenschaften (`companyId`, `customerId`…) brauchen
+einen Index in den großen Tabellen.

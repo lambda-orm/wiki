@@ -26,8 +26,13 @@ export class ProductRepository extends Repository<Product, QryProduct> {
 ```
 
 The constructor receives the stage (optional: the default stage when omitted) and, optionally, the `orm` instance and
-the [view](../schema/Views.md) its queries use. With `lambdaorm build --view <name>`, the view is the default of the
-generated constructor.
+the [view](../schema/Views.md) its queries use (`view` or `view.role`). With `lambdaorm build --view <name>`, the view
+is the default of the generated constructor.
+
+With a [role](../schema/Roles.md) (`lambdaorm build --view crm.customer`), each repository has the methods the role
+allows with its entity: one it reads and writes extends `Repository`; one it only reads, `ReadRepository` (`list`,
+`distinct`, `first`, `last`, `query`); one it only writes, `WriteRepository` (`insert`, `bulkInsert`, `update`,
+`delete`).
 
 ## Example
 

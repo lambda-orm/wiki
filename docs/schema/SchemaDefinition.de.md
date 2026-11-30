@@ -124,7 +124,7 @@ infrastructure:
       pii: mask | hash | exclude
       entities:
         - name: string
-          exclude: boolean
+          childs: boolean
           filter: expression
           properties:
             - name: string
@@ -133,6 +133,19 @@ infrastructure:
               default: expression
               type: string
               length: number
+      roles:
+        - name: string
+          extends: string
+          entities:
+            - name: string
+              read: boolean
+              write: boolean
+              readExp: expression
+              writeExp: expression
+              properties:
+                - name: string
+                  read: boolean
+                  write: boolean
               description: string
   paths:
     src: string
@@ -726,7 +739,7 @@ application:
 | mappings      | Wie die Entitäten auf die Tabellen oder Collections der Datenbanken (oder die Routen einer API) abgebildet werden. |
 | sources       | Die Datenbanken (oder REST-APIs) und ihre Verbindungen.                     |
 | stages        | Szenarien, die entscheiden, aus welcher Quelle jede Entität gelesen und in welche sie geschrieben wird, sowie die Daten, mit denen sie beginnen. |
-| views         | Arten, die Domäne zu sehen: nur einige Entitäten und Eigenschaften, maskierte oder berechnete Eigenschaften, gefilterte Zeilen. |
+| views         | Arten, die Domäne zu sehen: nur einige Entitäten und Eigenschaften, maskierte oder berechnete Eigenschaften, gefilterte Zeilen und Rollen, die sie lesen und schreiben. |
 | paths         | Ordner, in die generierte Dateien, der Zustand des ORM und die Logs geschrieben werden. |
 | outbox        | Die in derselben Transaktion geschriebenen Änderungen der Daten, damit ein Dispatcher sie zustellt. |
 | migrations    | Die Historie der Migrationen in der Datenbank, für `lambdaorm migrate`.     |
@@ -1046,18 +1059,23 @@ infrastructure:
 
 ### View {#view}
 
-Eine Sicht ist eine Art, die Domäne zu sehen: nur einige Entitäten und Eigenschaften, maskierte oder berechnete Eigenschaften und gefilterte Zeilen.
-Eine Abfrage verwendet die in der Option `view` angegebene Sicht; ohne diese Option verwendet sie die Sicht `default`, die die Domäne ist und nicht geändert werden kann.
-Entitäten, die eine Sicht nicht aufführt, werden so gesehen, wie sie in der Domäne sind.
-[Sichten](Views.md) erklärt sie ausführlich.
+Eine Sicht ist eine Art, die Domäne zu sehen: nur die Entitäten, die sie auflistet, und einige ihrer Eigenschaften,
+maskierte oder berechnete Eigenschaften, gefilterte Zeilen und optional Rollen, die festlegen, was jede liest und
+schreibt.
+Eine Abfrage verwendet die in der Option `view` angegebene Sicht (`view` oder `view.role`); ohne sie verwendet sie
+`default.owner`, die ganze Domäne. Hat das Schema die Sicht `default` nicht, nimmt λORM sie mit allen Entitäten und der
+Rolle `owner` an. [Sichten](Views.md) und [Rollen](Roles.md) erklären sie ausführlich.
 
-| Schlüssel | Beschreibung                                                                | Erforderlich |
+| Schlüssel | Beschreibung                                                               | Erforderlich |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Name der Sicht.                                                             | ja       |
-| pii      | Was die Sicht mit jeder Eigenschaft der Domäne tut, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
-| entities | Entitäts-Views.                                                             |          |
+| name     | Name der Sicht (ohne `.`).                                                  | ja       |
+| pii      | Was die Sicht mit jeder Eigenschaft der Domäne macht, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
+| entities | Die Entitäten, die die Sicht enthält. Ohne `entities` alle der Domäne.      |          |
+| roles    | Die [Rollen](#role) der Sicht. Mit Rollen muss eine Abfrage eine nennen (`view.role`). |  |
 
-Im folgenden Beispiel maskiert die Sicht **support** `apiKey`, zeigt `created` ohne Uhrzeit und blendet `email` aus, die Sicht **collector** kann nicht auf Benutzer und Gruppen zugreifen, und die Sicht **admin** sieht ohne Entitäten die gesamte Domäne.
+Im folgenden Beispiel enthält die Sicht **support** die Geräte und die Benutzer, maskiert `apiKey`, zeigt `created`
+ohne Uhrzeit und enthält `email` nicht; die Sicht **collector** enthält nur die Entitäten der Geräte (`Device*`), und
+die Sicht **admin**, ohne Entitäten, sieht die ganze Domäne.
 
 ```yaml
 infrastructure:
@@ -1066,22 +1084,19 @@ infrastructure:
       entities:
         - name: Devices
           properties:
+            - name: "*"
             - name: apiKey
               readExp: '"***"'
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
             - name: email
               exclude: true
     - name: collector
       entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
+        - name: Device*
     - name: admin
 ```
 
@@ -1089,47 +1104,31 @@ infrastructure:
 
 | Schlüssel  | Beschreibung                                                                       | Erforderlich |
 |------------|------------------------------------------------------------------------------------|:--------:|
-| name       | Name der Entität.                                                                  | ja       |
-| exclude    | Die Entität existiert in dieser Sicht nicht: Jede Anweisung auf ihr ist ein `ViewError`. |    |
-| filter     | Die Zeilen der Entität in der Sicht: eine Bedingung auf ihre Eigenschaften und den [Kontext](Context.md), die jeder Anweisung auf ihr hinzugefügt wird. |  |
-| properties | Eigenschafts-Views.                                                                |          |
+| name       | Name einer Entität oder ein Muster mit `*` (`*`, `Device*`, `*Files`).             | ja       |
+| childs     | `true`: enthält auch die Kind-Entitäten (die Ziele ihrer `manyToOne`-Beziehungen; rekursiv über die composite). |  |
+| filter     | Die Zeilen der Entität in der Sicht: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md), die jedem Satz über sie hinzugefügt wird. |  |
+| properties | Die Eigenschaften, die sie enthält. Ohne `properties` alle der Domäne.             |          |
 
-##### Exclude in der Entitäts-View {#exclude-in-entity-view}
-
-Auf eine Entität mit **exclude** kann nicht zugegriffen werden, wenn diese View verwendet wird.
-
-```yaml
-infrastructure:
-  views:
-    ...
-    - name: collector
-      entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
-    ...
-```
+Eine Entität, die die Sicht nicht auflistet, existiert in ihr nicht: jeder Satz über sie ist ein `ViewError`.
 
 #### Eigenschafts-View {#property-view}
 
 | Schlüssel   | Beschreibung                                                                                | Erforderlich |
 |-------------|---------------------------------------------------------------------------------------------|:--------:|
-| name        | Name einer Eigenschaft der Domäne oder einer neuen Eigenschaft.                             | ja       |
-| exclude     | Die Eigenschaft existiert in dieser Sicht nicht.                                            |          |
+| name        | Name einer Eigenschaft der Domäne, ein Muster mit `*` (`"*"` für alle) oder eine neue Eigenschaft. | ja |
+| exclude     | Die Eigenschaft existiert in dieser Sicht nicht, auch wenn ein Muster sie enthält.          |          |
 | default     | Mit `exclude`: der Wert, den jeder Insert in der Sicht in die verborgene Eigenschaft schreibt. |       |
-| readExp     | Leseausdruck, der in der Quelle aufgelöst wird: maskiert eine Eigenschaft der Domäne oder berechnet eine neue. |  |
+| readExp     | Leseausdruck, in der Quelle aufgelöst: maskiert eine Eigenschaft der Domäne oder berechnet eine neue. |  |
 | type        | Typ einer neuen Eigenschaft (standardmäßig `string`).                                       |          |
 | length      | Länge einer neuen Eigenschaft.                                                              |          |
 | description | Beschreibung einer neuen Eigenschaft, für die Metadaten.                                    |          |
 
-Der Primärschlüssel und die Eigenschaften der Beziehungen, die die Sicht behält, können nicht ausgeschlossen werden.
+Mit `properties` hat die Entität nur die aufgelisteten Eigenschaften; der Primärschlüssel und die Eigenschaften der
+Beziehungen, die die Sicht behält, sind immer da und können nicht ausgeschlossen werden.
 
 ##### Exclude in der Eigenschafts-View {#exclude-in-property-view}
 
-Auf eine Eigenschaft mit **exclude** kann nicht zugegriffen werden, wenn diese View verwendet wird.
+Auf eine Eigenschaft mit **exclude** kann nicht zugegriffen werden, wenn diese Sicht verwendet wird.
 
 ```yaml
 infrastructure:
@@ -1139,8 +1138,7 @@ infrastructure:
         ...
         - name: Users
           properties:
-            - name: created
-              readExp: date(created)
+            - name: "*"
             - name: email
               exclude: true
       ...
@@ -1148,7 +1146,7 @@ infrastructure:
 
 ##### Leseausdruck in der Eigenschafts-View {#read-expression-in-property-view}
 
-Mit **readExp** wird in Leseabfragen das Ergebnis des Ausdrucks anstelle des gespeicherten Werts zurückgegeben, und auch Filter und Sortierungen verwenden es.
+Mit **readExp** geben Leseabfragen das Ergebnis des Ausdrucks statt des gespeicherten Werts zurück, und Filter und Sortierungen verwenden es ebenfalls.
 In diesem Beispiel wird `created` als Datum ohne Uhrzeit zurückgegeben:
 
 ```yaml
@@ -1159,9 +1157,47 @@ infrastructure:
         ...
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
       ...
+```
+
+#### Rolle {#role}
+
+Eine Rolle einer Sicht legt fest, welche Entitäten, Zeilen und Eigenschaften der Sicht sie liest und schreibt. Was sie
+nicht nennt, existiert für sie nicht. Siehe [Rollen](Roles.md).
+
+| Schlüssel | Beschreibung                                                               | Erforderlich |
+|----------|-----------------------------------------------------------------------------|:--------:|
+| name     | Name der Rolle (ohne `.`). Die Sicht `default` muss die Rolle `owner` haben. | ja      |
+| extends  | Eine andere Rolle derselben Sicht, deren Entitäten sie übernimmt.           |          |
+| entities | Die Entitäten der Sicht, auf die sie zugreift.                              |          |
+
+| Schlüssel einer Entität | Beschreibung |
+|------------|-------------|
+| name       | Name einer Entität der Sicht oder ein Muster mit `*`. |
+| read       | `true`: sie kann sie lesen. |
+| write      | `true`: sie kann sie schreiben. |
+| readExp    | Die Zeilen, die sie liest: eine Bedingung über die Eigenschaften der Entität und den Kontext. Impliziert `read`. |
+| writeExp   | Die Zeilen, die sie schreibt. Impliziert `write`; ohne ihn wird der `readExp` verwendet. |
+| properties | Die Eigenschaften, auf die sie zugreift, jede mit `name` (oder einem Muster), `read` und `write`. Ohne `properties` alle der Sicht. |
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }
+        - name: company
+          entities:
+            - { name: Companies, readExp: 'id == context.companyId', write: true }
+            - { name: Customers, readExp: 'companyId == context.companyId' }
 ```
 
 ### Pfade {#paths}

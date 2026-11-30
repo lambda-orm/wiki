@@ -19,6 +19,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 | Expression | Reads the context |
 | --- | --- |
 | `filter` of a view and of a mapping | yes; a missing value is an error |
+| `readExp` and `writeExp` of a [role](Roles.md) | yes; a missing value is an error |
 | `default` of a property a view hides | yes |
 | `default`, `writeValue` and `constraints` of the domain | yes; a missing value is `null` |
 | `readExp` (domain and view) | yes, as a parameter |
@@ -37,6 +38,7 @@ views:
       - name: Orders
         filter: 'regionId == context.region'                               # its rows
         properties:
+          - { name: "*" }
           - { name: tenantId, exclude: true, default: 'context.tenant' }   # an insert writes its tenant
 ```
 
@@ -50,7 +52,8 @@ views:
   (`context.region is required by the view seller`), not zero rows in silence.
 - It is validated when the schema loads: it must compile and use only properties of the entity and `context`.
 
-The view `default` is the domain and has no filter. The `filter` of a mapping (`mappings[].entities[].filter`) works
+The `filter` of a view is for all its roles; each [role](Roles.md) adds its own filters, one for the rows it reads
+(`readExp`) and one for the rows it writes (`writeExp`). The view `default` is the domain and has no filter. The `filter` of a mapping (`mappings[].entities[].filter`) works
 the same way, for every view, and can read `context` too:
 
 ```yaml
@@ -66,4 +69,4 @@ mappings:
 
 Like the view, the context is chosen by whoever calls the library; λORM guarantees that a query can't change it or
 skip it. In the [Data Gateway](../data-gateway/index.md), the gateway builds it from the identity of the caller and
-discards any `context` a client sends: there it is a security boundary. See [Views](Views.md).
+discards any `context` a client sends: there it is a security boundary. See [Views](Views.md) and [Roles](Roles.md).

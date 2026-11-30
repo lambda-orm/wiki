@@ -65,6 +65,8 @@ Uma visão geral do que o λORM faz hoje, com links para as páginas que descrev
 
 - [Views](schema/Views.md): restringem entidades e propriedades, as mascaram, adicionam calculadas e marcam os dados
   pessoais (PII).
+- [Papéis](schema/Roles.md): o que cada papel de uma view lê e escreve, quais linhas e quais propriedades; verificado
+  ao construir a sentença e visível em `orm.plan`.
 - [Contexto e filtros de linhas](schema/Context.md): quem executa uma consulta e as linhas que cada view vê.
 - O [Data Gateway](data-gateway/Security.md): credenciais com permissões e uma auditoria de cada escrita.
 

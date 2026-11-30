@@ -26,8 +26,13 @@ export class ProductRepository extends Repository<Product, QryProduct> {
 ```
 
 El constructor recibe el stage (opcional: si se omite, se usa el stage por defecto) y, opcionalmente, la instancia de
-`orm` y la [vista](../schema/Views.md) que usan sus consultas. Con `lambdaorm build --view <nombre>`, la vista es el
-valor por defecto del constructor generado.
+`orm` y la [vista](../schema/Views.md) que usan sus consultas (`vista` o `vista.rol`). Con `lambdaorm build --view <nombre>`,
+la vista es el valor por defecto del constructor generado.
+
+Con un [rol](../schema/Roles.md) (`lambdaorm build --view crm.customer`), cada repositorio tiene los métodos que el rol
+permite con su entidad: una que lee y escribe extiende `Repository`; una que solo lee, `ReadRepository` (`list`,
+`distinct`, `first`, `last`, `query`); una que solo escribe, `WriteRepository` (`insert`, `bulkInsert`, `update`,
+`delete`).
 
 ## Ejemplo {#example}
 

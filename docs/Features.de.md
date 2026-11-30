@@ -65,6 +65,8 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
 
 - [Views](schema/Views.md): schränken Entitäten und Eigenschaften ein, maskieren sie, fügen berechnete hinzu und
   kennzeichnen personenbezogene Daten (PII).
+- [Rollen](schema/Roles.md): was jede Rolle einer View liest und schreibt, welche Zeilen und welche Eigenschaften;
+  geprüft beim Aufbau des Satzes und sichtbar in `orm.plan`.
 - [Kontext und Zeilenfilter](schema/Context.md): wer eine Abfrage ausführt und welche Zeilen jede View sieht.
 - Das [Data Gateway](data-gateway/Security.md): Zugangsdaten mit Berechtigungen und ein Audit jedes Schreibvorgangs.
 

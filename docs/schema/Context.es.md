@@ -20,6 +20,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 | Expresión | Lee el contexto |
 | --- | --- |
 | `filter` de una vista y de un mapping | sí; un valor que falta es un error |
+| `readExp` y `writeExp` de un [rol](Roles.md) | sí; un valor que falta es un error |
 | `default` de una propiedad que una vista oculta | sí |
 | `default`, `writeValue` y `constraints` del dominio | sí; un valor que falta es `null` |
 | `readExp` (dominio y vista) | sí, como parámetro |
@@ -38,6 +39,7 @@ views:
       - name: Orders
         filter: 'regionId == context.region'                               # its rows
         properties:
+          - { name: "*" }
           - { name: tenantId, exclude: true, default: 'context.tenant' }   # an insert writes its tenant
 ```
 
@@ -51,7 +53,8 @@ views:
   (`context.region is required by the view seller`), no cero filas en silencio.
 - Se valida al cargar el esquema: debe compilar y usar solo propiedades de la entidad y `context`.
 
-La vista `default` es el dominio y no tiene filtro. El `filter` de un mapping (`mappings[].entities[].filter`) funciona
+El `filter` de una vista es para todos sus roles; cada [rol](Roles.md) suma sus filtros, uno para las filas que lee
+(`readExp`) y otro para las que escribe (`writeExp`). La vista `default` es el dominio y no tiene filtro. El `filter` de un mapping (`mappings[].entities[].filter`) funciona
 igual, para todas las vistas, y también puede leer `context`:
 
 ```yaml
@@ -67,4 +70,4 @@ mappings:
 
 Como la vista, el contexto lo elige quien llama a la librería; λORM garantiza que una consulta no puede cambiarlo ni
 saltárselo. En el [Data Gateway](../data-gateway/index.md), el gateway lo construye a partir de la identidad de quien
-llama y descarta cualquier `context` que envíe un cliente: allí es una frontera de seguridad. Ver [Vistas](Views.md).
+llama y descarta cualquier `context` que envíe un cliente: allí es una frontera de seguridad. Ver [Vistas](Views.md) y [Roles](Roles.md).
