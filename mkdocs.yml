@@ -112,6 +112,7 @@ plugins:
             JSON, vectors and points: JSON, Vektoren und Punkte
             Across sources: Über Quellen hinweg
             Views: Views
+            Roles: Rollen
             Context and row filters: Kontext und Zeilenfilter
             Observability: Observability
             REST API source: REST-API als Quelle
@@ -186,6 +187,7 @@ plugins:
             JSON, vectors and points: JSON, vectores y puntos
             Across sources: Entre fuentes
             Views: Vistas
+            Roles: Roles
             Context and row filters: Contexto y filtros de filas
             Observability: Observabilidad
             REST API source: API REST como fuente
@@ -263,6 +265,7 @@ plugins:
             JSON, vectors and points: JSON, vetores e pontos
             Across sources: Entre fontes
             Views: Views
+            Roles: Papéis
             Context and row filters: Contexto e filtros de linhas
             Observability: Observabilidade
             REST API source: API REST como fonte
@@ -352,6 +355,7 @@ nav:
       - Composite: schema/SchemaDefinition-Composite.md
       - Listeners: schema/SchemaExample-Listener.md
       - Views: schema/Views.md
+      - Roles: schema/Roles.md
       - Context and row filters: schema/Context.md
       - Observability: schema/Observability.md
       - REST API source: schema/HttpSource.md

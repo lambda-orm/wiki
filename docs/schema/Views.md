@@ -1,9 +1,9 @@
 # Views
 
-A **view** is a way of seeing the domain: the same schema, sources and stages, with only some entities, only some
-properties, new properties computed by an expression and properties read through a mask. An expression with
-`options.view` is compiled against **the domain of its view**, as if it were the only one. The database doesn't
-change.
+A **view** is a way of seeing the domain: the same schema, sources and stages, with only the entities it lists, only
+some of their properties, new properties computed by an expression and properties read through a mask. A view can
+have [roles](Roles.md): what each one reads and writes, and which rows. An expression with `options.view` is compiled
+against **the domain of its view** (or of its role), as if it were the only one. The database doesn't change.
 
 Use a view to give each kind of user (support, analytics, a partner, a public API) only the data it should see,
 without a second model and without views of the database. The keys of `infrastructure.views` are in the
@@ -14,13 +14,15 @@ infrastructure:
   views:
     - name: support
       entities:
+        - { name: Companies, childs: true }        # Companies and its children (CompanyBranches...)
+        - { name: Order* }                         # Orders, OrderDetails...
         - name: Customers
           properties:
-            - { name: email, readExp: 'maskEmail(email)' }                 # masked
-            - { name: taxId, exclude: true }                                # not in the view
+            - { name: "*" }                                                 # all its properties...
+            - { name: email, readExp: 'maskEmail(email)' }                  # ...with email masked
+            - { name: taxId, exclude: true }                                # ...except taxId
             - { name: segment, exclude: true, default: '"retail"' }        # hidden, an insert writes it
             - { name: label, type: string, readExp: 'name + " <" + email + ">"' }   # new, read only
-        - { name: Invoices, exclude: true }                                 # the entity doesn't exist in the view
 ```
 
 ```ts
@@ -28,25 +30,80 @@ await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support
 await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
-## The view `default`
+## The view `default` and its role `owner`
 
-`default` **is the domain**: the view of a query without `options.view`. It is always there (λORM adds it when the
-schema doesn't write it) and it can't change entities.
+Every schema has the view `default` with all the entities and, inside it, the role `owner` that reads and writes
+everything:
 
-## Entities and properties
+```yaml
+infrastructure:
+  views:
+    - name: default
+      entities:
+        - { name: "*" }
+      roles:
+        - name: owner
+          entities:
+            - { name: "*", read: true, write: true }
+```
+
+- `lambdaorm init` and a `pull` that writes a new schema write it like this.
+- When the schema doesn't have it (or writes `- name: default` without roles), λORM **assumes** it, or completes it,
+  when it loads the schema.
+- A query without `options.view`, or with `view: 'default'`, uses `default.owner`: the whole domain, without
+  restrictions.
+- It can be written differently (narrowed, or with more roles); written with roles, one of them must be `owner`.
+
+## Entities
+
+`entities` lists **the entities the view includes**. An entity that isn't listed (by name, by pattern or by `childs`)
+**doesn't exist** in the view: any sentence on it, an `include` of it or a relation to it is a `ViewError`.
+
+```yaml
+entities:
+  - { name: Countries }                 # an entity
+  - { name: AreaType* }                 # a pattern: AreaTypes, AreaTypeCases, AreaTypeScenes...
+  - { name: "*Files" }                  # a pattern: AreaFiles, DeviceFiles...
+  - { name: Properties, childs: true }  # Properties and its child entities
+```
+
+| Key | Description |
+| --- | --- |
+| `name` | An entity of the domain, or a pattern with `*` anywhere (`*`, `Area*`, `*Files`). A lone `*` is the whole domain. |
+| `childs` | `true`: also the **child entities** of the ones it names. |
+| `properties` | The properties it includes, masks, hides or adds. Without `properties`, all those of the domain. |
+| `filter` | The rows of the entity for every role of the view: a condition on its properties and the [context](Context.md). |
+
+A child entity is the target of a `manyToOne` relation of the entity (the collection: `Companies.branches` →
+`CompanyBranches`). Through a **`composite`** relation it is followed **recursively** (the composite children of a
+composite child come too); through a relation that isn't composite, **only that entity** (one level). To include the
+children of a child that isn't composite, name it with `childs: true` too.
+
+- Several entries for the same entity (by name and by pattern) add up; its `properties` and `filter` are given by the
+  most specific one (the exact name wins over a pattern).
+- A pattern that finds no entity, or a name that doesn't exist, is a `SchemaError`.
+- Abstract entities aren't queried and don't need to be listed: the entity that extends one has its inherited
+  properties.
+- A view without `entities` (one that only has `pii` or roles) has all the entities of the domain.
+
+## Properties
+
+Without `properties`, the entity has all the properties of the domain in the view. With `properties`, **only the ones
+it lists** (by name or pattern), each in one of these cases:
 
 | In the view | Effect |
 | --- | --- |
-| An entity with `exclude: true` | It doesn't exist: any sentence on it, an `include` of it or a relation to it is a `ViewError` |
-| A property with `exclude: true` | Out of "all the fields"; naming it is the error of a property that doesn't exist |
-| A property with `exclude: true` and `default` | Hidden, and every insert in the view writes it with that value (or the default of the domain), whatever the data brings |
+| Included: a property of the domain, or a pattern (`{ name: "*" }` for all) | The property as it is |
+| Not listed | It doesn't exist: out of "all the fields"; naming it is the error of a property that doesn't exist |
+| `exclude: true` | It doesn't exist, even if a pattern includes it (`"*"` except `taxId`) |
+| `exclude: true` and `default` | Hidden, and every insert in the view writes it with that value (or the default of the domain), whatever the data brings |
 | A property of the domain with `readExp` | **Masked**: read through the expression, also in filters and sorts ("what is seen is what is filtered"); written with its real value |
 | A new property with `readExp` (and `type`) | Computed in the source; read only |
 
-The primary key and the keys of the relations the view keeps can't be excluded (to hide a relation, exclude the
-entity it goes to). A hidden property that is `required` and has no `default` makes every insert in the view fail in
-the database: give it a `default`. A view that names what doesn't exist,
-a `readExp` that doesn't compile or an invalid `type` is a `SchemaError` when the schema loads.
+The primary key and the keys of the relations the view keeps are always there, even if they aren't listed, and can't
+be excluded (to hide a relation, don't include the entity it goes to). A hidden property that is `required` and has
+no `default` makes every insert in the view fail in the database: give it a `default`. A view that names what doesn't
+exist, a `readExp` that doesn't compile or an invalid `type` is a `SchemaError` when the schema loads.
 
 ## Personal data (PII)
 
@@ -89,19 +146,68 @@ They are functions of the query language, translated to each engine with the res
 | `maskEmail(x)` | The first character of the user and the domain: `f*****@x.com` |
 | `hash(x, key?)` | SHA-256 in hexadecimal; with a key, HMAC-SHA256. Without a key it is translated on PostgreSQL, MySQL, MariaDB, SQL Server and Oracle; with a key, only on PostgreSQL (`pgcrypto`). On MongoDB and SQLite it is an error when the query is compiled |
 
+## Roles
+
+A view can have [roles](Roles.md). Then a query names the view **and** the role, `options.view: 'view.role'`, and is
+compiled against the domain of the role: only the entities and properties it can access, with the filters of its rows.
+
+```yaml
+views:
+  - name: crm
+    entities:
+      - { name: Companies, childs: true }
+      - { name: Customers }
+    roles:
+      - name: admin
+        entities:
+          - { name: "*", read: true, write: true }
+      - name: company
+        entities:
+          - { name: Customers, readExp: 'companyId == context.companyId' }
+```
+
+```ts
+await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+```
+
 ## The whole API
 
+`options.view` is the name of a view (`support`) or of a view and a role (`crm.company`):
+
+| Where | View |
+| --- | --- |
+| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, or `default.owner` without a view |
+| A transaction | the one of its `options`; what runs inside **inherits it** (like the stage and the context) |
+| A script | the one of the script, inherited by its queries |
+| A listener | **`default.owner`**, with the stage, context and transaction of the sentence that fires it: what it writes is the schema's, not the role's (an audit listener writes `AuditLogs` even if the role can't) |
+| A repository | the one it gets when created (`new CustomersRepository(stage, orm, 'crm.company')`) |
+
 `orm.metadata`, `model`, `parameters`, `constraints` and `plan` take `options.view`; `orm.state.getSchemaDomain(view)`
-gives the domain of the view; a transaction, its scripts and listeners inherit its view; a repository takes one
-(`new CustomersRepository(stage, orm, view)`), and `lambdaorm build --view` generates the model and repositories of a
-view.
+gives the domain of the view or of the role, and `lambdaorm build --view` generates the model and repositories of a
+view or of a role (`--view crm.company`, or `--view crm --all-roles` for all of them; see [Roles](Roles.md#generated-code)).
+Every view and role is computed when the schema loads, not the first time it is used.
 
 ## What a view does not restrict
 
-- **Who chooses the view:** in the library, whoever calls it (it can ask for `default`); in the Data Gateway, the
-  gateway, from the credential or the claims.
-- **The actions:** a view is not read only; `insert`, `update` and `delete` on its entities are allowed. They are
-  limited by the permissions of the gateway or by the application.
+- **Who chooses the view and the role:** in the library, whoever calls it (it can ask for `default.owner`); in the
+  Data Gateway, the gateway, from the credential or the claims.
+- **The actions of a view without roles:** `insert`, `update` and `delete` on its entities are allowed. To limit them,
+  give the view [roles](Roles.md).
 - **The stage commands** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) work on the whole schema: they are
   administration, not for whoever uses a view.
-- **The rows:** a view sees all of them unless its [filter](Context.md) limits them with the context.
+- **The rows:** a view sees all of them unless its [filter](Context.md) or the `readExp` of its role limits them.
+
+## From the views of exclusion
+
+Up to `@lambdaorm/lib` 3.x, a view listed what **changed**: an entity that wasn't listed was there, and
+`exclude: true` took it out. From 4.0.0:
+
+| Before | Now |
+| --- | --- |
+| An entity not listed: it is there | An entity not listed: **it isn't**. For all of them: `{ name: "*" }` |
+| `{ name: Invoices, exclude: true }` | Not listed (or `"*"` and list the ones that are). `exclude` on an entity is a `SchemaError` that explains it |
+| `properties` with only the changes (masks, `exclude`, new ones): the other properties were there | `properties` is the list of the included ones: add `{ name: "*" }` to keep the others |
+| `options.view: 'support'` | The same, if the view has no roles; with roles, `'support.role'` |
+| `- name: default` alone, or no view `default` | The same: λORM assumes it (or completes it) with `"*"` and the role `owner` |
+| `options.view: 'default'` | The same: it is `default.owner` |

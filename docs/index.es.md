@@ -1,7 +1,7 @@
 # λORM {#orm}
 
 [![npm version](https://img.shields.io/npm/v/@lambdaorm/lib.svg)](https://www.npmjs.com/package/@lambdaorm/lib)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/core/blob/main/LICENSE)
 
 **Escribe una consulta una vez. Ejecútala en cualquier base de datos, desde tu código, una terminal, una API o un agente de IA.**
 
@@ -257,8 +257,9 @@ REST, el IDE, MCP y WebSocket.
 - **[JSON, vectores y puntos](queries/JsonVectorsPoints.md):** rutas dentro de propiedades JSON
   (`p.meta.address.zip`, `jsonSet`), búsqueda por similitud con `cosineDistance` (RAG), y `distance` e `inside` para
   geografía.
-- **[Vistas](schema/Views.md) y [contexto](schema/Context.md):** cada llamador ve solo sus entidades, propiedades y
-  filas, con máscaras para los datos personales.
+- **[Vistas](schema/Views.md), [roles](schema/Roles.md) y [contexto](schema/Context.md):** cada llamador ve solo sus
+  entidades, propiedades y filas, con máscaras para los datos personales, y cada rol lee y escribe solo lo que se le
+  permite.
 - **[Cambios de los datos](usage/DataEvents.md):** `orm.onDataChange` después de cada commit, y un outbox escrito en
   la misma transacción.
 - **[Consultas tipadas](usage/TypedQueries.md):** consultas con nombre en el esquema, y los tipos de sus resultados
@@ -320,7 +321,7 @@ El código fuente de la librería, la CLI y el cliente está en
   [composición](schema/SchemaDefinition-Composite.md) | [listeners](schema/SchemaExample-Listener.md) |
   [varios stages](schema/SchemaExample-MultiplesStages.md) |
   [varias fuentes](schema/SchemaExample-StageMultiplesSources.md) | [motores](schema/Engines.md) |
-  [vistas](schema/Views.md) | [contexto](schema/Context.md) | [API REST como fuente](schema/HttpSource.md) |
+  [vistas](schema/Views.md) | [roles](schema/Roles.md) | [contexto](schema/Context.md) | [API REST como fuente](schema/HttpSource.md) |
   [observabilidad](schema/Observability.md)
 - **Sincronización:** [visión general](schema/SchemaSynchronization.md) | [push](schema/SchemaSynchronization-Push.md) |
   [pull](schema/SchemaSynchronization-Pull.md) | [fetch](schema/SchemaSynchronization-Fetch.md) |

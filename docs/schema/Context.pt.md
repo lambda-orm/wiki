@@ -20,6 +20,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 | Expressão | Lê o contexto |
 | --- | --- |
 | `filter` de uma visão e de um mapeamento | sim; um valor ausente é um erro |
+| `readExp` e `writeExp` de um [papel](Roles.md) | sim; um valor ausente é um erro |
 | `default` de uma propriedade que uma visão oculta | sim |
 | `default`, `writeValue` e `constraints` do domínio | sim; um valor ausente é `null` |
 | `readExp` (domínio e visão) | sim, como um parâmetro |
@@ -38,6 +39,7 @@ views:
       - name: Orders
         filter: 'regionId == context.region'                               # its rows
         properties:
+          - { name: "*" }
           - { name: tenantId, exclude: true, default: 'context.tenant' }   # an insert writes its tenant
 ```
 
@@ -51,7 +53,8 @@ views:
   (`context.region is required by the view seller`), não zero linhas em silêncio.
 - Ele é validado quando o esquema é carregado: deve compilar e usar apenas propriedades da entidade e `context`.
 
-A visão `default` é o domínio e não tem filtro. O `filter` de um mapeamento (`mappings[].entities[].filter`) funciona
+O `filter` de uma visão vale para todos os seus papéis; cada [papel](Roles.md) soma seus filtros, um para as linhas
+que lê (`readExp`) e outro para as que escreve (`writeExp`). A visão `default` é o domínio e não tem filtro. O `filter` de um mapeamento (`mappings[].entities[].filter`) funciona
 da mesma forma, para todas as visões, e também pode ler `context`:
 
 ```yaml
@@ -67,4 +70,4 @@ mappings:
 
 Assim como a visão, o contexto é escolhido por quem chama a biblioteca; o λORM garante que uma consulta não pode
 alterá-lo nem ignorá-lo. No [Data Gateway](../data-gateway/index.md), o gateway o constrói a partir da identidade de quem
-chama e descarta qualquer `context` que um cliente envie: ali ele é uma fronteira de segurança. Veja [Visões](Views.md).
+chama e descarta qualquer `context` que um cliente envie: ali ele é uma fronteira de segurança. Veja [Visões](Views.md) e [Papéis](Roles.md).

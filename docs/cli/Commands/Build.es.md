@@ -19,7 +19,8 @@ añadido; el modelo se regenera cada vez.
 | data-path | | Ruta relativa de la carpeta de datos en el workspace (`--data-path`). |
 | domain-path | | Ruta relativa del dominio dentro de la ruta del código fuente (`--domain-path`). |
 | url | `-u` | URL del esquema en un Data Gateway. |
-| view | | Genera el modelo y los repositorios de una [vista](../../schema/Views.md): solo sus entidades y propiedades; sus repositorios la usan. |
+| view | | Genera el modelo y los repositorios de una [vista](../../schema/Views.md) o de un [rol](../../schema/Roles.md) (`--view crm.customer`): solo sus entidades y propiedades; sus repositorios la usan y tienen los métodos que el rol permite. |
+| all-roles | | Con `--view` de una vista con roles: el modelo y los repositorios de cada rol, cada uno en su carpeta (`domain/<rol>/`). |
 
 Con `application.queries` en el schema, el modelo también escribe `queries.ts`: el tipo del resultado de cada consulta y un método tipado que la ejecuta ([Consultas tipadas](../../usage/TypedQueries.md)).
 
@@ -33,6 +34,13 @@ Data Gateway elige la vista de quien llama.
 
 ```sh
 lambdaorm build -w lab/countries
+```
+
+El modelo y los repositorios de un rol, y de cada rol de una vista (`src/domain/<rol>/`):
+
+```sh
+lambdaorm build -w lab/crm --view crm.customer
+lambdaorm build -w lab/crm --view crm --all-roles
 ```
 
 Un proyecto que usa un Data Gateway (creado con `lambdaorm init -u <url>`):

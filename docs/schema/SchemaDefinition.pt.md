@@ -124,7 +124,7 @@ infrastructure:
       pii: mask | hash | exclude
       entities:
         - name: string
-          exclude: boolean
+          childs: boolean
           filter: expression
           properties:
             - name: string
@@ -133,6 +133,19 @@ infrastructure:
               default: expression
               type: string
               length: number
+      roles:
+        - name: string
+          extends: string
+          entities:
+            - name: string
+              read: boolean
+              write: boolean
+              readExp: expression
+              writeExp: expression
+              properties:
+                - name: string
+                  read: boolean
+                  write: boolean
               description: string
   paths:
     src: string
@@ -726,7 +739,7 @@ application:
 | mappings      | Como as entidades são mapeadas para as tabelas ou coleções dos bancos de dados (ou para as rotas de uma API). |
 | sources       | Os bancos de dados (ou APIs REST) e suas conexões.                          |
 | stages        | Cenários que decidem de qual fonte cada entidade é lida e em qual é gravada, e os dados com que começam. |
-| views         | Formas de ver o domínio: apenas algumas entidades e propriedades, propriedades mascaradas ou calculadas, linhas filtradas. |
+| views         | Formas de ver o domínio: apenas algumas entidades e propriedades, propriedades mascaradas ou calculadas, linhas filtradas, e papéis que as leem e escrevem. |
 | paths         | Pastas onde os arquivos gerados, o estado do ORM e os logs são gravados.    |
 | outbox        | As alterações dos dados gravadas na mesma transação, para que um dispatcher as entregue. |
 | migrations    | O histórico das migrações no banco de dados, para o `lambdaorm migrate`.    |
@@ -1046,86 +1059,71 @@ infrastructure:
 
 ### View {#view}
 
-Uma view é uma forma de ver o domínio: apenas algumas entidades e propriedades, propriedades mascaradas ou calculadas, e linhas filtradas.
-Uma consulta usa a view indicada na opção `view`; sem ela, usa a view `default`, que é o domínio e não pode ser alterada.
-As entidades que uma view não lista são vistas como estão no domínio.
-[Visões](Views.md) as explica em profundidade.
+Uma view é uma forma de ver o domínio: apenas as entidades que lista e algumas de suas propriedades, propriedades
+mascaradas ou calculadas, linhas filtradas e, opcionalmente, papéis que dizem o que cada um lê e escreve.
+Uma consulta usa a view indicada na opção `view` (`view` ou `view.papel`); sem ela, usa `default.owner`, o domínio
+inteiro. Se o schema não tem a view `default`, o λORM a assume com todas as entidades e o papel `owner`.
+[Views](Views.md) e [Papéis](Roles.md) as explicam em profundidade.
 
-| Chave    | Descrição                                                                   | Obrigatória |
+| Chave    | Descrição                                                                   | Obrigatório |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Nome da view.                                                               | sim      |
+| name     | Nome da view (sem `.`).                                                     | sim      |
 | pii      | O que a view faz com cada propriedade do domínio que tem `pii`: `mask`, `hash` ou `exclude`. |  |
-| entities | Views de entidade.                                                          |          |
+| entities | As entidades que a view inclui. Sem `entities`, todas as do domínio.        |          |
+| roles    | Os [papéis](#role) da view. Com papéis, uma consulta tem que nomear um (`view.papel`). |  |
 
-No exemplo a seguir, a view **support** mascara `apiKey`, mostra `created` sem a hora e oculta `email`, a view **collector** não pode acessar usuários e grupos, e a view **admin**, sem entidades, vê o domínio inteiro.
+No exemplo a seguir, a view **support** inclui os dispositivos e os usuários, mascara `apiKey`, mostra `created` sem a
+hora e não inclui `email`; a view **collector** inclui apenas as entidades dos dispositivos (`Device*`), e a view
+**admin**, sem entidades, vê o domínio inteiro.
 
 ```yaml
 infrastructure:
   views:
-    - name: default
+    - name: support
       entities:
         - name: Devices
           properties:
+            - name: "*"
             - name: apiKey
               readExp: '"***"'
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
             - name: email
               exclude: true
     - name: collector
       entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
+        - name: Device*
     - name: admin
 ```
 
 #### View de entidade {#entity-view}
 
-| Chave      | Descrição                                                                          | Obrigatória |
+| Chave      | Descrição                                                                          | Obrigatório |
 |------------|------------------------------------------------------------------------------------|:--------:|
-| name       | Nome da entidade.                                                                  | sim      |
-| exclude    | A entidade não existe nesta view: qualquer sentença sobre ela é um `ViewError`.    |          |
-| filter     | As linhas da entidade na view: uma condição sobre as suas propriedades e o [contexto](Context.md), adicionada a cada sentença sobre ela. |  |
-| properties | Views de propriedade.                                                              |          |
+| name       | Nome de uma entidade, ou um padrão com `*` (`*`, `Device*`, `*Files`).             | sim      |
+| childs     | `true`: inclui também as entidades filhas (os destinos de suas relações `manyToOne`; recursivamente pelas composite). |  |
+| filter     | As linhas da entidade na view: uma condição sobre suas propriedades e o [contexto](Context.md), adicionada a toda sentença sobre ela. |  |
+| properties | As propriedades que inclui. Sem `properties`, todas as do domínio.                 |          |
 
-##### Exclude na view de entidade {#exclude-in-entity-view}
-
-Uma entidade com **exclude** não pode ser acessada quando esta view é usada.
-
-```yaml
-infrastructure:
-  views:
-    ...
-    - name: collector
-      entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
-    ...
-```
+Uma entidade que a view não lista não existe nela: toda sentença sobre ela é um `ViewError`.
 
 #### View de propriedade {#property-view}
 
-| Chave       | Descrição                                                                                   | Obrigatória |
+| Chave       | Descrição                                                                                   | Obrigatório |
 |-------------|---------------------------------------------------------------------------------------------|:--------:|
-| name        | Nome de uma propriedade do domínio, ou de uma propriedade nova.                             | sim      |
-| exclude     | A propriedade não existe nesta view.                                                        |          |
-| default     | Com `exclude`: o valor que cada insert na view grava na propriedade oculta.                 |          |
-| readExp     | Expressão de leitura, resolvida na fonte: mascara uma propriedade do domínio, ou calcula uma nova. |  |
+| name        | Nome de uma propriedade do domínio, um padrão com `*` (`"*"` para todas) ou uma propriedade nova. | sim |
+| exclude     | A propriedade não existe nesta view, mesmo que um padrão a inclua.                          |          |
+| default     | Com `exclude`: o valor que todo insert na view escreve na propriedade oculta.               |          |
+| readExp     | Expressão de leitura, resolvida na fonte: mascara uma propriedade do domínio ou calcula uma nova. |    |
 | type        | Tipo de uma propriedade nova (`string` por padrão).                                         |          |
-| length      | Comprimento de uma propriedade nova.                                                        |          |
+| length      | Tamanho de uma propriedade nova.                                                            |          |
 | description | Descrição de uma propriedade nova, para os metadados.                                       |          |
 
-A chave primária e as propriedades das relações que a view mantém não podem ser excluídas.
+Com `properties`, a entidade tem apenas as propriedades que lista; a chave primária e as propriedades das relações que
+a view mantém estão sempre presentes e não podem ser excluídas.
 
 ##### Exclude na view de propriedade {#exclude-in-property-view}
 
@@ -1139,8 +1137,7 @@ infrastructure:
         ...
         - name: Users
           properties:
-            - name: created
-              readExp: date(created)
+            - name: "*"
             - name: email
               exclude: true
       ...
@@ -1148,8 +1145,8 @@ infrastructure:
 
 ##### Expressão de leitura na view de propriedade {#read-expression-in-property-view}
 
-Com **readExp**, o resultado da expressão é retornado nas consultas de leitura em vez do valor armazenado, e os filtros e as ordenações também o usam.
-Neste exemplo, `created` é retornada como data, sem a hora:
+Com **readExp**, as consultas de leitura devolvem o resultado da expressão em vez do valor armazenado, e os filtros e ordenações também o usam.
+Neste exemplo `created` é devolvido como data, sem a hora:
 
 ```yaml
 infrastructure:
@@ -1159,9 +1156,47 @@ infrastructure:
         ...
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
       ...
+```
+
+#### Papel {#role}
+
+Um papel de uma view diz quais entidades, linhas e propriedades da view ele lê e escreve. O que ele não nomeia não
+existe para ele. Veja [Papéis](Roles.md).
+
+| Chave    | Descrição                                                                   | Obrigatório |
+|----------|-----------------------------------------------------------------------------|:--------:|
+| name     | Nome do papel (sem `.`). A view `default` tem que ter o papel `owner`.      | sim      |
+| extends  | Outro papel da mesma view, cujas entidades ele toma.                        |          |
+| entities | As entidades da view que ele acessa.                                        |          |
+
+| Chave de uma entidade | Descrição |
+|------------|-------------|
+| name       | Nome de uma entidade da view, ou um padrão com `*`. |
+| read       | `true`: pode lê-la. |
+| write      | `true`: pode escrevê-la. |
+| readExp    | As linhas que lê: uma condição sobre as propriedades da entidade e o contexto. Implica `read`. |
+| writeExp   | As linhas que escreve. Implica `write`; sem ele, usa-se o `readExp`. |
+| properties | As propriedades que acessa, cada uma com `name` (ou um padrão), `read` e `write`. Sem `properties`, todas as da view. |
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }
+        - name: company
+          entities:
+            - { name: Companies, readExp: 'id == context.companyId', write: true }
+            - { name: Customers, readExp: 'companyId == context.companyId' }
 ```
 
 ### Paths {#paths}

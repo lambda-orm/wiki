@@ -35,7 +35,7 @@ Para la entidad `States`, los nombres de la tabla y de sus columnas son distinto
 - [Expresiones](SchemaDefinition-Expressions.md), [Variables de entorno](SchemaDefinition-EnvironmentVariables.md) y [Entidades compuestas](SchemaDefinition-Composite.md).
 - [Uso del esquema](Schema-Use.md): cómo cargar el esquema y generar el modelo.
 - Ejemplos: [Básico](SchemaExample-Basic.md), [Extend](SchemaExample-Extend.md), [Varios stages](SchemaExample-MultiplesStages.md), [Stage con varias fuentes](SchemaExample-StageMultiplesSources.md), [Compuesto](SchemaExample-Composite.md) y [Listener](SchemaExample-Listener.md).
-- [Vistas](Views.md), [Contexto y filtros de filas](Context.md), [Observabilidad](Observability.md) y [Una API REST como fuente](HttpSource.md).
+- [Vistas](Views.md), [Roles](Roles.md), [Contexto y filtros de filas](Context.md), [Observabilidad](Observability.md) y [Una API REST como fuente](HttpSource.md).
 - [Sincronización](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migraciones](SchemaSynchronization-Migrations.md) y [seed](SchemaSynchronization-Seed.md).
 - [Motores de base de datos](Engines.md): diferencias entre los motores de base de datos (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite y MongoDB).
 

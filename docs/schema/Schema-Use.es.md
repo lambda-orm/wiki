@@ -121,7 +121,7 @@ export class CountryRepository extends Repository<Country, QryCountry> {
 }
 ```
 
-Con `--view <name>`, `build` genera el modelo y los repositorios de esa [vista](Views.md): solo sus entidades y propiedades, y repositorios que la usan.
+Con `--view <name>`, `build` genera el modelo y los repositorios de esa [vista](Views.md), o de un [rol](Roles.md) con `--view <vista>.<rol>`: solo sus entidades y propiedades, y repositorios que la usan.
 Cuando el esquema tiene [consultas con nombre](SchemaDefinition.md#named-query) (`application.queries`), `build` también escribe `queries.ts`, con el tipo del resultado de cada consulta y una función que la ejecuta (ver [Consultas tipadas](../usage/TypedQueries.md)).
 
 ## Establecer el esquema {#set-schema}

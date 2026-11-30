@@ -124,7 +124,7 @@ infrastructure:
       pii: mask | hash | exclude
       entities:
         - name: string
-          exclude: boolean
+          childs: boolean
           filter: expression
           properties:
             - name: string
@@ -133,6 +133,19 @@ infrastructure:
               default: expression
               type: string
               length: number
+      roles:
+        - name: string
+          extends: string
+          entities:
+            - name: string
+              read: boolean
+              write: boolean
+              readExp: expression
+              writeExp: expression
+              properties:
+                - name: string
+                  read: boolean
+                  write: boolean
               description: string
   paths:
     src: string
@@ -726,7 +739,7 @@ application:
 | mappings      | How the entities are mapped to the tables or collections of the databases (or the routes of an API). |
 | sources       | The databases (or REST APIs) and their connections.                         |
 | stages        | Scenarios that decide which source each entity is read from and written to, and the data they start with. |
-| views         | Ways of seeing the domain: only some entities and properties, masked or computed properties, filtered rows. |
+| views         | Ways of seeing the domain: only some entities and properties, masked or computed properties, filtered rows, and roles that read and write them. |
 | paths         | Folders where generated files, the ORM state and the logs are written.      |
 | outbox        | The changes of the data written in the same transaction, for a dispatcher to deliver them. |
 | migrations    | The history of the migrations in the database, for `lambdaorm migrate`.     |
@@ -1046,18 +1059,22 @@ infrastructure:
 
 ### View
 
-A view is a way of seeing the domain: only some entities and properties, masked or computed properties, and filtered rows.
-A query uses the view given in the `view` option; without it, it uses the view `default`, which is the domain and cannot be changed.
-Entities that a view does not list are seen as they are in the domain.
-[Views](Views.md) explains them in depth.
+A view is a way of seeing the domain: only the entities it lists and some of their properties, masked or computed
+properties, filtered rows and, optionally, roles that say what each one reads and writes.
+A query uses the view given in the `view` option (`view` or `view.role`); without it, it uses `default.owner`, the
+whole domain. When the schema doesn't have the view `default`, λORM assumes it with all the entities and the role
+`owner`. [Views](Views.md) and [Roles](Roles.md) explain them in depth.
 
 | Key      | Description                                                                 | Required |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Name of the view.                                                           | yes      |
+| name     | Name of the view (without `.`).                                             | yes      |
 | pii      | What the view does with every property of the domain that has `pii`: `mask`, `hash` or `exclude`. |  |
-| entities | Entity views.                                                               |          |
+| entities | The entities the view includes. Without `entities`, all those of the domain. |          |
+| roles    | The [roles](#role) of the view. With roles, a query must name one (`view.role`). |      |
 
-In the following example, the **support** view masks `apiKey`, shows `created` without the time and hides `email`, the **collector** view cannot access users and groups, and the **admin** view, without entities, sees the whole domain.
+In the following example, the **support** view includes the devices and the users, masks `apiKey`, shows `created`
+without the time and doesn't include `email`; the **collector** view includes only the entities of the devices
+(`Device*`), and the **admin** view, without entities, sees the whole domain.
 
 ```yaml
 infrastructure:
@@ -1066,22 +1083,19 @@ infrastructure:
       entities:
         - name: Devices
           properties:
+            - name: "*"
             - name: apiKey
               readExp: '"***"'
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
             - name: email
               exclude: true
     - name: collector
       entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
+        - name: Device*
     - name: admin
 ```
 
@@ -1089,43 +1103,27 @@ infrastructure:
 
 | Key        | Description                                                                        | Required |
 |------------|------------------------------------------------------------------------------------|:--------:|
-| name       | Name of the entity.                                                                | yes      |
-| exclude    | The entity does not exist in this view: any sentence on it is a `ViewError`.      |          |
+| name       | Name of an entity, or a pattern with `*` (`*`, `Device*`, `*Files`).               | yes      |
+| childs     | `true`: also includes the child entities (the targets of its `manyToOne` relations; recursively through the composite ones). |  |
 | filter     | The rows of the entity in the view: a condition on its properties and the [context](Context.md), added to every sentence on it. |  |
-| properties | Property views.                                                                    |          |
+| properties | The properties it includes. Without `properties`, all those of the domain.         |          |
 
-##### Exclude in Entity View
-
-An entity with **exclude** cannot be accessed when this view is used.
-
-```yaml
-infrastructure:
-  views:
-    ...
-    - name: collector
-      entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
-    ...
-```
+An entity that the view doesn't list doesn't exist in it: any sentence on it is a `ViewError`.
 
 #### Property View
 
 | Key         | Description                                                                                 | Required |
 |-------------|---------------------------------------------------------------------------------------------|:--------:|
-| name        | Name of a property of the domain, or of a new property.                                     | yes      |
-| exclude     | The property does not exist in this view.                                                   |          |
+| name        | Name of a property of the domain, a pattern with `*` (`"*"` for all), or a new property.    | yes      |
+| exclude     | The property does not exist in this view, even if a pattern includes it.                    |          |
 | default     | With `exclude`: the value every insert in the view writes in the hidden property.           |          |
 | readExp     | Read expression, resolved in the source: masks a property of the domain, or computes a new one. |      |
 | type        | Type of a new property (`string` by default).                                               |          |
 | length      | Length of a new property.                                                                   |          |
 | description | Description of a new property, for the metadata.                                            |          |
 
-The primary key and the properties of the relations the view keeps cannot be excluded.
+With `properties`, the entity has only the properties it lists; the primary key and the properties of the relations
+the view keeps are always there and cannot be excluded.
 
 ##### Exclude in Property View
 
@@ -1139,8 +1137,7 @@ infrastructure:
         ...
         - name: Users
           properties:
-            - name: created
-              readExp: date(created)
+            - name: "*"
             - name: email
               exclude: true
       ...
@@ -1159,9 +1156,47 @@ infrastructure:
         ...
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
       ...
+```
+
+#### Role
+
+A role of a view says which entities, rows and properties of the view it reads and writes. What it doesn't name
+doesn't exist for it. See [Roles](Roles.md).
+
+| Key      | Description                                                                 | Required |
+|----------|-----------------------------------------------------------------------------|:--------:|
+| name     | Name of the role (without `.`). The view `default` must have the role `owner`. | yes   |
+| extends  | Another role of the same view, whose entities it takes.                     |          |
+| entities | The entities of the view it accesses.                                       |          |
+
+| Key of an entity | Description |
+|------------|-------------|
+| name       | Name of an entity of the view, or a pattern with `*`. |
+| read       | `true`: it can read it. |
+| write      | `true`: it can write it. |
+| readExp    | The rows it reads: a condition on the properties of the entity and the context. Implies `read`. |
+| writeExp   | The rows it writes. Implies `write`; without it, the `readExp` is used. |
+| properties | The properties it accesses, each with `name` (or a pattern), `read` and `write`. Without `properties`, all those of the view. |
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }
+        - name: company
+          entities:
+            - { name: Companies, readExp: 'id == context.companyId', write: true }
+            - { name: Customers, readExp: 'companyId == context.companyId' }
 ```
 
 ### Paths

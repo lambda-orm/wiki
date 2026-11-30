@@ -21,7 +21,7 @@ kompilieren. Ein Fehler nennt die Abfrage: `Invalid application.queries: deviceW
 
 [`lambdaorm build`](../cli/Commands/Build.md) schreibt `queries.ts` in den Domänenpfad (standardmäßig `src/domain`),
 neben `model.ts`. λORM verwaltet die Datei und schreibt sie bei jedem Build neu; mit `--view` sind die Typen die, die
-die [View](../schema/Views.md) sieht.
+die [View](../schema/Views.md) (oder ihre [Rolle](../schema/Roles.md)) sieht.
 
 ```ts
 /** a device with its type and category */

@@ -1,12 +1,13 @@
 # Sichten {#views}
 
-Eine **Sicht** (View) ist eine Art, die Domäne zu sehen: dasselbe Schema, dieselben Quellen und Stages, mit nur einigen
-Entitäten, nur einigen Eigenschaften, neuen Eigenschaften, die durch einen Ausdruck berechnet werden, und Eigenschaften,
-die durch eine Maske gelesen werden. Ein Ausdruck mit `options.view` wird gegen **die Domäne seiner Sicht** kompiliert,
-als wäre sie die einzige. Die Datenbank ändert sich nicht.
+Eine **Sicht** (View) ist eine Art, die Domäne zu sehen: dasselbe Schema, dieselben Quellen und Stages, mit nur den
+Entitäten, die sie auflistet, nur einigen ihrer Eigenschaften, neuen Eigenschaften, die durch einen Ausdruck berechnet
+werden, und Eigenschaften, die durch eine Maske gelesen werden. Eine Sicht kann [Rollen](Roles.md) haben: was jede
+liest und schreibt und welche Zeilen. Ein Ausdruck mit `options.view` wird gegen **die Domäne seiner Sicht** (oder
+seiner Rolle) kompiliert, als wäre sie die einzige. Die Datenbank ändert sich nicht.
 
-Verwenden Sie eine Sicht, um jeder Art von Benutzer (Support, Analytics, ein Partner, eine öffentliche API) nur die Daten
-zu geben, die sie sehen soll, ohne ein zweites Modell und ohne Views in der Datenbank. Die Schlüssel von
+Verwenden Sie eine Sicht, um jeder Art von Benutzer (Support, Analyse, ein Partner, eine öffentliche API) nur die Daten
+zu geben, die er sehen soll, ohne ein zweites Modell und ohne Views der Datenbank. Die Schlüssel von
 `infrastructure.views` stehen in der [Definition](SchemaDefinition.md#view).
 
 ```yaml
@@ -14,13 +15,15 @@ infrastructure:
   views:
     - name: support
       entities:
+        - { name: Companies, childs: true }        # Companies und ihre Kinder (CompanyBranches...)
+        - { name: Order* }                         # Orders, OrderDetails...
         - name: Customers
           properties:
-            - { name: email, readExp: 'maskEmail(email)' }                 # masked
-            - { name: taxId, exclude: true }                                # not in the view
-            - { name: segment, exclude: true, default: '"retail"' }        # hidden, an insert writes it
-            - { name: label, type: string, readExp: 'name + " <" + email + ">"' }   # new, read only
-        - { name: Invoices, exclude: true }                                 # the entity doesn't exist in the view
+            - { name: "*" }                                                 # alle ihre Eigenschaften...
+            - { name: email, readExp: 'maskEmail(email)' }                  # ...mit maskierter email
+            - { name: taxId, exclude: true }                                # ...außer taxId
+            - { name: segment, exclude: true, default: '"retail"' }        # verborgen, ein Insert schreibt sie
+            - { name: label, type: string, readExp: 'name + " <" + email + ">"' }   # neu, nur lesbar
 ```
 
 ```ts
@@ -28,31 +31,87 @@ await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support
 await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
-## Die Sicht `default` {#the-view-default}
+## Die Sicht `default` und ihre Rolle `owner` {#the-view-default-and-its-role-owner}
 
-`default` **ist die Domäne**: die Sicht einer Abfrage ohne `options.view`. Sie ist immer vorhanden (λORM fügt sie hinzu,
-wenn das Schema sie nicht schreibt) und kann keine Entitäten ändern.
+Jedes Schema hat die Sicht `default` mit allen Entitäten und darin die Rolle `owner`, die alles liest und schreibt:
 
-## Entitäten und Eigenschaften {#entities-and-properties}
+```yaml
+infrastructure:
+  views:
+    - name: default
+      entities:
+        - { name: "*" }
+      roles:
+        - name: owner
+          entities:
+            - { name: "*", read: true, write: true }
+```
+
+- `lambdaorm init` und ein `pull`, der ein neues Schema schreibt, schreiben sie so.
+- Hat das Schema sie nicht (oder schreibt `- name: default` ohne Rollen), **nimmt** λORM sie beim Laden des Schemas
+  **an** oder vervollständigt sie.
+- Eine Abfrage ohne `options.view` oder mit `view: 'default'` verwendet `default.owner`: die ganze Domäne, ohne
+  Einschränkungen.
+- Sie kann anders geschrieben werden (eingeschränkt oder mit mehr Rollen); mit Rollen geschrieben, muss eine davon
+  `owner` sein.
+
+## Entitäten {#entities}
+
+`entities` listet **die Entitäten auf, die die Sicht enthält**. Eine Entität, die nicht aufgelistet ist (weder per
+Name noch per Muster noch per `childs`), **existiert in der Sicht nicht**: jeder Satz über sie, ein `include` von ihr
+oder eine Beziehung zu ihr ist ein `ViewError`.
+
+```yaml
+entities:
+  - { name: Countries }                 # eine Entität
+  - { name: AreaType* }                 # ein Muster: AreaTypes, AreaTypeCases, AreaTypeScenes...
+  - { name: "*Files" }                  # ein Muster: AreaFiles, DeviceFiles...
+  - { name: Properties, childs: true }  # Properties und ihre Kind-Entitäten
+```
+
+| Schlüssel | Beschreibung |
+| --- | --- |
+| `name` | Eine Entität der Domäne oder ein Muster mit `*` an beliebiger Stelle (`*`, `Area*`, `*Files`). Ein einzelnes `*` ist die ganze Domäne. |
+| `childs` | `true`: auch die **Kind-Entitäten** der genannten. |
+| `properties` | Die Eigenschaften, die sie enthält, maskiert, verbirgt oder hinzufügt. Ohne `properties` alle der Domäne. |
+| `filter` | Die Zeilen der Entität für alle Rollen der Sicht: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md). |
+
+Eine Kind-Entität ist das Ziel einer `manyToOne`-Beziehung der Entität (die Sammlung: `Companies.branches` →
+`CompanyBranches`). Über eine **`composite`**-Beziehung wird **rekursiv** gefolgt (die composite Kinder eines composite
+Kindes kommen auch hinzu); über eine Beziehung, die nicht composite ist, **nur diese Entität** (eine Ebene). Um die
+Kinder eines Kindes einzuschließen, das nicht composite ist, nennen Sie es ebenfalls mit `childs: true`.
+
+- Mehrere Einträge für dieselbe Entität (per Name und per Muster) addieren sich; ihre `properties` und ihren `filter`
+  gibt der spezifischste (der genaue Name gewinnt gegen ein Muster).
+- Ein Muster, das keine Entität findet, oder ein Name, der nicht existiert, ist ein `SchemaError`.
+- Abstrakte Entitäten werden nicht abgefragt und müssen nicht aufgelistet werden: die Entität, die eine erweitert, hat
+  ihre geerbten Eigenschaften.
+- Eine Sicht ohne `entities` (eine, die nur `pii` oder Rollen hat) hat alle Entitäten der Domäne.
+
+## Eigenschaften {#properties}
+
+Ohne `properties` hat die Entität in der Sicht alle Eigenschaften der Domäne. Mit `properties` **nur die aufgelisteten**
+(per Name oder Muster), jede in einem dieser Fälle:
 
 | In der Sicht | Wirkung |
 | --- | --- |
-| Eine Entität mit `exclude: true` | Sie existiert nicht: Jede Anweisung auf ihr, ein `include` von ihr oder eine Beziehung zu ihr ist ein `ViewError` |
-| Eine Eigenschaft mit `exclude: true` | Nicht in „allen Feldern“; sie zu nennen ist der Fehler einer Eigenschaft, die nicht existiert |
-| Eine Eigenschaft mit `exclude: true` und `default` | Verborgen, und jeder Insert in der Sicht schreibt sie mit diesem Wert (oder dem Default der Domäne), egal was die Daten bringen |
-| Eine Eigenschaft der Domäne mit `readExp` | **Maskiert**: wird durch den Ausdruck gelesen, auch in Filtern und Sortierungen („was man sieht, wird gefiltert“); wird mit ihrem echten Wert geschrieben |
+| Enthalten: eine Eigenschaft der Domäne oder ein Muster (`{ name: "*" }` für alle) | Die Eigenschaft, wie sie ist |
+| Nicht aufgelistet | Existiert nicht: nicht in „allen Feldern"; sie zu nennen ist der Fehler einer Eigenschaft, die nicht existiert |
+| `exclude: true` | Existiert nicht, auch wenn ein Muster sie enthält (`"*"` außer `taxId`) |
+| `exclude: true` und `default` | Verborgen, und jeder Insert in der Sicht schreibt sie mit diesem Wert (oder dem Default der Domäne), egal was die Daten bringen |
+| Eine Eigenschaft der Domäne mit `readExp` | **Maskiert**: durch den Ausdruck gelesen, auch in Filtern und Sortierungen („was man sieht, wird gefiltert"); mit ihrem echten Wert geschrieben |
 | Eine neue Eigenschaft mit `readExp` (und `type`) | In der Quelle berechnet; nur lesbar |
 
-Der Primärschlüssel und die Schlüssel der Beziehungen, die die Sicht behält, können nicht ausgeschlossen werden (um eine
-Beziehung zu verbergen, schließen Sie die Entität aus, zu der sie führt). Eine verborgene Eigenschaft, die `required` ist
-und keinen `default` hat, lässt jeden Insert in der Sicht in der Datenbank fehlschlagen: Geben Sie ihr einen `default`.
-Eine Sicht, die etwas nennt, das nicht existiert, ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim
-Laden des Schemas ein `SchemaError`.
+Der Primärschlüssel und die Schlüssel der Beziehungen, die die Sicht behält, sind immer da, auch wenn sie nicht
+aufgelistet sind, und können nicht ausgeschlossen werden (um eine Beziehung zu verbergen, wird die Zielentität nicht
+eingeschlossen). Eine verborgene Eigenschaft, die `required` ist und keinen `default` hat, lässt jeden Insert in der
+Sicht in der Datenbank fehlschlagen: geben Sie ihr einen `default`. Eine Sicht, die etwas nennt, das nicht existiert,
+ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim Laden des Schemas ein `SchemaError`.
 
 ## Personenbezogene Daten (PII) {#personal-data-pii}
 
-Eine Eigenschaft der Domäne gibt an, welche Art personenbezogener Daten sie ist, und eine Sicht maskiert, hasht oder
-schließt **alle davon** aus, ohne sie zu nennen:
+Eine Eigenschaft der Domäne sagt, welche Art personenbezogener Daten sie ist, und eine Sicht maskiert, hasht oder
+schließt **alle** aus, ohne sie zu nennen:
 
 ```yaml
 domain:
@@ -65,45 +124,96 @@ domain:
 infrastructure:
   views:
     - { name: support, pii: mask }
-    - { name: analytics, pii: hash }       # with LAMBDAORM_HASH_KEY when it is defined
+    - { name: analytics, pii: hash }       # mit LAMBDAORM_HASH_KEY, wenn sie definiert ist
     - { name: public, pii: exclude }
 ```
 
-| `pii` der Eigenschaft | Maske bei `pii: mask` |
+| `pii` der Eigenschaft | Maske von `pii: mask` |
 | --- | --- |
 | `email` | `maskEmail` |
 | `phone`, `card`, `id` | `maskLeft(x, 4)` |
 | `name` | `maskRight(x, 1)` |
-| ein anderer | `mask` |
+| ein anderes | `mask` |
 
-Was die Sicht über eine Eigenschaft sagt, hat Vorrang vor ihrem `pii`; die Schlüssel bleiben. Die Sicht `default` sieht
-die personenbezogenen Daten so, wie sie sind.
+Was die Sicht über eine Eigenschaft sagt, gewinnt gegen ihr `pii`; die Schlüssel bleiben. Die Sicht `default` sieht die
+personenbezogenen Daten, wie sie sind.
 
 ## Maskierungsfunktionen {#mask-functions}
 
-Es sind Funktionen der Abfragesprache, die in jede Datenbank mit demselben Ergebnis übersetzt werden, das sie im
-Speicher liefern:
+Es sind Funktionen der Abfragesprache, für jede Engine übersetzt, mit demselben Ergebnis wie im Speicher:
 
 | Funktion | Ergebnis |
 | --- | --- |
-| `mask(x)` | Ein Viertel jeder Seite sichtbar (höchstens 3), der Rest `*`; bei weniger als 4 Zeichen alles `*` |
+| `mask(x)` | Ein Viertel jeder Seite sichtbar (höchstens 3), der Rest `*`; weniger als 4 Zeichen, alles `*` |
 | `maskLeft(x, n)` / `maskRight(x, n)` | Alles außer den letzten / den ersten `n` |
-| `maskEmail(x)` | Das erste Zeichen des Benutzers und die Domain: `f*****@x.com` |
-| `hash(x, key?)` | SHA-256 hexadezimal; mit einem Schlüssel HMAC-SHA256. Ohne Schlüssel wird es auf PostgreSQL, MySQL, MariaDB, SQL Server und Oracle übersetzt; mit Schlüssel nur auf PostgreSQL (`pgcrypto`). Auf MongoDB und SQLite ist es beim Kompilieren der Abfrage ein Fehler |
+| `maskEmail(x)` | Das erste Zeichen des Benutzers und der Domain: `f*****@x.com` |
+| `hash(x, key?)` | SHA-256 hexadezimal; mit Schlüssel HMAC-SHA256. Ohne Schlüssel wird es auf PostgreSQL, MySQL, MariaDB, SQL Server und Oracle übersetzt; mit Schlüssel nur auf PostgreSQL (`pgcrypto`). Auf MongoDB und SQLite ist es beim Kompilieren der Abfrage ein Fehler |
+
+## Rollen {#roles}
+
+Eine Sicht kann [Rollen](Roles.md) haben. Dann nennt eine Abfrage die Sicht **und** die Rolle,
+`options.view: 'view.role'`, und wird gegen die Domäne der Rolle kompiliert: nur die Entitäten und Eigenschaften, auf
+die sie zugreift, mit den Filtern ihrer Zeilen.
+
+```yaml
+views:
+  - name: crm
+    entities:
+      - { name: Companies, childs: true }
+      - { name: Customers }
+    roles:
+      - name: admin
+        entities:
+          - { name: "*", read: true, write: true }
+      - name: company
+        entities:
+          - { name: Customers, readExp: 'companyId == context.companyId' }
+```
+
+```ts
+await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+```
 
 ## Die gesamte API {#the-whole-api}
 
-`orm.metadata`, `model`, `parameters`, `constraints` und `plan` nehmen `options.view` entgegen;
-`orm.state.getSchemaDomain(view)` liefert die Domäne der Sicht; eine Transaktion, ihre Skripte und Listener erben ihre
-Sicht; ein Repository nimmt eine entgegen (`new CustomersRepository(stage, orm, view)`), und `lambdaorm build --view`
-erzeugt das Modell und die Repositories einer Sicht.
+`options.view` ist der Name einer Sicht (`support`) oder einer Sicht und einer Rolle (`crm.company`):
+
+| Wo | Sicht |
+| --- | --- |
+| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, oder `default.owner` ohne Sicht |
+| Eine Transaktion | die ihrer `options`; was darin läuft, **erbt sie** (wie den Stage und den Kontext) |
+| Ein Skript | die des Skripts, von seinen Abfragen geerbt |
+| Ein Listener | **`default.owner`**, mit dem Stage, dem Kontext und der Transaktion des Satzes, der ihn auslöst: was er schreibt, gehört dem Schema, nicht der Rolle (ein Audit-Listener schreibt `AuditLogs`, auch wenn die Rolle es nicht kann) |
+| Ein Repository | die, die es beim Erzeugen erhält (`new CustomersRepository(stage, orm, 'crm.company')`) |
+
+`orm.metadata`, `model`, `parameters`, `constraints` und `plan` nehmen `options.view`; `orm.state.getSchemaDomain(view)`
+liefert die Domäne der Sicht oder der Rolle, und `lambdaorm build --view` erzeugt das Modell und die Repositories einer
+Sicht oder einer Rolle (`--view crm.company`, oder `--view crm --all-roles` für alle; siehe
+[Rollen](Roles.md#generated-code)). Alle Sichten und Rollen werden beim Laden des Schemas berechnet, nicht bei der
+ersten Verwendung.
 
 ## Was eine Sicht nicht einschränkt {#what-a-view-does-not-restrict}
 
-- **Wer die Sicht wählt:** in der Bibliothek, wer sie aufruft (er kann `default` anfordern); im Data Gateway das
-  Gateway, anhand der Anmeldeinformation oder der Claims.
-- **Die Aktionen:** Eine Sicht ist nicht schreibgeschützt; `insert`, `update` und `delete` auf ihren Entitäten sind
-  erlaubt. Sie werden durch die Berechtigungen des Gateways oder durch die Anwendung begrenzt.
-- **Die Stage-Befehle** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) arbeiten auf dem gesamten Schema: Sie
-  dienen der Administration, nicht dem, der eine Sicht verwendet.
-- **Die Zeilen:** Eine Sicht sieht alle, sofern ihr [Filter](Context.md) sie nicht mit dem Kontext begrenzt.
+- **Wer die Sicht und die Rolle wählt:** in der Bibliothek, wer sie aufruft (er kann `default.owner` verlangen); im
+  Data Gateway das Gateway, aus den Zugangsdaten oder den Claims.
+- **Die Aktionen einer Sicht ohne Rollen:** `insert`, `update` und `delete` auf ihren Entitäten sind erlaubt. Um sie
+  einzuschränken, geben Sie der Sicht [Rollen](Roles.md).
+- **Die Stage-Befehle** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) arbeiten mit dem ganzen Schema: sie
+  sind Administration, nicht für jemanden, der eine Sicht verwendet.
+- **Die Zeilen:** eine Sicht sieht alle, es sei denn, ihr [Filter](Context.md) oder der `readExp` ihrer Rolle schränkt
+  sie ein.
+
+## Von den Ausschluss-Sichten {#from-the-views-of-exclusion}
+
+Bis `@lambdaorm/lib` 3.x listete eine Sicht auf, was sich **änderte**: eine nicht aufgelistete Entität war da, und
+`exclude: true` nahm sie heraus. Ab 4.0.0:
+
+| Vorher | Jetzt |
+| --- | --- |
+| Eine nicht aufgelistete Entität: ist da | Eine nicht aufgelistete Entität: **ist nicht da**. Für alle: `{ name: "*" }` |
+| `{ name: Invoices, exclude: true }` | Nicht aufgelistet (oder `"*"` und die aufgelistet, die da sind). `exclude` auf einer Entität ist ein `SchemaError`, der es erklärt |
+| `properties` mit nur den Änderungen (Masken, `exclude`, neue): die anderen Eigenschaften waren da | `properties` ist die Liste der enthaltenen: `{ name: "*" }` hinzufügen, um die anderen zu behalten |
+| `options.view: 'support'` | Gleich, wenn die Sicht keine Rollen hat; mit Rollen `'support.role'` |
+| `- name: default` allein, oder keine Sicht `default` | Gleich: λORM nimmt sie an (oder vervollständigt sie) mit `"*"` und der Rolle `owner` |
+| `options.view: 'default'` | Gleich: es ist `default.owner` |

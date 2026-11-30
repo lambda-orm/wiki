@@ -21,6 +21,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 | Ausdruck | Liest den Kontext |
 | --- | --- |
 | `filter` einer Sicht und eines Mappings | ja; ein fehlender Wert ist ein Fehler |
+| `readExp` und `writeExp` einer [Rolle](Roles.md) | ja; ein fehlender Wert ist ein Fehler |
 | `default` einer Eigenschaft, die eine Sicht verbirgt | ja |
 | `default`, `writeValue` und `constraints` der Domäne | ja; ein fehlender Wert ist `null` |
 | `readExp` (Domäne und Sicht) | ja, als Parameter |
@@ -39,6 +40,7 @@ views:
       - name: Orders
         filter: 'regionId == context.region'                               # its rows
         properties:
+          - { name: "*" }
           - { name: tenantId, exclude: true, default: 'context.tenant' }   # an insert writes its tenant
 ```
 
@@ -53,7 +55,8 @@ views:
 - Er wird beim Laden des Schemas validiert: Er muss kompilieren und darf nur Eigenschaften der Entität und `context`
   verwenden.
 
-Die Sicht `default` ist die Domäne und hat keinen Filter. Der `filter` eines Mappings (`mappings[].entities[].filter`)
+Der `filter` einer Sicht gilt für alle ihre Rollen; jede [Rolle](Roles.md) fügt eigene Filter hinzu, einen für die
+Zeilen, die sie liest (`readExp`), und einen für die, die sie schreibt (`writeExp`). Die Sicht `default` ist die Domäne und hat keinen Filter. Der `filter` eines Mappings (`mappings[].entities[].filter`)
 funktioniert genauso, für jede Sicht, und kann ebenfalls `context` lesen:
 
 ```yaml
@@ -70,4 +73,4 @@ mappings:
 Wie die Sicht wird auch der Kontext von dem gewählt, der die Bibliothek aufruft; λORM garantiert, dass eine Abfrage ihn
 weder ändern noch umgehen kann. Im [Data Gateway](../data-gateway/index.md) baut das Gateway ihn aus der Identität des
 Aufrufers auf und verwirft jeden `context`, den ein Client sendet: Dort ist er eine Sicherheitsgrenze. Siehe
-[Sichten](Views.md).
+[Sichten](Views.md) und [Rollen](Roles.md).

@@ -65,6 +65,8 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 
 - [Vistas](schema/Views.md): restringen entidades y propiedades, las enmascaran, agregan calculadas y marcan los datos
   personales (PII).
+- [Roles](schema/Roles.md): qué lee y escribe cada rol de una vista, qué filas y qué propiedades; se verifica al
+  construir la sentencia y se ve en `orm.plan`.
 - [Contexto y filtros de filas](schema/Context.md): quién ejecuta una consulta y las filas que ve cada vista.
 - El [Data Gateway](data-gateway/Security.md): credenciales con permisos y una auditoría de cada escritura.
 

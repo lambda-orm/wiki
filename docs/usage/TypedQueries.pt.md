@@ -21,7 +21,7 @@ Um erro nomeia a consulta: `Invalid application.queries: deviceWithType: …`.
 
 [`lambdaorm build`](../cli/Commands/Build.md) escreve `queries.ts` no caminho do domínio (por padrão `src/domain`), ao
 lado de `model.ts`. O λORM gerencia o arquivo e o reescreve a cada build; com `--view`, os tipos são os que a
-[view](../schema/Views.md) vê.
+[view](../schema/Views.md) (ou seu [papel](../schema/Roles.md)) vê.
 
 ```ts
 /** a device with its type and category */

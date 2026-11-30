@@ -124,7 +124,7 @@ infrastructure:
       pii: mask | hash | exclude
       entities:
         - name: string
-          exclude: boolean
+          childs: boolean
           filter: expression
           properties:
             - name: string
@@ -133,6 +133,19 @@ infrastructure:
               default: expression
               type: string
               length: number
+      roles:
+        - name: string
+          extends: string
+          entities:
+            - name: string
+              read: boolean
+              write: boolean
+              readExp: expression
+              writeExp: expression
+              properties:
+                - name: string
+                  read: boolean
+                  write: boolean
               description: string
   paths:
     src: string
@@ -726,7 +739,7 @@ application:
 | mappings      | Cómo se mapean las entidades a las tablas o colecciones de las bases de datos (o a las rutas de una API). |
 | sources       | Las bases de datos (o APIs REST) y sus conexiones.                          |
 | stages        | Escenarios que deciden de qué fuente se lee y en qué fuente se escribe cada entidad, y los datos con los que empiezan. |
-| views         | Formas de ver el dominio: solo algunas entidades y propiedades, propiedades enmascaradas o calculadas, filas filtradas. |
+| views         | Formas de ver el dominio: solo algunas entidades y propiedades, propiedades enmascaradas o calculadas, filas filtradas, y roles que las leen y escriben. |
 | paths         | Carpetas donde se escriben los archivos generados, el estado del ORM y los logs. |
 | outbox        | Los cambios de los datos, escritos en la misma transacción, para que un dispatcher los entregue. |
 | migrations    | El historial de las migraciones en la base de datos, para `lambdaorm migrate`. |
@@ -1046,18 +1059,22 @@ infrastructure:
 
 ### Vista {#view}
 
-Una vista es una forma de ver el dominio: solo algunas entidades y propiedades, propiedades enmascaradas o calculadas, y filas filtradas.
-Una consulta usa la vista indicada en la opción `view`; sin ella, usa la vista `default`, que es el dominio y no se puede cambiar.
-Las entidades que una vista no enumera se ven tal como están en el dominio.
-[Vistas](Views.md) las explica en profundidad.
+Una vista es una forma de ver el dominio: solo las entidades que lista y algunas de sus propiedades, propiedades
+enmascaradas o calculadas, filas filtradas y, opcionalmente, roles que dicen qué lee y escribe cada uno.
+Una consulta usa la vista indicada en la opción `view` (`vista` o `vista.rol`); sin ella, usa `default.owner`, el
+dominio completo. Si el schema no tiene la vista `default`, λORM la asume con todas las entidades y el rol `owner`.
+[Vistas](Views.md) y [Roles](Roles.md) las explican en profundidad.
 
-| Clave    | Descripción                                                                 | Obligatorio |
+| Clave    | Descripción                                                                 | Requerido |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Nombre de la vista.                                                         | sí       |
-| pii      | Lo que hace la vista con cada propiedad del dominio que tiene `pii`: `mask`, `hash` o `exclude`. |  |
-| entities | Vistas de entidad.                                                          |          |
+| name     | Nombre de la vista (sin `.`).                                               | sí       |
+| pii      | Qué hace la vista con cada propiedad del dominio que tiene `pii`: `mask`, `hash` o `exclude`. |  |
+| entities | Las entidades que incluye la vista. Sin `entities`, todas las del dominio.  |          |
+| roles    | Los [roles](#role) de la vista. Con roles, una consulta tiene que nombrar uno (`vista.rol`). |   |
 
-En el siguiente ejemplo, la vista **support** enmascara `apiKey`, muestra `created` sin la hora y oculta `email`, la vista **collector** no puede acceder a usuarios ni grupos, y la vista **admin**, sin entidades, ve todo el dominio.
+En el siguiente ejemplo, la vista **support** incluye los dispositivos y los usuarios, enmascara `apiKey`, muestra
+`created` sin la hora y no incluye `email`; la vista **collector** incluye solo las entidades de los dispositivos
+(`Device*`), y la vista **admin**, sin entidades, ve todo el dominio.
 
 ```yaml
 infrastructure:
@@ -1066,70 +1083,51 @@ infrastructure:
       entities:
         - name: Devices
           properties:
+            - name: "*"
             - name: apiKey
               readExp: '"***"'
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
             - name: email
               exclude: true
     - name: collector
       entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
+        - name: Device*
     - name: admin
 ```
 
 #### Vista de entidad {#entity-view}
 
-| Clave      | Descripción                                                                        | Obligatorio |
+| Clave      | Descripción                                                                        | Requerido |
 |------------|------------------------------------------------------------------------------------|:--------:|
-| name       | Nombre de la entidad.                                                              | sí       |
-| exclude    | La entidad no existe en esta vista: cualquier sentencia sobre ella es un `ViewError`. |       |
-| filter     | Las filas de la entidad en la vista: una condición sobre sus propiedades y el [contexto](Context.md), que se añade a cada sentencia sobre ella. |  |
-| properties | Vistas de propiedad.                                                               |          |
+| name       | Nombre de una entidad, o un patrón con `*` (`*`, `Device*`, `*Files`).             | sí       |
+| childs     | `true`: incluye también las entidades hijas (las de destino de sus relaciones `manyToOne`; recursivamente por las composite). |  |
+| filter     | Las filas de la entidad en la vista: una condición sobre sus propiedades y el [contexto](Context.md), agregada a toda sentencia sobre ella. |  |
+| properties | Las propiedades que incluye. Sin `properties`, todas las del dominio.              |          |
 
-##### Exclude en la vista de entidad {#exclude-in-entity-view}
-
-No se puede acceder a una entidad con **exclude** cuando se usa esta vista.
-
-```yaml
-infrastructure:
-  views:
-    ...
-    - name: collector
-      entities:
-        - name: Users
-          exclude: true
-        - name: Groups
-          exclude: true
-        - name: GroupUsers
-          exclude: true
-    ...
-```
+Una entidad que la vista no lista no existe en ella: toda sentencia sobre ella es un `ViewError`.
 
 #### Vista de propiedad {#property-view}
 
-| Clave       | Descripción                                                                                 | Obligatorio |
+| Clave       | Descripción                                                                                 | Requerido |
 |-------------|---------------------------------------------------------------------------------------------|:--------:|
-| name        | Nombre de una propiedad del dominio, o de una propiedad nueva.                              | sí       |
-| exclude     | La propiedad no existe en esta vista.                                                       |          |
-| default     | Con `exclude`: el valor que cada insert en la vista escribe en la propiedad oculta.         |          |
-| readExp     | Expresión de lectura, resuelta en la fuente: enmascara una propiedad del dominio, o calcula una nueva. |  |
+| name        | Nombre de una propiedad del dominio, un patrón con `*` (`"*"` para todas) o una propiedad nueva. | sí  |
+| exclude     | La propiedad no existe en esta vista, aunque un patrón la incluya.                          |          |
+| default     | Con `exclude`: el valor que todo insert en la vista escribe en la propiedad oculta.         |          |
+| readExp     | Expresión de lectura, resuelta en la fuente: enmascara una propiedad del dominio o calcula una nueva. |  |
 | type        | Tipo de una propiedad nueva (`string` por defecto).                                         |          |
-| length      | Longitud de una propiedad nueva.                                                            |          |
+| length      | Largo de una propiedad nueva.                                                               |          |
 | description | Descripción de una propiedad nueva, para los metadatos.                                     |          |
 
-La clave primaria y las propiedades de las relaciones que la vista conserva no se pueden excluir.
+Con `properties`, la entidad tiene solo las propiedades que lista; la clave primaria y las propiedades de las
+relaciones que la vista mantiene están siempre y no se pueden excluir.
 
 ##### Exclude en la vista de propiedad {#exclude-in-property-view}
 
-No se puede acceder a una propiedad con **exclude** cuando se usa esta vista.
+Una propiedad con **exclude** no se puede acceder cuando se usa esta vista.
 
 ```yaml
 infrastructure:
@@ -1139,8 +1137,7 @@ infrastructure:
         ...
         - name: Users
           properties:
-            - name: created
-              readExp: date(created)
+            - name: "*"
             - name: email
               exclude: true
       ...
@@ -1148,7 +1145,7 @@ infrastructure:
 
 ##### Expresión de lectura en la vista de propiedad {#read-expression-in-property-view}
 
-Con **readExp**, en las consultas de lectura se devuelve el resultado de la expresión en lugar del valor guardado, y los filtros y ordenamientos también la usan.
+Con **readExp**, las consultas de lectura devuelven el resultado de la expresión en lugar del valor guardado, y los filtros y ordenamientos también lo usan.
 En este ejemplo `created` se devuelve como fecha, sin la hora:
 
 ```yaml
@@ -1159,9 +1156,47 @@ infrastructure:
         ...
         - name: Users
           properties:
+            - name: "*"
             - name: created
               readExp: date(created)
       ...
+```
+
+#### Rol {#role}
+
+Un rol de una vista dice qué entidades, filas y propiedades de la vista lee y escribe. Lo que no nombra no existe para
+él. Ver [Roles](Roles.md).
+
+| Clave    | Descripción                                                                 | Requerido |
+|----------|-----------------------------------------------------------------------------|:--------:|
+| name     | Nombre del rol (sin `.`). La vista `default` tiene que tener el rol `owner`. | sí      |
+| extends  | Otro rol de la misma vista, cuyas entidades toma.                           |          |
+| entities | Las entidades de la vista a las que accede.                                 |          |
+
+| Clave de una entidad | Descripción |
+|------------|-------------|
+| name       | Nombre de una entidad de la vista, o un patrón con `*`. |
+| read       | `true`: puede leerla. |
+| write      | `true`: puede escribirla. |
+| readExp    | Las filas que lee: una condición sobre las propiedades de la entidad y el contexto. Implica `read`. |
+| writeExp   | Las filas que escribe. Implica `write`; sin él, se usa el `readExp`. |
+| properties | Las propiedades a las que accede, cada una con `name` (o un patrón), `read` y `write`. Sin `properties`, todas las de la vista. |
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }
+        - name: company
+          entities:
+            - { name: Companies, readExp: 'id == context.companyId', write: true }
+            - { name: Customers, readExp: 'companyId == context.companyId' }
 ```
 
 ### Paths {#paths}

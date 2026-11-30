@@ -26,8 +26,13 @@ export class ProductRepository extends Repository<Product, QryProduct> {
 ```
 
 Der Konstruktor erhält den Stage (optional: der Standard-Stage, wenn weggelassen) und optional die `orm`-Instanz und
-die [View](../schema/Views.md), die seine Abfragen verwenden. Mit `lambdaorm build --view <Name>` ist die View der
-Standardwert des erzeugten Konstruktors.
+die [View](../schema/Views.md), die seine Abfragen verwenden (`view` oder `view.role`). Mit `lambdaorm build --view <Name>`
+ist die View der Standardwert des erzeugten Konstruktors.
+
+Mit einer [Rolle](../schema/Roles.md) (`lambdaorm build --view crm.customer`) hat jedes Repository die Methoden, die die
+Rolle mit seiner Entität erlaubt: eine, die sie liest und schreibt, erweitert `Repository`; eine, die sie nur liest,
+`ReadRepository` (`list`, `distinct`, `first`, `last`, `query`); eine, die sie nur schreibt, `WriteRepository`
+(`insert`, `bulkInsert`, `update`, `delete`).
 
 ## Beispiel {#example}
 

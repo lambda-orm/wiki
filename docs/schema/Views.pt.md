@@ -1,12 +1,13 @@
 # Visões {#views}
 
-Uma **visão** (view) é uma forma de ver o domínio: o mesmo esquema, as mesmas fontes e stages, com apenas algumas
-entidades, apenas algumas propriedades, propriedades novas calculadas por uma expressão e propriedades lidas através de
-uma máscara. Uma expressão com `options.view` é compilada contra **o domínio da sua visão**, como se fosse o único. O
+Uma **visão** (view) é uma forma de ver o domínio: o mesmo esquema, as mesmas fontes e stages, com apenas as entidades
+que lista, apenas algumas de suas propriedades, propriedades novas calculadas por uma expressão e propriedades lidas
+através de uma máscara. Uma visão pode ter [papéis](Roles.md): o que cada um lê e escreve, e quais linhas. Uma
+expressão com `options.view` é compilada contra **o domínio da sua visão** (ou do seu papel), como se fosse o único. O
 banco de dados não muda.
 
-Use uma visão para dar a cada tipo de usuário (suporte, analytics, um parceiro, uma API pública) apenas os dados que ele
-deve ver, sem um segundo modelo e sem visões no banco de dados. As chaves de `infrastructure.views` estão na
+Use uma visão para dar a cada tipo de usuário (suporte, análise, um parceiro, uma API pública) apenas os dados que ele
+deve ver, sem um segundo modelo e sem views do banco de dados. As chaves de `infrastructure.views` estão na
 [Definição](SchemaDefinition.md#view).
 
 ```yaml
@@ -14,13 +15,15 @@ infrastructure:
   views:
     - name: support
       entities:
+        - { name: Companies, childs: true }        # Companies e suas filhas (CompanyBranches...)
+        - { name: Order* }                         # Orders, OrderDetails...
         - name: Customers
           properties:
-            - { name: email, readExp: 'maskEmail(email)' }                 # masked
-            - { name: taxId, exclude: true }                                # not in the view
-            - { name: segment, exclude: true, default: '"retail"' }        # hidden, an insert writes it
-            - { name: label, type: string, readExp: 'name + " <" + email + ">"' }   # new, read only
-        - { name: Invoices, exclude: true }                                 # the entity doesn't exist in the view
+            - { name: "*" }                                                 # todas as suas propriedades...
+            - { name: email, readExp: 'maskEmail(email)' }                  # ...com email mascarado
+            - { name: taxId, exclude: true }                                # ...menos taxId
+            - { name: segment, exclude: true, default: '"retail"' }        # oculta, um insert a escreve
+            - { name: label, type: string, readExp: 'name + " <" + email + ">"' }   # nova, somente leitura
 ```
 
 ```ts
@@ -28,30 +31,84 @@ await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support
 await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
-## A visão `default` {#the-view-default}
+## A visão `default` e seu papel `owner` {#the-view-default-and-its-role-owner}
 
-`default` **é o domínio**: a visão de uma consulta sem `options.view`. Ela sempre existe (o λORM a adiciona quando o
-esquema não a escreve) e não pode alterar entidades.
+Todo esquema tem a visão `default` com todas as entidades e, dentro dela, o papel `owner`, que lê e escreve tudo:
 
-## Entidades e propriedades {#entities-and-properties}
+```yaml
+infrastructure:
+  views:
+    - name: default
+      entities:
+        - { name: "*" }
+      roles:
+        - name: owner
+          entities:
+            - { name: "*", read: true, write: true }
+```
+
+- `lambdaorm init` e um `pull` que escreve um esquema novo a escrevem assim.
+- Se o esquema não a tem (ou escreve `- name: default` sem papéis), o λORM a **assume**, ou a completa, ao carregar o
+  esquema.
+- Uma consulta sem `options.view`, ou com `view: 'default'`, usa `default.owner`: o domínio inteiro, sem restrições.
+- Pode ser escrita de outra forma (restrita, ou com mais papéis); escrita com papéis, um deles tem que ser `owner`.
+
+## Entidades {#entities}
+
+`entities` lista **as entidades que a visão inclui**. Uma entidade que não está listada (por nome, por padrão nem por
+`childs`) **não existe** na visão: toda sentença sobre ela, um `include` dela ou uma relação para ela é um
+`ViewError`.
+
+```yaml
+entities:
+  - { name: Countries }                 # uma entidade
+  - { name: AreaType* }                 # um padrão: AreaTypes, AreaTypeCases, AreaTypeScenes...
+  - { name: "*Files" }                  # um padrão: AreaFiles, DeviceFiles...
+  - { name: Properties, childs: true }  # Properties e suas entidades filhas
+```
+
+| Chave | Descrição |
+| --- | --- |
+| `name` | Uma entidade do domínio, ou um padrão com `*` em qualquer parte (`*`, `Area*`, `*Files`). Um `*` sozinho é o domínio inteiro. |
+| `childs` | `true`: também as **entidades filhas** das que nomeia. |
+| `properties` | As propriedades que inclui, mascara, oculta ou adiciona. Sem `properties`, todas as do domínio. |
+| `filter` | As linhas da entidade para todos os papéis da visão: uma condição sobre suas propriedades e o [contexto](Context.md). |
+
+Uma entidade filha é o destino de uma relação `manyToOne` da entidade (a coleção: `Companies.branches` →
+`CompanyBranches`). Por uma relação **`composite`** ela é seguida **recursivamente** (as filhas composite de uma filha
+composite também entram); por uma relação que não é composite, **apenas essa entidade** (um nível). Para incluir as
+filhas de uma filha que não é composite, nomeie-a também com `childs: true`.
+
+- Várias entradas para a mesma entidade (por nome e por padrão) se somam; suas `properties` e seu `filter` são dados
+  pela mais específica (o nome exato ganha de um padrão).
+- Um padrão que não encontra nenhuma entidade, ou um nome que não existe, é um `SchemaError`.
+- As entidades abstratas não são consultadas e não precisam ser listadas: a entidade que estende uma tem suas
+  propriedades herdadas.
+- Uma visão sem `entities` (uma que só tem `pii` ou papéis) tem todas as entidades do domínio.
+
+## Propriedades {#properties}
+
+Sem `properties`, a entidade tem na visão todas as propriedades do domínio. Com `properties`, **apenas as que lista**
+(por nome ou padrão), cada uma em um destes casos:
 
 | Na visão | Efeito |
 | --- | --- |
-| Uma entidade com `exclude: true` | Não existe: qualquer sentença sobre ela, um `include` dela ou uma relação para ela é um `ViewError` |
-| Uma propriedade com `exclude: true` | Fora de "todos os campos"; nomeá-la é o erro de uma propriedade que não existe |
-| Uma propriedade com `exclude: true` e `default` | Oculta, e cada insert na visão a grava com esse valor (ou o default do domínio), seja o que for que os dados tragam |
-| Uma propriedade do domínio com `readExp` | **Mascarada**: lida através da expressão, também em filtros e ordenações ("o que se vê é o que se filtra"); gravada com seu valor real |
+| Incluída: uma propriedade do domínio, ou um padrão (`{ name: "*" }` para todas) | A propriedade como é |
+| Não listada | Não existe: fora de "todos os campos"; nomeá-la é o erro de uma propriedade que não existe |
+| `exclude: true` | Não existe, mesmo que um padrão a inclua (`"*"` menos `taxId`) |
+| `exclude: true` e `default` | Oculta, e todo insert na visão a escreve com esse valor (ou o default do domínio), tragam o que trouxerem os dados |
+| Uma propriedade do domínio com `readExp` | **Mascarada**: lida através da expressão, também em filtros e ordenações ("o que se vê é o que se filtra"); escrita com seu valor real |
 | Uma propriedade nova com `readExp` (e `type`) | Calculada na fonte; somente leitura |
 
-A chave primária e as chaves das relações que a visão mantém não podem ser excluídas (para ocultar uma relação, exclua a
-entidade para a qual ela aponta). Uma propriedade oculta que é `required` e não tem `default` faz com que todo insert na
-visão falhe no banco de dados: dê a ela um `default`. Uma visão que nomeia o que não
-existe, um `readExp` que não compila ou um `type` inválido é um `SchemaError` quando o esquema é carregado.
+A chave primária e as chaves das relações que a visão mantém estão sempre presentes, mesmo que não sejam listadas, e
+não podem ser excluídas (para ocultar uma relação, não inclua a entidade para a qual ela vai). Uma propriedade oculta
+que é `required` e não tem `default` faz falhar no banco todo insert na visão: dê a ela um `default`. Uma visão que
+nomeia o que não existe, um `readExp` que não compila ou um `type` inválido é um `SchemaError` ao carregar o esquema.
 
 ## Dados pessoais (PII) {#personal-data-pii}
 
-Uma propriedade do domínio diz que tipo de dado pessoal ela é, e uma visão mascara, aplica hash ou exclui **todos eles**
-sem nomeá-los:
+Uma propriedade do domínio diz que tipo de dado pessoal ela é, e uma visão mascara, faz hash ou exclui **todas** sem
+nomeá-las:
 
 ```yaml
 domain:
@@ -64,7 +121,7 @@ domain:
 infrastructure:
   views:
     - { name: support, pii: mask }
-    - { name: analytics, pii: hash }       # with LAMBDAORM_HASH_KEY when it is defined
+    - { name: analytics, pii: hash }       # com LAMBDAORM_HASH_KEY quando está definida
     - { name: public, pii: exclude }
 ```
 
@@ -75,32 +132,83 @@ infrastructure:
 | `name` | `maskRight(x, 1)` |
 | outro | `mask` |
 
-O que a visão diz de uma propriedade prevalece sobre o seu `pii`; as chaves permanecem. A visão `default` vê os dados
-pessoais como eles são.
+O que a visão diz de uma propriedade ganha de seu `pii`; as chaves são mantidas. A visão `default` vê os dados
+pessoais como são.
 
 ## Funções de máscara {#mask-functions}
 
-São funções da linguagem de consulta, traduzidas para cada banco de dados com o mesmo resultado que dão em memória:
+São funções da linguagem de consultas, traduzidas para cada motor com o resultado que dão em memória:
 
 | Função | Resultado |
 | --- | --- |
-| `mask(x)` | Um quarto de cada lado visível (no máximo 3), o resto `*`; com menos de 4 caracteres, tudo `*` |
+| `mask(x)` | Um quarto de cada lado visível (3 no máximo), o resto `*`; menos de 4 caracteres, tudo `*` |
 | `maskLeft(x, n)` / `maskRight(x, n)` | Tudo menos os últimos / os primeiros `n` |
-| `maskEmail(x)` | O primeiro caractere do usuário e o domínio: `f*****@x.com` |
-| `hash(x, key?)` | SHA-256 em hexadecimal; com uma chave, HMAC-SHA256. Sem chave é traduzida no PostgreSQL, MySQL, MariaDB, SQL Server e Oracle; com chave, apenas no PostgreSQL (`pgcrypto`). No MongoDB e no SQLite é um erro quando a consulta é compilada |
+| `maskEmail(x)` | O primeiro caractere do usuário e do domínio: `f*****@x.com` |
+| `hash(x, key?)` | SHA-256 em hexadecimal; com chave, HMAC-SHA256. Sem chave é traduzido em PostgreSQL, MySQL, MariaDB, SQL Server e Oracle; com chave, apenas em PostgreSQL (`pgcrypto`). Em MongoDB e SQLite é um erro ao compilar a consulta |
+
+## Papéis {#roles}
+
+Uma visão pode ter [papéis](Roles.md). Então uma consulta nomeia a visão **e** o papel, `options.view: 'visão.papel'`,
+e é compilada contra o domínio do papel: apenas as entidades e propriedades que ele acessa, com os filtros de suas
+linhas.
+
+```yaml
+views:
+  - name: crm
+    entities:
+      - { name: Companies, childs: true }
+      - { name: Customers }
+    roles:
+      - name: admin
+        entities:
+          - { name: "*", read: true, write: true }
+      - name: company
+        entities:
+          - { name: Customers, readExp: 'companyId == context.companyId' }
+```
+
+```ts
+await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+```
 
 ## Toda a API {#the-whole-api}
 
-`orm.metadata`, `model`, `parameters`, `constraints` e `plan` aceitam `options.view`; `orm.state.getSchemaDomain(view)`
-dá o domínio da visão; uma transação, seus scripts e listeners herdam a sua visão; um repositório aceita uma
-(`new CustomersRepository(stage, orm, view)`), e `lambdaorm build --view` gera o modelo e os repositórios de uma visão.
+`options.view` é o nome de uma visão (`support`) ou de uma visão e um papel (`crm.company`):
+
+| Onde | Visão |
+| --- | --- |
+| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, ou `default.owner` sem visão |
+| Uma transação | a de suas `options`; o que é executado dentro **a herda** (como o stage e o contexto) |
+| Um script | a do script, herdada por suas consultas |
+| Um listener | **`default.owner`**, com o stage, o contexto e a transação da sentença que o dispara: o que ele escreve é do esquema, não do papel (um listener de auditoria escreve `AuditLogs` mesmo que o papel não possa) |
+| Um repositório | a que recebe ao ser criado (`new CustomersRepository(stage, orm, 'crm.company')`) |
+
+`orm.metadata`, `model`, `parameters`, `constraints` e `plan` recebem `options.view`; `orm.state.getSchemaDomain(view)`
+dá o domínio da visão ou do papel, e `lambdaorm build --view` gera o modelo e os repositórios de uma visão ou de um
+papel (`--view crm.company`, ou `--view crm --all-roles` para todos; veja [Papéis](Roles.md#generated-code)). Todas
+as visões e papéis são calculados ao carregar o esquema, não na primeira vez que são usados.
 
 ## O que uma visão não restringe {#what-a-view-does-not-restrict}
 
-- **Quem escolhe a visão:** na biblioteca, quem a chama (pode pedir `default`); no Data Gateway, o gateway, a partir da
-  credencial ou das claims.
-- **As ações:** uma visão não é somente leitura; `insert`, `update` e `delete` sobre suas entidades são permitidos. Eles
-  são limitados pelas permissões do gateway ou pela aplicação.
-- **Os comandos do stage** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) trabalham sobre o esquema inteiro: são
-  administração, não para quem usa uma visão.
-- **As linhas:** uma visão vê todas elas, a menos que seu [filtro](Context.md) as limite com o contexto.
+- **Quem escolhe a visão e o papel:** na biblioteca, quem a chama (pode pedir `default.owner`); no Data Gateway, o
+  gateway, a partir da credencial ou dos claims.
+- **As ações de uma visão sem papéis:** `insert`, `update` e `delete` sobre suas entidades são permitidos. Para
+  limitá-las, dê [papéis](Roles.md) à visão.
+- **Os comandos de stage** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) trabalham com o esquema inteiro:
+  são de administração, não para quem usa uma visão.
+- **As linhas:** uma visão vê todas, a menos que seu [filtro](Context.md) ou o `readExp` de seu papel as limite.
+
+## Das visões de exclusão {#from-the-views-of-exclusion}
+
+Até `@lambdaorm/lib` 3.x, uma visão listava o que **mudava**: uma entidade não listada estava presente, e
+`exclude: true` a tirava. A partir de 4.0.0:
+
+| Antes | Agora |
+| --- | --- |
+| Uma entidade não listada: está presente | Uma entidade não listada: **não está**. Para todas: `{ name: "*" }` |
+| `{ name: Invoices, exclude: true }` | Não é listada (ou `"*"` e listam-se as que estão). `exclude` em uma entidade é um `SchemaError` que explica isso |
+| `properties` com apenas as mudanças (máscaras, `exclude`, novas): as demais propriedades estavam presentes | `properties` é a lista das incluídas: adicione `{ name: "*" }` para manter as demais |
+| `options.view: 'support'` | Igual, se a visão não tem papéis; com papéis, `'support.papel'` |
+| `- name: default` sozinha, ou sem a visão `default` | Igual: o λORM a assume (ou a completa) com `"*"` e o papel `owner` |
+| `options.view: 'default'` | Igual: é `default.owner` |

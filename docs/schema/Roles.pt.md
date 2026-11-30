@@ -1,0 +1,219 @@
+# Papéis {#roles}
+
+Uma [visão](Views.md) define **o que existe** para quem a usa. Um **papel** (role) da visão define **o que ele pode
+fazer** com ela:
+
+1. **quais entidades** da visão pode ler (`read`) e escrever (`write`);
+2. **quais linhas**: um filtro das linhas que lê (`readExp`) e outro das que escreve (`writeExp`), com o
+   [contexto](Context.md) de quem executa a consulta;
+3. **quais propriedades** de cada entidade, e se cada uma é lida, escrita ou as duas coisas.
+
+O que o papel não nomeia **não existe para o papel**, como uma entidade que não está na visão. As chaves estão na
+[Definição](SchemaDefinition.md#role).
+
+```yaml
+infrastructure:
+  views:
+    - name: crm
+      entities:
+        - { name: Companies, childs: true }
+        - { name: Customers, childs: true }
+        - { name: Locations }
+      roles:
+        - name: admin
+          entities:
+            - { name: "*", read: true, write: true }          # tudo o que há na visão
+        - name: auditor
+          entities:
+            - { name: Company*, read: true }
+        - name: operator
+          extends: auditor                                    # o do auditor, e além disso escreve
+          entities:
+            - { name: Companies, write: true }
+        - name: company
+          entities:
+            - { name: Customers, readExp: 'companyId == context.companyId' }
+            - { name: Locations, readExp: 'companyId == context.companyId' }
+        - name: customer
+          entities:
+            - name: Companies
+              readExp: 'id == context.companyId'
+              properties:
+                - { name: id, read: true }
+                - { name: name, read: true }
+            - name: Locations
+              readExp: 'customerId == context.customerId'
+              writeExp: 'customerId == context.customerId'
+```
+
+## Escolher a visão e o papel {#choosing-the-view-and-the-role}
+
+Uma consulta nomeia os dois, `options.view: 'visão.papel'`:
+
+```ts
+await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+// SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
+await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+// AuthorizationError: the role company of the view crm can't write Customers
+```
+
+| `options.view` | O que é usado |
+| --- | --- |
+| sem `view`, ou `default` | `default.owner`: o domínio inteiro, sem restrições |
+| `support` (uma visão sem papéis) | o domínio da visão, com leitura e escrita sobre todas as suas entidades |
+| `crm` (uma visão com papéis) | `ViewError: the view crm requires a role (admin, auditor, operator, company, customer)` |
+| `crm.company` | o domínio do papel `company` da visão `crm` |
+| `crm.nobody` | `SchemaError: Role: nobody not found in the view crm` |
+
+- Uma visão com papéis **exige** um papel (exceto `default`, que é `default.owner`): não há um acesso "sem papel" que
+  pule a autorização. Quem precisa de tudo usa um papel como `admin` com `"*"`.
+- Os nomes de visões e papéis não podem ter `.`.
+- As transações e os scripts herdam a visão e o papel; os listeners rodam com `default.owner`
+  ([Visões](Views.md#the-whole-api)).
+- Na biblioteca, `visão.papel` é escolhido por quem a chama; no [Data Gateway](../data-gateway/index.md), pelo
+  gateway, a partir da credencial ou dos claims, nunca pelo cliente.
+
+## O domínio de um papel {#the-domain-of-a-role}
+
+Ao carregar o esquema, o λORM calcula **o domínio de cada `visão.papel`**: o domínio da visão restrito ao que o papel
+permite. Uma consulta com `view: 'crm.company'` é compilada contra ele:
+
+- uma entidade que o papel não lista não está presente: nomeá-la (como raiz, em um `include`, em um filtro por
+  relação) é o erro de uma entidade que não está na visão, com sugestões entre as do papel;
+- as relações para uma entidade que o papel não lista não existem para o papel;
+- uma entidade com `properties` no papel tem apenas essas: "todos os campos" (`Companies`, um `include` sem `map`) são
+  essas;
+- os metadados, os tipos e o código gerado são os do papel.
+
+## As entidades de um papel {#the-entities-of-a-role}
+
+| Chave | Descrição |
+| --- | --- |
+| `name` | Uma entidade **da visão**, ou um padrão com `*` (`*`, `Area*`, `*Files`), comparado com as entidades da visão. |
+| `read` | `true`: pode ler a entidade (`select`, e como `include` ou join de outra). |
+| `write` | `true`: pode escrevê-la (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
+| `readExp` | O filtro das linhas que lê. Implica `read: true`. |
+| `writeExp` | O filtro das linhas que escreve. Implica `write: true`. |
+| `properties` | As propriedades que o papel acessa, cada uma com seu `read` e seu `write`. Sem `properties`, todas as da visão. |
+
+- **`read` e `write` são independentes:** `write` não dá `read`. Um papel que escreve sem ler pode inserir, mas um
+  `update`/`delete` com um filtro sobre outras propriedades, ou um `upsert`, também precisa de `read`.
+- **Várias entradas para a mesma entidade** (`AreaType*` com `read` e `AreaTypes` com `write`): `read` e `write` se
+  somam; `readExp`, `writeExp` e `properties` são dados pela entrada mais específica (o nome exato ganha de um padrão;
+  entre padrões, o mais longo). Duas entradas igualmente específicas com expressões diferentes são um `SchemaError`.
+- Um padrão que não encontra nenhuma entidade da visão é um `SchemaError`: um nome mal escrito não fica como uma
+  permissão silenciosa. O papel não pode dar mais do que a visão.
+
+## Os filtros das linhas: `readExp` e `writeExp` {#the-filters-of-the-rows-readexp-and-writeexp}
+
+São condições sobre as propriedades **do domínio** da entidade (também as que a visão ou o papel ocultam) e o contexto
+(`context.x`). São validadas ao carregar o esquema, e usam apenas propriedades da entidade e `context` (não relações:
+o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
+
+| Filtro | Aplica-se a | Como |
+| --- | --- | --- |
+| `readExp` | `select` e toda leitura da entidade: `include`, joins por uma relação, filtros por uma relação, subconsultas | É adicionado com `&&` ao filtro da sentença |
+| `writeExp` | `update`, `delete` | É adicionado com `&&` ao filtro: apenas as linhas que o cumprem são tocadas |
+| `writeExp` | os valores novos de um `update` | Uma segunda condição na sentença, com os valores do `set`: uma linha que sairia dele não é atualizada |
+| `writeExp` | `insert`, `bulkInsert` | **Em memória**, sobre cada linha a inserir (depois dos `default` e `writeValue`); uma que não o cumpre é um `AuthorizationError` e nada é enviado (como `WITH CHECK` no PostgreSQL) |
+
+- **`write` sem `writeExp`, com `readExp`:** o filtro das escritas é o `readExp`, assim um papel que só vê suas linhas
+  não pode escrever as de outros por esquecer o `writeExp`. Para escrever sem filtro: `writeExp: 'true'`.
+- Somam-se ao `filter` da visão e do mapeamento ([Contexto](Context.md)).
+- Um valor do contexto que o filtro precisa e a execução não traz é um `ContextError`, não zero linhas.
+- Viajam como **parâmetros**: a sentença compilada serve a todos que usam o papel, e `orm.plan` a mostra com os filtros
+  já adicionados. O que se vê no plano é exatamente o que é enviado.
+- Com um papel, um `update` **por chave** que não toca nenhuma linha é um `AuthorizationError` (`can't write that row
+  of Orders (or it doesn't exist)`), não um sucesso silencioso.
+
+## As propriedades de um papel {#the-properties-of-a-role}
+
+```yaml
+- name: Companies
+  readExp: 'id == context.companyId'
+  properties:
+    - { name: id, read: true }
+    - { name: name, read: true, write: true }
+    - { name: address*, read: true }                # um padrão, como nas entidades
+```
+
+- Com `properties`, o papel acessa **apenas** essas (entre as que a visão tem). As demais não existem para o papel:
+  nomeá-las em `map`, `filter`, `sort`, `insert` ou `update` é o erro de uma propriedade que não existe.
+- Cada propriedade tem seu `read` e seu `write`; sem eles, toma os da entidade. Uma propriedade com `read` e sem
+  `write`, em uma entidade que o papel escreve, é **somente leitura**: nomeá-la em um `insert`/`update` é um
+  `AuthorizationError`.
+- A chave primária está sempre presente (para ler), mesmo que não seja listada.
+- As propriedades que o papel não vê continuam recebendo seu `default` e seu `writeValue` do domínio em um insert (por
+  exemplo `createdBy: context.username`).
+
+## `extends` {#extends}
+
+```yaml
+- name: auditor
+  entities:
+    - { name: Customers, read: true }
+- name: operator
+  extends: auditor
+  entities:
+    - { name: Customers, write: true }         # Customers: read (do auditor) + write
+```
+
+- Um papel estende outro **da mesma visão**: primeiro o pai, completo; depois as entradas do filho. Para cada
+  entidade, `read` e `write` se somam, e o `readExp`, o `writeExp` e as `properties` do filho, se os tiver,
+  substituem os do pai.
+- `read: false` / `write: false` no filho **removem** uma permissão que o pai dá.
+- Um `extends` para um papel que não existe, ou um ciclo (`a → b → a`), é um `SchemaError`.
+
+## A permissão de cada operação {#the-permission-of-each-operation}
+
+| Operação | Permissão sobre a entidade | Filtro |
+| --- | --- | --- |
+| `select` (e `first`, `distinct`, agregados) | `read` | `readExp` |
+| `include`, join ou filtro por uma relação para outra entidade | `read` da outra | `readExp` da outra |
+| `insert`, `bulkInsert` | `write` | `writeExp` em memória, sobre as linhas |
+| `update` por chave ou com um filtro | `write`; também `read` se o filtro nomeia outras propriedades além da chave, ou os valores novos usam os atuais (`p.count + 1`) | `writeExp` no filtro e sobre os valores novos |
+| `delete` por chave ou com um filtro | `write`; também `read` se o filtro nomeia outras propriedades além da chave | `writeExp` no filtro |
+| `upsert`, `merge`, `bulkMerge` | `read` e `write` | Com um filtro das escritas (`writeExp`, o `readExp` que o substitui, ou o `filter` da visão) **não são permitidos** (`AuthorizationError`): seu update por chave sobrescreveria a linha de outro. Use `insert` e `update` |
+| `bulkDelete`, `insertConditional` | `write` | Com um filtro das escritas, também não: sua sentença não pode aplicá-lo |
+| `include` em uma escrita (os filhos de uma composição) | `write` de cada entidade incluída | o `writeExp` de cada uma |
+| Comandos de stage (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | não com um papel: são de administração | — |
+
+## Erros {#errors}
+
+| Situação | Erro |
+| --- | --- |
+| Uma visão com papéis, sem papel | `ViewError: the view crm requires a role (...)` |
+| Um papel que não existe na visão | `SchemaError: Role: x not found in the view crm` |
+| Uma entidade que não está na visão ou no papel | `ViewError: the entity Devices is not in the view crm` |
+| Uma ação, uma linha ou uma propriedade que o papel não permite | `AuthorizationError`, com `view`, `role`, `entity`, `action` e, se for uma propriedade, `property` |
+| Um valor do contexto que um filtro precisa | `ContextError: context.companyId is required by ...` |
+| Um papel mal escrito (uma entidade, padrão ou propriedade que não encontra nada, uma expressão que não compila ou usa uma relação, um `extends` que não existe ou um ciclo, um `.` em um nome) | `SchemaError` ao carregar o esquema |
+
+`ViewError` e `AuthorizationError` são exportados por `@lambdaorm/base`; no Data Gateway os dois são um 403.
+
+## Código gerado {#generated-code}
+
+[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) gera o `model.ts` e os repositórios **do papel**:
+apenas suas entidades, propriedades e relações, com as propriedades somente leitura como `readonly`. Cada repositório
+usa a visão e o papel (`constructor (stage?, orm?, view = 'crm.customer')`) e tem os métodos que o papel permite:
+
+| O papel com a entidade | O repositório estende | Métodos |
+| --- | --- | --- |
+| lê e escreve | `Repository` | todos (com um filtro das escritas, `upsert`, `merge`, `bulkMerge` e `bulkDelete` são um `AuthorizationError`) |
+| só lê | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
+| só escreve | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (por sua chave) |
+
+`lambdaorm build --view crm --all-roles` gera o modelo e os repositórios de cada papel da visão, cada um em sua pasta
+(`domain/admin/`, `domain/customer/`…). Sem `--view`, ou com `--view default`, é `default.owner`: o domínio.
+`--view crm` em uma visão com papéis é um erro, como `options.view`.
+
+## Desempenho {#performance}
+
+Todas as visões e papéis são calculados **ao carregar o esquema** (e ao recarregá-lo): seu domínio, suas permissões e
+seus filtros, com `extends`, padrões e `childs` resolvidos. Cada `visão.papel` tem sua própria compilação e seu cache,
+e a sentença em cache já tem seus filtros e já está autorizada: construí-la e verificá-la acontece uma vez por
+expressão e papel, não em cada execução. Um papel que pode tudo sem filtros (`default.owner`, um `admin` com `"*"`)
+não é verificado, assim uma consulta sem visão custa o mesmo que antes.
+
+O filtro de um papel está em toda sentença de sua entidade: suas propriedades (`companyId`, `customerId`…) precisam de
+um índice nas tabelas grandes.
