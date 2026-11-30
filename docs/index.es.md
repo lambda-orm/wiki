@@ -32,8 +32,8 @@ comandos, una API REST o WebSocket, o un agente de IA a través de MCP.
   escritura y uno de lectura ([CQRS](https://microservices.io/patterns/data/cqrs.html)), por configuración, no por
   código.
 - **Todos los canales.** TypeScript (tipado), un texto, la CLI, REST, WebSocket, MCP: el mismo lenguaje en todas partes.
-- **Acceso gobernado.** El [Data Gateway](data-gateway/index.md) publica tus esquemas con credenciales, permisos
-  (`read`, `write`, …) y una auditoría de cada cambio, tanto para aplicaciones como para personas y agentes de IA.
+- **Acceso gobernado.** El [Data Gateway](data-gateway/index.md) publica tus esquemas con usuarios, los roles
+  de las vistas de λORM (lo que cada uno lee y escribe) y una auditoría de cada cambio, tanto para aplicaciones como para personas y agentes de IA.
 - **Schema-first, en ambos sentidos.** De un YAML a las tablas (`push`), de las bases de datos al YAML (`pull`), o de
   un archivo JSON con datos a un esquema, sus tablas y sus filas (`incorporate`).
 
@@ -97,8 +97,8 @@ orm.on('schema.statusChanged', ({ status }) => console.log(status))
 
 ### Agentes de IA {#ai-agents}
 
-El Data Gateway habla [MCP](data-gateway/Mcp.md): un agente explora el dominio y lo consulta con los permisos de su
-credencial, nunca más.
+El Data Gateway habla [MCP](data-gateway/Mcp.md): un agente explora el dominio y lo consulta con el rol de su
+usuario, nunca más.
 
 ```sh
 claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --header "X-Api-Key: $KEY"
@@ -221,22 +221,19 @@ publica uno o varios esquemas por REST, WebSocket y MCP, con una UI web, sin esc
 
 ```yaml
 authorization:
-  roles:
-    agent:   { permissions: [ read ] }
-    backend: { permissions: [ read, write, script ] }
+  users:
+    agent:   { roles: [ northwind.shop.reader ],  keys: [ { name: agent,   value: $AGENT_KEY } ] }
+    backend: { roles: [ northwind.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: agent,   value: $AGENT_KEY,   roles: [ agent ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 transports:
   http:       { port: 8080 }    # REST, OpenAPI
   mcpHttp:    { port: 8081 }    # agentes de IA
   management: { port: 9090 }    # el IDE (solo en la red interna; se omite en producción)
 ```
 
-- Los mismos permisos en todos los transportes: un agente con `read` puede consultar, nunca escribir.
+- Los mismos roles en todos los transportes: un agente cuyo rol solo lee puede consultar, nunca escribir.
 - Cada escritura deja una línea de auditoría: quién, qué, qué entidades, cuántas filas.
 - Cada esquema en su propio worker; métricas de Prometheus, sondas de salud para Kubernetes, límites de tasa y de
   tamaño.

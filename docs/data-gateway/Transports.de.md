@@ -152,17 +152,20 @@ Seit 4.0.0 arbeitet `management` mit Sitzungen, damit bekannt ist, wer es nutzt,
 | --- | --- | --- | --- |
 | `POST` | `/sessions` | die **Anmeldung**: die Zugangsdaten in ihren üblichen Headern → `201 { id, token, credential, permissions, createdAt, idleTimeoutMs, expiresAt }` | beliebige gültige Zugangsdaten |
 | `GET` / `DELETE` | `/sessions/current` | die Sitzung des Tokens / die **Abmeldung** | die Sitzung |
-| `GET` | `/sessions` | die Sitzungen derselben Zugangsdaten; mit `?all=true` alle | `all` erfordert `sessionAdmin` |
-| `DELETE` | `/sessions/{id}` | widerruft eine Sitzung | die eigenen Zugangsdaten oder `sessionAdmin` |
-| `DELETE` | `/sessions?credential={name}` | widerruft alle Sitzungen von Zugangsdaten (`&except=current`: die anderen schließen) | die eigenen Zugangsdaten oder `sessionAdmin` |
+| `PUT` | `/sessions/current/schemas/{schema}` | (6.0.0) die Rolle und die Stage, mit denen sie in einem Schema arbeitet, `{ view, stage }` (`{}` vergisst sie), für alles, was die Sitzung von ihm verlangt ([Sicherheit](Security.md#choice)) | eine ihrer Rollen (eine andere, `403`) |
+| `GET` | `/sessions` | die Sitzungen desselben Benutzers; mit `?all=true` alle | `all` erfordert `session.admin` |
+| `DELETE` | `/sessions/{id}` | widerruft eine Sitzung | die eigene oder `session.admin` |
+| `DELETE` | `/sessions?credential={name}` | widerruft alle Sitzungen eines Benutzers (`&except=current`: die anderen schließen) | die eigenen oder `session.admin` |
 
 ```sh
 # die Anmeldung, mit den Zugangsdaten so, wie jeder Transport sie annimmt
 curl -X POST http://data-gateway:9090/sessions -H "X-Api-Key: $MODELER_KEY"
-# {"id":"…","token":"…","credential":"modeler","permissions":["read","schemaRead",…],"createdAt":"…","idleTimeoutMs":1800000,"expiresAt":"…"}
+# {"id":"…","token":"…","credential":"modeler","permissions":["schema.admin",…],"createdAt":"…","idleTimeoutMs":1800000,"expiresAt":"…"}
 
 # jede andere Anfrage, mit dem Token
 curl http://data-gateway:9090/admin/workspaces -H "X-Data-Gateway-Session: $TOKEN"
+curl -X PUT http://data-gateway:9090/sessions/current/schemas/shop -H "X-Data-Gateway-Session: $TOKEN" \
+  -H "Content-Type: application/json" -d '{"view": "shop.modeler", "stage": "default"}'
 curl -X DELETE http://data-gateway:9090/sessions/current -H "X-Data-Gateway-Session: $TOKEN"   # die Abmeldung
 ```
 

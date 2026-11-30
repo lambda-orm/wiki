@@ -33,7 +33,7 @@ Auf einer [WebSocket](WebSocket.md)-Verbindung gibt es drei Methoden:
 
 - **`subscribe.entity`:** ein `data.changed` für jeden Schreibvorgang der Entität: ihre `action`, die `keys` der
   Zeilen, wenn sie bekannt sind, und wie viele Zeilen (`count`). **Nie die Daten:** Der Client liest sie, mit seiner
-  View.
+  Rolle.
 - **`subscribe.query`:** Die Abfrage läuft sofort (ihr Ergebnis steht in der Antwort) und läuft erneut, wenn eine der
   Entitäten geschrieben wird, die sie liest (auch über ein `include` oder eine Relation); ein `query.changed` wird
   **nur gesendet, wenn sich das Ergebnis geändert hat**. Viele Schreibvorgänge zusammen lassen sie höchstens einmal
@@ -81,11 +81,11 @@ await orders.unsubscribe()
 
 - **Berechtigung:** `read`. Die Abfrage von `subscribe.query` wird wie ein `execute` autorisiert: Eine Abfrage, die
   schreibt, wird nicht abonniert.
-- **Die [View](Security.md#views) dessen, der abonniert:** Eine Entität, die seine View ausschließt, ist
-  `403 ViewError`; eine Abfrage läuft jedes Mal in seiner View und mit seinem Kontext.
-- **Eine Änderung, die er nicht sehen kann, erreicht ihn nicht:** Wenn seine View die Zeilen der Entität filtert (ein
-  Mandant, ein Land), trägt ein `data.changed` nur die Schlüssel, die seine View sieht, und es wird keines gesendet,
-  wenn er keinen davon sieht. Ein Benutzer der View für Deutschland erfährt von einem Schreibvorgang von `ALFKI`, nicht
+- **Die [Rolle](Security.md#views) dessen, der abonniert** (seit 6.0.0 seine Rolle von λORM): Eine Entität, die seine
+  Rolle nicht liest, ist `403`; eine Abfrage läuft jedes Mal in seiner Rolle und mit seinem Kontext.
+- **Eine Änderung, die er nicht sehen kann, erreicht ihn nicht:** Wenn seine Rolle die Zeilen der Entität filtert (ein
+  Mandant, ein Land), trägt ein `data.changed` nur die Schlüssel, die seine Rolle sieht, und es wird keines gesendet,
+  wenn er keinen davon sieht. Ein Benutzer, dessen Rolle Deutschland sieht, erfährt von einem Schreibvorgang von `ALFKI`, nicht
   von einem von `BLONP`.
 - Bei mehreren Replikas meldet jede die Schreibvorgänge, die über sie laufen; seit 4.3.0 mit
   [`cluster.valkey`](Configuration.md#cluster) die aller Replikas.
@@ -170,7 +170,7 @@ curl "http://data-gateway:9090/admin/workspaces/shop/outbox?status=dead&limit=50
 curl -X POST http://data-gateway:9090/admin/workspaces/shop/outbox/0b1e…/retry -H "$S"     # zurück auf pending
 ```
 
-Auflisten braucht `schemaRead`; Wiederholen `schemaRead` und `ddl`. `status` ist `pending`, `failed`, `dead` (der
+Auflisten braucht `infrastructure.read` (vor 6.0.0 `schemaRead`); Wiederholen `infrastructure.read` und `ddl`. `status` ist `pending`, `failed`, `dead` (der
 Standard) oder `done`. `/metrics` hat `data_gateway_outbox_events{result="delivered|failed"}`.
 
 ### Eine Replika stellt zu {#one-replica-dispatches}

@@ -15,8 +15,9 @@ bancos de dados de mecanismos diferentes). O Data Gateway publica esse esquema p
 - um **agente de IA** explore o domínio e o consulte por MCP, conhecendo as entidades e a linguagem;
 - uma **pessoa** explore os esquemas, leia cada entidade como um formulário, experimente consultas e desenhe diagramas em sua IDE;
 
-e para que **quem pode fazer o quê** seja decidido em um só lugar, igual para todos eles: cada credencial tem papéis, e seus papéis as
-permissões, e toda alteração é auditada.
+e para que **quem pode fazer o quê** seja decidido em um só lugar, igual para todos eles: cada usuário tem, em cada esquema, um
+papel de uma view do λORM, que diz o que ele lê e escreve, o gateway lhe acrescenta seus stages e ações, e toda
+alteração é auditada.
 
 ## Escopo {#scope}
 
@@ -29,8 +30,9 @@ permissões, e toda alteração é auditada.
 - Todas as operações do λORM: consultas (`execute`, `plan`, `metadata`, `model`, `parameters`, `constraints`), scripts
   (várias consultas em uma só transação), execuções enfileiradas (Kafka), o esquema e seu modelo, e stages (exportação,
   importação).
-- **Autenticação** (API key, bearer token, basic) e **permissões** por credencial (`read`, `write`, `script`,
-  `queue`, `stageImport`), globalmente, por transporte ou por esquema.
+- **Autenticação** (API key, bearer token, basic, o JWT de um provedor de identidade), globalmente, por transporte ou
+  por esquema, e **autorização** por usuário: seus [papéis das views do λORM](Security.md#roles) decidem entidades,
+  linhas e propriedades; o gateway acrescenta stages e ações (`script`, `queue`, `stage.import`, …).
 - **Administração** dos workspaces por meio do `management`: esquemas criados, editados (como YAML ou elemento a
   elemento) e removidos, as variáveis de suas conexões e os comandos da CLI (`push`, `pull`, `import`, …) com uma
   pré-visualização, sob permissões próprias; os esquemas são recarregados sem reiniciar o gateway.
@@ -46,9 +48,10 @@ permissões, e toda alteração é auditada.
 - Não define o domínio nem migra os bancos de dados: isso é papel do [esquema](../schema/SchemaDefinition.md) e da
   [CLI](../cli/index.md) (`push`, `pull`, …).
 - Não aceita SQL: apenas consultas do λORM, traduzidas para cada fonte.
-- Não guarda usuários próprios: quem entra é uma chave da sua configuração ou um token do seu provedor de identidade
-  ([JWT / OIDC](Security.md#jwt)), e o que cada um pode fazer, seus [papéis](Security.md#roles).
-- Sem a permissão `workbenchWrite`, a IDE guarda o que é salvo em cada navegador.
+- Não substitui o seu provedor de identidade: quem entra é um [usuário](Security.md#users) da sua configuração (uma
+  chave, uma senha) ou um token do seu provedor de identidade ([JWT / OIDC](Security.md#jwt)), e o que cada um pode
+  fazer, seus [papéis](Security.md#roles).
+- Sem a ação `workbench.write`, a IDE guarda o que é salvo em cada navegador.
 
 ## Descrição {#description}
 
@@ -60,8 +63,8 @@ em si permanecem em seus workspaces do λORM (`lambdaORM.yaml`).
 ![Arquitetura](images/architecture.svg)
 
 Internamente, um **supervisor** inicia e monitora os workers. O **edge worker** escuta nas portas dos transportes,
-autentica cada requisição e a envia, por um canal direto, ao **worker do esquema**, que verifica as
-permissões, executa a operação com o λORM em seus bancos de dados e a audita. Uma consulta pesada em um esquema não
+autentica cada requisição e a envia, por um canal direto, ao **worker do esquema**, que verifica o
+papel e suas ações, executa a operação com o λORM em seus bancos de dados e a audita. Uma consulta pesada em um esquema não
 deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde `503` e é tentado novamente, enquanto os demais continuam funcionando.
 
 ### Conceitos {#concepts}
@@ -71,18 +74,18 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 | **Esquema** | um workspace do λORM (uma pasta com `lambdaORM.yaml`): domínio, fontes, mapeamentos, stages; servido em uma rota |
 | **Rota** | onde um esquema é acessado: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; um esquema único pode ficar na raiz |
 | **Transporte** | uma forma de entrada, em sua própria porta: `http`, `mcpHttp`, `mcpWebSocket`, `webSocket` e `management` (o do IDE) |
-| **Credencial** | uma chave, token ou usuário com um **nome** e **permissões**; enviada pelo cliente em cada requisição |
-| **Permissão** | `read`, `write`, `script`, `queue`, `stageImport`: o que a credencial pode fazer, em todos os transportes; a administração tem as suas (`schemaRead`, `ddl`, …), nunca dadas por padrão |
+| **Usuário** | um nome com seus **papéis**, seu contexto e suas chaves ou senha (ou as claims de um token); o cliente envia sua credencial em cada requisição |
+| **Papel** | num esquema, um papel de uma view do λORM (`crm.company`): o que ele lê e escreve; o gateway acrescenta seus stages e suas ações (`script`, `queue`, `stage.import`, `domain.write`, …); a administração tem papéis próprios (`roles`, `persist`, …) |
 | **Stage** | um cenário do λORM de um esquema (quais fontes guardam quais entidades); escolhido com `options.stage` |
 | **Worker** | onde um esquema é executado: uma thread ou um processo próprio |
 
 ### Uma requisição, passo a passo {#a-request-step-by-step}
 
 1. Um cliente envia `POST /iot/v1/execute` com `X-Api-Key: …` e `{ "query": "Orders.filter(…)", "data": {…} }`.
-2. O transporte `http` encontra a credencial (`agent`, cujo papel dá `[read]`) e o esquema `iot/v1`.
-3. O worker do esquema analisa a consulta: ela apenas faz seleções, então `read` é suficiente.
+2. O transporte `http` encontra o usuário (`agent`, cujo papel em `iot/v1` é `iot.reader`) e o esquema `iot/v1`.
+3. O worker do esquema analisa a consulta: ela apenas seleciona `Orders`, que seu papel lê.
 4. O λORM a traduz para cada fonte do stage, executa-a e une os resultados.
-5. A resposta volta como JSON. Se tivesse gravado dados, a credencial precisaria de `write`, e a operação
+5. A resposta volta como JSON. Se tivesse gravado dados, seu papel precisaria gravar `Orders`, e a operação
    teria deixado uma linha de auditoria.
 
 ## Nesta seção {#in-this-section}
@@ -93,7 +96,7 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 - [API REST](Rest.md): todos os métodos do transporte `http`, com exemplos.
 - [MCP](Mcp.md): as ferramentas, os recursos e os transportes para agentes de IA.
 - [API WebSocket](WebSocket.md): os métodos JSON-RPC e as notificações.
-- [Segurança](Security.md): autenticação, permissões, auditoria, limites e erros.
+- [Segurança](Security.md): autenticação, usuários, papéis e ações, auditoria, limites e erros.
 - [Administração](Admin.md): os workspaces editados a partir do IDE, os comandos, a concorrência.
 - [UI](../ide/index.md): a IDE: conexões, explorador, formulários de entidades, consultas, consultas salvas e diagramas.
 - [Clientes](Clients.md): Node, Go, Rust, C# e Java, `@lambdaorm/client`, a CLI e o documento OpenAPI.

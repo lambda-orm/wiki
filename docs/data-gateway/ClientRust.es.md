@@ -95,7 +95,7 @@ cargo run
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 y con la clave que escribe, la base rechaza la categoría repetida, con el mismo código en todas las bases:
@@ -153,6 +153,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ## Qué más hace {#rust-more}
+
+Las opciones de una consulta, `QueryOptions`, tienen desde 0.2.0 `include_null` e `include_empty`: desde el gateway 6.0.0
+una lectura omite las propiedades cuyo valor es `null`, `""` o `[]`, y ellas las conservan
+(`Some(&QueryOptions { include_null: Some(true), ..Default::default() })`; [las opciones](Clients.md#options)).
 
 Las opciones de `connect`, como un builder: `Options::new().api_key(…)`, `.api_key_header(…)`, `.token(…)`,
 `.token_fn(|| async { … })` (el token de un proveedor de identidad, pedido en cada petición), `.header(…)`,

@@ -18,35 +18,49 @@ transports:
 admin:
   commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
+orm:
+  schemas:
+    - path: shop
+      authorization:
+        roles:                 # o que o gateway acrescenta aos papéis do λORM de shop
+          shop.analyst: { actions: [ workbench.write ] }
+          shop.modeler: { stages: [ '*' ], actions: [ config.*, domain.*, infrastructure.*, application.*, ddl, sourceCode.write, workbench.write ] }
 authorization:
-  roles:
-    modeler: { permissions: [ read, schemaRead, schemaWrite, schemaAdmin, workbenchWrite, ddl, build ] }
-    analyst: { permissions: [ read, workbenchWrite ] }
-    admin:   { permissions: [ read, roles, observability, persist, sessionAdmin ] }
+  roles:                       # os papéis da administração: o que não é de um esquema
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+  users:
+    modeler: { roles: [ shop.shop.modeler ], keys: [ { name: modeler, value: $MODELER_KEY } ] }
+    analyst: { roles: [ shop.shop.analyst ], keys: [ { name: analyst, value: $ANALYST_KEY } ] }
+    ops:     { roles: [ admin, shop.default ], keys: [ { name: ops, value: $OPS_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: modeler, value: $MODELER_KEY, roles: [ modeler ] }
-    - { name: analyst, value: $ANALYST_KEY, roles: [ analyst ] }
-    - { name: ops,     value: $OPS_KEY,     roles: [ admin ] }
 ```
 
 A administração responde em `/admin` do [transporte `management`](Transports.md#management), com sua autenticação; o
-`http` não a tem. Suas permissões **nunca são dadas por padrão**: uma credencial as tem só quando um dos seus [papéis](Security.md#roles) as dá.
+`http` não a tem. Suas ações **nunca são dadas por padrão**: um usuário as tem só quando um dos seus
+[papéis](Security.md#roles) as dá (`<schema>.default` tem todas as do seu esquema). Desde a 6.0.0 cada seção do esquema
+tem as suas:
 
-| Permissão | Permite |
+| Ação | Permite |
 | --- | --- |
-| `schemaRead` | ler o `lambdaORM.yaml` de cada workspace e validá-lo |
-| `schemaWrite` | alterá-lo (como YAML ou elemento por elemento), `pull`, `introspect` |
-| `schemaAdmin` | criar e remover workspaces; definir as variáveis das conexões |
-| `workbenchWrite` | salvar consultas, scripts e diagramas nos workspaces, sem tocar no esquema |
-| `ddl` | alterar a estrutura dos bancos de um stage (`push`, `drop`) |
-| `build` | gerar o código do domínio em `src/` do workspace |
-| `sessionAdmin` | ver todas as [sessões](Transports.md#sessions) de `management` (quem está conectado) e revogá-las |
-| `roles` | os [papéis](#roles) do estado, e quem pode entrar (`/admin/access`, `/admin/scopes`) |
-| `observability` | (5.0.0) a [observabilidade](#observability) do gateway |
-| `persist` | (5.0.0) [onde o estado é guardado](#persist) |
+| `config.read` / `config.write` | o `lambdaORM.yaml` inteiro do workspace, sua validação e seu histórico / substituí-lo, `pull`, `introspect`, `incorporate`, o nome e a descrição do esquema |
+| `domain.read` / `domain.write` | suas entidades, abstratos e enums / alterá-los |
+| `infrastructure.read` / `infrastructure.write` | seus mappings, sources, stages, views e seus papéis, as variáveis das suas conexões, o outbox / alterá-los |
+| `application.read` / `application.write` | sua seção `application` / alterá-la |
+| `state.read` | os arquivos de `data/` |
+| `sourceCode.read` / `sourceCode.write` | os arquivos de `src/` / gerar ali o código do domínio e removê-lo |
+| `workbench.write` | salvar consultas, scripts e diagramas nos workspaces, sem tocar no esquema |
+| `ddl` | alterar a estrutura dos bancos de um stage (`push`, `drop`, `migrate`) |
+| `schema.admin` | criar e remover workspaces (um papel da administração) |
+| `session.admin` | ver todas as [sessões](Transports.md#sessions) de `management` (quem está conectado) e revogá-las (um papel da administração) |
+| `roles` | os [usuários e papéis](#roles), e quem pode entrar (`/admin/access`, `/admin/scopes`) (um papel da administração) |
+| `observability` | (5.0.0) a [observabilidade](#observability) do gateway (um papel da administração) |
+| `persist` | (5.0.0) [onde o estado é guardado](#persist) (um papel da administração) |
+
+Um `.write` dá o seu `.read`; com algum `.read` o esquema é visto, e o `lambdaORM.yaml` inteiro só com `config.read`
+(sem ela, as seções que pode ler). Os nomes da 5.0 (`schemaRead`, `schemaWrite`, `schemaAdmin`, `workbenchWrite`,
+`build`, `sessionAdmin`) impedem o gateway de iniciar, dizendo o novo ([Desde a 5.0](Security.md#from-5-0)).
 
 Com `authentication: none` ninguém administra, salvo com `admin.allowAnonymous: true` (só desenvolvimento local).
 
@@ -117,17 +131,17 @@ esquema), pelo painel **Comandos** da UI:
 | --- | --- | --- |
 | `version` | — (as versões da gateway e do esquema) | `read` |
 | `fetch` | — (compara os bancos com o modelo) | `read` |
-| `export` | — (baixado, ou salvo em `data/`) | `read` |
+| `export` | — (baixado, ou salvo em `data/`, o que precisa de `workbench.write`) | `stage.export` |
 | `push` | as sentenças por source, e as que podem perder dados (4.1.0: só rodam com `allowDestructive`) | `ddl` |
 | `drop` | as sentenças; o stage é digitado de novo | `ddl` |
-| `import` | as linhas de cada entidade | `stageImport` |
-| `pull` | o diff do `lambdaORM.yaml` | `schemaWrite` |
-| `introspect` | o diff e as linhas dos dados | `schemaWrite` |
-| `incorporate` | o diff e as linhas; depois o esquema recarrega, `push` cria suas tabelas e as linhas são importadas | `schemaWrite`, `ddl`, `stageImport` |
-| `build` | — (gravado em `src/`, ou baixado como `.zip`) | `build` |
+| `import` | as linhas de cada entidade | `stage.import` |
+| `pull` | o diff do `lambdaORM.yaml` | `config.write` |
+| `introspect` | o diff e as linhas dos dados | `config.write` |
+| `incorporate` | o diff e as linhas; depois o esquema recarrega, `push` cria suas tabelas e as linhas são importadas | `config.write`, `ddl`, `stage.import` |
+| `build` | — (gravado em `src/`, ou baixado como `.zip`) | `sourceCode.write` |
 | `migrations` (4.1.0) | — (o [histórico das migrations](../schema/SchemaSynchronization-Migrations.md) do stage) | `read` |
 | `migrate` (4.1.0) | o desfazer de cada migration posterior à `version`, e o que dele pode perder dados | `ddl` |
-| `seed` (4.1.0) | os arquivos do [seed](../schema/SchemaSynchronization-Seed.md) do stage | `stageImport` |
+| `seed` (4.1.0) | os arquivos do [seed](../schema/SchemaSynchronization-Seed.md) do stage | `stage.import` |
 
 Um comando que altera os bancos ou o esquema executa **exatamente a prévia que foi mostrada**, uma vez, dentro de 10
 minutos, e só enquanto o `lambdaORM.yaml` for o mesmo com que ela foi feita (caso contrário, `409
@@ -150,7 +164,7 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 
 ## O que é salvo {#what-is-saved}
 
-Com `workbenchWrite`, as pastas, consultas, scripts e diagramas do explorador são salvos em `workbench/` de cada
+Com `workbench.write`, as pastas, consultas, scripts e diagramas do explorador são salvos em `workbench/` de cada
 workspace, um arquivo por item, e todos com acesso ao esquema os veem (podem ser versionados com git junto ao
 esquema). Sem ela, ficam no navegador como antes. Um arquivo escrito à mão também é um item; um que não é YAML válido é
 mostrado como tal e nunca é sobrescrito.
@@ -182,8 +196,8 @@ removido.
 ## Desde a 4.2.0 {#since-4-2-0}
 
 Os eventos do [outbox](Changes.md#retries-and-dead-events) de um schema: `GET /admin/workspaces/{route}/outbox?status=dead`
-lista os que falharam vezes demais, com o seu erro (`schemaRead`), e `POST …/outbox/{id}/retry` devolve um para
-pendente (`schemaRead` e `ddl`).
+lista os que falharam vezes demais, com o seu erro (`infrastructure.read`; antes da 6.0.0 `schemaRead`), e
+`POST …/outbox/{id}/retry` devolve um para pendente (`infrastructure.read` e `ddl`).
 
 ## Desde a 4.3.0 {#since-4-3-0}
 
@@ -192,32 +206,44 @@ as lista, cada uma com quem pediu, sua consulta ou script, seus dados e as sente
 …/approvals/{id}/approve` a roda como quem pediu, `…/reject { reason }` a descarta. As duas precisam de `approve`, e
 nunca por quem pediu.
 
-## Os papéis {#roles}
+## Usuários e papéis {#roles}
 
-**Desde data-gateway 4.4.0** (<span id="since-4-4-0"></span>um papel do gateway com seus `schemas` desde a 5.0.0). Os
-[papéis](Security.md#roles), com a permissão `roles`: `GET /admin/roles` lista os da configuração (só leitura) e os
-guardados no [estado do gateway](Configuration.md#state); `PUT /admin/roles/{name}` `{ config: { permissions, schemas,
-views, stages, maxRows, approval, scope }, reason? }` adiciona um papel ou estende um da configuração;
-`DELETE /admin/roles/{name}` remove um do estado; `GET /admin/roles/changes` diz quem mudou o quê, quando, antes e
-depois.
+**Desde data-gateway 4.4.0** (<span id="since-4-4-0"></span>usuários e os papéis das views do λORM desde a 6.0.0).
+Com a ação `roles`, tudo da [autorização](Security.md#users) é alterado a partir da administração: os usuários, os
+papéis da administração e o que o gateway acrescenta aos papéis do λORM de cada esquema, também os do YAML. Os próprios
+papéis do λORM são alterados no `lambdaORM.yaml` (`infrastructure.write`).
 
-- Ninguém dá uma permissão que não tem, ninguém tira de si `roles` se é o último, e um papel `locked` na configuração
-  não é estendido.
-- **Um papel diz seus esquemas** (5.0.0): um `PUT` com `schema` é `400`. Um papel que a 4.4 guardou para um esquema já
-  não vale: é listado como ignorado, para removê-lo (`DELETE /admin/roles/{name}?schema=`) e adicioná-lo de novo com
-  seus `schemas`. `GET /admin/scopes` diz as views e stages de cada esquema servido, para escolhê-los.
-- Uma mudança vale na hora na réplica que a salva, e nas outras dentro de `state.refresh`.
+| Método | Rota | |
+| --- | --- | --- |
+| `GET` / `PUT` / `DELETE` | `/admin/users[/{name}]` | os usuários / um adicionado ou alterado (`{ config: { roles, context, password, keys }, reason? }`) / removido |
+| `POST` | `/admin/users/{name}/keys` | `{ name }`: uma chave nova do usuário, mostrada uma vez |
+| `GET` / `PUT` / `DELETE` | `/admin/roles[/{name}]` | os papéis da administração (`{ config: { actions } }`) |
+| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | o que o gateway acrescenta a um papel do λORM de um esquema (`{ config: { stages, actions, maxRows, approval } }`); o nome é o `view.role` ou a view (`crm.company`), o caminho num só segmento (`iot%2Fv1`, `~` a raiz) |
+| `POST` | `…/{name}/revert` | um usuário ou um papel de volta ao que o YAML diz |
+| `GET` | `/admin/changes` | quem mudou o quê, quando, antes e depois |
+| `GET` | `/admin/scopes` | os papéis do λORM (`view.role`), os stages e as entidades de cada esquema servido |
+
+- Um `PUT` de um usuário: uma `password` nova (é guardado seu hash; sem ela, a que tinha), `keys` os nomes das que
+  mantém. As senhas e as chaves são guardadas como hashes; uma chave é mostrada só uma vez, quando é criada
+  (`dgk_…`).
+- O que vem do YAML e é alterado a partir da administração é guardado no
+  [estado do gateway](Configuration.md#state) (a tabela `access_items`) e prevalece sobre o YAML, também ao
+  reiniciar; o que é removido continua removido, embora o YAML o tenha. `revert` volta ao YAML.
+- Ninguém dá a si mesmo um papel ou uma ação que não tem (`403`), e ninguém tira de si `roles` se é o último que a tem.
+- Toda mudança vai para `/admin/changes` e para a auditoria (nunca uma senha ou uma chave) e chega às réplicas (dentro
+  de `state.refresh`). Uma sessão de `management` toma os papéis do seu usuário a cada requisição: uma mudança vale na
+  hora, e um usuário removido perde suas sessões.
 
 ## Quem entra {#access}
 
 **Desde data-gateway 5.0.0.**
 
-- **`GET /admin/me`** (qualquer credencial, sobre si mesma): seu nome, seu contexto e cada um dos seus papéis como vale
-  aqui, com suas permissões, esquemas, views e stages (a primeira de cada um, a de quem não escolhe). A página de uma
+- **`GET /admin/me`** (qualquer credencial, sobre si mesma): seu usuário, como entrou, seus papéis da administração e,
+  por esquema, seu papel do λORM com seus stages, o que lê e escreve por entidade e suas ações (6.0.0). A página de uma
   conexão do [IDE](../ide/Connections.md) o mostra.
-- **`GET /admin/access`** (permissão `roles`): quem pode entrar, como a configuração o diz: as autenticações de cada
-  nível (global, transporte, esquema), cada chave, token ou usuário com seu nome, seus papéis e seu contexto, o emissor
-  e as claims de um método `jwt`, e todas as permissões que existem. **Nunca um segredo.**
+- **`GET /admin/access`** (ação `roles`): como se pode entrar, como a configuração o diz: os métodos de autenticação de
+  cada nível (global, transporte, esquema), o emissor e as claims de um método `jwt`, e as ações de cada tipo de papel.
+  **Nunca um segredo.**
 
 ## A observabilidade {#observability}
 
@@ -252,7 +278,7 @@ permissão `persist` é mudado:
 ## Por MCP {#over-mcp}
 
 O servidor MCP de cada esquema adiciona `admin_schema_get`, `admin_schema_validate` e `admin_stage_fetch` para
-credenciais com `schemaRead`: um agente lê o esquema, verifica uma alteração e vê se os bancos estão de acordo.
+usuários com `config.read`: um agente lê o esquema, verifica uma alteração e vê se os bancos estão de acordo.
 Escrever não é oferecido por MCP: um modelo faria isso sem a prévia nem a confirmação da UI.
 
 ## A API {#the-api}

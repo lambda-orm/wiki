@@ -86,7 +86,7 @@ dotnet run
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 y con la clave que escribe, la base rechaza la categoría repetida, con el mismo código en todas las bases:
@@ -145,6 +145,10 @@ app.Run();
 ```
 
 ## Qué más hace {#csharp-more}
+
+Las opciones de una consulta, `QueryOptions`, tienen desde 0.2.0 `IncludeNull` e `IncludeEmpty`: desde el gateway 6.0.0
+una lectura omite las propiedades cuyo valor es `null`, `""` o `[]`, y ellas las conservan
+(`new QueryOptions { IncludeNull = true }`; [las opciones](Clients.md#options)).
 
 Las opciones de `ConnectAsync`, en `GatewayOptions`: `ApiKey`, `ApiKeyHeader`, `Token`, `TokenProvider` (el token de
 un proveedor de identidad, pedido en cada petición), `Headers`, `Timeout` (30 s por defecto), `Stage`, `TruncatedRows`

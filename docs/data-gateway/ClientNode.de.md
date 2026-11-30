@@ -123,7 +123,7 @@ npx tsx src/index.ts
   { name: 'Thüringer Rostbratwurst', price: 123.79 },
   { name: 'Mishi Kobe Niku', price: 97 }
 ]
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 Das Lesen funktioniert; das Schreiben wird abgelehnt, **bevor es die Datenbank erreicht**, mit dem Code `forbidden`:
@@ -156,6 +156,10 @@ Imports der eigenen Dateien des Projekts nennen `.js` (`./gateway.js`), wie Type
 in CommonJS wird das Paket mit `require` importiert, dieselbe API.
 
 ## Was er noch kann {#node-more}
+
+Die Optionen einer Abfrage sind die `QueryOptions` von `@lambdaorm/base`, mit `includeNull` und `includeEmpty` seit
+dessen 4.1.0: seit dem Gateway 6.0.0 lässt ein Lesen die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist, und
+mit diesen bleiben sie erhalten (`gateway.execute(query, data, { includeNull: true })`; [die Optionen](Clients.md#options)).
 
 Seit 4.1.0 kann `token` eine Funktion sein, die ihn liefert (`token: () => idp.accessToken()`), abgefragt bei jeder
 Anfrage über REST und MCP und beim Öffnen eines WebSocket: das [JWT](Security.md#jwt) eines Identitätsanbieters,

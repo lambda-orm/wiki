@@ -108,7 +108,18 @@ domain:
       target: orderDetails
 infrastructure:
   views:
-  - name: default  
+  - name: default
+  # the view of the users of the gateway: every entity; its roles say what each one reads and writes
+  - name: shop
+    entities:
+    - { name: "*" }
+    roles:
+    - name: reader
+      entities:
+      - { name: "*", read: true }
+    - name: backend
+      entities:
+      - { name: "*", read: true, write: true }
   mappings:
   - name: default
     entities:

@@ -74,7 +74,8 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `subscribe.query` (4.2.0) | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
 | `unsubscribe` (4.2.0) | `subscription` | — |
 
-Die [Berechtigungen](Security.md#permissions) sind dieselben wie bei REST.
+Die [Berechtigungen](Security.md#permissions) und die `options` sind dieselben wie bei REST: `includeNull` und
+`includeEmpty` (6.0.0) behalten die Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)).
 
 ## Benachrichtigungen {#notifications}
 

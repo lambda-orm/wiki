@@ -31,8 +31,8 @@ an AI agent through MCP.
 - **Stages.** The same domain on one SQLite in development and distributed over three engines in production, or a
   write side and a read side ([CQRS](https://microservices.io/patterns/data/cqrs.html)), by configuration, not code.
 - **Every channel.** TypeScript (typed), a string, the CLI, REST, WebSocket, MCP: the same language everywhere.
-- **Governed access.** The [Data Gateway](data-gateway/index.md) publishes your schemas with credentials,
-  permissions (`read`, `write`, …) and an audit of every change, for applications, people and AI agents alike.
+- **Governed access.** The [Data Gateway](data-gateway/index.md) publishes your schemas with users, the
+  roles of the views of λORM (what each one reads and writes) and an audit of every change, for applications, people and AI agents alike.
 - **Schema-first, both ways.** From a YAML to the tables (`push`), from the databases to the YAML (`pull`), or from a
   JSON file of data to a schema, tables and rows (`incorporate`).
 
@@ -96,8 +96,8 @@ orm.on('schema.statusChanged', ({ status }) => console.log(status))
 
 ### AI agents
 
-The Data Gateway speaks [MCP](data-gateway/Mcp.md): an agent explores the domain and queries it with the permissions
-of its credential, never more.
+The Data Gateway speaks [MCP](data-gateway/Mcp.md): an agent explores the domain and queries it with the role
+of its user, never more.
 
 ```sh
 claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --header "X-Api-Key: $KEY"
@@ -219,22 +219,19 @@ publishes one or several schemas over REST, WebSocket and MCP, with a web UI, wi
 
 ```yaml
 authorization:
-  roles:
-    agent:   { permissions: [ read ] }
-    backend: { permissions: [ read, write, script ] }
+  users:
+    agent:   { roles: [ northwind.shop.reader ],  keys: [ { name: agent,   value: $AGENT_KEY } ] }
+    backend: { roles: [ northwind.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: agent,   value: $AGENT_KEY,   roles: [ agent ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 transports:
   http:       { port: 8080 }    # REST, OpenAPI
   mcpHttp:    { port: 8081 }    # AI agents
   management: { port: 9090 }    # the IDE (internal network only; left out in production)
 ```
 
-- The same permissions on every transport: an agent with `read` can query, never write.
+- The same roles on every transport: an agent whose role only reads can query, never write.
 - Every write leaves an audit line: who, what, which entities, how many rows.
 - Each schema in its own worker; Prometheus metrics, health probes for Kubernetes, rate and size limits.
 

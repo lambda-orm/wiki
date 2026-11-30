@@ -18,11 +18,27 @@ sus pasos 1 a 3: `docker compose up -d` y los datos importados):
 | MCP | `mcp+http://localhost:8081/` | cuando solo está abierto el puerto del MCP |
 
 El camino después del puerto es la **ruta del esquema**: `/` ahí, porque ese ejemplo sirve un solo esquema en la raíz;
-en un gateway con varios, `http://gateway:8080/iot/v1`. Las credenciales son sus claves `reader-demo-key` (lee) y
-`backend-demo-key` (también escribe).
+en un gateway con varios, `http://gateway:8080/iot/v1`. Las credenciales son las claves de sus usuarios:
+`reader-demo-key` (su rol lee) y `backend-demo-key` (también escribe).
 
 Cada uno paso a paso, en su propia página: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
 [C#](ClientCSharp.md) y [Java](ClientJava.md).
+
+### Las opciones de una consulta {#options}
+
+Desde los clientes 0.2.0 (Go, Rust, C# y Java; en Node, las `QueryOptions` de `@lambdaorm/base` 4.1.0) las opciones
+de una consulta tienen `includeNull` e `includeEmpty`: desde el gateway 6.0.0 (λORM 5) una lectura no devuelve las
+propiedades cuyo valor es `null`, `""` o `[]`, y ellas las conservan ([REST](Rest.md#execute)). Las demás opciones son
+también las del gateway: `view` y `stage`, [el rol y el stage](Security.md#choice) con que trabaja el usuario, y
+`context`, solo las [claves que el esquema deja elegir al cliente](Security.md#context).
+
+| Cliente | Una lectura que conserva los `null` |
+| --- | --- |
+| Node | `await gw.execute(query, data, { includeNull: true })` |
+| Go | `gw.Execute(ctx, query, data, &gateway.QueryOptions{IncludeNull: true})` |
+| Rust | `gw.execute(query, data, Some(&QueryOptions { include_null: Some(true), ..Default::default() })).await?` |
+| C# | `await gw.ExecuteAsync(query, data, new QueryOptions { IncludeNull = true })` |
+| Java | `gw.execute(query, data, new QueryOptions().includeNull(true))` |
 
 ## Node: @lambdaorm/data-gateway-client-node {#node}
 

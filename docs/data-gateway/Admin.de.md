@@ -18,35 +18,50 @@ transports:
 admin:
   commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
+orm:
+  schemas:
+    - path: shop
+      authorization:
+        roles:                 # was das Gateway den Rollen von λORM von shop hinzufügt
+          shop.analyst: { actions: [ workbench.write ] }
+          shop.modeler: { stages: [ '*' ], actions: [ config.*, domain.*, infrastructure.*, application.*, ddl, sourceCode.write, workbench.write ] }
 authorization:
-  roles:
-    modeler: { permissions: [ read, schemaRead, schemaWrite, schemaAdmin, workbenchWrite, ddl, build ] }
-    analyst: { permissions: [ read, workbenchWrite ] }
-    admin:   { permissions: [ read, roles, observability, persist, sessionAdmin ] }
+  roles:                       # die Rollen der Administration: was nicht zu einem Schema gehört
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+  users:
+    modeler: { roles: [ shop.shop.modeler ], keys: [ { name: modeler, value: $MODELER_KEY } ] }
+    analyst: { roles: [ shop.shop.analyst ], keys: [ { name: analyst, value: $ANALYST_KEY } ] }
+    ops:     { roles: [ admin, shop.default ], keys: [ { name: ops, value: $OPS_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: modeler, value: $MODELER_KEY, roles: [ modeler ] }
-    - { name: analyst, value: $ANALYST_KEY, roles: [ analyst ] }
-    - { name: ops,     value: $OPS_KEY,     roles: [ admin ] }
 ```
 
 Die Administration antwortet unter `/admin` des [`management`-Transports](Transports.md#management), mit dessen
-Authentifizierung; `http` hat sie nicht. Ihre Berechtigungen werden **nie standardmäßig vergeben**: Zugangsdaten haben sie nur, wenn eine ihrer [Rollen](Security.md#roles) sie gibt.
+Authentifizierung; `http` hat sie nicht. Ihre Aktionen werden **nie standardmäßig vergeben**: ein Benutzer hat sie
+nur, wenn eine seiner [Rollen](Security.md#roles) sie gibt (`<schema>.default` hat jede seines Schemas). Seit 6.0.0 hat
+jeder Abschnitt des Schemas seine eigenen:
 
-| Berechtigung | Erlaubt |
+| Aktion | Erlaubt |
 | --- | --- |
-| `schemaRead` | die `lambdaORM.yaml` jedes Workspace lesen und prüfen |
-| `schemaWrite` | sie ändern (als YAML oder Element für Element), `pull`, `introspect` |
-| `schemaAdmin` | Workspaces anlegen und entfernen; die Variablen der Verbindungen setzen |
-| `workbenchWrite` | Abfragen, Skripte und Diagramme in den Workspaces speichern, ohne das Schema zu ändern |
-| `ddl` | die Struktur der Datenbanken eines Stage ändern (`push`, `drop`) |
-| `build` | den Code der Domäne in `src/` des Workspace erzeugen |
-| `sessionAdmin` | jede [Sitzung](Transports.md#sessions) von `management` sehen (wer verbunden ist) und sie widerrufen |
-| `roles` | die [Rollen](#roles) des Zustands, und wer hereinkommt (`/admin/access`, `/admin/scopes`) |
-| `observability` | (5.0.0) die [Observability](#observability) des Gateways |
-| `persist` | (5.0.0) [wo der Zustand liegt](#persist) |
+| `config.read` / `config.write` | die ganze `lambdaORM.yaml` des Workspace, ihre Validierung und ihre Historie / sie ersetzen, `pull`, `introspect`, `incorporate`, Name und Beschreibung des Schemas |
+| `domain.read` / `domain.write` | seine Entitäten, Abstrakte und Enums / sie ändern |
+| `infrastructure.read` / `infrastructure.write` | seine Mappings, Sources, Stages, Views und ihre Rollen, die Variablen seiner Verbindungen, die Outbox / sie ändern |
+| `application.read` / `application.write` | seinen Abschnitt `application` / ihn ändern |
+| `state.read` | die Dateien von `data/` |
+| `sourceCode.read` / `sourceCode.write` | die Dateien von `src/` / dort den Code der Domäne erzeugen und ihn entfernen |
+| `workbench.write` | Abfragen, Skripte und Diagramme in den Workspaces speichern, ohne das Schema zu ändern |
+| `ddl` | die Struktur der Datenbanken einer Stage ändern (`push`, `drop`, `migrate`) |
+| `schema.admin` | Workspaces anlegen und entfernen (eine Rolle der Administration) |
+| `session.admin` | jede [Sitzung](Transports.md#sessions) von `management` sehen (wer verbunden ist) und sie widerrufen (eine Rolle der Administration) |
+| `roles` | die [Benutzer und Rollen](#roles), und wer hereinkommt (`/admin/access`, `/admin/scopes`) (eine Rolle der Administration) |
+| `observability` | (5.0.0) die [Observability](#observability) des Gateways (eine Rolle der Administration) |
+| `persist` | (5.0.0) [wo der Zustand liegt](#persist) (eine Rolle der Administration) |
+
+Ein `.write` gibt sein `.read`; mit irgendeinem `.read` wird das Schema gesehen, und die ganze `lambdaORM.yaml` nur mit
+`config.read` (ohne sie die Abschnitte, die er lesen darf). Die Namen von 5.0 (`schemaRead`, `schemaWrite`,
+`schemaAdmin`, `workbenchWrite`, `build`, `sessionAdmin`) stoppen das Gateway und nennen den neuen
+([Von 5.0](Security.md#from-5-0)).
 
 Mit `authentication: none` administriert niemand, außer mit `admin.allowAnonymous: true` (nur lokale Entwicklung).
 
@@ -119,17 +134,17 @@ nach dem anderen pro Schema), aus dem Bereich **Befehle** der UI:
 | --- | --- | --- |
 | `version` | — (die Versionen des Gateways und des Schemas) | `read` |
 | `fetch` | — (vergleicht die Datenbanken mit dem Modell) | `read` |
-| `export` | — (heruntergeladen oder in `data/` gespeichert) | `read` |
+| `export` | — (heruntergeladen oder in `data/` gespeichert, was `workbench.write` braucht) | `stage.export` |
 | `push` | die Befehle pro Source und die, die Daten verlieren können (4.1.0: sie laufen nur mit `allowDestructive`) | `ddl` |
 | `drop` | die Befehle; der Stage wird erneut eingegeben | `ddl` |
-| `import` | die Zeilen jeder Entität | `stageImport` |
-| `pull` | das Diff der `lambdaORM.yaml` | `schemaWrite` |
-| `introspect` | das Diff und die Zeilen der Daten | `schemaWrite` |
-| `incorporate` | das Diff und die Zeilen; danach lädt das Schema neu, `push` legt seine Tabellen an und die Zeilen werden importiert | `schemaWrite`, `ddl`, `stageImport` |
-| `build` | — (in `src/` geschrieben oder als `.zip` heruntergeladen) | `build` |
+| `import` | die Zeilen jeder Entität | `stage.import` |
+| `pull` | das Diff der `lambdaORM.yaml` | `config.write` |
+| `introspect` | das Diff und die Zeilen der Daten | `config.write` |
+| `incorporate` | das Diff und die Zeilen; danach lädt das Schema neu, `push` legt seine Tabellen an und die Zeilen werden importiert | `config.write`, `ddl`, `stage.import` |
+| `build` | — (in `src/` geschrieben oder als `.zip` heruntergeladen) | `sourceCode.write` |
 | `migrations` (4.1.0) | — (die [Historie der Migrations](../schema/SchemaSynchronization-Migrations.md) der Stage) | `read` |
 | `migrate` (4.1.0) | das Rückgängigmachen jeder Migration nach der `version` und was davon Daten verlieren kann | `ddl` |
-| `seed` (4.1.0) | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stageImport` |
+| `seed` (4.1.0) | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stage.import` |
 
 Ein Befehl, der die Datenbanken oder das Schema ändert, führt **genau die gezeigte Vorschau** aus, einmal, innerhalb
 von 10 Minuten, und nur solange die `lambdaORM.yaml` die ist, mit der sie erstellt wurde (sonst
@@ -152,7 +167,7 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 
 ## Gespeichertes {#what-is-saved}
 
-Mit `workbenchWrite` werden Ordner, Abfragen, Skripte und Diagramme des Explorers in `workbench/` jedes Workspace
+Mit `workbench.write` werden Ordner, Abfragen, Skripte und Diagramme des Explorers in `workbench/` jedes Workspace
 gespeichert, eine Datei pro Element, und alle mit Zugriff auf das Schema sehen sie (sie lassen sich mit git neben dem
 Schema versionieren). Ohne sie bleiben sie wie bisher im Browser. Eine von Hand geschriebene Datei ist ebenfalls ein
 Element; eine, die kein gültiges YAML ist, wird als solche gezeigt und nie überschrieben.
@@ -185,8 +200,8 @@ oder entfernt.
 ## Seit 4.2.0 {#since-4-2-0}
 
 Die Ereignisse der [Outbox](Changes.md#retries-and-dead-events) eines Schemas: `GET /admin/workspaces/{route}/outbox?status=dead`
-listet die, die zu oft fehlgeschlagen sind, mit ihrem Fehler (`schemaRead`), und `POST …/outbox/{id}/retry` setzt
-eines wieder auf ausstehend (`schemaRead` und `ddl`).
+listet die, die zu oft fehlgeschlagen sind, mit ihrem Fehler (`infrastructure.read`; vor 6.0.0 `schemaRead`), und
+`POST …/outbox/{id}/retry` setzt eines wieder auf ausstehend (`infrastructure.read` und `ddl`).
 
 ## Seit 4.3.0 {#since-4-3-0}
 
@@ -195,33 +210,45 @@ listet sie, jeden mit dem Anfragenden, seiner Abfrage oder seinem Skript, seinen
 ausführen würde; `POST …/approvals/{id}/approve` führt ihn als der Anfragende aus, `…/reject { reason }` verwirft ihn.
 Beide brauchen `approve`, und nie durch den Anfragenden.
 
-## Die Rollen {#roles}
+## Benutzer und Rollen {#roles}
 
-**Seit data-gateway 4.4.0** (<span id="since-4-4-0"></span>eine Rolle des Gateways mit ihren `schemas` seit 5.0.0). Die
-[Rollen](Security.md#roles), mit der Berechtigung `roles`: `GET /admin/roles` listet die der Konfiguration (nur lesbar)
-und die im [Zustand des Gateways](Configuration.md#state) gespeicherten; `PUT /admin/roles/{name}` `{ config: {
-permissions, schemas, views, stages, maxRows, approval, scope }, reason? }` legt eine Rolle an oder erweitert eine der
-Konfiguration; `DELETE /admin/roles/{name}` entfernt eine des Zustands; `GET /admin/roles/changes` sagt, wer was wann
-geändert hat, vorher und nachher.
+**Seit data-gateway 4.4.0** (<span id="since-4-4-0"></span>Benutzer und die Rollen der Views von λORM seit 6.0.0).
+Mit der Aktion `roles` wird alles der [Autorisierung](Security.md#users) aus der Administration geändert: die Benutzer,
+die Rollen der Administration und was das Gateway den Rollen von λORM jedes Schemas hinzufügt, auch die des YAML. Die
+Rollen von λORM selbst werden in der `lambdaORM.yaml` geändert (`infrastructure.write`).
 
-- Niemand vergibt eine Berechtigung, die er nicht hat, niemand nimmt sich `roles`, wenn er der letzte ist, und eine in
-  der Konfiguration `locked` Rolle wird nicht erweitert.
-- **Eine Rolle nennt ihre Schemas** (5.0.0): ein `PUT` mit `schema` ist `400`. Eine Rolle, die 4.4 für ein Schema
-  gespeichert hat, gilt nicht mehr: sie wird als ignoriert gelistet, um sie zu entfernen
-  (`DELETE /admin/roles/{name}?schema=`) und mit ihren `schemas` neu anzulegen. `GET /admin/scopes` nennt die Views und
-  Stages jedes bedienten Schemas, um sie zu wählen.
-- Eine Änderung gilt sofort in der Replika, die sie speichert, und in den anderen innerhalb von `state.refresh`.
+| Methode | Route | |
+| --- | --- | --- |
+| `GET` / `PUT` / `DELETE` | `/admin/users[/{name}]` | die Benutzer / einer angelegt oder geändert (`{ config: { roles, context, password, keys }, reason? }`) / entfernt |
+| `POST` | `/admin/users/{name}/keys` | `{ name }`: ein neuer Schlüssel des Benutzers, einmal gezeigt |
+| `GET` / `PUT` / `DELETE` | `/admin/roles[/{name}]` | die Rollen der Administration (`{ config: { actions } }`) |
+| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | was das Gateway einer Rolle von λORM eines Schemas hinzufügt (`{ config: { stages, actions, maxRows, approval } }`); der Name ist die `view.role` oder die View (`crm.company`), der Pfad in einem Segment (`iot%2Fv1`, `~` die Wurzel) |
+| `POST` | `…/{name}/revert` | ein Benutzer oder eine Rolle zurück zu dem, was das YAML sagt |
+| `GET` | `/admin/changes` | wer was wann geändert hat, vorher und nachher |
+| `GET` | `/admin/scopes` | die Rollen von λORM (`view.role`), die Stages und die Entitäten jedes bedienten Schemas |
+
+- Ein `PUT` eines Benutzers: ein neues `password` (sein Hash wird gespeichert; ohne es das, das er hatte), `keys` die
+  Namen derer, die er behält. Die Passwörter und die Schlüssel werden als Hashes gespeichert; ein Schlüssel wird nur
+  einmal gezeigt, wenn er angelegt wird (`dgk_…`).
+- Was aus dem YAML kommt und aus der Administration geändert wird, wird im
+  [Zustand des Gateways](Configuration.md#state) gespeichert (die Tabelle `access_items`) und hat Vorrang vor dem YAML,
+  auch beim Neustart; was entfernt wird, bleibt entfernt, obwohl das YAML es hat. `revert` geht zum YAML zurück.
+- Niemand gibt sich eine Rolle oder eine Aktion, die er nicht hat (`403`), und niemand nimmt sich `roles`, wenn er der
+  letzte ist, der sie hat.
+- Jede Änderung geht nach `/admin/changes` und ins Audit (nie ein Passwort oder ein Schlüssel) und erreicht die Replikas
+  (innerhalb von `state.refresh`). Eine Sitzung von `management` nimmt die Rollen ihres Benutzers bei jeder Anfrage:
+  eine Änderung gilt sofort, und ein entfernter Benutzer verliert seine Sitzungen.
 
 ## Wer hereinkommt {#access}
 
 **Seit data-gateway 5.0.0.**
 
-- **`GET /admin/me`** (beliebige Zugangsdaten, über sich selbst): ihr Name, ihr Kontext und jede ihrer Rollen, wie sie
-  hier gilt, mit Berechtigungen, Schemas, Views und Stages (die erste jeweils die dessen, der nicht wählt). Die Seite
-  einer Verbindung der [IDE](../ide/Connections.md) zeigt es.
-- **`GET /admin/access`** (Berechtigung `roles`): wer hereinkommt, wie die Konfiguration es sagt: die Authentifizierungen
-  jeder Ebene (global, Transport, Schema), jeder Schlüssel, jedes Token und jeder Benutzer mit Namen, Rollen und Kontext,
-  Aussteller und Claims einer Methode `jwt`, und alle vorhandenen Berechtigungen. **Nie ein Geheimnis.**
+- **`GET /admin/me`** (beliebige Zugangsdaten, über sich selbst): sein Benutzer, wie er hereingekommen ist, seine
+  Rollen der Administration und, pro Schema, seine Rolle von λORM mit ihren Stages, was sie pro Entität liest und
+  schreibt, und seine Aktionen (6.0.0). Die Seite einer Verbindung der [IDE](../ide/Connections.md) zeigt es.
+- **`GET /admin/access`** (Aktion `roles`): wie man hereinkommen kann, wie die Konfiguration es sagt: die Methoden der
+  Authentifizierung jeder Ebene (global, Transport, Schema), Aussteller und Claims einer Methode `jwt`, und die
+  Aktionen jeder Art von Rolle. **Nie ein Geheimnis.**
 
 ## Die Observability {#observability}
 
@@ -257,7 +284,7 @@ Verbindung ohne Geheimnisse. Mit der Berechtigung `persist` wird er geändert:
 ## Über MCP {#over-mcp}
 
 Der MCP-Server jedes Schemas ergänzt `admin_schema_get`, `admin_schema_validate` und `admin_stage_fetch` für
-Anmeldedaten mit `schemaRead`: ein Agent liest das Schema, prüft eine Änderung und sieht, ob die Datenbanken zum
+Benutzer mit `config.read`: ein Agent liest das Schema, prüft eine Änderung und sieht, ob die Datenbanken zum
 Modell passen. Schreiben wird über MCP nicht angeboten: ein Modell täte es ohne die Vorschau und die Bestätigung der UI.
 
 ## Die API {#the-api}

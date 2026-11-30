@@ -86,7 +86,7 @@ dotnet run
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 and with the key that writes, the database refuses the repeated category, with the same code on every database:
@@ -145,6 +145,10 @@ app.Run();
 ```
 
 ## What else it does {#csharp-more}
+
+The options of a query, `QueryOptions`, have since 0.2.0 `IncludeNull` and `IncludeEmpty`: since the gateway 6.0.0 a
+read leaves out the properties whose value is `null`, `""` or `[]`, and they keep them
+(`new QueryOptions { IncludeNull = true }`; [the options](Clients.md#options)).
 
 The options of `ConnectAsync`, in `GatewayOptions`: `ApiKey`, `ApiKeyHeader`, `Token`, `TokenProvider` (the token of
 an identity provider, asked for on every request), `Headers`, `Timeout` (30 s by default), `Stage`, `TruncatedRows`

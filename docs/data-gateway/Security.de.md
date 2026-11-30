@@ -1,102 +1,155 @@
 # Sicherheit {#security}
 
 Wer das Gateway nutzen darf und was jeder tun darf, wird in seiner Konfiguration entschieden, einmal, für jeden
-Transport: **Zugangsdaten** (ein Schlüssel, ein Token oder ein Benutzer) haben einen Namen und die **Rollen**, die sie
-haben, und eine Rolle sagt, was sie darf und wo: ihre **Berechtigungen**, ihre Schemas, Views und Stages. Das Gateway
-prüft sie, bevor irgendetwas eine Datenbank erreicht, **auditiert** jedes Schreiben mit dem Namen der Zugangsdaten und
-setzt **Limits** dafür, was eine Anfrage beanspruchen darf. Diese Seite erklärt jeden Teil.
+Transport. Ein **Benutzer** kommt mit einem Schlüssel, einem Passwort oder dem Token eines Identitätsanbieters herein
+und hat **Rollen**: in jedem Schema eine **Rolle einer View von λORM** (`crm.company`), die entscheidet, was er liest
+und schreibt, und im Gateway die Rollen der Administration. Das Gateway fügt jeder Rolle von λORM hinzu, was λORM nicht
+kennt (ihre Stages, ihre Aktionen, ihre Limits), prüft sie, bevor irgendetwas eine Datenbank erreicht, **auditiert**
+jedes Schreiben mit dem Namen des Benutzers und setzt **Limits** dafür, was eine Anfrage beanspruchen darf. Diese Seite
+erklärt jeden Teil.
 
-!!! warning "data-gateway 5.0.0: nur Rollen"
-    Seit 5.0.0 sagen **nur ihre Rollen** (`authorization.roles`), was Zugangsdaten dürfen. Ein Schlüssel, ein Token
-    oder ein Benutzer nennt seine `roles` (Pflicht) und kann seinen `context` angeben; mit eigenen `permissions`,
-    `view` oder `approval`, einer Methode `jwt` mit eigenen `roles` oder `orm.schemas[].roles` startet das Gateway
-    nicht, und der Fehler sagt, wohin jedes gehört. Eine Konfiguration von 4.x umstellen: [unten](#from-4x).
+!!! warning "data-gateway 6.0.0: Benutzer und die Rollen der Views von λORM"
+    Seit 6.0.0 sagt **seine Rolle von λORM** in jedem Schema, was ein Benutzer liest und schreibt
+    (`<schema>.<view>.<role>`, eine [Rolle einer View](../schema/Roles.md) seiner `lambdaORM.yaml`); das Gateway fügt nur
+    `stages`, `actions`, `maxRows` und `approval` hinzu (`orm.schemas[].authorization.roles`). Die Schlüssel und die
+    Passwörter gehören den **Benutzern** (`authorization.users`). Mit einer Konfiguration von 5.0 (Rollen mit
+    `permissions`, `views` oder `schemas`, Schlüssel in den Methoden, die alten Namen der Aktionen) startet das Gateway
+    nicht, und der Fehler sagt, wohin jedes gehört. Zum Umstellen: [unten](#from-5-0).
 
 ## Authentifizierung {#authentication}
 
 Der Block `authentication` hat drei Ebenen: global, pro Transport (`transports.<t>.authentication`) und pro Schema
 (`orm.schemas[].authentication`). Die spezifischste ersetzt die anderen (Schema → Transport → global). Sie wird vom
-Edge-Worker angewendet, bevor irgendetwas das Schema erreicht.
+Edge-Worker angewendet, bevor irgendetwas das Schema erreicht. Sie sagt, **wie** ein Benutzer hereinkommt; **wer**
+hereinkommen darf, sind die [Benutzer](#users) und die Tokens eines [Identitätsanbieters](#jwt).
 
-| `adapter` | Ein einzelner Zugang (alle Berechtigungen) | Mehrere Zugangsdaten mit Berechtigungen | Der Client sendet |
-| --- | --- | --- | --- |
-| `none` (Standard) | — | — | nichts: anonyme Zugangsdaten mit allen Berechtigungen |
-| `local`, `type: bearer` | `token` und seine `roles` | `tokens: [{ name, value, roles, context }]` | `Authorization: Bearer <token>` |
-| `local`, `type: apikey` | `value` und seine `roles` (und `header`, Standard `X-Api-Key`) | `keys: [{ name, value, roles, context }]` | `<header>: <key>` |
-| `local`, `type: basic` | `username`, `password` und seine `roles` | `users: [{ username, password, roles, context }]` | `Authorization: Basic <base64(user:password)>` |
-| `jwt` (4.1.0) | — | die Benutzer eines Identitätsanbieters, mit den Rollen aus einem Claim ihres Tokens ([unten](#jwt)) | `Authorization: Bearer <JWT>` |
-| `methods` (4.1.0) | — | mehrere der obigen, der Reihe nach: Tokens für die Benutzer, Schlüssel für die Dienste ([unten](#jwt)) | was jede davon erwartet |
+| `adapter` | Nimmt | Der Client sendet |
+| --- | --- | --- |
+| `none` (Standard) | nichts: ein anonymer Aufrufer mit allen Berechtigungen der Daten, in der Rolle `orm.schemas[].view` (standardmäßig `default`, alles) | nichts |
+| `local`, `type: apikey` | einen Schlüssel eines Benutzers (`header`, Standard `X-Api-Key`) | `<header>: <key>` |
+| `local`, `type: bearer` | einen Schlüssel eines Benutzers | `Authorization: Bearer <key>` (und im Subprotokoll des WebSocket) |
+| `local`, `type: basic` | den Namen und das `password` eines Benutzers | `Authorization: Basic <base64(user:password)>` |
+| `jwt` (4.1.0) | das Token eines Identitätsanbieters: der Benutzer und seine Rollen kommen in seinen Claims ([unten](#jwt)) | `Authorization: Bearer <JWT>` |
+| `methods` (4.1.0) | mehrere der obigen, der Reihe nach: Tokens für die Personen, Schlüssel für die Dienste ([unten](#jwt)) | was jede davon erwartet |
 
 ```yaml
 authorization:
-  roles:
-    reader:  { permissions: [ read ] }
-    backend: { permissions: [ read, write, script, queue, stageImport ] }
+  users:
+    reports: { roles: [ northwind.shop.reader ], keys: [ { name: reports, value: $REPORTS_KEY } ] }
+    backend: { roles: [ northwind.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
-  type: bearer
-  tokens:
-    - { name: reports, value: $REPORTS_TOKEN, roles: [ reader ] }
-    - { name: backend, value: $BACKEND_TOKEN, roles: [ backend ] }
+  type: apikey
+  header: X-Api-Key
 ```
 
-- `local`-Zugangsdaten ohne ihr Secret (oder deren `$VAR` nicht definiert ist) verhindern den Start. Offener Zugriff ist
-  nur `adapter: none`, bewusst so geschrieben.
-- Secrets werden in konstanter Zeit verglichen. Das Secret gelangt nie zu den Workern der Schemas: nur der Name und die
-  Berechtigungen der Zugangsdaten.
+- Ein Schlüssel oder ein Passwort eines Benutzers ohne seinen Wert (oder dessen `$VAR` nicht definiert ist) verhindert
+  den Start, ebenso ein Schlüssel zweier Benutzer. Offener Zugriff ist nur `adapter: none`, bewusst so geschrieben.
+- Ein Schlüssel oder ein Passwort, das keinem Benutzer gehört, ist `401`. Ein entfernter Benutzer nimmt seine Schlüssel
+  und seine Sitzungen mit.
+- Secrets werden in konstanter Zeit verglichen. Das Secret gelangt nie zu den Workern der Schemas: nur der Benutzer und
+  seine Rollen.
+- Eine Methode `local` hat nur `adapter`, `type` und `header`: mit `keys`, `tokens`, `users`, `value`, `password`,
+  `roles` oder `context` (wie in 5.0) startet das Gateway nicht; sie gehören den [Benutzern](#users).
 - Ohne Zugangsdaten (oder mit falschen) lautet die Antwort `401` (`{ "error": "Unauthorized", "message": … }`);
   WebSocket-Upgrades werden abgelehnt.
 - `/ping`, `/health`, `/metrics`, `/version` (auch unter jedem Schema), `/schemas`, `/transports` und die
   Dokumentation (`/openapi.json`, `/doc`, `/api-docs`) benötigen keine Zugangsdaten.
-- Lokale Zugangsdaten ohne `roles` (eine leere Liste oder keine) stoppen den Start; eine Rolle, die sie nennen und
-  die `authorization.roles` nicht hat, wird gemeldet (sie kann aus dem [Zustand des Gateways](Admin.md#roles) kommen).
-- `adapter: none` sind die einzigen Zugangsdaten mit allen Berechtigungen: die anonymen.
 - In `management` (der IDE) gehen die Zugangsdaten nur in die Anmeldung, und jede Anfrage trägt das Token einer
   [Sitzung](Transports.md#sessions): Sitzungen werden aufgelistet, enden bei Inaktivität und können sofort widerrufen
   werden.
 - Kein Transport beantwortet CORS: Ein Browser eines anderen Origins kann das Gateway nicht aufrufen, ein eigenes
   Backend schon.
 
+## Benutzer {#users}
+
+**Seit data-gateway 6.0.0.** Die Benutzer des Gateways stehen in `authorization.users`, nach Namen:
+
+```yaml
+authorization:
+  roles:                                   # die Rollen der Administration: was nicht zu einem Schema gehört
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+  users:
+    ana:
+      roles: [ ilusor.crm.company, northwind.default, admin ]
+      context: { companyId: 12 }           # der Kontext von λORM seiner Anfragen (optional)
+      password: ${ANA_PASSWORD_HASH}       # um mit seinem Namen und Passwort hereinzukommen (optional)
+      keys:                                # seine API-Schlüssel (optional, einer oder mehrere)
+        - { name: ana-ci, value: ${ANA_KEY} }
+    flavio:
+      roles: [ admin, ilusor.* ]           # jede View und Rolle von ilusor
+      password: ${FLAVIO_PASSWORD}
+```
+
+| Schlüssel | Was |
+| --- | --- |
+| `roles` | seine Rollen: von jedem Schema eine oder mehrere, als `<schema>.<view>.<role>`; und der Administration (ohne Punkt) |
+| `context` | der [Kontext](#context) von λORM seiner Anfragen; jede Variable ein Text, eine Zahl oder ein Boolean |
+| `password` | um mit seinem Namen und Passwort hereinzukommen (`basic` und die Anmeldung von `management`) |
+| `keys` | seine API-Schlüssel, `{ name, value }`: der Name ist das, was die Listen zeigen, nie der Wert |
+
+Die Namen seiner Rollen:
+
+| Was | Wie | Beispiele |
+| --- | --- | --- |
+| Eine Rolle eines Schemas | `<schema>.<view>.<role>`, oder `<schema>.<view>` für eine View ohne Rollen | `ilusor.crm.company`, `iot/v1.iot.customer`, `northwind.shop` |
+| Alles in einem Schema | `<schema>.default`: `default.owner` von λORM, die ganze Domäne, jede Stage und Aktion | `northwind.default` |
+| Jede Rolle einer View | `<schema>.<view>.*` | `ilusor.catalog.*` |
+| Jede View und Rolle eines Schemas | `<schema>.*` (auch `default.owner`) | `ilusor.*` |
+| Eine Rolle des Schemas an der Wurzel | `/.<view>.<role>` | `/.crm.company` |
+| Eine Rolle der Administration | ohne Punkt | `admin` |
+
+- **Das Schema ist das längste bekannte Präfix:** mit den Schemas `v1` und `v1.2` gehört `v1.2.default` zu `v1.2`. Der
+  Rest ist die `view.role` von λORM, die keine Punkte im Namen einer View oder einer Rolle erlaubt.
+- **Ohne eine Rolle in einem Schema betritt der Benutzer es nicht** (`403`). Eine Rolle, die λORM in diesem Schema nicht
+  hat, ist dort `403`, nie die ganze Domäne. Eine Rolle eines Schemas, das das Gateway nicht hat, gibt nichts (beim
+  Lesen der Konfiguration wird davor gewarnt).
+- **Ein Platzhalter** wird vom Schema in seine Rollen von λORM aufgelöst (die seiner `lambdaORM.yaml`), jede mit dem,
+  was das Gateway [ihr hinzufügt](#roles); eine eigens genannte Rolle behält ihr Eigenes.
+- **Mit mehreren Rollen in einem Schema** arbeitet der Benutzer mit einer zur Zeit ([unten](#choice)).
+- Die Benutzer werden auch aus der [Administration](Admin.md#roles) angelegt, geändert und entfernt (die Aktion
+  `roles`); die Passwörter und die Schlüssel werden als Hashes gespeichert, und ein neuer Schlüssel wird einmal gezeigt.
+- `views` in einem Benutzer stoppt das Gateway: die View ist Teil der Rolle (`roles: [<schema>.<view>.<role>]`).
+
 ## Tokens eines Identitätsanbieters (JWT / OIDC) {#jwt}
 
-Seit data-gateway 4.1.0 (seit 4.3.0 gegen Keycloak getestet: seine Rollen, eine View nach einem Claim und die
-Rotation seines Schlüssels, auf den fünf Transporten). Die Benutzer bringen das Token mit, das ihnen ihr Identitätsanbieter ausstellt (Keycloak,
-Auth0, Entra ID, Cognito, Google…), und das Gateway prüft es, ohne den Anbieter bei jeder Anfrage aufzurufen:
+Seit data-gateway 4.1.0 (seit 4.3.0 gegen Keycloak getestet: seine Rollen, der Kontext nach einem Claim und die
+Rotation seines Schlüssels, auf den fünf Transporten). Die Benutzer bringen das Token mit, das ihnen ihr
+Identitätsanbieter ausstellt (Keycloak, Auth0, Entra ID, Cognito, Google…), und das Gateway prüft es, ohne den Anbieter
+bei jeder Anfrage aufzurufen:
 
 ```yaml
 authentication:
   methods:
     - adapter: jwt
-      issuer: https://auth.example.com/realms/shop          # iss; its keys are discovered from it (OIDC)
+      issuer: https://auth.example.com/realms/shop          # iss; seine Schlüssel werden daraus ermittelt (OIDC)
       audience: data-gateway                                # aud
-      # jwksUri: https://…/certs                            # if the discovery is not there
-      # algorithms: [ RS256, ES256 ]                        # default RS256, ES256, PS256
+      # jwksUri: https://…/certs                            # wenn die Ermittlung nicht vorhanden ist
+      # algorithms: [ RS256, ES256 ]                        # Standard RS256, ES256, PS256
       # clockTolerance: 30s
       principal:
-        name: preferred_username                            # the claim of the name (default sub)
-        permissions:
-          claim: realm_access.roles                         # a list, or a text separated by spaces (as scope)
-      context:                                              # claim → variable of the context of λORM
+        name: preferred_username                            # der Claim des Namens (Standard sub)
+        roles:
+          claim: realm_access.roles                         # eine Liste oder ein durch Leerzeichen getrennter Text (wie scope)
+      context:                                              # Claim → Variable des Kontexts von λORM
         tenant: tenant_id
         region: address.region
-    - adapter: local                                        # the services keep their keys
+    - adapter: local                                        # die Dienste behalten ihre Schlüssel (die von authorization.users)
       type: apikey
-      keys:
-        - { name: billing, value: $BILLING_KEY, roles: [ admin ] }
-authorization:
-  roles:                                                    # the names of the claim are these roles
-    reader:  { permissions: [ read ] }
-    support: { permissions: [ read ], views: [ support ] }  # a role with its view (below)
-    admin:   { permissions: [ read, write, script ] }
 ```
 
 - **Die Signatur** wird mit den öffentlichen Schlüsseln des Ausstellers geprüft (sein JWKS, zwischengespeichert; ein mit
   einem neuen Schlüssel signiertes Token liest sie erneut), danach der Aussteller, die Audience und die Zeiten.
   `secret: $JWT_SECRET` (HS256) anstelle der Schlüssel ist für Entwicklung und Tests gedacht.
-- **Wer es ist:** sein Name (`principal.name`), seine Rollen (die Namen des Claims, die `authorization.roles` hat: eine,
-  die es nicht hat, gibt nichts) und sein **Kontext**: was die [Zeilenfilter der Views](#views), die Standardwerte und
-  die Bedingungen des Schemas lesen (`context.tenant`). Ein Claim kann ein Pfad sein (`address.region`) oder ein Name
-  mit Punkten oder eine URL, wie Auth0 sie benennt (`https://example.com/roles`).
+- **Wer es ist:** sein Name (`principal.name`), seine Rollen (`principal.roles.claim`, standardmäßig `roles`: dieselben
+  Namen wie die eines Benutzers, `[shop.shop.support, admin]`; eine, die das Gateway nicht hat, wird ignoriert) und sein
+  **Kontext**: was die [Zeilenfilter der Rollen](#views), die Standardwerte und die Bedingungen des Schemas lesen
+  (`context.tenant`). Ein Claim kann ein Pfad sein (`address.region`) oder ein Name mit Punkten oder eine URL, wie Auth0
+  sie benennt (`https://example.com/roles`).
+- **Das Token ist die einzige Quelle:** die Benutzer von `authorization.users` werden nicht betrachtet, auch keiner mit
+  demselben Namen. Ein Token ohne eine Rolle für das Schema der Anfrage ist dort `403`.
+- `principal.permissions` und `principal.views` (5.0) stoppen das Gateway: der Claim der Rollen ist
+  `principal.roles.claim`, und die View ist Teil jeder Rolle.
 - **`methods`:** Die erste, die die Zugangsdaten erkennt, entscheidet. Ein JWT, das fehlschlägt, wird als Token
   abgelehnt, ein falscher Schlüssel als Schlüssel; keiner wird von der anderen versucht.
 - **Ein abgelehntes Token sagt, warum:** `401` mit `the token is not valid: expired` (oder `issuer`, `audience`,
@@ -108,170 +161,213 @@ authorization:
 - Der [Node-Client](Clients.md) nimmt das Token als Funktion, um es zu erneuern; die [IDE](../ide/Connections.md) nimmt
   es als Bearer-Token.
 
-## Die View jedes Aufrufers {#views}
+## Die Rollen eines Schemas {#roles}
 
-Seit data-gateway 4.1.0. Eine [View](../schema/Views.md) des Schemas entscheidet, was von der Domäne gesehen wird: ihre
-Entitäten, ihre Eigenschaften (maskiert, ausgeblendet oder berechnet) und ihre Zeilen (ein Filter mit dem Kontext).
-**Das Gateway wählt die View jeder Anfrage**, nie der Client:
+**Seit data-gateway 6.0.0.** Eine Rolle eines Schemas ist eine Rolle einer [View](../schema/Views.md) von λORM,
+definiert in seiner `lambdaORM.yaml` (`infrastructure.views[].roles`, [Rollen](../schema/Roles.md)): **λORM
+entscheidet**, welche Entitäten, Eigenschaften und Zeilen sie liest und schreibt ([unten](#views)). Was λORM nicht
+kennt, fügt ihr das Gateway in `orm.schemas[].authorization.roles` hinzu, unter ihrem Namen in λORM:
 
 ```yaml
-authorization:
-  roles:
-    billing: { permissions: [ read ], views: [ billing ] }     # the view of a role, for a key or a token
-authentication:
-  adapter: local
-  type: apikey
-  keys:
-    - { name: billing, value: $BILLING_KEY, roles: [ billing ] }
 orm:
   schemas:
-    - path: shop
-      view: public            # the one of a caller without a view; without it, default (the whole domain)
+    - path: ilusor
+      authorization:
+        roles:
+          crm.company:                     # eine Rolle von λORM: view.role
+            stages: [ default ]            # die erste, die dessen, der nicht wählt; '*' jede des Schemas
+            actions: [ approve ]
+            maxRows: 5000
+          crm:                             # eine View: jede ihrer Rollen ohne eigenen Eintrag
+            stages: [ default, reporting ]
+          iot.customer:
+            stages: [ default ]
+            approval: writes
 ```
 
-- **Alles liegt in dieser View:** die Abfragen (was sie maskiert, kommt maskiert, was sie ausschließt, existiert nicht,
-  ihre Zeilen werden mit dem Kontext des Tokens gefiltert), deren `metadata`, `model`, `parameters` und `constraints`,
-  die Domäne (`/schema`, `/domain`, `/entities`, `/typings`, die Suche), die Entitäten der Mappings, die aufgelisteten
-  Views, was MCP einem Agenten mitteilt, und `/whoami` (`view`).
-- **Ein `context`, den ein Client in `options` sendet, wird verworfen**, über jeden Transport: ein Client kann die
-  Zeilen eines anderen Mandanten nicht lesen; der Kontext kommt aus dem Token (seinen Claims) oder vom
-  [Schlüssel](#context).
-- **Unter denen seiner Rollen gewählt** (seit 4.4.0, [unten](#roles)): Der Client kann eine davon in `options.view`
-  anfragen; eine andere ist `403`. Vor 4.4.0 wählte der Client nie, und ein Token, dessen Rollen zwei Views ergaben,
-  war `403`. Vor einer View, die das Schema nicht hat, wird beim Laden des Schemas gewarnt, und ihre Anfragen sind
-  `403`. Eine Entität, die die View ausschließt, ist `403 ViewError`.
-- Die Befehle der Stage (`import`, `export`, `push`…) sehen das ganze Schema: Vor Zugangsdaten mit einer View und
-  `stageImport` oder `ddl` wird beim Lesen der Konfiguration gewarnt.
+| Schlüssel | Was | Ohne ihn |
+| --- | --- | --- |
+| `stages` | die Stages, die sie nutzen darf; die erste, die dessen, der nicht wählt; `'*'` jede des Schemas | die Stage des Schemas (`orm.schemas[].stage`, oder seine erste) |
+| `actions` | die [Aktionen](#permissions) des Schemas, die sie ausführen darf (`script`, `stage.import`, `domain.write`…) | keine |
+| `maxRows` | die meisten Zeilen, die eine Anfrage verlangen darf (`options.maxRows`: weniger, nie mehr) | kein Limit |
+| `approval: writes` | ihre Schreibvorgänge [warten auf eine Person](#approvals) | sie warten nicht |
 
-## Rollen: wo sie arbeiten und was sie dürfen {#roles}
+- **Nach `view.role` oder nach View:** der Eintrag einer View gilt für jede ihrer Rollen ohne eigenen. Sie mischen sich
+  nicht: der spezifischste ersetzt den anderen.
+- **`default` (`default.owner`) hat alles:** jede Stage, jede Aktion des Schemas, keine Limits. Sie wird nicht
+  konfiguriert (`authorization.roles.default` ist ein Fehler), sodass ein im Workspace entdecktes Schema schon jemanden
+  hat, der alles darf. Wer ein Schema aus der Administration anlegt (`schema.admin`), erhält `<schema>.default`.
+- Vor einem Eintrag, der keine Rolle von λORM des Schemas ist, wird beim Laden gewarnt (die `lambdaORM.yaml` kann sich
+  später ändern); er gibt nichts.
+- `read` und `write` sind keine Aktionen: sie kommen von der Rolle von λORM. Eine Rolle eines Schemas gibt in einem
+  anderen Schema nichts; eine Rolle der Administration gibt keine Daten irgendeines Schemas.
+- `orm.schemas[].authorization.permissions` sowie `permissions`, `views`, `schemas`, `scope` oder `locked` in einer
+  Rolle (5.0) stoppen das Gateway, mit der Angabe, wohin jedes gehört.
 
-**Seit data-gateway 4.4.0; seit 5.0.0 der einzige Weg.** Eine Rolle gehört dem Gateway: sie sagt, **wo** sie arbeiten
-darf, ihre Schemas und in jedem die Views und Stages von λORM, die sie nutzen darf, und **was** sie dort darf, ihre
-Berechtigungen und ihre Grenzen. Tokens nennen ihre Rollen über ihren Claim, Schlüssel, Tokens und Benutzer über
-`roles`:
+| | Rolle eines Schemas | Rolle der Administration (`authorization.roles`) |
+| --- | --- | --- |
+| Angegeben als | `ilusor.crm.company` | `admin` |
+| Was sie mit den Daten tut | die Rolle von λORM (`lambdaORM.yaml`) | nichts |
+| `stages`, `maxRows`, `approval` | `orm.schemas[].authorization.roles` | — |
+| `actions` | die des Schemas | die des Gateways: `roles`, `observability`, `persist`, `schema.admin`, `session.admin` |
+
+## Was λORM entscheidet {#views}
+
+In jeder Anfrage gibt das Gateway λORM die Rolle, mit der sie arbeitet (`options.view`: `crm.company`), und λORM prüft
+sie, wenn es jede Anweisung baut: was für die Rolle existiert (ihre Domäne), die Aktion auf jeder Entität (auch den
+verbundenen), jede Eigenschaft, die Zeilenfilter (`readExp`, `writeExp`, die `plan` in der Anweisung zeigt) und die
+Schreibvorgänge außerhalb des `writeExp`. Bevor eine Abfrage läuft, prüft das Gateway mit dem, was die Rolle pro Entität
+liest und schreibt, die Aktion jeder Anweisung und jedes `include`: so kommt ein `403` vor dem Einreihen, dem Anfragen
+einer Genehmigung oder dem Öffnen einer Transaktion, mit allem, was fehlt
+(`"ana" may not write Customers (crm.company, stage default)`).
+
+| Fehler von λORM | Status | Was der Client sieht |
+| --- | --- | --- |
+| `AuthorizationError` | `403` | `details`: `view`, `role`, `entity`, `action`, `property` und die Meldung (`the role company of the view crm can't write Customers`); nie den Filter |
+| `ViewError` | `403` | die Entität, die für die Rolle nicht existiert |
+| `ContextError` | `400` | die Variable des Kontexts, die fehlt |
+
+- **Alles, was das Schema beschreibt, zeigt die Domäne der Rolle:** `/schema`, `/domain`, `/entities`, `/typings`, die
+  Suche, was MCP einem Agenten mitteilt, die IDE. Was die Rolle nicht hat, ist nicht da.
+- Ein Update nach Schlüssel mit einem Literal (`.filter(p => p.id == 2)`) einer Zeile außerhalb des `writeExp` ist ein
+  `403`, wie mit einem Parameter (λORM 5).
+- Ein Skript wird nicht klassifiziert: es braucht die Aktion `script`, und jede Abfrage, die es ausführt, läuft in der
+  Rolle der Anfrage.
+- Die Befehle einer Stage (`push`, `drop`, `export`, `import`, `migrate`, `seed`) gehören zu keiner Rolle von λORM: sie
+  arbeiten mit dem ganzen Schema und brauchen ihre Aktion (`ddl`, `destructive`, `stage.export`, `stage.import`) in
+  dieser Stage. `export` ist kein Lesen: es würde die Zeilen kopieren, die die Rolle nicht sieht.
+
+## Die Rolle und die Stage einer Anfrage {#choice}
+
+In jedem Schema arbeitet ein Benutzer mit **einer** seiner Rollen von λORM und einer Stage dieser Rolle:
+
+1. **Die Rolle:** die, die die Anfrage verlangt (`options.view`, eine seiner eigenen); sonst die, die seine Sitzung von
+   `management` gewählt hat; sonst die erste seiner Rollen **nach Namen** (`crm.auditor` vor `crm.company`;
+   `default.owner` als `default`). Ein `options.view`, das keine seiner Rollen ist, ändert nichts.
+2. **Die Stage:** die, die die Anfrage verlangt (`options.stage`), wenn seine Rolle sie hat, sonst `403`
+   (`"ana" may not use the stage "staging" (default)`); ohne Verlangen die, die seine Sitzung gewählt hat, wenn seine
+   Rolle sie hat, sonst die erste seiner Rolle.
+3. **Der Kontext:** der seiner Identität und die Schlüssel, die der Client gewählt hat, geprüft ([unten](#context)).
+4. **Die Aktionen:** die seiner Rolle in dieser Stage und die seiner Rollen der Administration.
+
+- **Eine Sitzung von `management`** (die IDE) wählt pro Schema: `PUT /sessions/current/schemas/{schema}` mit
+  `{ view, stage }` (die Route in einem Segment: `iot%2Fv1`, `~` die Wurzel). Eine Rolle, die nicht seine eigene ist,
+  ist `403`; `{}` vergisst die Wahl. Sie gilt für alles, was die Sitzung von diesem Schema verlangt (Abfragen, Domäne,
+  Typings, Befehle), bis sie sie ändert oder endet ([Sitzungen](Transports.md#sessions)).
+- **`GET /whoami`** nennt die Rolle und die Stage, mit denen er arbeitet (`view`, `stage`), die, die er wählen darf
+  (`views`, `stages`), was seine Rolle pro Entität liest und schreibt (`access`) und sein `maxRows`
+  ([REST](Rest.md#state-of-a-schema)); **`GET /admin/me`** (von `management`, beliebige Zugangsdaten über sich selbst)
+  dasselbe für jedes Schema ([Administration](Admin.md#access)).
+
+| ana (`ilusor.crm.company`, `northwind.default`) | Verlangt | Rolle | Was |
+| --- | --- | --- | --- |
+| in `ilusor` | keine Stage | `crm.company` | die Stage `default`; die Entitäten von `crm.company` mit ihrem `readExp` (`companyId == 12`); die Aktion `approve` |
+| in `northwind` | keine Stage | `default` | alles |
+| in `iot` | irgendetwas | — | `403`: keine Rolle in `iot` |
+| in `ilusor` | die Stage `staging` | `crm.company` | `403`: seine Rolle hat sie nicht |
+
+## Der Kontext {#context}
+
+Der Kontext von λORM einer Anfrage (was die `readExp` und `writeExp` der Rollen, die Filter der Views, die
+Standardwerte und `writeValue` lesen) ist der dessen, **der aufruft**: der `context` seines [Benutzers](#users) oder die
+Claims seines [Tokens](#jwt). Ein `default: context.username` des Schemas (etwa ein abstraktes `Audited` mit
+`createdBy`) wird damit gefüllt, und ein Client kann ihn nicht ersetzen: sein `options.context` wird verworfen, außer
+für die Schlüssel, die das Schema ihn wählen lässt.
+
+**Die Schlüssel, die der Client wählt** (seit 6.0.0): manche Schlüssel gehören zu jeder Anfrage, nicht zur Identität.
+In `iot` von Ilusor arbeitet ein Benutzer an **einem** Standort zur Zeit, den er wählt. Das Gateway nimmt ihn aus
+`options.context` **nur, wenn das Schema ihn deklariert**, und **nur, wenn er die Prüfung besteht**:
 
 ```yaml
-authorization:
-  roles:
-    support:
-      schemas:                         # wo sie gilt (ihre Pfade); keine, jedes Schema
-        shop: { views: [support, public], view: public, stages: [default, reporting], stage: default }
-        sales: {}                      # die Views und Stages unten (oder die des Schemas)
-      views: [support]                 # in ihren Schemas, außer eines nennt eigene; die erste, die dessen, der nicht wählt
-      permissions: [read]
-    analyst:
-      views: [analytics, support]
-      stages: [default, reporting]     # keine, die des Schemas
-      permissions: [read]
-      maxRows: 5000                    # options.maxRows: der Client darf weniger verlangen, nie mehr
-    backend:
-      permissions: [read, write]       # keine views: die des Schemas
-    agent:
-      permissions: [read, write]
-      approval: writes                 # ihre Schreibvorgänge warten auf eine Person (unten)
-    operator:
-      stages: [default, staging]
-      permissions: [read, ddl, destructive]
-    admin:
-      permissions: [read, schemaRead, roles]
-      locked: true                     # nicht aus der Administration erweitert
-  # stages: open                       # ein Stage, den keine Rolle nennt, darf gewählt werden, wie vor 4.4.0 (für eine Version)
-authentication:
-  methods:
-    - adapter: jwt
-      issuer: https://auth.example.com/realms/shop
-      principal:
-        permissions: { claim: realm_access.roles }    # die Namen des Claims sind die von authorization.roles
-    - adapter: local
-      type: apikey
-      keys:
-        - { name: billing, value: $BILLING_KEY, roles: [backend] }
 orm:
   schemas:
-    - path: shop
-      view: public                     # die View des Schemas
-      stage: default                   # der Stage des Schemas
+    - path: ilusor
+      authorization:
+        context:
+          locationId:
+            query: >-
+              Locations.filter(p => p.id == value
+                && (p.customerId == context.customerId || p.installatorId == context.installatorId)).map(p => p.id)
+            ttl: 60          # Sekunden, die seine Antwort aufbewahrt wird (standardmäßig 60; 0, nicht aufbewahrt)
 ```
 
-- **Eine Rolle des Gateways (5.0.0):** in einem Schema, das ihre `schemas` nicht nennen, gibt sie nichts. Pro Schema
-  kann sie die Views und Stages angeben, die sie dort nutzt, und die für den, der nicht wählt (`view`, `stage`, die unter
-  ihren `views` und `stages` sein müssen); sie ersetzen die der Rolle in diesem Schema. Eine Rolle, die in einem
-  anderen Schema andere Berechtigungen oder Views braucht, ist eine andere Rolle. `GET /admin/scopes` (Berechtigung
-  `roles`) nennt die Views und Stages jedes bedienten Schemas.
-- **Der Client wählt nur unter ihnen:** `options.view` und `options.stage` jeder Anfrage, über jeden Transport; eine,
-  die seine Rollen nicht erlauben, ist `403`. Ohne Wahl die erste seiner Rollen; wenn seine Rollen sich unterscheiden,
-  die des Schemas, wenn sie sie erlauben, sonst `403` mit der Bitte zu wählen. Ein Agent über MCP wählt nicht: die
-  seiner Rollen.
-- **Die Berechtigungen der Rollen, die das Gewählte erlauben,** nicht die Summe aller: mit `support` (liest, in der View
-  `support`) und `backend` (schreibt, in der View des Schemas) liest eine Anfrage in `support` nur. Die Befehle eines
-  Stages (`push`, `migrate`, `seed`, `export`, `import`…) nur in den Stages ihrer Rolle; die Berechtigungen der
-  Administration, was auch immer gewählt wurde. `scope: any` in einer Rolle behält ihre Berechtigungen, was auch immer
-  gewählt wurde.
-- **`options.maxRows`** nur kleiner als das der Rolle; **`allowDestructive`** ist keine Option des Clients mehr: ein Push
-  oder eine Migration, die Daten verliert, braucht die Berechtigung `destructive` zusätzlich zu `ddl`.
-- **`GET /whoami`** nennt View und Stage dessen, der ohne Wahl aufruft, alle, die er wählen darf, und seine Rollen;
-  **`GET /admin/me`** (5.0.0, von `management`, beliebige Zugangsdaten über sich selbst) seinen Namen, seinen Kontext
-  und jede seiner Rollen, wie sie gilt: Berechtigungen, Schemas, Views und Stages.
-- **Die [im Zustand des Gateways gespeicherten](Admin.md#roles) Rollen** erweitern die von `authorization.roles`: mehr
-  Schemas, Views, Stages oder Berechtigungen, nie weniger. Eine Rolle des Zustands, die das YAML nicht hat, ist neu.
+- Der Client sendet ihn in `options.context.locationId`, gleich auf jedem Transport und in den [Clients](Clients.md).
+- Alles andere von `options.context` wird verworfen, und ein deklarierter Schlüssel, den die Identität schon mitbringt,
+  behält den der Identität.
+- `query` ist ein Ausdruck von λORM mit `value` (was der Client gesendet hat) und `context` (dem der Identität),
+  ausgeführt als `default.owner` in der Stage der Anfrage: mit irgendeiner Zeile gehört der Wert dem Benutzer; ohne
+  Zeilen `403` (`"ana" may not use the context locationId = 7`). Ein Wert, der kein Text und keine Zahl ist, ist `400`.
+- Seine Antwort wird `ttl` Sekunden aufbewahrt, nach Schema, Stage, Benutzer, Schlüssel, Wert und Kontext der Identität.
+- Ohne den Wert fehlt der Schlüssel im Kontext: wenn die Rolle ihn liest, antwortet λORM `ContextError` (`400`).
 
-### Der Kontext eines Schlüssels {#context}
+## Von 5.0 {#from-5-0}
 
-**Seit data-gateway 5.0.0.** Ein Schlüssel, ein Token oder ein Benutzer einer Methode `local` kann seinen `context`
-angeben: den Kontext von λORM seiner Anfragen, so wie ein [Token](#jwt) ihn aus seinen Claims liefert. Das lesen die
-Zeilenfilter der Views, die Standardwerte und die `writeValue` des Schemas:
+| 5.0 | 6.0.0 |
+| --- | --- |
+| `keys`, `tokens` oder `users` in einer Methode `local`, jeder mit seinen `roles` und seinem `context` | ein Benutzer von `authorization.users` mit seinen `roles`, `context`, `password` und `keys`; die Methode behält `adapter`, `type` und `header` |
+| eine Rolle von `authorization.roles` mit `permissions` und `views` | eine Rolle einer View in der `lambdaORM.yaml` (`infrastructure.views[].roles`) und der Benutzer mit `roles: [<schema>.<view>.<role>]` |
+| `schemas`, `stages`, `maxRows`, `approval` einer Rolle | `orm.schemas[].authorization.roles.<view.role>` (oder `.<view>`): `stages`, `actions`, `maxRows`, `approval` |
+| die Berechtigungen der Administration in einer Rolle | die Aktionen einer Rolle von `authorization.roles` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`) oder einer Rolle eines Schemas |
+| `principal.permissions.claim` einer Methode `jwt` | `principal.roles.claim`: der Claim nennt `<schema>.<view>.<role>` und die Rollen der Administration |
+| `schemaRead` | `config.read`, `domain.read`, `infrastructure.read`, `application.read`, `state.read` oder `sourceCode.read` |
+| `schemaWrite` | `config.write`, `domain.write`, `infrastructure.write` oder `application.write` |
+| `build` | `sourceCode.write` |
+| `stageImport`, `stageExport`, `schemaAdmin`, `workbenchWrite`, `sessionAdmin` | `stage.import`, `stage.export`, `schema.admin`, `workbench.write`, `session.admin` |
+| `locked`, `scope: any` in einer Rolle; `authorization.stages: open` | entfallen: alles kann aus der Administration geändert werden (`roles`); die Stages sind die jeder Rolle |
+| Views mit `exclude: true` auf einer Entität | Views, die auflisten, was sie einschließen ([Views](../schema/Views.md)); ihre Rollen sagen, was jede liest und schreibt |
+| ein Client, der eine Eigenschaft liest und `null`, `""` oder `[]` erwartet | er verlangt sie mit `includeNull` / `includeEmpty` ([REST](Rest.md#execute)) |
 
-```yaml
-authentication:
-  adapter: local
-  type: apikey
-  keys:
-    - { name: ana, value: $ANA_KEY, roles: [editor], context: { username: ana@acme.com, region: south } }
-```
-
-- Jede Variable ist ein Text, eine Zahl oder ein Boolean: wer der Schlüssel ist, nie ein Geheimnis. Ohne ihn hat der
-  Schlüssel keinen Kontext.
-- Ein Schema mit `default: context.username` (etwa ein abstraktes `Audited` mit `createdBy`) füllt es mit dem Benutzer
-  des Schlüssels; ein Client kann ihn nicht ersetzen (sein `options.context` wird verworfen). Er erreicht auch eine
-  mit dem Schlüssel geöffnete Sitzung.
+Das Gateway stoppt bei einem alten Schlüssel oder Namen und nennt den neuen.
 
 ### Von 4.x {#from-4x}
 
-| 4.x | 5.0.0 |
-| --- | --- |
-| ein Schlüssel mit `permissions: [read, write]` | eine Rolle `authorization.roles.backend: { permissions: [read, write] }` und der Schlüssel mit `roles: [backend]` |
-| ein Schlüssel mit `view: billing` | `views: [billing]` in seiner Rolle |
-| ein Schlüssel mit `approval: writes` | `approval: writes` in seiner Rolle |
-| `roles` in einer Methode `jwt` | dieselben Rollen in `authorization.roles`; die Methode behält nur `principal.permissions.claim` |
-| `orm.schemas[].roles` | in `authorization.roles`, mit `schemas: [<path>]` (oder `schemas: { <path>: { views, stages } }`) |
-| eine für ein Schema aus der Administration gespeicherte Rolle | als ignoriert gelistet: entfernt (`DELETE /admin/roles/{name}?schema=`) und mit ihren `schemas` neu angelegt |
+Eine Konfiguration von 4.x geht zuerst zum Modell von 5.0.0 (ihr [Änderungsprotokoll](CHANGELOG.md#500): jede Menge von
+Berechtigungen eines Schlüssels wurde eine Rolle, und der Schlüssel nannte sie) und dann wie oben.
 
-## Berechtigungen {#permissions}
+## Aktionen {#permissions}
 
-| Berechtigung | Erlaubt |
-| --- | --- |
-| `read` | das Schema, die Domäne, plan, metadata, model, parameters, constraints, stage exists und export sowie `execute` **nur, wenn jede Anweisung ein `select` ist** |
-| `write` | `execute`, das schreibt (`insert`, `update`, `delete`, `upsert`, `merge`, `bulk*`, …) |
-| `script` | Skripte (`POST /script`, `orm_execute_script`, `query.script`): Ein Skript kann intern alles tun, daher ist es eine eigene Berechtigung |
-| `queue` | `execute-queued` (und `write`, wenn die Abfrage schreibt) |
-| `stageImport` | das Importieren eines Stages |
-| `schemaRead`, `schemaWrite`, `schemaAdmin`, `workbenchWrite`, `ddl`, `build` | die [Administration](Admin.md#turning-it-on): nie standardmäßig vergeben |
-| `approve` | (4.3.0) die [wartenden Schreibvorgänge](#approvals) genehmigen oder ablehnen, nie die eigenen: nie standardmäßig vergeben |
-| `destructive` | (4.4.0) mit `ddl` ein Push oder eine Migration, die Daten verliert (`allowDestructive`): nie standardmäßig vergeben |
-| `roles` | (4.4.0) die [Rollen des Zustands des Gateways](Admin.md#roles) sehen und ändern, und sehen, wer hereinkommt (`/admin/access`, 5.0.0): nie standardmäßig vergeben |
-| `observability` | (5.0.0) die [Observability](Admin.md#observability) aus der Administration sehen und ändern: nie standardmäßig vergeben |
-| `persist` | (5.0.0) sehen und ändern, [wo der Zustand liegt](Admin.md#persist): nie standardmäßig vergeben |
-| `sessionAdmin` | jede [Sitzung](Transports.md#sessions) von `management` auflisten und die anderer Zugangsdaten widerrufen (ohne sie sehen und schließen Zugangsdaten nur ihre eigenen): nie standardmäßig vergeben |
+`read` und `write` kommen von der Rolle von λORM: eine Anfrage hat `read` (oder `write`), wenn ihre Rolle irgendeine
+Entität liest (oder schreibt), und jede Abfrage wird Entität für Entität geprüft ([oben](#views)). Der Rest sind
+**Aktionen**, benannt als `resource.action`: einer Rolle eines Schemas (ihre `actions`) oder einer Rolle der
+Administration.
 
+| Aktion | Einer Rolle von | Erlaubt |
+| --- | --- | --- |
+| `script` | einem Schema | Skripte (`POST /script`, `orm_execute_script`, `query.script`): Ein Skript kann intern alles tun, daher ist es eine eigene Aktion |
+| `queue` | einem Schema | `execute-queued` (und `write` auf dem, was die Abfrage schreibt) |
+| `stage.export` | einem Schema | das Exportieren einer Stage (jede Zeile, nicht die einer Rolle von λORM) |
+| `stage.import` | einem Schema | das Importieren einer Stage; die Befehle `import` und `seed` |
+| `ddl` | einem Schema | die Struktur der Datenbanken einer Stage ändern (`push`, `drop`, `migrate`) |
+| `destructive` | einem Schema | (4.4.0) mit `ddl` ein Push oder eine Migration, die Daten verliert (`allowDestructive`) |
+| `approve` | einem Schema | (4.3.0) die [wartenden Schreibvorgänge](#approvals) genehmigen oder ablehnen, nie die eigenen |
+| `workbench.write` | einem Schema | Abfragen, Skripte und Diagramme in den Workspaces speichern, ohne das Schema anzufassen |
+| `config.read` / `config.write` | einem Schema | die ganze `lambdaORM.yaml`, ihre Validierung, ihre Historie und die Werkzeuge `admin_*` von MCP / sie ersetzen, `pull`, `introspect`, `incorporate` sowie Name und Beschreibung des Schemas |
+| `domain.read` / `domain.write` | einem Schema | seinen Abschnitt `domain` (Entitäten, Abstrakte, Enums) / ihn ändern |
+| `infrastructure.read` / `infrastructure.write` | einem Schema | seinen Abschnitt `infrastructure` (Mappings, Sources, Stages, Views und ihre Rollen, die Variablen seiner Verbindungen, die Outbox) / ihn ändern |
+| `application.read` / `application.write` | einem Schema | seinen Abschnitt `application` / ihn ändern |
+| `state.read` | einem Schema | die Dateien von `data/` |
+| `sourceCode.read` / `sourceCode.write` | einem Schema | die Dateien von `src/` / dort den Code der Domäne erzeugen (`build`) und ihn entfernen |
+| `roles` | der Administration | die [Benutzer und die Rollen](Admin.md#roles), und wer hereinkommen darf (`/admin/access`, `/admin/scopes`) |
+| `observability` | der Administration | (5.0.0) die [Observability](Admin.md#observability) |
+| `persist` | der Administration | (5.0.0) [wo der Zustand liegt](Admin.md#persist) |
+| `schema.admin` | der Administration | Workspaces anlegen und entfernen |
+| `session.admin` | der Administration | jede [Sitzung](Transports.md#sessions) von `management` auflisten und die anderer Benutzer widerrufen (ohne sie sieht und schließt ein Benutzer nur seine eigenen) |
+
+- Ein `.write` gibt sein `.read`. Mit irgendeinem `.read` wird das Schema im Explorer der IDE gesehen; die ganze
+  `lambdaORM.yaml` nur mit `config.read` (ohne sie die Abschnitte, die er lesen darf).
+- `'*'` (im YAML in Anführungszeichen: `*` allein ist ein Alias) ist jede Aktion ihrer Art von Rolle, und `<prefix>.*`
+  die, die so beginnen (`config.*`, `stage.*`). Eines, das keine nennt, ist ein Fehler.
+- Die Namen von vor 6.0.0 (`schemaRead`, `schemaWrite`, `build`, `stageImport`, `stageExport`, `schemaAdmin`,
+  `workbenchWrite`, `sessionAdmin`) stoppen das Gateway und nennen den neuen; ebenso eine Aktion der anderen Art von
+  Rolle, mit der Angabe, wohin sie gehört.
 - Die Autorisierung erfolgt im Worker des Schemas, bevor irgendetwas ausgeführt wird, gleich für REST, MCP und WebSocket.
-- Um zu wissen, ob eine Abfrage schreibt, analysiert das Gateway sie (ihre `metadata`): Mit nur `read` wird eine Abfrage
-  mit irgendeiner Anweisung, die kein `select` ist, auch innerhalb eines `include`, abgelehnt.
-- Ohne die Berechtigung: `403` in REST, `status: 403` in WebSocket, `isError: true` in MCP, mit der Meldung
-  `the credential "reader" does not have the "write" permission`.
-- `GET /whoami` liefert den Namen und die Berechtigungen der Zugangsdaten (ihre View, 4.1.0; ihre Stage, was sie wählen
-  dürfen, und ihre Rollen, 4.4.0), nie deren Secret.
-- Keine Zugangsdaten haben eine Berechtigung von sich aus: es sind die ihrer Rollen (oder alle, für die anonymen von
-  `adapter: none`).
+- Ohne die Aktion: `403` in REST, `status: 403` in WebSocket, `isError: true` in MCP, mit der Meldung
+  `the credential "reader" does not have the "script" permission`; ohne den Zugriff auf eine Entität
+  `"reader" may not write Products (shop.reader, stage default)`.
+- `GET /whoami` liefert den Namen des Benutzers, seine Rolle hier, seine Aktionen (`permissions`) und was er wählen darf,
+  nie sein Secret.
+- Kein Benutzer hat eine Aktion von sich aus: es sind die seiner Rollen (`default`, jede des Schemas; die anonymen von
+  `adapter: none`, die der Daten: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`).
 
 ## Schreibvorgänge, die auf eine Person warten {#approvals}
 
@@ -282,16 +378,20 @@ wartet, bis eine Person ihn genehmigt.
 mcp:
   approval: writes           # every write by MCP waits (also per schema)
   approvalExpires: 1h        # one nobody decides expires
+orm:
+  schemas:
+    - path: shop
+      authorization:
+        roles:
+          shop.agent: { approval: writes }        # ihre Schreibvorgänge warten, auf jedem Transport
+          shop.ops:   { actions: [ approve ] }
 authorization:
-  roles:
-    agent: { permissions: [ read, write ], approval: writes }   # on every transport
-    ops:   { permissions: [ read, approve ] }
+  users:
+    agent: { roles: [ shop.shop.agent ], keys: [ { name: agent, value: $AGENT_KEY } ] }
+    ops:   { roles: [ shop.shop.ops ],   keys: [ { name: ops,   value: $OPS_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: agent, value: $AGENT_KEY, roles: [ agent ] }
-    - { name: ops,   value: $OPS_KEY,   roles: [ ops ] }
 ```
 
 - Der Schreibvorgang antwortet sofort `{ "approval": "…", "status": "pending", "expiresAt" }` (REST: `202`); noch hat
@@ -301,7 +401,7 @@ authentication:
   oder `approvals.status`: `pending`, `done` (mit Ergebnis), `failed`, `rejected` (mit Grund) oder `expired`.
 - Wer `approve` hat, listet sie mit den Anweisungen, die jeder ausführen würde, und genehmigt oder lehnt sie ab, in der
   [Administration](Admin.md#since-4-3-0) oder der [IDE](../ide/Connections.md#approvals); **nie den eigenen**.
-  Genehmigt läuft er einmal als der Anfragende (seine View, sein Kontext) und wird mit `approvedBy` auditiert.
+  Genehmigt läuft er einmal als der Anfragende (seine Rolle, sein Kontext) und wird mit `approvedBy` auditiert.
 - Sie liegen im [Zustand des Gateways](Admin.md#persist) (dem SQLite des Volumes oder einer Datenbank), geteilt von seinen
   Replikas.
 
@@ -328,7 +428,7 @@ Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Ei
 
 - Er wird nach der Ausführung geschrieben, auch wenn sie fehlschlägt (`"result": "error"` mit der Meldung).
 - Eine [benannte Abfrage](Rest.md#named-queries) wird mit ihrem `name` auditiert (4.1.0).
-- Er enthält den Namen der Zugangsdaten, nie deren Secret. Die Parameter (`data`) werden nur mit
+- Er enthält den Namen des Benutzers (`credential`), nie dessen Secret. Die Parameter (`data`) werden nur mit
   `audit.includeData: true` hinzugefügt, da sie personenbezogene Daten enthalten können. `audit.enabled: false`
   deaktiviert ihn.
 
@@ -359,17 +459,17 @@ Eine fehlgeschlagene Anfrage liefert einen Status, den ein Client zuordnen kann,
 
 | Feld | Bedeutung |
 | --- | --- |
-| `error` | der Name des Fehlers: `ExecutionError`, `ValidationError`, `ForbiddenError`, `ScriptDisabledError`, … |
+| `error` | der Name des Fehlers: `ExecutionError`, `ValidationError`, `ForbiddenError`, `AuthorizationError`, `ScriptDisabledError`, … |
 | `code` | der Fehlercode der Datenbank, falls vorhanden (Postgres-SQLSTATE wie `23505`, MySQL `ER_DUP_ENTRY`) |
 | `message` | die Meldung |
 | `suggestions` | für einen Namen der Abfrage, den es nicht gibt, die nächstliegenden: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | in der Administration, was zum Weitermachen nötig ist: die Probleme eines ungültigen Schemas, der aktuelle Stand nach einem Konflikt |
+| `details` | was zum Weitermachen nötig ist: was die Rolle von λORM nicht darf (`AuthorizationError`); in der Administration die Probleme eines ungültigen Schemas, der aktuelle Stand nach einem Konflikt |
 
 | Status | Ursache |
 | --- | --- |
 | `400` | eine ungültige Abfrage oder ein ungültiges Modell (`ValidationError`, `SchemaError`, `SintaxisError`, `LanguageError`), eine Verletzung von NOT NULL oder CHECK, ungültige Daten (Postgres `22xxx`); ein Wert des Kontexts, den ein Filter benötigt und den die Identität nicht mitbringt (`ContextError`, `details.variable`) |
 | `401` | keine oder falsche Zugangsdaten (ein Token sagt, warum: `expired`, `audience`…); bei `management` keine Sitzung oder eine abgelaufene oder widerrufene |
-| `403` | den Zugangsdaten fehlt die Berechtigung; Skripte deaktiviert; eine Entität, die ihre View ausschließt, oder ein Schreiben außerhalb des Filters ihrer View (`ViewError`, `details.view`, `details.entity`); ein Token mit zwei Views |
+| `403` | der Benutzer hat keine Rolle im Schema, oder seiner Rolle fehlt die Aktion oder die Stage; Skripte deaktiviert; was seine Rolle von λORM nicht darf (`AuthorizationError`, `details.view`, `role`, `entity`, `action`, `property`) oder nicht hat (`ViewError`, `details.view`, `details.entity`); ein Schlüssel des Kontexts, den der Client gewählt hat und der nicht sein eigener ist |
 | `404` | ein Name, den das Schema nicht hat (eine Entität, ein Enum, eine Source, ein Mapping, eine Stage), ein auf diesem Transport nicht bereitgestelltes Schema, eine unbekannte Route |
 | `409` | eine Verletzung eines eindeutigen Schlüssels oder Fremdschlüssels (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); in der Administration ein belegter Workspace, ein laufender Befehl oder einer ohne seine Vorschau, ein `push`, der Daten verlieren kann, ohne `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | Administration: jemand hat es seit dem Lesen geändert; ein Schreiben ohne die Version, die es ändert |

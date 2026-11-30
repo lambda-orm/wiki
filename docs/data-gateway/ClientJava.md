@@ -51,12 +51,12 @@ In the `pom.xml`, before `</project>`:
     <dependency>
       <groupId>io.github.lambda-orm</groupId>
       <artifactId>data-gateway-client</artifactId>
-      <version>0.1.0</version>
+      <version>0.2.0</version>
     </dependency>
   </dependencies>
 ```
 
-(with Gradle, `implementation("io.github.lambda-orm:data-gateway-client:0.1.0")`).
+(with Gradle, `implementation("io.github.lambda-orm:data-gateway-client:0.2.0")`).
 
 ## 3. Say where the gateway is
 
@@ -121,7 +121,7 @@ mvn -q compile exec:java
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 and with the key that writes, the database refuses the repeated category, with the same code on every database:
@@ -194,6 +194,10 @@ public class Server {
 In Spring, the same `GatewayClient` as a `@Bean` (with `destroyMethod = "close"`).
 
 ## What else it does {#java-more}
+
+The options of a query, `QueryOptions`, have since 0.2.0 `includeNull(…)` and `includeEmpty(…)`: since the gateway
+6.0.0 a read leaves out the properties whose value is `null`, `""` or `[]`, and they keep them
+(`new QueryOptions().includeNull(true)`; [the options](Clients.md#options)).
 
 The options of `connect`, as a builder: `GatewayOptions.builder().apiKey(…)`, `.apiKeyHeader(…)`, `.token(…)`,
 `.tokenSupplier(() -> …)` (the token of an identity provider, asked for on every request), `.header(…)`,

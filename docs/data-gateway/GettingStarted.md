@@ -30,7 +30,8 @@ curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
 ### The schema: `workspace/lambdaORM.yaml`
 
 A normal λORM [schema](../schema/SchemaDefinition.md): the **domain** (entities, properties, relations), the
-**mapping** to the tables, one **source** (PostgreSQL) and the **stage** `default`. An excerpt:
+**mapping** to the tables, one **source** (PostgreSQL), the **stage** `default` and a [view](../schema/Views.md) `shop`
+with two [roles](../schema/Roles.md), `reader` and `backend`. An excerpt:
 
 ```yaml
 domain:
@@ -47,6 +48,17 @@ domain:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
 infrastructure:
+  views:
+  - name: shop                       # every entity; what each role reads and writes
+    entities:
+    - { name: "*" }
+    roles:
+    - name: reader
+      entities:
+      - { name: "*", read: true }
+    - name: backend
+      entities:
+      - { name: "*", read: true, write: true }
   mappings:
   - name: default
     entities:
@@ -75,17 +87,17 @@ orm:
   schemas:
     - path: ""                         # that schema: it receives only the variables given here
       env: { NORTHWIND_DB: $NORTHWIND_DB }
+      authorization:                   # what the gateway adds to the roles of λORM of lambdaORM.yaml (view shop)
+        roles:
+          shop.backend: { actions: [ script, queue, stage.import ] }
 authorization:
-  roles:                               # what each role may do (its permissions)
-    reader:  { permissions: [ read ] }
-    backend: { permissions: [ read, write, script, queue, stageImport ] }
+  users:                               # each user: its role in the schema (/.<view>.<role>: the root) and its key
+    reader:  { roles: [ /.shop.reader ],  keys: [ { name: reader,  value: $READER_KEY } ] }
+    backend: { roles: [ /.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
   header: X-Api-Key
-  keys:                                # each key names its roles
-    - { name: reader,  value: $READER_KEY,  roles: [ reader ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 scripts:
   enabled: true
 transports:
@@ -99,8 +111,9 @@ transports:
     port: 9090
 ```
 
-- **Two roles and two keys:** the role `reader` can only read; `backend` can also write, run scripts, queue and import.
-  Each key names its roles: what a key may do is always what its [roles](Security.md#roles) give it.
+- **Two users, each with its key:** `reader` has the role `shop.reader` of the schema, which only reads; `backend` the
+  role `shop.backend`, which also writes, and the gateway adds it the actions to run scripts, queue and import. What a
+  user reads and writes is said by its [role of λORM](Security.md#roles); the gateway adds what λORM doesn't know.
 - **Four transports:** REST on 8080, MCP on 8081, WebSocket on 8083, and `management` on 9090: the API of the IDE,
   reached only by the IDE (it is not published).
 - **The variables of the schema:** each schema receives only its own variables, for its safety; `env` gives it the
@@ -122,7 +135,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:5.0.0
+    image: flaviorita/data-gateway:6.0.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -138,7 +151,7 @@ services:
       - "${WS_PORT:-8083}:8083"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.5.0
+    image: flaviorita/data-gateway-ide:1.6.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -182,7 +195,7 @@ add foreign key Order Details_product_FK
 
 ## 4. Import the data, through the REST API
 
-The import needs the `stageImport` permission, so `reader` can't:
+The import needs the action `stage.import`, so `reader` can't:
 
 ```sh
 curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-demo-key" \
@@ -190,7 +203,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-d
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stageImport\" permission" }
+{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stage.import\" permission" }
 ```
 
 and `backend` can (it answers `204`, and the import leaves an audit line in the log):
@@ -239,7 +252,7 @@ curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: reader
 }
 ```
 
-## 6. Write, and the permissions
+## 6. Write, and the roles {#6-write-and-the-permissions}
 
 A query that writes, with `reader`:
 
@@ -249,11 +262,14 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "C
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"write\" permission" }
+{ "error": "ForbiddenError", "message": "\"reader\" may not write Products (shop.reader, stage default)" }
 ```
 
-The gateway refused it **before reaching the database**, because the query is not a select. With `backend` it
-answers the rows updated, `1`, and leaves an audit line.
+The gateway refused it **before reaching the database**, because the role `shop.reader` doesn't write `Products`. With
+`backend` it answers the rows updated, `1`, and leaves an audit line.
+
+A read doesn't answer the properties whose value is `null`, `""` or `[]` (since 6.0.0, with λORM 5); `"options":
+{ "includeNull": true, "includeEmpty": true }` keeps them ([REST](Rest.md#execute)).
 
 ## 7. A script: several queries in one transaction
 
@@ -290,8 +306,8 @@ Open `http://localhost:8090`: the IDE opens on a **New connection**. Fill it in:
 - **Address:** `data-gateway:9090`, the `management` of the gateway as the IDE reaches it in the compose;
 - **Authentication:** API key, the header `X-Api-Key` and the key `reader-demo-key` (**Show** shows what was typed).
 
-**Test** says who the key is; **Connect** adds the connection. Its page shows who the key is there: its roles with
-their permissions. Its REST API, WebSocket and MCP can be tried from **Administration › Tools** in the explorer.
+**Test** says who the key is; **Connect** adds the connection. Its page shows who the key is there: its role in the
+schema, what it reads and writes and its actions. Its REST API, WebSocket and MCP can be tried from **Administration › Tools** in the explorer.
 
 On the left, the **explorer**: the connection, its schema, the domain, its entities with their properties and relations. Choose the
 schema `/`, write a query (the editor completes the entities and properties as you type), its data, and **execute**
@@ -331,7 +347,7 @@ claude mcp add --transport http northwind http://localhost:8081/mcp --header "X-
 ```
 
 Then ask it, for example, *"how many products does each category have?"*. The agent sees the tools the `reader`
-credential can use (`orm_execute`, `orm_plan`, `schema_domain`, …; not the ones that write), with the domain of
+user can use (`orm_execute`, `orm_plan`, `schema_domain`, …; not the ones that write), with the domain of
 northwind in their descriptions, and answers with a query like:
 
 ```json
@@ -389,5 +405,5 @@ docker compose down            # keeps nothing: the database is in the container
 ## Next steps
 
 - Several schemas, one route each, and the environment of each: [Configuration](Configuration.md#schemas).
-- Credentials per schema or per transport, the audit, the limits: [Security](Security.md).
+- Users and their roles, the audit, the limits: [Security](Security.md).
 - Every REST method: [REST API](Rest.md). Production: [Operations](Operations.md).

@@ -66,19 +66,21 @@ Under each schema's route (`/iot/v1/…`), these answer only about that schema:
 | `GET` | `/{schema}/health` | `{ "message": "OK", "time", "uptime" }`; `503` if the schema is not `ready` |
 | `GET` | `/{schema}/metrics` | the metrics of that schema |
 | `GET` | `/{schema}/version` | `{ "version" }`, the version of the gateway (the version of the schema is `GET /{schema}/schema/version`) |
-| `GET` | `/{schema}/whoami` | the name and permissions of the credential with the authentication of that schema, and whether it has scripts enabled; since 4.4.0 its roles, its view and stage, and every view and stage it may choose (needs the credential) |
+| `GET` | `/{schema}/whoami` | the user with the authentication of that schema and whether the schema has scripts enabled; since 6.0.0 its role of λORM here and its stage (`view`, `stage`), every role and stage it may choose (`views`, `stages`), its actions (`permissions`), what it reads and writes by entity (`access`) and its `maxRows` (needs the credential) |
 
 ```sh
 curl http://localhost:8080/iot/v1/whoami -H "X-Api-Key: $KEY"
 ```
 
 ```json
-{ "name": "reader", "permissions": ["read"], "roles": ["reader"], "view": "default", "stage": "default",
-  "views": ["default", "support"], "stages": ["default"], "schema": "iot/v1", "scripts": true }
+{ "name": "ana", "permissions": ["read"], "view": "shop.reporter", "views": ["shop.reporter", "shop.tenant"],
+  "stage": "reporting", "stages": ["reporting"], "roles": ["iot/v1.shop.reporter"],
+  "access": { "Customers": { "read": true, "write": false } }, "maxRows": 5, "schema": "iot/v1", "scripts": true }
 ```
 
-Since 4.4.0, `options.view` and `options.stage` of a request choose among them ([roles](Security.md#roles)): another is
-`403`.
+`options.view` and `options.stage` of a request choose among them ([the role and the stage of a
+request](Security.md#choice)): a stage its role doesn't have is `403`; a `view` that is not one of its roles changes
+nothing. Without a role in the schema, `refused` says why.
 
 The secret of the credential is never answered.
 
@@ -114,8 +116,25 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
   [cache](Configuration.md#cache), a repeated read doesn't reach the database.
 - **Since 4.3.0**, a write that [waits for a person](Security.md#approvals) answers `202` with its approval;
   `GET /{schema}/approvals/{id}` tells its state.
-- With only the `read` permission, a query that writes (`insert`, `update`, `delete`, `upsert`, `merge`, `bulk*`) is
-  refused with `403` before reaching the database.
+- What the [role of λORM](Security.md#views) of the user doesn't write (or doesn't read) is refused with `403` before
+  reaching the database, with everything that is missing (`"reader" may not write Orders (shop.reader, stage default)`);
+  a row out of its `writeExp` is a `403 AuthorizationError` of λORM.
+- **Since 6.0.0 (λORM 5) a read doesn't answer the properties whose value is `null`, `""` or `[]`** (in the rows of
+  its includes neither). The options keep them, on every transport and in the [clients](Clients.md):
+
+| Option | Keeps |
+| --- | --- |
+| `includeNull: true` | the properties that are `null` |
+| `includeEmpty: true` | the properties that are `""` or `[]` (an include without rows) |
+
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"query": "Customers.map(p => ({ id: p.id, region: p.region }))", "options": {"includeNull": true}}'
+```
+
+They reach λORM as the client sends them, and the [cache](Configuration.md#cache) tells them apart. The other options
+too, but those the gateway decides: `view` and `stage` among those of the role, `context` (only the
+[keys the schema declares](Security.md#context)), `maxRows` up to that of the role, `actor`.
 
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -263,8 +282,8 @@ curl -X POST http://localhost:8080/queries/customersOf -H "X-Api-Key: $KEY" -H "
   -d '{ "data": { "country": "Germany" } }'
 ```
 
-- In the [view of who calls](Security.md#views): a query that uses what its view excludes is not listed to it, and its
-  rows are those of its view.
+- In the [role of who calls](Security.md#views): a query that uses what its role doesn't have is not listed to it, and
+  its rows are those of its role.
 - It runs as `execute`: a query that writes needs `write`, and the [audit](Security.md#audit) says its `name`.
 - Its limits, besides those of the gateway: `orm.schemas[].queries: { customersOf: { maxRows: 100, timeout: 5s } }`
   in the [configuration](Configuration.md#reference); more rows is `422 TooManyRowsError`, longer is `504`.
@@ -290,8 +309,8 @@ curl "http://localhost:8080/files/Products/photo/url?key=products/Products/photo
 
 - Upload needs `write` and stays within the `types` and `maxBytes` of the storage; the key is made by the gateway (nobody
   overwrites the file of another).
-- A URL to read is signed only for a key that a row of the [view](Security.md#views) of the caller keeps; a property its
-  view excludes is `403`.
+- A URL to read is signed only for a key that a row of the [role](Security.md#views) of the caller keeps; a property its
+  role doesn't have is `403`.
 
 ## Schema methods
 
@@ -374,8 +393,8 @@ curl "http://localhost:8080/describe?entities=Categories,Categorie" -H "X-Api-Ke
 | Method | Route | Answers | Permission |
 | --- | --- | --- | --- |
 | `GET` | `/{schema}/stages/{stage}/exists` | `{ "exists": true }` when the stage was created and its state file exists | `read` |
-| `GET` | `/{schema}/stages/{stage}/export` | the rows of every entity of the stage | `read` |
-| `POST` | `/{schema}/stages/{stage}/import` | imports rows (the body is an export) into the entities of the stage | `stageImport` |
+| `GET` | `/{schema}/stages/{stage}/export` | the rows of every entity of the stage | `stage.export` |
+| `POST` | `/{schema}/stages/{stage}/import` | imports rows (the body is an export) into the entities of the stage | `stage.import` |
 
 ```sh
 curl http://localhost:8080/stages/default/export -H "X-Api-Key: $KEY" > data.json
@@ -411,8 +430,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | search | `GET /search?q=` | `schema_search` | `schema.search` | `read` |
 | describe | `GET /describe?entities=` | `schema_describe` | `schema.describe` | `read` |
 | stage exists | `GET /stages/{stage}/exists` | `stage_exists` | `stage.exists` | `read` |
-| stage export | `GET /stages/{stage}/export` | `stage_export` | `stage.export` | `read` |
-| stage import | `POST /stages/{stage}/import` | `stage_import` | `stage.import` | `stageImport` |
+| stage export | `GET /stages/{stage}/export` | `stage_export` | `stage.export` | `stage.export` |
+| stage import | `POST /stages/{stage}/import` | `stage_import` | `stage.import` | `stage.import` |
 | version | `GET /version` | `gateway_version` | `general.version` | — |
 | health | `GET /health` | `gateway_health` | `general.health` | — |
 | ping | `GET /ping` | — | `general.ping` | — |
@@ -423,24 +442,28 @@ On the [`management` transport](Transports.md#management) ([Administration](Admi
 
 | Method | Route | | Permission |
 | --- | --- | --- | --- |
-| `GET` | `/admin` | `{ enabled, can }`: what this credential can do | — |
-| `GET` / `POST` | `/admin/workspaces` | the workspaces / a new one (`{ path, template?, copyOf?, name?, description? }`) | `schemaRead` / `schemaAdmin` |
-| `DELETE` | `/admin/workspaces/{route}?confirm={route}` | to `.trash` | `schemaAdmin` |
-| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | the `lambdaORM.yaml`; replaced; one element changed (`{ op, at, value?, to?, expected? }`) | `schemaRead` / `schemaWrite` |
-| `POST` | `/admin/workspaces/{route}/references` | who uses an element | `schemaRead` |
-| `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `schemaRead` |
-| `GET` / `PUT` | `/admin/workspaces/{route}/variables` | the variables of the connections (never their value) / set or removed (`{ set?, remove? }`) | `schemaRead` / `schemaAdmin` |
-| `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | the files of `data/` and `src/` / the text of one (never `.env`, `orm_state/` or a hidden file) | `schemaRead` |
-| `GET` / `POST` | `/admin/expressions`, `/admin/expressions/check` | the language of the expressions (3xpr) / one expression checked (`{ expression, context? }`), for the condition of a source of a stage | `schemaRead` |
-| `GET` / `PUT` | `/admin/session` | where the IDE of this credential was (its tabs, what was unfolded) / saved | any |
-| `GET` / `PUT` / `POST` | `/admin/workbench`, `/admin/workbench/remove` | what is saved / saved / removed | `read` / `workbenchWrite` |
+| `GET` | `/admin` | `{ enabled, can }`: what this user can do | — |
+| `GET` / `POST` | `/admin/workspaces` | the workspaces / a new one (`{ path, template?, copyOf?, name?, description? }`) | a `.read` of a section / `schema.admin` |
+| `DELETE` | `/admin/workspaces/{route}?confirm={route}` | to `.trash` | `schema.admin` |
+| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | the `lambdaORM.yaml`; replaced; one element changed (`{ op, at, value?, to?, expected? }`) | a `.read` of a section (the whole file, `config.read`) / `config.write`; an element, the `.write` of its section |
+| `POST` | `/admin/workspaces/{route}/references` | who uses an element | the `.read` of its section |
+| `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |
+| `GET` / `PUT` | `/admin/workspaces/{route}/variables` | the variables of the connections (never their value) / set or removed (`{ set?, remove? }`) | `infrastructure.read` / `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | the files of `data/` and `src/` / the text of one (never `.env`, `orm_state/` or a hidden file) | `state.read` (`data/`), `sourceCode.read` (`src/`) |
+| `GET` / `POST` | `/admin/expressions`, `/admin/expressions/check` | the language of the expressions (3xpr) / one expression checked (`{ expression, context? }`), for the condition of a source of a stage | a `.read` of a section |
+| `GET` / `PUT` | `/admin/session` | where the IDE of this user was (its tabs, what was unfolded) / saved | any |
+| `GET` / `PUT` / `POST` | `/admin/workbench`, `/admin/workbench/remove` | what is saved / saved / removed | `read` / `workbench.write` |
 | `GET` | `/admin/workspaces/{route}/commands` | the stages and what may be run | `read` |
 | `POST` | `/admin/workspaces/{route}/commands/{command}/preview` | what it will do | the command's |
 | `POST` | `/admin/workspaces/{route}/commands/{command}` | runs it (`{ stage?, previewId?, force?, save? }`) → a job | the command's |
 | `GET` | `/admin/workspaces/{route}/jobs[/{id}]` | the last jobs / one with its result | `read` |
-| `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | the code of the domain in `src/` / as a zip | `build` |
+| `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | the code of the domain in `src/` / as a zip | `sourceCode.write` |
 
 Since 4.1.0: `GET /admin/workspaces/{route}/history` (the changes of the schema,
-with who and the diff; `schemaRead`), `GET /admin/workspaces/{route}/stages/{stage}/routing` (the source of each entity
-of a stage; `schemaRead`), `GET …/files.zip?dir=` (a folder of `data/` or `src/` as a zip; `schemaRead`) and
-`DELETE …/files?dir=src/…` (removes a generated code; `build`).
+with who and the diff; `config.read`), `GET /admin/workspaces/{route}/stages/{stage}/routing` (the source of each entity
+of a stage; `infrastructure.read`), `GET …/files.zip?dir=` (a folder of `data/` or `src/` as a zip; `state.read` or
+`sourceCode.read`) and `DELETE …/files?dir=src/…` (removes a generated code; `sourceCode.write`).
+
+Since 6.0.0, the [users and roles](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`,
+`…/revert`, `/admin/changes` (`roles`); and of a session, `PUT /sessions/current/schemas/{schema}`
+([Sessions](Transports.md#sessions)).

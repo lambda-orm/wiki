@@ -30,7 +30,7 @@ Numa conexão [WebSocket](WebSocket.md), três métodos:
 ```
 
 - **`subscribe.entity`:** um `data.changed` para cada escrita da entidade: sua `action`, as `keys` das linhas quando
-  são conhecidas, e quantas linhas (`count`). **Nunca os dados:** o cliente os lê, com a sua view.
+  são conhecidas, e quantas linhas (`count`). **Nunca os dados:** o cliente os lê, com o seu papel.
 - **`subscribe.query`:** a consulta roda na hora (seu resultado vem na resposta) e roda de novo quando é escrita uma
   das entidades que ela lê (também por um `include` ou uma relação); um `query.changed` é enviado **só se o resultado
   mudou**. Muitas escritas juntas a rodam de novo no máximo uma vez a cada 200 ms. Uma
@@ -77,10 +77,10 @@ await orders.unsubscribe()
 
 - **Permissão:** `read`. A consulta de `subscribe.query` é autorizada como um `execute`: uma consulta que escreve não é
   assinada.
-- **A [view](Security.md#views) de quem assina:** uma entidade que a sua view exclui é `403 ViewError`; uma consulta
-  roda na sua view e com o seu contexto, toda vez.
-- **Uma mudança que não pode ver não chega:** quando a sua view filtra as linhas da entidade (um tenant, um país), um
-  `data.changed` leva só as chaves que a sua view vê, e nenhum é enviado se não vê nenhuma. Um usuário da view da
+- **O [papel](Security.md#views) de quem assina** (seu papel do λORM desde a 6.0.0): uma entidade que o seu papel não
+  lê é `403`; uma consulta roda no seu papel e com o seu contexto, toda vez.
+- **Uma mudança que não pode ver não chega:** quando o seu papel filtra as linhas da entidade (um tenant, um país), um
+  `data.changed` leva só as chaves que o seu papel vê, e nenhum é enviado se não vê nenhuma. Um usuário cujo papel vê a
   Alemanha é avisado de uma escrita de `ALFKI`, não de uma de `BLONP`.
 - Com várias réplicas, cada uma avisa das escritas feitas por ela; desde a 4.3.0, com
   [`cluster.valkey`](Configuration.md#cluster), das escritas de todas.
@@ -163,7 +163,7 @@ curl "http://data-gateway:9090/admin/workspaces/shop/outbox?status=dead&limit=50
 curl -X POST http://data-gateway:9090/admin/workspaces/shop/outbox/0b1e…/retry -H "$S"     # de volta a pending
 ```
 
-Listar precisa de `schemaRead`; tentar de novo, de `schemaRead` e `ddl`. `status` é `pending`, `failed`, `dead` (o
+Listar precisa de `infrastructure.read` (antes da 6.0.0 `schemaRead`); tentar de novo, de `infrastructure.read` e `ddl`. `status` é `pending`, `failed`, `dead` (o
 padrão) ou `done`. O `/metrics` tem `data_gateway_outbox_events{result="delivered|failed"}`.
 
 ### Uma réplica despacha {#one-replica-dispatches}

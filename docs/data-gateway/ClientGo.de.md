@@ -111,7 +111,7 @@ go run .
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 und mit dem Schlüssel, der schreibt, lehnt die Datenbank die wiederholte Kategorie ab, mit demselben Code auf jeder
@@ -160,6 +160,10 @@ func products(gw *gateway.Client) http.HandlerFunc {
 ```
 
 ## Was er noch kann {#go-more}
+
+Die Optionen einer Abfrage, `*QueryOptions`, haben seit 0.2.0 `IncludeNull` und `IncludeEmpty`: seit dem Gateway 6.0.0
+lässt ein Lesen die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist, und mit diesen bleiben sie erhalten
+(`gw.Execute(ctx, query, data, &gateway.QueryOptions{IncludeNull: true})`; [die Optionen](Clients.md#options)).
 
 Die Optionen von `Connect`: `WithAPIKey`, `WithAPIKeyHeader`, `WithToken`, `WithTokenFunc` (das Token eines
 Identitätsanbieters, bei jeder Anfrage abgefragt), `WithHeader`, `WithTimeout` (standardmäßig 30 s), `WithStage` und

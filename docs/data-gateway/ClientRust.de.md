@@ -96,7 +96,7 @@ cargo run
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 und mit dem Schlüssel, der schreibt, lehnt die Datenbank die wiederholte Kategorie ab, mit demselben Code auf jeder
@@ -155,6 +155,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ## Was er noch kann {#rust-more}
+
+Die Optionen einer Abfrage, `QueryOptions`, haben seit 0.2.0 `include_null` und `include_empty`: seit dem Gateway
+6.0.0 lässt ein Lesen die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist, und mit diesen bleiben sie erhalten
+(`Some(&QueryOptions { include_null: Some(true), ..Default::default() })`; [die Optionen](Clients.md#options)).
 
 Die Optionen von `connect`, als Builder: `Options::new().api_key(…)`, `.api_key_header(…)`, `.token(…)`,
 `.token_fn(|| async { … })` (das Token eines Identitätsanbieters, bei jeder Anfrage abgefragt), `.header(…)`,

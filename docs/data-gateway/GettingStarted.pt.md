@@ -30,7 +30,8 @@ curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
 ### O esquema: `workspace/lambdaORM.yaml` {#the-schema-workspacelambdaormyaml}
 
 Um [esquema](../schema/SchemaDefinition.md) normal do λORM: o **domínio** (entidades, propriedades, relações), o
-**mapeamento** para as tabelas, uma **fonte** (PostgreSQL) e o **stage** `default`. Um trecho:
+**mapeamento** para as tabelas, uma **fonte** (PostgreSQL), o **stage** `default` e uma [view](../schema/Views.md)
+`shop` com dois [papéis](../schema/Roles.md), `reader` e `backend`. Um trecho:
 
 ```yaml
 domain:
@@ -47,6 +48,17 @@ domain:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
 infrastructure:
+  views:
+  - name: shop                       # todas as entidades; o que cada papel lê e escreve
+    entities:
+    - { name: "*" }
+    roles:
+    - name: reader
+      entities:
+      - { name: "*", read: true }
+    - name: backend
+      entities:
+      - { name: "*", read: true, write: true }
   mappings:
   - name: default
     entities:
@@ -75,17 +87,17 @@ orm:
   schemas:
     - path: ""                         # that schema: it receives only the variables given here
       env: { NORTHWIND_DB: $NORTHWIND_DB }
+      authorization:                   # o que o gateway acrescenta aos papéis do λORM do lambdaORM.yaml (view shop)
+        roles:
+          shop.backend: { actions: [ script, queue, stage.import ] }
 authorization:
-  roles:                               # what each role may do (its permissions)
-    reader:  { permissions: [ read ] }
-    backend: { permissions: [ read, write, script, queue, stageImport ] }
+  users:                               # cada usuário: seu papel no esquema (/.<view>.<role>: a raiz) e sua chave
+    reader:  { roles: [ /.shop.reader ],  keys: [ { name: reader,  value: $READER_KEY } ] }
+    backend: { roles: [ /.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
   header: X-Api-Key
-  keys:                                # each key names its roles
-    - { name: reader,  value: $READER_KEY,  roles: [ reader ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 scripts:
   enabled: true
 transports:
@@ -99,9 +111,10 @@ transports:
     port: 9090
 ```
 
-- **Dois papéis e duas chaves:** o papel `reader` só pode ler; `backend` também pode gravar, executar scripts,
-  enfileirar e importar. Cada chave nomeia seus papéis: o que uma chave pode fazer é sempre o que seus
-  [papéis](Security.md#roles) lhe dão.
+- **Dois usuários, cada um com sua chave:** `reader` tem o papel `shop.reader` do esquema, que só lê; `backend` o
+  papel `shop.backend`, que também grava, e o gateway lhe acrescenta as ações de executar scripts, enfileirar e
+  importar. O que um usuário lê e grava é dito pelo seu [papel do λORM](Security.md#roles); o gateway acrescenta o que
+  o λORM não conhece.
 - **Quatro transportes:** REST na 8080, MCP na 8081, WebSocket na 8083 e `management` na 9090: a API da IDE,
   alcançada apenas pela IDE (não é publicada).
 - **As variáveis do esquema:** cada esquema recebe apenas suas próprias variáveis, por segurança; `env` lhe fornece a
@@ -123,7 +136,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:5.0.0
+    image: flaviorita/data-gateway:6.0.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -139,7 +152,7 @@ services:
       - "${WS_PORT:-8083}:8083"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.5.0
+    image: flaviorita/data-gateway-ide:1.6.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -183,7 +196,7 @@ add foreign key Order Details_product_FK
 
 ## 4. Importe os dados, pela API REST {#4-import-the-data-through-the-rest-api}
 
-A importação precisa da permissão `stageImport`, então `reader` não consegue:
+A importação precisa da ação `stage.import`, então `reader` não consegue:
 
 ```sh
 curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-demo-key" \
@@ -191,7 +204,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-d
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stageImport\" permission" }
+{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stage.import\" permission" }
 ```
 
 e `backend` consegue (responde `204`, e a importação deixa uma linha de auditoria no log):
@@ -240,7 +253,7 @@ curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: reader
 }
 ```
 
-## 6. Gravação e permissões {#6-write-and-the-permissions}
+## 6. Gravação e papéis {#6-write-and-the-permissions}
 
 Uma consulta que grava, com `reader`:
 
@@ -250,11 +263,14 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "C
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"write\" permission" }
+{ "error": "ForbiddenError", "message": "\"reader\" may not write Products (shop.reader, stage default)" }
 ```
 
-O gateway a recusou **antes de chegar ao banco de dados**, porque a consulta não é um select. Com `backend`, ele
-responde as linhas atualizadas, `1`, e deixa uma linha de auditoria.
+O gateway a recusou **antes de chegar ao banco de dados**, porque o papel `shop.reader` não grava `Products`. Com
+`backend`, ele responde as linhas atualizadas, `1`, e deixa uma linha de auditoria.
+
+Uma leitura não responde as propriedades cujo valor é `null`, `""` ou `[]` (desde a 6.0.0, com o λORM 5); `"options":
+{ "includeNull": true, "includeEmpty": true }` as mantém ([REST](Rest.md#execute)).
 
 ## 7. Um script: várias consultas em uma só transação {#7-a-script-several-queries-in-one-transaction}
 
@@ -291,8 +307,8 @@ Abra `http://localhost:8090`: a IDE abre em uma **Nova conexão**. Preencha-a:
 - **Endereço:** `data-gateway:9090`, o `management` do gateway como a IDE o alcança no compose;
 - **Autenticação:** API key, o header `X-Api-Key` e a chave `reader-demo-key` (**Mostrar** mostra o que foi digitado).
 
-**Testar** diz quem é a chave; **Conectar** adiciona a conexão. Sua página mostra quem é a chave ali: seus papéis com
-suas permissões. Sua API REST, seu WebSocket e seu MCP são testados em **Administração › Ferramentas** no explorador.
+**Testar** diz quem é a chave; **Conectar** adiciona a conexão. Sua página mostra quem é a chave ali: seu papel no
+esquema, o que lê e grava e suas ações. Sua API REST, seu WebSocket e seu MCP são testados em **Administração › Ferramentas** no explorador.
 
 À esquerda, o **explorador**: a conexão, seu esquema, o domínio, suas entidades com suas propriedades e relações. Escolha o
 esquema `/`, escreva uma consulta (o editor completa as entidades e propriedades enquanto você digita), seus dados, e clique em **execute**
@@ -331,7 +347,7 @@ Com o [Claude Code](https://claude.com/claude-code):
 claude mcp add --transport http northwind http://localhost:8081/mcp --header "X-Api-Key: reader-demo-key"
 ```
 
-Depois pergunte, por exemplo, *"quantos produtos cada categoria tem?"*. O agente vê as ferramentas que a credencial `reader`
+Depois pergunte, por exemplo, *"quantos produtos cada categoria tem?"*. O agente vê as ferramentas que o usuário `reader`
 pode usar (`orm_execute`, `orm_plan`, `schema_domain`, …; não as que gravam), com o domínio do
 northwind em suas descrições, e responde com uma consulta como:
 
@@ -390,5 +406,5 @@ docker compose down            # keeps nothing: the database is in the container
 ## Próximos passos {#next-steps}
 
 - Vários esquemas, cada um com sua rota, e o ambiente de cada um: [Configuração](Configuration.md#schemas).
-- Credenciais por esquema ou por transporte, a auditoria, os limites: [Segurança](Security.md).
+- Usuários e seus papéis, a auditoria, os limites: [Segurança](Security.md).
 - Todos os métodos REST: [API REST](Rest.md). Produção: [Operações](Operations.md).

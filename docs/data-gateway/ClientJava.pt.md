@@ -51,12 +51,12 @@ No `pom.xml`, antes de `</project>`:
     <dependency>
       <groupId>io.github.lambda-orm</groupId>
       <artifactId>data-gateway-client</artifactId>
-      <version>0.1.0</version>
+      <version>0.2.0</version>
     </dependency>
   </dependencies>
 ```
 
-(com Gradle, `implementation("io.github.lambda-orm:data-gateway-client:0.1.0")`).
+(com Gradle, `implementation("io.github.lambda-orm:data-gateway-client:0.2.0")`).
 
 ## 3. Dizer onde está o gateway
 
@@ -121,7 +121,7 @@ mvn -q compile exec:java
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 e com a chave que grava, o banco recusa a categoria repetida, com o mesmo código em todos os bancos:
@@ -194,6 +194,10 @@ public class Server {
 No Spring, o mesmo `GatewayClient` como um `@Bean` (com `destroyMethod = "close"`).
 
 ## O que mais faz {#java-more}
+
+As opções de uma consulta, `QueryOptions`, têm desde a 0.2.0 `includeNull(…)` e `includeEmpty(…)`: desde o gateway
+6.0.0 uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`, e elas as mantêm
+(`new QueryOptions().includeNull(true)`; [as opções](Clients.md#options)).
 
 As opções de `connect`, como um builder: `GatewayOptions.builder().apiKey(…)`, `.apiKeyHeader(…)`, `.token(…)`,
 `.tokenSupplier(() -> …)` (o token de um provedor de identidade, pedido a cada requisição), `.header(…)`,

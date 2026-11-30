@@ -6,12 +6,12 @@ explica cada parte e termina com a [referência](#reference) de todas as chaves;
 [Primeiros passos](GettingStarted.md) tem um arquivo completo e pequeno.
 
 - Caminho: `DATA_GATEWAY_CONFIG_PATH` (padrão `/config/data-gateway.config.yaml`). Ele é **obrigatório**: sem ele o
-  gateway registra o erro e encerra com o código 1. Um valor inválido (uma porta que não é um número, uma permissão ou
+  gateway registra o erro e encerra com o código 1. Um valor inválido (uma porta que não é um número, uma ação ou
   ferramenta desconhecida) também impede a inicialização, com a lista de problemas; uma seção ou chave desconhecida gera
   um aviso e é ignorada.
 - `$VAR` e `${VAR}` são substituídos por variáveis de ambiente em qualquer parte do arquivo, inclusive dentro de um texto
   (`"${HOST}:${PORT}"`). Uma variável não definida conta como **não configurada**: um transporte cujo `port: $VAR` não está
-  definido não é exposto; uma credencial cujo segredo não está definido impede a inicialização.
+  definido não é exposto; uma chave ou uma senha de um usuário cujo valor não está definido impede a inicialização.
 - Os esquemas do λORM (`lambdaORM.yaml`, fontes, mapeamentos, stages, fila) permanecem em seus workspaces. O arquivo do gateway
   diz onde eles estão, como cada um é acessado e como é exposto.
 
@@ -64,7 +64,8 @@ O que um esquema pode ajustar:
 | Chave de um esquema | Efeito | Se não for configurada |
 | --- | --- | --- |
 | `transports` | os transportes que o expõem; nos demais suas rotas não existem (`404`) | todos os transportes expostos |
-| `authentication` | substitui a autenticação (e suas credenciais) para este esquema, em todos os seus transportes | a do transporte, senão a global |
+| `authentication` | substitui a autenticação (como um usuário entra) para este esquema, em todos os seus transportes | a do transporte, senão a global |
+| `authorization` (6.0.0) | `roles`: o que o gateway acrescenta aos seus [papéis do λORM](Security.md#roles) (`stages`, `actions`, `maxRows`, `approval`); `context`: as [chaves do contexto](Security.md#context) que o cliente escolhe | nenhuma ação, o stage do esquema; nenhuma chave |
 | `env` | variáveis que seu worker recebe (abaixo) | seu `.env` e as variáveis base |
 | `scripts` | `enabled` e os limites dos scripts | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | limite de linhas e ferramentas de seu servidor MCP | `mcp` |
@@ -172,11 +173,9 @@ orm:
       workspace: /mnt/accounts
       env: { DB_CONNECTION: $ACCOUNTS_DB }
       runtime: { mode: process }
-      authentication:
-        adapter: local
-        type: apikey
-        keys:
-          - { name: accounts-backend, value: $ACCOUNTS_KEY, roles: [ backend ] }
+      authorization:                    # o que o gateway acrescenta aos papéis do λORM do seu lambdaORM.yaml
+        roles:
+          shop.backend: { stages: [ '*' ], actions: [ script, queue, stage.import ] }
 
 runtime:
   schemas: thread
@@ -192,18 +191,22 @@ logger: { adapter: console, level: info }
 metrics: { enabled: true }
 audit: { enabled: true, includeData: false }
 
-authorization:                     # what each role may do, and where (since 5.0.0 the only way)
-  roles:
-    agent:   { permissions: [ read ], schemas: [ iot/v1, iot/v2 ] }
-    backend: { permissions: [ read, write, script, queue, stageImport ] }
+authorization:                     # os usuários e seus papéis do λORM em cada esquema (desde a 6.0.0)
+  roles:                           # os papéis da administração
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+  users:
+    agent:
+      roles: [ iot/v1.iot.reader, iot/v2.iot.reader ]
+      keys: [ { name: agent, value: $AGENT_KEY } ]
+    backend:
+      roles: [ accounts/v1.shop.backend ]
+      context: { username: backend }
+      keys: [ { name: backend, value: $BACKEND_KEY } ]
 
 authentication:                    # for every schema and transport that doesn't set its own
   adapter: local
   type: apikey
   header: X-Api-Key
-  keys:
-    - { name: agent,   value: $AGENT_KEY,   roles: [ agent ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ], context: { username: backend } }
 
 rateLimit: { windowMs: 30000, max: 0 }   # http only; max: 0 = no rate limit
 
@@ -288,8 +291,8 @@ cache:                      # também orm.schemas[].cache
 
 - **O que é guardado:** o resultado de um `execute` que só lê e de uma [consulta com nome](Rest.md#named-queries) que
   só lê; nunca uma escrita, um script ou um `execute-queued`.
-- **De quem:** um resultado é da sua consulta, dos seus `data`, do seu stage, e **da view e do contexto de quem
-  perguntou**: duas identidades com outra view ou outro tenant nunca compartilham um.
+- **De quem:** um resultado é da sua consulta, dos seus `data`, do seu stage, e **do papel e do contexto de quem
+  perguntou**: duas identidades com outro papel ou outro tenant nunca compartilham um; e `includeNull` / `includeEmpty`.
 - **Até quando:** uma escrita que passa pelo λORM apaga na hora todos os resultados que leem a sua entidade (também por
   um `include` ou uma relação); o que outra aplicação escreve é visto depois de `ttl`, no máximo.
 - Com várias réplicas, cada uma tem o seu cache; desde a 4.3.0, com [`cluster.valkey`](#cluster) uma escrita em
@@ -317,7 +320,7 @@ próprias escritas (dito no log e em `data_gateway_cluster_connected`) e ningué
 ## O estado do gateway {#state}
 
 **Desde data-gateway 4.4.0.** O que o gateway guarda de si mesmo (as sessões do `management`, o estado da UI de cada
-credencial, as [escritas que aguardam](Security.md#approvals), os [papéis](Security.md#roles) mudados pela
+credencial, as [escritas que aguardam](Security.md#approvals), os [usuários e papéis](Security.md#roles) mudados pela
 administração) vive em um só lugar:
 
 ```yaml
@@ -329,19 +332,19 @@ state:
   # source:
   #   dialect: PostgreSQL                 # também MySQL, MariaDB, SqlServer, Oracle
   #   connection: $DATA_GATEWAY_STATE_URL # postgres://usuario:senha@host:5432/gateway
-  refresh: 30s                            # a cada quanto uma réplica olha se os papéis mudaram
+  refresh: 30s                            # a cada quanto uma réplica olha se os usuários e papéis mudaram
   required: false                         # true: sem seu banco o gateway não inicia
 ```
 
 - **Sem `state`,** um SQLite do volume (`<orm.workspacePath>/.data-gateway/state.sqlite`), como antes da 4.4.0; sem
   `orm.workspacePath`, memória.
-- **Um banco de dados** é usado através do λORM: suas tabelas (`dg_sessions`, `dg_approvals`, `dg_roles`…) são criadas
+- **Um banco de dados** é usado através do λORM: suas tabelas (`dg_sessions`, `dg_approvals`, `dg_access_items`…) são criadas
   quando o gateway inicia, e uma versão nova adiciona o que precisa (nunca apaga).
 - **Várias réplicas** (`cluster.valkey`) com o estado em SQLite são um erro: perderiam dados.
-- **Sem seu banco ao iniciar,** o gateway inicia só com os papéis da configuração (nunca uma permissão a mais) e tenta
-  de novo; com `required: true`, não inicia.
+- **Sem seu banco ao iniciar,** o gateway inicia só com os usuários e papéis da configuração (nunca uma ação a mais) e
+  tenta de novo; com `required: true`, não inicia.
 - **`state.mapping`** (5.0.0) diz as tabelas e colunas do esquema de sistema num banco, por entidade
-  (`{ Roles: { table: gw_roles, columns: { name: role_name } } }`); sem ele, `dg_` e seus nomes.
+  (`{ AccessItems: { table: gw_access, columns: { updatedBy: updated_by } } }`); sem ele, `dg_` e seus nomes.
 - **A partir da administração** (5.0.0, permissão `persist`): [outro banco ou outro mapping](Admin.md#persist), com o
   estado copiado ali; guardado em `.data-gateway/persist.yaml`, sobre `state.source` e `state.mapping`.
 
@@ -376,7 +379,7 @@ files:
 ```
 
 As rotas estão na [API REST](Rest.md#files). Uma URL de leitura só é assinada para uma chave que uma linha da
-[view](Security.md#views) de quem pede guarda. O S3 assina o tipo e o tamanho de um envio; o Azure não pode, então o
+[papel](Security.md#views) de quem pede guarda. O S3 assina o tipo e o tamanho de um envio; o Azure não pode, então o
 gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CORS) para que a
 [IDE](../ide/Entities.md#data) envie e leia.
 
@@ -409,24 +412,25 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `audit.includeData` | `false` | `true` adiciona os parâmetros (`data`), que podem conter dados pessoais |
 | `authentication` | `{ adapter: none }` | [Segurança](Security.md) |
 | `authentication.header` | `X-Api-Key` | o header de `type: apikey` |
-| `authentication.adapter: jwt` | — | (4.1.0) os tokens de um provedor de identidade: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.permissions.claim`, `context` ([Segurança](Security.md#jwt)); desde a 5.0.0 seus papéis são os de `authorization.roles` |
-| `keys[]`, `tokens[]`, `users[]` | — | `name`, o segredo (`value` / `password`), `roles` (obrigatório desde a 5.0.0) e `context` (5.0.0: variável → um texto, um número ou um booleano, [o contexto de uma chave](Security.md#context)) |
+| `authentication.adapter: jwt` | — | (4.1.0) os tokens de um provedor de identidade: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (6.0.0, padrão `roles`), `context` ([Segurança](Security.md#jwt)) |
+| `authentication.type` / `header` | — | `local`: `apikey`, `bearer` ou `basic`; as chaves e as senhas são de `authorization.users` (6.0.0: `keys`, `tokens`, `users` num método impedem o gateway de iniciar) |
+| `authorization.users.<name>` | — | (6.0.0) `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, um papel da administração), `context` (variável → um texto, um número ou um booleano), `password`, `keys` (`{ name, value }`) — [usuários](Security.md#users) |
 | `authentication.methods` | — | (4.1.0) várias autenticações em ordem: `jwt` e `local` ([Segurança](Security.md#jwt)) |
-| `authorization.roles.<nome>` | — | (4.4.0) `permissions`, `schemas` (5.0.0: uma lista de caminhos, ou `{ <caminho>: { views, view, stages, stage } }`), `views`, `stages`, `maxRows`, `approval`, `scope: any`, `locked` — [papéis](Security.md#roles) |
-| `orm.schemas[].view` | `default` | (4.1.0) a view de quem chama sem uma |
+| `orm.schemas[].view` | `default` | (4.1.0) o papel do λORM (`view.role`) de quem chama sem papéis (`adapter: none`) |
 | `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries) |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | (4.3.0) o Valkey das [réplicas](#cluster) |
 | `files.storages.<nome>` | — | (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) ou `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [arquivos](#files) |
 | `files.properties.<Entidade.propriedade>` | — | (4.3.0) o armazenamento dos seus arquivos |
-| `authorization.roles.<nome>` | — | (4.4.0) `permissions`, `views`, `stages`, `maxRows`, `approval`, `scope: any`, `locked` — [papéis](Security.md#roles) |
-| `authorization.stages` | `restricted` | (4.4.0) `open`: pode-se escolher um stage que nenhum papel nomeia, como antes da 4.4.0 |
-| `orm.schemas[].stage` | — | (4.4.0) o stage de quem não escolhe (`orm.schemas[].roles` não existe mais desde a 5.0.0: o papel diz seus `schemas`) |
+| `authorization.roles.<name>` | — | (6.0.0) um papel da administração: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [papéis](Security.md#roles) |
+| `orm.schemas[].authorization.roles.<view.role>` | — | (6.0.0) por `view.role` ou por view: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [papéis de um esquema](Security.md#roles) |
+| `orm.schemas[].authorization.context.<key>` | — | (6.0.0) `query`, `ttl` (`60`): uma chave do contexto que o cliente escolhe, verificada — [o contexto](Security.md#context) |
+| `orm.schemas[].stage` | — | (4.4.0) o stage de um papel sem `stages` |
 | `state.source` | o SQLite do volume | (4.4.0) `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) e `connection` — [o estado](#state) |
-| `state.refresh` / `required` | `30s` / `false` | (4.4.0) a cada quanto os papéis são lidos de novo; se o gateway inicia sem seu banco |
+| `state.refresh` / `required` | `30s` / `false` | (4.4.0) a cada quanto os usuários e papéis são lidos de novo; se o gateway inicia sem seu banco |
 | `state.mapping.<Entity>` | `dg_…` | (5.0.0) `table`, `columns`: as tabelas do esquema de sistema num banco |
 | `observability.explore` | — | (5.0.0) `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [onde é visto](#observability) |
 | `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | (4.3.0) `writes`: toda escrita por MCP [aguarda uma pessoa](Security.md#approvals); também por schema |
-| `authorization.roles.<papel>.approval` | — | (4.3.0) `writes`: as escritas desse papel aguardam, em todo transporte (desde a 5.0.0 só num papel) |
+| `orm.schemas[].authorization.roles.<view.role>.approval` | — | (4.3.0) `writes`: as escritas desse papel aguardam, em todo transporte (desde a 6.0.0 no papel de um esquema) |
 | `cache.enabled` | `false` | (4.2.0) o [cache das leituras](#cache); também por schema |
 | `cache.ttl` / `maxEntries` / `maxRowBytes` | `60s` / `10000` / `1MB` | (4.2.0) |
 | `cache.entities.<entity>` | — | (4.2.0) `{ ttl }` ou `{ enabled: false }` para o que a lê |
@@ -450,7 +454,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `transports.http.ui` | — | **removida na 4.0.0** (avisada e ignorada): a [UI](../ide/index.md) é o data-gateway-ide |
 | `transports.management.port` | **nenhum** | a API da [IDE](../ide/index.md) e a [administração](Admin.md) ([Transportes](Transports.md#management)) |
 | `transports.management.sessions.idleTimeout` / `maxLifetime` | `30m` / `12h` | quando uma [sessão](Transports.md#sessions) termina: sem requisições, e depois do login; `30s`, `30m`, `12h`, `7d` ou milissegundos |
-| `transports.management.sessions.maxPerCredential` | `0` | sessões simultâneas por credencial; `0` = sem limite; acima dele, um login fecha a mais antiga |
+| `transports.management.sessions.maxPerCredential` | `0` | sessões simultâneas por usuário; `0` = sem limite; acima dele, um login fecha a mais antiga |
 | `transports.management.sessions.store` | `auto` | `auto`: `<orm.workspacePath>/.data-gateway/state.sqlite` (compartilhado pelas réplicas); `memory`: apenas esta réplica |
 | `transports.management.trustedProxies` | `[]` | endereços ou redes (CIDR) cujo `X-Forwarded-For` é aceito: a IDE, para que se veja o endereço do navegador |
 | `transports.mcpHttp.legacySse` | `true` | além do Streamable HTTP, o antigo HTTP+SSE para clientes antigos |

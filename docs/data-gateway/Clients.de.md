@@ -19,11 +19,27 @@ importiert):
 | MCP | `mcp+http://localhost:8081/` | wenn nur der Port des MCP offen ist |
 
 Der Pfad nach dem Port ist die **Route des Schemas**: dort `/`, weil das Beispiel ein einziges Schema an der Wurzel
-bereitstellt; in einem Gateway mit mehreren `http://gateway:8080/iot/v1`. Die Zugangsdaten sind seine Schlüssel
-`reader-demo-key` (liest) und `backend-demo-key` (schreibt auch).
+bereitstellt; in einem Gateway mit mehreren `http://gateway:8080/iot/v1`. Die Zugangsdaten sind die Schlüssel
+seiner Benutzer: `reader-demo-key` (seine Rolle liest) und `backend-demo-key` (schreibt auch).
 
 Jeder Schritt für Schritt auf seiner eigenen Seite: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
 [C#](ClientCSharp.md) und [Java](ClientJava.md).
+
+### Die Optionen einer Abfrage {#options}
+
+Seit den Clients 0.2.0 (Go, Rust, C# und Java; in Node die `QueryOptions` von `@lambdaorm/base` 4.1.0) haben die
+Optionen einer Abfrage `includeNull` und `includeEmpty`: seit dem Gateway 6.0.0 (λORM 5) liefert ein Lesen die
+Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist, und mit diesen bleiben sie erhalten ([REST](Rest.md#execute)).
+Die anderen Optionen sind auch die des Gateways: `view` und `stage`, [die Rolle und die Stage](Security.md#choice), mit
+denen der Benutzer arbeitet, und `context`, nur die [Schlüssel, die das Schema den Client wählen lässt](Security.md#context).
+
+| Client | Ein Lesen, das die `null` behält |
+| --- | --- |
+| Node | `await gw.execute(query, data, { includeNull: true })` |
+| Go | `gw.Execute(ctx, query, data, &gateway.QueryOptions{IncludeNull: true})` |
+| Rust | `gw.execute(query, data, Some(&QueryOptions { include_null: Some(true), ..Default::default() })).await?` |
+| C# | `await gw.ExecuteAsync(query, data, new QueryOptions { IncludeNull = true })` |
+| Java | `gw.execute(query, data, new QueryOptions().includeNull(true))` |
 
 ## Node: @lambdaorm/data-gateway-client-node {#node}
 
