@@ -76,8 +76,8 @@ a gateway that is not on it, a VPN, an SSH tunnel or a `kubectl port-forward` re
 publishing it ([Where the IDE runs](Deploying.md#where-the-ide-runs)).
 
 What it can do depends on the permissions of the credential: reading needs `read`; saving in the workspace,
-`workbenchWrite`; administering, `schemaRead`, `schemaWrite` and the others
-([Connections → Roles](Connections.md#roles)). What the credential can't do is not shown, or shows disabled with the
+`workbench.write`; administering, the permissions of each section of the schema (`config.read`, `domain.write`…) and
+the others ([Administration](Administration.md), [Connections → Roles](Connections.md#roles)). What the credential can't do is not shown, or shows disabled with the
 reason.
 
 ## In a container {#in-a-container}

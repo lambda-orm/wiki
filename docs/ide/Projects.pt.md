@@ -51,8 +51,8 @@ aqui.`). A descrição aparece quando o ponteiro está sobre o item.
 
 | A credencial tem | O que é salvo vai para | Visto por |
 | --- | --- | --- |
-| `workbenchWrite` | a pasta `workbench/` do workspace do esquema, no gateway: um arquivo por item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todos que usam esse esquema, de qualquer navegador ou do aplicativo de desktop |
-| sem `workbenchWrite` | **este navegador**, no seu armazenamento, separado para cada gateway e credencial | só este navegador neste dispositivo, com essa credencial |
+| `workbench.write` | a pasta `workbench/` do workspace do esquema, no gateway: um arquivo por item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todos que usam esse esquema, de qualquer navegador ou do aplicativo de desktop |
+| sem `workbench.write` | **este navegador**, no seu armazenamento, separado para cada gateway e credencial | só este navegador neste dispositivo, com essa credencial |
 
 No workspace, duas pessoas salvando o mesmo item ao mesmo tempo é detectado: a segunda é avisada de que outra pessoa o
 alterou enquanto isso, e o item é lido de novo. O que outra pessoa salva aparece na hora. Os arquivos de `workbench/`
@@ -64,7 +64,7 @@ No navegador:
   segredo);
 - some se os dados do site forem apagados; em um navegador que não permite guardar (algumas janelas privadas), o
   explorador o avisa, e dura até a página ser fechada;
-- com `workbenchWrite` concedida depois, o explorador oferece uma vez **Copiá-los para o workspace**.
+- com `workbench.write` concedida depois, o explorador oferece uma vez **Copiá-los para o workspace**.
 
 ## Exportar e importar {#export-and-import}
 

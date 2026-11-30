@@ -6,15 +6,28 @@
 Datenbanken an, ohne Terminal und ohne Deploy. Was das Gateway mit jeder Änderung macht, erklärt die
 [Verwaltung](../data-gateway/Admin.md).
 
+Seit IDE 1.6.0 (data-gateway 6.0) gehen die Berechtigungen der Verwaltung nach Abschnitt des Schemas, jeweils zum
+Lesen und zum Schreiben; ein `.write` gibt auch sein `.read`. Zugangsdaten mit irgendeinem `.read` sehen das Schema in
+der Verwaltung. Es sind Aktionen der Rollen eines Schemas; `schema.admin` gehört zu den Rollen der Administration
+([Verbindungen](Connections.md#roles), [Sicherheit](../data-gateway/Security.md#roles)):
+
 | Berechtigung | Erlaubt, in der IDE |
 | --- | --- |
-| `schemaRead` | die Zeilen **config**, **application**, **infrastructure**, **Zustand** und **Quellcode** des Explorers; die **Informationen** und den **Verlauf** eines Schemas |
-| `schemaWrite` | **Bearbeiten** im YAML und in den Formularen; **+** neue Entitäten, Enums, Quellen, Mappings, Stages; **Bearbeiten** und **Entfernen** einer Entität |
-| `schemaAdmin` | **Neues Schema**, **Entfernen** eines Schemas; die Variablen der `.env` setzen und entfernen |
-| `ddl` | **push**, **pull**, **drop** |
-| `stageImport` | **import**, **incorporate** |
-| `build` | **build**, und einen Code von **Quellcode** neu erzeugen oder löschen |
-| `workbenchWrite` | **export → data/** |
+| `config.read` | die Zeile **config** des Explorers (die ganze `lambdaORM.yaml`, ohne Geheimnisse); die **Informationen** und den **Verlauf** eines Schemas |
+| `config.write` | **Bearbeiten** im YAML und in den **Informationen**; **pull**, **introspect** und **incorporate** |
+| `domain.read` / `domain.write` | die Formulare der Entitäten, Abstrakten und Enums; mit write ihr **+**, **Bearbeiten**, **Umbenennen** und **Entfernen** |
+| `infrastructure.read` / `infrastructure.write` | die Zeile **infrastructure**: Mappings, Quellen, Stages, Views und ihre Rollen, **Variablen (.env)**; mit write ihr **+**, **Bearbeiten**, **Umbenennen** und **Entfernen**, und die Werte der Variablen |
+| `application.read` / `application.write` | die Zeile **application**; mit write ihr **Bearbeiten** |
+| `state.read` | die Zeile **Zustand** (die Dateien von `data/`) |
+| `sourceCode.read` / `sourceCode.write` | die Zeile **Quellcode**; mit write **build**, und einen Code neu erzeugen oder löschen |
+| `ddl` | **push**, **drop**, **migrate** (und **incorporate**, mit `config.write` und `stage.import`) |
+| `stage.import` | **import**, **seed**, **incorporate** |
+| `workbench.write` | **export → data/**; in der [Workbench](Projects.md) des Gateways speichern |
+| `schema.admin` | **Neues Schema**, **Entfernen** eines Schemas |
+
+Vor IDE 1.6.0 hießen sie `schemaRead`, `schemaWrite`, `schemaAdmin`, `build`, `stageImport`, `stageExport`,
+`workbenchWrite` und `sessionAdmin` (jetzt `stage.export`, `session.admin`…); ein Gateway 6.0 startet nicht mit den
+alten Namen in seiner Konfiguration.
 
 Die Schemas werden alle 5 Sekunden neu gelesen (alle 60, solange die Ereignisse des Gateways ankommen): Ein
 hinzugefügtes, entferntes oder neu geladenes erscheint, ohne die Seite neu zu laden, und eine neue Version, die nicht
@@ -23,8 +36,15 @@ angekündigt, mit dem, der sie gemacht hat, und **Aktualisieren** ([Sitzungen](C
 
 ## Der Tab des Schemas {#the-schema-tab}
 
-Ein Klick auf ein Schema öffnet **Schema Name**: eine Werkzeugleiste mit dem **Stage** und den Befehlen, dann seine
-**Informationen**, seinen **Verlauf** und die **Letzten Befehle**.
+Ein Klick auf ein Schema öffnet **Schema Name**: eine Werkzeugleiste mit der **View**, dem **Stage** und den
+Befehlen, dann seine **Informationen**, seinen **Verlauf** und die **Letzten Befehle**.
+
+**View** und **Stage** (data-gateway 6.0) wählen, womit diese Sitzung im Schema arbeitet: eine der Rollen von λORM der
+Zugangsdaten dort (`view.role`, nach Name; die erste, wenn keine gewählt ist) und ein Stage dieser Rolle (standardmäßig
+ihr erster). Die Wahl bleibt in der Sitzung der IDE und gilt für alles, was sie vom Schema verlangt: die Abfragen, die
+Domäne, die Befehle. Eine Wahl liest den Baum des Schemas neu, so wie diese Rolle ihn sieht, und der Explorer zeigt sie
+neben dem Schema (`crm.company · default`). Siehe [die View und die Rolle wählen](../schema/Roles.md) und
+[Rollen](../data-gateway/Security.md#roles).
 
 Die Befehle sind Symbole; der Mauszeiger darüber sagt, was jeder tut. Ein Befehl, den die Zugangsdaten nicht ausführen
 können, ist deaktiviert.
@@ -48,7 +68,7 @@ können, ist deaktiviert.
 
 Um einen Befehl auszuführen, der vorher zeigt, was er tun wird:
 
-1. Wähle den **Stage**.
+1. Wähle den **Stage** (und die **View**, wenn die Zugangsdaten dort mehrere Rollen haben).
 2. Klicke auf den Befehl (und wähle bei import, introspect und incorporate die Datei und **Ansehen, was er tut**).
 3. Lies die Vorschau: die Anweisungen nach Quelle, die Änderung der `lambdaORM.yaml` (`+3 −0 Zeilen`) oder die Zeilen
    jeder Entität. Push und drop haben **weitermachen, wenn ein Befehl fehlschlägt (tryAllCan)**; drop fragt nach dem
@@ -63,7 +83,7 @@ einen erneut).
 ![Die Vorschau von push](images/ide-schema-push.png)
 
 **Informationen** enthält **Name**, **Beschreibung** und **Version** des Schemas (die Schlüssel ganz oben in seiner
-`lambdaORM.yaml`), mit **Bearbeiten** und, mit `schemaAdmin`, **Entfernen** ([unten](#new-schema-remove-a-schema)).
+`lambdaORM.yaml`), mit **Bearbeiten** und, mit `schema.admin`, **Entfernen** ([unten](#new-schema-remove-a-schema)).
 
 ## Verlauf {#history}
 
@@ -91,9 +111,11 @@ angezeigt, **Im Gateway** und **Deine**, mit dem, der sie geändert hat, und wan
 ## Formulare {#forms}
 
 Jedes Element des Schemas hat sein eigenes Formular, in einem eigenen Tab: eine Entität, ein Enum, eine Quelle, ein
-Mapping, ein Stage. Es öffnet sich schreibgeschützt, mit **Bearbeiten** → **Speichern** oder **Abbrechen**;
-**Umbenennen**; **Entfernen** (es sagt vorher, was es verwendet: `Customers wird verwendet von: …`). Das **+** von
-**Entitäten**, **Enums**, **Quellen**, **Mappings** und **Stages** im Explorer öffnet ein neues (`Neu in Entitäten`).
+Mapping, ein Stage, eine View, eine Rolle. Es öffnet sich schreibgeschützt, mit **Bearbeiten** → **Speichern** oder
+**Abbrechen**; **Umbenennen**; **Entfernen** (es sagt vorher, was es verwendet: `Customers wird verwendet von: …`);
+**Hilfe**, das die Seite dieses Wikis über dieses Element öffnet, in der Sprache der IDE. Das **+** von **Entitäten**,
+**Enums**, **Quellen**, **Mappings**, **Stages**, **Views** und den **Roles** einer View im Explorer öffnet ein neues
+(`Neu in Entitäten`).
 Speichern ändert nur dieses Element und behält die Kommentare der Datei. Hat jemand anderes das Element inzwischen
 geändert, sagt das Formular wer und zeigt, was es jetzt enthält.
 
@@ -104,6 +126,8 @@ geändert, sagt das Formular wer und zeigt, was es jetzt enthält.
 | **Quelle** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
 | **Mapping** | extends; der Name jeder Entität in der Datenbank |
 | **Stage** | seine Quellen der Reihe nach, jede mit einer Bedingung: die erste, deren Bedingung wahr ist, nimmt die Anweisung; eine letzte ohne Bedingung nimmt den Rest |
+| **View** | pii (mask, hash, exclude); ihre Entitäten und Eigenschaften ([unten](#views-and-roles)) |
+| **Rolle** | extends (eine andere Rolle der View); was sie von jeder Entität und Eigenschaft liest und schreibt ([unten](#views-and-roles)) |
 
 ![Das Formular einer Entität](images/ide-schema-entity.png)
 
@@ -120,6 +144,40 @@ Quellen, × entfernt eine, **Source hinzufügen** fügt eine hinzu.
 
 **application** wird als YAML bearbeitet (ihre Start-Tasks und Listener).
 
+## Views und Rollen {#views-and-roles}
+
+**infrastructure → Views** listet die [Views](../schema/Views.md) des Schemas, jede mit ihren **Entitäten** (so wie die
+View sie aufführt: ein Name, ein Muster mit `*`, `+ childs`, `· filter`) und ihren **Roles**
+([Rollen](../schema/Roles.md)). Ein Klick auf den Namen einer View oder einer Rolle öffnet ihr Formular; ihr Chevron
+klappt sie aus.
+
+Das Formular einer View und das einer Rolle haben zwei Tabs: **Diagramm** (zuerst) und **Entitäten (n)**.
+
+- **Diagramm**: die Entitäten der View oder der Rolle als Boxen, mit einem Haken an jeder Eigenschaft (denen, die sie
+  hat); das **+** einer Box fügt ihre verbundenen Entitäten hinzu (in einer View ihre childs auf einmal), ihr **×**
+  nimmt sie heraus; **Entität hinzufügen** fügt eine der Domäne hinzu. Es füllt den Platz des Tabs. Die Entitäten, die
+  ein Muster (`Case*`) oder die `childs` einer anderen mitbringen, werden auch gezeichnet, mit gestricheltem Rand und
+  in ihrem Kopf, was sie mitbringt; nur ein Muster, das keine Entität findet, wird gesondert aufgeführt. Die Zeilen
+  zeigen keine Typen: Eine Eigenschaft hat `readExp` daneben, wenn sie eines hat, und der Kopf jeder Entität sagt, was
+  die View oder die Rolle über sie sagt: eine Rolle `write`, `readExp`, `writeExp`; eine View `filter`.
+- **Entitäten (n)**: dasselbe als Liste: **name**, dann bei einer View **childs** und **filter**, bei einer Rolle
+  **read**, **write**, **readExp** und **writeExp**, und **Felder** (`alle ihre Felder`, oder die, die sie hat).
+  **Entität hinzufügen** nimmt einen Namen der Domäne oder ein Muster (`Customer*`).
+
+Ein Klick auf eine Entität (ihren Kopf, ihre Zeile) oder auf eine Eigenschaft zeigt sie rechts, in einem
+Eigenschaftsraster (**Die Auswahl**): **»** klappt es ein, **«** öffnet es wieder, und sein linker Rand wird gezogen,
+um die Breite zu ändern (oder die Pfeile, auf dem Rand). Was es hat:
+
+| | Eine Entität | Eine Eigenschaft |
+| --- | --- | --- |
+| **View** | **childs**, **filter** (ein Ausdruck auf `p`); ihre **Felder**; **+ childs (n)**; **Aus der Sicht nehmen** | **enthalten**; wenn enthalten, **readExp** (eine Maske); wenn nicht, **default** (was ein Insert schreibt); eine Eigenschaft, die nicht aus der Domäne ist, ist **neu**: ihr **type**, **length**, **description** und **readExp** (aus den anderen berechnet), mit **Entfernen** |
+| **Rolle** | **read**, **write**, **readExp**, **writeExp** (die Zeilen, die sie liest und schreibt); ihre **Felder**; **+ childs (n)**; **Aus der Rolle nehmen** | **sie sieht es**, **read**, **write**, **readExp** (die Maske dieser Rolle, impliziert read), **writeExp** (die Zeilen, in denen sie sie schreibt, impliziert write) |
+
+Die **Felder** einer Entität haben je einen Haken, und **alle ihre Felder**; ein Klick auf ein Feld zeigt es. In einer
+View fügt **Neue Eigenschaft** darunter eine hinzu, die nicht aus der Domäne ist. Alles ist schreibgeschützt bis
+**Bearbeiten**; **Speichern** ändert nur diese View oder Rolle. Die `readExp` und `writeExp` einer Eigenschaft einer
+Rolle brauchen λORM 5 (data-gateway 6.0).
+
 ## Das Diagramm eines Stage {#the-diagram-of-a-stage}
 
 Das ◇ eines Stage im Explorer öffnet **Stage Name**: das **Data Gateway** und darunter jede Source des Stage in ihrer
@@ -129,6 +187,7 @@ Lesen). Ein Klick auf den Pfeil einer Source zeigt darunter ihre Bedingung, in d
 die keine Source nimmt, wird über der Zeichnung gemeldet.
 
 Seine Leiste: die Werkzeuge **auswählen** und **verschieben**, der Zoom und **einpassen**, die **Übersicht**,
+**Entität suchen** (mit Autovervollständigung; `*` und `+` filtern, wie in [Diagramme](Diagrams.md#in-a-diagram)),
 **zeigen** (die Tabellen jeder Source oder nur den Namen jeder Source), das Gateway oben oder links, und **neu
 anordnen**. Die Boxen werden dorthin gezogen, wo du sie haben willst (mehrere auf einmal ausgewählt). **Speichern**
 bewahrt es so, wie es gelassen wurde, in der [Workbench](Projects.md) auf (beim ersten Mal fragt es nach einem Namen,
@@ -140,7 +199,7 @@ gespeicherte. Es braucht data-gateway 4.1.0 oder neuer.
 ## Variablen (.env) {#variables}
 
 **infrastructure → Variablen (.env)**: die Variablen der `.env` des Workspace, jede **definiert** oder **nicht in
-.env**, und wo sie verwendet wird. Ihre Werte werden nie angezeigt. Mit `schemaAdmin` **Neuer Wert** und **Setzen**,
+.env**, und wo sie verwendet wird. Ihre Werte werden nie angezeigt. Mit `infrastructure.write` **Neuer Wert** und **Setzen**,
 **Entfernen**, und **Hinzufügen** einer neuen; eine Änderung lädt das Schema neu. Eine Variable kann auch aus der
 Konfiguration oder der Umgebung des Gateways kommen.
 
@@ -158,7 +217,7 @@ Sprache und, bei einem Build des Gateways, seinem Ordner (`TypeScript · node`, 
 Dateien öffnen sich schreibgeschützt. Jeder Knoten hat ⤓ **als .zip herunterladen**, ↻ **neu erzeugen** und 🗑
 **löschen** (vorher gefragt: seine Dateien gehen, auch die von Hand geschriebenen Repositories).
 
-**build** (das </> von **Quellcode**, oder **build…** im Schema-Tab) fragt:
+**build** (das </> von **Quellcode**, oder **build…** im Schema-Tab; mit `sourceCode.write`) fragt:
 
 - die Sprache: `node` (`@lambdaorm/lib`) oder `client-node` (`@lambdaorm/client`);
 - **Was erzeugt wird**: das **Modell** (`-m`, neu geschrieben) und die **Repositories** (`-r`; ein vorhandenes bleibt),
@@ -168,7 +227,7 @@ Dateien öffnen sich schreibgeschützt. Jeder Knoten hat ⤓ **als .zip herunter
 
 ## Neues Schema, ein Schema entfernen {#new-schema-remove-a-schema}
 
-Mit `schemaAdmin` **Neues Schema** (im Kopf von **Schemas**): seine **Route** (`sales/v1`), **Name** und
+Mit `schema.admin` **Neues Schema** (im Kopf von **Schemas**): seine **Route** (`sales/v1`), **Name** und
 **Beschreibung**, beginnend mit **einem leeren Schema** oder **einer Kopie von** einem anderen: `Schema sales/v1
 erstellt: es startet gleich`. Ein Gateway, dessen Schema an der Wurzel (`/`) liegt, bedient nur dieses eine.
 

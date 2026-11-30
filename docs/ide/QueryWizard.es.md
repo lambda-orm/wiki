@@ -16,8 +16,9 @@ Sirve para:
 
 ## Abrirlo {#opening-it}
 
-El botón **asistente** de una pestaña de consulta lo abre sobre el esquema de esa pestaña. Siempre se abre con lo que
-tiene la pestaña:
+El botón **asistente** de una pestaña de consulta lo abre en una pestaña propia, junto a su consulta (`Asistente de
+consultas · Orders`; uno por consulta: abierto otra vez, se muestra su pestaña), sobre el esquema de esa pestaña.
+Siempre se abre con lo que tiene la pestaña:
 
 | La pestaña tiene | El asistente se abre |
 | --- | --- |
@@ -38,7 +39,7 @@ La pestaña necesita un esquema; el asistente lee su dominio del gateway.
 | **filtro** | a la derecha | la condición que deben cumplir las filas de la raíz |
 | **orden** | a la derecha | las columnas del resultado por las que se ordenan las filas |
 | **página** | a la derecha | la página y las filas por página |
-| **cancelar** / **crear la consulta** | abajo a la derecha | cerrarlo sin cambios / escribir la consulta (**actualizar la consulta** en una consulta que escribió él) |
+| **cancelar** / **crear la consulta** | abajo a la derecha | cerrar su pestaña sin cambios, de vuelta a la consulta / escribir la consulta (**actualizar la consulta** en una consulta que escribió él) |
 
 Vacíos, el filtro, el orden y la página no se aplican: sin nada elegido, la consulta es solo el nombre de la entidad, y
 lee todas sus filas con todos sus campos.
@@ -147,7 +148,7 @@ se aplica; sin página, es la primera. `20` filas por página da `.page(1, 20)`.
 
 ### 7. Crear la consulta {#7-create-the-query}
 
-**crear la consulta** abre una pestaña de consulta nueva, con el nombre de la entidad, con la consulta:
+**crear la consulta** cierra la pestaña del asistente y abre una pestaña de consulta nueva, con el nombre de la entidad, con la consulta:
 
 ```ts
 Orders
@@ -237,7 +238,7 @@ el resto, escribe la consulta a mano o termina la que escribió:
 El diagrama del asistente es el de [Diagramas](Diagrams.md), con las casillas de los campos:
 
 - la rueda hace zoom, arrastrar el fondo lo mueve, **ajustar** lo muestra entero, el outline muestra dónde estás,
-  **acomodar de nuevo** vuelve a acomodar las cajas;
+  **Acomodar** vuelve a acomodar las cajas, **Buscar una entidad** va a una caja;
 - una caja o una línea se arrastra para ubicarla, y el lugar se conserva con el asistente;
 - **nombres de relaciones** muestra el nombre de cada relación en su línea;
 - **exportar** guarda el diagrama como PDF, PNG o SVG.
@@ -247,7 +248,6 @@ El diagrama del asistente es el de [Diagramas](Diagrams.md), con las casillas de
 | Tecla | Dónde | Hace |
 | --- | --- | --- |
 | Ctrl+Espacio | filtro | abre las sugerencias |
-| Escape | filtro, con sus sugerencias abiertas | cierra las sugerencias (no el asistente) |
-| Escape | en cualquier otro lugar | cierra el asistente sin cambios |
+| Escape | filtro, con sus sugerencias abiertas | cierra las sugerencias |
 | Supr | diagrama, cajas seleccionadas | las saca |
 | Ctrl+A / Esc | diagrama | selecciona todas las cajas / ninguna |

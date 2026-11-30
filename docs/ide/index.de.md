@@ -78,8 +78,8 @@ von deinem Rechner aus: Für ein Gateway, das nicht darauf läuft, erreichen ein
 `kubectl port-forward` sein `management`, ohne es zu veröffentlichen ([Wo die IDE läuft](Deploying.md#where-the-ide-runs)).
 
 Was sie tun kann, hängt von den Berechtigungen der Zugangsdaten ab: Lesen braucht `read`; Speichern im Workspace
-`workbenchWrite`; Verwalten `schemaRead`, `schemaWrite` und die anderen
-([Verbindungen → Rollen](Connections.md#roles)). Was die Zugangsdaten nicht können, wird nicht angezeigt oder erscheint
+`workbench.write`; Verwalten die Berechtigungen jedes Abschnitts des Schemas (`config.read`, `domain.write`…) und die
+anderen ([Verwaltung](Administration.md), [Verbindungen → Rollen](Connections.md#roles)). Was die Zugangsdaten nicht können, wird nicht angezeigt oder erscheint
 deaktiviert, mit dem Grund.
 
 ## In einem Container {#in-a-container}

@@ -61,51 +61,91 @@ escrituras que esperan están en su [Administración](#administration)):
 
 - **El formulario** arriba, con **Guardar** (guardarla sin cambios la conecta de nuevo, después de una revocación) y
   **Quitar**, que pregunta antes y la quita solo del IDE: no se quita nada del gateway, y sus pestañas se cierran.
-- **Quién soy acá** (data-gateway 5.0, `GET /admin/me`): el usuario de la credencial, su contexto y cada uno de sus roles
-  como vale, con sus permisos, sus esquemas y, en cada uno, sus vistas y stages (marcado el que se usa cuando no se elige
-  nada). En cada esquema los permisos son los de los roles que permiten la vista y el stage elegidos. Un rol que el
-  gateway no tiene dice *desconocido: no da nada*. Con un gateway anterior a 5.0, su nombre y sus permisos.
+- **Quién soy acá** (data-gateway 5.0, `GET /admin/me`): el usuario de la credencial (y cómo entró), su contexto y sus
+  **Roles de administración**; luego, por esquema, la **Vista.rol** con que trabaja (`crm.company`, *vista crm, rol
+  company*, y sus otros roles ahí), el **Stage en uso**, sus **Stages** y sus **Acciones**. Con data-gateway 6.0 la
+  vista.rol y el stage son los elegidos en la [pestaña del esquema](Administration.md#the-schema-tab) (si no, su primer
+  rol, por nombre, y el primer stage de ese rol). Un rol que el gateway no tiene dice *desconocido: no da nada*. Con un
+  gateway anterior a 5.0, su nombre y sus permisos.
 
 ## Su administración {#administration}
 
-**Desde IDE 1.5.0, con data-gateway 5.0.** En el explorador, cada conexión tiene el nodo **Administración** sobre sus
-**Esquemas**, con lo que su credencial puede administrar; lo que necesita un permiso que no tiene no se muestra:
+**Desde IDE 1.5.0, con data-gateway 5.0** (el árbol como abajo desde IDE 1.6.0, con data-gateway 6.0). En el
+explorador, cada conexión tiene el nodo **Administración** sobre sus **Esquemas**, con lo que su credencial puede
+administrar; lo que necesita un permiso que no tiene no se muestra:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administración
-│  ├─ Roles                    (roles)        cada rol un nodo: Editar, Quitar
-│  ├─ Acceso                   (roles)
+│  ├─ Usuarios  +              (roles)        cada usuario un nodo
+│  ├─ Seguridad                (roles)
+│  │  ├─ Autenticación         cómo se entra
+│  │  └─ Autorización
+│  │     ├─ Roles  +           los roles de administración, cada uno un nodo
+│  │     ├─ Roles por schema  cada esquema: sus roles de λORM, con lo que el gateway les agrega  +
+│  │     └─ Permisos           las acciones que hay y quién las tiene
+│  ├─ Actividad
+│  │  ├─ Sesiones
+│  │  └─ Escrituras que esperan
+│  ├─ Observabilidad           (observability)   Métricas · Logs · Trazas
 │  ├─ Persistencia             (roles o persist)
 │  │  ├─ Config                su lambdaORM.yaml, en Monaco
 │  │  └─ Conexión              (persist)
-│  ├─ Sesiones
-│  ├─ Escrituras que esperan   (approve)
-│  ├─ Herramientas             API REST · WebSocket · MCP
-│  └─ Observabilidad           (observability)   Métricas · Logs · Trazas
+│  └─ Herramientas             API REST · WebSocket · MCP
 └─ Esquemas
    └─ /
 ```
 
+Un clic en el nombre de un nodo con página la abre; su chevron lo despliega. Un esquema ya no tiene un nodo
+**Seguridad** propio: sus roles están en **Roles por schema**, y sus roles de λORM en sus views
+([Administración](Administration.md#views-and-roles)). Todo lo que está bajo **Usuarios** y **Seguridad** necesita
+`roles`; un cambio vale enseguida, y nadie da un rol o una acción que no tiene. Lo que viene de la configuración del
+gateway y se cambia acá se guarda en su estado y prevalece sobre la configuración; **Volver a la configuración** lo
+deshace. Cada página tiene **Sus cambios**: quién cambió qué y cuándo. Ver [Seguridad](../data-gateway/Security.md).
+
+### Usuarios {#users}
+
+**Usuarios** lista los usuarios del gateway: **Usuario**, **Roles**, **Contraseña** y cuántas **API keys**, y si cada
+uno es *de la configuración* o *de la administración*. **+ Agregar un usuario** abre uno nuevo; cada usuario es un nodo
+propio, con **Editar**, **Quitar** y **Volver a la configuración**:
+
+- **Sus roles en cada schema**: por esquema, sus roles de λORM (`view.role`), o *sin rol: nada en este schema*. Al
+  editar, cada esquema tiene una casilla por cada uno de sus roles de λORM, y por los comodines: `*` (todas las vistas y
+  todos los roles del esquema, `default.owner` también) y `<view>.*` (todos los roles de esa vista). Con varios,
+  trabaja con el primero por nombre salvo que elija otro en la pestaña del esquema.
+- **Roles de administración**: una casilla por cada uno.
+- **Contexto**: uno por línea, `variable: valor` (lo que leen los `readExp` y `writeExp` de sus roles).
+- **Nueva contraseña** (o **Sin contraseña**), las **API keys** que conserva, y **Por qué (opcional)**.
+- **Crear una key**: un nombre, y su valor, que se muestra una sola vez: copialo.
+
+Un token de un proveedor de identidad trae su usuario y sus roles en sus claims: su usuario no tiene que estar acá. Ver
+[usuarios](../data-gateway/Security.md#users).
+
 ### Roles {#roles}
 
-**Permisos por rol:** un rol por fila y un permiso por columna (la configuración y el estado juntos), con sus esquemas.
-**+ Agregar un rol** abre uno nuevo. Cada rol es un nodo propio: todo lo que da, sus permisos y, por esquema, sus vistas
-y stages con los de por defecto marcados, de dónde viene (*su configuración*, o quién lo cambió y cuándo), con
-**Editar** y **Quitar**.
+**Seguridad › Autorización** tiene tres nodos:
 
-**Editar** tiene una casilla por permiso (los que da su configuración, marcados y fijos: lo que se guarda extiende un rol
-de la configuración, nunca le quita), sus **Esquemas** (ninguno: todos los esquemas) y, para cada esquema elegido, sus
-vistas y stages para marcar con su **Vista por defecto** y su **Stage por defecto**, **Máximo de filas**, *Sus escrituras
-esperan que una persona las apruebe* y **Por qué (opcional)**. Un rol *bloqueado* en la configuración no se puede
-extender; un rol que la 4.4 guardó para un esquema se marca *de un esquema (4.4): no se aplica; quitalo*. **Sus
-cambios** dice quién cambió qué y cuándo. Ver [roles](../data-gateway/Security.md#roles).
+- **Roles**: los **Roles de administración**, un rol por fila y una acción del gateway por columna (`roles`,
+  `observability`, `persist`, `schema.admin`, `session.admin`). **+ Agregar un rol** abre uno nuevo; cada rol es un
+  nodo, con una casilla por acción, **Editar**, **Quitar** y **Volver a la configuración**. No dan nada en los datos de
+  un esquema.
+- **Roles por schema**: un nodo por esquema, con **+ Agregar un rol** y sus roles. Su página lista, por rol de λORM
+  (`view.role`, o una vista para cada uno de sus roles sin entrada), lo que el gateway le agrega: sus **Stages**, sus
+  **Acciones** y su **Máximo de filas**; `default` (`default.owner`) tiene todo y no se puede cambiar. Los **Roles de
+  λORM sin entrada** trabajan en el stage del esquema, sin acciones; un clic en uno lo abre, y su **Editar** le da una
+  entrada. La página de un rol: sus **Stages** (casillas; `todos los stages (*)`; ninguno: el stage del esquema), sus
+  **Acciones** (una casilla cada una; el puntero encima de una dice qué permite:
+  [los permisos de administración](Administration.md)), **Máximo de filas**, *Sus escrituras esperan que una persona
+  las apruebe* y **Por qué (opcional)**. Lo que el rol lee y escribe está en el `lambdaORM.yaml` del esquema
+  ([Roles](../schema/Roles.md)), y se edita en su view.
+- **Permisos**: las acciones que hay, **De la gateway (roles de administración)**, cada una con lo que hace y los
+  **Roles que la tienen**, y **De un schema (roles de un schema)**.
 
-### Acceso {#access}
+### Autenticación {#access}
 
-**Acceso: keys y tokens:** quién puede entrar, como lo dice la configuración (`GET /admin/access`): por **Dónde** (*en
-todo*, un transporte, un esquema) cada **Método** y **Credencial** con sus roles y su **Contexto**; un método `jwt` dice
-su emisor y el claim de sus roles. Nunca un secreto.
+**Seguridad › Autenticación**: cómo se entra, como lo dice la configuración (`GET /admin/access`): por **Dónde** (*en
+todo*, un transporte, un esquema) cada **Método** y su **Credencial** (los usuarios, o para `jwt` su emisor y los claims
+de su usuario y sus roles) con su **Contexto**. Nunca un secreto: las keys y las contraseñas son de los usuarios.
 
 ### Persistencia {#persist}
 
@@ -173,7 +213,7 @@ guarda el token en esa pestaña del navegador, y cada petición lo lleva, nunca 
 computadora), cada una con su cliente, su dirección, lo que está mirando (su esquema y su pestaña activa), su última
 actividad y cuándo vence. **Cerrar** cierra una; **Cerrar las otras**, todas menos esta.
 
-Con `sessionAdmin`, **Sesiones activas** lista todas las sesiones del gateway por credencial: **Revocar** una, o
+Con `session.admin`, **Sesiones activas** lista todas las sesiones del gateway por credencial: **Revocar** una, o
 **Revocar todas** las de una credencial (pregunta antes; en la tuya, esta sesión queda).
 
 ![Sesiones](images/ide-connection-sessions.png)

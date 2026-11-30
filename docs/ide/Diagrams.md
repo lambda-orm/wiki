@@ -22,12 +22,15 @@ the [workbench](Projects.md), like the queries.
 
 | To | Do |
 | --- | --- |
-| lay it out | it is laid out when it opens ([ELK](https://eclipse.dev/elk/)); **lay out again** returns to it after moving boxes |
-| move a box or a line | drag it; a line keeps its ends on the rows of the fields it joins; a double click on a line puts it back |
+| lay it out | it is laid out when it opens ([ELK](https://eclipse.dev/elk/)); **Arrange** lays it out again in one of six ways: **Layers, left to right**, **Layers, top to bottom**, **Forces**, **Spread out**, **Tree** or **Grid** (the same one again lays it out anew; the one in use is ticked) |
+| move a box or a line | drag it, anywhere (also left of the drawing or above it); a line keeps its ends on the rows of the fields it joins; a double click on a line puts it back |
 | select several | Shift or Ctrl and click, or Shift and drag the background (with the **select** tool, dragging the background selects); Ctrl+A all, Esc none; dragging one moves them all |
 | add entities | the **+** of a box: its related tables not in the diagram, to tick, then **add**; or **Entities…** |
 | remove an entity | its **×**, or select it and Delete; **remove the selected (n)** |
-| zoom and move | the wheel; drag the background (the **move** tool); **zoom out** and **zoom in**, with the zoom between them (5 % to 300 %); **fit** shows it all |
+| zoom and move | the wheel; drag the background (the **move** tool); **zoom out** and **zoom in**, with the zoom between them (5 % to 300 %); **fit** shows it all. Choosing a box or a field keeps the zoom: the diagram is fitted again only when the boxes drawn change |
+| find an entity | **Find an entity**: typing lists the names that start with it, then those that contain it; ↑ ↓ and Enter, or a click, choose one, and the view goes to its box |
+| filter the entities | the same box with `*`: `case*` draws only the entities that start with case, `*case*` those that contain it; `+` adds cases (`case*+order*`). Enter keeps it as the filter, Esc clears it |
+| filter the properties | **Filter properties** (also with `*` and `+`) leaves in each box only the properties whose name it finds |
 | see where you are | **outline**: the whole drawing small on the right, with a frame on what the view shows; a click or a drag on it moves the view there |
 | open an entity | double click its box: its [view](Entities.md) |
 | query its data | **query of the diagram**: a query tab that reads what it shows, from the box selected or the most related one |
@@ -36,8 +39,8 @@ the [workbench](Projects.md), like the queries.
 
 The bar ends with how many entities and relations it shows (`entities: 6 · relations: 5`).
 
-**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows and the names of the relations;
-**saved** says it has no changes. A diagram not saved yet stays in its tab after a reload.
+**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows and the names of the relations
+(after **Arrange**, the places it left); **saved** says it has no changes. A diagram not saved yet stays in its tab after a reload.
 
 ## The diagram of an entity
 
@@ -49,11 +52,20 @@ drawn: the names of the relations, its related entities and the entities it exte
 name in italics with «abstract»; the entities that extend it reach it with a dashed line. So it is in the SVG and PNG
 exported, in the light and the dark theme.
 
+## The diagram of a view or of a role {#the-diagram-of-a-view-or-of-a-role}
+
+The form of a [view or of a role](Administration.md#views-and-roles) opens on its **Diagram** (IDE 1.6.0), as wide as
+its form and down to the bottom of the window. It draws the entities of the view or the role, with a check on each
+property, and also those that a pattern (`Case*`) or the `childs` of another entity bring: a dashed border and, in
+their header, what brings them. Its rows show no types: only `readExp` on a property that has one; the header of each
+entity says what the view or the role says of it (a role: `write`, `readExp`, `writeExp`; a view: `filter`).
+**Find an entity** goes to its box, keeping the zoom, and shows it in the property grid of the form.
+
 ## The diagram of a stage
 
 Each stage of a schema has a diagram of where its sources take each entity: the gateway, its sources in order and the
-tables of each one ([Administration](Administration.md#the-diagram-of-a-stage)). It is saved in the workbench like
-the others.
+tables of each one ([Administration](Administration.md#the-diagram-of-a-stage)). Its entities are found with
+**Find an entity**, also with `*` and `+`. It is saved in the workbench like the others.
 
 ## The diagram of the wizard
 

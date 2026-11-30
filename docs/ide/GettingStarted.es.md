@@ -101,6 +101,6 @@ líneas), **Crear**. Las cajas se acomodan solas; arrástralas y **Guardar** las
 
 - La página de la conexión: sus sesiones, y la API REST, el WebSocket y el MCP del gateway en pestañas
   ([Conexiones](Connections.md)).
-- Administrar los esquemas desde el IDE necesita una credencial con `schemaRead` y `schemaWrite`
-  ([Administración](Administration.md)).
+- Administrar los esquemas desde el IDE necesita una credencial con los permisos de sus secciones (`config.read`,
+  `domain.write`…) ([Administración](Administration.md)).
 - Un IDE web para un equipo, junto a los gateways ([Despliegue](Deploying.md)).

@@ -11,8 +11,8 @@ Seus botões:
 | Botão | Faz | Precisa de |
 | --- | --- | --- |
 | **Ver rastreamentos** | abre os rastreamentos desta entidade no Grafana (Tempo, filtrados por `lambdaorm.entity`) | `observability.explore` do gateway ([Observabilidade](Connections.md#observability); antes da IDE 1.5.0, da conexão) |
-| **Remover** | diz o que usa a entidade e, confirmado, a remove do esquema | `schemaWrite` |
-| **Editar** | abre o seu [formulário](Administration.md#forms), já em edição: **Cancelar** ou **Salvar** voltam a esta vista | `schemaWrite` |
+| **Remover** | diz o que usa a entidade e, confirmado, a remove do esquema | `domain.write` |
+| **Editar** | abre o seu [formulário](Administration.md#forms), já em edição: **Cancelar** ou **Salvar** voltam a esta vista | `domain.write` |
 | **Consultar** | abre uma aba de consulta com `Entity.page(1, 10)` (não em uma entidade abstrata) | |
 
 Sob o cabeçalho, as suas abas: **Propriedades (n)**, **Relações (n)**, **Chaves e índices**, **Restrições (n)**,
@@ -21,8 +21,10 @@ A contagem de **Relações** inclui as relações de outras entidades que aponta
 
 ## Entidades abstratas e o que uma entidade herda {#abstract}
 
-**Desde a IDE 1.5.0** (lido do `lambdaORM.yaml`, com `schemaRead`). Uma entidade abstrata (`abstract: true`) é a base que
-outras entidades estendem (`extends: Audited`): suas propriedades e relações chegam a elas.
+**Desde a IDE 1.5.0.** Uma entidade abstrata é a base que outras entidades estendem (`extends: Audited`, ou várias bases
+desde o λORM 5: `extends: [Audited, Located]`): suas propriedades e relações chegam a elas. Desde a IDE 1.6.0, com
+data-gateway 6.0, é lida do domínio que o gateway dá (`domain.abstracts`, e `inheritedFrom` no que uma entidade herda),
+só com `read`; com um gateway mais antigo, do `lambdaORM.yaml`, com `domain.read`.
 
 - **No explorador** fica em **Abstratas**, e sua vista é a de uma entidade, com **Editar** e **Remover**, mais a aba
   **Estendida por (n)**: cada entidade que a estende, também por meio de outra abstrata (`Areas → LocatedCatalog →
@@ -128,7 +130,7 @@ a sua vista. O resto do diagrama (zoom, mostrar, outline, exportar) é como em [
 
 ## Histórico {#history}
 
-Com `schemaRead` (o gateway guarda o histórico dos seus esquemas desde o data-gateway 4.1.0): as alterações desta
+Com `config.read` (o gateway guarda o histórico dos seus esquemas desde o data-gateway 4.1.0): as alterações desta
 entidade, as mais novas primeiro, com **Quando**, **Quem** (a credencial e o seu cliente: a IDE, a CLI) e **O quê**.
 Um clique em uma alteração mostra as suas **Alterações** (`+` adicionado, `-` removido, `~` substituído) e a entidade
 **Antes** e **Depois**; **Alterações anteriores** lê mais. O esquema inteiro também tem o seu histórico

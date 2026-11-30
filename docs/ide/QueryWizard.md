@@ -15,7 +15,8 @@ It is meant for:
 
 ## Opening it
 
-The **wizard** button of a query tab opens it on the schema of that tab. It always opens on what the tab has:
+The **wizard** button of a query tab opens it in a tab of its own, next to its query (`Query wizard · Orders`; one
+for each query: opened again, its tab is shown), on the schema of that tab. It always opens on what the tab has:
 
 | The tab has | The wizard opens |
 | --- | --- |
@@ -36,7 +37,7 @@ The tab needs a schema; the wizard reads its domain from the gateway.
 | **filter** | right | the condition the rows of the root must meet |
 | **order** | right | the columns of the result the rows are sorted by |
 | **page** | right | the page and the rows per page |
-| **cancel** / **create the query** | bottom right | close it without changes / write the query (**update the query** on a query it wrote) |
+| **cancel** / **create the query** | bottom right | close its tab without changes, back to the query / write the query (**update the query** on a query it wrote) |
 
 Left empty, the filter, the order and the page are not applied: with nothing chosen, the query is only the name of the
 entity, and reads all its rows with all their fields.
@@ -145,7 +146,7 @@ not applied; without a page, it is the first one. `20` rows per page gives `.pag
 
 ### 7. Create the query
 
-**create the query** opens a new query tab, named after the entity, with the query:
+**create the query** closes the tab of the wizard and opens a new query tab, named after the entity, with the query:
 
 ```ts
 Orders
@@ -234,7 +235,7 @@ rest, write the query by hand or finish the one it wrote:
 The diagram of the wizard is that of [Diagrams](Diagrams.md), with the checks of the fields:
 
 - the wheel zooms, dragging the background moves it, **fit** shows it all, the outline shows where you are,
-  **lay out again** puts the boxes back;
+  **Arrange** lays the boxes out again, **Find an entity** goes to a box;
 - a box or a line is dragged to place it, and the place is kept with the wizard;
 - **relation names** shows the name of each relation on its line;
 - **export** saves the diagram as PDF, PNG or SVG.
@@ -244,7 +245,6 @@ The diagram of the wizard is that of [Diagrams](Diagrams.md), with the checks of
 | Key | Where | Does |
 | --- | --- | --- |
 | Ctrl+Space | filter | opens the suggestions |
-| Escape | filter, with its suggestions open | closes the suggestions (not the wizard) |
-| Escape | anywhere else | closes the wizard without changes |
+| Escape | filter, with its suggestions open | closes the suggestions |
 | Delete | diagram, boxes selected | takes them out |
 | Ctrl+A / Esc | diagram | selects every box / none |

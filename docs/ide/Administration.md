@@ -6,15 +6,28 @@ stages (push, pull, import…), the code of their domain, and new schemas. It is
 to the databases without a terminal or a deploy. What the gateway does with each change is explained in
 [Administration](../data-gateway/Admin.md).
 
+Since IDE 1.6.0 (data-gateway 6.0) the permissions of the administration go by section of the schema, each to read
+and to write; a `.write` gives its `.read` too. A credential with some `.read` sees the schema in the administration.
+They are actions of the roles of a schema; `schema.admin` is of the roles of the administration
+([Connections](Connections.md#roles), [Security](../data-gateway/Security.md#roles)):
+
 | Permission | Allows, in the IDE |
 | --- | --- |
-| `schemaRead` | the rows **config**, **application**, **infrastructure**, **State** and **Source code** of the explorer; the **About** and the **History** of a schema |
-| `schemaWrite` | **Edit** in the YAML and the forms; **+** new entities, enums, sources, mappings, stages; **Edit** and **Remove** of an entity |
-| `schemaAdmin` | **New schema**, **Remove** a schema; set and remove the variables of the `.env` |
-| `ddl` | **push**, **pull**, **drop** |
-| `stageImport` | **import**, **incorporate** |
-| `build` | **build**, and building again or deleting a code of **Source code** |
-| `workbenchWrite` | **export → data/** |
+| `config.read` | the row **config** of the explorer (the whole `lambdaORM.yaml`, without secrets); the **About** and the **History** of a schema |
+| `config.write` | **Edit** in the YAML and in the **About**; **pull**, **introspect** and **incorporate** |
+| `domain.read` / `domain.write` | the forms of the entities, abstracts and enums; with write, their **+**, **Edit**, **Rename** and **Remove** |
+| `infrastructure.read` / `infrastructure.write` | the row **infrastructure**: mappings, sources, stages, views and their roles, **Variables (.env)**; with write, their **+**, **Edit**, **Rename** and **Remove**, and the values of the variables |
+| `application.read` / `application.write` | the row **application**; with write, its **Edit** |
+| `state.read` | the row **State** (the files of `data/`) |
+| `sourceCode.read` / `sourceCode.write` | the row **Source code**; with write, **build**, and building again or deleting a code |
+| `ddl` | **push**, **drop**, **migrate** (and **incorporate**, with `config.write` and `stage.import`) |
+| `stage.import` | **import**, **seed**, **incorporate** |
+| `workbench.write` | **export → data/**; saving in the [workbench](Projects.md) of the gateway |
+| `schema.admin` | **New schema**, **Remove** a schema |
+
+Before IDE 1.6.0 they were `schemaRead`, `schemaWrite`, `schemaAdmin`, `build`, `stageImport`, `stageExport`,
+`workbenchWrite` and `sessionAdmin` (now `stage.export`, `session.admin`…); a gateway 6.0 doesn't start with the old
+names in its configuration.
 
 The schemas are read again every 5 seconds (every 60 while the events of the gateway arrive): one added, removed or
 reloaded shows without reloading the page, and a new version that didn't start shows ⚠ with its reason while the
@@ -23,8 +36,15 @@ previous one serves. A change made by someone else is announced with who made it
 
 ## The schema tab {#the-schema-tab}
 
-A click on a schema opens **Schema name**: a toolbar with the **Stage** and the commands, then its **About**, its
-**History**, and the **Last commands**.
+A click on a schema opens **Schema name**: a toolbar with the **View**, the **Stage** and the commands, then its
+**About**, its **History**, and the **Last commands**.
+
+**View** and **Stage** (data-gateway 6.0) choose what this session works with in the schema: one of the roles of λORM
+of the credential there (`view.role`, by name; the first one when none is chosen) and a stage of that role (its first
+one by default). The choice is kept in the session of the IDE and applies to everything it asks of the schema: the
+queries, the domain, the commands. Choosing one reads the tree of the schema again, as that role sees it, and the
+explorer shows it next to the schema (`crm.company · default`). See
+[choosing the view and the role](../schema/Roles.md) and [roles](../data-gateway/Security.md#roles).
 
 The commands are icons; the pointer over one says what it does. A command the credential can't run is disabled.
 
@@ -47,7 +67,7 @@ The commands are icons; the pointer over one says what it does. A command the cr
 
 To run a command that shows first what it will do:
 
-1. Choose the **Stage**.
+1. Choose the **Stage** (and the **View**, when the credential has several roles there).
 2. Click the command (and, for import, introspect and incorporate, choose the file and **See what it will do**).
 3. Read the preview: the sentences by source, the change of `lambdaORM.yaml` (`+3 −0 lines`) or the rows of each
    entity. Push and drop have **go on after a sentence fails (tryAllCan)**; drop asks for the name of the stage. When
@@ -61,7 +81,7 @@ commands** lists them with the stage, the credential and when (a click shows one
 ![The preview of push](images/ide-schema-push.png)
 
 **About** has the **Name**, **Description** and **Version** of the schema (the keys at the top of its
-`lambdaORM.yaml`), with **Edit** and, with `schemaAdmin`, **Remove** ([below](#new-schema-remove-a-schema)).
+`lambdaORM.yaml`), with **Edit** and, with `schema.admin`, **Remove** ([below](#new-schema-remove-a-schema)).
 
 ## History {#history}
 
@@ -87,10 +107,11 @@ If someone else saved a new version while you were editing, both are shown side 
 
 ## Forms {#forms}
 
-Each element of the schema has its own form, in its own tab: an entity, an enum, a source, a mapping, a stage. It opens
-read only, with **Edit** → **Save** or **Cancel**; **Rename**; **Remove** (it says first what uses it: `Customers is
-used by: …`). The **+** of **Entities**, **Enums**, **Sources**, **Mappings** and **Stages** in the explorer opens a new
-one (`New in Entities`). Saving changes only that element, and keeps the comments of the file. If someone else changed
+Each element of the schema has its own form, in its own tab: an entity, an enum, a source, a mapping, a stage, a view, a
+role. It opens read only, with **Edit** → **Save** or **Cancel**; **Rename**; **Remove** (it says first what uses it:
+`Customers is used by: …`); **Help**, which opens the page of this wiki about that element, in the language of the IDE.
+The **+** of **Entities**, **Enums**, **Sources**, **Mappings**, **Stages**, **Views** and the **Roles** of a view in
+the explorer opens a new one (`New in Entities`). Saving changes only that element, and keeps the comments of the file. If someone else changed
 the element meanwhile, the form says who and shows what it has now.
 
 | Form | Fields |
@@ -100,6 +121,8 @@ the element meanwhile, the form says who and shows what it has now.
 | **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
 | **Mapping** | extends; the name of each entity in the database |
 | **Stage** | its sources in order, each with a condition: the first whose condition is true takes the sentence; a last one without condition takes the rest |
+| **View** | pii (mask, hash, exclude); its entities and properties ([below](#views-and-roles)) |
+| **Role** | extends (another role of the view); what it reads and writes of each entity and property ([below](#views-and-roles)) |
 
 ![The form of an entity](images/ide-schema-entity.png)
 
@@ -116,6 +139,38 @@ one.
 
 **application** is edited as YAML (its start tasks and listeners).
 
+## Views and roles {#views-and-roles}
+
+**infrastructure → Views** lists the [views](../schema/Views.md) of the schema, each one with its **Entities** (as the
+view lists them: a name, a pattern with `*`, `+ childs`, `· filter`) and its **Roles**
+([roles](../schema/Roles.md)). A click on the name of a view or of a role opens its form; its chevron unfolds it.
+
+The form of a view and the one of a role have two tabs: **Diagram** (first) and **Entities (n)**.
+
+- **Diagram**: the entities of the view or the role as boxes, with a check on each property (the ones it has); the
+  **+** of a box adds its related entities (in a view, its childs at once), its **×** takes it out; **Add an entity**
+  adds one of the domain. It fills the space of the tab. The entities that a pattern (`Case*`) or the `childs` of
+  another bring are drawn too, with a dashed border and what brings them in their header; only a pattern that finds
+  no entity is listed apart. The rows show no types: a property has `readExp` next to it when it has one, and the
+  header of each entity says what the view or the role says of it: a role `write`, `readExp`, `writeExp`; a view
+  `filter`.
+- **Entities (n)**: the same as a list: **name**, then a view **childs** and **filter**, a role **read**, **write**,
+  **readExp** and **writeExp**, and **Fields** (`all its fields`, or those it has). **Add an entity** takes a name of
+  the domain or a pattern (`Customer*`).
+
+A click on an entity (its header, its row) or on a property shows it on the right, in a property grid (**What is
+chosen**): **»** folds it, **«** opens it again, and its left edge is dragged to resize it (or the arrows, on the edge).
+What it has:
+
+| | An entity | A property |
+| --- | --- | --- |
+| **View** | **childs**, **filter** (an expression on `p`); its **Fields**; **+ childs (n)**; **Take it out of the view** | **included**; when included, **readExp** (a mask); when not, **default** (what an insert writes); a property that is not of the domain is **new**: its **type**, **length**, **description** and **readExp** (computed from the others), with **Remove** |
+| **Role** | **read**, **write**, **readExp**, **writeExp** (the rows it reads and writes); its **Fields**; **+ childs (n)**; **Take it out of the role** | **it sees it**, **read**, **write**, **readExp** (the mask of this role, implies read), **writeExp** (the rows in which it writes it, implies write) |
+
+The **Fields** of an entity have a check each, and **all its fields**; a click on a field shows it. In a view, **New
+property** under them adds one that is not of the domain. Everything is read only until **Edit**; **Save** changes only that view or role. The `readExp` and `writeExp` of a property of a
+role need λORM 5 (data-gateway 6.0).
+
 ## The diagram of a stage
 
 The ◇ of a stage in the explorer opens **Stage name**: the **Data Gateway** and, under it, each source of the stage in
@@ -123,8 +178,9 @@ its order, with its dialect, its mapping and the tables that live in it (named b
 reads or writes it takes while they live in another source (a replica for reading). A click on the arrow of a source
 shows its condition below, in the colours of the editor; an entity that no source takes is told above the drawing.
 
-Its bar: the **select** and **move** tools, the zoom and **fit**, the **outline**, **show** (the tables of each source,
-or only the name of each source), the gateway on top or on the left, and **lay out again**. The boxes are dragged where
+Its bar: the **select** and **move** tools, the zoom and **fit**, the **outline**, **Find an entity** (with autocomplete;
+`*` and `+` filter, as in [Diagrams](Diagrams.md#in-a-diagram)), **show** (the tables of each source, or only the name
+of each source), the gateway on top or on the left, and **lay out again**. The boxes are dragged where
 you want them (several selected at once). **Save** keeps it, as it was left, in the [workbench](Projects.md) (the first
 time it asks for a name, a description and a folder; **Save as…** makes a copy); the ◇ of its stage then opens the one
 saved. It needs data-gateway 4.1.0 or later.
@@ -134,7 +190,7 @@ saved. It needs data-gateway 4.1.0 or later.
 ## Variables (.env) {#variables}
 
 **infrastructure → Variables (.env)**: the variables of the `.env` of the workspace, each one **defined** or **not in
-.env**, and where it is used. Their values are never shown. With `schemaAdmin`, **New value** and **Set**, **Remove**,
+.env**, and where it is used. Their values are never shown. With `infrastructure.write`, **New value** and **Set**, **Remove**,
 and **Add** a new one; changing them reloads the schema. A variable may also come from the configuration or the
 environment of the gateway.
 
@@ -152,7 +208,7 @@ for a build of the gateway, its folder (`TypeScript · node`, `TypeScript · cli
 Each node has ⤓ **Download as .zip**, ↻ **Build again** and 🗑 **Delete** (asked first: its files go, the repositories
 written by hand too).
 
-**build** (the </> of **Source code**, or **build…** in the schema tab) asks:
+**build** (the </> of **Source code**, or **build…** in the schema tab; with `sourceCode.write`) asks:
 
 - the language: `node` (`@lambdaorm/lib`) or `client-node` (`@lambdaorm/client`);
 - **What it generates**: the **model** (`-m`, rewritten) and the **repositories** (`-r`; one already there stays), at
@@ -161,7 +217,7 @@ written by hand too).
 
 ## New schema, remove a schema {#new-schema-remove-a-schema}
 
-With `schemaAdmin`, **New schema** (in the head of **Schemas**): its **Route** (`sales/v1`), **Name** and
+With `schema.admin`, **New schema** (in the head of **Schemas**): its **Route** (`sales/v1`), **Name** and
 **Description**, starting from **an empty schema** or **a copy of** another one: `Schema sales/v1 created: it starts in
 a moment`. A gateway whose schema is at the root (`/`) serves only that one.
 

@@ -16,7 +16,9 @@ Ele serve para:
 
 ## Abri-lo {#opening-it}
 
-O botão **assistente** de uma aba de consulta o abre no esquema dessa aba. Ele sempre abre com o que a aba tem:
+O botão **assistente** de uma aba de consulta o abre em uma aba própria, ao lado da sua consulta (`Assistente de
+consultas · Orders`; uma para cada consulta: aberto de novo, a sua aba é mostrada), no esquema dessa aba. Ele sempre
+abre com o que a aba tem:
 
 | A aba tem | O assistente abre |
 | --- | --- |
@@ -37,7 +39,7 @@ A aba precisa de um esquema; o assistente lê o seu domínio no gateway.
 | **filtro** | à direita | a condição que as linhas da raiz devem cumprir |
 | **ordem** | à direita | as colunas do resultado pelas quais as linhas são ordenadas |
 | **página** | à direita | a página e as linhas por página |
-| **cancelar** / **criar a consulta** | embaixo, à direita | fechá-lo sem alterações / escrever a consulta (**atualizar a consulta** em uma consulta que ele escreveu) |
+| **cancelar** / **criar a consulta** | embaixo, à direita | fechar a sua aba sem alterações, de volta à consulta / escrever a consulta (**atualizar a consulta** em uma consulta que ele escreveu) |
 
 Deixados vazios, o filtro, a ordem e a página não se aplicam: sem nada escolhido, a consulta é só o nome da entidade,
 e lê todas as suas linhas com todos os seus campos.
@@ -146,7 +148,7 @@ não se aplica; sem uma página, é a primeira. `20` linhas por página dá `.pa
 
 ### 7. Criar a consulta {#7-create-the-query}
 
-**criar a consulta** abre uma nova aba de consulta, com o nome da entidade, com a consulta:
+**criar a consulta** fecha a aba do assistente e abre uma nova aba de consulta, com o nome da entidade, com a consulta:
 
 ```ts
 Orders
@@ -235,7 +237,7 @@ o resto, escreva a consulta à mão ou termine a que ele escreveu:
 O diagrama do assistente é o de [Diagramas](Diagrams.md), com as marcas dos campos:
 
 - a roda dá zoom, arrastar o fundo o move, **ajustar** mostra tudo, o outline mostra onde você está,
-  **reorganizar** recoloca as caixas;
+  **Organizar** organiza as caixas de novo, **Procurar uma entidade** vai até uma caixa;
 - uma caixa ou uma linha é arrastada para posicioná-la, e a posição é guardada com o assistente;
 - **nomes das relações** mostra o nome de cada relação na sua linha;
 - **exportar** salva o diagrama como PDF, PNG ou SVG.
@@ -245,7 +247,6 @@ O diagrama do assistente é o de [Diagramas](Diagrams.md), com as marcas dos cam
 | Tecla | Onde | Faz |
 | --- | --- | --- |
 | Ctrl+Espaço | filtro | abre as sugestões |
-| Escape | filtro, com as suas sugestões abertas | fecha as sugestões (não o assistente) |
-| Escape | em qualquer outro lugar | fecha o assistente sem alterações |
+| Escape | filtro, com as suas sugestões abertas | fecha as sugestões |
 | Delete | diagrama, caixas selecionadas | as tira |
 | Ctrl+A / Esc | diagrama | seleciona todas as caixas / nenhuma |

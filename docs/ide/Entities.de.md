@@ -11,8 +11,8 @@ das ist. Ihre Schaltflächen:
 | Schaltfläche | Tut | Braucht |
 | --- | --- | --- |
 | **Traces anzeigen** | öffnet die Traces dieser Entität in Grafana (Tempo, gefiltert nach `lambdaorm.entity`) | `observability.explore` des Gateways ([Observability](Connections.md#observability); vor IDE 1.5.0 der Verbindung) |
-| **Entfernen** | sagt, was die Entität verwendet, und entfernt sie nach Bestätigung aus dem Schema | `schemaWrite` |
-| **Bearbeiten** | öffnet ihr [Formular](Administration.md#forms), schon im Bearbeitungsmodus: **Abbrechen** oder **Speichern** kehren zu dieser Ansicht zurück | `schemaWrite` |
+| **Entfernen** | sagt, was die Entität verwendet, und entfernt sie nach Bestätigung aus dem Schema | `domain.write` |
+| **Bearbeiten** | öffnet ihr [Formular](Administration.md#forms), schon im Bearbeitungsmodus: **Abbrechen** oder **Speichern** kehren zu dieser Ansicht zurück | `domain.write` |
 | **Abfragen** | öffnet einen Abfrage-Tab mit `Entity.page(1, 10)` (nicht bei einer abstrakten Entität) | |
 
 Unter der Kopfzeile ihre Tabs: **Eigenschaften (n)**, **Beziehungen (n)**, **Schlüssel und Indizes**,
@@ -21,8 +21,11 @@ Die Anzahl bei **Relationen** zählt auch die Relationen anderer Entitäten mit,
 
 ## Abstrakte Entitäten und was eine Entität erbt {#abstract}
 
-**Seit IDE 1.5.0** (aus der `lambdaORM.yaml` gelesen, mit `schemaRead`). Eine abstrakte Entität (`abstract: true`) ist
-die Basis, die andere Entitäten erweitern (`extends: Audited`): ihre Eigenschaften und Beziehungen erreichen sie.
+**Seit IDE 1.5.0.** Eine abstrakte Entität ist die Basis, die andere Entitäten erweitern (`extends: Audited`, oder
+seit λORM 5 mehrere Basen: `extends: [Audited, Located]`): ihre Eigenschaften und Beziehungen erreichen sie. Seit IDE
+1.6.0, mit data-gateway 6.0, wird sie aus der Domäne gelesen, die das Gateway gibt (`domain.abstracts`, und
+`inheritedFrom` an dem, was eine Entität erbt), nur mit `read`; mit einem älteren Gateway aus der `lambdaORM.yaml`, mit
+`domain.read`.
 
 - **Im Explorer** steht sie unter **Abstrakte**, und ihre Ansicht ist die einer Entität, mit **Bearbeiten** und
   **Entfernen**, plus dem Tab **Erweitert von (n)**: jede Entität, die sie erweitert, auch über eine andere abstrakte
@@ -129,7 +132,7 @@ Entitäten derselben Basis); anfangs sind nur die Entitäten angekreuzt, die sie
 
 ## Verlauf {#history}
 
-Mit `schemaRead` (das Gateway speichert den Verlauf seiner Schemas seit data-gateway 4.1.0): die Änderungen dieser
+Mit `config.read` (das Gateway speichert den Verlauf seiner Schemas seit data-gateway 4.1.0): die Änderungen dieser
 Entität, die neuesten zuerst, mit **Wann**, **Wer** (die Zugangsdaten und ihr Client: die IDE, die CLI) und **Was**.
 Ein Klick auf eine Änderung zeigt ihre **Änderungen** (`+` hinzugefügt, `-` entfernt, `~` ersetzt) und die Entität
 **Vorher** und **Nachher**; **Ältere Änderungen** liest weitere. Auch das ganze Schema hat seinen Verlauf

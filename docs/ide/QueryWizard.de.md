@@ -17,8 +17,9 @@ Er ist gedacht für:
 
 ## Ihn öffnen {#opening-it}
 
-Die Schaltfläche **Assistent** eines Abfrage-Tabs öffnet ihn auf dem Schema dieses Tabs. Er öffnet sich immer mit dem,
-was der Tab enthält:
+Die Schaltfläche **Assistent** eines Abfrage-Tabs öffnet ihn in einem eigenen Tab, neben seiner Abfrage
+(`Abfrage-Assistent · Orders`; einer pro Abfrage: erneut geöffnet, wird sein Tab gezeigt), auf dem Schema dieses Tabs.
+Er öffnet sich immer mit dem, was der Tab enthält:
 
 | Der Tab enthält | Der Assistent öffnet sich |
 | --- | --- |
@@ -39,7 +40,7 @@ Der Tab braucht ein Schema; der Assistent liest dessen Domäne vom Gateway.
 | **Filter** | rechts | die Bedingung, die die Zeilen der Wurzel erfüllen müssen |
 | **Reihenfolge** | rechts | die Spalten des Ergebnisses, nach denen die Zeilen sortiert werden |
 | **Seite** | rechts | die Seite und die Zeilen pro Seite |
-| **abbrechen** / **Abfrage erstellen** | unten rechts | ihn ohne Änderungen schließen / die Abfrage schreiben (**Abfrage aktualisieren** bei einer Abfrage, die er geschrieben hat) |
+| **abbrechen** / **Abfrage erstellen** | unten rechts | seinen Tab ohne Änderungen schließen, zurück zur Abfrage / die Abfrage schreiben (**Abfrage aktualisieren** bei einer Abfrage, die er geschrieben hat) |
 
 Leer gelassen werden Filter, Reihenfolge und Seite nicht angewendet: Ist nichts gewählt, ist die Abfrage nur der Name
 der Entität und liest alle ihre Zeilen mit allen ihren Feldern.
@@ -153,7 +154,8 @@ Seite nicht angewendet; ohne Seite ist es die erste. `20` Zeilen pro Seite ergib
 
 ### 7. Die Abfrage erstellen {#7-create-the-query}
 
-**Abfrage erstellen** öffnet einen neuen Abfrage-Tab, nach der Entität benannt, mit der Abfrage:
+**Abfrage erstellen** schließt den Tab des Assistenten und öffnet einen neuen Abfrage-Tab, nach der Entität benannt, mit
+der Abfrage:
 
 ```ts
 Orders
@@ -247,7 +249,7 @@ und die Seite. Für den Rest schreibe die Abfrage von Hand oder stelle die ferti
 Das Diagramm des Assistenten ist das von [Diagramme](Diagrams.md), mit den Häkchen der Felder:
 
 - das Mausrad zoomt, das Ziehen des Hintergrunds verschiebt es, **einpassen** zeigt es ganz, die Übersicht zeigt, wo du
-  bist, **neu anordnen** setzt die Boxen zurück;
+  bist, **Anordnen** ordnet die Boxen neu an, **Entität suchen** geht zu einer Box;
 - eine Box oder eine Linie wird gezogen, um sie zu platzieren, und der Platz wird mit dem Assistenten aufbewahrt;
 - **Beziehungsnamen** zeigt den Namen jeder Beziehung auf ihrer Linie;
 - **exportieren** speichert das Diagramm als PDF, PNG oder SVG.
@@ -257,7 +259,6 @@ Das Diagramm des Assistenten ist das von [Diagramme](Diagrams.md), mit den Häkc
 | Taste | Wo | Tut |
 | --- | --- | --- |
 | Strg+Leertaste | Filter | öffnet die Vorschläge |
-| Escape | Filter, mit offenen Vorschlägen | schließt die Vorschläge (nicht den Assistenten) |
-| Escape | überall sonst | schließt den Assistenten ohne Änderungen |
+| Escape | Filter, mit offenen Vorschlägen | schließt die Vorschläge |
 | Entf | Diagramm, Boxen ausgewählt | entfernt sie |
 | Strg+A / Esc | Diagramm | wählt jede Box aus / keine |
