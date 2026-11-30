@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/lib
 
+### 5.0.0
+
+#### Major Changes
+
+- 25bd075: A read no longer answers the properties whose value is null, an empty string "" or an empty array [] (also in the rows of its includes), to return less data. The new options `includeNull` and `includeEmpty` of `QueryOptions` keep them (orm.execute, transaction.execute, executeList).
+
+#### Minor Changes
+
+- 50d8410: Inheritance of entities (L45–L53): `extends` is resolved before the defaults (a child that redeclares part of an inherited property or relation keeps the rest), a child without `primaryKey`/`uniqueKey` takes its base's, `constraints`, `indexes` and `required` are inherited, `extends` can be a list, a list written `null` is empty, the entity of a mapping takes the mapping of the entities it extends, the inherited properties go first, `domain.abstracts` holds the abstract entities, and the completed entity keeps its `extends` and says where each inherited property and relation comes from (`inheritedFrom`).
+
+  Views and roles: an update by key with a literal (`p.id == 2`) is by key too (the same AuthorizationError); `*` on an empty domain is valid; `childs` on a pattern includes the children of each entity it matches; `getSchemaViewRoles()` gives the views with their roles; a property of a role can have `readExp` (the mask of the role) and `writeExp` (the rows in which the role writes it).
+
+#### Patch Changes
+
+- Updated dependencies [25bd075]
+- Updated dependencies [50d8410]
+  - @lambdaorm/base@4.1.0
+
 ### 3.2.2
 
 #### Patch Changes

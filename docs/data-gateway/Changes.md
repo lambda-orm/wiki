@@ -30,7 +30,7 @@ On a [WebSocket](WebSocket.md) connection, three methods:
 ```
 
 - **`subscribe.entity`:** a `data.changed` for each write of the entity: its `action`, the `keys` of the rows when
-  they are known, and how many rows (`count`). **Never the data:** the client reads them, with its view.
+  they are known, and how many rows (`count`). **Never the data:** the client reads them, with its role.
 - **`subscribe.query`:** the query runs at once (its result is in the answer) and runs again when one of the entities
   it reads is written (also through an `include` or a relation); a `query.changed` is sent **only if the result
   changed**. Many writes together run it again at most once every 200 ms. A [named query](Rest.md#named-queries) too:
@@ -77,10 +77,10 @@ await orders.unsubscribe()
 
 - **Permission:** `read`. The query of `subscribe.query` is authorized as an `execute`: a query that writes is not
   subscribed.
-- **The [view](Security.md#views) of who subscribes:** an entity its view excludes is `403 ViewError`; a query runs in
-  its view and with its context, every time.
-- **A change it can't see doesn't reach it:** when its view filters the rows of the entity (a tenant, a country), a
-  `data.changed` carries only the keys its view sees, and none is sent if it sees none of them. A user of the view of
+- **The [role](Security.md#views) of who subscribes** (its role of λORM since 6.0.0): an entity its role doesn't read is
+  `403`; a query runs in its role and with its context, every time.
+- **A change it can't see doesn't reach it:** when its role filters the rows of the entity (a tenant, a country), a
+  `data.changed` carries only the keys its role sees, and none is sent if it sees none of them. A user whose role sees
   Germany is told of a write of `ALFKI`, not of one of `BLONP`.
 - With several replicas, each one tells of the writes made through it; since 4.3.0, with
   [`cluster.valkey`](Configuration.md#cluster), of the writes of every replica.
@@ -163,7 +163,7 @@ curl "http://data-gateway:9090/admin/workspaces/shop/outbox?status=dead&limit=50
 curl -X POST http://data-gateway:9090/admin/workspaces/shop/outbox/0b1e…/retry -H "$S"     # back to pending
 ```
 
-Listing needs `schemaRead`; retrying, `schemaRead` and `ddl`. `status` is `pending`, `failed`, `dead` (the default)
+Listing needs `infrastructure.read` (before 6.0.0 `schemaRead`); retrying, `infrastructure.read` and `ddl`. `status` is `pending`, `failed`, `dead` (the default)
 or `done`. `/metrics` has `data_gateway_outbox_events{result="delivered|failed"}`.
 
 ### One replica dispatches

@@ -60,51 +60,90 @@ escritas que aguardam estão na sua [Administração](#administration)):
 
 - **O formulário** acima, com **Salvar** (salvá-la sem mudanças a conecta de novo, depois de uma revogação) e
   **Remover**, que pergunta antes e a remove só da IDE: nada é removido do gateway, e suas abas se fecham.
-- **Quem sou aqui** (data-gateway 5.0, `GET /admin/me`): o usuário da credencial, seu contexto e cada um dos seus papéis
-  como vale, com suas permissões, seus esquemas e, em cada um, suas views e stages (marcado o que se usa quando nada é
-  escolhido). Em cada esquema as permissões são as dos papéis que permitem a view e o stage escolhidos. Um papel que o
-  gateway não tem diz *desconhecido: não dá nada*. Com um gateway anterior à 5.0, seu nome e suas permissões.
+- **Quem sou aqui** (data-gateway 5.0, `GET /admin/me`): o usuário da credencial (e como entrou), seu contexto e seus
+  **Papéis de administração**; depois, por esquema, a **Vista.papel** com que trabalha (`crm.company`, *vista crm,
+  papel company*, e seus outros papéis ali), o **Stage em uso**, seus **Stages** e suas **Ações**. Com data-gateway 6.0
+  a view.role e o stage são os escolhidos na [aba do esquema](Administration.md#the-schema-tab) (se não, seu primeiro
+  papel, por nome, e o primeiro stage desse papel). Um papel que o gateway não tem diz *desconhecido: não dá nada*. Com
+  um gateway anterior à 5.0, seu nome e suas permissões.
 
 ## Sua administração {#administration}
 
-**Desde a IDE 1.5.0, com data-gateway 5.0.** No explorador, cada conexão tem o nó **Administração** sobre seus
-**Esquemas**, com o que sua credencial pode administrar; o que precisa de uma permissão que ela não tem não aparece:
+**Desde a IDE 1.5.0, com data-gateway 5.0** (a árvore como abaixo desde a IDE 1.6.0, com data-gateway 6.0). No
+explorador, cada conexão tem o nó **Administração** sobre seus **Esquemas**, com o que sua credencial pode
+administrar; o que precisa de uma permissão que ela não tem não aparece:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administração
-│  ├─ Papéis                   (roles)        cada papel um nó: Editar, Remover
-│  ├─ Acesso                   (roles)
+│  ├─ Usuários  +              (roles)        cada usuário um nó
+│  ├─ Segurança                (roles)
+│  │  ├─ Autenticação          como se entra
+│  │  └─ Autorização
+│  │     ├─ Papéis  +          os papéis de administração, cada um um nó
+│  │     ├─ Papéis por schema  cada esquema: seus papéis do λORM, com o que o gateway lhes acrescenta  +
+│  │     └─ Permissões         as ações que existem e quem as tem
+│  ├─ Atividade
+│  │  ├─ Sessões
+│  │  └─ Escritas que aguardam
+│  ├─ Observabilidade          (observability)   Métricas · Logs · Traces
 │  ├─ Persistência             (roles ou persist)
 │  │  ├─ Config                seu lambdaORM.yaml, no Monaco
 │  │  └─ Conexão               (persist)
-│  ├─ Sessões
-│  ├─ Escritas que aguardam    (approve)
-│  ├─ Ferramentas              API REST · WebSocket · MCP
-│  └─ Observabilidade          (observability)   Métricas · Logs · Traces
+│  └─ Ferramentas              API REST · WebSocket · MCP
 └─ Esquemas
    └─ /
 ```
 
+Um clique no nome de um nó com página a abre; sua seta o expande. Um esquema já não tem um nó **Segurança** próprio:
+seus papéis estão em **Papéis por schema**, e seus papéis do λORM nas suas views
+([Administração](Administration.md#views-and-roles)). Tudo sob **Usuários** e **Segurança** precisa de `roles`; uma
+mudança vale na hora, e ninguém dá um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado
+aqui fica no seu estado e prevalece sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas
+alterações**: quem mudou o quê e quando. Ver [Segurança](../data-gateway/Security.md).
+
+### Usuários {#users}
+
+**Usuários** lista os usuários do gateway: **Usuário**, **Papéis**, **Senha** e quantas **API keys**, e se cada um é
+*da configuração* ou *da administração*. **+ Adicionar um usuário** abre um novo; cada usuário é um nó próprio, com
+**Editar**, **Remover** e **Voltar à configuração**:
+
+- **Seus papéis em cada schema**: por esquema, seus papéis do λORM (`view.role`), ou *sem papel: nada neste schema*.
+  Ao editar, cada esquema tem uma marca para cada um dos seus papéis do λORM, e para os curingas: `*` (todas as views
+  e todos os papéis do esquema, `default.owner` também) e `<view>.*` (todos os papéis dessa view). Com vários, trabalha
+  com o primeiro por nome, salvo se escolher outro na aba do esquema.
+- **Papéis de administração**: uma marca para cada um.
+- **Contexto**: um por linha, `variável: valor` (o que leem os `readExp` e `writeExp` de seus papéis).
+- **Nova senha** (ou **Sem senha**), as **API keys** que mantém, e **Por quê (opcional)**.
+- **Criar uma key**: um nome, e seu valor, mostrado só uma vez: copie-o.
+
+Um token de um provedor de identidade traz seu usuário e seus papéis nos seus claims: seu usuário não precisa estar
+aqui. Ver [usuários](../data-gateway/Security.md#users).
+
 ### Papéis {#roles}
 
-**Permissões por papel:** um papel por linha e uma permissão por coluna (a configuração e o estado juntos), com seus
-esquemas. **+ Adicionar um papel** abre um novo. Cada papel é um nó próprio: tudo o que dá, suas permissões e, por
-esquema, suas views e stages com os padrões marcados, de onde vem (*a configuração*, ou quem o mudou e quando), com
-**Editar** e **Remover**.
+**Segurança › Autorização** tem três nós:
 
-**Editar** tem uma caixa por permissão (as que a configuração dá, marcadas e fixas: o que se salva estende um papel da
-configuração, nunca tira dele), seus **Esquemas** (nenhum: todos os esquemas) e, para cada esquema escolhido, suas views
-e stages para marcar com sua **View padrão** e seu **Stage padrão**, **Máximo de linhas**, *Suas escritas esperam que
-uma pessoa as aprove* e **Por quê (opcional)**. Um papel *bloqueado* na configuração não pode ser estendido; um papel
-que a 4.4 guardou para um esquema é marcado *de um esquema (4.4): não se aplica; remova-o*. **Suas mudanças** diz quem
-mudou o quê e quando. Ver [papéis](../data-gateway/Security.md#roles).
+- **Papéis**: os **Papéis de administração**, um papel por linha e uma ação do gateway por coluna (`roles`,
+  `observability`, `persist`, `schema.admin`, `session.admin`). **+ Adicionar um papel** abre um novo; cada papel é um
+  nó, com uma caixa por ação, **Editar**, **Remover** e **Voltar à configuração**. Não dão nada nos dados de um esquema.
+- **Papéis por schema**: um nó por esquema, com **+ Adicionar um papel** e seus papéis. Sua página lista, por papel do
+  λORM (`view.role`, ou uma view para cada um dos seus papéis sem entrada), o que o gateway lhe acrescenta: seus
+  **Stages**, suas **Ações** e seu **Máximo de linhas**; `default` (`default.owner`) tem tudo e não pode ser alterado.
+  **Papéis do λORM sem entrada** trabalham no stage do esquema, sem ações; um clique em um o abre, e seu **Editar** lhe
+  dá uma entrada. A página de um papel: seus **Stages** (marcas; `todos os stages (*)`; nenhum: o stage do esquema),
+  suas **Ações** (uma marca cada, o ponteiro sobre uma diz o que permite:
+  [as permissões de administração](Administration.md)), **Máximo de linhas**, *Suas escritas esperam que uma pessoa as
+  aprove* e **Por quê (opcional)**. O que o papel lê e escreve está no `lambdaORM.yaml` do esquema
+  ([Roles](../schema/Roles.md)), editado na sua view.
+- **Permissões**: as ações que existem, **Do gateway (papéis de administração)**, cada uma com o que faz e os **Papéis
+  que a têm**, e **De um schema (papéis de um schema)**.
 
-### Acesso {#access}
+### Autenticação {#access}
 
-**Acesso: chaves e tokens:** quem pode entrar, como a configuração o diz (`GET /admin/access`): por **Onde** (*em tudo*,
-um transporte, um esquema) cada **Método** e **Credencial** com seus papéis e seu **Contexto**; um método `jwt` diz seu
-emissor e a claim dos seus papéis. Nunca um segredo.
+**Segurança › Autenticação**: como se entra, como a configuração o diz (`GET /admin/access`): por **Onde** (*em tudo*,
+um transporte, um esquema) cada **Método** e sua **Credencial** (os usuários, ou para `jwt` seu emissor e as claims do
+seu usuário e dos seus papéis) com seu **Contexto**. Nunca um segredo: as keys e as senhas são dos usuários.
 
 ### Persistência {#persist}
 
@@ -170,7 +209,7 @@ token naquela aba do navegador, e cada requisição o leva, nunca a chave.
 computador), cada uma com seu cliente, seu endereço, o que está olhando (seu esquema e sua aba ativa), sua última
 atividade e quando expira. **Fechar** fecha uma; **Fechar as outras**, todas menos esta.
 
-Com `sessionAdmin`, **Sessões ativas** lista todas as sessões do gateway por credencial: **Revogar** uma, ou **Revogar
+Com `session.admin`, **Sessões ativas** lista todas as sessões do gateway por credencial: **Revogar** uma, ou **Revogar
 todas** de uma credencial (com confirmação; na sua, esta sessão permanece).
 
 ![Sessões](images/ide-connection-sessions.png)

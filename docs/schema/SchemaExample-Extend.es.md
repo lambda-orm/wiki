@@ -68,6 +68,73 @@ infrastructure:
         database: test
 ```
 
+## Varias bases y domain.abstracts {#several-bases-and-domainabstracts}
+
+Desde `@lambdaorm/lib` 5.0.0, las entidades abstractas pueden ir en `domain.abstracts`, y una entidad puede extender
+varias. Aquí `Areas` toma la auditoría de `Audited` y la ubicación de `Located`, y solo dice el `target` de la relación
+heredada `location`:
+
+```yaml
+domain:
+  abstracts:
+    - name: Audited
+      properties:
+        - { name: createdAt, type: dateTime }
+        - { name: updatedAt, type: dateTime }
+    - name: Located
+      properties:
+        - { name: locationId, type: integer, required: true }
+      relations:
+        - { name: location, from: locationId, entity: Locations, to: id, weak: true }
+  entities:
+    - name: Locations
+      primaryKey: [id]
+      properties:
+        - { name: id, type: integer, required: true }
+        - { name: name }
+    - name: Areas
+      extends: [Audited, Located]
+      primaryKey: [id]
+      properties:
+        - { name: id, type: integer, required: true }
+        - { name: name }
+      relations:
+        - { name: location, target: areas }
+```
+
+En el schema completado (`orm.state.getSchemaDomain()`), `Areas` conserva su `extends`, las propiedades heredadas van
+primero, cada propiedad y relación heredada dice de dónde viene, y la relación `location` conserva el `weak` de
+`Located`. Las entidades abstractas quedan en `domain.abstracts` (resumido):
+
+```yaml
+domain:
+  entities:
+    - name: Areas
+      extends: [Audited, Located]
+      properties:
+        - name: createdAt
+          inheritedFrom: Audited
+        - name: updatedAt
+          inheritedFrom: Audited
+        - name: locationId
+          inheritedFrom: Located
+        - name: id
+        - name: name
+      relations:
+        - name: location
+          entity: Locations
+          weak: true
+          target: areas
+          inheritedFrom: Located
+    # ...
+  abstracts:
+    - name: Audited
+    - name: Located
+```
+
+Las reglas (claves, constraints, índices, el orden de las bases) están en
+[Abstract y extends en la entidad](SchemaDefinition.md#abstract-and-extends-in-entity).
+
 ## Extender mappings {#extend-mappings}
 
 Los mappings y los mappings de entidad se extienden de la misma forma. Ver [Abstract y extends en el mapping de entidad](SchemaDefinition.md#abstract-and-extends-in-entity-mapping), y el mapping `mongoDb`, que extiende el mapping `default`, en el [ejemplo de Listener](SchemaExample-Listener.md#listener-example).

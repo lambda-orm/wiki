@@ -35,6 +35,9 @@ await orm.transaction({ stage: 'default' }, async tr => {
   transaction too** (since @lambdaorm/lib 3.3.0): every stage shares the transaction's connections, and they commit or
   roll back together.
 - A finished transaction rejects later executions.
+- A read in the transaction leaves out the properties whose value is `null`, `""` or `[]`, as `orm.execute` does;
+  `includeNull` and `includeEmpty`, in the options of the transaction or of `tr.execute`, keep them
+  ([Null and empty values](../queries/Select.md#null-and-empty-values)).
 
 !!! warning
     There is no two-phase commit: with several databases, the commit is done source by source. If a later commit

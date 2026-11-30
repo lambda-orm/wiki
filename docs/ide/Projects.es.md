@@ -52,8 +52,8 @@ la raíz, dentro del mismo esquema. Dos elementos del mismo tipo no pueden tener
 
 | La credencial tiene | Lo guardado va a | Lo ve |
 | --- | --- | --- |
-| `workbenchWrite` | la carpeta `workbench/` del workspace del esquema, en el gateway: un archivo por elemento (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todo el que usa ese esquema, desde cualquier navegador o la aplicación de escritorio |
-| sin `workbenchWrite` | **este navegador**, en su almacenamiento, aparte para cada gateway y credencial | solo este navegador en este dispositivo, con esa credencial |
+| `workbench.write` | la carpeta `workbench/` del workspace del esquema, en el gateway: un archivo por elemento (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todo el que usa ese esquema, desde cualquier navegador o la aplicación de escritorio |
+| sin `workbench.write` | **este navegador**, en su almacenamiento, aparte para cada gateway y credencial | solo este navegador en este dispositivo, con esa credencial |
 
 En el workspace, se detecta que dos personas guardan el mismo elemento a la vez: a la segunda se le dice que otra
 persona lo cambió mientras tanto, y el elemento se vuelve a leer. Lo que guarda otra persona se ve enseguida. Los
@@ -65,7 +65,7 @@ En el navegador:
   secreto);
 - se pierde si se borran los datos del sitio; en un navegador que no permite guardar (algunas ventanas privadas), el
   explorador lo dice, y dura hasta que se cierra la página;
-- si después se da `workbenchWrite`, el explorador ofrece una vez **Copiarlos al workspace**.
+- si después se da `workbench.write`, el explorador ofrece una vez **Copiarlos al workspace**.
 
 ## Exportar e importar {#export-and-import}
 

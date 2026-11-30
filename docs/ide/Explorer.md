@@ -9,55 +9,67 @@ right.
 ```text
 λORM Data Gateway ▾   Connections 1         ⟳ · + New connection
 northwind  http://data-gateway:9090         ⟳ Refresh
-├─ Administration                           Roles · Access · Persist · Sessions · Writes that wait · Tools · Observability
+├─ Administration                           Users · Security · Activity · Observability · Persist · Tools
 └─ Schemas                                  New schema · Export · Import
-└─ /                                        its tab: commands, about, history   ⟳
+└─ /  crm.company · default                 its tab: view, stage, commands, about, history   ⟳
    ├─ Metadata
-   │  ├─ config                             the lambdaORM.yaml                  (schemaRead)
-   │  ├─ domain                             double click: the domain as YAML, read only
-   │  │  ├─ Abstracts  +                    the abstract entities the others extend   (schemaRead)
+   │  ├─ config                             the lambdaORM.yaml                  (config.read)
+   │  ├─ domain                             the domain as YAML, read only
+   │  │  ├─ Abstracts  +                    the abstract entities the others extend
    │  │  ├─ Entities  +                     filter · each entity: Properties (n), Relations (n)
    │  │  └─ Enums  +
-   │  ├─ application                        its start tasks and listeners       (schemaRead)
-   │  └─ infrastructure                                                         (schemaRead)
+   │  ├─ application                        its start tasks and listeners       (application.read)
+   │  └─ infrastructure                                                         (infrastructure.read)
    │     ├─ Mappings  +
    │     ├─ Sources  +
    │     ├─ Stages  +                       each stage: ◇ its diagram
+   │     ├─ Views  +                        each view: Entities, Roles  +
    │     └─ Variables (.env)
-   ├─ State                                                                     (schemaRead)
+   ├─ State                                                                     (state.read)
    │  └─ data                               the files of data/
-   ├─ Source code  </>                      the code built, by language          (schemaRead)
+   ├─ Source code  </>                      the code built, by language          (sourceCode.read)
    │  └─ TypeScript · node                  ⤓ .zip · ↻ build again · 🗑 delete
    └─ Workbench  +                          projects, folders, queries and diagrams
 ```
 
 ![The explorer](images/ide-explorer.png)
 
-Since IDE 1.5.0 each connection is one tree: its **Administration** (data-gateway 5.0) and its **Schemas**. The
-**Abstracts** of a domain (IDE 1.5.0, read from the `lambdaORM.yaml`, so with `schemaRead`) come first, by name; their
-**+** opens a new entity that starts abstract. What needs a permission doesn't show without it: with only `read`, a schema has its **Metadata → domain** and its
-**Workbench**. The **+** of **Entities**, **Enums**, **Mappings**, **Sources** and **Stages** (with `schemaWrite`)
-opens the form of a new one ([Administration](Administration.md#forms)).
+Each connection is one tree: its **Administration** ([Connections](Connections.md#administration)) and its
+**Schemas**. Next to each schema, the role of λORM and the stage the session works with there (`crm.company ·
+default`, data-gateway 6.0), chosen in its [tab](Administration.md#the-schema-tab); choosing another reads the tree of
+the schema again, as that role sees it. The **Abstracts** of a domain come first, by name: since IDE 1.6.0 they are read
+from the domain the gateway gives (`domain.abstracts`, data-gateway 6.0), with only `read`; with an older gateway, from
+the `lambdaORM.yaml`, with `domain.read`. Their **+** opens a new entity that starts abstract. What needs a permission
+doesn't show without it: with only `read`, a schema has its **Metadata → domain** and its **Workbench**. The **+** of
+**Abstracts**, **Entities** and **Enums** (with `domain.write`), and of **Mappings**, **Sources**, **Stages**, **Views**
+and the **Roles** of a view (with `infrastructure.write`) opens the form of a new one
+([Administration](Administration.md#forms)).
+
+**A node with a form that unfolds** (a schema, its domain, an entity, a view, a node of the administration with a
+page): a click on its name opens its form, and only its chevron unfolds or folds it. A double click opens it too.
 
 | Row | A click | Its buttons |
 | --- | --- | --- |
 | a connection | its name opens its page ([Connections](Connections.md)) | ⟳ refresh |
 | **Administration** | unfolds what its credential may administer of the gateway ([Connections](Connections.md#administration)) | |
-| a schema | unfolds it and opens its tab ([Administration](Administration.md#the-schema-tab)) | ⟳ refresh it |
+| a schema | opens its tab ([Administration](Administration.md#the-schema-tab)); its chevron unfolds it | ⟳ refresh it |
 | **config** | opens the `lambdaORM.yaml` ([Administration](Administration.md#the-yaml)) | |
-| **domain** | unfolds it; a double click opens the domain as YAML (only the domain: never the sources, the connections or the rest of the configuration) | |
-| an entity | unfolds it and opens its [view](Entities.md) | |
-| an abstract entity (**Abstracts**) | unfolds it (its properties and relations) and opens its view, as an entity's ([Entities](Entities.md#abstract)) | |
+| **domain** | opens the domain as YAML (only the domain: never the sources, the connections or the rest of the configuration); its chevron unfolds it | |
+| an entity | opens its [view](Entities.md); its chevron unfolds it | |
+| an abstract entity (**Abstracts**) | opens its view, as an entity's ([Entities](Entities.md#abstract)); its chevron unfolds it (its properties and relations) | |
 | a property of an entity | nothing: its name, in bold for the primary key, and its type | |
 | a relation of an entity | opens the entity it reaches (`customer → Customers · N — 1`) | ↗ open it |
 | an enum, a mapping, a source, a stage | opens its form ([Administration](Administration.md#forms)) | a stage: ◇ its [diagram](Administration.md#the-diagram-of-a-stage) |
+| a view | opens its form ([Administration](Administration.md#views-and-roles)); its chevron unfolds its **Entities** and **Roles** | |
+| an entity of a view | opens the entity (a name of the domain); a pattern (`Case*`) only says what it includes | |
+| a role of a view | opens its form ([Administration](Administration.md#views-and-roles)) | |
 | **application**, **Variables (.env)** | opens it ([Administration](Administration.md)) | |
 | a file of **data** or of a code | opens it, read only | |
 | a code of **Source code** | unfolds its files | ⤓, ↻, 🗑 ([Administration](Administration.md#source-code)) |
 | a folder, a query, a diagram | opens it ([Workbench](Projects.md)) | **+** in a folder, ✎ edit, 🗑 delete |
 
 A schema that didn't start shows muted, with its state and its reason (or `The gateway gives no reason: see its log`),
-its **config** to fix it and, with `schemaAdmin`, 🗑 to remove it; one whose new version didn't start shows ⚠ while
+its **config** to fix it and, with `schema.admin`, 🗑 to remove it; one whose new version didn't start shows ⚠ while
 the previous one serves.
 
 **Refresh.** The schemas are read again by themselves, and at once when the gateway announces a change. ⟳ reads again

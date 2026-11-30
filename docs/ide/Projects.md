@@ -51,8 +51,8 @@ here.`). The description shows when the pointer is over the item.
 
 | The credential has | What is saved goes to | Seen by |
 | --- | --- | --- |
-| `workbenchWrite` | the `workbench/` folder of the workspace of the schema, in the gateway: one file per item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | everyone who uses that schema, from any browser or the desktop app |
-| no `workbenchWrite` | **this browser**, in its storage, apart for each gateway and credential | only this browser on this device, with that credential |
+| `workbench.write` | the `workbench/` folder of the workspace of the schema, in the gateway: one file per item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | everyone who uses that schema, from any browser or the desktop app |
+| no `workbench.write` | **this browser**, in its storage, apart for each gateway and credential | only this browser on this device, with that credential |
 
 In the workspace, two people saving the same item at once is detected: the second is told that someone else changed it
 meanwhile, and the item is read again. What someone else saves shows at once. Files of `workbench/` that can't be read
@@ -64,7 +64,7 @@ In the browser:
   secret);
 - it goes if the data of the site is cleared; in a browser that doesn't allow storing (some private windows), the
   explorer says so, and it lasts until the page is closed;
-- with `workbenchWrite` given later, the explorer offers once to **Copy them to the workspace**.
+- with `workbench.write` given later, the explorer offers once to **Copy them to the workspace**.
 
 ## Export and import
 

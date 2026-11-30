@@ -155,6 +155,28 @@ LIMIT 0,10
 
 `page(page, records)` erhält die Seitennummer (beginnend bei 1) und die Anzahl der Datensätze pro Seite. Wie die Seite ausgedrückt wird, hängt vom Dialekt ab: `LIMIT` auf MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` auf Oracle und so weiter.
 
+## Null- und leere Werte {#null-and-empty-values}
+
+Seit `@lambdaorm/lib` 5.0.0 liefert ein Lesevorgang die Eigenschaften, deren Wert `null`, eine leere Zeichenfolge `""`
+oder ein leeres Array `[]` ist, nicht zurück, auch nicht in den Zeilen seiner Includes, um weniger Daten
+zurückzugeben. Zwei Optionen behalten sie:
+
+| Option | Behält die Eigenschaften mit dem Wert |
+|--------|---------------------------------------|
+| `includeNull` | `null` |
+| `includeEmpty` | `""` oder `[]` |
+
+```ts
+await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
+// [{ "id": "ALFKI", "name": "Alfreds Futterkiste" }]                   phone is null
+await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
+// [{ "id": "ALFKI", "name": "Alfreds Futterkiste", "phone": null }]
+```
+
+Es sind Optionen von `orm.execute`, von `tr.execute` in einer [Transaktion](../usage/Transaction.md) und von
+`executeList`. Nur Eigenschaften werden weggelassen: die Elemente eines Arrays bleiben, wie sie sind. Ein
+Schreibvorgang gibt zurück, was er vorher zurückgab.
+
 ## Verwendung {#usage}
 
 Dieselbe Abfrage mit dem Mindestpreis als Parameter (`minPrice`), auf drei Arten ausgeführt.

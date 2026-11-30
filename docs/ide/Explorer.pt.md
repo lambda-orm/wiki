@@ -9,55 +9,67 @@ direita.
 ```text
 λORM Data Gateway ▾   Conexões 1            ⟳ · + Nova conexão
 northwind  http://data-gateway:9090         ⟳ Atualizar
-├─ Administração                           Papéis · Acesso · Persistência · Sessões · Escritas que aguardam · Ferramentas · Observabilidade
-└─ Esquemas                                    Novo esquema · Exportar · Importar
-└─ /                                        sua aba: comandos, informações, histórico   ⟳
+├─ Administração                            Usuários · Segurança · Atividade · Observabilidade · Persistência · Ferramentas
+└─ Esquemas                                 Novo esquema · Exportar · Importar
+└─ /  crm.company · default                 sua aba: view, stage, comandos, informações, histórico   ⟳
    ├─ Metadados
-   │  ├─ config                             o lambdaORM.yaml                    (schemaRead)
-   │  ├─ domain                             duplo clique: o domínio como YAML, somente leitura
-   │  │  ├─ Abstratas  +                    as entidades abstratas que as outras estendem   (schemaRead)
+   │  ├─ config                             o lambdaORM.yaml                    (config.read)
+   │  ├─ domain                             o domínio como YAML, somente leitura
+   │  │  ├─ Abstratas  +                    as entidades abstratas que as outras estendem
    │  │  ├─ Entidades  +                    filtro · cada entidade: Propriedades (n), Relações (n)
    │  │  └─ Enums  +
-   │  ├─ application                        suas tarefas de início e listeners  (schemaRead)
-   │  └─ infrastructure                                                         (schemaRead)
+   │  ├─ application                        suas tarefas de início e listeners  (application.read)
+   │  └─ infrastructure                                                         (infrastructure.read)
    │     ├─ Mappings  +
    │     ├─ Sources  +
    │     ├─ Stages  +                       cada stage: ◇ o seu diagrama
+   │     ├─ Views  +                        cada view: Entidades, Roles  +
    │     └─ Variáveis (.env)
-   ├─ Estado                                                                    (schemaRead)
+   ├─ Estado                                                                    (state.read)
    │  └─ data                               os arquivos de data/
-   ├─ Código-fonte  </>                     o código gerado, por linguagem      (schemaRead)
+   ├─ Código-fonte  </>                     o código gerado, por linguagem      (sourceCode.read)
    │  └─ TypeScript · node                  ⤓ .zip · ↻ gerar de novo · 🗑 excluir
    └─ Workbench  +                          projetos, pastas, consultas e diagramas
 ```
 
 ![O explorador](images/ide-explorer.png)
 
-Desde a IDE 1.5.0 cada conexão é uma árvore: sua **Administração** (data-gateway 5.0) e seus **Esquemas**. As
-**Abstratas** de um domínio (IDE 1.5.0, lidas do `lambdaORM.yaml`, portanto com `schemaRead`) vêm primeiro, por nome;
-seu **+** abre uma entidade nova que começa abstrata. O que precisa de uma permissão não aparece sem ela: só com `read`, um esquema tem os seus **Metadados → domain** e o
-seu **Workbench**. O **+** de **Entidades**, **Enums**, **Mappings**, **Sources** e **Stages** (com `schemaWrite`)
-abre o formulário de um novo ([Administração](Administration.md#forms)).
+Cada conexão é uma árvore: sua **Administração** ([Conexões](Connections.md#administration)) e seus **Esquemas**. Ao
+lado de cada esquema, o papel do λORM e o stage com que a sessão trabalha ali (`crm.company · default`, data-gateway
+6.0), escolhidos na sua [aba](Administration.md#the-schema-tab); escolher outro lê de novo a árvore do esquema, como
+esse papel a vê. As **Abstratas** de um domínio vêm primeiro, por nome: desde a IDE 1.6.0 são lidas do domínio que o
+gateway dá (`domain.abstracts`, data-gateway 6.0), só com `read`; com um gateway mais antigo, do `lambdaORM.yaml`, com
+`domain.read`. Seu **+** abre uma entidade nova que começa abstrata. O que precisa de uma permissão não aparece sem
+ela: só com `read`, um esquema tem os seus **Metadados → domain** e o seu **Workbench**. O **+** de **Abstratas**,
+**Entidades** e **Enums** (com `domain.write`), e de **Mappings**, **Sources**, **Stages**, **Views** e dos **Roles**
+de uma view (com `infrastructure.write`) abre o formulário de um novo ([Administração](Administration.md#forms)).
+
+**Um nó com formulário que se expande** (um esquema, seu domain, uma entidade, uma view, um nó da administração com
+página): um clique no seu nome abre o seu formulário, e só a sua seta o expande ou recolhe. Um duplo clique também o
+abre.
 
 | Linha | Um clique | Seus botões |
 | --- | --- | --- |
 | uma conexão | o seu nome abre a sua página ([Conexões](Connections.md)) | ⟳ atualizar |
 | **Administração** | expande o que sua credencial pode administrar do gateway ([Conexões](Connections.md#administration)) | |
-| um esquema | o expande e abre a sua aba ([Administração](Administration.md#the-schema-tab)) | ⟳ atualizá-lo |
+| um esquema | abre a sua aba ([Administração](Administration.md#the-schema-tab)); sua seta o expande | ⟳ atualizá-lo |
 | **config** | abre o `lambdaORM.yaml` ([Administração](Administration.md#the-yaml)) | |
-| **domain** | o expande; um duplo clique abre o domínio como YAML (só o domínio: nunca as sources, as conexões ou o resto da configuração) | |
-| uma entidade | a expande e abre a sua [vista](Entities.md) | |
-| uma entidade abstrata (**Abstratas**) | a expande (suas propriedades e relações) e abre sua vista, como a de uma entidade ([Entidades](Entities.md#abstract)) | |
+| **domain** | abre o domínio como YAML (só o domínio: nunca as sources, as conexões ou o resto da configuração); sua seta o expande | |
+| uma entidade | abre a sua [vista](Entities.md); sua seta a expande | |
+| uma entidade abstrata (**Abstratas**) | abre sua vista, como a de uma entidade ([Entidades](Entities.md#abstract)); sua seta a expande (suas propriedades e relações) | |
 | uma propriedade de uma entidade | nada: o seu nome, em negrito para a chave primária, e o seu tipo | |
 | uma relação de uma entidade | abre a entidade que ela alcança (`customer → Customers · N — 1`) | ↗ abri-la |
 | um enum, um mapping, uma source, um stage | abre o seu formulário ([Administração](Administration.md#forms)) | um stage: ◇ o seu [diagrama](Administration.md#the-diagram-of-a-stage) |
+| uma view | abre o seu formulário ([Administração](Administration.md#views-and-roles)); sua seta expande suas **Entidades** e **Roles** | |
+| uma entidade de uma view | abre a entidade (um nome do domínio); um padrão (`Case*`) só diz o que inclui | |
+| um role de uma view | abre o seu formulário ([Administração](Administration.md#views-and-roles)) | |
 | **application**, **Variáveis (.env)** | o abre ([Administração](Administration.md)) | |
 | um arquivo de **data** ou de um código | o abre, somente leitura | |
 | um código de **Código-fonte** | expande os seus arquivos | ⤓, ↻, 🗑 ([Administração](Administration.md#source-code)) |
 | uma pasta, uma consulta, um diagrama | o abre ([Workbench](Projects.md)) | **+** em uma pasta, ✎ editar, 🗑 excluir |
 
 Um esquema que não iniciou aparece esmaecido, com o seu estado e o seu motivo (ou `A gateway não informa o motivo: veja
-o log.`), o seu **config** para corrigi-lo e, com `schemaAdmin`, 🗑 para removê-lo; um cuja versão nova não iniciou
+o log.`), o seu **config** para corrigi-lo e, com `schema.admin`, 🗑 para removê-lo; um cuja versão nova não iniciou
 mostra ⚠ enquanto a anterior atende.
 
 **Atualizar.** Os esquemas são lidos de novo sozinhos, e na hora quando o gateway anuncia uma mudança. ⟳ lê de novo o

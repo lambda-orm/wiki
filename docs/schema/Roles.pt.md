@@ -68,6 +68,8 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - Uma visão com papéis **exige** um papel (exceto `default`, que é `default.owner`): não há um acesso "sem papel" que
   pule a autorização. Quem precisa de tudo usa um papel como `admin` com `"*"`.
 - Os nomes de visões e papéis não podem ter `.`.
+- `orm.state.getSchemaViewRoles()` dá as visões com seus papéis, `[{ view, roles }]`: o nome completo de cada papel
+  (`crm.company`), o nome da visão para uma visão sem papéis, e a visão `default` sempre com `default.owner`.
 - As transações e os scripts herdam a visão e o papel; os listeners rodam com `default.owner`
   ([Visões](Views.md#the-whole-api)).
 - Na biblioteca, `visão.papel` é escolhido por quem a chama; no [Data Gateway](../data-gateway/index.md), pelo
@@ -94,7 +96,7 @@ permite. Uma consulta com `view: 'crm.company'` é compilada contra ele:
 | `write` | `true`: pode escrevê-la (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
 | `readExp` | O filtro das linhas que lê. Implica `read: true`. |
 | `writeExp` | O filtro das linhas que escreve. Implica `write: true`. |
-| `properties` | As propriedades que o papel acessa, cada uma com seu `read` e seu `write`. Sem `properties`, todas as da visão. |
+| `properties` | As propriedades que o papel acessa, cada uma com seu `read` e seu `write` (e seu [`readExp` e `writeExp`](#readexp-and-writeexp-of-a-property)). Sem `properties`, todas as da visão. |
 
 - **`read` e `write` são independentes:** `write` não dá `read`. Um papel que escreve sem ler pode inserir, mas um
   `update`/`delete` com um filtro sobre outras propriedades, ou um `upsert`, também precisa de `read`.
@@ -124,7 +126,9 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 - Viajam como **parâmetros**: a sentença compilada serve a todos que usam o papel, e `orm.plan` a mostra com os filtros
   já adicionados. O que se vê no plano é exatamente o que é enviado.
 - Com um papel, um `update` **por chave** que não toca nenhuma linha é um `AuthorizationError` (`can't write that row
-  of Orders (or it doesn't exist)`), não um sucesso silencioso.
+  of Orders (or it doesn't exist)`), não um sucesso silencioso. **Por chave** é um filtro que compara cada propriedade da chave primária com `==`, com
+  um parâmetro (`p.id == id`) ou com um literal (`p.id == 2`, `p.id == "o2"`): as duas formas dão o mesmo erro. Outro
+  filtro (`p.status == "new"`, `p.id != id`) não é por chave: 0 linhas, sem erro.
 
 ## As propriedades de um papel {#the-properties-of-a-role}
 
@@ -145,6 +149,31 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 - A chave primária está sempre presente (para ler), mesmo que não seja listada.
 - As propriedades que o papel não vê continuam recebendo seu `default` e seu `writeValue` do domínio em um insert (por
   exemplo `createdBy: context.username`).
+
+### `readExp` e `writeExp` de uma propriedade {#readexp-and-writeexp-of-a-property}
+
+```yaml
+- name: Customers
+  read: true
+  write: true
+  properties:
+    - { name: name }
+    - { name: email, readExp: 'lower(email)', writeExp: 'id == context.customer' }
+```
+
+- **`readExp`** de uma propriedade em um papel é **a máscara desse papel**: o valor que ele lê, uma expressão da linha
+  (como o `readExp` de uma propriedade na [visão](Views.md#properties)). Prevalece sobre a máscara da visão para esse
+  papel; os outros papéis leem a da visão (ou o valor). Implica `read: true`.
+- **`writeExp`** de uma propriedade em um papel são **as linhas em que o papel escreve essa propriedade**: uma
+  condição, como o `writeExp` da entidade, somada apenas às escritas que nomeiam a propriedade. Um `update` que
+  escreve `email` leva também `id == context.customer` (sobre a linha atual e sobre os valores novos); um que só
+  escreve `name`, não. Um `insert` que escreve `email` verifica a condição em memória com a linha nova. Implica
+  `write: true`.
+- O mesmo que com o `writeExp` da entidade: um `update` por chave que o filtro deixa sem linhas é um
+  `AuthorizationError`, e um `upsert`, `merge` ou `bulkMerge` que escreve a propriedade é um `AuthorizationError` (sua
+  sentença não pode aplicar o filtro).
+- `readExp` com `read: false`, ou `writeExp` com `write: false`, é um erro ao carregar o schema. Adicionar
+  propriedades novas ou ocultá-las continua sendo da visão.
 
 ## `extends` {#extends}
 

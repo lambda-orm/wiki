@@ -22,12 +22,15 @@ diagramas se guardan en el [workbench](Projects.md), como las consultas.
 
 | Para | Haz |
 | --- | --- |
-| acomodarlo | se acomoda al abrirse ([ELK](https://eclipse.dev/elk/)); **acomodar de nuevo** vuelve a eso después de mover cajas |
-| mover una caja o una línea | arrástrala; una línea mantiene sus extremos en las filas de los campos que une; un doble clic en una línea la vuelve a su lugar |
+| acomodarlo | se acomoda al abrirse ([ELK](https://eclipse.dev/elk/)); **Acomodar** lo vuelve a acomodar de una de seis formas: **Capas, de izquierda a derecha**, **Capas, de arriba hacia abajo**, **Fuerzas**, **Distribuido**, **Árbol** o **Grilla** (la misma otra vez lo acomoda de nuevo; la que se usa está marcada) |
+| mover una caja o una línea | arrástrala, a cualquier lugar (también a la izquierda del dibujo o arriba); una línea mantiene sus extremos en las filas de los campos que une; un doble clic en una línea la vuelve a su lugar |
 | seleccionar varias | Shift o Ctrl y clic, o Shift y arrastrar el fondo (con la herramienta **seleccionar**, arrastrar el fondo selecciona); Ctrl+A todas, Esc ninguna; arrastrar una las mueve a todas |
 | agregar entidades | el **+** de una caja: sus tablas relacionadas que no están en el diagrama, para marcar, luego **agregar**; o **Entidades…** |
 | quitar una entidad | su **×**, o seleccionarla y Supr; **quitar las seleccionadas (n)** |
-| hacer zoom y moverlo | la rueda; arrastrar el fondo (la herramienta **mover**); **alejar** y **acercar**, con el zoom entre ellos (5 % a 300 %); **ajustar** lo muestra entero |
+| hacer zoom y moverlo | la rueda; arrastrar el fondo (la herramienta **mover**); **alejar** y **acercar**, con el zoom entre ellos (5 % a 300 %); **ajustar** lo muestra entero. Elegir una caja o un campo mantiene el zoom: el diagrama se vuelve a ajustar solo cuando cambian las cajas dibujadas |
+| buscar una entidad | **Buscar una entidad**: al escribir lista los nombres que empiezan así, luego los que lo contienen; ↑ ↓ y Enter, o un clic, eligen una, y la vista va a su caja |
+| filtrar las entidades | la misma caja con `*`: `case*` dibuja solo las entidades que empiezan con case, `*case*` las que lo contienen; `+` agrega casos (`case*+order*`). Enter lo deja como filtro, Esc lo borra |
+| filtrar las propiedades | **Filtrar propiedades** (también con `*` y `+`) deja en cada caja solo las propiedades cuyo nombre encuentra |
 | ver dónde estás | **outline**: el dibujo entero en pequeño a la derecha, con un marco sobre lo que muestra la vista; un clic o un arrastre sobre él lleva la vista ahí |
 | abrir una entidad | doble clic en su caja: su [vista](Entities.md) |
 | consultar sus datos | **consulta del diagrama**: una pestaña de consulta que lee lo que muestra, desde la caja seleccionada o la más relacionada |
@@ -37,7 +40,7 @@ diagramas se guardan en el [workbench](Projects.md), como las consultas.
 La barra termina con cuántas entidades y relaciones muestra (`entidades: 6 · relaciones: 5`).
 
 **Guardar** (Ctrl+S) conserva las entidades, el lugar de cada caja y línea, lo que muestra y los nombres de las
-relaciones; **guardado** dice que no tiene cambios. Un diagrama todavía sin guardar queda en su pestaña después de una
+relaciones (después de **Acomodar**, los lugares que dejó); **guardado** dice que no tiene cambios. Un diagrama todavía sin guardar queda en su pestaña después de una
 recarga.
 
 ## El diagrama de una entidad {#the-diagram-of-an-entity}
@@ -52,11 +55,21 @@ entidades que extiende (marcadas al principio).
 color, su nombre en cursiva con «abstract»; las entidades que la extienden llegan a ella con una línea punteada. Así
 queda también en el SVG y el PNG exportados, en el tema claro y el oscuro.
 
+## El diagrama de una view o de un rol {#the-diagram-of-a-view-or-of-a-role}
+
+El formulario de una [view o de un rol](Administration.md#views-and-roles) se abre en su **Diagrama** (IDE 1.6.0), tan
+ancho como su formulario y hasta el borde inferior de la ventana. Dibuja las entidades de la view o del rol, con una
+casilla en cada propiedad, y también las que trae un patrón (`Case*`) o los `childs` de otra entidad: un borde
+punteado y, en su cabecera, lo que las trae. Sus filas no muestran tipos: solo `readExp` en una propiedad que lo tiene;
+la cabecera de cada entidad dice lo que la view o el rol dice de ella (un rol: `write`, `readExp`, `writeExp`; una
+view: `filter`). **Buscar una entidad** va a su caja, manteniendo el zoom, y la muestra en la grilla de propiedades del
+formulario.
+
 ## El diagrama de un stage {#the-diagram-of-a-stage}
 
 Cada stage de un esquema tiene un diagrama de a dónde llevan sus sources cada entidad: el gateway, sus sources en orden y
-las tablas de cada uno ([Administración](Administration.md#the-diagram-of-a-stage)). Se guarda en el workbench como los
-demás.
+las tablas de cada uno ([Administración](Administration.md#the-diagram-of-a-stage)). Sus entidades se encuentran con
+**Buscar una entidad**, también con `*` y `+`. Se guarda en el workbench como los demás.
 
 ## El diagrama del asistente {#the-diagram-of-the-wizard}
 

@@ -20,7 +20,7 @@ was es abfragen kann.
 
 | Tool | Argumente | REST-Entsprechung | Berechtigung | Hinweis |
 | --- | --- | --- | --- | --- |
-| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (Selects) oder `write` | nur lesend mit `read`; destruktiv mit `write` |
+| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (Selects) oder `write`, pro Entität | nur lesend mit `read`; destruktiv mit `write` |
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destruktiv |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destruktiv |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | nur lesend |
@@ -41,26 +41,29 @@ was es abfragen kann.
 | `schema_search` | `text` | `GET /search?q=` | `read` | nur lesend |
 | `schema_describe` | `entities` | `GET /describe?entities=` | `read` | nur lesend |
 | `stage_exists` | `stage` | `GET /stages/{stage}/exists` | `read` | nur lesend |
-| `stage_export` | `stage` | `GET /stages/{stage}/export` | `read` | nur lesend |
-| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stageImport` | destruktiv |
+| `stage_export` | `stage` | `GET /stages/{stage}/export` | `stage.export` | nur lesend |
+| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destruktiv |
 | `gateway_version` | — | `GET /version` | `read` | nur lesend |
 | `gateway_health` | — | `GET /health` | `read` | nur lesend |
-| `admin_schema_get` | — | `GET /admin/workspaces/{route}/schema` | `schemaRead` | nur lesend |
-| `admin_schema_validate` | `text` | `POST /admin/validate` | `schemaRead` | nur lesend |
-| `admin_stage_fetch` | `stage?` | `fetch` | `schemaRead` | nur lesend |
+| `admin_schema_get` | — | `GET /admin/workspaces/{route}/schema` | `config.read` | nur lesend |
+| `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | nur lesend |
+| `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | nur lesend |
 
 Die Tools `admin_*` gibt es nur, wenn der Transport `management` bereitgestellt wird ([Administration](Admin.md#over-mcp)); Schreiben wird über MCP nicht angeboten.
 
-- **`tools/list` zeigt Zugangsdaten nur die Tools, die sie verwenden dürfen.** Ohne `script` erscheint
-  `orm_execute_script` nicht; mit nur `read` wird `orm_execute` als „read-only queries with this credential“ beschrieben.
+- **`tools/list` zeigt einem Benutzer nur die Tools, die er verwenden darf.** Ohne `script` erscheint
+  `orm_execute_script` nicht; wenn seine Rolle nichts schreibt, wird `orm_execute` als „read-only queries with this credential“ beschrieben.
 - Die Hinweise (`readOnlyHint`, `destructiveHint`) blockieren nichts: Sie teilen dem Client mit, welche Tools Daten
-  ändern, damit er eine Bestätigung anfordern kann. Was blockiert, sind die [Berechtigungen](Security.md#permissions).
+  ändern, damit er eine Bestätigung anfordern kann. Was blockiert, sind die [Rolle und ihre Aktionen](Security.md#permissions).
 - Es gelten dieselben Regeln wie bei REST: `orm_execute_script` schlägt fehl, wenn Skripte deaktiviert sind;
   `orm_execute_queued`, wenn das Schema keine Warteschlange hat.
 - `mcp.tools.include` / `exclude` (global oder pro Schema) schränken die Liste weiter ein, zum Beispiel
   `exclude: [ orm_execute_script, stage_import ]` (oder `query_<name>`).
-- Mit einer [View](Security.md#views) (4.1.0) tragen die Beschreibungen und die Ressourcen die Domäne **dieser View**:
-  einem Agenten wird nichts von dem mitgeteilt, was er nicht sehen kann.
+- Die Beschreibungen und die Ressourcen tragen die Domäne **der [Rolle](Security.md#views) des Aufrufers** (4.1.0 seine
+  View, 6.0.0 seine Rolle von λORM): einem Agenten wird nichts von dem mitgeteilt, was er nicht sehen kann.
+- `options` von `orm_execute` und `orm_plan` sind die von REST: `includeNull` und `includeEmpty` (6.0.0) behalten die
+  Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)); `view` und `context` wie in
+  [Sicherheit](Security.md#choice).
 
 ### Benannte Abfragen und kuratierte Tools {#named-queries}
 
@@ -80,8 +83,8 @@ orm:
 ```
 
 Mit `freeQueries: false` hat ein Agent nur die benannten Abfragen und die Tools des Schemas (`schema_*`): Was er
-ausführen kann, ist das, was das Schema deklariert. Die Tools werden in der View des Aufrufers aufgelistet, und eine
-Abfrage, die schreibt, nur für Anmeldedaten mit `write`.
+ausführen kann, ist das, was das Schema deklariert. Die Tools werden in der Rolle des Aufrufers aufgelistet, und eine
+Abfrage, die schreibt, nur für eine Rolle, die schreibt.
 
 ### Große Schemas {#large-schemas}
 
@@ -109,7 +112,7 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
   Dies gilt nur für MCP und erst nach Ausführung der Abfrage: Es schützt den Kontext des Modells. Die Datenbank wird
   durch `server.maxResponseBytes` und `server.timeout` geschützt.
 - Ein Fehler von λORM (Syntax, eine unbekannte Entität, ein Constraint, ein deaktiviertes Skript) oder eine fehlende
-  Berechtigung liefert `isError: true` mit der Meldung, sodass das Modell sie lesen und die Abfrage korrigieren kann.
+  Aktion oder ein fehlender Zugriff liefert `isError: true` mit der Meldung, sodass das Modell sie lesen und die Abfrage korrigieren kann.
 - Der Fehler kommt auch in `structuredContent`: `{ error, status, code?, message, suggestions? }`, der Status und der
   Datenbankcode, die REST liefern würde, und für einen Namen, den es nicht gibt, die nächstliegenden.
 
@@ -127,11 +130,11 @@ Seit 4.3.0 können die Schreibvorgänge eines Agenten [auf eine Person warten](S
 (`mcp.approval: writes`): Das Werkzeug antwortet sofort, dass der Schreibvorgang aussteht, und `approval_status` sagt
 später, ob er genehmigt wurde, und sein Ergebnis.
 
-Es gibt keinen Nur-Lese-Modus des Transports: Was ein Agent tun kann, bestimmen **die Rollen seiner
-Zugangsdaten**. Ein Agent, der nur abfragt, erhält Zugangsdaten, deren Rolle `[ read ]` hat: Er kann Selects ausführen, aber über
-keinen Transport schreiben, Skripte ausführen, Warteschlangen nutzen oder importieren. Außerdem: `schemas[].transports`,
+Es gibt keinen Nur-Lese-Modus des Transports: Was ein Agent tun kann, bestimmen **die Rollen seines
+Benutzers**. Ein Agent, der nur abfragt, erhält einen Benutzer, dessen Rolle von λORM nur liest, ohne Aktionen: Er kann
+Selects ausführen, aber über keinen Transport schreiben, Skripte ausführen, Warteschlangen nutzen oder importieren. Außerdem: `schemas[].transports`,
 um ein Schema aus MCP herauszuhalten, `mcp.tools.exclude`, die Hinweise und die Berechtigungen des Datenbankbenutzers
-(die darunterliegende Garantie). Jeder Schreibvorgang eines Agenten wird mit dem Namen seiner Zugangsdaten und
+(die darunterliegende Garantie). Jeder Schreibvorgang eines Agenten wird mit dem Namen seines Benutzers und
 `"transport": "mcpHttp"` [protokolliert](Security.md#audit).
 
 ## Transporte {#transports}

@@ -19,7 +19,7 @@ credential allows it**. The descriptions and input schemas are generated when th
 
 | Tool | Arguments | REST equivalent | Permission | Hint |
 | --- | --- | --- | --- | --- |
-| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) or `write` | read only with `read`; destructive with `write` |
+| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) or `write`, by entity | read only with `read`; destructive with `write` |
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destructive |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructive |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | read only |
@@ -40,26 +40,29 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `schema_search` | `text` | `GET /search?q=` | `read` | read only |
 | `schema_describe` | `entities` | `GET /describe?entities=` | `read` | read only |
 | `stage_exists` | `stage` | `GET /stages/{stage}/exists` | `read` | read only |
-| `stage_export` | `stage` | `GET /stages/{stage}/export` | `read` | read only |
-| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stageImport` | destructive |
+| `stage_export` | `stage` | `GET /stages/{stage}/export` | `stage.export` | read only |
+| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructive |
 | `gateway_version` | — | `GET /version` | `read` | read only |
 | `gateway_health` | — | `GET /health` | `read` | read only |
-| `admin_schema_get` | — | `GET /admin/workspaces/{route}/schema` | `schemaRead` | read only |
-| `admin_schema_validate` | `text` | `POST /admin/validate` | `schemaRead` | read only |
-| `admin_stage_fetch` | `stage?` | `fetch` | `schemaRead` | read only |
+| `admin_schema_get` | — | `GET /admin/workspaces/{route}/schema` | `config.read` | read only |
+| `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | read only |
+| `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | read only |
 
 The `admin_*` tools exist only when the `management` transport is exposed ([Administration](Admin.md#over-mcp)); writing is not offered over MCP.
 
-- **`tools/list` shows a credential only the tools it can use.** Without `script`, `orm_execute_script` doesn't
-  appear; with only `read`, `orm_execute` is described as "read-only queries with this credential".
+- **`tools/list` shows a user only the tools it can use.** Without `script`, `orm_execute_script` doesn't
+  appear; when its role writes nothing, `orm_execute` is described as "read-only queries with this credential".
 - The hints (`readOnlyHint`, `destructiveHint`) don't block anything: they tell the client which tools change data,
-  so it can ask for confirmation. What blocks is the [permissions](Security.md#permissions).
+  so it can ask for confirmation. What blocks is the [role and its actions](Security.md#permissions).
 - The same rules as REST: `orm_execute_script` fails if scripts are disabled; `orm_execute_queued`, if the schema has
   no queue.
 - `mcp.tools.include` / `exclude` (global or per schema) restrict the list further, for example
   `exclude: [ orm_execute_script, stage_import ]` (or `query_<name>`).
-- With a [view](Security.md#views) (4.1.0), the descriptions and the resources carry the domain **of that view**: an
-  agent is not told of what it can't see.
+- The descriptions and the resources carry the domain **of the [role](Security.md#views) of who calls** (4.1.0 its
+  view, 6.0.0 its role of λORM): an agent is not told of what it can't see.
+- `options` of `orm_execute` and `orm_plan` are those of REST: `includeNull` and `includeEmpty` (6.0.0) keep the
+  properties that are `null`, `""` or `[]` ([REST](Rest.md#execute)); `view` and `context` as in
+  [Security](Security.md#choice).
 
 ### Named queries and curated tools {#named-queries}
 
@@ -79,8 +82,8 @@ orm:
 ```
 
 With `freeQueries: false` an agent has only the named queries and the tools of the schema (`schema_*`): what it can
-run is what the schema declares. The tools are listed in the view of who calls, and a query that writes only to a
-credential with `write`.
+run is what the schema declares. The tools are listed in the role of who calls, and a query that writes only to a
+role that writes.
 
 ### Large schemas
 
@@ -106,7 +109,7 @@ description gives the names of the entities and points to two tools, so the mode
 
   It applies only to MCP and after the query ran: it protects the model's context. The database is protected by
   `server.maxResponseBytes` and `server.timeout`.
-- An error of λORM (syntax, an unknown entity, a constraint, a disabled script) or a missing permission answers
+- An error of λORM (syntax, an unknown entity, a constraint, a disabled script) or a missing action or access answers
   `isError: true` with the message, so the model can read it and correct the query.
 - The error also comes in `structuredContent`: `{ error, status, code?, message, suggestions? }`, the status and the
   database code REST would answer, and for a name that doesn't exist the closest ones.
@@ -125,11 +128,11 @@ Since 4.3.0, an agent's writes can [wait for a person](Security.md#approvals) (`
 answers at once that the write is pending, and `approval_status` tells, later, whether it was approved and its result.
 
 
-There is no read-only mode of the transport: what an agent can do is decided by **the roles of its credential**. An
-agent that only queries gets a credential whose role has `[ read ]`: it can run selects but not write, run scripts, queue or
-import, by any transport. Besides: `schemas[].transports` to keep a schema out of MCP, `mcp.tools.exclude`, the hints,
+There is no read-only mode of the transport: what an agent can do is decided by **the roles of its user**. An
+agent that only queries gets a user whose role of λORM only reads, without actions: it can run selects but not write,
+run scripts, queue or import, by any transport. Besides: `schemas[].transports` to keep a schema out of MCP, `mcp.tools.exclude`, the hints,
 and the permissions of the database user (the guarantee underneath). Every write an agent makes is
-[audited](Security.md#audit) with the name of its credential and `"transport": "mcpHttp"`.
+[audited](Security.md#audit) with the name of its user and `"transport": "mcpHttp"`.
 
 ## Transports
 

@@ -54,8 +54,8 @@ wenn der Mauszeiger über dem Element ist.
 
 | Die Zugangsdaten haben | Das Gespeicherte geht in | Gesehen von |
 | --- | --- | --- |
-| `workbenchWrite` | den Ordner `workbench/` des Workspace des Schemas, im Gateway: eine Datei pro Element (`sales/German orders.query.yaml`, `model.diagram.yaml`) | allen, die dieses Schema nutzen, aus jedem Browser oder der Desktop-App |
-| kein `workbenchWrite` | **diesen Browser**, in seinen Speicher, getrennt nach Gateway und Zugangsdaten | nur diesem Browser auf diesem Gerät, mit diesen Zugangsdaten |
+| `workbench.write` | den Ordner `workbench/` des Workspace des Schemas, im Gateway: eine Datei pro Element (`sales/German orders.query.yaml`, `model.diagram.yaml`) | allen, die dieses Schema nutzen, aus jedem Browser oder der Desktop-App |
+| kein `workbench.write` | **diesen Browser**, in seinen Speicher, getrennt nach Gateway und Zugangsdaten | nur diesem Browser auf diesem Gerät, mit diesen Zugangsdaten |
 
 Im Workspace wird erkannt, wenn zwei Personen dasselbe Element gleichzeitig speichern: Der zweiten wird gesagt, dass
 jemand anderes es inzwischen geändert hat, und das Element wird neu gelesen. Was jemand anderes speichert, erscheint
@@ -68,7 +68,7 @@ Im Browser:
   verwendet, nie ihr Geheimnis);
 - es verschwindet, wenn die Daten der Website gelöscht werden; in einem Browser, der kein Speichern erlaubt (manche
   privaten Fenster), sagt der Explorer es, und es bleibt, bis die Seite geschlossen wird;
-- wird `workbenchWrite` später erteilt, bietet der Explorer einmal an: **In den Workspace kopieren**.
+- wird `workbench.write` später erteilt, bietet der Explorer einmal an: **In den Workspace kopieren**.
 
 ## Export und Import {#export-and-import}
 

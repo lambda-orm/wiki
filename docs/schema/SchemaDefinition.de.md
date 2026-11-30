@@ -30,7 +30,7 @@ domain:
   entities:
     - name: string
       abstract: boolean
-      extends: string
+      extends: string | string[]
       singular: string
       view: boolean
       primaryKey: string[]
@@ -69,6 +69,8 @@ domain:
           condition: expression
       observability:
         trace: expression
+  abstracts:              # the same keys as entities
+    - name: string
 application:
   start:
     - name: string
@@ -146,6 +148,8 @@ infrastructure:
                 - name: string
                   read: boolean
                   write: boolean
+                  readExp: expression
+                  writeExp: expression
               description: string
   paths:
     src: string
@@ -187,6 +191,7 @@ infrastructure:
 |----------|--------------------------------|
 | enums    | Die Enums des Modells.         |
 | entities | Die Entitäten des Modells.     |
+| abstracts | Die abstrakten Entitäten: nur als Basis für andere Entitäten verwendet (siehe [Abstract und extends](#abstract-and-extends-in-entity)). |
 
 - Ein **Enum** kann als Typ einer Eigenschaft verwendet werden.
 - Eine **Entität** wird mit ihren Eigenschaften, Beziehungen, Schlüsseln, Indizes und Constraints definiert.
@@ -248,8 +253,8 @@ Eine Entität wird mit ihren Eigenschaften, Beziehungen und Constraints definier
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
 | name        | Name der Entität. Ein Name mit Punkt (`Orders.details`) definiert eine [Komposit-Entität](SchemaDefinition-Composite.md). | ja |
 | properties  | Eigenschaften der Entität.                                                                        | ja       |
-| abstract    | Die Entität wird nur als Basis für andere Entitäten verwendet (für sie wird keine Tabelle erstellt). |       |
-| extends     | Name der Entität, deren Eigenschaften, Primärschlüssel und Beziehungen diese Entität erbt.         |          |
+| abstract    | Die Entität wird nur als Basis für andere Entitäten verwendet (für sie wird keine Tabelle erstellt). Eine Entität aus `domain.abstracts` ist abstrakt, ohne es anzugeben. |       |
+| extends     | Name der Entität (abstrakt oder nicht), von der sie erbt, oder eine Liste davon (`[Audited, Located]`). |          |
 | singular    | Name im Singular, verwendet für die von `lambdaorm build` generierten Klassen (standardmäßig aus dem Namen abgeleitet). |  |
 | view        | Die Entität ist eine View: push erstellt keine Tabelle für sie (siehe unten).                      |          |
 | primaryKey  | Eigenschaften des Primärschlüssels.                                                               |          |
@@ -289,6 +294,30 @@ domain:
 ```
 
 Eine Entität muss nicht abstrakt sein, um erweitert zu werden. Siehe [Erweitern](SchemaExample-Extend.md).
+
+Was eine Entität von den Entitäten erbt, die sie erweitert (seit `@lambdaorm/lib` 5.0.0):
+
+| Von der Basis | In der Entität |
+|---------------|----------------|
+| `properties`, `relations` | Die der Basis kommen zuerst (auch bei den Spalten einer Tabelle, die `push` erstellt), dann die eigenen der Entität. Eine Eigenschaft oder Beziehung, die die Entität erneut angibt, ändert nur, was sie angibt: `{ name: location, target: areas }` behält `from`, `entity`, `to` und `weak` der Beziehung der Basis. |
+| `primaryKey`, `uniqueKey` | Die der Basis, wenn die Entität keinen hat. |
+| `constraints`, `indexes`, `required` | Die der Basis, plus die der Entität. Dem Namen eines Index wird die Tabelle vorangestellt, daher kollidiert ein geerbter Index nicht. |
+| `observability.trace` | Der der Basis, wenn die Entität keinen hat. |
+
+- **`extends` kann eine Liste sein** (`extends: [Audited, Located]`): die Basen werden der Reihe nach geerbt, jede
+  zuerst mit ihrer eigenen aufgelösten Kette; eine Eigenschaft oder Beziehung, die zwei Basen haben, kommt von der
+  ersten. Eine Basis, die nicht existiert, oder ein Zyklus ist ein `SchemaError`.
+- `extends` wird **vor** dem Vervollständigen der Standardwerte aufgelöst: was die Entität nicht angibt, kommt von ihrer
+  Basis, nicht von einem Standardwert.
+- **`domain.abstracts`** enthält die abstrakten Entitäten, getrennt von `domain.entities`: eine Entität dort ist ohne
+  `abstract: true` abstrakt, und `extends` nennt eine Entität einer der beiden Listen. `abstract: true` in `entities`
+  funktioniert weiterhin.
+- Das **vervollständigte** Schema behält die abstrakten Entitäten in `domain.abstracts`, außerhalb von
+  `domain.entities`. Jede Entität behält ihr `extends`, und jede geerbte Eigenschaft und Beziehung sagt, woher sie
+  kommt (`inheritedFrom: Audited`).
+- Eine Liste ohne Einträge (`properties:` allein, das YAML als `null` liest) ist leer.
+
+Siehe [Mehrere Basen und domain.abstracts](SchemaExample-Extend.md#several-bases-and-domainabstracts).
 
 #### Entität als View festlegen {#set-entity-as-view}
 
@@ -808,6 +837,11 @@ infrastructure:
 ...
 ```
 
+Ein Entitäts-Mapping übernimmt auch, ohne `extends` anzugeben, die Eigenschafts-Mappings und Indizes der
+Entitäts-Mappings, die wie die Entitäten der Domäne heißen, die seine Entität erweitert, wenn das Mapping sie hat: ein
+Entitäts-Mapping `Audited` mit den Spalten seiner Eigenschaften gibt sie an jede Entität des Mappings weiter, die in der
+Domäne `Audited` erweitert. Die Tabelle (`mapping`) wird nur geerbt, wenn das Entitäts-Mapping `extends` angibt.
+
 ##### Filter im Entitäts-Mapping {#filter-in-entity-mapping}
 
 Der Filter eines Entitäts-Mappings wird jedem Select, Update und Delete der Entität, den Joins über eine Beziehung und den Includes hinzugefügt.
@@ -1105,7 +1139,7 @@ infrastructure:
 | Schlüssel  | Beschreibung                                                                       | Erforderlich |
 |------------|------------------------------------------------------------------------------------|:--------:|
 | name       | Name einer Entität oder ein Muster mit `*` (`*`, `Device*`, `*Files`).             | ja       |
-| childs     | `true`: enthält auch die Kind-Entitäten (die Ziele ihrer `manyToOne`-Beziehungen; rekursiv über die composite). |  |
+| childs     | `true`: enthält auch die Kind-Entitäten (die Ziele ihrer `manyToOne`-Beziehungen; rekursiv über die composite). Auf einem Muster die Kinder jeder Entität, die es findet. |  |
 | filter     | Die Zeilen der Entität in der Sicht: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md), die jedem Satz über sie hinzugefügt wird. |  |
 | properties | Die Eigenschaften, die sie enthält. Ohne `properties` alle der Domäne.             |          |
 
@@ -1181,7 +1215,7 @@ nicht nennt, existiert für sie nicht. Siehe [Rollen](Roles.md).
 | write      | `true`: sie kann sie schreiben. |
 | readExp    | Die Zeilen, die sie liest: eine Bedingung über die Eigenschaften der Entität und den Kontext. Impliziert `read`. |
 | writeExp   | Die Zeilen, die sie schreibt. Impliziert `write`; ohne ihn wird der `readExp` verwendet. |
-| properties | Die Eigenschaften, auf die sie zugreift, jede mit `name` (oder einem Muster), `read` und `write`. Ohne `properties` alle der Sicht. |
+| properties | Die Eigenschaften, auf die sie zugreift, jede mit `name` (oder einem Muster), `read`, `write`, `readExp` (die Maske der Rolle; impliziert `read`) und `writeExp` (die Zeilen, in denen sie die Eigenschaft schreibt; impliziert `write`). Ohne `properties` alle der Sicht. Siehe [Rollen](Roles.md#readexp-and-writeexp-of-a-property). |
 
 ```yaml
 infrastructure:

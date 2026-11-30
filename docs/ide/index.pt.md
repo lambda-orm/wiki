@@ -77,8 +77,8 @@ sua máquina: para um gateway que não está nela, uma VPN, um túnel SSH ou um 
 `management` sem publicá-lo ([Onde a IDE roda](Deploying.md#where-the-ide-runs)).
 
 O que ela pode fazer depende das permissões da credencial: ler precisa de `read`; salvar no workspace, de
-`workbenchWrite`; administrar, de `schemaRead`, `schemaWrite` e das demais
-([Conexões → Papéis](Connections.md#roles)). O que a credencial não pode fazer não é mostrado, ou aparece desativado
+`workbench.write`; administrar, das permissões de cada seção do esquema (`config.read`, `domain.write`…) e das demais
+([Administração](Administration.md), [Conexões → Papéis](Connections.md#roles)). O que a credencial não pode fazer não é mostrado, ou aparece desativado
 com o motivo.
 
 ## Em um contêiner {#in-a-container}

@@ -2,6 +2,47 @@
 
 The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway).
 
+### 6.0.0 (2026-11-30)
+
+**Breaking:** what a user reads and writes is said by the **roles of the views of λORM**. The model of 5.0.0 (roles
+with `permissions`, `views` and `schemas`; keys in the methods) stops the gateway, saying where each thing goes
+([From 5.0](Security.md#from-5-0)).
+
+- **[Users](Security.md#users)** (`authorization.users`): their `roles`, of each schema as `<schema>.<view>.<role>` of
+  λORM (`ilusor.crm.company`; `ilusor.default`, everything), one or several by schema, or of the administration
+  (`admin`); the wildcards `<schema>.<view>.*` (every role of a view) and `<schema>.*` (every view and role of the
+  schema). Their `context`, a `password` and their API `keys`. A JWT brings its user and its roles
+  (`principal.roles.claim`).
+- **[The roles of a schema](Security.md#roles)** (`orm.schemas[].authorization.roles`, by `view.role` or by view): what
+  the gateway adds to a role of λORM, its `stages` (`'*'` every one), its `actions`, `maxRows` and `approval`. λORM
+  decides the entities, the rows (`readExp`, `writeExp`) and the properties; its `AuthorizationError` is a `403` with
+  what was refused.
+- **[The actions](Security.md#permissions)** as `resource.action`: `script`, `queue`, `stage.export`, `stage.import`,
+  `ddl`, `destructive`, `approve`, `workbench.write`; the sections of the schema `config`, `domain`, `infrastructure`,
+  `application` (`.read`, `.write`), `state.read`, `sourceCode` (`.read`, `.write`), a write giving its read; of the
+  administration `roles`, `observability`, `persist`, `schema.admin`, `session.admin`. `'*'` every one of the kind of
+  role and `<prefix>.*` those that start so. The names of before (`schemaRead`, `schemaWrite`, `build`,
+  `stageImport`…) stop the gateway, saying the new one.
+- **[The role a request works with](Security.md#choice):** the one it asks for (`options.view`, among its own), the one
+  its session of `management` chose (`PUT /sessions/current/schemas/{schema}` `{ view, stage }`), else the first by
+  name. `whoami` says its role and stage, and every role and stage it may choose.
+- **[The context chosen by the client](Security.md#context)** (`orm.schemas[].authorization.context.<key>: { query,
+  ttl }`): a key the schema declares, checked with its query against the identity of who calls.
+- **[The administration](Admin.md#roles):** `/admin/users` (a new key with `POST /admin/users/{name}/keys`, shown once;
+  passwords and keys kept as hashes), `/admin/roles`, `/admin/schemas/{path}/roles`, `…/revert` back to the YAML,
+  `/admin/changes`; each section of the schema read and changed with its action.
+- **λORM 5:**
+    - **Breaking:** a read no longer answers the properties whose value is `null`, `""` or `[]` (in the rows of its
+      includes neither). The options [`includeNull` and `includeEmpty`](Rest.md#execute) keep them, on every
+      transport and in the [clients](Clients.md#options) (0.2.0).
+    - An update by key with a literal (`.filter(p => p.id == 2)`) out of the `writeExp` of the role is a `403`, as with
+      a parameter.
+    - A schema without entities loads: a new workspace of the empty template too.
+    - `/domain` keeps `extends` (a name or a list), says `inheritedFrom` of each inherited property and relation, and
+      has `domain.abstracts`.
+- With `@lambdaorm/base` 4.1.0, `@lambdaorm/lib` 5.0.0 and `@lambdaorm/client` 1.0.2. With it, the
+  [IDE](../ide/index.md) 1.6.0.
+
 ### 5.0.0
 
 **Breaking:** what a credential may do is said only by its roles. One way, not two.

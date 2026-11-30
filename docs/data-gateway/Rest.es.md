@@ -67,19 +67,21 @@ Bajo la ruta de cada esquema (`/iot/v1/…`), estos métodos responden solo sobr
 | `GET` | `/{schema}/health` | `{ "message": "OK", "time", "uptime" }`; `503` si el esquema no está `ready` |
 | `GET` | `/{schema}/metrics` | las métricas de ese esquema |
 | `GET` | `/{schema}/version` | `{ "version" }`, la versión del gateway (la versión del esquema es `GET /{schema}/schema/version`) |
-| `GET` | `/{schema}/whoami` | el nombre y los permisos de la credencial con la autenticación de ese esquema, y si tiene los scripts habilitados (necesita la credencial); desde 4.4.0 sus roles, su vista y su stage, y todas las vistas y stages que puede elegir |
+| `GET` | `/{schema}/whoami` | el usuario con la autenticación de ese esquema y si el esquema tiene los scripts habilitados; desde 6.0.0 su rol de λORM aquí y su stage (`view`, `stage`), todos los roles y stages que puede elegir (`views`, `stages`), sus acciones (`permissions`), lo que lee y escribe por entidad (`access`) y su `maxRows` (necesita la credencial) |
 
 ```sh
 curl http://localhost:8080/iot/v1/whoami -H "X-Api-Key: $KEY"
 ```
 
 ```json
-{ "name": "reader", "permissions": ["read"], "roles": ["reader"], "view": "default", "stage": "default",
-  "views": ["default", "support"], "stages": ["default"], "schema": "iot/v1", "scripts": true }
+{ "name": "ana", "permissions": ["read"], "view": "shop.reporter", "views": ["shop.reporter", "shop.tenant"],
+  "stage": "reporting", "stages": ["reporting"], "roles": ["iot/v1.shop.reporter"],
+  "access": { "Customers": { "read": true, "write": false } }, "maxRows": 5, "schema": "iot/v1", "scripts": true }
 ```
 
-Desde 4.4.0, `options.view` y `options.stage` de un pedido eligen entre ellos ([roles](Security.md#roles)): otro es
-`403`.
+`options.view` y `options.stage` de un pedido eligen entre ellos ([el rol y el stage de un
+pedido](Security.md#choice)): un stage que su rol no tiene es `403`; una `view` que no es uno de sus roles no cambia
+nada. Sin un rol en el esquema, `refused` dice por qué.
 
 El secreto de la credencial nunca se devuelve.
 
@@ -115,8 +117,25 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
   [caché](Configuration.md#cache), una lectura repetida no llega a la base.
 - **Desde 4.3.0**, una escritura que [espera a una persona](Security.md#approvals) responde `202` con su aprobación;
   `GET /{schema}/approvals/{id}` dice su estado.
-- Con solo el permiso `read`, una consulta que escribe (`insert`, `update`, `delete`, `upsert`, `merge`, `bulk*`) se
-  rechaza con `403` antes de llegar a la base de datos.
+- Lo que el [rol de λORM](Security.md#views) del usuario no escribe (o no lee) se rechaza con `403` antes de llegar a
+  la base de datos, con todo lo que falta (`"reader" may not write Orders (shop.reader, stage default)`); una fila
+  fuera de su `writeExp` es un `403 AuthorizationError` de λORM.
+- **Desde 6.0.0 (λORM 5) una lectura no devuelve las propiedades cuyo valor es `null`, `""` o `[]`** (tampoco en las
+  filas de sus includes). Las opciones las conservan, en todos los transportes y en los [clientes](Clients.md):
+
+| Opción | Conserva |
+| --- | --- |
+| `includeNull: true` | las propiedades que son `null` |
+| `includeEmpty: true` | las propiedades que son `""` o `[]` (un include sin filas) |
+
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"query": "Customers.map(p => ({ id: p.id, region: p.region }))", "options": {"includeNull": true}}'
+```
+
+Llegan a λORM como las envía el cliente, y el [caché](Configuration.md#cache) las distingue. Las demás opciones
+también, salvo las que decide el gateway: `view` y `stage` entre las del rol, `context` (solo las
+[claves que declara el esquema](Security.md#context)), `maxRows` hasta el del rol, `actor`.
 
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -264,8 +283,8 @@ curl -X POST http://localhost:8080/queries/customersOf -H "X-Api-Key: $KEY" -H "
   -d '{ "data": { "country": "Germany" } }'
 ```
 
-- En la [vista de quien llama](Security.md#views): una consulta que usa lo que su vista excluye no se le lista, y sus
-  filas son las de su vista.
+- En el [rol de quien llama](Security.md#views): una consulta que usa lo que su rol no tiene no se le lista, y sus
+  filas son las de su rol.
 - Se ejecuta como `execute`: una consulta que escribe necesita `write`, y la [auditoría](Security.md#audit) dice su
   `name`.
 - Sus límites, además de los del gateway: `orm.schemas[].queries: { customersOf: { maxRows: 100, timeout: 5s } }`
@@ -289,8 +308,8 @@ curl "http://localhost:8080/files/Products/photo/url?key=products/Products/photo
 
 - Subir necesita `write` y queda dentro de los `types` y el `maxBytes` del almacenamiento; la clave la arma la gateway
   (nadie pisa el archivo de otro). Después, la clave va en la fila con un `update`.
-- Una URL para leer se firma solo para una clave que guarda una fila de la [vista](Security.md#views) de quien pide;
-  una propiedad que su vista excluye es `403`.
+- Una URL para leer se firma solo para una clave que guarda una fila del [rol](Security.md#views) de quien pide;
+  una propiedad que su rol no tiene es `403`.
 
 ## Métodos del esquema {#schema-methods}
 
@@ -373,8 +392,8 @@ curl "http://localhost:8080/describe?entities=Categories,Categorie" -H "X-Api-Ke
 | Método | Ruta | Responde | Permiso |
 | --- | --- | --- | --- |
 | `GET` | `/{schema}/stages/{stage}/exists` | `{ "exists": true }` cuando el stage fue creado y existe su archivo de estado | `read` |
-| `GET` | `/{schema}/stages/{stage}/export` | las filas de todas las entidades del stage | `read` |
-| `POST` | `/{schema}/stages/{stage}/import` | importa filas (el cuerpo es una exportación) en las entidades del stage | `stageImport` |
+| `GET` | `/{schema}/stages/{stage}/export` | las filas de todas las entidades del stage | `stage.export` |
+| `POST` | `/{schema}/stages/{stage}/import` | importa filas (el cuerpo es una exportación) en las entidades del stage | `stage.import` |
 
 ```sh
 curl http://localhost:8080/stages/default/export -H "X-Api-Key: $KEY" > data.json
@@ -410,8 +429,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | search | `GET /search?q=` | `schema_search` | `schema.search` | `read` |
 | describe | `GET /describe?entities=` | `schema_describe` | `schema.describe` | `read` |
 | existencia de stage | `GET /stages/{stage}/exists` | `stage_exists` | `stage.exists` | `read` |
-| exportación de stage | `GET /stages/{stage}/export` | `stage_export` | `stage.export` | `read` |
-| importación de stage | `POST /stages/{stage}/import` | `stage_import` | `stage.import` | `stageImport` |
+| exportación de stage | `GET /stages/{stage}/export` | `stage_export` | `stage.export` | `stage.export` |
+| importación de stage | `POST /stages/{stage}/import` | `stage_import` | `stage.import` | `stage.import` |
 | versión | `GET /version` | `gateway_version` | `general.version` | — |
 | salud | `GET /health` | `gateway_health` | `general.health` | — |
 | ping | `GET /ping` | — | `general.ping` | — |
@@ -422,24 +441,28 @@ En el [transporte `management`](Transports.md#management) ([Administración](Adm
 
 | Método | Ruta | | Permiso |
 | --- | --- | --- | --- |
-| `GET` | `/admin` | `{ enabled, can }`: lo que puede hacer esta credencial | — |
-| `GET` / `POST` | `/admin/workspaces` | los workspaces / uno nuevo (`{ path, template?, copyOf?, name?, description? }`) | `schemaRead` / `schemaAdmin` |
-| `DELETE` | `/admin/workspaces/{route}?confirm={route}` | a `.trash` | `schemaAdmin` |
-| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | el `lambdaORM.yaml`; reemplazado; un elemento cambiado (`{ op, at, value?, to?, expected? }`) | `schemaRead` / `schemaWrite` |
-| `POST` | `/admin/workspaces/{route}/references` | quién usa un elemento | `schemaRead` |
-| `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `schemaRead` |
-| `GET` / `PUT` | `/admin/workspaces/{route}/variables` | las variables de las conexiones (nunca su valor) / definidas o quitadas (`{ set?, remove? }`) | `schemaRead` / `schemaAdmin` |
-| `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | los archivos de `data/` y `src/` / el texto de uno (nunca `.env`, `orm_state/` ni un archivo oculto) | `schemaRead` |
-| `GET` / `POST` | `/admin/expressions`, `/admin/expressions/check` | el lenguaje de las expresiones (3xpr) / una expresión verificada (`{ expression, context? }`), para la condición de un source de un stage | `schemaRead` |
-| `GET` / `PUT` | `/admin/session` | dónde estaba el IDE de esta credencial (sus pestañas, lo desplegado) / guardado | cualquiera |
-| `GET` / `PUT` / `POST` | `/admin/workbench`, `/admin/workbench/remove` | lo guardado / guardar / eliminar | `read` / `workbenchWrite` |
+| `GET` | `/admin` | `{ enabled, can }`: lo que puede hacer este usuario | — |
+| `GET` / `POST` | `/admin/workspaces` | los workspaces / uno nuevo (`{ path, template?, copyOf?, name?, description? }`) | un `.read` de una sección / `schema.admin` |
+| `DELETE` | `/admin/workspaces/{route}?confirm={route}` | a `.trash` | `schema.admin` |
+| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | el `lambdaORM.yaml`; reemplazado; un elemento cambiado (`{ op, at, value?, to?, expected? }`) | un `.read` de una sección (el archivo entero, `config.read`) / `config.write`; un elemento, el `.write` de su sección |
+| `POST` | `/admin/workspaces/{route}/references` | quién usa un elemento | el `.read` de su sección |
+| `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |
+| `GET` / `PUT` | `/admin/workspaces/{route}/variables` | las variables de las conexiones (nunca su valor) / definidas o quitadas (`{ set?, remove? }`) | `infrastructure.read` / `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | los archivos de `data/` y `src/` / el texto de uno (nunca `.env`, `orm_state/` ni un archivo oculto) | `state.read` (`data/`), `sourceCode.read` (`src/`) |
+| `GET` / `POST` | `/admin/expressions`, `/admin/expressions/check` | el lenguaje de las expresiones (3xpr) / una expresión verificada (`{ expression, context? }`), para la condición de un source de un stage | un `.read` de una sección |
+| `GET` / `PUT` | `/admin/session` | dónde estaba el IDE de este usuario (sus pestañas, lo desplegado) / guardado | cualquiera |
+| `GET` / `PUT` / `POST` | `/admin/workbench`, `/admin/workbench/remove` | lo guardado / guardar / eliminar | `read` / `workbench.write` |
 | `GET` | `/admin/workspaces/{route}/commands` | los stages y lo que se puede ejecutar | `read` |
 | `POST` | `/admin/workspaces/{route}/commands/{command}/preview` | lo que hará | el del comando |
 | `POST` | `/admin/workspaces/{route}/commands/{command}` | lo ejecuta (`{ stage?, previewId?, force?, save? }`) → un job | el del comando |
 | `GET` | `/admin/workspaces/{route}/jobs[/{id}]` | los últimos jobs / uno con su resultado | `read` |
-| `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | el código del dominio en `src/` / como zip | `build` |
+| `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | el código del dominio en `src/` / como zip | `sourceCode.write` |
 
 Desde 4.1.0: `GET /admin/workspaces/{route}/history` (los cambios del
-esquema, con quién y el diff; `schemaRead`), `GET /admin/workspaces/{route}/stages/{stage}/routing` (el source de cada
-entidad de un stage; `schemaRead`), `GET …/files.zip?dir=` (una carpeta de `data/` o `src/` como zip; `schemaRead`) y
-`DELETE …/files?dir=src/…` (quita un código generado; `build`).
+esquema, con quién y el diff; `config.read`), `GET /admin/workspaces/{route}/stages/{stage}/routing` (el source de cada
+entidad de un stage; `infrastructure.read`), `GET …/files.zip?dir=` (una carpeta de `data/` o `src/` como zip; `state.read` o
+`sourceCode.read`) y `DELETE …/files?dir=src/…` (quita un código generado; `sourceCode.write`).
+
+Desde 6.0.0, los [usuarios y roles](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`,
+`…/revert`, `/admin/changes` (`roles`); y de una sesión, `PUT /sessions/current/schemas/{schema}`
+([Sesiones](Transports.md#sessions)).

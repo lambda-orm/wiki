@@ -10,8 +10,8 @@ Its buttons:
 | Button | Does | Needs |
 | --- | --- | --- |
 | **View traces** | opens the traces of this entity in Grafana (Tempo, filtered by `lambdaorm.entity`) | `observability.explore` of the gateway ([Observability](Connections.md#observability); before IDE 1.5.0, of the connection) |
-| **Remove** | says what uses the entity and, confirmed, removes it from the schema | `schemaWrite` |
-| **Edit** | opens its [form](Administration.md#forms), already in edit: **Cancel** or **Save** come back to this view | `schemaWrite` |
+| **Remove** | says what uses the entity and, confirmed, removes it from the schema | `domain.write` |
+| **Edit** | opens its [form](Administration.md#forms), already in edit: **Cancel** or **Save** come back to this view | `domain.write` |
 | **Query** | opens a query tab with `Entity.page(1, 10)` (not on an abstract entity) | |
 
 Under the header, its tabs: **Properties (n)**, **Relations (n)**, **Keys and indexes**, **Constraints (n)**, **Data**,
@@ -20,8 +20,10 @@ Under the header, its tabs: **Properties (n)**, **Relations (n)**, **Keys and in
 
 ## Abstract entities and what an entity inherits {#abstract}
 
-**Since IDE 1.5.0** (read from the `lambdaORM.yaml`, with `schemaRead`). An abstract entity (`abstract: true`) is the
-base other entities extend (`extends: Audited`): its properties and relations reach them.
+**Since IDE 1.5.0.** An abstract entity is the base other entities extend (`extends: Audited`, or several bases since
+λORM 5: `extends: [Audited, Located]`): its properties and relations reach them. Since IDE 1.6.0, with data-gateway
+6.0, it is read from the domain the gateway gives (`domain.abstracts`, and `inheritedFrom` on what an entity inherits),
+with only `read`; with an older gateway, from the `lambdaORM.yaml`, with `domain.read`.
 
 - **In the explorer** it is in **Abstracts**, and its view is the one of an entity, with **Edit** and **Remove**, plus
   the tab **Extended by (n)**: every entity that extends it, also through another abstract one (`Areas → LocatedCatalog
@@ -128,7 +130,7 @@ The rest of the diagram (zoom, show, outline, export) is as in [Diagrams](Diagra
 
 ## History
 
-With `schemaRead` (the gateway keeps the history of its schemas since data-gateway 4.1.0): the changes of this entity, the newest first, with **When**, **Who** (the credential and its client: the IDE, the CLI) and **What**.
+With `config.read` (the gateway keeps the history of its schemas since data-gateway 4.1.0): the changes of this entity, the newest first, with **When**, **Who** (the credential and its client: the IDE, the CLI) and **What**.
 A click on a change shows its **Changes** (`+` added, `-` removed, `~` replaced) and the entity **Before** and
 **After**; **Older changes** reads more. The whole schema has its history too
 ([Administration](Administration.md#history)).

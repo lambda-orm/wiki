@@ -33,7 +33,7 @@ REST- oder WebSocket-API oder einem KI-Agenten über MCP.
   per Code.
 - **Jeder Kanal.** TypeScript (typisiert), ein Text, die CLI, REST, WebSocket, MCP: überall dieselbe Sprache.
 - **Kontrollierter Zugriff.** Das [Data Gateway](data-gateway/index.md) veröffentlicht Ihre Schemas mit
-  Zugangsdaten, Berechtigungen (`read`, `write`, …) und einem Audit jeder Änderung, für Anwendungen, Menschen und
+  Benutzern, den Rollen der Views von λORM (was jeder liest und schreibt) und einem Audit jeder Änderung, für Anwendungen, Menschen und
   KI-Agenten gleichermaßen.
 - **Schema-first, in beide Richtungen.** Von einem YAML zu den Tabellen (`push`), von den Datenbanken zum YAML
   (`pull`) oder von einer JSON-Datei mit Daten zu einem Schema, seinen Tabellen und Zeilen (`incorporate`).
@@ -99,8 +99,8 @@ orm.on('schema.statusChanged', ({ status }) => console.log(status))
 
 ### KI-Agenten {#ai-agents}
 
-Das Data Gateway spricht [MCP](data-gateway/Mcp.md): Ein Agent erkundet die Domäne und fragt sie mit den
-Berechtigungen seiner Zugangsdaten ab, nie mehr.
+Das Data Gateway spricht [MCP](data-gateway/Mcp.md): Ein Agent erkundet die Domäne und fragt sie mit der
+Rolle seines Benutzers ab, nie mehr.
 
 ```sh
 claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --header "X-Api-Key: $KEY"
@@ -225,22 +225,19 @@ schreiben:
 
 ```yaml
 authorization:
-  roles:
-    agent:   { permissions: [ read ] }
-    backend: { permissions: [ read, write, script ] }
+  users:
+    agent:   { roles: [ northwind.shop.reader ],  keys: [ { name: agent,   value: $AGENT_KEY } ] }
+    backend: { roles: [ northwind.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
-  keys:
-    - { name: agent,   value: $AGENT_KEY,   roles: [ agent ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 transports:
   http:       { port: 8080 }    # REST, OpenAPI
   mcpHttp:    { port: 8081 }    # KI-Agenten
   management: { port: 9090 }    # die IDE (nur internes Netzwerk; in Produktion weggelassen)
 ```
 
-- Dieselben Berechtigungen auf jedem Transport: Ein Agent mit `read` kann abfragen, nie schreiben.
+- Dieselben Rollen auf jedem Transport: Ein Agent, dessen Rolle nur liest, kann abfragen, nie schreiben.
 - Jeder Schreibvorgang hinterlässt eine Audit-Zeile: wer, was, welche Entitäten, wie viele Zeilen.
 - Jedes Schema in seinem eigenen Worker; Prometheus-Metriken, Health-Probes für Kubernetes, Raten- und
   Größenlimits.

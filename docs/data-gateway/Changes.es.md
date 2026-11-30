@@ -30,7 +30,7 @@ En una conexión [WebSocket](WebSocket.md), tres métodos:
 ```
 
 - **`subscribe.entity`:** un `data.changed` por cada escritura de la entidad: su `action`, las `keys` de las filas
-  cuando se conocen, y cuántas filas (`count`). **Nunca los datos:** los lee el cliente, con su vista.
+  cuando se conocen, y cuántas filas (`count`). **Nunca los datos:** los lee el cliente, con su rol.
 - **`subscribe.query`:** la consulta corre en el momento (su resultado viene en la respuesta) y vuelve a correr cuando
   se escribe una de las entidades que lee (también por un `include` o una relación); un `query.changed` se manda
   **solo si el resultado cambió**. Muchas escrituras juntas la vuelven a correr a lo sumo una vez cada 200 ms. Una
@@ -77,11 +77,11 @@ await orders.unsubscribe()
 
 - **Permiso:** `read`. La consulta de `subscribe.query` se autoriza como un `execute`: una consulta que escribe no se
   suscribe.
-- **La [vista](Security.md#views) de quien se suscribe:** una entidad que su vista excluye es `403 ViewError`; una
-  consulta corre en su vista y con su contexto, cada vez.
-- **Un cambio que no puede ver no le llega:** cuando su vista filtra las filas de la entidad (un tenant, un país), un
-  `data.changed` lleva solo las claves que su vista ve, y no se manda ninguno si no ve ninguna. A un usuario de la vista
-  de Alemania se le avisa de una escritura de `ALFKI`, no de una de `BLONP`.
+- **El [rol](Security.md#views) de quien se suscribe** (su rol de λORM desde 6.0.0): una entidad que su rol no lee es
+  `403`; una consulta corre en su rol y con su contexto, cada vez.
+- **Un cambio que no puede ver no le llega:** cuando su rol filtra las filas de la entidad (un tenant, un país), un
+  `data.changed` lleva solo las claves que su rol ve, y no se manda ninguno si no ve ninguna. A un usuario cuyo rol ve
+  Alemania se le avisa de una escritura de `ALFKI`, no de una de `BLONP`.
 - Con varias réplicas, cada una avisa de las escrituras hechas a través de ella; desde 4.3.0, con
   [`cluster.valkey`](Configuration.md#cluster), de las escrituras de todas.
 
@@ -163,7 +163,7 @@ curl "http://data-gateway:9090/admin/workspaces/shop/outbox?status=dead&limit=50
 curl -X POST http://data-gateway:9090/admin/workspaces/shop/outbox/0b1e…/retry -H "$S"     # de vuelta a pending
 ```
 
-Listar necesita `schemaRead`; reintentar, `schemaRead` y `ddl`. `status` es `pending`, `failed`, `dead` (el valor por
+Listar necesita `infrastructure.read` (antes de 6.0.0 `schemaRead`); reintentar, `infrastructure.read` y `ddl`. `status` es `pending`, `failed`, `dead` (el valor por
 defecto) o `done`. `/metrics` tiene `data_gateway_outbox_events{result="delivered|failed"}`.
 
 ### Una réplica despacha {#one-replica-dispatches}

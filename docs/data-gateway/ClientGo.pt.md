@@ -110,7 +110,7 @@ go run .
 Côte de Blaye 263.50
 Thüringer Rostbratwurst 123.79
 Mishi Kobe Niku 97.00
-forbidden: the credential "reader" does not have the "write" permission
+forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
 e com a chave que grava, o banco recusa a categoria repetida, com o mesmo código em todos os bancos:
@@ -158,6 +158,10 @@ func products(gw *gateway.Client) http.HandlerFunc {
 ```
 
 ## O que mais faz {#go-more}
+
+As opções de uma consulta, `*QueryOptions`, têm desde a 0.2.0 `IncludeNull` e `IncludeEmpty`: desde o gateway 6.0.0
+uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`, e elas as mantêm
+(`gw.Execute(ctx, query, data, &gateway.QueryOptions{IncludeNull: true})`; [as opções](Clients.md#options)).
 
 As opções de `Connect`: `WithAPIKey`, `WithAPIKeyHeader`, `WithToken`, `WithTokenFunc` (o token de um provedor de
 identidade, pedido em cada requisição), `WithHeader`, `WithTimeout` (30 s por padrão), `WithStage` e

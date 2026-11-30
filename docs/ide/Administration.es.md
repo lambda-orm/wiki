@@ -6,15 +6,28 @@ stages (push, pull, import…), el código de su dominio, y esquemas nuevos. Es 
 a las bases de datos sin una terminal ni un despliegue. Lo que hace el gateway con cada cambio se explica en
 [Administración](../data-gateway/Admin.md).
 
+Desde el IDE 1.6.0 (data-gateway 6.0) los permisos de administración van por sección del esquema, cada uno para leer
+y para escribir; un `.write` da también su `.read`. Una credencial con algún `.read` ve el esquema en la administración.
+Son acciones de los roles de un esquema; `schema.admin` es de los roles de administración
+([Conexiones](Connections.md#roles), [Seguridad](../data-gateway/Security.md#roles)):
+
 | Permiso | Permite, en el IDE |
 | --- | --- |
-| `schemaRead` | las filas **config**, **application**, **infrastructure**, **Estado** y **Código fuente** del explorador; la **Información** y el **Historial** de un esquema |
-| `schemaWrite` | **Editar** en el YAML y los formularios; **+** entidades, enums, sources, mappings, stages nuevos; **Editar** y **Eliminar** de una entidad |
-| `schemaAdmin` | **Nuevo esquema**, **Eliminar** un esquema; definir y eliminar las variables del `.env` |
-| `ddl` | **push**, **pull**, **drop** |
-| `stageImport` | **import**, **incorporate** |
-| `build` | **build**, y volver a generar o eliminar un código de **Código fuente** |
-| `workbenchWrite` | **export → data/** |
+| `config.read` | la fila **config** del explorador (el `lambdaORM.yaml` completo, sin secretos); la **Información** y el **Historial** de un esquema |
+| `config.write` | **Editar** en el YAML y en la **Información**; **pull**, **introspect** e **incorporate** |
+| `domain.read` / `domain.write` | los formularios de las entidades, abstractas y enums; con write, su **+**, **Editar**, **Renombrar** y **Eliminar** |
+| `infrastructure.read` / `infrastructure.write` | la fila **infrastructure**: mappings, sources, stages, views y sus roles, **Variables (.env)**; con write, su **+**, **Editar**, **Renombrar** y **Eliminar**, y los valores de las variables |
+| `application.read` / `application.write` | la fila **application**; con write, su **Editar** |
+| `state.read` | la fila **Estado** (los archivos de `data/`) |
+| `sourceCode.read` / `sourceCode.write` | la fila **Código fuente**; con write, **build**, y volver a generar o eliminar un código |
+| `ddl` | **push**, **drop**, **migrate** (e **incorporate**, con `config.write` y `stage.import`) |
+| `stage.import` | **import**, **seed**, **incorporate** |
+| `workbench.write` | **export → data/**; guardar en el [workbench](Projects.md) del gateway |
+| `schema.admin` | **Nuevo esquema**, **Eliminar** un esquema |
+
+Antes del IDE 1.6.0 eran `schemaRead`, `schemaWrite`, `schemaAdmin`, `build`, `stageImport`, `stageExport`,
+`workbenchWrite` y `sessionAdmin` (ahora `stage.export`, `session.admin`…); un gateway 6.0 no arranca con los nombres
+viejos en su configuración.
 
 Los esquemas se vuelven a leer cada 5 segundos (cada 60 mientras llegan los eventos del gateway): uno agregado,
 eliminado o recargado se muestra sin recargar la página, y una versión nueva que no arrancó muestra ⚠ con su motivo
@@ -23,8 +36,15 @@ mientras atiende la anterior. Un cambio hecho por otra persona se anuncia con qu
 
 ## La pestaña del esquema {#the-schema-tab}
 
-Un clic en un esquema abre **Esquema nombre**: una barra de herramientas con el **Stage** y los comandos, luego su
-**Información**, su **Historial** y los **Últimos comandos**.
+Un clic en un esquema abre **Esquema nombre**: una barra de herramientas con la **View**, el **Stage** y los comandos,
+luego su **Información**, su **Historial** y los **Últimos comandos**.
+
+**View** y **Stage** (data-gateway 6.0) eligen con qué trabaja esta sesión en el esquema: uno de los roles de λORM de
+la credencial ahí (`view.role`, por nombre; el primero cuando no se elige ninguno) y un stage de ese rol (por defecto,
+el primero). La elección se guarda en la sesión del IDE y vale para todo lo que pide al esquema: las consultas, el
+dominio, los comandos. Elegir uno vuelve a leer el árbol del esquema, como lo ve ese rol, y el explorador lo muestra al
+lado del esquema (`crm.company · default`). Ver [elegir la vista y el rol](../schema/Roles.md) y
+[roles](../data-gateway/Security.md#roles).
 
 Los comandos son iconos; el puntero encima de uno dice qué hace. Un comando que la credencial no puede ejecutar está
 deshabilitado.
@@ -48,7 +68,7 @@ deshabilitado.
 
 Para ejecutar un comando que muestra primero lo que va a hacer:
 
-1. Elige el **Stage**.
+1. Elige el **Stage** (y la **View**, cuando la credencial tiene varios roles ahí).
 2. Haz clic en el comando (y, para import, introspect e incorporate, elige el archivo y **Ver qué va a hacer**).
 3. Lee la vista previa: las sentencias por source, el cambio de `lambdaORM.yaml` (`+3 −0 líneas`) o las filas de cada
    entidad. Push y drop tienen **seguir aunque falle una sentencia (tryAllCan)**; drop pide el nombre del stage. Cuando
@@ -62,7 +82,7 @@ debajo, y **Últimos comandos** los lista con el stage, la credencial y cuándo 
 ![La vista previa de push](images/ide-schema-push.png)
 
 **Información** tiene el **Nombre**, la **Descripción** y la **Versión** del esquema (las claves de arriba de su
-`lambdaORM.yaml`), con **Editar** y, con `schemaAdmin`, **Eliminar** ([abajo](#new-schema-remove-a-schema)).
+`lambdaORM.yaml`), con **Editar** y, con `schema.admin`, **Eliminar** ([abajo](#new-schema-remove-a-schema)).
 
 ## Historial {#history}
 
@@ -89,9 +109,10 @@ Si otra persona guardó una versión nueva mientras editabas, se muestran las do
 ## Formularios {#forms}
 
 Cada elemento del esquema tiene su propio formulario, en su propia pestaña: una entidad, un enum, un source, un
-mapping, un stage. Se abre en solo lectura, con **Editar** → **Guardar** o **Cancelar**; **Renombrar**; **Eliminar**
-(antes dice qué lo usa: `Customers lo usan: …`). El **+** de **Entidades**, **Enums**, **Sources**, **Mappings** y
-**Stages** en el explorador abre uno nuevo (`Nuevo en Entidades`). Guardar cambia solo ese elemento, y conserva los
+mapping, un stage, una view, un rol. Se abre en solo lectura, con **Editar** → **Guardar** o **Cancelar**;
+**Renombrar**; **Eliminar** (antes dice qué lo usa: `Customers lo usan: …`); **Ayuda**, que abre la página de esta wiki
+sobre ese elemento, en el idioma del IDE. El **+** de **Entidades**, **Enums**, **Sources**, **Mappings**, **Stages**,
+**Views** y los **Roles** de una view en el explorador abre uno nuevo (`Nuevo en Entidades`). Guardar cambia solo ese elemento, y conserva los
 comentarios del archivo. Si otra persona cambió el elemento mientras tanto, el formulario dice quién y muestra lo que
 tiene ahora.
 
@@ -102,6 +123,8 @@ tiene ahora.
 | **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
 | **Mapping** | extends; el nombre de cada entidad en la base de datos |
 | **Stage** | sus sources en orden, cada uno con una condición: el primero cuya condición es verdadera toma la sentencia; uno último sin condición toma el resto |
+| **View** | pii (mask, hash, exclude); sus entidades y propiedades ([abajo](#views-and-roles)) |
+| **Rol** | extends (otro rol de la view); lo que lee y escribe de cada entidad y propiedad ([abajo](#views-and-roles)) |
 
 ![El formulario de una entidad](images/ide-schema-entity.png)
 
@@ -118,6 +141,39 @@ sentencia** para insertar con un clic; **Aplicar** la conserva. ↑ y ↓ cambia
 
 **application** se edita como YAML (sus tareas de inicio y listeners).
 
+## Views y roles {#views-and-roles}
+
+**infrastructure → Views** lista las [views](../schema/Views.md) del esquema, cada una con sus **Entidades** (como la
+view las lista: un nombre, un patrón con `*`, `+ childs`, `· filter`) y sus **Roles** ([roles](../schema/Roles.md)).
+Un clic en el nombre de una view o de un rol abre su formulario; su chevron la despliega.
+
+El formulario de una view y el de un rol tienen dos pestañas: **Diagrama** (primero) y **Entidades (n)**.
+
+- **Diagrama**: las entidades de la view o del rol como cajas, con una casilla en cada propiedad (las que tiene); el
+  **+** de una caja agrega sus entidades relacionadas (en una view, sus childs de una vez), su **×** la saca; **Agregar
+  una entidad** agrega una del dominio. Ocupa el espacio de la pestaña. También se dibujan las entidades que trae un
+  patrón (`Case*`) o los `childs` de otra, con borde punteado y lo que las trae en su cabecera; solo un patrón que no
+  encuentra ninguna entidad se lista aparte. Las filas no muestran tipos: una propiedad tiene `readExp` al lado cuando
+  lo tiene, y la cabecera de cada entidad dice lo que la view o el rol dice de ella: un rol `write`, `readExp`,
+  `writeExp`; una view `filter`.
+- **Entidades (n)**: lo mismo como lista: **name**, luego en una view **childs** y **filter**, en un rol **read**,
+  **write**, **readExp** y **writeExp**, y **Campos** (`todos sus campos`, o los que tiene). **Agregar una entidad**
+  toma un nombre del dominio o un patrón (`Customer*`).
+
+Un clic en una entidad (su cabecera, su fila) o en una propiedad la muestra a la derecha, en una grilla de propiedades
+(**Lo elegido**): **»** la pliega, **«** la vuelve a abrir, y su borde izquierdo se arrastra para cambiar su ancho (o
+las flechas, sobre el borde). Lo que tiene:
+
+| | Una entidad | Una propiedad |
+| --- | --- | --- |
+| **View** | **childs**, **filter** (una expresión sobre `p`); sus **Campos**; **+ childs (n)**; **Sacarla de la vista** | **incluida**; incluida, **readExp** (una máscara); si no, **default** (lo que escribe un insert); una propiedad que no es del dominio es **nueva**: su **type**, **length**, **description** y **readExp** (calculada de las otras), con **Eliminar** |
+| **Rol** | **read**, **write**, **readExp**, **writeExp** (las filas que lee y escribe); sus **Campos**; **+ childs (n)**; **Sacarla del rol** | **lo ve**, **read**, **write**, **readExp** (la máscara de este rol, implica read), **writeExp** (las filas en que la escribe, implica write) |
+
+Los **Campos** de una entidad tienen una casilla cada uno, y **todos sus campos**; un clic en un campo lo muestra. En
+una view, **Propiedad nueva** debajo de ellos agrega una que no es del dominio. Todo es de solo lectura hasta
+**Editar**; **Guardar** cambia solo esa view o ese rol. Los `readExp` y `writeExp` de una propiedad de un rol
+necesitan λORM 5 (data-gateway 6.0).
+
 ## El diagrama de un stage {#the-diagram-of-a-stage}
 
 El ◇ de un stage en el explorador abre **Stage nombre**: el **Data Gateway** y, debajo, cada source del stage en su
@@ -125,8 +181,9 @@ orden, con su dialecto, su mapping y las tablas que viven en él (nombradas por 
 o escrituras toma mientras viven en otro source (una réplica para lectura). Un clic en la flecha de un source muestra su
 condición abajo, con los colores del editor; una entidad que ningún source toma se indica arriba del dibujo.
 
-Su barra: las herramientas **seleccionar** y **mover**, el zoom y **ajustar**, el **outline**, **mostrar** (las tablas
-de cada source, o solo el nombre de cada source), el gateway arriba o a la izquierda, y **acomodar de nuevo**. Las cajas
+Su barra: las herramientas **seleccionar** y **mover**, el zoom y **ajustar**, el **outline**, **Buscar una entidad**
+(con autocompletado; `*` y `+` filtran, como en [Diagramas](Diagrams.md#in-a-diagram)), **mostrar** (las tablas de
+cada source, o solo el nombre de cada source), el gateway arriba o a la izquierda, y **acomodar de nuevo**. Las cajas
 se arrastran donde quieras (varias seleccionadas a la vez). **Guardar** lo conserva, como quedó, en el
 [workbench](Projects.md) (la primera vez pide un nombre, una descripción y una carpeta; **Guardar como…** hace una
 copia); el ◇ de su stage abre entonces el guardado. Necesita data-gateway 4.1.0 o posterior.
@@ -136,7 +193,7 @@ copia); el ◇ de su stage abre entonces el guardado. Necesita data-gateway 4.1.
 ## Variables (.env) {#variables}
 
 **infrastructure → Variables (.env)**: las variables del `.env` del workspace, cada una **definida** o **no está en
-.env**, y dónde se usa. Sus valores nunca se muestran. Con `schemaAdmin`, **Valor nuevo** y **Definir**, **Eliminar**,
+.env**, y dónde se usa. Sus valores nunca se muestran. Con `infrastructure.write`, **Valor nuevo** y **Definir**, **Eliminar**,
 y **Agregar** una nueva; cambiarlas recarga el esquema. Una variable también puede venir de la configuración o del
 entorno del gateway.
 
@@ -154,7 +211,7 @@ lenguaje y, para un build del gateway, su carpeta (`TypeScript · node`, `TypeSc
 abren en solo lectura. Cada nodo tiene ⤓ **Descargar como .zip**, ↻ **Volver a generar** y 🗑 **Eliminar** (pregunta
 antes: se van sus archivos, también los repositorios escritos a mano).
 
-**build** (el </> de **Código fuente**, o **build…** en la pestaña del esquema) pide:
+**build** (el </> de **Código fuente**, o **build…** en la pestaña del esquema; con `sourceCode.write`) pide:
 
 - el lenguaje: `node` (`@lambdaorm/lib`) o `client-node` (`@lambdaorm/client`);
 - **Qué genera**: el **modelo** (`-m`, se reescribe) y los **repositorios** (`-r`; uno que ya está queda), al menos
@@ -163,7 +220,7 @@ antes: se van sus archivos, también los repositorios escritos a mano).
 
 ## Nuevo esquema, eliminar un esquema {#new-schema-remove-a-schema}
 
-Con `schemaAdmin`, **Nuevo esquema** (en la cabecera de **Esquemas**): su **Ruta** (`sales/v1`), **Nombre** y
+Con `schema.admin`, **Nuevo esquema** (en la cabecera de **Esquemas**): su **Ruta** (`sales/v1`), **Nombre** y
 **Descripción**, partiendo de **un esquema vacío** o de **una copia de** otro: `Esquema sales/v1 creado: arranca en un
 momento`. Un gateway cuyo esquema está en la raíz (`/`) sirve solo ese.
 

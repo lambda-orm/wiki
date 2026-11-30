@@ -514,6 +514,9 @@ import path from 'path'
 - Abfragen werden gegen das Domänenmodell geschrieben und hängen nicht von der Infrastruktur ab. Ein Projekt kann mit einer
   einfachen Infrastruktur beginnen und sie später ändern, ohne den Code anzufassen.
 - Entwicklungs-, Test- und Produktionsumgebungen können mit demselben Code unterschiedliche Infrastrukturen (Stages) haben.
+- Seit `@lambdaorm/lib` 5.0.0 lässt ein Lesevorgang die Eigenschaften mit dem Wert `null`, `""` oder `[]` weg: eine
+  Zeile der obigen Ergebnisse hat nur die Eigenschaften mit einem Wert. `includeNull` und `includeEmpty` behalten sie
+  (siehe [Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
 
 Viele weitere Anwendungsfälle lassen sich durch Konfiguration des Schemas und das Schreiben von Abfragen lösen. Erkunden Sie die
 [Labs](../labs/index.md) und den Rest dieser Dokumentation.

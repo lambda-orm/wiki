@@ -147,17 +147,20 @@ Desde a 4.0.0, `management` funciona com sessões, para que se saiba quem o usa 
 | --- | --- | --- | --- |
 | `POST` | `/sessions` | o **login**: a credencial em seus headers habituais → `201 { id, token, credential, permissions, createdAt, idleTimeoutMs, expiresAt }` | qualquer credencial válida |
 | `GET` / `DELETE` | `/sessions/current` | a sessão do token / o **logout** | a sessão |
-| `GET` | `/sessions` | as sessões da mesma credencial; com `?all=true`, todas | `all` precisa de `sessionAdmin` |
-| `DELETE` | `/sessions/{id}` | revoga uma sessão | a própria credencial, ou `sessionAdmin` |
-| `DELETE` | `/sessions?credential={name}` | revoga todas as sessões de uma credencial (`&except=current`: fechar as outras) | a própria credencial, ou `sessionAdmin` |
+| `PUT` | `/sessions/current/schemas/{schema}` | (6.0.0) o papel e o stage com que trabalha num esquema, `{ view, stage }` (`{}` os esquece), para tudo o que a sessão lhe pede ([Segurança](Security.md#choice)) | um dos seus papéis (outro, `403`) |
+| `GET` | `/sessions` | as sessões do mesmo usuário; com `?all=true`, todas | `all` precisa de `session.admin` |
+| `DELETE` | `/sessions/{id}` | revoga uma sessão | a própria, ou `session.admin` |
+| `DELETE` | `/sessions?credential={name}` | revoga todas as sessões de um usuário (`&except=current`: fechar as outras) | a própria, ou `session.admin` |
 
 ```sh
 # o login, com a credencial como qualquer transporte a recebe
 curl -X POST http://data-gateway:9090/sessions -H "X-Api-Key: $MODELER_KEY"
-# {"id":"…","token":"…","credential":"modeler","permissions":["read","schemaRead",…],"createdAt":"…","idleTimeoutMs":1800000,"expiresAt":"…"}
+# {"id":"…","token":"…","credential":"modeler","permissions":["schema.admin",…],"createdAt":"…","idleTimeoutMs":1800000,"expiresAt":"…"}
 
 # todas as outras requisições, com o token
 curl http://data-gateway:9090/admin/workspaces -H "X-Data-Gateway-Session: $TOKEN"
+curl -X PUT http://data-gateway:9090/sessions/current/schemas/shop -H "X-Data-Gateway-Session: $TOKEN" \
+  -H "Content-Type: application/json" -d '{"view": "shop.modeler", "stage": "default"}'
 curl -X DELETE http://data-gateway:9090/sessions/current -H "X-Data-Gateway-Session: $TOKEN"   # o logout
 ```
 

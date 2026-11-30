@@ -68,6 +68,8 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - A view with roles **requires** a role (except `default`, which is `default.owner`): there is no access "without a
   role" that skips the authorization. Whoever needs everything uses a role like `admin` with `"*"`.
 - The names of views and roles can't have a `.`.
+- `orm.state.getSchemaViewRoles()` gives the views with their roles, `[{ view, roles }]`: the full name of each role
+  (`crm.company`), the name of the view for a view without roles, and the view `default` always with `default.owner`.
 - Transactions and scripts inherit the view and the role; listeners run with `default.owner` ([Views](Views.md#the-whole-api)).
 - In the library, whoever calls it chooses `view.role`; in the [Data Gateway](../data-gateway/index.md), the gateway,
   from the credential or the claims, never the client.
@@ -93,7 +95,7 @@ role allows. A query with `view: 'crm.company'` is compiled against it:
 | `write` | `true`: it can write it (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
 | `readExp` | The filter of the rows it reads. It implies `read: true`. |
 | `writeExp` | The filter of the rows it writes. It implies `write: true`. |
-| `properties` | The properties the role accesses, each with its `read` and `write`. Without `properties`, all those of the view. |
+| `properties` | The properties the role accesses, each with its `read` and `write` (and its [`readExp` and `writeExp`](#readexp-and-writeexp-of-a-property)). Without `properties`, all those of the view. |
 
 - **`read` and `write` are independent:** `write` doesn't give `read`. A role that writes without reading can insert,
   but an `update`/`delete` with a filter on other properties, or an `upsert`, needs `read` too.
@@ -124,7 +126,9 @@ context (`context.x`). They are validated when the schema loads, and they use on
 - They travel as **parameters**: the compiled sentence serves everyone who uses the role, and `orm.plan` shows it with
   the filters already added. What is seen in the plan is exactly what is sent.
 - With a role, an `update` **by key** that touches no row is an `AuthorizationError` (`can't write that row of Orders
-  (or it doesn't exist)`), not a silent success.
+  (or it doesn't exist)`), not a silent success. **By key** is a filter that compares each property of the primary key
+  with `==`, with a parameter (`p.id == id`) or a literal (`p.id == 2`, `p.id == "o2"`): both give the same error.
+  Another filter (`p.status == "new"`, `p.id != id`) isn't by key: 0 rows, without an error.
 
 ## The properties of a role
 
@@ -144,6 +148,30 @@ context (`context.x`). They are validated when the schema loads, and they use on
 - The primary key is always there (to read), even if it isn't listed.
 - The properties the role doesn't see still get their `default` and `writeValue` of the domain on an insert (for
   example `createdBy: context.username`).
+
+### `readExp` and `writeExp` of a property
+
+```yaml
+- name: Customers
+  read: true
+  write: true
+  properties:
+    - { name: name }
+    - { name: email, readExp: 'lower(email)', writeExp: 'id == context.customer' }
+```
+
+- **`readExp`** of a property in a role is **the mask of that role**: the value it reads, an expression of the row
+  (like the `readExp` of a property in the [view](Views.md#properties)). It wins over the mask of the view for that
+  role; the other roles read the view's (or the value). It implies `read: true`.
+- **`writeExp`** of a property in a role is **the rows in which the role writes that property**: a condition, like the
+  `writeExp` of the entity, added only to the writes that name the property. An `update` that writes `email` also has
+  `id == context.customer` (on the current row and on the new values); one that only writes `name` doesn't. An `insert`
+  that writes `email` checks the condition in memory with the new row. It implies `write: true`.
+- As with the `writeExp` of the entity: an `update` by key that the filter leaves without rows is an
+  `AuthorizationError`, and an `upsert`, `merge` or `bulkMerge` that writes the property is an `AuthorizationError`
+  (their sentence can't apply the filter).
+- `readExp` with `read: false`, or `writeExp` with `write: false`, is an error when the schema loads. Adding new
+  properties or hiding them is still the view's.
 
 ## `extends`
 

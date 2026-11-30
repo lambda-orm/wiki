@@ -31,7 +31,8 @@ curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
 ### Das Schema: `workspace/lambdaORM.yaml` {#the-schema-workspacelambdaormyaml}
 
 Ein normales λORM-[Schema](../schema/SchemaDefinition.md): die **Domäne** (Entitäten, Eigenschaften, Beziehungen), das
-**Mapping** auf die Tabellen, eine **Quelle** (PostgreSQL) und der **Stage** `default`. Ein Auszug:
+**Mapping** auf die Tabellen, eine **Quelle** (PostgreSQL), der **Stage** `default` und eine [View](../schema/Views.md)
+`shop` mit zwei [Rollen](../schema/Roles.md), `reader` und `backend`. Ein Auszug:
 
 ```yaml
 domain:
@@ -48,6 +49,17 @@ domain:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
 infrastructure:
+  views:
+  - name: shop                       # jede Entität; was jede Rolle liest und schreibt
+    entities:
+    - { name: "*" }
+    roles:
+    - name: reader
+      entities:
+      - { name: "*", read: true }
+    - name: backend
+      entities:
+      - { name: "*", read: true, write: true }
   mappings:
   - name: default
     entities:
@@ -76,17 +88,17 @@ orm:
   schemas:
     - path: ""                         # that schema: it receives only the variables given here
       env: { NORTHWIND_DB: $NORTHWIND_DB }
+      authorization:                   # was das Gateway den Rollen von λORM der lambdaORM.yaml hinzufügt (View shop)
+        roles:
+          shop.backend: { actions: [ script, queue, stage.import ] }
 authorization:
-  roles:                               # what each role may do (its permissions)
-    reader:  { permissions: [ read ] }
-    backend: { permissions: [ read, write, script, queue, stageImport ] }
+  users:                               # jeder Benutzer: seine Rolle im Schema (/.<view>.<role>: die Wurzel) und sein Schlüssel
+    reader:  { roles: [ /.shop.reader ],  keys: [ { name: reader,  value: $READER_KEY } ] }
+    backend: { roles: [ /.shop.backend ], keys: [ { name: backend, value: $BACKEND_KEY } ] }
 authentication:
   adapter: local
   type: apikey
   header: X-Api-Key
-  keys:                                # each key names its roles
-    - { name: reader,  value: $READER_KEY,  roles: [ reader ] }
-    - { name: backend, value: $BACKEND_KEY, roles: [ backend ] }
 scripts:
   enabled: true
 transports:
@@ -100,9 +112,10 @@ transports:
     port: 9090
 ```
 
-- **Zwei Rollen und zwei Schlüssel:** die Rolle `reader` darf nur lesen; `backend` darf außerdem schreiben, Skripte
-  ausführen, Warteschlangen nutzen und importieren. Jeder Schlüssel nennt seine Rollen: was ein Schlüssel darf, ist
-  immer das, was seine [Rollen](Security.md#roles) ihm geben.
+- **Zwei Benutzer, jeder mit seinem Schlüssel:** `reader` hat die Rolle `shop.reader` des Schemas, die nur liest;
+  `backend` die Rolle `shop.backend`, die auch schreibt, und das Gateway fügt ihr die Aktionen hinzu, Skripte
+  auszuführen, Warteschlangen zu nutzen und zu importieren. Was ein Benutzer liest und schreibt, sagt seine
+  [Rolle von λORM](Security.md#roles); das Gateway fügt hinzu, was λORM nicht kennt.
 - **Vier Transporte:** REST auf 8080, MCP auf 8081, WebSocket auf 8083 und `management` auf 9090: die API der IDE,
   die nur die IDE erreicht (er wird nicht veröffentlicht).
 - **Die Variablen des Schemas:** Jedes Schema erhält zu seiner Sicherheit nur seine eigenen Variablen; `env` übergibt
@@ -124,7 +137,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:5.0.0
+    image: flaviorita/data-gateway:6.0.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -140,7 +153,7 @@ services:
       - "${WS_PORT:-8083}:8083"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.5.0
+    image: flaviorita/data-gateway-ide:1.6.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -185,7 +198,7 @@ add foreign key Order Details_product_FK
 
 ## 4. Die Daten importieren, über die REST API {#4-import-the-data-through-the-rest-api}
 
-Der Import erfordert die Berechtigung `stageImport`, daher kann `reader` es nicht:
+Der Import erfordert die Aktion `stage.import`, daher kann `reader` es nicht:
 
 ```sh
 curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-demo-key" \
@@ -193,7 +206,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-d
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stageImport\" permission" }
+{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stage.import\" permission" }
 ```
 
 `backend` dagegen schon (die Antwort ist `204`, und der Import hinterlässt eine Audit-Zeile im Log):
@@ -242,7 +255,7 @@ curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: reader
 }
 ```
 
-## 6. Schreiben und die Berechtigungen {#6-write-and-the-permissions}
+## 6. Schreiben und die Rollen {#6-write-and-the-permissions}
 
 Eine schreibende Abfrage mit `reader`:
 
@@ -252,11 +265,14 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "C
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"write\" permission" }
+{ "error": "ForbiddenError", "message": "\"reader\" may not write Products (shop.reader, stage default)" }
 ```
 
-Das Gateway hat sie **abgelehnt, bevor sie die Datenbank erreichte**, weil die Abfrage kein Select ist. Mit `backend`
-liefert sie die Anzahl der aktualisierten Zeilen, `1`, und hinterlässt eine Audit-Zeile.
+Das Gateway hat sie **abgelehnt, bevor sie die Datenbank erreichte**, weil die Rolle `shop.reader` `Products` nicht
+schreibt. Mit `backend` liefert sie die Anzahl der aktualisierten Zeilen, `1`, und hinterlässt eine Audit-Zeile.
+
+Ein Lesen liefert die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist (seit 6.0.0, mit λORM 5); `"options":
+{ "includeNull": true, "includeEmpty": true }` behält sie ([REST](Rest.md#execute)).
 
 ## 7. Ein Skript: mehrere Abfragen in einer Transaktion {#7-a-script-several-queries-in-one-transaction}
 
@@ -295,7 +311,7 @@ Client zu generieren, ist `http://localhost:8080/openapi.json`.
   Eingegebene an).
 
 **Testen** sagt, wer der Key ist; **Verbinden** fügt die Verbindung hinzu. Ihre Seite zeigt, wer der Key dort ist:
-seine Rollen mit ihren Berechtigungen. Seine REST API, sein WebSocket und sein MCP lassen sich unter
+seine Rolle im Schema, was sie liest und schreibt, und seine Aktionen. Seine REST API, sein WebSocket und sein MCP lassen sich unter
 **Administration › Werkzeuge** im Explorer ausprobieren.
 
 Links der **Explorer**: die Verbindung, ihr Schema, die Domäne, ihre Entitäten mit ihren Eigenschaften und Beziehungen. Wählen Sie
@@ -338,8 +354,8 @@ Mit [Claude Code](https://claude.com/claude-code):
 claude mcp add --transport http northwind http://localhost:8081/mcp --header "X-Api-Key: reader-demo-key"
 ```
 
-Fragen Sie ihn dann zum Beispiel: *„Wie viele Produkte hat jede Kategorie?“*. Der Agent sieht die Tools, die die
-Zugangsdaten `reader` verwenden dürfen (`orm_execute`, `orm_plan`, `schema_domain`, …; nicht die schreibenden), mit der
+Fragen Sie ihn dann zum Beispiel: *„Wie viele Produkte hat jede Kategorie?“*. Der Agent sieht die Tools, die der
+Benutzer `reader` verwenden darf (`orm_execute`, `orm_plan`, `schema_domain`, …; nicht die schreibenden), mit der
 Domäne von northwind in ihren Beschreibungen, und antwortet mit einer Abfrage wie:
 
 ```json
@@ -384,7 +400,8 @@ customers, err := gw.Execute(ctx, "Customers.filter(p => p.country == country).m
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](ClientNode.md) und [Go](ClientGo.md). Die Nachrichten:
+Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
+[C#](ClientCSharp.md) und [Java](ClientJava.md). Die Nachrichten:
 [WebSocket API](WebSocket.md).
 
 ## 12. Beenden {#12-stop-it}
@@ -396,5 +413,5 @@ docker compose down            # keeps nothing: the database is in the container
 ## Nächste Schritte {#next-steps}
 
 - Mehrere Schemas, jedes mit eigener Route, und die Umgebung jedes Schemas: [Konfiguration](Configuration.md#schemas).
-- Zugangsdaten pro Schema oder pro Transport, das Audit, die Limits: [Sicherheit](Security.md).
+- Benutzer und ihre Rollen, das Audit, die Limits: [Sicherheit](Security.md).
 - Jede REST-Methode: [REST API](Rest.md). Produktion: [Betrieb](Operations.md).

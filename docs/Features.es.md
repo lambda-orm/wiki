@@ -52,7 +52,8 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 
 - Un [esquema](schema/Schema.md) en YAML o JSON que desacopla el dominio de la infraestructura.
 - [Mappings](schema/SchemaDefinition.md) entre el dominio y las bases de datos, y
-  [herencia de entidades](schema/SchemaExample-Extend.md) (`extends`).
+  [herencia de entidades](schema/SchemaExample-Extend.md) (`extends`, de una o varias
+  entidades; las abstractas en `domain.abstracts`).
 - [Variables de entorno](schema/SchemaDefinition-EnvironmentVariables.md) para las conexiones y los secretos.
 - Índices, claves únicas, restricciones, valores por defecto y propiedades calculadas, escritos como
   [expresiones](schema/SchemaDefinition-Expressions.md) de [3xpr](https://www.npmjs.com/package/3xpr).
@@ -68,7 +69,7 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 - [Roles](schema/Roles.md): qué lee y escribe cada rol de una vista, qué filas y qué propiedades; se verifica al
   construir la sentencia y se ve en `orm.plan`.
 - [Contexto y filtros de filas](schema/Context.md): quién ejecuta una consulta y las filas que ve cada vista.
-- El [Data Gateway](data-gateway/Security.md): credenciales con permisos y una auditoría de cada escritura.
+- El [Data Gateway](data-gateway/Security.md): usuarios con los roles de las vistas de λORM y una auditoría de cada escritura.
 
 ## Sincronización y migraciones {#synchronization-and-migrations}
 
@@ -95,10 +96,11 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 - El [Data Gateway](data-gateway/index.md) (imagen Docker `flaviorita/data-gateway`):
     - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) y [MCP](data-gateway/Mcp.md) para agentes
       de IA, con varios esquemas por instancia;
-    - [credenciales con permisos](data-gateway/Security.md), auditoría de escrituras, métricas y health checks.
+    - [usuarios y sus roles](data-gateway/Security.md), auditoría de escrituras, métricas y health checks.
 - El [IDE](ide/index.md) del Data Gateway (Docker o escritorio): conexiones, explorador, formularios de entidades,
   consultas con autocompletado, diagramas y administración; sus componentes de React son
   [`@lambdaorm/ui`](ide/Embedding.md).
 - [Clientes](data-gateway/Clients.md):
+    - los clientes del gateway en Node, Go, Rust, C# y Java: una API por REST, WebSocket y MCP;
     - el cliente de Node.js (`@lambdaorm/client`, REST o WebSocket), con la interfaz de la librería;
     - otros lenguajes: generar un cliente a partir del documento OpenAPI 3 del Data Gateway.

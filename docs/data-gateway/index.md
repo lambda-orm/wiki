@@ -15,8 +15,9 @@ databases of different engines). The Data Gateway publishes that schema so that:
 - an **AI agent** explores the domain and queries it through MCP, knowing the entities and the language;
 - a **person** explores the schemas, reads each entity as a form, tries queries and draws diagrams in its IDE;
 
-and so that **who can do what** is decided in one place, the same for all of them: each credential has roles, and its roles the
-permissions, and every change is audited.
+and so that **who can do what** is decided in one place, the same for all of them: each user has, in each schema, a
+role of a view of λORM, which says what it reads and writes, the gateway adds to it its stages and actions, and every
+change is audited.
 
 ## Scope
 
@@ -29,8 +30,9 @@ permissions, and every change is audited.
 - Every operation of λORM: queries (`execute`, `plan`, `metadata`, `model`, `parameters`, `constraints`), scripts
   (several queries in one transaction), queued executions (Kafka), the schema and its model, and stages (export,
   import).
-- **Authentication** (API key, bearer token, basic) and **permissions** per credential (`read`, `write`, `script`,
-  `queue`, `stageImport`), globally, per transport or per schema.
+- **Authentication** (API key, bearer token, basic, the JWT of an identity provider), globally, per transport or per
+  schema, and **authorization** by user: its [roles of the views of λORM](Security.md#roles) decide entities, rows and
+  properties; the gateway adds stages and actions (`script`, `queue`, `stage.import`, …).
 - **Administration** of the workspaces through `management`: schemas created, edited (as YAML or element by element)
   and removed, the variables of their connections, and the commands of the CLI (`push`, `pull`, `import`, …) with a
   preview, under permissions of their own; the schemas reload without restarting the gateway.
@@ -46,9 +48,10 @@ permissions, and every change is audited.
 - It doesn't define the domain nor migrate the databases: that is the [schema](../schema/SchemaDefinition.md) and the
   [CLI](../cli/index.md) (`push`, `pull`, …).
 - It doesn't accept SQL: only λORM queries, translated for each source.
-- It keeps no users of its own: who comes in is a key of its configuration or a token of your identity provider
-  ([JWT / OIDC](Security.md#jwt)), and what each one may do, its [roles](Security.md#roles).
-- Without the `workbenchWrite` permission, the IDE keeps what is saved in each browser.
+- It doesn't replace your identity provider: who comes in is a [user](Security.md#users) of its configuration (a key,
+  a password) or a token of your identity provider ([JWT / OIDC](Security.md#jwt)), and what each one may do, its
+  [roles](Security.md#roles).
+- Without the `workbench.write` action, the IDE keeps what is saved in each browser.
 
 ## Description
 
@@ -61,7 +64,7 @@ themselves stay in their λORM workspaces (`lambdaORM.yaml`).
 
 Inside, a **supervisor** starts and watches the workers. The **edge worker** listens on the ports of the transports,
 authenticates each request and sends it, by a direct channel, to the **worker of the schema**, which checks the
-permissions, runs the operation with λORM against its databases and audits it. A heavy query in one schema doesn't
+role and its actions, runs the operation with λORM against its databases and audits it. A heavy query in one schema doesn't
 slow down another; a schema whose database is down answers `503` and is retried, while the others keep working.
 
 ### Concepts
@@ -71,18 +74,18 @@ slow down another; a schema whose database is down answers `503` and is retried,
 | **Schema** | a λORM workspace (a folder with `lambdaORM.yaml`): domain, sources, mappings, stages; served at a route |
 | **Route** | where a schema is reached: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; a single schema can be at the root |
 | **Transport** | a way in, on its own port: `http`, `mcpHttp`, `mcpWebSocket`, `webSocket`, and `management` (the IDE's) |
-| **Credential** | a key, token or user with a **name** and **permissions**; sent by the client in each request |
-| **Permission** | `read`, `write`, `script`, `queue`, `stageImport`: what the credential can do, on every transport; the administration has its own (`schemaRead`, `ddl`, …), never given by default |
+| **User** | a name with its **roles**, its context and its keys or password (or the claims of a token); the client sends its credential in each request |
+| **Role** | in a schema, a role of a view of λORM (`crm.company`): what it reads and writes; the gateway adds its stages and its actions (`script`, `queue`, `stage.import`, `domain.write`, …); the administration has roles of its own (`roles`, `persist`, …) |
 | **Stage** | a λORM scenario of a schema (which sources hold which entities); chosen with `options.stage` |
 | **Worker** | where a schema runs: a thread or a process of its own |
 
 ### A request, step by step
 
 1. A client sends `POST /iot/v1/execute` with `X-Api-Key: …` and `{ "query": "Orders.filter(…)", "data": {…} }`.
-2. The `http` transport finds the credential (`agent`, whose role gives `[read]`) and the schema `iot/v1`.
-3. The schema's worker analyses the query: it only selects, so `read` is enough.
+2. The `http` transport finds the user (`agent`, whose role in `iot/v1` is `iot.reader`) and the schema `iot/v1`.
+3. The schema's worker analyses the query: it only selects `Orders`, which its role reads.
 4. λORM translates it for each source of the stage, runs it and joins the results.
-5. The answer goes back as JSON. Had it written data, the credential would have needed `write`, and the operation
+5. The answer goes back as JSON. Had it written data, its role would have needed to write `Orders`, and the operation
    would have left an audit line.
 
 ## In this section
@@ -93,9 +96,9 @@ slow down another; a schema whose database is down answers `503` and is retried,
 - [REST API](Rest.md): every method of the `http` transport, with examples.
 - [MCP](Mcp.md): the tools, resources and transports for AI agents.
 - [WebSocket API](WebSocket.md): the JSON-RPC methods and the notifications.
-- [Security](Security.md): authentication, permissions, audit, limits and errors.
+- [Security](Security.md): authentication, users, roles and actions, audit, limits and errors.
 - [Administration](Admin.md): the workspaces edited from the IDE, the commands, the concurrency.
 - [UI](../ide/index.md): the IDE: connections, explorer, entity forms, queries, saved queries and diagrams.
-- [Clients](Clients.md): `@lambdaorm/client`, the CLI and the OpenAPI document.
+- [Clients](Clients.md): Node, Go, Rust, C# and Java, `@lambdaorm/client`, the CLI and the OpenAPI document.
 - [Operations](Operations.md): Docker, Kubernetes, health, metrics and logs.
 - [Change log](CHANGELOG.md)

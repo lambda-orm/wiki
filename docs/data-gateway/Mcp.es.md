@@ -19,7 +19,7 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 
 | Herramienta | Argumentos | Equivalente REST | Permiso | Indicación |
 | --- | --- | --- | --- | --- |
-| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) o `write` | solo lectura con `read`; destructiva con `write` |
+| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) o `write`, por entidad | solo lectura con `read`; destructiva con `write` |
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destructiva |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructiva |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | solo lectura |
@@ -40,26 +40,29 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `schema_search` | `text` | `GET /search?q=` | `read` | solo lectura |
 | `schema_describe` | `entities` | `GET /describe?entities=` | `read` | solo lectura |
 | `stage_exists` | `stage` | `GET /stages/{stage}/exists` | `read` | solo lectura |
-| `stage_export` | `stage` | `GET /stages/{stage}/export` | `read` | solo lectura |
-| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stageImport` | destructiva |
+| `stage_export` | `stage` | `GET /stages/{stage}/export` | `stage.export` | solo lectura |
+| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructiva |
 | `gateway_version` | — | `GET /version` | `read` | solo lectura |
 | `gateway_health` | — | `GET /health` | `read` | solo lectura |
-| `admin_schema_get` | — | `GET /admin/workspaces/{ruta}/schema` | `schemaRead` | solo lectura |
-| `admin_schema_validate` | `text` | `POST /admin/validate` | `schemaRead` | solo lectura |
-| `admin_stage_fetch` | `stage?` | `fetch` | `schemaRead` | solo lectura |
+| `admin_schema_get` | — | `GET /admin/workspaces/{ruta}/schema` | `config.read` | solo lectura |
+| `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | solo lectura |
+| `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | solo lectura |
 
 Las tools `admin_*` existen solo cuando el transporte `management` está expuesto ([Administración](Admin.md#over-mcp)); escribir no se ofrece por MCP.
 
-- **`tools/list` muestra a cada credencial solo las herramientas que puede usar.** Sin `script`, `orm_execute_script` no
-  aparece; con solo `read`, `orm_execute` se describe como "read-only queries with this credential".
+- **`tools/list` muestra a cada usuario solo las herramientas que puede usar.** Sin `script`, `orm_execute_script` no
+  aparece; cuando su rol no escribe nada, `orm_execute` se describe como "read-only queries with this credential".
 - Las indicaciones (`readOnlyHint`, `destructiveHint`) no bloquean nada: le dicen al cliente qué herramientas modifican datos,
-  para que pueda pedir confirmación. Lo que bloquea son los [permisos](Security.md#permissions).
+  para que pueda pedir confirmación. Lo que bloquea es el [rol y sus acciones](Security.md#permissions).
 - Las mismas reglas que en REST: `orm_execute_script` falla si los scripts están deshabilitados; `orm_execute_queued`, si el esquema no tiene
   cola.
 - `mcp.tools.include` / `exclude` (globales o por esquema) restringen aún más la lista, por ejemplo
   `exclude: [ orm_execute_script, stage_import ]` (o `query_<name>`).
-- Con una [vista](Security.md#views) (4.1.0), las descripciones y los recursos llevan el dominio **de esa vista**: a un
-  agente no se le habla de lo que no puede ver.
+- Las descripciones y los recursos llevan el dominio **del [rol](Security.md#views) de quien llama** (4.1.0 su vista,
+  6.0.0 su rol de λORM): a un agente no se le habla de lo que no puede ver.
+- Las `options` de `orm_execute` y `orm_plan` son las de REST: `includeNull` e `includeEmpty` (6.0.0) conservan las
+  propiedades que son `null`, `""` o `[]` ([REST](Rest.md#execute)); `view` y `context` como en
+  [Seguridad](Security.md#choice).
 
 ### Consultas con nombre y herramientas curadas {#named-queries}
 
@@ -79,8 +82,8 @@ orm:
 ```
 
 Con `freeQueries: false` un agente tiene solo las consultas con nombre y las herramientas del esquema (`schema_*`): lo
-que puede ejecutar es lo que el esquema declara. Las herramientas se listan en la vista de quien llama, y una consulta
-que escribe solo a una credencial con `write`.
+que puede ejecutar es lo que el esquema declara. Las herramientas se listan en el rol de quien llama, y una consulta
+que escribe solo a un rol que escribe.
 
 ### Esquemas grandes {#large-schemas}
 
@@ -106,7 +109,7 @@ descripción da los nombres de las entidades y apunta a dos herramientas, para q
 
   Se aplica solo a MCP y después de ejecutarse la consulta: protege el contexto del modelo. La base de datos está protegida por
   `server.maxResponseBytes` y `server.timeout`.
-- Un error de λORM (sintaxis, una entidad desconocida, una restricción, un script deshabilitado) o un permiso que falta responde
+- Un error de λORM (sintaxis, una entidad desconocida, una restricción, un script deshabilitado) o una acción o un acceso que falta responde
   `isError: true` con el mensaje, para que el modelo pueda leerlo y corregir la consulta.
 - El error viene también en `structuredContent`: `{ error, status, code?, message, suggestions? }`, el status y el código
   de la base de datos que respondería REST, y para un nombre que no existe los más cercanos.
@@ -125,11 +128,11 @@ Desde 4.3.0, las escrituras de un agente pueden [esperar a una persona](Security
 la herramienta responde al instante que la escritura está pendiente, y `approval_status` dice después si se aprobó y
 su resultado.
 
-No hay un modo de solo lectura del transporte: lo que un agente puede hacer lo deciden **los roles de su credencial**. Un
-agente que solo consulta recibe una credencial cuyo rol tiene `[ read ]`: puede ejecutar selects pero no escribir, ejecutar scripts, encolar ni
+No hay un modo de solo lectura del transporte: lo que un agente puede hacer lo deciden **los roles de su usuario**. Un
+agente que solo consulta recibe un usuario cuyo rol de λORM solo lee, sin acciones: puede ejecutar selects pero no escribir, ejecutar scripts, encolar ni
 importar, por ningún transporte. Además: `schemas[].transports` para dejar un esquema fuera de MCP, `mcp.tools.exclude`, las indicaciones
 y los permisos del usuario de la base de datos (la garantía de fondo). Cada escritura que hace un agente queda
-[auditada](Security.md#audit) con el nombre de su credencial y `"transport": "mcpHttp"`.
+[auditada](Security.md#audit) con el nombre de su usuario y `"transport": "mcpHttp"`.
 
 ## Transportes {#transports}
 

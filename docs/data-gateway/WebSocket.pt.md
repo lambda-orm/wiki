@@ -73,7 +73,8 @@ Os `params` são o corpo (ou os parâmetros de rota) do método REST equivalente
 | `subscribe.query` (4.2.0) | `query` ou `name`, `data?` | `GET /subscribe?query=` / `?name=` |
 | `unsubscribe` (4.2.0) | `subscription` | — |
 
-As [permissões](Security.md#permissions) são as mesmas do REST.
+As [permissões](Security.md#permissions) e as `options` são as mesmas do REST: `includeNull` e
+`includeEmpty` (6.0.0) mantêm as propriedades que são `null`, `""` ou `[]` ([REST](Rest.md#execute)).
 
 ## Notificações {#notifications}
 

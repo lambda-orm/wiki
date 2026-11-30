@@ -73,7 +73,8 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `subscribe.query` (4.2.0) | `query` or `name`, `data?` | `GET /subscribe?query=` / `?name=` |
 | `unsubscribe` (4.2.0) | `subscription` | — |
 
-The [permissions](Security.md#permissions) are the same as in REST.
+The [permissions](Security.md#permissions) and the `options` are the same as in REST: `includeNull` and
+`includeEmpty` (6.0.0) keep the properties that are `null`, `""` or `[]` ([REST](Rest.md#execute)).
 
 ## Notifications
 

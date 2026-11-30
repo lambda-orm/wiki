@@ -99,6 +99,6 @@ lines), **Create**. The boxes are laid out by themselves; drag them and **Save**
 
 - The connection page: its sessions, and the REST API, WebSocket and MCP of the gateway in tabs
   ([Connections](Connections.md)).
-- Administering the schemas from the IDE needs a credential with `schemaRead` and `schemaWrite`
-  ([Administration](Administration.md)).
+- Administering the schemas from the IDE needs a credential with the permissions of their sections (`config.read`,
+  `domain.write`…) ([Administration](Administration.md)).
 - A web IDE for a team, next to the gateways ([Deploying](Deploying.md)).

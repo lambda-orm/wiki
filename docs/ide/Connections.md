@@ -61,51 +61,92 @@ writes that wait are in its [Administration](#administration)):
 
 - **The form** above, with **Save** (saving it unchanged connects it again, after a revocation) and **Remove**, which
   asks first and removes it from the IDE only: nothing is removed from the gateway, and its tabs close.
-- **Who I am here** (data-gateway 5.0, `GET /admin/me`): the user of the credential, its context and each of its roles
-  as it applies, with its permissions, its schemas and, in each one, its views and stages (the one used when nothing is
-  chosen, marked). In each schema the permissions are those of the roles that allow the view and the stage chosen. A
-  role the gateway doesn't have says *unknown: it gives nothing*. With a gateway before 5.0, its name and permissions.
+- **Who I am here** (data-gateway 5.0, `GET /admin/me`): the user of the credential (and how it came in), its context
+  and its **Roles of the administration**; then, by schema, the **View.role** it works with (`crm.company`, *view
+  crm, role company*, and its other roles there), the **Stage in use**, its **Stages** and its **Actions**. With
+  data-gateway 6.0 the view.role and the stage are those chosen in the [tab of the schema](Administration.md#the-schema-tab)
+  (else its first role, by name, and the first stage of that role). A role the gateway doesn't have says *unknown: it
+  gives nothing*. With a gateway before 5.0, its name and permissions.
 
 ## Its administration {#administration}
 
-**Since IDE 1.5.0, with data-gateway 5.0.** In the explorer, each connection has the node **Administration** above its
-**Schemas**, with what its credential may administer; what needs a permission it doesn't have doesn't show:
+**Since IDE 1.5.0, with data-gateway 5.0** (the tree as below since IDE 1.6.0, with data-gateway 6.0). In the
+explorer, each connection has the node **Administration** above its **Schemas**, with what its credential may
+administer; what needs a permission it doesn't have doesn't show:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administration
-│  ├─ Roles                    (roles)        each role a node: Edit, Remove
-│  ├─ Access                   (roles)
+│  ├─ Users  +                 (roles)        each user a node
+│  ├─ Security                 (roles)
+│  │  ├─ Authentication        how one comes in
+│  │  └─ Authorization
+│  │     ├─ Roles  +           the roles of the administration, each one a node
+│  │     ├─ Roles by schema    each schema: its roles of λORM, with what the gateway adds to them  +
+│  │     └─ Permissions        the actions there are and who has them
+│  ├─ Activity
+│  │  ├─ Sessions
+│  │  └─ Writes that wait
+│  ├─ Observability            (observability)   Metrics · Logs · Traces
 │  ├─ Persist                  (roles or persist)
 │  │  ├─ Config                its lambdaORM.yaml, in Monaco
 │  │  └─ Connection            (persist)
-│  ├─ Sessions
-│  ├─ Writes that wait         (approve)
-│  ├─ Tools                    REST API · WebSocket · MCP
-│  └─ Observability            (observability)   Metrics · Logs · Traces
+│  └─ Tools                    REST API · WebSocket · MCP
 └─ Schemas
    └─ /
 ```
 
+A click on the name of a node with a page opens it; its chevron unfolds it. A schema has no **Security** node of its
+own any more: its roles are in **Roles by schema**, and its roles of λORM in its views ([Administration](Administration.md#views-and-roles)).
+Everything under **Users** and **Security** needs `roles`; a change applies at once, and nobody gives a role or an
+action it doesn't have. What comes from the configuration of the gateway and is changed here is kept in its state and
+wins over the configuration; **Back to the configuration** undoes it. Each page has **Its changes**: who changed what
+and when. See [Security](../data-gateway/Security.md).
+
+### Users {#users}
+
+**Users** lists the users of the gateway: **User**, **Roles**, **Password** and how many **API keys**, and whether
+each one is *of the configuration* or *of the administration*. **+ Add a user** opens a new one; each user is a node
+of its own, with **Edit**, **Remove** and **Back to the configuration**:
+
+- **Its roles in each schema**: by schema, its roles of λORM (`view.role`), or *no role: nothing in this schema*.
+  Editing, each schema has a check for each of its roles of λORM, and for the wildcards: `*` (every view and every role
+  of the schema, `default.owner` too) and `<view>.*` (every role of that view). With several, it works with the first
+  by name unless it chooses another in the tab of the schema.
+- **Roles of the administration**: a check for each one.
+- **Context**: one by line, `variable: value` (what the `readExp` and `writeExp` of its roles read).
+- **New password** (or **Without a password**), the **API keys** it keeps, and **Why (optional)**.
+- **Create a key**: a name, and its value, shown only once: copy it.
+
+A token of an identity provider brings its user and its roles in its claims: its user need not be here. See
+[users](../data-gateway/Security.md#users).
+
 ### Roles {#roles}
 
-**Permissions by role:** a role by row and a permission by column (the configuration and the state together), with its
-schemas. **+ Add a role** opens a new one. Each role is a node of its own: all it gives, its permissions and, by schema,
-its views and stages with the defaults marked, where it comes from (*its configuration*, or who changed it and when),
-with **Edit** and **Remove**.
+**Security › Authorization** has three nodes:
 
-**Edit** has a box per permission (those its configuration gives, checked and fixed: what is saved extends a role of
-the configuration, never takes from it), its **Schemas** (none: every schema) and, for each schema chosen, its views
-and stages to check with its **Default view** and **Default stage**, **Most rows**, *Its writes wait for a person to
-approve them* and **Why (optional)**. A role *locked* in the configuration can't be extended; a role that 4.4 kept for
-one schema is marked *of one schema (4.4): it doesn't apply; remove it*. **Its changes** says who changed what and when.
-See [roles](../data-gateway/Security.md#roles).
+- **Roles**: the **Roles of the administration**, a role by row and an action of the gateway by column (`roles`,
+  `observability`, `persist`, `schema.admin`, `session.admin`). **+ Add a role** opens a new one; each role is a node,
+  with a box per action, **Edit**, **Remove** and **Back to the configuration**. They give nothing in the data of a
+  schema.
+- **Roles by schema**: a node per schema, with **+ Add a role** and its roles. Its page lists, by role of λORM
+  (`view.role`, or a view for each of its roles without an entry), what the gateway adds to it: its **Stages**, its
+  **Actions** and its **Most rows**; `default` (`default.owner`) has everything and can't be changed. **Roles of λORM
+  without an entry** work in the stage of the schema, without actions; a click on one opens it, and its **Edit** gives
+  it an entry. The page of a role:
+  its **Stages** (checks; `every stage (*)`; none: the stage of the schema), its **Actions** (a check each, the
+  pointer over one says what it allows: [the permissions of the administration](Administration.md)), **Most rows**,
+  *Its writes wait for a person to approve them* and **Why (optional)**. What the role reads and writes is in the
+  `lambdaORM.yaml` of the schema ([Roles](../schema/Roles.md)), edited in its view.
+- **Permissions**: the actions there are, **Of the gateway (roles of the administration)**, each with what it does and
+  the **Roles that have it**, and **Of a schema (roles of a schema)**.
 
-### Access {#access}
+### Authentication {#access}
 
-**Access: keys and tokens:** who may come in, as the configuration says it (`GET /admin/access`): by **Where**
-(*everywhere*, a transport, a schema) each **Method** and **Credential** with its roles and its **Context**; a method
-`jwt` says its issuer and the claim of its roles. Never a secret.
+**Security › Authentication**: how one comes in, as the configuration says it (`GET /admin/access`): by **Where**
+(*everywhere*, a transport, a schema) each **Method** and its **Credential** (the users, or for `jwt` its issuer and
+the claims of its user and its roles) with its **Context**. Never a secret: the keys and the passwords are of the
+users.
 
 ### Persist {#persist}
 
@@ -173,7 +214,7 @@ keeps the token in that tab of the browser, and every request carries it, never 
 browser or computer), each with its client, its address, what it is looking at (its schema and its active tab), its
 last activity and when it ends. **Close** closes one; **Close the others**, all but this one.
 
-With `sessionAdmin`, **Active sessions** lists every session of the gateway by credential: **Revoke** one, or **Revoke
+With `session.admin`, **Active sessions** lists every session of the gateway by credential: **Revoke** one, or **Revoke
 all** of a credential (asked first; on yours, this session stays).
 
 ![Sessions](images/ide-connection-sessions.png)

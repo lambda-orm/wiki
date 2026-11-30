@@ -64,53 +64,94 @@ Sitzungen und wartenden Schreibvorgänge sind in ihrer [Administration](#adminis
 - **Das Formular** oben, mit **Speichern** (unverändert gespeichert verbindet es erneut, nach einem Widerruf) und
   **Entfernen**, das vorher fragt und sie nur aus der IDE entfernt: im Gateway wird nichts entfernt, und ihre Tabs
   schließen sich.
-- **Wer ich hier bin** (data-gateway 5.0, `GET /admin/me`): der Benutzer der Zugangsdaten, sein Kontext und jede seiner
-  Rollen, wie sie gilt, mit Berechtigungen, Schemas und in jedem seinen Views und Stages (markiert, was ohne Wahl
-  benutzt wird). In jedem Schema sind die Berechtigungen die der Rollen, die die gewählte View und den gewählten Stage
-  erlauben. Eine Rolle, die das Gateway nicht hat, sagt *unbekannt: gibt nichts*. Mit einem Gateway vor 5.0 sein Name
-  und seine Berechtigungen.
+- **Wer ich hier bin** (data-gateway 5.0, `GET /admin/me`): der Benutzer der Zugangsdaten (und wie er hereinkam), sein
+  Kontext und seine **Rollen der Administration**; dann, pro Schema, die **Sicht.Rolle**, mit der er arbeitet
+  (`crm.company`, *Sicht crm, Rolle company*, und seine anderen Rollen dort), die **Stage in Verwendung**, seine
+  **Stages** und seine **Aktionen**. Mit data-gateway 6.0 sind View.Rolle und Stage die im
+  [Tab des Schemas](Administration.md#the-schema-tab) gewählten (sonst seine erste Rolle, nach Name, und der erste Stage
+  dieser Rolle). Eine Rolle, die das Gateway nicht hat, sagt *unbekannt: gibt nichts*. Mit einem Gateway vor 5.0 sein
+  Name und seine Berechtigungen.
 
 ## Ihre Administration {#administration}
 
-**Seit IDE 1.5.0, mit data-gateway 5.0.** Im Explorer hat jede Verbindung den Knoten **Administration** über ihren
-**Schemas**, mit dem, was ihre Zugangsdaten verwalten dürfen; was eine fehlende Berechtigung braucht, wird nicht gezeigt:
+**Seit IDE 1.5.0, mit data-gateway 5.0** (der Baum wie unten seit IDE 1.6.0, mit data-gateway 6.0). Im Explorer hat
+jede Verbindung den Knoten **Administration** über ihren **Schemas**, mit dem, was ihre Zugangsdaten verwalten dürfen;
+was eine fehlende Berechtigung braucht, wird nicht gezeigt:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administration
-│  ├─ Rollen                   (roles)        jede Rolle ein Knoten: Bearbeiten, Entfernen
-│  ├─ Zugang                   (roles)
+│  ├─ Benutzer  +              (roles)        jeder Benutzer ein Knoten
+│  ├─ Sicherheit               (roles)
+│  │  ├─ Authentifizierung     wie man hereinkommt
+│  │  └─ Autorisierung
+│  │     ├─ Rollen  +          die Rollen der Administration, jede ein Knoten
+│  │     ├─ Rollen nach Schema jedes Schema: seine Rollen von λORM, mit dem, was das Gateway ihnen hinzufügt  +
+│  │     └─ Berechtigungen     die vorhandenen Aktionen und wer sie hat
+│  ├─ Aktivität
+│  │  ├─ Sitzungen
+│  │  └─ Wartende Schreibvorgänge
+│  ├─ Observability            (observability)   Metriken · Logs · Traces
 │  ├─ Persistenz               (roles oder persist)
 │  │  ├─ Config                sein lambdaORM.yaml, in Monaco
 │  │  └─ Verbindung            (persist)
-│  ├─ Sitzungen
-│  ├─ Wartende Schreibvorgänge (approve)
-│  ├─ Werkzeuge                REST API · WebSocket · MCP
-│  └─ Observability            (observability)   Metriken · Logs · Traces
+│  └─ Werkzeuge                REST API · WebSocket · MCP
 └─ Schemas
    └─ /
 ```
 
+Ein Klick auf den Namen eines Knotens mit einer Seite öffnet sie; sein Chevron klappt ihn aus. Ein Schema hat keinen
+eigenen Knoten **Sicherheit** mehr: Seine Rollen sind in **Rollen nach Schema**, und seine Rollen von λORM in seinen
+Views ([Verwaltung](Administration.md#views-and-roles)). Alles unter **Benutzer** und **Sicherheit** braucht `roles`;
+eine Änderung gilt sofort, und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des
+Gateways kommt und hier geändert wird, bleibt in seinem Zustand und hat Vorrang vor der Konfiguration; **Zurück zur
+Konfiguration** macht es rückgängig. Jede Seite hat **Seine Änderungen**: wer was wann geändert hat. Siehe
+[Sicherheit](../data-gateway/Security.md).
+
+### Benutzer {#users}
+
+**Benutzer** listet die Benutzer des Gateways: **Benutzer**, **Rollen**, **Passwort** und wie viele **API-Schlüssel**,
+und ob jeder *der Konfiguration* oder *der Administration* ist. **+ Benutzer hinzufügen** öffnet einen neuen; jeder
+Benutzer ist ein eigener Knoten, mit **Bearbeiten**, **Entfernen** und **Zurück zur Konfiguration**:
+
+- **Seine Rollen in jedem Schema**: pro Schema seine Rollen von λORM (`view.role`), oder *keine Rolle: nichts in
+  diesem Schema*. Beim Bearbeiten hat jedes Schema einen Haken für jede seiner Rollen von λORM und für die Platzhalter:
+  `*` (jede View und jede Rolle des Schemas, auch `default.owner`) und `<view>.*` (jede Rolle dieser View). Mit
+  mehreren arbeitet er mit der ersten nach Name, außer er wählt im Tab des Schemas eine andere.
+- **Rollen der Administration**: ein Haken für jede.
+- **Kontext**: eine pro Zeile, `variable: value` (was die `readExp` und `writeExp` seiner Rollen lesen).
+- **Neues Passwort** (oder **Ohne Passwort**), die **API-Schlüssel**, die er behält, und **Warum (optional)**.
+- **Schlüssel erstellen**: ein Name, und sein Wert, nur einmal gezeigt: kopiere ihn.
+
+Ein Token eines Identitätsanbieters bringt seinen Benutzer und seine Rollen in seinen Claims mit: Sein Benutzer muss
+nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
+
 ### Rollen {#roles}
 
-**Berechtigungen nach Rolle:** eine Rolle pro Zeile und eine Berechtigung pro Spalte (Konfiguration und Zustand
-zusammen), mit ihren Schemas. **+ Rolle hinzufügen** öffnet eine neue. Jede Rolle ist ein eigener Knoten: alles, was sie
-gibt, ihre Berechtigungen und pro Schema ihre Views und Stages mit den markierten Standards, woher sie kommt (*seine
-Konfiguration*, oder wer sie wann geändert hat), mit **Bearbeiten** und **Entfernen**.
+**Sicherheit › Autorisierung** hat drei Knoten:
 
-**Bearbeiten** hat ein Kästchen pro Berechtigung (die von der Konfiguration gegebenen, markiert und fest: Gespeichertes
-erweitert eine Rolle der Konfiguration, nimmt ihr nie etwas), ihre **Schemas** (keine: alle Schemas) und für jedes
-gewählte Schema seine Views und Stages zum Ankreuzen mit **Standard-View** und **Standard-Stage**, **Höchstens Zeilen**,
-*Ihre Schreibvorgänge warten auf die Freigabe einer Person* und **Warum (optional)**. Eine in der Konfiguration
-*gesperrte* Rolle lässt sich nicht erweitern; eine Rolle, die 4.4 für ein Schema gespeichert hat, ist markiert *eines
-Schemas (4.4): gilt nicht; entferne sie*. **Ihre Änderungen** sagt, wer was wann geändert hat. Siehe
-[Rollen](../data-gateway/Security.md#roles).
+- **Rollen**: die **Rollen der Administration**, eine Rolle pro Zeile und eine Aktion des Gateways pro Spalte
+  (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`). **+ Rolle hinzufügen** öffnet eine neue;
+  jede Rolle ist ein Knoten, mit einem Kästchen pro Aktion, **Bearbeiten**, **Entfernen** und **Zurück zur
+  Konfiguration**. Sie geben nichts in den Daten eines Schemas.
+- **Rollen nach Schema**: ein Knoten pro Schema, mit **+ Rolle hinzufügen** und seinen Rollen. Seine Seite listet pro
+  Rolle von λORM (`view.role`, oder eine View für jede ihrer Rollen ohne Eintrag), was das Gateway ihr hinzufügt: ihre
+  **Stages**, ihre **Aktionen** und ihre **Höchstens Zeilen**; `default` (`default.owner`) hat alles und kann nicht
+  geändert werden. **Rollen von λORM ohne Eintrag** arbeiten im Stage des Schemas, ohne Aktionen; ein Klick auf eine
+  öffnet sie, und ihr **Bearbeiten** gibt ihr einen Eintrag. Die Seite einer Rolle: ihre **Stages** (Haken;
+  `alle Stages (*)`; keiner: der Stage des Schemas), ihre **Aktionen** (je ein Haken; der Mauszeiger darüber sagt, was
+  sie erlaubt: [die Berechtigungen der Verwaltung](Administration.md)), **Höchstens Zeilen**, *Seine Schreibvorgänge
+  warten, bis eine Person sie genehmigt* und **Warum (optional)**. Was die Rolle liest und schreibt, steht in der
+  `lambdaORM.yaml` des Schemas ([Rollen](../schema/Roles.md)) und wird in ihrer View bearbeitet.
+- **Berechtigungen**: die vorhandenen Aktionen, **Des Gateways (Rollen der Administration)**, jede mit dem, was sie tut,
+  und den **Rollen, die sie haben**, und **Eines Schemas (Rollen eines Schemas)**.
 
-### Zugang {#access}
+### Authentifizierung {#access}
 
-**Zugang: Schlüssel und Tokens:** wer hereinkommt, wie die Konfiguration es sagt (`GET /admin/access`): nach **Wo**
-(*überall*, ein Transport, ein Schema) jede **Methode** und **Anmeldedaten** mit ihren Rollen und ihrem **Kontext**;
-eine Methode `jwt` nennt ihren Aussteller und den Claim ihrer Rollen. Nie ein Geheimnis.
+**Sicherheit › Authentifizierung**: wie man hereinkommt, wie die Konfiguration es sagt (`GET /admin/access`): nach
+**Wo** (*überall*, ein Transport, ein Schema) jede **Methode** und ihre **Anmeldedaten** (die Benutzer, oder bei `jwt`
+ihr Aussteller und die Claims ihres Benutzers und ihrer Rollen) mit ihrem **Kontext**. Nie ein Geheimnis: Die
+Schlüssel und die Passwörter gehören den Benutzern.
 
 ### Persistenz {#persist}
 
@@ -180,7 +221,7 @@ behält das Token in diesem Tab des Browsers, und jede Anfrage trägt es, nie de
 Browser oder Computer), jede mit ihrem Client, ihrer Adresse, was sie gerade ansieht (ihr Schema und ihr aktiver Tab),
 ihrer letzten Aktivität und wann sie abläuft. **Schließen** schließt eine; **Die anderen schließen** alle außer dieser.
 
-Mit `sessionAdmin` listet **Aktive Sitzungen** jede Sitzung des Gateways nach Zugangsdaten: **Widerrufen** eine, oder
+Mit `session.admin` listet **Aktive Sitzungen** jede Sitzung des Gateways nach Zugangsdaten: **Widerrufen** eine, oder
 **Alle widerrufen** von Zugangsdaten (vorher gefragt; bei deinen bleibt diese Sitzung).
 
 ![Sitzungen](images/ide-connection-sessions.png)

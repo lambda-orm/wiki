@@ -101,6 +101,6 @@ sie gelassen wurden ([Diagramme](Diagrams.md)).
 
 - Die Seite der Verbindung: ihre Sitzungen und die REST API, WebSocket und MCP des Gateways in Tabs
   ([Verbindungen](Connections.md)).
-- Die Verwaltung der Schemas aus der IDE braucht Zugangsdaten mit `schemaRead` und `schemaWrite`
-  ([Verwaltung](Administration.md)).
+- Die Verwaltung der Schemas aus der IDE braucht Zugangsdaten mit den Berechtigungen ihrer Abschnitte (`config.read`,
+  `domain.write`…) ([Verwaltung](Administration.md)).
 - Eine Web-IDE für ein Team, neben den Gateways ([Bereitstellen](Deploying.md)).

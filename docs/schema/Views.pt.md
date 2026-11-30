@@ -79,9 +79,13 @@ Uma entidade filha é o destino de uma relação `manyToOne` da entidade (a cole
 composite também entram); por uma relação que não é composite, **apenas essa entidade** (um nível). Para incluir as
 filhas de uma filha que não é composite, nomeie-a também com `childs: true`.
 
+Sobre um **padrão**, `childs` inclui as filhas de **cada** entidade que o padrão encontra:
+`{ name: "Case*", childs: true }` traz `Cases`, `CaseScenes`... e as filhas de cada uma (com as mesmas regras).
+
 - Várias entradas para a mesma entidade (por nome e por padrão) se somam; suas `properties` e seu `filter` são dados
   pela mais específica (o nome exato ganha de um padrão).
-- Um padrão que não encontra nenhuma entidade, ou um nome que não existe, é um `SchemaError`.
+- Um padrão que não encontra nenhuma entidade, ou um nome que não existe, é um `SchemaError`. Um `*` sozinho sobre
+  um domínio sem entidades não é: um schema sem entidades carrega.
 - As entidades abstratas não são consultadas e não precisam ser listadas: a entidade que estende uma tem suas
   propriedades herdadas.
 - Uma visão sem `entities` (uma que só tem `pii` ou papéis) tem todas as entidades do domínio.
@@ -188,6 +192,16 @@ await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm
 dá o domínio da visão ou do papel, e `lambdaorm build --view` gera o modelo e os repositórios de uma visão ou de um
 papel (`--view crm.company`, ou `--view crm --all-roles` para todos; veja [Papéis](Roles.md#generated-code)). Todas
 as visões e papéis são calculados ao carregar o esquema, não na primeira vez que são usados.
+
+`orm.state.getSchemaViews()` lista os nomes que uma consulta pode usar em `options.view`;
+`orm.state.getSchemaViewRoles()` os dá por visão: o nome completo de cada papel, o nome da visão para uma visão sem
+papéis, e a visão `default` sempre com `default.owner`.
+
+```ts
+orm.state.getSchemaViewRoles()
+// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
+//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```
 
 ## O que uma visão não restringe {#what-a-view-does-not-restrict}
 

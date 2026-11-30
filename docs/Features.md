@@ -51,7 +51,8 @@ An overview of what λORM does today, with links to the pages that describe each
 
 - A [schema](schema/Schema.md) in YAML or JSON that decouples the domain from the infrastructure.
 - [Mappings](schema/SchemaDefinition.md) between the domain and the databases, and
-  [entity inheritance](schema/SchemaExample-Extend.md) (`extends`).
+  [entity inheritance](schema/SchemaExample-Extend.md) (`extends`, of one or several
+  entities; the abstract ones in `domain.abstracts`).
 - [Environment variables](schema/SchemaDefinition-EnvironmentVariables.md) for connections and secrets.
 - Indexes, unique keys, constraints, default values and computed properties, written as
   [expressions](schema/SchemaDefinition-Expressions.md) of [3xpr](https://www.npmjs.com/package/3xpr).
@@ -66,7 +67,7 @@ An overview of what λORM does today, with links to the pages that describe each
 - [Roles](schema/Roles.md): what each role of a view reads and writes, which rows and which properties; checked
   when the sentence is built, and visible in `orm.plan`.
 - [Context and row filters](schema/Context.md): who runs a query, and the rows each view sees.
-- The [Data Gateway](data-gateway/Security.md): credentials with permissions, and an audit of every write.
+- The [Data Gateway](data-gateway/Security.md): users with the roles of the views of λORM, and an audit of every write.
 
 ## Synchronization and migrations
 
@@ -93,9 +94,10 @@ An overview of what λORM does today, with links to the pages that describe each
 - The [Data Gateway](data-gateway/index.md) (Docker image `flaviorita/data-gateway`):
     - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) and [MCP](data-gateway/Mcp.md) for AI
       agents, with several schemas per instance;
-    - [credentials with permissions](data-gateway/Security.md), audit of writes, metrics and health checks.
+    - [users and their roles](data-gateway/Security.md), audit of writes, metrics and health checks.
 - The [IDE](ide/index.md) of the Data Gateway (Docker or desktop): connections, explorer, entity forms, queries with
   autocompletion, diagrams and administration; its React components are [`@lambdaorm/ui`](ide/Embedding.md).
 - [Clients](data-gateway/Clients.md):
+    - the clients of the gateway in Node, Go, Rust, C# and Java: one API over REST, WebSocket and MCP;
     - the Node.js client (`@lambdaorm/client`, REST or WebSocket), with the interface of the library;
     - other languages: generate a client from the Data Gateway's OpenAPI 3 document.

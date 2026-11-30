@@ -514,6 +514,9 @@ import path from 'path'
 - As consultas são escritas sobre o modelo do domínio e não dependem da infraestrutura. Um projeto pode começar com uma
   infraestrutura simples e alterá-la depois sem mexer no código.
 - Os ambientes de desenvolvimento, teste e produção podem ter infraestruturas diferentes (stages) com o mesmo código.
+- Desde `@lambdaorm/lib` 5.0.0, uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`: uma linha dos
+  resultados acima tem apenas as propriedades com valor. `includeNull` e `includeEmpty` as mantêm (veja
+  [Valores nulos e vazios](../queries/Select.md#null-and-empty-values)).
 
 Muitos outros casos de uso podem ser resolvidos configurando o esquema e escrevendo consultas. Explore os
 [labs](../labs/index.md) e o restante desta documentação.
