@@ -30,7 +30,7 @@ domain:
   entities:
     - name: string
       abstract: boolean
-      extends: string
+      extends: string | string[]
       singular: string
       view: boolean
       primaryKey: string[]
@@ -69,6 +69,8 @@ domain:
           condition: expression
       observability:
         trace: expression
+  abstracts:              # the same keys as entities
+    - name: string
 application:
   start:
     - name: string
@@ -146,6 +148,8 @@ infrastructure:
                 - name: string
                   read: boolean
                   write: boolean
+                  readExp: expression
+                  writeExp: expression
               description: string
   paths:
     src: string
@@ -187,6 +191,7 @@ infrastructure:
 |----------|--------------------------------|
 | enums    | Los enums del modelo.          |
 | entities | Las entidades del modelo.      |
+| abstracts | Las entidades abstractas: solo se usan como base de otras entidades (ver [Abstract y extends](#abstract-and-extends-in-entity)). |
 
 - Un **enum** se puede usar como tipo de una propiedad.
 - Una **entidad** se define con sus propiedades, relaciones, claves, índices y restricciones.
@@ -248,8 +253,8 @@ Una entidad se define con sus propiedades, relaciones y restricciones.
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
 | name          | Nombre de la entidad. Un nombre con un punto (`Orders.details`) define una [entidad compuesta](SchemaDefinition-Composite.md). | sí |
 | properties    | Propiedades de la entidad.                                                                        | sí       |
-| abstract      | La entidad solo se usa como base para otras entidades (no se crea ninguna tabla para ella).       |          |
-| extends       | Nombre de la entidad cuyas propiedades, clave primaria y relaciones hereda esta entidad.           |          |
+| abstract      | La entidad solo se usa como base para otras entidades (no se crea ninguna tabla para ella). Una entidad de `domain.abstracts` es abstracta sin decirlo. |          |
+| extends       | Nombre de la entidad (abstracta o no) de la que hereda, o una lista de ellas (`[Audited, Located]`). |          |
 | singular      | Nombre en singular, usado para las clases que genera `lambdaorm build` (por defecto se deduce del nombre). |  |
 | view          | La entidad es una vista: push no crea ninguna tabla para ella (ver más abajo).                     |          |
 | primaryKey    | Propiedades de la clave primaria.                                                                 |          |
@@ -289,6 +294,29 @@ domain:
 ```
 
 No hace falta que una entidad sea abstracta para poder extenderla. Ver [Extend](SchemaExample-Extend.md).
+
+Lo que una entidad hereda de las entidades que extiende (desde `@lambdaorm/lib` 5.0.0):
+
+| De la base | En la entidad |
+|------------|---------------|
+| `properties`, `relations` | Las de la base van primero (también en las columnas de una tabla que crea `push`), después las propias de la entidad. Una propiedad o relación que la entidad vuelve a decir cambia solo lo que dice: `{ name: location, target: areas }` conserva el `from`, `entity`, `to` y `weak` de la relación de la base. |
+| `primaryKey`, `uniqueKey` | Los de la base, cuando la entidad no tiene. |
+| `constraints`, `indexes`, `required` | Los de la base, más los de la entidad. El nombre de un índice lleva la tabla como prefijo, así un índice heredado no choca. |
+| `observability.trace` | El de la base, cuando la entidad no tiene. |
+
+- **`extends` puede ser una lista** (`extends: [Audited, Located]`): las bases se heredan en orden, cada una con su
+  propia cadena resuelta antes; una propiedad o relación que tienen dos bases viene de la primera. Una base que no
+  existe, o un ciclo, es un `SchemaError`.
+- `extends` se resuelve **antes** de completar los valores por defecto: lo que la entidad no dice viene de su base, no
+  de un valor por defecto.
+- **`domain.abstracts`** tiene las entidades abstractas, aparte de `domain.entities`: una entidad ahí es abstracta sin
+  `abstract: true`, y `extends` nombra una entidad de cualquiera de las dos listas. `abstract: true` en `entities`
+  sigue funcionando.
+- El schema **completado** conserva las entidades abstractas en `domain.abstracts`, fuera de `domain.entities`. Cada
+  entidad conserva su `extends`, y cada propiedad y relación heredada dice de dónde viene (`inheritedFrom: Audited`).
+- Una lista escrita sin ítems (`properties:` solo, que YAML lee como `null`) está vacía.
+
+Ver [Varias bases y domain.abstracts](SchemaExample-Extend.md#several-bases-and-domainabstracts).
 
 #### Definir una entidad como vista {#set-entity-as-view}
 
@@ -808,6 +836,11 @@ infrastructure:
 ...
 ```
 
+Un mapping de entidad también toma, sin decir `extends`, los mappings de propiedad y los índices de los mappings de
+entidad que se llaman como las entidades del dominio que extiende su entidad, cuando el mapping los tiene: un mapping de
+entidad `Audited` con las columnas de sus propiedades se las da a cada entidad del mapping que extiende `Audited` en el
+dominio. La tabla (`mapping`) se hereda solo cuando el mapping de entidad dice `extends`.
+
 ##### Filtro en el mapping de entidad {#filter-in-entity-mapping}
 
 El filtro de un mapping de entidad se añade a cada select, update y delete de la entidad, a los joins por una relación y a los includes.
@@ -1104,7 +1137,7 @@ infrastructure:
 | Clave      | Descripción                                                                        | Requerido |
 |------------|------------------------------------------------------------------------------------|:--------:|
 | name       | Nombre de una entidad, o un patrón con `*` (`*`, `Device*`, `*Files`).             | sí       |
-| childs     | `true`: incluye también las entidades hijas (las de destino de sus relaciones `manyToOne`; recursivamente por las composite). |  |
+| childs     | `true`: incluye también las entidades hijas (las de destino de sus relaciones `manyToOne`; recursivamente por las composite). Sobre un patrón, las hijas de cada entidad que encuentra. |  |
 | filter     | Las filas de la entidad en la vista: una condición sobre sus propiedades y el [contexto](Context.md), agregada a toda sentencia sobre ella. |  |
 | properties | Las propiedades que incluye. Sin `properties`, todas las del dominio.              |          |
 
@@ -1180,7 +1213,7 @@ Un rol de una vista dice qué entidades, filas y propiedades de la vista lee y e
 | write      | `true`: puede escribirla. |
 | readExp    | Las filas que lee: una condición sobre las propiedades de la entidad y el contexto. Implica `read`. |
 | writeExp   | Las filas que escribe. Implica `write`; sin él, se usa el `readExp`. |
-| properties | Las propiedades a las que accede, cada una con `name` (o un patrón), `read` y `write`. Sin `properties`, todas las de la vista. |
+| properties | Las propiedades a las que accede, cada una con `name` (o un patrón), `read`, `write`, `readExp` (la máscara del rol; implica `read`) y `writeExp` (las filas en que escribe la propiedad; implica `write`). Sin `properties`, todas las de la vista. Ver [Roles](Roles.md#readexp-and-writeexp-of-a-property). |
 
 ```yaml
 infrastructure:

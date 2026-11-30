@@ -79,9 +79,13 @@ A child entity is the target of a `manyToOne` relation of the entity (the collec
 composite child come too); through a relation that isn't composite, **only that entity** (one level). To include the
 children of a child that isn't composite, name it with `childs: true` too.
 
+On a **pattern**, `childs` includes the children of **each** entity the pattern finds: `{ name: "Case*", childs: true }`
+brings `Cases`, `CaseScenes`... and the children of each one (with the same rules).
+
 - Several entries for the same entity (by name and by pattern) add up; its `properties` and `filter` are given by the
   most specific one (the exact name wins over a pattern).
-- A pattern that finds no entity, or a name that doesn't exist, is a `SchemaError`.
+- A pattern that finds no entity, or a name that doesn't exist, is a `SchemaError`. A lone `*` on a domain without
+  entities isn't: a schema without entities loads.
 - Abstract entities aren't queried and don't need to be listed: the entity that extends one has its inherited
   properties.
 - A view without `entities` (one that only has `pii` or roles) has all the entities of the domain.
@@ -187,6 +191,16 @@ await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm
 gives the domain of the view or of the role, and `lambdaorm build --view` generates the model and repositories of a
 view or of a role (`--view crm.company`, or `--view crm --all-roles` for all of them; see [Roles](Roles.md#generated-code)).
 Every view and role is computed when the schema loads, not the first time it is used.
+
+`orm.state.getSchemaViews()` lists the names a query can use in `options.view`; `orm.state.getSchemaViewRoles()` gives
+them by view: the full name of each role, the name of the view for a view without roles, and the view `default` always
+with `default.owner`.
+
+```ts
+orm.state.getSchemaViewRoles()
+// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
+//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```
 
 ## What a view does not restrict
 

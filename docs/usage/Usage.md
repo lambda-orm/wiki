@@ -514,6 +514,9 @@ import path from 'path'
 - Queries are written against the domain model and do not depend on the infrastructure. A project can start with a
   simple infrastructure and change it later without touching the code.
 - Development, test and production environments can have different infrastructures (stages) with the same code.
+- Since `@lambdaorm/lib` 5.0.0, a read leaves out the properties whose value is `null`, `""` or `[]`: a row of the
+  results above has only the properties with a value. `includeNull` and `includeEmpty` keep them (see
+  [Null and empty values](../queries/Select.md#null-and-empty-values)).
 
 Many other use cases can be solved by configuring the schema and writing queries. Explore the
 [labs](../labs/index.md) and the rest of this documentation.

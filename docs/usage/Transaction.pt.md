@@ -35,6 +35,9 @@ await orm.transaction({ stage: 'default' }, async tr => {
   transação** (desde @lambdaorm/lib 3.3.0): todos os stages compartilham as conexões da transação, e o commit ou o
   rollback é feito em conjunto.
 - Uma transação finalizada rejeita execuções posteriores.
+- Uma leitura na transação omite as propriedades cujo valor é `null`, `""` ou `[]`, como `orm.execute`;
+  `includeNull` e `includeEmpty`, nas opções da transação ou de `tr.execute`, as mantêm
+  ([Valores nulos e vazios](../queries/Select.md#null-and-empty-values)).
 
 !!! warning "Aviso"
     Não há commit em duas fases (two-phase commit): com vários bancos de dados, o commit é feito fonte por fonte. Se um

@@ -68,6 +68,8 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - Una vista con roles **exige** un rol (salvo `default`, que es `default.owner`): no hay un acceso "sin rol" que salte
   la autorización. Quien necesita todo usa un rol como `admin` con `"*"`.
 - Los nombres de vistas y roles no pueden tener `.`.
+- `orm.state.getSchemaViewRoles()` da las vistas con sus roles, `[{ view, roles }]`: el nombre completo de cada rol
+  (`crm.company`), el nombre de la vista para una vista sin roles, y la vista `default` siempre con `default.owner`.
 - Las transacciones y los scripts heredan la vista y el rol; los listeners corren con `default.owner`
   ([Vistas](Views.md#the-whole-api)).
 - En la librería, `vista.rol` lo elige quien la llama; en el [Data Gateway](../data-gateway/index.md), el gateway, a
@@ -94,7 +96,7 @@ permite. Una consulta con `view: 'crm.company'` se compila contra él:
 | `write` | `true`: puede escribirla (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
 | `readExp` | El filtro de las filas que lee. Implica `read: true`. |
 | `writeExp` | El filtro de las filas que escribe. Implica `write: true`. |
-| `properties` | Las propiedades a las que accede el rol, cada una con su `read` y su `write`. Sin `properties`, todas las de la vista. |
+| `properties` | Las propiedades a las que accede el rol, cada una con su `read` y su `write` (y su [`readExp` y `writeExp`](#readexp-and-writeexp-of-a-property)). Sin `properties`, todas las de la vista. |
 
 - **`read` y `write` son independientes:** `write` no da `read`. Un rol que escribe sin leer puede insertar, pero un
   `update`/`delete` con un filtro sobre otras propiedades, o un `upsert`, también necesita `read`.
@@ -124,7 +126,9 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 - Viajan como **parámetros**: la sentencia compilada sirve a todos los que usan el rol, y `orm.plan` la muestra con los
   filtros ya agregados. Lo que se ve en el plan es exactamente lo que se envía.
 - Con un rol, un `update` **por clave** que no toca ninguna fila es un `AuthorizationError` (`can't write that row of
-  Orders (or it doesn't exist)`), no un éxito silencioso.
+  Orders (or it doesn't exist)`), no un éxito silencioso. **Por clave** es un filtro que compara cada propiedad de la clave primaria con `==`, con un
+  parámetro (`p.id == id`) o con un literal (`p.id == 2`, `p.id == "o2"`): las dos formas dan el mismo error. Otro
+  filtro (`p.status == "new"`, `p.id != id`) no es por clave: 0 filas, sin error.
 
 ## Las propiedades de un rol {#the-properties-of-a-role}
 
@@ -145,6 +149,31 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 - La clave primaria está siempre (para leer), aunque no se liste.
 - Las propiedades que el rol no ve siguen recibiendo su `default` y su `writeValue` del dominio en un insert (por
   ejemplo `createdBy: context.username`).
+
+### `readExp` y `writeExp` de una propiedad {#readexp-and-writeexp-of-a-property}
+
+```yaml
+- name: Customers
+  read: true
+  write: true
+  properties:
+    - { name: name }
+    - { name: email, readExp: 'lower(email)', writeExp: 'id == context.customer' }
+```
+
+- **`readExp`** de una propiedad en un rol es **la máscara de ese rol**: el valor que lee, una expresión de la fila
+  (como el `readExp` de una propiedad en la [vista](Views.md#properties)). Gana sobre la máscara de la vista para ese
+  rol; los otros roles leen la de la vista (o el valor). Implica `read: true`.
+- **`writeExp`** de una propiedad en un rol son **las filas en que el rol escribe esa propiedad**: una condición, como
+  el `writeExp` de la entidad, que se suma solo a las escrituras que nombran la propiedad. Un `update` que escribe
+  `email` lleva además `id == context.customer` (sobre la fila actual y sobre los valores nuevos); uno que solo escribe
+  `name`, no. Un `insert` que escribe `email` verifica la condición en memoria con la fila nueva. Implica
+  `write: true`.
+- Lo mismo que con el `writeExp` de la entidad: un `update` por clave que el filtro deja sin filas es un
+  `AuthorizationError`, y un `upsert`, `merge` o `bulkMerge` que escribe la propiedad es un `AuthorizationError` (su
+  sentencia no puede aplicar el filtro).
+- `readExp` con `read: false`, o `writeExp` con `write: false`, es un error al cargar el schema. Agregar propiedades
+  nuevas u ocultarlas sigue siendo de la vista.
 
 ## `extends` {#extends}
 

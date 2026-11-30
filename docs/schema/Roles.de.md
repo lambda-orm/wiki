@@ -68,6 +68,9 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - Eine Sicht mit Rollen **verlangt** eine Rolle (außer `default`, das `default.owner` ist): es gibt keinen Zugriff
   „ohne Rolle", der die Autorisierung überspringt. Wer alles braucht, verwendet eine Rolle wie `admin` mit `"*"`.
 - Die Namen von Sichten und Rollen dürfen keinen `.` enthalten.
+- `orm.state.getSchemaViewRoles()` liefert die Sichten mit ihren Rollen, `[{ view, roles }]`: den vollständigen Namen
+  jeder Rolle (`crm.company`), den Namen der Sicht bei einer Sicht ohne Rollen und die Sicht `default` immer mit
+  `default.owner`.
 - Transaktionen und Skripte erben Sicht und Rolle; Listener laufen mit `default.owner`
   ([Sichten](Views.md#the-whole-api)).
 - In der Bibliothek wählt `view.role`, wer sie aufruft; im [Data Gateway](../data-gateway/index.md) das Gateway, aus
@@ -95,7 +98,7 @@ was die Rolle erlaubt. Eine Abfrage mit `view: 'crm.company'` wird gegen sie kom
 | `write` | `true`: sie kann sie schreiben (`insert`, `update`, `delete`, `upsert`, `merge`, `bulkInsert`, `bulkMerge`). |
 | `readExp` | Der Filter der Zeilen, die sie liest. Impliziert `read: true`. |
 | `writeExp` | Der Filter der Zeilen, die sie schreibt. Impliziert `write: true`. |
-| `properties` | Die Eigenschaften, auf die die Rolle zugreift, jede mit ihrem `read` und `write`. Ohne `properties` alle der Sicht. |
+| `properties` | Die Eigenschaften, auf die die Rolle zugreift, jede mit ihrem `read` und `write` (und ihrem [`readExp` und `writeExp`](#readexp-and-writeexp-of-a-property)). Ohne `properties` alle der Sicht. |
 
 - **`read` und `write` sind unabhängig:** `write` gibt kein `read`. Eine Rolle, die schreibt, ohne zu lesen, kann
   einfügen, aber ein `update`/`delete` mit einem Filter über andere Eigenschaften oder ein `upsert` braucht auch
@@ -129,7 +132,10 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 - Sie werden als **Parameter** übergeben: der kompilierte Satz dient allen, die die Rolle verwenden, und `orm.plan`
   zeigt ihn mit den bereits hinzugefügten Filtern. Was im Plan zu sehen ist, ist genau das, was gesendet wird.
 - Mit einer Rolle ist ein `update` **per Schlüssel**, das keine Zeile berührt, ein `AuthorizationError` (`can't write
-  that row of Orders (or it doesn't exist)`), kein stiller Erfolg.
+  that row of Orders (or it doesn't exist)`), kein stiller Erfolg. **Per Schlüssel** ist ein Filter, der jede Eigenschaft des Primärschlüssels mit `==`
+  vergleicht, mit einem Parameter (`p.id == id`) oder einem Literal (`p.id == 2`, `p.id == "o2"`): beide ergeben
+  denselben Fehler. Ein anderer Filter (`p.status == "new"`, `p.id != id`) ist nicht per Schlüssel: 0 Zeilen, ohne
+  Fehler.
 
 ## Die Eigenschaften einer Rolle {#the-properties-of-a-role}
 
@@ -151,6 +157,31 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 - Der Primärschlüssel ist immer da (zum Lesen), auch wenn er nicht aufgelistet ist.
 - Die Eigenschaften, die die Rolle nicht sieht, erhalten bei einem Insert weiterhin ihren `default` und ihren
   `writeValue` der Domäne (zum Beispiel `createdBy: context.username`).
+
+### `readExp` und `writeExp` einer Eigenschaft {#readexp-and-writeexp-of-a-property}
+
+```yaml
+- name: Customers
+  read: true
+  write: true
+  properties:
+    - { name: name }
+    - { name: email, readExp: 'lower(email)', writeExp: 'id == context.customer' }
+```
+
+- **`readExp`** einer Eigenschaft in einer Rolle ist **die Maske dieser Rolle**: der Wert, den sie liest, ein Ausdruck
+  der Zeile (wie der `readExp` einer Eigenschaft in der [Sicht](Views.md#properties)). Er hat für diese Rolle Vorrang
+  vor der Maske der Sicht; die anderen Rollen lesen die der Sicht (oder den Wert). Er impliziert `read: true`.
+- **`writeExp`** einer Eigenschaft in einer Rolle sind **die Zeilen, in denen die Rolle diese Eigenschaft schreibt**:
+  eine Bedingung, wie der `writeExp` der Entität, die nur zu den Schreibvorgängen hinzugefügt wird, die die Eigenschaft
+  nennen. Ein `update`, das `email` schreibt, hat zusätzlich `id == context.customer` (auf der aktuellen Zeile und auf
+  den neuen Werten); eines, das nur `name` schreibt, nicht. Ein `insert`, das `email` schreibt, prüft die Bedingung im
+  Speicher mit der neuen Zeile. Er impliziert `write: true`.
+- Wie beim `writeExp` der Entität: ein `update` per Schlüssel, das der Filter ohne Zeilen lässt, ist ein
+  `AuthorizationError`, und ein `upsert`, `merge` oder `bulkMerge`, das die Eigenschaft schreibt, ist ein
+  `AuthorizationError` (ihr Satz kann den Filter nicht anwenden).
+- `readExp` mit `read: false` oder `writeExp` mit `write: false` ist ein Fehler beim Laden des Schemas. Neue
+  Eigenschaften hinzuzufügen oder sie zu verbergen bleibt Sache der Sicht.
 
 ## `extends` {#extends}
 

@@ -81,9 +81,13 @@ Eine Kind-Entität ist das Ziel einer `manyToOne`-Beziehung der Entität (die Sa
 Kindes kommen auch hinzu); über eine Beziehung, die nicht composite ist, **nur diese Entität** (eine Ebene). Um die
 Kinder eines Kindes einzuschließen, das nicht composite ist, nennen Sie es ebenfalls mit `childs: true`.
 
+Auf einem **Muster** schließt `childs` die Kinder **jeder** Entität ein, die das Muster findet:
+`{ name: "Case*", childs: true }` bringt `Cases`, `CaseScenes`... und die Kinder jeder einzelnen (mit denselben Regeln).
+
 - Mehrere Einträge für dieselbe Entität (per Name und per Muster) addieren sich; ihre `properties` und ihren `filter`
   gibt der spezifischste (der genaue Name gewinnt gegen ein Muster).
-- Ein Muster, das keine Entität findet, oder ein Name, der nicht existiert, ist ein `SchemaError`.
+- Ein Muster, das keine Entität findet, oder ein Name, der nicht existiert, ist ein `SchemaError`. Ein einzelnes `*`
+  auf einer Domäne ohne Entitäten nicht: ein Schema ohne Entitäten wird geladen.
 - Abstrakte Entitäten werden nicht abgefragt und müssen nicht aufgelistet werden: die Entität, die eine erweitert, hat
   ihre geerbten Eigenschaften.
 - Eine Sicht ohne `entities` (eine, die nur `pii` oder Rollen hat) hat alle Entitäten der Domäne.
@@ -192,6 +196,16 @@ liefert die Domäne der Sicht oder der Rolle, und `lambdaorm build --view` erzeu
 Sicht oder einer Rolle (`--view crm.company`, oder `--view crm --all-roles` für alle; siehe
 [Rollen](Roles.md#generated-code)). Alle Sichten und Rollen werden beim Laden des Schemas berechnet, nicht bei der
 ersten Verwendung.
+
+`orm.state.getSchemaViews()` listet die Namen, die eine Abfrage in `options.view` verwenden kann;
+`orm.state.getSchemaViewRoles()` liefert sie nach Sicht: den vollständigen Namen jeder Rolle, den Namen der Sicht bei
+einer Sicht ohne Rollen und die Sicht `default` immer mit `default.owner`.
+
+```ts
+orm.state.getSchemaViewRoles()
+// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
+//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```
 
 ## Was eine Sicht nicht einschränkt {#what-a-view-does-not-restrict}
 

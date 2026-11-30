@@ -35,6 +35,9 @@ await orm.transaction({ stage: 'default' }, async tr => {
   Transaktion teil** (seit @lambdaorm/lib 3.3.0): Alle Stages teilen sich die Verbindungen der Transaktion und werden gemeinsam bestätigt oder
   zurückgerollt.
 - Eine abgeschlossene Transaktion lehnt spätere Ausführungen ab.
+- Ein Lesevorgang in der Transaktion lässt die Eigenschaften mit dem Wert `null`, `""` oder `[]` weg, wie
+  `orm.execute`; `includeNull` und `includeEmpty` in den Optionen der Transaktion oder von `tr.execute` behalten sie
+  ([Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
 
 !!! warning "Warnung"
     Es gibt keinen Zwei-Phasen-Commit: Bei mehreren Datenbanken erfolgt der Commit Quelle für Quelle. Schlägt ein späterer Commit

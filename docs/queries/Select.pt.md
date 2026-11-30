@@ -155,6 +155,26 @@ LIMIT 0,10
 
 `page(page, records)` recebe o número da página (começando em 1) e o número de registros por página. A forma de expressar a página depende do dialeto: `LIMIT` no MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` no Oracle, e assim por diante.
 
+## Valores nulos e vazios {#null-and-empty-values}
+
+Desde `@lambdaorm/lib` 5.0.0, uma leitura não devolve as propriedades cujo valor é `null`, uma string vazia `""` ou um
+array vazio `[]`, também nas linhas de seus includes, para devolver menos dados. Duas opções as mantêm:
+
+| Opção | Mantém as propriedades cujo valor é |
+|-------|-------------------------------------|
+| `includeNull` | `null` |
+| `includeEmpty` | `""` ou `[]` |
+
+```ts
+await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
+// [{ "id": "ALFKI", "name": "Alfreds Futterkiste" }]                   phone is null
+await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
+// [{ "id": "ALFKI", "name": "Alfreds Futterkiste", "phone": null }]
+```
+
+São opções de `orm.execute`, de `tr.execute` em uma [transação](../usage/Transaction.md) e de `executeList`. Apenas
+propriedades são omitidas: os itens de um array ficam como estão. Uma escrita devolve o que devolvia antes.
+
 ## Uso {#usage}
 
 A mesma consulta, com o preço mínimo como parâmetro (`minPrice`), executada de três formas.
