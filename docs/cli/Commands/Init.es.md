@@ -12,7 +12,6 @@ fuente, un mapping y un stage.
 | dialect | `-d` | Motor de base de datos del proyecto (`MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`, `MongoDB`, `SQLjs`). Por defecto: `MySQL`. |
 | connection | `-c` | Cadena de conexión de la base de datos. |
 | data-path | | Ruta relativa de la carpeta de datos en el workspace (`--data-path`). |
-| url | `-u` | URL de un esquema en un Data Gateway: el proyecto se crea con el dominio de ese esquema, para usarlo con el [cliente de Node.js](../../data-gateway/Clients.md). |
 
 Sin `-c`, la fuente recibe una conexión local para el dialecto (por ejemplo `localhost:5432` para PostgreSQL, o el
 archivo `data.sqlite` para `SQLjs`), que hay que reemplazar por la propia, idealmente con una

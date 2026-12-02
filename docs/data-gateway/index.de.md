@@ -102,6 +102,6 @@ und wird erneut versucht, während die anderen weiterarbeiten.
 - [Sicherheit](Security.md): Authentifizierung, Benutzer, Rollen und Aktionen, Audit, Limits und Fehler.
 - [Administration](Admin.md): die Workspaces, aus der IDE bearbeitet, die Befehle, die Nebenläufigkeit.
 - [UI](../ide/index.md): die IDE: Verbindungen, Explorer, Entitätsformulare, Abfragen, gespeicherte Abfragen und Diagramme.
-- [Clients](Clients.md): Node, Go, Rust, C# und Java, `@lambdaorm/client`, die CLI und das OpenAPI-Dokument.
+- [Clients](Clients.md): Node, Go, Rust, C# und Java sowie das OpenAPI-Dokument.
 - [Betrieb](Operations.md): Docker, Kubernetes, Health, Metriken und Logs.
 - [Änderungsprotokoll](CHANGELOG.md)

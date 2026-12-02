@@ -173,4 +173,4 @@ La credencial va en las opciones (`apiKey`, `token`, o cualquier `headers`) o en
 cuando `connect()` no recibe ninguna, y la URL puede llevar `?timeout=<ms>` y `?stage=<stage>`. Los errores tienen un
 `code` que es el mismo en todos los transportes: `invalid`, `unauthorized`, `forbidden`, `not_found`, `unique`,
 `foreign_key`, `timeout`, `unavailable`, `truncated` (MCP, una lista cortada en `mcp.maxRows`), … Su [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) tiene toda la API y los códigos.
-`@lambdaorm/client`, abajo, sigue funcionando; el CLI pasará al cliente nuevo.
+Reemplaza a `@lambdaorm/client`, que está obsoleto (su última versión es la 1.0.4).

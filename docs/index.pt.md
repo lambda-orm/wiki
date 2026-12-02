@@ -84,15 +84,16 @@ products = requests.post("http://gateway:8080/northwind/execute", headers={"X-Ap
 
 ### Cliente Node.js {#nodejs-client}
 
-[`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client): a interface da biblioteca, executada em um
-Data Gateway via REST ou WebSocket. Veja [Clientes](data-gateway/Clients.md) e [API WebSocket](data-gateway/WebSocket.md).
+[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node): uma só API sobre os transportes
+REST, WebSocket e MCP de um Data Gateway, escolhido pelo esquema da URL. Veja [o cliente Node](data-gateway/ClientNode.md)
+e [Clientes](data-gateway/Clients.md).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 
-await orm.init('ws://gateway:8083/northwind', { headers: { 'X-Api-Key': key } })
-const products = await orm.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
-orm.on('schema.statusChanged', ({ status }) => console.log(status))
+const gateway = await connect('ws://gateway:8083/northwind', { apiKey: key })
+const products = await gateway.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
+gateway.on('schema.statusChanged', ({ status }) => console.log(status))
 ```
 
 ### Agentes de IA {#ai-agents}
@@ -280,18 +281,20 @@ Veja todas as [funcionalidades](Features.md).
 | [CLI](cli/index.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | o comando `lambdaorm`: projetos, sincronização, importação / exportação, consultas, scripts |
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | os esquemas via REST, MCP e WebSocket |
 | [IDE do Data Gateway](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [desktop: Linux, Windows, macOS](ide/Download.md) | a IDE dos gateways: conexões, explorador, consultas, diagramas, administração |
-| [Cliente Node.js](data-gateway/Clients.md) | [`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client) | a interface da biblioteca, executada em um Data Gateway |
+| [Cliente Node.js](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | o cliente de um Data Gateway: REST, WebSocket e MCP com uma só API |
 | [Componentes de UI](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | componentes React: o editor de consultas, os resultados, o explorador e os diagramas |
-| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | os contratos compartilhados pela biblioteca, a CLI e o cliente |
+| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | os contratos compartilhados pela biblioteca, a CLI e o cliente Node |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | o mecanismo de expressões sobre o qual as consultas, os scripts e as regras do esquema são construídos |
 
-O código-fonte da biblioteca, da CLI e do cliente está em
-[github.com/lambda-orm/core](https://github.com/lambda-orm/core); o Data Gateway, sua IDE e `@lambdaorm/ui` estão em
+O código-fonte da biblioteca e da CLI está em
+[github.com/lambda-orm/core](https://github.com/lambda-orm/core); o Data Gateway, seu cliente Node, sua IDE e
+`@lambdaorm/ui` estão em
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
 !!! note "Nota"
     Os pacotes sem escopo `lambdaorm`, `lambdaorm-cli` e `lambdaorm-client-node` não são mais mantidos: use os pacotes
-    `@lambdaorm/*`.
+    `@lambdaorm/*`. `@lambdaorm/client` também está obsoleto (a sua última versão é a 1.0.4): o seu lugar é ocupado
+    pelo `@lambdaorm/data-gateway-client-node`.
 
 ## Primeiros passos {#get-started}
 

@@ -442,46 +442,35 @@ application:
 
 ### Esquema {#schema_4}
 
-Com um cliente, o esquema local define apenas o domínio, a URL do Data Gateway e os caminhos onde
-`lambdaorm build -l client-node` gera o modelo; as fontes e suas conexões pertencem ao esquema servido pelo
-[Data Gateway](../data-gateway/index.md). [`lambdaorm init -u <url>`](../cli/Commands/Init.md) cria este esquema com o
-domínio lido do gateway.
+Com o [cliente Node](../data-gateway/ClientNode.md) do Data Gateway (`@lambdaorm/data-gateway-client-node`), a
+aplicação não tem um esquema próprio: o domínio, as fontes e as suas conexões pertencem ao esquema servido pelo
+[Data Gateway](../data-gateway/index.md). Não há um projeto cliente para criar nem para construir
+(`lambdaorm init -u <url>` e `lambdaorm build -l client-node` foram removidos no @lambdaorm/cli 3.0.0, junto com
+`@lambdaorm/client`); o cliente é instalado com npm:
 
-```yaml
-domain:  
-  entities:
-  - name: Categories
-  - name: Customers
-  - name: Products
-  - name: Orders
-  - name: Orders.details
-infrastructure:
-  service:
-    url: http://localhost:8080
-  paths:
-    src: src
-    domain: northwind/domain
+```sh
+npm install @lambdaorm/data-gateway-client-node
 ```
 
 ### Consulta {#query_3}
 
-Desta vez, a consulta é executada por meio do [cliente Node.js](../data-gateway/Clients.md) (`@lambdaorm/client`), que
-se conecta a um Data Gateway, e é escrita como uma string. Aqui o gateway serve um único esquema na raiz, então a URL
-é a do gateway; caso contrário, ela inclui a rota do esquema (por exemplo `http://localhost:8080/northwind`).
+Desta vez, a consulta é executada por meio do cliente Node, que se conecta a um Data Gateway, e é escrita como uma
+string. Aqui o gateway serve um único esquema na raiz, então a URL é a do gateway; caso contrário, inclui a rota do
+esquema (por exemplo `http://localhost:8080/northwind`).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 import fs from 'fs'
 import path from 'path'
 
 (async () => {
+  const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
   try {
-    await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
     // test the connection
-    console.log(await orm.general.ping())
+    console.log(await gateway.general.health())
     // import the data of the data.json file
     const content = fs.readFileSync(path.join(__dirname, '../data.json'), 'utf-8')
-    await orm.stage.import('default', JSON.parse(content))
+    await gateway.stage.import('default', JSON.parse(content))
     // query as a string
     const query = `Orders
       .filter(p => p.customerId == customerId)
@@ -494,23 +483,23 @@ import path from 'path'
           .map(p => [p.quantity, p.unitPrice])
       ])`
     // get the execution plan
-    const plan = await orm.plan(query, { stage: 'default' })
+    const plan = await gateway.plan(query, { stage: 'default' })
     console.log(JSON.stringify(plan, null, 2))
     // execute the query
-    const result = await orm.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
+    const result = await gateway.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
     console.log(JSON.stringify(result, null, 2))
   } catch (error: any) {
     console.error(error)
   } finally {
-    await orm.end()
+    await gateway.close()
   }
 })()
 ```
 
 ## Considerações {#considerations}
 
-- Tanto com `@lambdaorm/lib` quanto com `@lambdaorm/client`, as consultas podem ser escritas como expressões lambda ou
-  como strings.
+- Tanto com `@lambdaorm/lib` quanto com `@lambdaorm/data-gateway-client-node`, as consultas podem ser escritas como
+  expressões lambda ou como strings.
 - As consultas são escritas sobre o modelo do domínio e não dependem da infraestrutura. Um projeto pode começar com uma
   infraestrutura simples e alterá-la depois sem mexer no código.
 - Os ambientes de desenvolvimento, teste e produção podem ter infraestruturas diferentes (stages) com o mesmo código.

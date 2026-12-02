@@ -443,46 +443,35 @@ application:
 
 ### Schema
 
-With a client, the local schema only defines the domain, the URL of the Data Gateway and the paths where
-`lambdaorm build -l client-node` generates the model; the sources and their connections belong to the schema served
-by the [Data Gateway](../data-gateway/index.md). [`lambdaorm init -u <url>`](../cli/Commands/Init.md) creates this
-schema with the domain read from the gateway.
+With the [Node client](../data-gateway/ClientNode.md) of the Data Gateway (`@lambdaorm/data-gateway-client-node`),
+the application has no schema of its own: the domain, the sources and their connections belong to the schema served by
+the [Data Gateway](../data-gateway/index.md). There is no client project to create or build (`lambdaorm init -u <url>`
+and `lambdaorm build -l client-node` were removed in @lambdaorm/cli 3.0.0, with `@lambdaorm/client`); the client is
+installed with npm:
 
-```yaml
-domain:  
-  entities:
-  - name: Categories
-  - name: Customers
-  - name: Products
-  - name: Orders
-  - name: Orders.details
-infrastructure:
-  service:
-    url: http://localhost:8080
-  paths:
-    src: src
-    domain: northwind/domain
+```sh
+npm install @lambdaorm/data-gateway-client-node
 ```
 
 ### Query
 
-This time the query runs through the [Node.js client](../data-gateway/Clients.md) (`@lambdaorm/client`), which
-connects to a Data Gateway, and it is written as a string. Here the gateway serves a single schema at the root, so the
-URL is the gateway's; otherwise it includes the route of the schema (for example `http://localhost:8080/northwind`).
+This time the query runs through the Node client, which connects to a Data Gateway, and it is written as a string.
+Here the gateway serves a single schema at the root, so the URL is the gateway's; otherwise it includes the route of
+the schema (for example `http://localhost:8080/northwind`).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 import fs from 'fs'
 import path from 'path'
 
 (async () => {
+  const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
   try {
-    await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
     // test the connection
-    console.log(await orm.general.ping())
+    console.log(await gateway.general.health())
     // import the data of the data.json file
     const content = fs.readFileSync(path.join(__dirname, '../data.json'), 'utf-8')
-    await orm.stage.import('default', JSON.parse(content))
+    await gateway.stage.import('default', JSON.parse(content))
     // query as a string
     const query = `Orders
       .filter(p => p.customerId == customerId)
@@ -495,22 +484,23 @@ import path from 'path'
           .map(p => [p.quantity, p.unitPrice])
       ])`
     // get the execution plan
-    const plan = await orm.plan(query, { stage: 'default' })
+    const plan = await gateway.plan(query, { stage: 'default' })
     console.log(JSON.stringify(plan, null, 2))
     // execute the query
-    const result = await orm.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
+    const result = await gateway.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
     console.log(JSON.stringify(result, null, 2))
   } catch (error: any) {
     console.error(error)
   } finally {
-    await orm.end()
+    await gateway.close()
   }
 })()
 ```
 
 ## Considerations
 
-- With both `@lambdaorm/lib` and `@lambdaorm/client`, queries can be written as lambda expressions or as strings.
+- With both `@lambdaorm/lib` and `@lambdaorm/data-gateway-client-node`, queries can be written as lambda expressions or
+  as strings.
 - Queries are written against the domain model and do not depend on the infrastructure. A project can start with a
   simple infrastructure and change it later without touching the code.
 - Development, test and production environments can have different infrastructures (stages) with the same code.

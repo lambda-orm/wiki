@@ -12,7 +12,6 @@ a mapping and a stage.
 | dialect | `-d` | Database engine of the project (`MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`, `MongoDB`, `SQLjs`). Default: `MySQL`. |
 | connection | `-c` | Connection string of the database. |
 | data-path | | Relative path of the data folder in the workspace (`--data-path`). |
-| url | `-u` | URL of a schema on a Data Gateway: the project is created with the domain of that schema, to be used with the [Node.js client](../../data-gateway/Clients.md). |
 
 Without `-c`, the source gets a local connection for the dialect (for example `localhost:5432` for PostgreSQL, or the
 file `data.sqlite` for `SQLjs`), to be replaced with yours, ideally with an

@@ -10,7 +10,6 @@ Returns the model of the result of a query expression: the fields it returns, wi
 | query | `-q` | Query expression. |
 | envfile | `-e` | Reads a file of environment variables. |
 | output | `-o` | Output format: `json`, `beautiful`, `light` or `yaml`. |
-| url | `-u` | URL of the schema on a [Data Gateway](../../data-gateway/index.md), to run the command there. |
 
 ## Example
 

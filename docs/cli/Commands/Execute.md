@@ -12,7 +12,6 @@ Executes a query expression and prints its result.
 | data | `-d` | Data (parameters) of the query: JSON, or the path of a JSON file. |
 | envfile | `-e` | Reads a file of environment variables. |
 | output | `-o` | Output format: `json`, `beautiful`, `light` or `yaml`. |
-| url | `-u` | URL of the schema on a [Data Gateway](../../data-gateway/index.md), to run the command there. |
 
 ## Examples
 
@@ -48,11 +47,3 @@ Result:
   }
 ]
 ```
-
-### On a Data Gateway
-
-```sh
-lambdaorm execute -u http://gateway:8080/iot/v1 -o beautiful -q "Devices.filter(p => p.status == status)" -d '{"status": "active"}'
-```
-
-With bearer authentication, set the token in the `SERVICE_TOKEN` environment variable (see the [CLI](../index.md#exit-code-and-data-gateway)).

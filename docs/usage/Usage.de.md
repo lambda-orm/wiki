@@ -443,46 +443,35 @@ application:
 
 ### Schema {#schema_4}
 
-Mit einem Client definiert das lokale Schema nur die Domäne, die URL des Data Gateway und die Pfade, in denen
-`lambdaorm build -l client-node` das Modell erzeugt; die Quellen und ihre Verbindungen gehören zu dem Schema, das
-vom [Data Gateway](../data-gateway/index.md) bereitgestellt wird. [`lambdaorm init -u <url>`](../cli/Commands/Init.md) erstellt dieses
-Schema mit der vom Gateway gelesenen Domäne.
+Mit dem [Node-Client](../data-gateway/ClientNode.md) des Data Gateway (`@lambdaorm/data-gateway-client-node`) hat
+die Anwendung kein eigenes Schema: Die Domäne, die Quellen und ihre Verbindungen gehören zum Schema, das das
+[Data Gateway](../data-gateway/index.md) bereitstellt. Es gibt kein Client-Projekt zu erstellen oder zu bauen
+(`lambdaorm init -u <url>` und `lambdaorm build -l client-node` wurden in @lambdaorm/cli 3.0.0 zusammen mit
+`@lambdaorm/client` entfernt); der Client wird mit npm installiert:
 
-```yaml
-domain:  
-  entities:
-  - name: Categories
-  - name: Customers
-  - name: Products
-  - name: Orders
-  - name: Orders.details
-infrastructure:
-  service:
-    url: http://localhost:8080
-  paths:
-    src: src
-    domain: northwind/domain
+```sh
+npm install @lambdaorm/data-gateway-client-node
 ```
 
 ### Abfrage {#query_3}
 
-Diesmal läuft die Abfrage über den [Node.js-Client](../data-gateway/Clients.md) (`@lambdaorm/client`), der sich
-mit einem Data Gateway verbindet, und sie ist als Zeichenfolge geschrieben. Hier stellt das Gateway ein einziges Schema im Stammpfad bereit, daher ist die
-URL die des Gateways; andernfalls enthält sie die Route des Schemas (zum Beispiel `http://localhost:8080/northwind`).
+Diesmal läuft die Abfrage über den Node-Client, der sich mit einem Data Gateway verbindet, und sie wird als
+Zeichenfolge geschrieben. Hier stellt das Gateway ein einziges Schema an der Wurzel bereit, daher ist die URL die des
+Gateways; andernfalls enthält sie die Route des Schemas (zum Beispiel `http://localhost:8080/northwind`).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 import fs from 'fs'
 import path from 'path'
 
 (async () => {
+  const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
   try {
-    await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
     // test the connection
-    console.log(await orm.general.ping())
+    console.log(await gateway.general.health())
     // import the data of the data.json file
     const content = fs.readFileSync(path.join(__dirname, '../data.json'), 'utf-8')
-    await orm.stage.import('default', JSON.parse(content))
+    await gateway.stage.import('default', JSON.parse(content))
     // query as a string
     const query = `Orders
       .filter(p => p.customerId == customerId)
@@ -495,22 +484,23 @@ import path from 'path'
           .map(p => [p.quantity, p.unitPrice])
       ])`
     // get the execution plan
-    const plan = await orm.plan(query, { stage: 'default' })
+    const plan = await gateway.plan(query, { stage: 'default' })
     console.log(JSON.stringify(plan, null, 2))
     // execute the query
-    const result = await orm.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
+    const result = await gateway.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
     console.log(JSON.stringify(result, null, 2))
   } catch (error: any) {
     console.error(error)
   } finally {
-    await orm.end()
+    await gateway.close()
   }
 })()
 ```
 
 ## Überlegungen {#considerations}
 
-- Sowohl mit `@lambdaorm/lib` als auch mit `@lambdaorm/client` können Abfragen als Lambda-Ausdrücke oder als Zeichenfolgen geschrieben werden.
+- Sowohl mit `@lambdaorm/lib` als auch mit `@lambdaorm/data-gateway-client-node` können Abfragen als Lambda-Ausdrücke
+  oder als Zeichenfolgen geschrieben werden.
 - Abfragen werden gegen das Domänenmodell geschrieben und hängen nicht von der Infrastruktur ab. Ein Projekt kann mit einer
   einfachen Infrastruktur beginnen und sie später ändern, ohne den Code anzufassen.
 - Entwicklungs-, Test- und Produktionsumgebungen können mit demselben Code unterschiedliche Infrastrukturen (Stages) haben.

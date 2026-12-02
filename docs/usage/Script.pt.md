@@ -14,7 +14,7 @@ estado corrompido.
 
 [`orm.transaction(options, callback)`](Transaction.md) resolve isso em código Node.js. Um script resolve **em uma única
 chamada que carrega o caso de uso inteiro**, venha a chamada de onde vier: Node.js (`orm.executeScript`), o
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), o cliente Node.js (`@lambdaorm/client`) ou a
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), o [cliente Node](../data-gateway/ClientNode.md) do gateway (`@lambdaorm/data-gateway-client-node`) ou a
 [CLI](../cli/Commands/Script.md) (`lambdaorm script`). Um cliente em qualquer linguagem pode executar um caso de uso com
 várias leituras e escritas em uma transação, o que não conseguiria fazer enviando uma consulta por requisição.
 
@@ -468,10 +468,11 @@ O script e seus dados são os mesmos em todos os lugares; só a chamada muda. A 
 esquema, a menos que o gateway sirva um único esquema na raiz, como nestes exemplos.
 
 ```typescript
-// @lambdaorm/client, against a Data Gateway
-import { orm } from '@lambdaorm/client'
-await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
-const result = await orm.executeScript(script, data, { stage: 'default', timeout: 10000 })
+// @lambdaorm/data-gateway-client-node, against a Data Gateway
+import { connect } from '@lambdaorm/data-gateway-client-node'
+const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
+const result = await gateway.executeScript(script, data, { stage: 'default', timeout: 10000 })
+await gateway.close()
 ```
 
 ```sh

@@ -5,9 +5,9 @@ Führt ein [Skript](../../usage/Script.md) aus: mehrere Abfragen in **einer Tran
 Transaktion, auch über Quellen hinweg. Die Transaktion wird bestätigt (Commit), wenn das Skript endet, und bei jedem Fehler zurückgerollt (eine
 fehlgeschlagene Abfrage oder ein `throw`). Das Ergebnis ist der Wert der letzten Anweisung (oder von `return`).
 
-Es läuft lokal mit dem Workspace (`-w`) oder auf einem [Data Gateway](../../data-gateway/index.md) (`-u`, über
-[`POST /script`](../../data-gateway/Rest.md#script)); das Gateway muss `scripts.enabled` haben, und die Zugangsdaten müssen
-die Berechtigung `script` besitzen.
+Es läuft lokal mit dem Workspace (`-w`). Auf einem [Data Gateway](../../data-gateway/index.md) läuft dasselbe Skript
+über [`POST /script`](../../data-gateway/Rest.md#script) oder dessen [Clients](../../data-gateway/Clients.md) (der
+REST-Modus der CLI, `-u`, wurde in @lambdaorm/cli 3.0.0 entfernt).
 
 ## Optionen {#options}
 
@@ -20,7 +20,6 @@ die Berechtigung `script` besitzen.
 | data | `-d` | Variablen des Skripts: JSON oder der Pfad einer JSON-Datei. |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen. |
 | output | `-o` | Ausgabeformat: `json`, `beautiful`, `light` oder `yaml`. |
-| url | `-u` | URL des Schemas auf einem Data Gateway (`POST /script`). |
 
 ## Beispiele {#examples}
 
@@ -54,20 +53,10 @@ lambdaorm script -w . -f create-quote.3xpr -d quote.json
 `orm.execute(…, { stage: "insights" })` läuft auf einem anderen Stage und nimmt an derselben Transaktion teil (seit `@lambdaorm/lib`
 3.3.0).
 
-### Auf einem Data Gateway {#on-a-data-gateway}
-
-Die URL enthält die Route des Schemas (hier `crm`):
-
-```sh
-lambdaorm script -u http://localhost:8080/crm -f create-quote.3xpr -d '{"quoteId": 10, "accountId": 1, "lines": []}'
-```
-
 ## Hinweise {#notes}
 
 - Sprache: Variablen, `if` / `else`, `for`, `for … in`, `while`, `switch`, `try` / `catch`, `throw`, `return`; es gibt
   keinen Operator `? :`, kein `++` / `--` (verwenden Sie `i += 1`) und keine benutzerdefinierten Funktionen. Siehe [Skript](../../usage/Script.md#the-language).
 - Das Skript arbeitet auf einer Kopie der Daten und kann keine Umgebungsvariablen lesen (`$VAR` schlägt fehl).
 - Fehler werden als `error: …` ausgegeben, und nichts, was das Skript geschrieben hat, bleibt erhalten.
-- Mit `-u` benötigt ein Data Gateway mit Bearer-Authentifizierung das Token in der Umgebungsvariablen `SERVICE_TOKEN` der
-  CLI (gesendet als `Authorization: Bearer`; seit @lambdaorm/cli 1.6.3).
 - Der Befehl endet mit Exit-Code 1, wenn das Skript fehlschlägt (seit @lambdaorm/cli 1.6.3).

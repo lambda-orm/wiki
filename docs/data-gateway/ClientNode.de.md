@@ -174,4 +174,4 @@ Die Anmeldedaten stehen in den Optionen (`apiKey`, `token` oder beliebige `heade
 Verbindungszeichenfolge, wenn `connect()` keine erhält, und die URL kann `?timeout=<ms>` und `?stage=<stage>` tragen.
 Die Fehler haben einen `code`, der auf jedem Transport gleich ist: `invalid`, `unauthorized`, `forbidden`, `not_found`,
 `unique`, `foreign_key`, `timeout`, `unavailable`, `truncated` (MCP, eine bei `mcp.maxRows` abgeschnittene Liste), … Sein [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) enthält die ganze API und
-die Codes. `@lambdaorm/client` weiter unten funktioniert weiter; die CLI wechselt zum neuen Client.
+die Codes. Er ersetzt `@lambdaorm/client`, das veraltet ist (seine letzte Version ist 1.0.4).

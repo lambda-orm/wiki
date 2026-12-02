@@ -2,8 +2,8 @@
 
 A λORM CLI ([`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli)) é uma aplicação de linha de comando para
 usar o [λORM](https://www.npmjs.com/package/@lambdaorm/lib): cria projetos, sincroniza os bancos de dados com o esquema,
-importa e exporta dados e executa consultas e scripts. Seus comandos são executados localmente com um workspace (`-w`),
-e a maioria deles também pode ser executada em um [Data Gateway](../data-gateway/index.md) (`-u <url>`).
+importa e exporta dados e executa consultas e scripts. Seus comandos são executados localmente, sobre a biblioteca, com um
+workspace (`-w`).
 
 ## Instalação {#installation}
 
@@ -56,7 +56,6 @@ O comando `sync` não existe mais: foi substituído por [push](Commands/Push.md)
 | stage | `-s` | Nome do stage. Padrão: o primeiro stage do esquema. |
 | envfile | `-e` | Lê um arquivo de variáveis de ambiente (por exemplo, as strings de conexão). |
 | output | `-o` | Formato de saída do resultado: `json`, `beautiful`, `light` ou `yaml`. Em `push` e `drop`, imprime (ou escreve) as sentenças em vez de aplicá-las. |
-| url | `-u` | URL do esquema em um Data Gateway, para executar o comando nele em vez de localmente. |
 
 A página de cada comando lista as opções que esse comando aceita.
 
@@ -64,9 +63,9 @@ A página de cada comando lista as opções que esse comando aceita.
 
 Todo comando termina com código 1 quando falha (a partir de @lambdaorm/cli 1.6.3).
 
-Os comandos são executados em um Data Gateway com `-u` e a URL do esquema, por exemplo `http://gateway:8080/iot/v1`.
-Quando a variável de ambiente `SERVICE_TOKEN` está definida, ela é enviada como `Authorization: Bearer <token>` (para um
-gateway com [autenticação bearer](../data-gateway/Security.md#authentication)). Veja também [Clientes](../data-gateway/Clients.md#cli).
+Desde o @lambdaorm/cli 3.0.0 a CLI trabalha só sobre a biblioteca, com um workspace: o seu modo REST (a opção
+`-u <url>` de cada comando, com o token em `SERVICE_TOKEN`) foi removido. Para trabalhar com um Data Gateway, use os
+seus [clientes](../data-gateway/Clients.md), a sua [API REST](../data-gateway/Rest.md) ou o seu [IDE](../ide/index.md).
 
 ## Mais {#more}
 

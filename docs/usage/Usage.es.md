@@ -443,46 +443,35 @@ application:
 
 ### Esquema {#schema_4}
 
-Con un cliente, el esquema local solo define el dominio, la URL del Data Gateway y las rutas donde
-`lambdaorm build -l client-node` genera el modelo; las fuentes y sus conexiones pertenecen al esquema que sirve el
-[Data Gateway](../data-gateway/index.md). [`lambdaorm init -u <url>`](../cli/Commands/Init.md) crea este esquema con el
-dominio leído del gateway.
+Con el [cliente de Node](../data-gateway/ClientNode.md) del Data Gateway (`@lambdaorm/data-gateway-client-node`), la
+aplicación no tiene un esquema propio: el dominio, las fuentes y sus conexiones pertenecen al esquema que sirve el
+[Data Gateway](../data-gateway/index.md). No hay un proyecto cliente que crear ni que construir (`lambdaorm init -u <url>`
+y `lambdaorm build -l client-node` se eliminaron en @lambdaorm/cli 3.0.0, junto con `@lambdaorm/client`); el cliente se
+instala con npm:
 
-```yaml
-domain:  
-  entities:
-  - name: Categories
-  - name: Customers
-  - name: Products
-  - name: Orders
-  - name: Orders.details
-infrastructure:
-  service:
-    url: http://localhost:8080
-  paths:
-    src: src
-    domain: northwind/domain
+```sh
+npm install @lambdaorm/data-gateway-client-node
 ```
 
 ### Consulta {#query_3}
 
-Esta vez la consulta se ejecuta a través del [cliente de Node.js](../data-gateway/Clients.md) (`@lambdaorm/client`), que
-se conecta a un Data Gateway, y se escribe como una cadena. Aquí el gateway sirve un único esquema en la raíz, así que
-la URL es la del gateway; si no, incluye la ruta del esquema (por ejemplo `http://localhost:8080/northwind`).
+Esta vez la consulta se ejecuta a través del cliente de Node, que se conecta a un Data Gateway, y se escribe como una
+cadena. Aquí el gateway sirve un único esquema en la raíz, así que la URL es la del gateway; si no, incluye la ruta del
+esquema (por ejemplo `http://localhost:8080/northwind`).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 import fs from 'fs'
 import path from 'path'
 
 (async () => {
+  const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
   try {
-    await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
     // test the connection
-    console.log(await orm.general.ping())
+    console.log(await gateway.general.health())
     // import the data of the data.json file
     const content = fs.readFileSync(path.join(__dirname, '../data.json'), 'utf-8')
-    await orm.stage.import('default', JSON.parse(content))
+    await gateway.stage.import('default', JSON.parse(content))
     // query as a string
     const query = `Orders
       .filter(p => p.customerId == customerId)
@@ -495,23 +484,23 @@ import path from 'path'
           .map(p => [p.quantity, p.unitPrice])
       ])`
     // get the execution plan
-    const plan = await orm.plan(query, { stage: 'default' })
+    const plan = await gateway.plan(query, { stage: 'default' })
     console.log(JSON.stringify(plan, null, 2))
     // execute the query
-    const result = await orm.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
+    const result = await gateway.execute(query, { customerId: 'CENTC' }, { stage: 'default' })
     console.log(JSON.stringify(result, null, 2))
   } catch (error: any) {
     console.error(error)
   } finally {
-    await orm.end()
+    await gateway.close()
   }
 })()
 ```
 
 ## Consideraciones {#considerations}
 
-- Tanto con `@lambdaorm/lib` como con `@lambdaorm/client`, las consultas se pueden escribir como expresiones lambda o
-  como cadenas.
+- Tanto con `@lambdaorm/lib` como con `@lambdaorm/data-gateway-client-node`, las consultas se pueden escribir como
+  expresiones lambda o como cadenas.
 - Las consultas se escriben contra el modelo del dominio y no dependen de la infraestructura. Un proyecto puede empezar
   con una infraestructura sencilla y cambiarla más adelante sin tocar el código.
 - Los entornos de desarrollo, pruebas y producción pueden tener infraestructuras (stages) distintas con el mismo código.

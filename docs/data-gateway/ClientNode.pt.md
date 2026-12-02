@@ -173,4 +173,4 @@ A credencial vai nas opções (`apiKey`, `token`, ou quaisquer `headers`) ou em 
 mesmo em todos os transportes: `invalid`, `unauthorized`, `forbidden`, `not_found`, `unique`, `foreign_key`,
 `timeout`, `unavailable`, `truncated` (MCP, uma lista cortada em `mcp.maxRows`), …
 Seu [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) tem toda a API e os códigos.
-`@lambdaorm/client`, abaixo, continua funcionando; a CLI passará para o cliente novo.
+Ele substitui o `@lambdaorm/client`, que está obsoleto (a sua última versão é a 1.0.4).

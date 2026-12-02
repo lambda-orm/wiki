@@ -11,7 +11,6 @@ Devuelve el plan de ejecución de una expresión de consulta: la sentencia que s
 | query | `-q` | Expresión de consulta. |
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | output | `-o` | Formato de salida: `json`, `beautiful`, `light` o `yaml`. |
-| url | `-u` | URL del esquema en un [Data Gateway](../../data-gateway/index.md), para ejecutar el comando allí. |
 
 ## Ejemplo {#example}
 

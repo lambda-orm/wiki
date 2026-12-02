@@ -2,8 +2,8 @@
 
 La CLI de λORM ([`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli)) es una aplicación de línea de comandos
 para usar [λORM](https://www.npmjs.com/package/@lambdaorm/lib): crea proyectos, sincroniza las bases de datos con el
-esquema, importa y exporta datos, y ejecuta consultas y scripts. Sus comandos se ejecutan localmente con un workspace
-(`-w`), y la mayoría también se puede ejecutar en un [Data Gateway](../data-gateway/index.md) (`-u <url>`).
+esquema, importa y exporta datos, y ejecuta consultas y scripts. Sus comandos se ejecutan localmente, sobre la librería, con un
+workspace (`-w`).
 
 ## Instalación {#installation}
 
@@ -56,7 +56,6 @@ El comando `sync` ya no existe: fue reemplazado por [push](Commands/Push.md).
 | stage | `-s` | Nombre del stage. Por defecto: el primer stage del esquema. |
 | envfile | `-e` | Lee un archivo de variables de entorno (por ejemplo, las cadenas de conexión). |
 | output | `-o` | Formato de salida del resultado: `json`, `beautiful`, `light` o `yaml`. En `push` y `drop`, imprime (o escribe) las sentencias en lugar de aplicarlas. |
-| url | `-u` | URL del esquema en un Data Gateway, para ejecutar el comando allí en lugar de localmente. |
 
 La página de cada comando lista las opciones que ese comando acepta.
 
@@ -64,9 +63,9 @@ La página de cada comando lista las opciones que ese comando acepta.
 
 Todos los comandos terminan con código 1 cuando fallan (desde @lambdaorm/cli 1.6.3).
 
-Los comandos se ejecutan en un Data Gateway con `-u` y la URL del esquema, por ejemplo `http://gateway:8080/iot/v1`.
-Cuando la variable de entorno `SERVICE_TOKEN` está definida, se envía como `Authorization: Bearer <token>` (para un
-gateway con [autenticación bearer](../data-gateway/Security.md#authentication)). Ver también [Clientes](../data-gateway/Clients.md#cli).
+Desde @lambdaorm/cli 3.0.0 la CLI trabaja solo sobre la librería, con un workspace: su modo REST (la opción
+`-u <url>` de cada comando, con el token en `SERVICE_TOKEN`) se eliminó. Para trabajar con un Data Gateway se usan sus
+[clientes](../data-gateway/Clients.md), su [API REST](../data-gateway/Rest.md) o su [IDE](../ide/index.md).
 
 ## Más {#more}
 

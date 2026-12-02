@@ -1,7 +1,7 @@
 # Clientes {#clients}
 
 Un Data Gateway es HTTP, WebSocket y MCP simples: cualquier lenguaje puede llamarlo. Esta página lista los clientes
-hechos para él: los clientes de Node, Go, Rust, C# y Java, la CLI, un cliente generado a partir de su documento OpenAPI y un agente de IA por
+hechos para él: los clientes de Node, Go, Rust, C# y Java, un cliente generado a partir de su documento OpenAPI y un agente de IA por
 MCP.
 
 ## Paso a paso {#step-by-step}
@@ -49,6 +49,10 @@ conexión (`http://` REST, `ws://` WebSocket, `mcp+http://` MCP Streamable HTTP,
 uno. Necesita Node 22 o posterior.
 
 Paso a paso: [el cliente de Node](ClientNode.md).
+
+Reemplaza a `@lambdaorm/client`, el cliente de Node anterior con la interfaz de la librería, que está obsoleto (su
+última versión es la 1.0.4). La [CLI](../cli/index.md) ya no se ejecuta en un gateway: su modo REST (`-u <url>`) se
+eliminó en @lambdaorm/cli 3.0.0.
 
 ## Go: github.com/lambda-orm/data-gateway-client-go {#go}
 
@@ -106,52 +110,6 @@ Paso a paso: [el cliente de Java](ClientJava.md).
 | Un error | `e.is(ErrorCode::Unique)` | `catch (GatewayException e) when (e.Code == ErrorCode.Unique)` | `e.is(ErrorCode.UNIQUE)` |
 | Cambios de los datos (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Cerrar | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
-
-## Node: @lambdaorm/client {#node-lambdaormclient}
-
-[`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client) tiene la misma interfaz que la librería
-(`orm.execute`, `orm.plan`, `orm.executeScript`, …) y la ejecuta en un Data Gateway. La URL incluye la ruta del
-esquema; `http(s)://` usa la API REST y `ws(s)://` la [API WebSocket](WebSocket.md).
-
-```sh
-npm install @lambdaorm/client
-```
-
-```ts
-import { orm } from '@lambdaorm/client'
-
-// REST, an API key
-await orm.init('http://gateway:8080/iot/v1', { headers: { 'X-Api-Key': process.env.IOT_KEY } })
-const devices = await orm.execute('Devices.filter(p => p.status == status)', { status: 'active' })
-
-// a bearer token: sent as Authorization: Bearer <token>
-await orm.init('http://gateway:8080/iot/v1', { token: process.env.IOT_TOKEN })
-```
-
-Sobre WebSocket, todas las operaciones usan una única conexión persistente, y `orm.on` recibe las [notificaciones](WebSocket.md#notifications)
-(`queue.completed`, `queue.failed`, `schema.statusChanged`):
-
-```ts
-await orm.init('ws://gateway:8083/iot/v1', { headers: { 'X-Api-Key': process.env.IOT_KEY } })
-const stop = orm.on('schema.statusChanged', state => console.log(state.path, state.status, state.reason))
-const products = await orm.execute('Products.filter(p => p.price > minPrice)', { minPrice: 50 })
-// …
-stop()
-await orm.end()     // closes the connection
-```
-
-Con un único esquema en la raíz, la URL es la del gateway: `http://gateway:8080`.
-
-## CLI {#cli}
-
-La [CLI](../cli/index.md) ejecuta sus comandos localmente con un workspace (`-w`) o en un Data Gateway con `-u` y la
-URL del esquema. Con autenticación bearer, el token se toma de la variable de entorno `SERVICE_TOKEN`:
-
-```sh
-export SERVICE_TOKEN=…
-lambdaorm execute -q "Devices.filter(p => p.status == 'active')" -u http://gateway:8080/iot/v1
-lambdaorm script -x "orm.execute(\"Devices.map(p => count(1))\")" -u http://gateway:8080/iot/v1
-```
 
 ## Otros lenguajes {#other-languages}
 

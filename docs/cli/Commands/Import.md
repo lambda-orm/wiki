@@ -10,7 +10,6 @@ Imports data from a file into the databases of a stage. The file has the format 
 | stage | `-s` | Name of the stage (default: the first stage of the schema). |
 | envfile | `-e` | Reads a file of environment variables. |
 | data | `-d` | Data to import: the path of a JSON file, or JSON. |
-| url | `-u` | URL of the schema on a [Data Gateway](../../data-gateway/index.md), to run the command there. |
 
 ## Example
 

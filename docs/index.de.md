@@ -85,16 +85,16 @@ products = requests.post("http://gateway:8080/northwind/execute", headers={"X-Ap
 
 ### Node.js-Client {#nodejs-client}
 
-[`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client): die Schnittstelle der Bibliothek, ausgeführt
-auf einem Data Gateway über REST oder WebSocket. Siehe [Clients](data-gateway/Clients.md) und
-[WebSocket-API](data-gateway/WebSocket.md).
+[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node): eine API über die Transporte REST,
+WebSocket und MCP eines Data Gateway, gewählt durch das Schema der URL. Siehe [den Node-Client](data-gateway/ClientNode.md)
+und [Clients](data-gateway/Clients.md).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 
-await orm.init('ws://gateway:8083/northwind', { headers: { 'X-Api-Key': key } })
-const products = await orm.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
-orm.on('schema.statusChanged', ({ status }) => console.log(status))
+const gateway = await connect('ws://gateway:8083/northwind', { apiKey: key })
+const products = await gateway.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
+gateway.on('schema.statusChanged', ({ status }) => console.log(status))
 ```
 
 ### KI-Agenten {#ai-agents}
@@ -283,18 +283,19 @@ Siehe alle [Funktionen](Features.md).
 | [CLI](cli/index.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | der Befehl `lambdaorm`: Projekte, Synchronisation, Import / Export, Abfragen, Skripte |
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | die Schemas über REST, MCP und WebSocket |
 | [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [Desktop: Linux, Windows, macOS](ide/Download.md) | die IDE der Gateways: Verbindungen, Explorer, Abfragen, Diagramme, Administration |
-| [Node.js-Client](data-gateway/Clients.md) | [`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client) | die Schnittstelle der Bibliothek, ausgeführt auf einem Data Gateway |
+| [Node.js-Client](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | der Client eines Data Gateway: REST, WebSocket und MCP mit einer API |
 | [UI-Komponenten](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | React-Komponenten: der Abfrage-Editor, die Ergebnisse, der Explorer und die Diagramme |
-| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | die gemeinsamen Verträge von Bibliothek, CLI und Client |
+| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | die gemeinsamen Verträge von Bibliothek, CLI und Node-Client |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | die Ausdrucks-Engine, auf der die Abfragen, Skripte und Schemaregeln aufbauen |
 
-Der Quellcode der Bibliothek, der CLI und des Clients liegt unter
-[github.com/lambda-orm/core](https://github.com/lambda-orm/core); das Data Gateway, seine IDE und `@lambdaorm/ui`
-liegen unter [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
+Der Quellcode der Bibliothek und der CLI liegt unter
+[github.com/lambda-orm/core](https://github.com/lambda-orm/core); das Data Gateway, sein Node-Client, seine IDE und
+`@lambdaorm/ui` liegen unter [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
 !!! note "Hinweis"
     Die Pakete ohne Scope `lambdaorm`, `lambdaorm-cli` und `lambdaorm-client-node` werden nicht mehr gepflegt:
-    Verwenden Sie die Pakete `@lambdaorm/*`.
+    Verwenden Sie die Pakete `@lambdaorm/*`. Auch `@lambdaorm/client` ist veraltet (seine letzte Version ist 1.0.4):
+    An seine Stelle tritt `@lambdaorm/data-gateway-client-node`.
 
 ## Erste Schritte {#get-started}
 
