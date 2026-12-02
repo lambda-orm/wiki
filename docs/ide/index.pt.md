@@ -27,6 +27,7 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 | [Conexões](Connections.md) | uma conexão a um gateway, sua credencial, sua sessão, seus papéis, seu REST, WebSocket e MCP |
 | [Explorador](Explorer.md) | a árvore das conexões e seus esquemas, seu filtro, as abas |
 | [Entidades](Entities.md) | a vista de uma entidade: propriedades, relações, chaves, restrições, suas linhas, seu diagrama e seu histórico |
+| [Sources](Sources.md) | a vista de um source: os stages que lhe enviam entidades, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
 | [Consultas](Queries.md) | o editor de consultas, suas sugestões, dados e opções, suas ações, o resultado, o histórico |
 | [Assistente de consultas](QueryWizard.md) | uma consulta escrita a partir de um diagrama: tabelas, campos, filtro, ordem e página |
 | [Diagramas](Diagrams.md) | os diagramas do domínio: salvos, editados, exportados |

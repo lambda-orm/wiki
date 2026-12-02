@@ -330,6 +330,7 @@ nav:
       - Connections: ide/Connections.md
       - Explorer: ide/Explorer.md
       - Entities: ide/Entities.md
+      - Sources: ide/Sources.md
       - Queries: ide/Queries.md
       - Query wizard: ide/QueryWizard.md
       - Diagrams: ide/Diagrams.md

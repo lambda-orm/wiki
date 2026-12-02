@@ -59,7 +59,8 @@ lo abre.
 | una entidad abstracta (**Abstractas**) | abre su vista, como la de una entidad ([Entidades](Entities.md#abstract)); su chevron la despliega (sus propiedades y relaciones) | |
 | una propiedad de una entidad | nada: su nombre, en negrita para la clave primaria, y su tipo | |
 | una relación de una entidad | abre la entidad a la que llega (`customer → Customers · N — 1`) | ↗ abrirla |
-| un enum, un mapping, un source, un stage | abre su formulario ([Administración](Administration.md#forms)) | un stage: ◇ su [diagrama](Administration.md#the-diagram-of-a-stage) |
+| un source | abre su [vista](Sources.md) (antes de IDE 1.8.0, su formulario) | |
+| un enum, un mapping, un stage | abre su formulario ([Administración](Administration.md#forms)) | un stage: ◇ su [diagrama](Administration.md#the-diagram-of-a-stage) |
 | una view | abre su formulario ([Administración](Administration.md#views-and-roles)); su chevron despliega sus **Entidades** y **Roles** | |
 | una entidad de una view | abre la entidad (un nombre del dominio); un patrón (`Case*`) solo dice lo que incluye | |
 | un rol de una view | abre su formulario ([Administración](Administration.md#views-and-roles)) | |

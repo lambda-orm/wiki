@@ -60,7 +60,8 @@ zu. Ein Doppelklick öffnet ihn auch.
 | eine abstrakte Entität (**Abstrakte**) | öffnet ihre Ansicht, wie die einer Entität ([Entitäten](Entities.md#abstract)); ihr Chevron klappt sie auf (ihre Eigenschaften und Beziehungen) | |
 | eine Eigenschaft einer Entität | nichts: ihr Name, fett für den Primärschlüssel, und ihr Typ | |
 | eine Beziehung einer Entität | öffnet die Entität, die sie erreicht (`customer → Customers · N — 1`) | ↗ sie öffnen |
-| ein Enum, ein Mapping, eine Source, ein Stage | öffnet sein Formular ([Verwaltung](Administration.md#forms)) | ein Stage: ◇ sein [Diagramm](Administration.md#the-diagram-of-a-stage) |
+| eine Source | öffnet ihre [Ansicht](Sources.md) (vor IDE 1.8.0 ihr Formular) | |
+| ein Enum, ein Mapping, ein Stage | öffnet sein Formular ([Verwaltung](Administration.md#forms)) | ein Stage: ◇ sein [Diagramm](Administration.md#the-diagram-of-a-stage) |
 | eine View | öffnet ihr Formular ([Verwaltung](Administration.md#views-and-roles)); ihr Chevron klappt ihre **Entitäten** und **Roles** auf | |
 | eine Entität einer View | öffnet die Entität (ein Name der Domäne); ein Muster (`Case*`) sagt nur, was es einschließt | |
 | eine Rolle einer View | öffnet ihr Formular ([Verwaltung](Administration.md#views-and-roles)) | |

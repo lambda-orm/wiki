@@ -59,7 +59,8 @@ page): a click on its name opens its form, and only its chevron unfolds or folds
 | an abstract entity (**Abstracts**) | opens its view, as an entity's ([Entities](Entities.md#abstract)); its chevron unfolds it (its properties and relations) | |
 | a property of an entity | nothing: its name, in bold for the primary key, and its type | |
 | a relation of an entity | opens the entity it reaches (`customer → Customers · N — 1`) | ↗ open it |
-| an enum, a mapping, a source, a stage | opens its form ([Administration](Administration.md#forms)) | a stage: ◇ its [diagram](Administration.md#the-diagram-of-a-stage) |
+| a source | opens its [view](Sources.md) (before IDE 1.8.0, its form) | |
+| an enum, a mapping, a stage | opens its form ([Administration](Administration.md#forms)) | a stage: ◇ its [diagram](Administration.md#the-diagram-of-a-stage) |
 | a view | opens its form ([Administration](Administration.md#views-and-roles)); its chevron unfolds its **Entities** and **Roles** | |
 | an entity of a view | opens the entity (a name of the domain); a pattern (`Case*`) only says what it includes | |
 | a role of a view | opens its form ([Administration](Administration.md#views-and-roles)) | |

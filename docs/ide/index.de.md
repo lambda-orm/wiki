@@ -27,6 +27,7 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 | [Verbindungen](Connections.md) | eine Verbindung zu einem Gateway, ihre Zugangsdaten, ihre Sitzung, ihre Rollen, ihr REST, WebSocket und MCP |
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
+| [Sources](Sources.md) | die Ansicht einer Source: die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
 | [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis, der Verlauf |
 | [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben: Tabellen, Felder, Filter, Reihenfolge und Seite |
 | [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, exportiert |

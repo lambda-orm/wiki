@@ -59,7 +59,8 @@ abre.
 | uma entidade abstrata (**Abstratas**) | abre sua vista, como a de uma entidade ([Entidades](Entities.md#abstract)); sua seta a expande (suas propriedades e relações) | |
 | uma propriedade de uma entidade | nada: o seu nome, em negrito para a chave primária, e o seu tipo | |
 | uma relação de uma entidade | abre a entidade que ela alcança (`customer → Customers · N — 1`) | ↗ abri-la |
-| um enum, um mapping, uma source, um stage | abre o seu formulário ([Administração](Administration.md#forms)) | um stage: ◇ o seu [diagrama](Administration.md#the-diagram-of-a-stage) |
+| um source | abre a sua [vista](Sources.md) (antes da IDE 1.8.0, o seu formulário) | |
+| um enum, um mapping, um stage | abre o seu formulário ([Administração](Administration.md#forms)) | um stage: ◇ o seu [diagrama](Administration.md#the-diagram-of-a-stage) |
 | uma view | abre o seu formulário ([Administração](Administration.md#views-and-roles)); sua seta expande suas **Entidades** e **Roles** | |
 | uma entidade de uma view | abre a entidade (um nome do domínio); um padrão (`Case*`) só diz o que inclui | |
 | um role de uma view | abre o seu formulário ([Administração](Administration.md#views-and-roles)) | |
