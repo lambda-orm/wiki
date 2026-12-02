@@ -1,6 +1,6 @@
 # Ausdrücke im Schema {#expressions-on-schema}
 
-Diese Seite listet die Funktionen auf, die λORM den im Schema verwendeten Ausdrücken hinzufügt (Standardwerte, Lese- und Schreibwerte, Constraints, Bedingungen, Tasks und Listener).
+Diese Seite listet die Funktionen auf, die λORM den im Schema verwendeten Ausdrücken hinzufügt (Standardwerte, Lese- und Schreibwerte, Constraints, Bedingungen, Tasks und Listener). Die [Ausdrucksfunktionen](SchemaDefinition-Application.md#expression-functions) der Projekte der Anwendung können dort ebenfalls verwendet werden.
 
 Alle diese Ausdrücke werden in der Sprache der Expression-Engine [3xpr](https://www.npmjs.com/package/3xpr) geschrieben, derselben wie die der Abfragen. Wo sie ausgeführt werden, hängt vom Schlüssel ab:
 
@@ -69,11 +69,14 @@ Auf diese Weise lässt sich das CQRS-Muster umsetzen. Siehe [Listener](SchemaExa
 
 ```yaml
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"})
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"})
 ```
 
 Siehe das [CLI-Lab „northwind CQRS“](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs).

@@ -1,6 +1,6 @@
 # Expressions on Schema
 
-This page lists the functions that λORM adds to the expressions used in the schema (defaults, read and write values, constraints, conditions, tasks and listeners).
+This page lists the functions that λORM adds to the expressions used in the schema (defaults, read and write values, constraints, conditions, tasks and listeners). The [expression functions](SchemaDefinition-Application.md#expression-functions) of the projects of the application can be used there too.
 
 All these expressions are written in the language of the expression engine [3xpr](https://www.npmjs.com/package/3xpr), the same one of the queries. Where they run depends on the key:
 
@@ -69,11 +69,14 @@ This is a way to implement the CQRS pattern. See [Listener](SchemaExample-Listen
 
 ```yaml
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"})
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"})
 ```
 
 See the [CLI - northwind CQRS lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs).

@@ -73,26 +73,9 @@ domain:
   abstracts:              # the same keys as entities
     - name: string
 application:
-  start:
-    - name: string
-      condition: expression
-      expression: expression
-  end:
-    - name: string
-      condition: expression
-      expression: expression
-  listeners:
-    - name: string
-      on: [select | insert | upsert | update | delete]
-      condition: expression
-      before: expression
-      after: expression
-      error: expression
-      transactional: boolean
-  queries:
-    - name: string
-      description: string
-      query: expression
+  projects:
+    - name: string            # the prefix of its elements: <project>.<name>
+      file: string            # the file of the project (or content: [...] here)
 infrastructure:
   mappings:
     - name: string
@@ -184,7 +167,7 @@ infrastructure:
 | description    | Wofür das Schema gedacht ist (λORM verwendet es nicht).                                      |
 | version        | Die Version des Schemas.                                                                     |
 | domain         | Das Geschäftsmodell: Enums und Entitäten.                                                    |
-| application    | Tasks, die beim Start und Ende des ORM ausgeführt werden, Listener und benannte Abfragen.     |
+| application    | Die Projekte der Anwendung: Abfragen, Listener, Tasks und Funktionen (siehe [Application](SchemaDefinition-Application.md)). |
 | infrastructure | Wie und wo die Daten gespeichert werden: Mappings, Quellen, Stages, Sichten sowie die optionalen Dienste (Outbox, Migrationen, Observability). |
 
 ## Domäne {#domain}
@@ -715,54 +698,24 @@ domain:
 
 ## Application {#application}
 
-| Schlüssel | Beschreibung                                                      |
-|:----------|:------------------------------------------------------------------|
-| start     | Tasks, die bei der Initialisierung des ORM ausgeführt werden (`orm.init()`). |
-| end       | Tasks, die beim Schließen des ORM ausgeführt werden (`orm.end()`). |
-| listeners | Ausdrücke, die vor oder nach einer Abfrage oder bei deren Fehlschlag ausgeführt werden. |
-| queries   | Benannte Abfragen der Anwendung, deren Typen und Funktionen `lambdaorm build` generiert. |
-
-### Task {#task}
-
-Jeder Task von `start` und `end` hat:
-
-| Schlüssel  | Beschreibung                                        | Erforderlich |
-|------------|-----------------------------------------------------|:--------:|
-| name       | Name des Tasks.                                     | ja       |
-| expression | Auszuführender Ausdruck.                            | ja       |
-| condition  | Der Task wird nur ausgeführt, wenn dieser Ausdruck wahr ist. |  |
-
-### Listener {#listener}
-
-| Schlüssel     | Beschreibung                                                                                  | Erforderlich | Standard |
-|---------------|-----------------------------------------------------------------------------------------------|:--------:|:-------:|
-| name          | Name des Listeners.                                                                           | ja       |         |
-| on            | Abfragekategorien, die ihn auslösen: `select`, `insert`, `upsert`, `update`, `delete`.        | ja       |         |
-| condition     | Der Listener wird nur ausgeführt, wenn dieser Ausdruck wahr ist.                              |          |         |
-| before        | Ausdruck, der vor der Abfrage ausgeführt wird.                                                |          |         |
-| after         | Ausdruck, der nach der Abfrage ausgeführt wird.                                               |          |         |
-| error         | Ausdruck, der ausgeführt wird, wenn die Abfrage fehlschlägt.                                  |          |         |
-| transactional | `false` führt den Listener außerhalb der Transaktion der Abfrage aus.                         |          | true    |
-
-Wie Listener ausgeführt werden und welche Argumente sie erhalten, erfahren Sie unter [Listener](SchemaExample-Listener.md).
-
-### Benannte Abfrage {#named-query}
-
-| Schlüssel   | Beschreibung                                                     | Erforderlich |
-|-------------|------------------------------------------------------------------|:--------:|
-| name        | Name der Abfrage: ein Bezeichner, eindeutig im Schema.           | ja       |
-| query       | Der Abfrageausdruck; seine Variablen sind seine Parameter.       | ja       |
-| description | Was die Abfrage zurückgibt; geht in den Kommentar ihres Typs ein. |         |
-
-Die Abfragen werden beim Laden des Schemas validiert (eine Abfrage, die nicht kompiliert, ist ein Fehler), und `lambdaorm build` schreibt `queries.ts` neben `model.ts`, mit dem Typ des Ergebnisses jeder Abfrage, dem Typ ihrer Parameter und einer Funktion, die sie ausführt. Siehe [Typisierte Abfragen](../usage/TypedQueries.md).
+Die Anwendung ist eine Liste von Projekten, jedes in seiner eigenen Datei:
 
 ```yaml
 application:
-  queries:
-    - name: deviceWithType
-      description: a device with its type and category
-      query: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
+  projects:
+    - name: Crm
+      file: projects/crm.yaml
 ```
+
+| Schlüssel | Beschreibung                                                                                           |
+|:----------|:-------------------------------------------------------------------------------------------------------|
+| projects  | Die Projekte: `name` (ein Bezeichner, das Präfix seiner Elemente) und `file` (relativ zum Schema) oder ihr hier geschriebener `content`. |
+
+Ein Projekt hat Ordner und Elemente: [Abfragen](SchemaDefinition-Application.md#queries),
+[Listener](SchemaDefinition-Application.md#listeners), [Tasks](SchemaDefinition-Application.md#tasks) sowie die
+[Ausdrucks-](SchemaDefinition-Application.md#expression-functions), [Dialekt-](SchemaDefinition-Application.md#dialect-functions)
+und [Transformationsfunktionen](SchemaDefinition-Application.md#transformation-functions). Siehe
+[Application](SchemaDefinition-Application.md).
 
 ## Infrastruktur {#infrastructure}
 

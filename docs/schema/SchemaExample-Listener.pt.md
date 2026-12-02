@@ -1,6 +1,6 @@
 # Listener no esquema {#listener-on-schema}
 
-Esta página explica os listeners: expressões que o λORM executa antes ou depois de uma consulta, ou quando ela falha. Eles são definidos em `application.listeners` (veja [Listener](SchemaDefinition.md#listener)).
+Esta página explica os listeners: expressões que o λORM executa antes ou depois de uma consulta, ou quando ela falha. Um listener é um elemento de um projeto da aplicação (`type: listener`, veja [Aplicação](SchemaDefinition-Application.md#listeners)); até o λORM 6 eles ficavam em `application.listeners`.
 
 - **on**: as categorias de consulta que disparam o listener: `select`, `insert`, `upsert`, `update` e `delete`. Um bulk insert pertence à categoria `insert`, e um merge à categoria `upsert`.
 - **condition**: uma expressão que decide se o listener é executado.
@@ -23,17 +23,21 @@ Neste exemplo, `touchInstallation` atualiza a instalação de cada arquivo inser
 
 ```yaml
 application:
-  listeners:
-    - name: touchInstallation
-      on: [insert]
-      condition: entity == "InstallationFiles"
-      after: >-
-        orm.execute("Installations.update(p => ({ lastEventAt: at })).filter(p => p.id == id)",
-          { id: data.installationId, at: data.uploadedAt })
-    - name: audit
-      on: [insert, update, delete]
-      transactional: false
-      after: orm.execute("AuditLogs.insert()", { entity: entity, action: action })
+  projects:
+    - name: Shop
+      content:
+        - name: touchInstallation
+          type: listener
+          on: [insert]
+          condition: entity == "InstallationFiles"
+          after: >-
+            orm.execute("Installations.update(p => ({ lastEventAt: at })).filter(p => p.id == id)",
+              { id: data.installationId, at: data.uploadedAt })
+        - name: audit
+          type: listener
+          on: [insert, update, delete]
+          transactional: false
+          after: orm.execute("AuditLogs.insert()", { entity: entity, action: action })
 ```
 
 ## Argumentos {#arguments}
@@ -67,11 +71,14 @@ Sua expressão `after` executa a mesma consulta, com os mesmos dados, no stage `
 ```yaml
 ...
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"}) 
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"}) 
 ```
 
 **Esquema completo:**
@@ -302,11 +309,14 @@ infrastructure:
     - name: Ordering
       condition: entity.in(["Orders","Orders.details"])    
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"}) 
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"}) 
 ```
 
 ## Laboratórios {#labs}

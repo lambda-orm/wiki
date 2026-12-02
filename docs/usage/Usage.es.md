@@ -278,11 +278,14 @@ infrastructure:
     - name: Ordering
       condition: entity.in(["Orders","Orders.details"])
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, bulkInsert, update, delete ]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"})        
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"})        
 ```
 
 ### Consulta {#query_2}
@@ -431,11 +434,14 @@ infrastructure:
           fromBeginning: true
         execute: orm.execute(message.query,message.data, {stage:"insights"})    
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, bulkInsert, update, delete ]
-      condition: options.stage.in("default","cqrs")
-      after: queue.send("insights-sync",[{query,data}]) 
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: queue.send("insights-sync",[{query,data}]) 
 ```
 
 

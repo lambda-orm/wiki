@@ -73,26 +73,9 @@ domain:
   abstracts:              # the same keys as entities
     - name: string
 application:
-  start:
-    - name: string
-      condition: expression
-      expression: expression
-  end:
-    - name: string
-      condition: expression
-      expression: expression
-  listeners:
-    - name: string
-      on: [select | insert | upsert | update | delete]
-      condition: expression
-      before: expression
-      after: expression
-      error: expression
-      transactional: boolean
-  queries:
-    - name: string
-      description: string
-      query: expression
+  projects:
+    - name: string            # the prefix of its elements: <project>.<name>
+      file: string            # the file of the project (or content: [...] here)
 infrastructure:
   mappings:
     - name: string
@@ -184,7 +167,7 @@ infrastructure:
 | description    | What the schema is for (λORM does not use it).                                               |
 | version        | The version of the schema.                                                                   |
 | domain         | The business model: enums and entities.                                                      |
-| application    | Tasks run when the ORM starts and ends, listeners and named queries.                         |
+| application    | The projects of the application: queries, listeners, tasks and functions (see [Application](SchemaDefinition-Application.md)). |
 | infrastructure | How and where the data is stored: mappings, sources, stages, views, and the optional services (outbox, migrations, observability). |
 
 ## Domain
@@ -713,54 +696,24 @@ domain:
 
 ## Application
 
-| Key       | Description                                                       |
-|:----------|:------------------------------------------------------------------|
-| start     | Tasks run when the ORM is initialized (`orm.init()`).             |
-| end       | Tasks run when the ORM is closed (`orm.end()`).                   |
-| listeners | Expressions run before or after a query, or when it fails.        |
-| queries   | Named queries of the application, whose types and functions `lambdaorm build` generates. |
-
-### Task
-
-Each task of `start` and `end` has:
-
-| Key        | Description                                         | Required |
-|------------|-----------------------------------------------------|:--------:|
-| name       | Name of the task.                                   | yes      |
-| expression | Expression to run.                                  | yes      |
-| condition  | The task only runs when this expression is true.    |          |
-
-### Listener
-
-| Key           | Description                                                                                   | Required | Default |
-|---------------|-----------------------------------------------------------------------------------------------|:--------:|:-------:|
-| name          | Name of the listener.                                                                         | yes      |         |
-| on            | Categories of query that trigger it: `select`, `insert`, `upsert`, `update`, `delete`.        | yes      |         |
-| condition     | The listener only runs when this expression is true.                                          |          |         |
-| before        | Expression run before the query.                                                              |          |         |
-| after         | Expression run after the query.                                                               |          |         |
-| error         | Expression run when the query fails.                                                          |          |         |
-| transactional | `false` runs the listener outside the query's transaction.                                    |          | true    |
-
-See [Listener](SchemaExample-Listener.md) for how listeners run and the arguments they receive.
-
-### Named query
-
-| Key         | Description                                                      | Required |
-|-------------|------------------------------------------------------------------|:--------:|
-| name        | Name of the query: an identifier, unique in the schema.          | yes      |
-| query       | The query expression; its variables are its parameters.          | yes      |
-| description | What the query returns; it goes to the comment of its type.      |          |
-
-The queries are validated when the schema loads (a query that does not compile is an error), and `lambdaorm build` writes `queries.ts` next to `model.ts`, with the type of the result of each query, the type of its parameters and a function that runs it. See [Typed queries](../usage/TypedQueries.md).
+The application is a list of projects, each one in its own file:
 
 ```yaml
 application:
-  queries:
-    - name: deviceWithType
-      description: a device with its type and category
-      query: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
+  projects:
+    - name: Crm
+      file: projects/crm.yaml
 ```
+
+| Key      | Description                                                                                            |
+|:---------|:-------------------------------------------------------------------------------------------------------|
+| projects | The projects: `name` (an identifier, the prefix of its elements) and `file` (relative to the schema), or their `content` written here. |
+
+A project has folders and elements: [queries](SchemaDefinition-Application.md#queries),
+[listeners](SchemaDefinition-Application.md#listeners), [tasks](SchemaDefinition-Application.md#tasks) and the
+[expression](SchemaDefinition-Application.md#expression-functions), [dialect](SchemaDefinition-Application.md#dialect-functions)
+and [transformation](SchemaDefinition-Application.md#transformation-functions) functions. See
+[Application](SchemaDefinition-Application.md).
 
 ## Infrastructure
 

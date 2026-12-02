@@ -13,7 +13,7 @@ Spalte). Jedes Entfernen lässt sich einzeln mit `removeEntities: false`, `remov
 Es kann auf ein bestehendes Schema angewendet werden: Was von Hand geschrieben wurde, bleibt erhalten, zum Beispiel
 
 - von Hand gewählte Beziehungsnamen und `weak`-Beziehungen zwischen Quellen (die in der Datenbank keinen Fremdschlüssel haben),
-- `application.listeners`,
+- `application` (seine Projekte und deren Dateien),
 - `infrastructure.stages`.
 
 Spalten, deren Namen reservierte Wörter sind (zum Beispiel `order`), werden unterstützt.

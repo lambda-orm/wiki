@@ -13,7 +13,7 @@ coluna). Cada remoção é desligada separadamente com `removeEntities: false`, 
 Ele pode ser executado sobre um esquema existente: o que foi escrito à mão é mantido, por exemplo
 
 - nomes de relações escolhidos à mão e relações `weak` entre fontes (que não têm chave estrangeira no banco de dados),
-- `application.listeners`,
+- `application` (os seus projetos e os seus arquivos),
 - `infrastructure.stages`.
 
 Colunas nomeadas com palavras reservadas (por exemplo `order`) são suportadas.

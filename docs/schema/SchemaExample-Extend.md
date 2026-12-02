@@ -135,9 +135,45 @@ domain:
 The rules (keys, constraints, indexes, the order of the bases) are in
 [Abstract and extends in Entity](SchemaDefinition.md#abstract-and-extends-in-entity).
 
+Two bases that give a property or a relation with the same name and a different definition are an error
+(`entity Customers: property note comes from two bases…`), unless the entity says it again; the same one through two
+bases (both extend `Audited`) is not. The abstract entities of `domain.abstracts` have no table: `push` creates only the
+tables of the entities.
+
 ## Extend mappings
 
 Mappings and entity mappings are extended in the same way. See [Abstract and extends in Entity Mapping](SchemaDefinition.md#abstract-and-extends-in-entity-mapping), and the mapping `mongoDb`, which extends the mapping `default`, in the [Listener example](SchemaExample-Listener.md#listener-example).
+
+An entity of a mapping takes the mapping of the abstracts its entity extends, in the same order as the domain, and a
+mapping can extend several mappings (`extends` is one name or a list): the entities of each one, in order; its own win,
+then the ones of the first. A missing mapping or a cycle is an error that names the mapping.
+
+```yaml
+domain:
+  abstracts:
+    - name: Address
+      properties: [{ name: street, length: 100 }, { name: city, length: 50 }]
+    - name: Coordinates
+      properties: [{ name: latitude, type: decimal }, { name: longitude, type: decimal }]
+  entities:
+    - name: Customers
+      extends: [Address, Coordinates]
+      primaryKey: [id]
+      properties: [{ name: id, type: integer }, { name: name, length: 80 }]
+infrastructure:
+  mappings:
+    - name: postal
+      entities: [{ name: Address, properties: [{ name: street, mapping: addr_street }, { name: city, mapping: addr_city }] }]
+    - name: geo
+      entities: [{ name: Coordinates, properties: [{ name: latitude, mapping: lat }, { name: longitude, mapping: lng }] }]
+    - name: crm
+      extends: [postal, geo]
+      entities: [{ name: Customers, mapping: customers }]
+```
+
+The table `customers` of the mapping `crm` has the columns `addr_street`, `addr_city`, `lat`, `lng`, `id` and `name`.
+What the entity of a mapping says of an inherited property (`{ name: street, mapping: cust_street }`) wins; the rest of
+the abstract's mapping stays.
 
 ## Labs
 

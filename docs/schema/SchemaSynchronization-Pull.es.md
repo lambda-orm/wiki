@@ -13,7 +13,7 @@ y `lambdaorm pull --keep` no elimina nada.
 Se puede ejecutar sobre un esquema existente: lo que se escribió a mano se conserva, por ejemplo
 
 - los nombres de relación elegidos a mano y las relaciones `weak` entre fuentes (que no tienen clave foránea en la base de datos),
-- `application.listeners`,
+- `application` (sus proyectos y sus archivos),
 - `infrastructure.stages`.
 
 Se admiten columnas con nombres que son palabras reservadas (por ejemplo `order`).
