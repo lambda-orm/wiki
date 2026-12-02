@@ -6,9 +6,15 @@ Use it to start a model from data you already have (an export, the answer of an 
 Introspect:
 
 1. Deduces the entities, properties and relations from the data and adds them to the schema file.
-2. Runs a [push](SchemaSynchronization-Push.md), so the databases of the stage get the new tables and columns.
+2. Runs a [push](SchemaSynchronization-Push.md) of the entities it creates or changes (not of the whole stage), so the databases of the stage get the new tables and columns.
 
 The data is not imported; to import it too, use [incorporate](SchemaSynchronization-Incorporate.md).
+
+A key is inferred only from a name that says so (`id`, `<entity>Id`, `code`, `<entity>Code`, `key`, `uuid`, `name`) or
+from a property that is unique in 100 values or more: a latitude or a phone code that happens to be unique in a few rows
+is not a key. Rows without a key get an `id`, and an object without one (a position, an address) becomes a `json`
+property. With `sources: ['S']` in the options, the new entities go to the source `S`; one that the conditions of the
+stage route to another source is an error.
 
 ## CLI
 
@@ -39,18 +45,14 @@ Like push, it writes the model of the stage and the DDL applied to each source i
 DDL applied (MySQL):
 
 ```sql
-CREATE TABLE CountriesLanguages (id INTEGER  AUTO_INCREMENT,languageCode VARCHAR(4) NOT NULL ,countryName VARCHAR(32) NOT NULL ,CONSTRAINT CountriesLanguages_PK PRIMARY KEY (id));
+CREATE TABLE IF NOT EXISTS CountriesLanguages (id INTEGER  AUTO_INCREMENT,languageCode VARCHAR(4) NOT NULL ,countryName VARCHAR(32) NOT NULL ,CONSTRAINT CountriesLanguages_PK PRIMARY KEY (id));
 ALTER TABLE CountriesLanguages ADD CONSTRAINT CountriesLanguages_UK UNIQUE (countryName,languageCode);
-CREATE TABLE Languages (code VARCHAR(4) NOT NULL ,name VARCHAR(16) NOT NULL ,CONSTRAINT Languages_PK PRIMARY KEY (code));
-CREATE TABLE Regions (code VARCHAR(2) NOT NULL ,name VARCHAR(32) NOT NULL ,CONSTRAINT Regions_PK PRIMARY KEY (code));
-CREATE TABLE Positions (lat DECIMAL(10,4) NOT NULL ,`long` DECIMAL(10,4) NOT NULL ,CONSTRAINT Positions_PK PRIMARY KEY (lat));
-ALTER TABLE Positions ADD CONSTRAINT Positions_UK UNIQUE (`long`);
-CREATE TABLE Timezones (GmtOffset INTEGER  ,name VARCHAR(32) NOT NULL ,positionLat DECIMAL(10,4) NOT NULL ,countryName VARCHAR(32) NOT NULL ,CONSTRAINT Timezones_PK PRIMARY KEY (name));
-CREATE TABLE Countries (name VARCHAR(32) NOT NULL ,phoneCode INTEGER NOT NULL ,priority INTEGER NOT NULL ,regionCode VARCHAR(2) NOT NULL ,CONSTRAINT Countries_PK PRIMARY KEY (name));
-ALTER TABLE Countries ADD CONSTRAINT Countries_UK UNIQUE (phoneCode);
+CREATE TABLE IF NOT EXISTS Languages (code VARCHAR(4) NOT NULL ,name VARCHAR(16) NOT NULL ,CONSTRAINT Languages_PK PRIMARY KEY (code));
+CREATE TABLE IF NOT EXISTS Regions (code VARCHAR(2) NOT NULL ,name VARCHAR(32) NOT NULL ,CONSTRAINT Regions_PK PRIMARY KEY (code));
+CREATE TABLE IF NOT EXISTS Timezones (GmtOffset INTEGER  ,name VARCHAR(32) NOT NULL ,position JSON NOT NULL ,countryName VARCHAR(32) NOT NULL ,CONSTRAINT Timezones_PK PRIMARY KEY (name));
+CREATE TABLE IF NOT EXISTS Countries (name VARCHAR(32) NOT NULL ,phoneCode INTEGER NOT NULL ,priority INTEGER NOT NULL ,regionCode VARCHAR(2) NOT NULL ,CONSTRAINT Countries_PK PRIMARY KEY (name));
 ALTER TABLE CountriesLanguages ADD CONSTRAINT CountriesLanguages_countries_FK FOREIGN KEY (countryName) REFERENCES Countries (name);
 ALTER TABLE CountriesLanguages ADD CONSTRAINT CountriesLanguages_languages_FK FOREIGN KEY (languageCode) REFERENCES Languages (code);
-ALTER TABLE Timezones ADD CONSTRAINT Timezones_position_FK FOREIGN KEY (positionLat) REFERENCES Positions (lat);
 ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (countryName) REFERENCES Countries (name);
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
@@ -83,5 +85,13 @@ As a result:
 - The `lambdaORM.yaml` file is updated with the structure deduced from the data.
 - The databases of the stage are updated with the new schema.
 - The model of the stage and the applied DDL are written in the `orm_state` folder.
+
+With `dryRun: true`, introspect only answers what it would do, and writes, pushes and imports nothing: `{ schema, data,
+queries, undo }`, the schema, the rows `incorporate` would import, the push plan and the sentences that undo it.
+
+```typescript
+const preview = await orm.stage.introspect(data, 'countries', { stage: 'default', dryRun: true })
+console.log(preview.queries.map(p => p.sentence))
+```
 
 See the [Node lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/12-introspect).

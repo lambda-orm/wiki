@@ -116,6 +116,8 @@ plugins:
             Context and row filters: Kontext und Zeilenfilter
             Observability: Observability
             REST API source: REST-API als Quelle
+            gRPC API source: gRPC-API als Quelle
+            Read: Read
             Migrations: Migrationen
             Seed: Seed
             Changes of the data: Datenänderungen
@@ -191,6 +193,8 @@ plugins:
             Context and row filters: Contexto y filtros de filas
             Observability: Observabilidad
             REST API source: API REST como fuente
+            gRPC API source: API gRPC como fuente
+            Read: Read
             Migrations: Migraciones
             Seed: Seed
             Changes of the data: Cambios de los datos
@@ -269,6 +273,8 @@ plugins:
             Context and row filters: Contexto e filtros de linhas
             Observability: Observabilidade
             REST API source: API REST como fonte
+            gRPC API source: API gRPC como fonte
+            Read: Read
             Migrations: Migrações
             Seed: Seed
             Changes of the data: Mudanças dos dados
@@ -362,6 +368,7 @@ nav:
       - Context and row filters: schema/Context.md
       - Observability: schema/Observability.md
       - REST API source: schema/HttpSource.md
+      - gRPC API source: schema/GrpcSource.md
       - Examples:
           - Basic: schema/SchemaExample-Basic.md
           - Extend Entity: schema/SchemaExample-Extend.md
@@ -398,6 +405,7 @@ nav:
           - Schema: cli/Commands/Schema.md
           - Drop: cli/Commands/Drop.md
           - Fetch: cli/Commands/Fetch.md
+          - Read: cli/Commands/Read.md
           - Import: cli/Commands/Import.md
           - Export: cli/Commands/Export.md
           - Execute: cli/Commands/Execute.md

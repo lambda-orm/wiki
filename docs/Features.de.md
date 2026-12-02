@@ -7,6 +7,8 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
 - Datenbanken: MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB und SQLite (über sql.js, Dialekt `SQLjs`).
 - [Eine REST-API als Quelle](schema/HttpSource.md): der Dialekt `Http`, mit OAuth2 Client Credentials und Headern, die
   aus dem Kontext des Aufrufers weitergereicht werden.
+- [Eine gRPC-API als Quelle](schema/GrpcSource.md): der Dialekt `Grpc`, mit der `.proto` der API und den Methoden von
+  Googles AIP.
 - Eine Abfrage kann mehrere Quellen einbeziehen, auch unterschiedlicher Engines; die
   [Stages](schema/SchemaExample-MultiplesStages.md) entscheiden, wo jede Entität gespeichert wird.
 - [Datenbank-Engines](schema/Engines.md): worin sie sich unterscheiden (Typen, leere Strings, `upsert`, …).
@@ -23,7 +25,7 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
 - [Abfragen über Quellen hinweg](queries/CrossSource.md): filtern, abbilden, gruppieren und sortieren nach Feldern von
   Beziehungen, die in anderen Quellen gespeichert sind.
 - [JSON-Pfade, Vektoren und Punkte](queries/JsonVectorsPoints.md): `p.meta.address.zip` und `jsonSet`;
-  `cosineDistance`, `l2Distance` und `innerProduct` für die Ähnlichkeitssuche (RAG); `distance` in Metern, `within`
+  `cosineDistance`, `l2Distance` und `innerProduct` für die Ähnlichkeitssuche (RAG), auch auf MongoDB Atlas (`$vectorSearch`); `distance` in Metern, `within`
   und `inside` (ein Polygon) für Geodaten.
 - [Operatoren und Funktionen](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
 - [Abfrage-Metadaten](queries/Metadata.md): die Parameter, das Modell, die Constraints und der Ausführungsplan einer
@@ -78,6 +80,11 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
   [fetch](schema/SchemaSynchronization-Fetch.md) (die Abweichungen, mit Exit-Code 1 für CI),
   [introspect](schema/SchemaSynchronization-Introspect.md) und
   [incorporate](schema/SchemaSynchronization-Incorporate.md).
+- Stage-Befehle auf [einigen Quellen oder Entitäten](schema/SchemaSynchronization.md#some-sources-or-entities)
+  (`sources`, `entities`); [read](schema/SchemaSynchronization-Fetch.md#read) (`lambdaorm read`): die Datenbanken, wie
+  sie sind, mit nativem Typ, Länge und Präzision jeder Spalte; fetch vergleicht Schlüssel und Indizes und liefert jeden
+  Unterschied als Daten; Vorschauen von [pull](schema/SchemaSynchronization-Pull.md#preview) und
+  [introspect](schema/SchemaSynchronization-Introspect.md) (`dryRun`).
 - [Migrationen](schema/SchemaSynchronization-Migrations.md): Änderungen, die Daten verlieren können, stoppen `push`,
   sofern sie nicht erlaubt werden; jede Änderung wird mit ihrem Undo geschrieben, und `migrate` kehrt zu einer Version
   zurück.
@@ -105,5 +112,5 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
   [`@lambdaorm/ui`](ide/Embedding.md).
 - [Clients](data-gateway/Clients.md):
     - die Clients des Gateways in Node, Go, Rust, C# und Java: eine API über REST, WebSocket und MCP;
-    - der Node.js-Client (`@lambdaorm/client`, REST oder WebSocket), mit der Schnittstelle der Bibliothek;
+    - der Node.js-Client des Data Gateway, `@lambdaorm/data-gateway-client-node` (`@lambdaorm/client` wurde entfernt);
     - andere Sprachen: einen Client aus dem OpenAPI-3-Dokument des Data Gateway generieren.

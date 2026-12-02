@@ -10,10 +10,29 @@ Jede Operation ist als Befehl der CLI ([@lambdaorm/cli](https://www.npmjs.com/pa
 | push        | Schema → Datenbanken         | nein               | ja                    |
 | pull        | Datenbanken → Schema         | ja                 | nein                  |
 | fetch       | vergleicht beide             | nein               | nein                  |
+| read        | liest die Datenbanken, wie sie sind | nein        | nein                  |
 | introspect  | Datendatei → Schema → Datenbanken | ja            | ja                    |
 | incorporate | Datendatei → Schema → Datenbanken, anschließend Import der Daten | ja | ja |
 | migrate     | Historie → Datenbanken (kehrt zu einer Version zurück) | nein | ja         |
 | seed        | Datendateien des Stages → Datenbanken | nein      | ja                    |
+
+## Einige Quellen oder Entitäten {#some-sources-or-entities}
+
+`read`, `fetch`, `push`, `drop`, `truncate` und `pull` können auf einem Teil eines Stages arbeiten: `sources` nimmt
+einige Quellen des Stages, `entities` einige Entitäten des Modells (eine Tabelle, die das Modell nicht hat, über ihren
+Namen).
+
+```typescript
+await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+await orm.stage.drop({ stage: 'default', entities: ['AuditLogs'] }).execute()
+const differences = await orm.stage.fetch({ stage: 'default', entities: ['Orders'] })
+```
+
+Was außerhalb des Umfangs liegt, wird weder gelesen noch geändert und behält sein `orm_state`. Ein Drop einer Entität
+entfernt auch die Fremdschlüssel anderer Tabellen, die auf sie zeigen, ohne deren Daten anzutasten; ein Push einer
+Entität legt ihre Fremdschlüssel zu einer Tabelle außerhalb des Umfangs nur an, wenn die Datenbank sie hat. Eine
+Quelle, die nicht im Stage ist, ist ein Fehler. In der CLI nehmen `lambdaorm read` und `lambdaorm fetch` die Optionen
+`--sources` und `--entities` (durch Kommas getrennte Listen).
 
 ## Push {#push}
 
@@ -25,13 +44,14 @@ Push vergleicht das Modell mit den Datenbanken selbst: Es erstellt fehlende Tabe
 
 ## Pull {#pull}
 
-Pull aktualisiert das Schema mit der Struktur der Quellen (Datenbanken), mit dem Befehl `lambdaorm pull`. Was im Schema von Hand geschrieben wurde (Beziehungen, Listener, Stages), bleibt erhalten.
+Pull aktualisiert das Schema mit der Struktur der Quellen (Datenbanken), mit dem Befehl `lambdaorm pull`. Was im Schema von Hand geschrieben wurde (Beziehungen, Listener, Stages), bleibt erhalten. Standardmäßig entfernt es aus dem Schema auch, was die Datenbanken nicht mehr haben; `lambdaorm pull --keep` entfernt nichts.
 
 [Weitere Informationen](SchemaSynchronization-Pull.md)
 
 ## Fetch {#fetch}
 
 Fetch zeigt die Unterschiede zwischen den Quellen und dem Schema an, ohne Änderungen anzuwenden, mit dem Befehl `lambdaorm fetch`. Das Ergebnis ist leer, wenn die Datenbanken mit dem Modell übereinstimmen, und der Befehl endet mit dem Code 1, wenn es Unterschiede gibt (nützlich in CI).
+Um die Datenbanken so zu sehen, wie sie sind (Tabellen, Spalten mit ihrem nativen Typ, Schlüssel, Indizes und Beziehungen), verwenden Sie `lambdaorm read` oder `orm.stage.read()`.
 
 [Weitere Informationen](SchemaSynchronization-Fetch.md)
 

@@ -6,7 +6,7 @@ Esta página enumera las diferencias entre los motores de base de datos que sopo
 El mismo modelo da los mismos resultados en todos los motores, salvo por las diferencias que se indican a continuación.
 Estas diferencias las comprueba el [laboratorio de motores](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/engines), que ejecuta las mismas pruebas en PostgreSQL 17, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free y MongoDB 7; SQLite lo comprueban las pruebas unitarias de `@lambdaorm/lib` sobre un sql.js real.
 
-Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API REST como fuente](HttpSource.md).
+Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API REST como fuente](HttpSource.md). Y una API gRPC, con el dialecto `Grpc`: ver [Una API gRPC como fuente](GrpcSource.md).
 
 ## Resumen {#summary}
 
@@ -15,12 +15,12 @@ Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API
 | string sin `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (texto) | nativo |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, sin funciones geográficas | GeoJSON |
-| `vector` | `vector` (pgvector) | solo MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | no | no |
+| `vector` | `vector` (pgvector) | solo MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | no | Atlas (`$vectorSearch`) |
 | `''` (cadena vacía) | `''` | `''` | `''` | **NULL** | `''` | `''` |
 | `upsert()` | sí | sí | sí (`MERGE`) | sí (`MERGE`) | sí | todavía no (error claro) |
 | `update().include()` de una relación compuesta | sí | sí | sí | sí | sí | sí (los hijos están embebidos) |
 | hijos compuestos | tabla propia | tabla propia | tabla propia | tabla propia | tabla propia | embebidos en el documento del padre |
-| push / fetch de columnas | sí | sí | sí | sí | sí; no se puede cambiar el tipo ni la nulabilidad de una columna | sin esquema: solo si la colección existe |
+| push / fetch de columnas | sí | sí | sí | sí | sí; no se puede cambiar el tipo ni la nulabilidad de una columna | sin esquema: las colecciones, y los campos que el modelo no tiene |
 | clave única | restricción | restricción | restricción | restricción | índice único | — |
 | claves foráneas | sí | sí | sí | sí | no se crean | — |
 | renombrar columna (`previousMapping`) | `RENAME COLUMN` | `RENAME COLUMN` | `sp_rename` | `RENAME COLUMN` | `RENAME COLUMN` | — |
@@ -32,7 +32,7 @@ Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API
 - **String sin longitud**: es ilimitado (`TEXT`) solo en PostgreSQL; en los demás motores es `VARCHAR(80)`. Hay que definir `length` para valores más largos, o `dbType` en el mapping de la propiedad.
 - **json**: los objetos y las listas se escriben y se leen como tales en todos los motores; lo que cambia es el tipo de columna (ver la tabla). Una ruta dentro de él (`p.meta.address.city`) se puede leer, filtrar y escribir en todos los motores.
 - **point**: un punto GeoJSON en todos los motores que lo tienen. PostgreSQL necesita PostGIS (`CREATE EXTENSION postgis`); Oracle necesita Spatial (las imágenes `slim` de Oracle Free no lo tienen), y push no crea su índice espacial. SQL Server y Oracle miden `distance` sobre el elipsoide, así que sus metros difieren un poco de los de los demás motores. SQLite guarda el punto como texto pero no tiene ninguna de las funciones (`distance`, `within`, `inside`).
-- **vector**: PostgreSQL con pgvector, MariaDB 11.7, SQL Server 2025 y Oracle 23ai. MySQL, SQLite y MongoDB no lo tienen (`$vectorSearch` de MongoDB Atlas todavía no se soporta). `innerProduct` no está disponible en MariaDB.
+- **vector**: PostgreSQL con pgvector, MariaDB 11.7, SQL Server 2025 y Oracle 23ai. MySQL, SQLite y MongoDB sin Atlas no lo tienen; en MongoDB Atlas una consulta de los más cercanos es `$vectorSearch` (ver [Vectores](../queries/JsonVectorsPoints.md#vectors)). `innerProduct` no está disponible en MariaDB.
 - **dateTime**: PostgreSQL lo escribe con milisegundos y desplazamiento horario, por lo que una columna `timestamptz(3)` (`dbType`) conserva el instante exacto. En los demás motores la precisión depende del tipo de columna (`DATETIME` conserva al menos los segundos).
 - **boolean** y **json** en SQLite se guardan como `0`/`1` y como texto, y se leen tal como los tiene el modelo.
 - **Cadena vacía**: `''`, `0` y `false` son valores, nunca NULL. Oracle es la excepción: no tiene cadena vacía y guarda `''` como NULL, por lo que un valor escrito como `''` se lee como `null` y un filtro `p.email == ""` no encuentra nada.
@@ -52,11 +52,14 @@ Las funciones de máscara de las [vistas](Views.md#mask-functions) (`mask`, `mas
 
 ## Comandos de stage {#stage-commands}
 
-- `push` y `fetch` comparan tablas y columnas en todos los motores SQL.
+- `push` y `fetch` comparan tablas, columnas, claves e índices en todos los motores SQL; `fetch` compara las claves foráneas, la clave única y los índices por sus columnas.
+- `read()` da el tipo nativo de cada columna en `dbType`, como lo nombra el motor (en PostgreSQL el nombre corto: `varchar`, `int4`, `timestamptz`, `bpchar`), su longitud y, cuando el tipo los tiene, `precision` y `scale` (`NUMBER(19,4)` de Oracle → 19 y 4; `timestamp` de PostgreSQL → 6, `datetime` de MySQL → 0, `datetime2(3)` de SQL Server → 3; un entero, un texto, el `DATE` de Oracle y el `datetime` de SQL Server no tienen).
+- MySQL y MariaDB leen las claves primaria y única de cada tabla en su orden, y crean, leen y eliminan índices; un índice único solitario de una entidad sin `uniqueKey` se lee como su `uniqueKey`, porque allí un índice único es una restricción única. Oracle lee y elimina sus índices normales.
+- En SQLite, un `INTEGER PRIMARY KEY` es el rowid, que se numera solo: `pull` funciona tanto si el modelo lo declara `autoIncrement` como si no.
 - `push` cambia el tipo, la longitud o la nulabilidad de una columna con la sintaxis de cada motor: `MODIFY` con la definición completa en MySQL y MariaDB (conserva `AUTO_INCREMENT`), `ALTER COLUMN` con el tipo y la nulabilidad en SQL Server, `ALTER COLUMN … SET DATA TYPE` / `SET NOT NULL` en PostgreSQL, y `MODIFY` en Oracle.
 - SQLite no añade restricciones a una tabla existente ni modifica una columna: la clave única es un índice único, las claves foráneas no se crean (SQLite no las comprueba por defecto) y cambiar el tipo o la nulabilidad de una columna es un error claro. Push lee su estructura de `sqlite_master`.
 - PostgreSQL lee el tipo de las columnas `geography` y `vector`, así que un segundo push o un fetch no encuentra diferencias en ellas.
-- MongoDB no tiene esquema: `fetch` solo indica si cada colección existe, y sus campos son los que tengan sus documentos.
+- MongoDB no tiene esquema: sus campos son los que tengan sus documentos. `read()` da los campos de cada colección, y `fetch` informa los que el modelo no tiene.
 
 Ver [Push](SchemaSynchronization-Push.md) y [Fetch](SchemaSynchronization-Fetch.md).
 
@@ -65,4 +68,4 @@ Ver [Push](SchemaSynchronization-Push.md) y [Fetch](SchemaSynchronization-Fetch.
 - En todos los motores SQL una transacción usa una conexión por fuente y confirma o revierte fuente por fuente (no hay commit en dos fases).
 - SQLite tiene transacciones reales (`BEGIN`, `COMMIT`, `ROLLBACK`). Todas sus conexiones comparten la misma base de datos en memoria, que se lee del archivo cuando se abre la primera conexión y se escribe en él cuando termina el ORM (`orm.end()`).
 - Las transacciones de MongoDB necesitan un replica set.
-- Una fuente Http no tiene rollback: dentro de una transacción sus escrituras esperan al commit, que hace antes que las bases de datos (ver [Una API REST como fuente](HttpSource.md)).
+- Una fuente Http o Grpc no tiene rollback: dentro de una transacción sus escrituras esperan al commit, que hace antes que las bases de datos (ver [Una API REST como fuente](HttpSource.md)).

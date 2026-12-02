@@ -2,7 +2,10 @@
 
 Zeigt die Abweichungen zwischen den Datenbanken eines Stages und dem Modell: pro Mapping die Entitäten, die sich unterscheiden (auf einer
 Seite fehlend, abweichende Spalten, Typen, Längen, Nullbarkeit oder Primärschlüssel), jeweils mit ihren `differences`. Die Liste der Entitäten ist
-leer, wenn die Datenbanken mit dem Modell übereinstimmen. Beziehungen und Indizes werden nicht verglichen.
+leer, wenn die Datenbanken mit dem Modell übereinstimmen. Fremdschlüssel, der eindeutige Schlüssel und Indizes werden
+nach ihren Spalten verglichen, und jede Entität hat auch `diff`, ihre Unterschiede als Daten (`kind`, `name`,
+`property`, `state`, `database`, `model`, `text`). Siehe [Fetch](../../schema/SchemaSynchronization-Fetch.md). Um die
+Datenbanken so zu sehen, wie sie sind, ohne Vergleich, verwenden Sie [read](Read.md).
 
 Der Befehl **endet mit Exit-Code 1, wenn es Unterschiede gibt**, und kann daher in CI eingesetzt werden.
 
@@ -14,7 +17,8 @@ Der Befehl **endet mit Exit-Code 1, wenn es Unterschiede gibt**, und kann daher 
 | stage | `-s` | Name des Stages (Standard: der erste Stage des Schemas). |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen. |
 | output | `-o` | Ausgabeformat: `json`, `beautiful`, `light` oder `yaml`. |
-| url | `-u` | URL des Schemas auf einem [Data Gateway](../../data-gateway/index.md), um den Befehl dort auszuführen. |
+| sources | | Nur diese Quellen des Stages, durch Kommas getrennt. |
+| entities | | Nur diese Entitäten, durch Kommas getrennt. |
 
 ## Beispiel {#example}
 

@@ -7,14 +7,17 @@ Execute-o depois de alterar o domínio ou os mapeamentos, para que os bancos de 
 
 O push lê os bancos de dados do stage (como faz o [fetch](SchemaSynchronization-Fetch.md)) e gera o DDL que os leva ao modelo:
 
-- As tabelas que não existem são criadas com sua chave primária, chave única, chaves estrangeiras e índices.
+- As tabelas que não existem são criadas com sua chave primária, chave única, chaves estrangeiras e índices. Um índice com `unique: true` é criado como índice único (`CREATE UNIQUE INDEX`; no MongoDB, um índice único).
 - Nas tabelas existentes, as colunas que faltam são adicionadas (`ALTER TABLE … ADD`) e as colunas com outro tipo, comprimento ou nulabilidade são alteradas, com a sintaxe de cada mecanismo (no MySQL e no MariaDB a definição completa, de modo que o `AUTO_INCREMENT` é mantido; no SQL Server o tipo com sua nulabilidade).
 - Uma coluna declarada com `previousMapping` no mapeamento de sua propriedade é renomeada (`ALTER TABLE … RENAME COLUMN`, SqlServer `sp_rename`) em vez de ser adicionada. Veja [Renomear uma coluna](SchemaDefinition.md#rename-a-column-with-previousmapping).
 - **O push nunca remove** nada que exista apenas no banco de dados (tabelas, colunas). O `fetch` o informa, para que possa ser removido à mão se necessário.
 - Os tipos das colunas seguem os tipos das propriedades e o `dbType` do mapeamento da propriedade. Veja [Tipos de propriedade](SchemaDefinition.md#property-types).
 - Cada entidade vai para a fonte escolhida pelas regras do stage; uma fonte sem condição recebe apenas as entidades que nenhuma outra fonte recebeu.
+- Com `sources` ou `entities` (nas opções de Node), o push altera só essa parte do stage, e grava em `orm_state` só as
+  suas entidades; a migração é registrada com a sua fonte. As chaves estrangeiras de uma entidade para uma tabela fora
+  do escopo só são criadas quando o banco de dados tem essa tabela. Veja [Algumas fontes ou entidades](SchemaSynchronization.md#some-sources-or-entities).
 - **Uma alteração que pode perder dados interrompe o push**: alterar uma coluna para um tipo que não é mais amplo (`decimal` para `integer`, texto para data) ou para um texto mais curto (`string(50)` para `string(20)`). O push lista essas alterações e falha com um `DestructiveChangeError`; `--allow-destructive` as aplica. Tornar um tipo ou um comprimento mais amplo não é destrutivo. Veja [Migrações](SchemaSynchronization-Migrations.md).
-- No SQLite, a chave única é um índice único, as chaves estrangeiras não são criadas e uma alteração do tipo ou da nulabilidade de uma coluna é um erro. No MongoDB, que não tem esquema, o push cria as coleções e seus índices. Em uma fonte Http o push não faz nada. Veja [Mecanismos de banco de dados](Engines.md).
+- No SQLite, a chave única é um índice único, as chaves estrangeiras não são criadas e uma alteração do tipo ou da nulabilidade de uma coluna é um erro. No MongoDB, que não tem esquema, o push cria as coleções e seus índices; no MongoDB Atlas um índice vetorial é um índice de busca vetorial (veja [Vetores](../queries/JsonVectorsPoints.md#vectors)). Em uma fonte Http ou Grpc o push não faz nada. Veja [Mecanismos de banco de dados](Engines.md).
 
 Como a comparação é feita com os bancos de dados, o push funciona da mesma forma em qualquer host ou job de CI: ele não precisa da pasta `orm_state` de um push anterior.
 A pasta `orm_state` continua sendo gravada, como registro do que foi aplicado.
@@ -115,6 +118,8 @@ import { Orm } from '@lambdaorm/lib'
 		const bySource = await orm.stage.push({ stage: 'default' }).sentencesBySource()
 		// apply them ({ stage: 'default', allowDestructive: true } also applies the changes that can lose data)
 		await orm.stage.push({ stage: 'default' }).execute()
+		// only part of the stage: some sources or some entities
+		await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
 	} finally {
 		await orm.end()
 	}

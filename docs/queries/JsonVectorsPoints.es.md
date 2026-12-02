@@ -82,13 +82,43 @@ Documents.filter(p => cosineDistance(p.embedding, query) < 0.2)
 
 El vector que se pasa como parámetro (`query`) es un arreglo de números.
 
-| Función | PostgreSQL (pgvector) | SQL Server 2025 | Oracle 23ai | MariaDB 11.7 |
-| --- | --- | --- | --- | --- |
-| `cosineDistance(a, b)` | `a <=> b` | `VECTOR_DISTANCE('cosine', a, b)` | `VECTOR_DISTANCE(a, b, COSINE)` | `VEC_DISTANCE_COSINE(a, b)` |
-| `l2Distance(a, b)` | `a <-> b` | `VECTOR_DISTANCE('euclidean', a, b)` | `VECTOR_DISTANCE(a, b, EUCLIDEAN)` | `VEC_DISTANCE_EUCLIDEAN(a, b)` |
-| `innerProduct(a, b)` | `(a <#> b) * -1` | `VECTOR_DISTANCE('dot', a, b) * -1` | `VECTOR_DISTANCE(a, b, DOT) * -1` | — |
+| Función | PostgreSQL (pgvector) | SQL Server 2025 | Oracle 23ai | MariaDB 11.7 | MongoDB Atlas |
+| --- | --- | --- | --- | --- | --- |
+| `cosineDistance(a, b)` | `a <=> b` | `VECTOR_DISTANCE('cosine', a, b)` | `VECTOR_DISTANCE(a, b, COSINE)` | `VEC_DISTANCE_COSINE(a, b)` | `$vectorSearch` (`cosine`) |
+| `l2Distance(a, b)` | `a <-> b` | `VECTOR_DISTANCE('euclidean', a, b)` | `VECTOR_DISTANCE(a, b, EUCLIDEAN)` | `VEC_DISTANCE_EUCLIDEAN(a, b)` | `$vectorSearch` (`euclidean`) |
+| `innerProduct(a, b)` | `(a <#> b) * -1` | `VECTOR_DISTANCE('dot', a, b) * -1` | `VECTOR_DISTANCE(a, b, DOT) * -1` | — | `$vectorSearch` (`dotProduct`) |
 
-MySQL, SQLite y MongoDB no tienen vectores. [`push`](../schema/SchemaSynchronization-Push.md) crea el índice vectorial declarado en `indexes` (`type`: `hnsw` o `ivfflat`; `distance`: `cosine`, `l2` o `ip`).
+MySQL, SQLite y MongoDB sin Atlas no tienen vectores. [`push`](../schema/SchemaSynchronization-Push.md) crea el índice vectorial declarado en `indexes` (`type`: `hnsw` o `ivfflat`; `distance`: `cosine`, `l2` o `ip`).
+
+### MongoDB Atlas {#mongodb-atlas}
+
+En MongoDB Atlas (o la imagen `mongodb/mongodb-atlas-local`), la misma consulta es la etapa `$vectorSearch`, la primera
+del pipeline, sobre el índice de búsqueda vectorial de la propiedad:
+
+```ts
+Documents.filter(p => p.category == category)
+  .map(p => ({ id: p.id, title: p.title, distance: cosineDistance(p.embedding, query) }))
+  .sort(p => cosineDistance(p.embedding, query)).page(1, 5)
+```
+
+```json
+[{ "$vectorSearch": { "index": "Documents_ixEmbedding", "path": "embedding", "queryVector": [0.1, …],
+   "numCandidates": 50, "limit": 5, "filter": { "category": "…" } } }, { "$project": … }, { "$skip": 0 }, { "$limit": 5 }]
+```
+
+- **El índice** es el del modelo, `indexes: [{ name: ixEmbedding, fields: [embedding, category], type: hnsw, distance: cosine }]`: `push` lo crea como índice de búsqueda vectorial, con las
+  dimensiones del vector (`length`) y su similitud (`cosine` → `cosine`, `l2` → `euclidean`, `ip` → `dotProduct`); sus
+  otros campos son por los que la búsqueda puede filtrar. Push espera a que se pueda consultar
+  (`connection.searchIndexTimeout`, dos minutos por defecto). `read()` y `fetch` lo leen, y `drop` lo elimina.
+- **Los más cercanos:** `limit` llega hasta la última fila de la página (`page(3, 5)` → 15, y después `$skip` 10), y
+  `numCandidates` es diez veces más (como mucho 10000).
+- **El filtro:** cuando solo compara con valores los campos por los que filtra el índice (`&&`, `||`), va en el
+  `filter` de la búsqueda, antes de tomar los más cercanos; cualquier otro va en un `$match` después, y puede dejar
+  menos filas que la página.
+- **La distancia en un `map`** sale del puntaje de la búsqueda: `cosineDistance` es `2 - 2 × puntaje`, `l2Distance` es
+  `1 / puntaje - 1` e `innerProduct` es `2 × puntaje - 1`.
+- **No soportado, con un error:** una distancia fuera de esa búsqueda (en un `map` o un `filter` sin el `sort`), el
+  `sort` sin `page`, descendente o con otras claves, un índice de otra distancia o ninguno, y una entidad compuesta.
 
 ## Puntos {#points}
 

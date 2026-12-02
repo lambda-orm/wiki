@@ -10,15 +10,24 @@ O fetch lê os bancos de dados do stage e os compara com o modelo (drift). O res
 - tabelas ausentes no banco de dados ou ausentes no modelo,
 - colunas ausentes em um dos lados,
 - colunas com outro tipo, comprimento ou nulabilidade,
-- uma chave primária diferente.
+- uma chave primária diferente,
+- as chaves estrangeiras, a chave única e os índices, comparados pelas suas colunas: um banco de dados feito fora do
+  λORM, com outros nomes, está sincronizado quando tem as mesmas chaves.
 
-Cada entidade tem suas `differences`, em texto legível. **Quando os bancos de dados estão sincronizados com o modelo, nenhum mapeamento tem entidades.**
+Cada entidade tem suas `differences`, em texto legível, e `diff`, as mesmas diferenças como dados: uma por diferença,
+com `kind` (`entity`, `column`, `primaryKey`, `uniqueKey`, `index`, `foreignKey`, `field`), `name`, `property`, `state`
+(`missing in the model`, `missing in the database`, `differs`), `database` e `model` (os dois valores, como
+`string(60)` e `string(80)`) e `text`. **Quando os bancos de dados estão sincronizados com o modelo, nenhum mapeamento
+tem entidades.**
 
-Relações (chaves estrangeiras) e índices não são comparados.
-No MongoDB, que não tem esquema, o fetch apenas verifica se cada coleção existe.
+Algumas diferenças: `foreign key (customer_id) → customers missing in the database`, `unique key: (code) in the
+database, (email) in the model`, `index byName (name) missing in the model`, `index byEmail: unique in the model, not
+in the database`.
+No MongoDB, que não tem esquema, o fetch também informa os campos dos documentos que o modelo não tem (`field
+legacyRef missing in the model`).
 No SQLite ele lê a estrutura de `sqlite_master`; no PostgreSQL ele lê as colunas `geography` e `vector` com seu tipo, de modo que não mostram nenhuma diferença falsa.
 
-Exemplo de resultado, depois de adicionar a propriedade `phone` a `Customers` no modelo:
+Exemplo de resultado, depois de adicionar a propriedade `phone` a `Customers` no modelo, em um banco de dados que tem um índice que o modelo não tem:
 
 ```yaml
 - name: default
@@ -27,6 +36,10 @@ Exemplo de resultado, depois de adicionar a propriedade `phone` a `Customers` no
       mapping: customers
       differences:
         - column phone missing in the database
+        - index byEmail (email) missing in the model
+      diff:
+        - { kind: column, name: phone, property: phone, state: missing in the database, text: column phone missing in the database }
+        - { kind: index, name: byEmail, state: missing in the model, database: (email), text: index byEmail (email) missing in the model }
 ```
 
 Resultado quando o banco de dados está sincronizado com o modelo:
@@ -48,6 +61,8 @@ lambdaorm fetch -s default -o yaml
 | `-s`, `--stage` | Nome do stage (padrão: o primeiro stage). |
 | `-e`, `--envfile` | Arquivo de variáveis de ambiente a ser lido. |
 | `-o`, `--output` | Formato de saída: `json`, `beautiful`, `light` ou `yaml`. |
+| `--sources` | Somente estas fontes do stage, separadas por vírgulas. |
+| `--entities` | Somente estas entidades, separadas por vírgulas. |
 
 **O comando termina com código 1 quando há diferenças** (e 0 quando os bancos de dados estão sincronizados), então pode ser usado em CI para detectar drift:
 
@@ -57,9 +72,47 @@ lambdaorm fetch -s default || echo "the database differs from the model"
 
 Veja o [laboratório da CLI](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/10-fetch).
 
+## Read {#read}
+
+`orm.stage.read()`, e `lambdaorm read` na CLI, dão os mapeamentos dos bancos de dados como eles são, sem compará-los
+com o modelo: tabelas, colunas, chaves, índices e relações. Cada propriedade tem o seu tipo nativo em `dbType` (em
+minúsculas, como o banco de dados o chama: `varchar`, `int4`, `timestamptz`, `nvarchar`), o seu `length` real e, quando
+o tipo os tem, `precision` e `scale` (`numeric(10,2)` dá 10 e 2; a precisão de um tempo são os dígitos da fração de
+segundo: `timestamptz(3)` dá 3, o `timestamp` do PostgreSQL 6, o `datetime` do MySQL 0).
+
+- A chave única é a `<table>_UK` do λORM, ou então a única restrição única; qualquer outra restrição única ou índice
+  único é um índice com `unique: true`, com as suas colunas na sua ordem.
+- Uma relação é nomeada pelas colunas da sua chave estrangeira sem o sufixo de id (`customer_id` → `customer`), ou pela
+  entidade que referencia, no singular (`Customers` → `customer`); as chaves estrangeiras que o λORM criou mantêm o
+  nome da sua relação.
+- No MongoDB, dá os campos de cada coleção.
+
+```yaml
+- name: default
+  entities:
+    - name: Customers
+      mapping: customers
+      properties:
+        - { name: id, mapping: id, type: integer, dbType: int, required: true, autoIncrement: true, primaryKey: true }
+        - { name: code, mapping: code, type: string, dbType: varchar, required: true, length: 20 }
+        - { name: email, mapping: email, type: string, dbType: varchar, length: 100 }
+        - { name: balance, mapping: balance, type: decimal, dbType: decimal, precision: 10, scale: 4 }
+        - { name: createdAt, mapping: createdAt, type: dateTime, dbType: datetime, precision: 0 }
+      primaryKey: [id]
+      uniqueKey: [code]
+      indexes:
+        - { name: byEmail, fields: [email], unique: true }
+```
+
+```sh
+lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
+```
+
+Veja o [comando read](../cli/Commands/Read.md).
+
 ## Node {#node}
 
-`orm.stage.fetch()` retorna as diferenças. Para ler os mapeamentos dos bancos de dados como eles são (todas as tabelas e colunas), use `orm.stage.read()`.
+`orm.stage.fetch()` retorna as diferenças, e recebe `sources` e `entities` para comparar só uma parte do stage. Para ler os mapeamentos dos bancos de dados como eles são (todas as tabelas e colunas), use `orm.stage.read()`.
 
 ```typescript
 import { Orm } from '@lambdaorm/lib'
@@ -71,7 +124,11 @@ import { Orm } from '@lambdaorm/lib'
 		const differing: any[] = mappings.flatMap(p => p.entities || [])
 		for (const entity of differing) {
 			console.log(entity.name, entity.differences)
+			// each difference as data: kind, name, property, state, database, model, text
+			for (const difference of entity.diff) console.log(difference.kind, difference.state)
 		}
+		// only some entities (or sources: ['sales'])
+		const orders = await orm.stage.fetch({ stage: 'default', entities: ['Orders'] })
 		// the databases' own mappings
 		const database = await orm.stage.read({ stage: 'default' })
 		await orm.helper.fs.write('./mappings.yaml', orm.helper.yaml.dump(database))

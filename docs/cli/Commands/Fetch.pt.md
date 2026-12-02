@@ -2,8 +2,11 @@
 
 Mostra a divergência entre os bancos de dados de um stage e o modelo: por mapeamento, as entidades que diferem
 (ausentes em um dos lados, com colunas, tipos, tamanhos, nulabilidade ou chave primária diferentes), cada uma com suas
-`differences`. A lista de entidades fica vazia quando os bancos de dados estão em sincronia com o modelo. Relações e
-índices não são comparados.
+`differences`. A lista de entidades fica vazia quando os bancos de dados estão em sincronia com o modelo. As chaves
+estrangeiras, a chave única e os índices são comparados pelas suas colunas, e cada entidade tem também `diff`, as suas
+diferenças como dados (`kind`, `name`, `property`, `state`, `database`, `model`, `text`). Veja
+[Fetch](../../schema/SchemaSynchronization-Fetch.md). Para ver os bancos de dados como estão, sem compará-los, use
+[read](Read.md).
 
 O comando **termina com código 1 quando há diferenças**, de modo que pode ser usado em CI.
 
@@ -15,7 +18,8 @@ O comando **termina com código 1 quando há diferenças**, de modo que pode ser
 | stage | `-s` | Nome do stage (padrão: o primeiro stage do esquema). |
 | envfile | `-e` | Lê um arquivo de variáveis de ambiente. |
 | output | `-o` | Formato de saída: `json`, `beautiful`, `light` ou `yaml`. |
-| url | `-u` | URL do esquema em um [Data Gateway](../../data-gateway/index.md), para executar o comando nele. |
+| sources | | Somente estas fontes do stage, separadas por vírgulas. |
+| entities | | Somente estas entidades, separadas por vírgulas. |
 
 ## Exemplo {#example}
 

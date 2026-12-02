@@ -10,10 +10,27 @@ Each operation is available as a command of the CLI ([@lambdaorm/cli](https://ww
 | push        | schema → databases           | no                 | yes                   |
 | pull        | databases → schema           | yes                | no                    |
 | fetch       | compares both                | no                 | no                    |
+| read        | reads the databases as they are | no              | no                    |
 | introspect  | data file → schema → databases | yes              | yes                   |
 | incorporate | data file → schema → databases, then imports the data | yes | yes      |
 | migrate     | history → databases (goes back to a version) | no      | yes                   |
 | seed        | data files of the stage → databases | no          | yes                   |
+
+## Some sources or entities
+
+`read`, `fetch`, `push`, `drop`, `truncate` and `pull` can work on part of a stage: `sources` takes some sources of the
+stage, and `entities` some entities of the model (a table the model doesn't have, by its name).
+
+```typescript
+await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+await orm.stage.drop({ stage: 'default', entities: ['AuditLogs'] }).execute()
+const differences = await orm.stage.fetch({ stage: 'default', entities: ['Orders'] })
+```
+
+What is out of the scope is neither read nor changed, and keeps its `orm_state`. A drop of an entity also drops the
+foreign keys of other tables that point to it, without touching their data; a push of an entity creates its foreign
+keys to a table out of the scope only when the database has it. A source that is not in the stage is an error. In the
+CLI, `lambdaorm read` and `lambdaorm fetch` take `--sources` and `--entities` (lists separated by commas).
 
 ## Push
 
@@ -25,13 +42,14 @@ Push compares the model with the databases themselves: it creates missing tables
 
 ## Pull
 
-Pull updates the schema with the structure of the sources (databases), with the command `lambdaorm pull`. What was written by hand in the schema (relations, listeners, stages) is kept.
+Pull updates the schema with the structure of the sources (databases), with the command `lambdaorm pull`. What was written by hand in the schema (relations, listeners, stages) is kept. By default it also removes from the schema what the databases no longer have; `lambdaorm pull --keep` removes nothing.
 
 [More information](SchemaSynchronization-Pull.md)
 
 ## Fetch
 
 Fetch shows the differences between the sources and the schema, without applying any change, with the command `lambdaorm fetch`. The result is empty when the databases are in step with the model, and the command exits with code 1 when there are differences (useful in CI).
+To see the databases as they are (tables, columns with their native type, keys, indexes and relations), use `lambdaorm read` or `orm.stage.read()`.
 
 [More information](SchemaSynchronization-Fetch.md)
 
