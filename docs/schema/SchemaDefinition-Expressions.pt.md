@@ -1,6 +1,6 @@
 # Expressões no esquema {#expressions-on-schema}
 
-Esta página lista as funções que o λORM adiciona às expressões usadas no esquema (valores padrão, valores de leitura e gravação, restrições, condições, tarefas e listeners).
+Esta página lista as funções que o λORM adiciona às expressões usadas no esquema (valores padrão, valores de leitura e gravação, restrições, condições, tarefas e listeners). As [funções de expressão](SchemaDefinition-Application.md#expression-functions) dos projetos da aplicação também podem ser usadas ali.
 
 Todas essas expressões são escritas na linguagem do mecanismo de expressões [3xpr](https://www.npmjs.com/package/3xpr), a mesma das consultas. Onde elas são executadas depende da chave:
 
@@ -69,11 +69,14 @@ Esta é uma forma de implementar o padrão CQRS. Veja [Listener](SchemaExample-L
 
 ```yaml
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"})
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"})
 ```
 
 Veja o [CLI - laboratório northwind CQRS](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs).

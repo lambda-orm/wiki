@@ -1,6 +1,6 @@
 # Listener on Schema
 
-This page explains listeners: expressions that λORM runs before or after a query, or when it fails. They are defined in `application.listeners` (see [Listener](SchemaDefinition.md#listener)).
+This page explains listeners: expressions that λORM runs before or after a query, or when it fails. A listener is an element of a project of the application (`type: listener`, see [Application](SchemaDefinition-Application.md#listeners)); until λORM 6 they were in `application.listeners`.
 
 - **on**: the categories of query that trigger the listener: `select`, `insert`, `upsert`, `update` and `delete`. A bulk insert belongs to the `insert` category, and a merge to the `upsert` category.
 - **condition**: an expression that decides whether the listener runs.
@@ -23,17 +23,21 @@ In this example, `touchInstallation` updates the installation of each inserted f
 
 ```yaml
 application:
-  listeners:
-    - name: touchInstallation
-      on: [insert]
-      condition: entity == "InstallationFiles"
-      after: >-
-        orm.execute("Installations.update(p => ({ lastEventAt: at })).filter(p => p.id == id)",
-          { id: data.installationId, at: data.uploadedAt })
-    - name: audit
-      on: [insert, update, delete]
-      transactional: false
-      after: orm.execute("AuditLogs.insert()", { entity: entity, action: action })
+  projects:
+    - name: Shop
+      content:
+        - name: touchInstallation
+          type: listener
+          on: [insert]
+          condition: entity == "InstallationFiles"
+          after: >-
+            orm.execute("Installations.update(p => ({ lastEventAt: at })).filter(p => p.id == id)",
+              { id: data.installationId, at: data.uploadedAt })
+        - name: audit
+          type: listener
+          on: [insert, update, delete]
+          transactional: false
+          after: orm.execute("AuditLogs.insert()", { entity: entity, action: action })
 ```
 
 ## Arguments
@@ -67,11 +71,14 @@ Its `after` expression executes the same query, with the same data, on the `insi
 ```yaml
 ...
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"}) 
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"}) 
 ```
 
 **Complete schema:**
@@ -302,11 +309,14 @@ infrastructure:
     - name: Ordering
       condition: entity.in(["Orders","Orders.details"])    
 application:
-  listeners:
-    - name: syncInsights
-      on: [insert, update, delete]
-      condition: options.stage.in("default","cqrs")
-      after: orm.execute(query,data,{stage:"insights"}) 
+  projects:
+    - name: Shop
+      content:
+        - name: syncInsights
+          type: listener
+          on: [insert, update, delete]
+          condition: options.stage.in("default","cqrs")
+          after: orm.execute(query,data,{stage:"insights"}) 
 ```
 
 ## Labs

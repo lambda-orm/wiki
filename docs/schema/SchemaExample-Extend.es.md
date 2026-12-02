@@ -135,9 +135,45 @@ domain:
 Las reglas (claves, constraints, índices, el orden de las bases) están en
 [Abstract y extends en la entidad](SchemaDefinition.md#abstract-and-extends-in-entity).
 
+Dos bases que dan una propiedad o una relación con el mismo nombre y una definición distinta son un error
+(`entity Customers: property note comes from two bases…`), salvo que la entidad la vuelva a declarar; la misma a través de
+dos bases (ambas extienden `Audited`) no lo es. Las entidades abstractas de `domain.abstracts` no tienen tabla: `push`
+crea solo las tablas de las entidades.
+
 ## Extender mappings {#extend-mappings}
 
 Los mappings y los mappings de entidad se extienden de la misma forma. Ver [Abstract y extends en el mapping de entidad](SchemaDefinition.md#abstract-and-extends-in-entity-mapping), y el mapping `mongoDb`, que extiende el mapping `default`, en el [ejemplo de Listener](SchemaExample-Listener.md#listener-example).
+
+Una entidad de un mapping toma el mapping de los abstracts que extiende su entidad, en el mismo orden que el dominio, y un
+mapping puede extender varios mappings (`extends` es un nombre o una lista): las entidades de cada uno, en orden; ganan
+las propias, luego las del primero. Un mapping que falta o un ciclo es un error que nombra el mapping.
+
+```yaml
+domain:
+  abstracts:
+    - name: Address
+      properties: [{ name: street, length: 100 }, { name: city, length: 50 }]
+    - name: Coordinates
+      properties: [{ name: latitude, type: decimal }, { name: longitude, type: decimal }]
+  entities:
+    - name: Customers
+      extends: [Address, Coordinates]
+      primaryKey: [id]
+      properties: [{ name: id, type: integer }, { name: name, length: 80 }]
+infrastructure:
+  mappings:
+    - name: postal
+      entities: [{ name: Address, properties: [{ name: street, mapping: addr_street }, { name: city, mapping: addr_city }] }]
+    - name: geo
+      entities: [{ name: Coordinates, properties: [{ name: latitude, mapping: lat }, { name: longitude, mapping: lng }] }]
+    - name: crm
+      extends: [postal, geo]
+      entities: [{ name: Customers, mapping: customers }]
+```
+
+La tabla `customers` del mapping `crm` tiene las columnas `addr_street`, `addr_city`, `lat`, `lng`, `id` y `name`.
+Lo que la entidad de un mapping dice de una propiedad heredada (`{ name: street, mapping: cust_street }`) gana; el resto
+del mapping del abstract se mantiene.
 
 ## Laboratorios {#labs}
 

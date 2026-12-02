@@ -21,7 +21,9 @@ añadido; el modelo se regenera cada vez.
 | view | | Genera el modelo y los repositorios de una [vista](../../schema/Views.md) o de un [rol](../../schema/Roles.md) (`--view crm.customer`): solo sus entidades y propiedades; sus repositorios la usan y tienen los métodos que el rol permite. |
 | all-roles | | Con `--view` de una vista con roles: el modelo y los repositorios de cada rol, cada uno en su carpeta (`domain/<rol>/`). |
 
-Con `application.queries` en el schema, el modelo también escribe `queries.ts`: el tipo del resultado de cada consulta y un método tipado que la ejecuta ([Consultas tipadas](../../usage/TypedQueries.md)).
+Con [consultas](../../schema/SchemaDefinition-Application.md#queries) en los proyectos del esquema, el modelo también
+escribe `queries.ts`: una clase por proyecto (`CrmQueries`), el tipo del resultado de cada consulta y un método tipado
+que la ejecuta ([Consultas tipadas](../../usage/TypedQueries.md)).
 
 También prepara el proyecto: crea `package.json` y `tsconfig.json` si no existen, e instala `typescript`, la librería
 (`@lambdaorm/lib`) y el driver del dialecto de cada fuente (`mysql2`, `pg`, `tedious`, …) cuando faltan. La ruta del

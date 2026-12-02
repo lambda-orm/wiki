@@ -73,26 +73,9 @@ domain:
   abstracts:              # the same keys as entities
     - name: string
 application:
-  start:
-    - name: string
-      condition: expression
-      expression: expression
-  end:
-    - name: string
-      condition: expression
-      expression: expression
-  listeners:
-    - name: string
-      on: [select | insert | upsert | update | delete]
-      condition: expression
-      before: expression
-      after: expression
-      error: expression
-      transactional: boolean
-  queries:
-    - name: string
-      description: string
-      query: expression
+  projects:
+    - name: string            # the prefix of its elements: <project>.<name>
+      file: string            # the file of the project (or content: [...] here)
 infrastructure:
   mappings:
     - name: string
@@ -184,7 +167,7 @@ infrastructure:
 | description    | Para qué sirve el esquema (λORM no lo usa).                                                  |
 | version        | La versión del esquema.                                                                      |
 | domain         | El modelo de negocio: enums y entidades.                                                     |
-| application    | Tareas que se ejecutan al iniciar y al terminar el ORM, listeners y consultas con nombre.    |
+| application    | Los proyectos de la aplicación: consultas, listeners, tareas y funciones (ver [Aplicación](SchemaDefinition-Application.md)). |
 | infrastructure | Cómo y dónde se guardan los datos: mappings, fuentes, stages, vistas, y los servicios opcionales (outbox, migraciones, observabilidad). |
 
 ## Dominio {#domain}
@@ -714,54 +697,24 @@ domain:
 
 ## Aplicación {#application}
 
-| Clave     | Descripción                                                       |
-|:----------|:------------------------------------------------------------------|
-| start     | Tareas que se ejecutan al inicializar el ORM (`orm.init()`).      |
-| end       | Tareas que se ejecutan al cerrar el ORM (`orm.end()`).            |
-| listeners | Expresiones que se ejecutan antes o después de una consulta, o cuando falla. |
-| queries   | Consultas con nombre de la aplicación, cuyos tipos y funciones genera `lambdaorm build`. |
-
-### Tarea {#task}
-
-Cada tarea de `start` y `end` tiene:
-
-| Clave      | Descripción                                         | Obligatorio |
-|------------|-----------------------------------------------------|:--------:|
-| name       | Nombre de la tarea.                                 | sí       |
-| expression | Expresión que se ejecuta.                           | sí       |
-| condition  | La tarea solo se ejecuta cuando esta expresión es verdadera. |  |
-
-### Listener {#listener}
-
-| Clave         | Descripción                                                                                   | Obligatorio | Por defecto |
-|---------------|-----------------------------------------------------------------------------------------------|:--------:|:-------:|
-| name          | Nombre del listener.                                                                          | sí       |         |
-| on            | Categorías de consulta que lo disparan: `select`, `insert`, `upsert`, `update`, `delete`.     | sí       |         |
-| condition     | El listener solo se ejecuta cuando esta expresión es verdadera.                               |          |         |
-| before        | Expresión que se ejecuta antes de la consulta.                                                |          |         |
-| after         | Expresión que se ejecuta después de la consulta.                                              |          |         |
-| error         | Expresión que se ejecuta cuando la consulta falla.                                            |          |         |
-| transactional | `false` ejecuta el listener fuera de la transacción de la consulta.                           |          | true    |
-
-Ver [Listener](SchemaExample-Listener.md) para saber cómo se ejecutan los listeners y qué argumentos reciben.
-
-### Consulta con nombre {#named-query}
-
-| Clave       | Descripción                                                      | Obligatorio |
-|-------------|------------------------------------------------------------------|:--------:|
-| name        | Nombre de la consulta: un identificador, único en el esquema.    | sí       |
-| query       | La expresión de la consulta; sus variables son sus parámetros.   | sí       |
-| description | Lo que devuelve la consulta; va al comentario de su tipo.        |          |
-
-Las consultas se validan al cargar el esquema (una consulta que no compila es un error), y `lambdaorm build` escribe `queries.ts` junto a `model.ts`, con el tipo del resultado de cada consulta, el tipo de sus parámetros y una función que la ejecuta. Ver [Consultas tipadas](../usage/TypedQueries.md).
+La aplicación es una lista de proyectos, cada uno en su propio archivo:
 
 ```yaml
 application:
-  queries:
-    - name: deviceWithType
-      description: a device with its type and category
-      query: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
+  projects:
+    - name: Crm
+      file: projects/crm.yaml
 ```
+
+| Clave    | Descripción                                                                                            |
+|:---------|:-------------------------------------------------------------------------------------------------------|
+| projects | Los proyectos: `name` (un identificador, el prefijo de sus elementos) y `file` (relativo al esquema), o su `content` escrito aquí. |
+
+Un proyecto tiene carpetas y elementos: [consultas](SchemaDefinition-Application.md#queries),
+[listeners](SchemaDefinition-Application.md#listeners), [tareas](SchemaDefinition-Application.md#tasks) y las funciones
+[de expresión](SchemaDefinition-Application.md#expression-functions), [de dialecto](SchemaDefinition-Application.md#dialect-functions)
+y [de transformación](SchemaDefinition-Application.md#transformation-functions). Ver
+[Aplicación](SchemaDefinition-Application.md).
 
 ## Infraestructura {#infrastructure}
 

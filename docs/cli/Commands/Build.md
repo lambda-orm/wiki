@@ -21,8 +21,9 @@ regenerated every time.
 | view | | Builds the model and the repositories of a [view](../../schema/Views.md) or of a [role](../../schema/Roles.md) (`--view crm.customer`): only its entities and properties; its repositories use it and have the methods the role allows. |
 | all-roles | | With `--view` of a view with roles: the model and the repositories of each role, each in its folder (`domain/<role>/`). |
 
-With `application.queries` in the schema, the model also writes `queries.ts`: the type of the result of each query and
-a typed method that runs it ([Typed queries](../../usage/TypedQueries.md)).
+With [queries](../../schema/SchemaDefinition-Application.md#queries) in the projects of the schema, the model also
+writes `queries.ts`: a class per project (`CrmQueries`), the type of the result of each query and a typed method that
+runs it ([Typed queries](../../usage/TypedQueries.md)).
 
 It also prepares the project: it creates `package.json` and `tsconfig.json` if they don't exist, and installs
 `typescript`, the library (`@lambdaorm/lib`) and the driver of each source's dialect (`mysql2`, `pg`, `tedious`, …)

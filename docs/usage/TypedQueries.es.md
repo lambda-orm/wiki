@@ -1,21 +1,29 @@
 # Consultas tipadas {#typed-queries}
 
-Se declaran las consultas de una aplicación en el esquema, con un nombre, y λORM le da a cada una el tipo TypeScript
-de su resultado y una función tipada que la ejecuta. Conviene usarlas cuando el código debe saber en tiempo de
+Se declaran las consultas de una aplicación en un proyecto del esquema, con un nombre, y λORM le da a cada una el tipo
+TypeScript de su resultado y una función tipada que la ejecuta. Conviene usarlas cuando el código debe saber en tiempo de
 compilación qué devuelve una consulta, incluidos los includes y los enums.
 
 ## Declarar las consultas {#declaring-the-queries}
 
+Una consulta es un elemento de un [proyecto](../schema/SchemaDefinition-Application.md#queries) (hasta λORM 6 estaban en
+`application.queries`):
+
 ```yaml
-application:
-  queries:
-    - name: deviceWithType
-      description: a device with its type and category
-      query: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
+# projects/iot.yaml
+name: Iot
+content:
+  - name: deviceWithType
+    type: query
+    description: a device with its type and category
+    body: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
 ```
 
-Se validan al cargar el esquema: el nombre debe ser un identificador y único, y la consulta debe compilar. Un error
-nombra la consulta: `Invalid application.queries: deviceWithType: …`.
+Se validan al cargar el esquema: el nombre debe ser un identificador y único en su proyecto, y la consulta debe
+compilar. Un error nombra la consulta: `Invalid queries: Iot.deviceWithType: …`. Con una `signature`
+(`deviceWithType(code:string)`), sus parámetros deben ser los de la consulta y toman sus tipos.
+
+`orm.executeQuery('Iot.deviceWithType', { code: 'd1' })` ejecuta una consulta por su nombre.
 
 ## Generar los tipos {#generating-the-types}
 
@@ -25,7 +33,7 @@ junto a `model.ts`. λORM gestiona el archivo y lo reescribe en cada build; con 
 
 ```ts
 /** a device with its type and category */
-export interface DeviceWithType {
+export interface IotDeviceWithType {
   code: string
   brand: string | null          // sin required: puede no tener valor
   status: Status                // el enum de model.ts
@@ -34,10 +42,11 @@ export interface DeviceWithType {
     category: { code: string; name: string } | null
   } | null
 }
-export interface DeviceWithTypeParams { code?: string }
-export class Queries {
+export interface IotDeviceWithTypeParams { code?: string }
+/** The queries of the project Iot, with the type of their result */
+export class IotQueries {
   constructor (orm?: IOrm, options?: QueryOptions)
-  deviceWithType (params?: DeviceWithTypeParams): Promise<DeviceWithType[]>
+  deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // orm.executeQuery("Iot.deviceWithType", …)
 }
 ```
 
@@ -45,11 +54,11 @@ Uso:
 
 ```ts
 import { orm } from '@lambdaorm/lib'
-import { Queries } from './domain/queries'
+import { IotQueries } from './domain/queries'
 
 await orm.init()
-const queries = new Queries(orm, { stage: 'default' })
-const devices = await queries.deviceWithType({ code: 'd1' })   // DeviceWithType[]
+const queries = new IotQueries(orm, { stage: 'default' })
+const devices = await queries.deviceWithType({ code: 'd1' })   // IotDeviceWithType[]
 ```
 
 Cómo se construyen los tipos:

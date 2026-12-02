@@ -325,11 +325,14 @@ en la transacción del script: se confirma con ella, y se deshace con ella si el
 
 ```yaml
 application:
-  listeners:
-    - name: auditOrders
-      on: [insert]
-      condition: entity == "Orders"
-      after: orm.execute("AuditLogs.insert()", { entityName: "Orders", refId: data.id })
+  projects:
+    - name: Shop
+      content:
+        - name: auditOrders
+          type: listener
+          on: [insert]
+          condition: entity == "Orders"
+          after: orm.execute("AuditLogs.insert()", { entityName: "Orders", refId: data.id })
 ```
 
 ```typescript

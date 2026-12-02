@@ -91,6 +91,8 @@ plugins:
             Schema: Schema
             Definition: Definition
             Expressions: Ausdrücke
+            Application: Anwendung
+            Test: Test
             Environment Variables: Umgebungsvariablen
             Composite: Zusammengesetzt
             Listeners: Listener
@@ -168,6 +170,8 @@ plugins:
             Schema: Esquema
             Definition: Definición
             Expressions: Expresiones
+            Application: Aplicación
+            Test: Test
             Environment Variables: Variables de entorno
             Composite: Compuestos
             Listeners: Listeners
@@ -248,6 +252,8 @@ plugins:
             Schema: Esquema
             Definition: Definição
             Expressions: Expressões
+            Application: Aplicação
+            Test: Test
             Environment Variables: Variáveis de ambiente
             Composite: Compostos
             Listeners: Listeners
@@ -360,6 +366,7 @@ nav:
       - schema/Schema.md
       - Definition: schema/SchemaDefinition.md
       - Expressions: schema/SchemaDefinition-Expressions.md
+      - Application: schema/SchemaDefinition-Application.md
       - Environment Variables: schema/SchemaDefinition-EnvironmentVariables.md
       - Composite: schema/SchemaDefinition-Composite.md
       - Listeners: schema/SchemaExample-Listener.md
@@ -401,6 +408,7 @@ nav:
           - Build: cli/Commands/Build.md
           - Push: cli/Commands/Push.md
           - Seed: cli/Commands/Seed.md
+          - Test: cli/Commands/Test.md
           - Migrate: cli/Commands/Migrate.md
           - Schema: cli/Commands/Schema.md
           - Drop: cli/Commands/Drop.md

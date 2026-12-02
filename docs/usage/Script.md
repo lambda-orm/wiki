@@ -324,11 +324,14 @@ script's transaction: committed with it, and undone with it if the script fails.
 
 ```yaml
 application:
-  listeners:
-    - name: auditOrders
-      on: [insert]
-      condition: entity == "Orders"
-      after: orm.execute("AuditLogs.insert()", { entityName: "Orders", refId: data.id })
+  projects:
+    - name: Shop
+      content:
+        - name: auditOrders
+          type: listener
+          on: [insert]
+          condition: entity == "Orders"
+          after: orm.execute("AuditLogs.insert()", { entityName: "Orders", refId: data.id })
 ```
 
 ```typescript

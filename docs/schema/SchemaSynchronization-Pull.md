@@ -13,7 +13,7 @@ is turned off on its own with `removeEntities: false`, `removeProperties: false`
 It can be run on an existing schema: what was written by hand is kept, for example
 
 - relation names chosen by hand and `weak` relations between sources (which have no foreign key in the database),
-- `application.listeners`,
+- `application` (its projects and their files),
 - `infrastructure.stages`.
 
 Columns named with reserved words (for example `order`) are supported.
