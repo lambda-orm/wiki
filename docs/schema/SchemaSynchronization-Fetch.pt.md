@@ -28,6 +28,9 @@ legacyRef missing in the model`).
 No SQLite ele lê a estrutura de `sqlite_master`; no PostgreSQL ele lê as colunas `geography` e `vector` com seu tipo, de modo que não mostram nenhuma diferença falsa.
 
 Exemplo de resultado, depois de adicionar a propriedade `phone` a `Customers` no modelo, em um banco de dados que tem um índice que o modelo não tem:
+- Uma view do banco é uma entidade com `view: true`. Uma coluna de identidade (`AUTO_INCREMENT`, `SERIAL`,
+  `IDENTITY`, `GENERATED … AS IDENTITY`) é `autoIncrement`. `length` é só o de um texto, em caracteres (um
+  `nvarchar(80)` é 80).
 
 ```yaml
 - name: default

@@ -28,6 +28,8 @@ legacyRef missing in the model`).
 On SQLite it reads the structure from `sqlite_master`; on PostgreSQL it reads `geography` and `vector` columns with their type, so they show no false difference.
 
 Example of a result, after adding the property `phone` to `Customers` in the model, on a database that has an index the model doesn't:
+- A view of the database is an entity with `view: true`. An identity column (`AUTO_INCREMENT`, `SERIAL`, `IDENTITY`,
+  `GENERATED … AS IDENTITY`) is `autoIncrement`. `length` is only a text's, in characters (an `nvarchar(80)` is 80).
 
 ```yaml
 - name: default

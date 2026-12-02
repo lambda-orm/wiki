@@ -28,6 +28,9 @@ missing in the model`).
 Auf SQLite liest es die Struktur aus `sqlite_master`; auf PostgreSQL liest es Spalten vom Typ `geography` und `vector` mit ihrem Typ, sodass sie keinen falschen Unterschied ergeben.
 
 Beispiel für ein Ergebnis, nachdem die Eigenschaft `phone` im Modell zu `Customers` hinzugefügt wurde, auf einer Datenbank mit einem Index, den das Modell nicht hat:
+- Eine View der Datenbank ist eine Entität mit `view: true`. Eine Identitätsspalte (`AUTO_INCREMENT`, `SERIAL`,
+  `IDENTITY`, `GENERATED … AS IDENTITY`) ist `autoIncrement`. `length` gibt es nur bei Texten, in Zeichen (ein
+  `nvarchar(80)` ist 80).
 
 ```yaml
 - name: default
