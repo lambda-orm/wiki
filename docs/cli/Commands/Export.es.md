@@ -11,7 +11,6 @@ Exporta los datos de las bases de datos de un stage a un archivo JSON, `<stage>-
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | target | `-t` | Carpeta donde se escribe el archivo de exportación (por defecto: el directorio actual). |
 | force | `-f` | Si una sentencia falla, continúa con las siguientes. |
-| url | `-u` | URL del esquema en un [Data Gateway](../../data-gateway/index.md), para ejecutar el comando allí. |
 
 ## Ejemplo {#example}
 

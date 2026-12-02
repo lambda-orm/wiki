@@ -6,8 +6,10 @@ Esta página explica pull, que actualiza el archivo del esquema con la estructur
 ## Qué conserva pull {#what-pull-keeps}
 
 Pull lee las tablas y columnas de las bases de datos y las fusiona en el esquema: las tablas nuevas pasan a ser entidades, las columnas nuevas pasan a ser propiedades y los mappings se actualizan. Pull no modifica las bases de datos.
-Por defecto también elimina del esquema las entidades, propiedades y relaciones que ya no están en la base de datos
-(`orm.stage.pull({ stage, removeEntities: false, removeProperties: false, removeRelations: false })` las conserva).
+Por defecto también elimina del esquema las entidades, propiedades y relaciones que ya no están en la base de datos,
+también con un mapping disperso (una entidad o propiedad sin entrada propia, nombrada como su tabla o columna). Cada
+eliminación se desactiva por separado con `removeEntities: false`, `removeProperties: false` o `removeRelations: false`,
+y `lambdaorm pull --keep` no elimina nada.
 Se puede ejecutar sobre un esquema existente: lo que se escribió a mano se conserva, por ejemplo
 
 - los nombres de relación elegidos a mano y las relaciones `weak` entre fuentes (que no tienen clave foránea en la base de datos),
@@ -15,6 +17,45 @@ Se puede ejecutar sobre un esquema existente: lo que se escribió a mano se cons
 - `infrastructure.stages`.
 
 Se admiten columnas con nombres que son palabras reservadas (por ejemplo `order`).
+
+Lo que pull escribe:
+
+- La clave primaria y la clave única son las de la base de datos, con sus columnas en su orden. La clave única es la
+  `<table>_UK` de λORM, o si no la única restricción única; cualquier otra restricción única o índice único pasa a ser
+  un índice con `unique: true`.
+- Una relación se nombra por las columnas de su clave foránea sin su sufijo de id (`customer_id`, `CustomerID` →
+  `customer`), o por la entidad a la que referencia, en singular (`Customers` → `customer`), y nunca con el nombre de
+  otra relación o propiedad de la entidad.
+- Una propiedad nueva de una entidad cuyo mapping no lista propiedades recibe su columna en el mapping.
+- Ni el `dbType`, ni la longitud por defecto 80, ni la precisión de una columna se escriben en el modelo (un modelo
+  los da en su `dbType`).
+- En SQLite, un `INTEGER PRIMARY KEY` es el rowid, que se numera solo: pull funciona tanto si el modelo lo declara
+  `autoIncrement` como si no.
+
+## Vista previa {#preview}
+
+Con `dryRun: true`, pull responde el esquema que escribiría en `lambdaORM.yaml`, y no escribe nada (ni el archivo, ni
+el modelo en memoria, ni `orm_state`):
+
+```typescript
+const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```
+
+## Algunas tablas y columnas {#some-tables-and-columns}
+
+Con `entities` (o `sources`), pull lee solo esas tablas. `columns` lo limita a algunas columnas de una tabla, `names`
+da el nombre de una entidad nueva o de una propiedad nueva, y `tablePrefix` se quita del nombre de una entidad nueva;
+todos por los nombres que tiene la base de datos:
+
+```typescript
+await orm.stage.pull({
+	stage: 'default',
+	entities: ['customers', 'legacy_notes', 'cmn_regions'],
+	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
+	names: { legacy_notes: 'Notes', 'legacy_notes.body': 'text' }, // the name of a new entity, of a new property
+	tablePrefix: 'cmn_'                                         // cmn_regions → Regions
+})
+```
 
 ## CLI {#cli}
 
@@ -29,6 +70,7 @@ lambdaorm pull
 | `-w`, `--workspace` | Carpeta del proyecto (por defecto: la carpeta actual). |
 | `-s`, `--stage` | Nombre del stage (por defecto: el primer stage). |
 | `-e`, `--envfile` | Archivo de variables de entorno que se lee. |
+| `--keep` | No elimina nada del modelo (por defecto pull elimina las entidades, propiedades y relaciones que la base de datos ya no tiene). |
 
 Pull también escribe, en la carpeta `orm_state`, el modelo del stage y el DDL de la estructura obtenida, en una carpeta por fuente.
 El DDL es un registro: no se ejecuta.

@@ -83,15 +83,16 @@ products = requests.post("http://gateway:8080/northwind/execute", headers={"X-Ap
 
 ### Node.js client
 
-[`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client): the interface of the library, run on a Data
-Gateway over REST or WebSocket. See [Clients](data-gateway/Clients.md) and [WebSocket API](data-gateway/WebSocket.md).
+[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node): one API over the REST, WebSocket
+and MCP transports of a Data Gateway, chosen by the scheme of the URL. See [the Node client](data-gateway/ClientNode.md)
+and [Clients](data-gateway/Clients.md).
 
 ```typescript
-import { orm } from '@lambdaorm/client'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 
-await orm.init('ws://gateway:8083/northwind', { headers: { 'X-Api-Key': key } })
-const products = await orm.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
-orm.on('schema.statusChanged', ({ status }) => console.log(status))
+const gateway = await connect('ws://gateway:8083/northwind', { apiKey: key })
+const products = await gateway.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
+gateway.on('schema.statusChanged', ({ status }) => console.log(status))
 ```
 
 ### AI agents
@@ -276,18 +277,19 @@ See all the [features](Features.md).
 | [CLI](cli/index.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | the `lambdaorm` command: projects, synchronization, import / export, queries, scripts |
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | the schemas over REST, MCP and WebSocket |
 | [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [desktop: Linux, Windows, macOS](ide/Download.md) | the IDE of the gateways: connections, explorer, queries, diagrams, administration |
-| [Node.js client](data-gateway/Clients.md) | [`@lambdaorm/client`](https://www.npmjs.com/package/@lambdaorm/client) | the interface of the library, run on a Data Gateway |
+| [Node.js client](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | the client of a Data Gateway: REST, WebSocket and MCP with one API |
 | [UI components](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | React components: the query editor, results, explorer and diagrams |
-| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | the contracts shared by the library, the CLI and the client |
+| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | the contracts shared by the library, the CLI and the Node client |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | the expression engine the queries, scripts and schema rules are built on |
 
-The source of the library, the CLI and the client is in [github.com/lambda-orm/core](https://github.com/lambda-orm/core);
-the Data Gateway, its IDE and `@lambdaorm/ui` are in
+The source of the library and the CLI is in [github.com/lambda-orm/core](https://github.com/lambda-orm/core); the
+Data Gateway, its Node client, its IDE and `@lambdaorm/ui` are in
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
 !!! note
     The unscoped packages `lambdaorm`, `lambdaorm-cli` and `lambdaorm-client-node` are no longer maintained: use the
-    `@lambdaorm/*` packages.
+    `@lambdaorm/*` packages. `@lambdaorm/client` is deprecated too (its last version is 1.0.4): its place is taken by
+    `@lambdaorm/data-gateway-client-node`.
 
 ## Get started
 

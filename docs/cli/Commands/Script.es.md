@@ -6,9 +6,9 @@ misma transacción, también entre fuentes distintas. La transacción se confirm
 ante cualquier error (una consulta que falla o un `throw`). El resultado es el valor de la última sentencia (o de
 `return`).
 
-Se ejecuta localmente con el workspace (`-w`) o en un [Data Gateway](../../data-gateway/index.md) (`-u`, a través de
-[`POST /script`](../../data-gateway/Rest.md#script)); el gateway debe tener `scripts.enabled` y la credencial debe tener
-el permiso `script`.
+Se ejecuta localmente con el workspace (`-w`). En un [Data Gateway](../../data-gateway/index.md), el mismo script se
+ejecuta a través de [`POST /script`](../../data-gateway/Rest.md#script) o de sus [clientes](../../data-gateway/Clients.md)
+(el modo REST de la CLI, `-u`, se eliminó en @lambdaorm/cli 3.0.0).
 
 ## Opciones {#options}
 
@@ -21,7 +21,6 @@ el permiso `script`.
 | data | `-d` | Variables del script: JSON, o la ruta de un archivo JSON. |
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | output | `-o` | Formato de salida: `json`, `beautiful`, `light` o `yaml`. |
-| url | `-u` | URL del esquema en un Data Gateway (`POST /script`). |
 
 ## Ejemplos {#examples}
 
@@ -55,20 +54,10 @@ lambdaorm script -w . -f create-quote.3xpr -d quote.json
 `orm.execute(…, { stage: "insights" })` se ejecuta en otro stage y se une a la misma transacción (desde `@lambdaorm/lib`
 3.3.0).
 
-### En un Data Gateway {#on-a-data-gateway}
-
-La URL incluye la ruta del esquema (aquí `crm`):
-
-```sh
-lambdaorm script -u http://localhost:8080/crm -f create-quote.3xpr -d '{"quoteId": 10, "accountId": 1, "lines": []}'
-```
-
 ## Notas {#notes}
 
 - Lenguaje: variables, `if` / `else`, `for`, `for … in`, `while`, `switch`, `try` / `catch`, `throw`, `return`; no
   existe el operador `? :`, ni `++` / `--` (se usa `i += 1`), ni funciones definidas por el usuario. Ver [Script](../../usage/Script.md#the-language).
 - El script trabaja sobre una copia de los datos y no puede leer variables de entorno (`$VAR` falla).
 - Los errores se imprimen como `error: …`, y no se conserva nada de lo que el script escribió.
-- Con `-u`, un Data Gateway con autenticación bearer necesita el token en la variable de entorno `SERVICE_TOKEN` de
-  la CLI (se envía como `Authorization: Bearer`; desde @lambdaorm/cli 1.6.3).
 - El comando termina con código 1 cuando el script falla (desde @lambdaorm/cli 1.6.3).

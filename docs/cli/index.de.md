@@ -2,8 +2,8 @@
 
 Die λORM CLI ([`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli)) ist eine Kommandozeilenanwendung zur Verwendung von
 [λORM](https://www.npmjs.com/package/@lambdaorm/lib): Sie erstellt Projekte, synchronisiert die Datenbanken mit dem Schema,
-importiert und exportiert Daten und führt Abfragen und Skripte aus. Ihre Befehle laufen lokal mit einem Workspace (`-w`), und die meisten
-von ihnen können auch auf einem [Data Gateway](../data-gateway/index.md) ausgeführt werden (`-u <url>`).
+importiert und exportiert Daten und führt Abfragen und Skripte aus. Ihre Befehle laufen lokal, auf der Bibliothek, mit einem Workspace
+(`-w`).
 
 ## Installation {#installation}
 
@@ -56,7 +56,6 @@ Den Befehl `sync` gibt es nicht mehr: Er wurde durch [push](Commands/Push.md) er
 | stage | `-s` | Name des Stages. Standard: der erste Stage des Schemas. |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen (zum Beispiel die Verbindungszeichenfolgen). |
 | output | `-o` | Ausgabeformat des Ergebnisses: `json`, `beautiful`, `light` oder `yaml`. Bei `push` und `drop` gibt es die Anweisungen aus (oder schreibt sie), statt sie anzuwenden. |
-| url | `-u` | URL des Schemas auf einem Data Gateway, um den Befehl dort statt lokal auszuführen. |
 
 Jede Befehlsseite listet die Optionen auf, die der jeweilige Befehl akzeptiert.
 
@@ -64,9 +63,10 @@ Jede Befehlsseite listet die Optionen auf, die der jeweilige Befehl akzeptiert.
 
 Jeder Befehl endet mit Exit-Code 1, wenn er fehlschlägt (ab @lambdaorm/cli 1.6.3).
 
-Befehle laufen auf einem Data Gateway mit `-u` und der URL des Schemas, zum Beispiel `http://gateway:8080/iot/v1`. Ist die
-Umgebungsvariable `SERVICE_TOKEN` gesetzt, wird sie als `Authorization: Bearer <token>` gesendet (für ein Gateway mit
-[Bearer-Authentifizierung](../data-gateway/Security.md#authentication)). Siehe auch [Clients](../data-gateway/Clients.md#cli).
+Seit @lambdaorm/cli 3.0.0 arbeitet die CLI nur auf der Bibliothek, mit einem Workspace: Ihr REST-Modus (die Option
+`-u <url>` jedes Befehls, mit dem Token in `SERVICE_TOKEN`) wurde entfernt. Für die Arbeit mit einem Data Gateway
+verwenden Sie dessen [Clients](../data-gateway/Clients.md), dessen [REST-API](../data-gateway/Rest.md) oder dessen
+[IDE](../ide/index.md).
 
 ## Mehr {#more}
 

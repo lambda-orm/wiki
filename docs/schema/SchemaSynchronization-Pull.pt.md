@@ -6,8 +6,10 @@ Use-o para começar um esquema a partir de um banco de dados que já existe, ou 
 ## O que o pull mantém {#what-pull-keeps}
 
 O pull lê as tabelas e colunas dos bancos de dados e as mescla no esquema: novas tabelas se tornam entidades, novas colunas se tornam propriedades e os mapeamentos são atualizados. O pull não altera os bancos de dados.
-Por padrão, ele também remove do esquema as entidades, propriedades e relações que não estão mais no banco de dados
-(`orm.stage.pull({ stage, removeEntities: false, removeProperties: false, removeRelations: false })` as mantém).
+Por padrão, ele também remove do esquema as entidades, propriedades e relações que não estão mais no banco de dados,
+também com um mapeamento esparso (uma entidade ou propriedade sem entrada própria, nomeada como a sua tabela ou
+coluna). Cada remoção é desligada separadamente com `removeEntities: false`, `removeProperties: false` ou
+`removeRelations: false`, e `lambdaorm pull --keep` não remove nada.
 Ele pode ser executado sobre um esquema existente: o que foi escrito à mão é mantido, por exemplo
 
 - nomes de relações escolhidos à mão e relações `weak` entre fontes (que não têm chave estrangeira no banco de dados),
@@ -15,6 +17,45 @@ Ele pode ser executado sobre um esquema existente: o que foi escrito à mão é 
 - `infrastructure.stages`.
 
 Colunas nomeadas com palavras reservadas (por exemplo `order`) são suportadas.
+
+O que o pull grava:
+
+- A chave primária e a chave única são as do banco de dados, com as suas colunas na sua ordem. A chave única é a
+  `<table>_UK` do λORM, ou então a única restrição única; qualquer outra restrição única ou índice único vira um índice
+  com `unique: true`.
+- Uma relação é nomeada pelas colunas da sua chave estrangeira sem o sufixo de id (`customer_id`, `CustomerID` →
+  `customer`), ou pela entidade que referencia, no singular (`Customers` → `customer`), e nunca com o nome de outra
+  relação ou propriedade da entidade.
+- Uma nova propriedade de uma entidade cujo mapeamento não lista propriedades recebe a sua coluna no mapeamento.
+- Nem o `dbType`, nem o comprimento padrão 80, nem a precisão de uma coluna são gravados no modelo (um modelo os dá no
+  seu `dbType`).
+- No SQLite, um `INTEGER PRIMARY KEY` é o rowid, que se numera sozinho: o pull funciona quer o modelo o declare
+  `autoIncrement` ou não.
+
+## Prévia {#preview}
+
+Com `dryRun: true`, o pull responde o esquema que gravaria em `lambdaORM.yaml`, e não grava nada (nem o arquivo, nem o
+modelo em memória, nem `orm_state`):
+
+```typescript
+const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```
+
+## Algumas tabelas e colunas {#some-tables-and-columns}
+
+Com `entities` (ou `sources`), o pull lê só essas tabelas. `columns` o limita a algumas colunas de uma tabela, `names`
+dá o nome de uma nova entidade ou de uma nova propriedade, e `tablePrefix` é retirado do nome de uma nova entidade;
+todos pelos nomes que o banco de dados tem:
+
+```typescript
+await orm.stage.pull({
+	stage: 'default',
+	entities: ['customers', 'legacy_notes', 'cmn_regions'],
+	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
+	names: { legacy_notes: 'Notes', 'legacy_notes.body': 'text' }, // the name of a new entity, of a new property
+	tablePrefix: 'cmn_'                                         // cmn_regions → Regions
+})
+```
 
 ## CLI {#cli}
 
@@ -29,6 +70,7 @@ lambdaorm pull
 | `-w`, `--workspace` | Pasta do projeto (padrão: a pasta atual). |
 | `-s`, `--stage` | Nome do stage (padrão: o primeiro stage). |
 | `-e`, `--envfile` | Arquivo de variáveis de ambiente a ser lido. |
+| `--keep` | Não remove nada do modelo (por padrão o pull remove as entidades, propriedades e relações que o banco de dados já não tem). |
 
 O pull também grava, na pasta `orm_state`, o modelo do stage e o DDL da estrutura obtida, em uma pasta por fonte.
 O DDL é um registro: ele não é executado.

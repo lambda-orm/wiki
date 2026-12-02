@@ -53,6 +53,7 @@ domain:
       indexes:
         - name: string
           fields: string[]
+          unique: boolean
           type: string
           distance: cosine | l2 | ip
       relations:
@@ -104,6 +105,7 @@ infrastructure:
           sequence: string
           filter: expression
           http: object
+          grpc: object
           properties:
             - name: string
               mapping: string
@@ -559,8 +561,9 @@ infrastructure:
 | fields   | Eigenschaften des Index.                                                                          | ja       |
 | type     | Eine Indexart der Datenbank-Engine: `hnsw` oder `ivfflat` für einen Vektor, `spatial` für einen Punkt. |   |
 | distance | Die Distanz eines Vektorindex: `cosine`, `l2` oder `ip`.                                          |          |
+| unique   | Ein eindeutiger Index (`CREATE UNIQUE INDEX`; auf MongoDB ein eindeutiger Index). `uniqueKey` bleibt der natürliche Schlüssel der Entität. |          |
 
-Push erstellt jeden Index mit der Vorlage des Dialekts für seinen `type` (und seine `distance`); ein Dialekt ohne diese Vorlage unterstützt ihn nicht. Derzeit gibt es `hnsw` auf PostgreSQL, MariaDB und Oracle, `ivfflat` nur auf PostgreSQL und `spatial` auf PostgreSQL (GIST), MySQL, MariaDB und SQL Server.
+Push erstellt jeden Index mit der Vorlage des Dialekts für seinen `type` (und seine `distance`); ein Dialekt ohne diese Vorlage unterstützt ihn nicht. Derzeit gibt es `hnsw` auf PostgreSQL, MariaDB und Oracle, `ivfflat` nur auf PostgreSQL und `spatial` auf PostgreSQL (GIST), MySQL, MariaDB und SQL Server. Auf MongoDB (Atlas) ist ein Vektorindex ein Vector-Search-Index, und seine anderen Felder sind die, nach denen die Suche filtert (siehe [Vektoren](../queries/JsonVectorsPoints.md#vectors)).
 
 ```yaml
 domain:
@@ -805,6 +808,7 @@ Nicht aufgeführte Entitäten und Eigenschaften werden auf eine Tabelle oder Spa
 | sequence   | Name der Sequenz, mit der die Werte generiert werden.        |          |                 |
 | filter     | Ausdruck, der die Datensätze der Tabelle filtert, für jede Sicht. Er kann den [Kontext](Context.md) lesen. |  |  |
 | http       | Bei einer Http-Quelle, was von der REST-Konvention abweicht (siehe [Eine REST-API als Quelle](HttpSource.md)). |  |  |
+| grpc       | Bei einer Grpc-Quelle, was von der AIP-Konvention abweicht (siehe [Eine gRPC-API als Quelle](GrpcSource.md)). |  |  |
 | properties | Eigenschafts-Mappings.                                       |          |                 |
 
 ##### Abstract und extends im Entitäts-Mapping {#abstract-and-extends-in-entity-mapping}
@@ -955,12 +959,12 @@ infrastructure:
 
 ### Quelle {#source}
 
-Eine Quelle ist eine Datenbank (oder eine REST-API) und ihre Verbindung.
+Eine Quelle ist eine Datenbank (oder eine REST- oder gRPC-API) und ihre Verbindung.
 
 | Schlüssel  | Beschreibung                                                             | Erforderlich | Standard          |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Name der Quelle.                                                         | ja       |                   |
-| dialect    | Dialekt: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite) oder `Http` (eine REST-API). | ja |  |
+| dialect    | Dialekt: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite), `Http` (eine REST-API) oder `Grpc` (eine gRPC-API). | ja |  |
 | mapping    | Name des von der Quelle verwendeten Mappings.                            |          | das erste Mapping |
 | connection | Verbindung: ein Objekt, ein JSON-Text oder eine Umgebungsvariable, die sie enthält. | ja |                   |
 
@@ -975,6 +979,7 @@ Die Verbindung ist die des Treibers der jeweiligen Datenbank-Engine:
 | MongoDB          | `{ url, database }`                                                                              |
 | SQLjs (SQLite)   | Der Pfad der Datei oder `{ file }`; `{}` oder `":memory:"` für eine Datenbank im Speicher       |
 | Http             | `{ url, headers, timeout, auth, forward }` (siehe [Eine REST-API als Quelle](HttpSource.md))     |
+| Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (siehe [Eine gRPC-API als Quelle](GrpcSource.md)) |
 
 SQLite läuft mit [sql.js](https://www.npmjs.com/package/sql.js) innerhalb des Prozesses, ohne Server: Die Datei wird beim Öffnen der ersten Verbindung gelesen (eine fehlende Datei beginnt leer) und beim Beenden des ORM (`orm.end()`) geschrieben.
 

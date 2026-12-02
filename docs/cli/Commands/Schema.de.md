@@ -1,9 +1,8 @@
 # Schema {#schema}
 
-Gibt einen Teil des Schemas des Projekts zurück, oder eines Schemas, das ein
-[Data Gateway](../../data-gateway/index.md) mit `-u` bereitstellt: das ganze Schema, die Domäne, eine Entität, ein
-Mapping, eine Stage oder die Views. Damit lässt sich prüfen, was λORM geladen hat, mit aufgelösten Umgebungsvariablen
-und vervollständigten geerbten Entitäten.
+Gibt einen Teil des Schemas des Projekts zurück: das ganze Schema, die Domäne, eine Entität, ein Mapping, eine Stage
+oder die Views. Damit lässt sich prüfen, was λORM geladen hat, mit aufgelösten Umgebungsvariablen und vervollständigten
+geerbten Entitäten.
 
 ## Optionen {#options}
 
@@ -13,7 +12,6 @@ und vervollständigten geerbten Entitäten.
 | path | `-p` | Der zurückzugebende Teil des Schemas (erforderlich); siehe unten. |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen. |
 | output | `-o` | Ausgabeformat: `json`, `beautiful`, `light` oder `yaml`. |
-| url | `-u` | URL des Schemas auf einem [Data Gateway](../../data-gateway/index.md), um den Befehl dort auszuführen. |
 
 | Pfad | Liefert |
 | :-- | :-- |
@@ -33,5 +31,5 @@ Ein unbekannter Pfad gibt `the path … is not valid` aus und endet mit Exit-Cod
 
 ```sh
 lambdaorm schema -w lab/northwind -p entities/Orders -o yaml
-lambdaorm schema -u http://gateway:8080/northwind -p mappings/default/Customers -o beautiful
+lambdaorm schema -w lab/northwind -p mappings/default/Customers -o beautiful
 ```

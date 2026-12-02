@@ -10,7 +10,6 @@ Gibt die Parameter eines Abfrageausdrucks mit ihren Typen zurück.
 | query | `-q` | Abfrageausdruck. |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen. |
 | output | `-o` | Ausgabeformat: `json`, `beautiful`, `light` oder `yaml`. |
-| url | `-u` | URL des Schemas auf einem [Data Gateway](../../data-gateway/index.md), um den Befehl dort auszuführen. |
 
 ## Beispiel {#example}
 

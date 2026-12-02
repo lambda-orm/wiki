@@ -11,7 +11,6 @@ Exports the data of the databases of a stage to a JSON file, `<stage>-export.jso
 | envfile | `-e` | Reads a file of environment variables. |
 | target | `-t` | Folder where the export file is written (default: the current directory). |
 | force | `-f` | If a statement fails, continue with the next statements. |
-| url | `-u` | URL of the schema on a [Data Gateway](../../data-gateway/index.md), to run the command there. |
 
 ## Example
 

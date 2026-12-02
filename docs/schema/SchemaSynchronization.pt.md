@@ -10,10 +10,28 @@ Cada operação está disponível como um comando da CLI ([@lambdaorm/cli](https
 | push        | esquema → bancos de dados    | não                | sim                   |
 | pull        | bancos de dados → esquema    | sim                | não                   |
 | fetch       | compara os dois              | não                | não                   |
+| read        | lê os bancos de dados como estão | não             | não                   |
 | introspect  | arquivo de dados → esquema → bancos de dados | sim | sim               |
 | incorporate | arquivo de dados → esquema → bancos de dados, depois importa os dados | sim | sim |
 | migrate     | histórico → bancos de dados (volta a uma versão) | não | sim             |
 | seed        | arquivos de dados do stage → bancos de dados | não | sim                 |
+
+## Algumas fontes ou entidades {#some-sources-or-entities}
+
+`read`, `fetch`, `push`, `drop`, `truncate` e `pull` podem trabalhar sobre uma parte do stage: `sources` toma algumas
+fontes do stage, e `entities` algumas entidades do modelo (uma tabela que o modelo não tem, pelo seu nome).
+
+```typescript
+await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+await orm.stage.drop({ stage: 'default', entities: ['AuditLogs'] }).execute()
+const differences = await orm.stage.fetch({ stage: 'default', entities: ['Orders'] })
+```
+
+O que fica fora do escopo não é lido nem alterado, e mantém o seu `orm_state`. Um drop de uma entidade também remove as
+chaves estrangeiras de outras tabelas que apontam para ela, sem tocar nos seus dados; um push de uma entidade cria as
+suas chaves estrangeiras para uma tabela fora do escopo só quando o banco de dados a tem. Uma fonte que não está no
+stage é um erro. Na CLI, `lambdaorm read` e `lambdaorm fetch` recebem `--sources` e `--entities` (listas separadas por
+vírgulas).
 
 ## Push {#push}
 
@@ -25,13 +43,14 @@ O push compara o modelo com os próprios bancos de dados: cria as tabelas que fa
 
 ## Pull {#pull}
 
-O pull atualiza o esquema com a estrutura das fontes (bancos de dados), por meio do comando `lambdaorm pull`. O que foi escrito à mão no esquema (relações, listeners, stages) é mantido.
+O pull atualiza o esquema com a estrutura das fontes (bancos de dados), por meio do comando `lambdaorm pull`. O que foi escrito à mão no esquema (relações, listeners, stages) é mantido. Por padrão também remove do esquema o que os bancos de dados já não têm; `lambdaorm pull --keep` não remove nada.
 
 [Mais informações](SchemaSynchronization-Pull.md)
 
 ## Fetch {#fetch}
 
 O fetch mostra as diferenças entre as fontes e o esquema, sem aplicar nenhuma alteração, por meio do comando `lambdaorm fetch`. O resultado é vazio quando os bancos de dados estão sincronizados com o modelo, e o comando termina com código 1 quando há diferenças (útil em CI).
+Para ver os bancos de dados como estão (tabelas, colunas com o seu tipo nativo, chaves, índices e relações), use `lambdaorm read` ou `orm.stage.read()`.
 
 [Mais informações](SchemaSynchronization-Fetch.md)
 

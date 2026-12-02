@@ -12,7 +12,6 @@ Führt einen Abfrageausdruck aus und gibt sein Ergebnis aus.
 | data | `-d` | Daten (Parameter) der Abfrage: JSON oder der Pfad einer JSON-Datei. |
 | envfile | `-e` | Liest eine Datei mit Umgebungsvariablen. |
 | output | `-o` | Ausgabeformat: `json`, `beautiful`, `light` oder `yaml`. |
-| url | `-u` | URL des Schemas auf einem [Data Gateway](../../data-gateway/index.md), um den Befehl dort auszuführen. |
 
 ## Beispiele {#examples}
 
@@ -48,11 +47,3 @@ Ergebnis:
   }
 ]
 ```
-
-### Auf einem Data Gateway {#on-a-data-gateway}
-
-```sh
-lambdaorm execute -u http://gateway:8080/iot/v1 -o beautiful -q "Devices.filter(p => p.status == status)" -d '{"status": "active"}'
-```
-
-Bei Bearer-Authentifizierung setzen Sie das Token in der Umgebungsvariablen `SERVICE_TOKEN` (siehe [CLI](../index.md#exit-code-and-data-gateway)).

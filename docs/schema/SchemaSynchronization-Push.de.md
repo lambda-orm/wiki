@@ -7,14 +7,17 @@ Führen Sie es aus, nachdem Sie die Domäne oder die Mappings geändert haben, d
 
 Push liest die Datenbanken des Stages (wie [fetch](SchemaSynchronization-Fetch.md)) und generiert die DDL, die sie auf den Stand des Modells bringt:
 
-- Nicht existierende Tabellen werden mit ihrem Primärschlüssel, Unique Key, ihren Fremdschlüsseln und Indizes erstellt.
+- Nicht existierende Tabellen werden mit ihrem Primärschlüssel, Unique Key, ihren Fremdschlüsseln und Indizes erstellt. Ein Index mit `unique: true` wird als eindeutiger Index erstellt (`CREATE UNIQUE INDEX`; auf MongoDB ein eindeutiger Index).
 - In bestehenden Tabellen werden fehlende Spalten hinzugefügt (`ALTER TABLE … ADD`) und Spalten mit anderem Typ, anderer Länge oder anderer Nullbarkeit geändert, mit der Syntax der jeweiligen Engine (auf MySQL und MariaDB die vollständige Definition, sodass `AUTO_INCREMENT` erhalten bleibt; auf SQL Server der Typ mit seiner Nullbarkeit).
 - Eine Spalte, die im Mapping ihrer Eigenschaft mit `previousMapping` deklariert ist, wird umbenannt (`ALTER TABLE … RENAME COLUMN`, bei SqlServer `sp_rename`), anstatt hinzugefügt zu werden. Siehe [Eine Spalte umbenennen](SchemaDefinition.md#rename-a-column-with-previousmapping).
 - **Push löscht niemals** etwas, das nur in der Datenbank existiert (Tabellen, Spalten). `fetch` meldet es, sodass es bei Bedarf von Hand entfernt werden kann.
 - Die Spaltentypen folgen den Eigenschaftstypen und dem `dbType` im Mapping der Eigenschaft. Siehe [Eigenschaftstypen](SchemaDefinition.md#property-types).
 - Jede Entität geht an die durch die Regeln des Stages gewählte Quelle; eine Quelle ohne Bedingung erhält nur die Entitäten, die keine andere Quelle übernommen hat.
+- Mit `sources` oder `entities` (in den Node-Optionen) ändert push nur diesen Teil des Stages und schreibt in
+  `orm_state` nur dessen Entitäten; die Migration wird mit ihrer Quelle protokolliert. Die Fremdschlüssel einer Entität
+  zu einer Tabelle außerhalb des Umfangs werden nur erstellt, wenn die Datenbank diese Tabelle hat. Siehe [Einige Quellen oder Entitäten](SchemaSynchronization.md#some-sources-or-entities).
 - **Eine Änderung, die Daten verlieren kann, stoppt push**: das Ändern einer Spalte auf einen Typ, der nicht breiter ist (`decimal` zu `integer`, Text zu Datum), oder auf einen kürzeren Text (`string(50)` zu `string(20)`). Push listet diese Änderungen auf und schlägt mit einem `DestructiveChangeError` fehl; `--allow-destructive` wendet sie an. Einen Typ oder eine Länge zu verbreitern ist nicht destruktiv. Siehe [Migrationen](SchemaSynchronization-Migrations.md).
-- Auf SQLite ist der Unique Key ein eindeutiger Index, Fremdschlüssel werden nicht erstellt, und eine Änderung des Typs oder der Nullbarkeit einer Spalte ist ein Fehler. Auf MongoDB, das schemalos ist, erstellt push die Collections und ihre Indizes. Auf einer Http-Quelle tut push nichts. Siehe [Datenbank-Engines](Engines.md).
+- Auf SQLite ist der Unique Key ein eindeutiger Index, Fremdschlüssel werden nicht erstellt, und eine Änderung des Typs oder der Nullbarkeit einer Spalte ist ein Fehler. Auf MongoDB, das schemalos ist, erstellt push die Collections und ihre Indizes; auf MongoDB Atlas ist ein Vektorindex ein Vector-Search-Index (siehe [Vektoren](../queries/JsonVectorsPoints.md#vectors)). Auf einer Http- oder Grpc-Quelle tut push nichts. Siehe [Datenbank-Engines](Engines.md).
 
 Da der Vergleich mit den Datenbanken erfolgt, funktioniert push auf jedem Host und in jedem CI-Job gleich: Es benötigt nicht den Ordner `orm_state` eines vorherigen Push.
 Der Ordner `orm_state` wird trotzdem geschrieben, als Protokoll dessen, was angewendet wurde.
@@ -115,6 +118,8 @@ import { Orm } from '@lambdaorm/lib'
 		const bySource = await orm.stage.push({ stage: 'default' }).sentencesBySource()
 		// apply them ({ stage: 'default', allowDestructive: true } also applies the changes that can lose data)
 		await orm.stage.push({ stage: 'default' }).execute()
+		// only part of the stage: some sources or some entities
+		await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
 	} finally {
 		await orm.end()
 	}

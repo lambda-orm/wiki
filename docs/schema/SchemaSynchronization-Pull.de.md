@@ -6,8 +6,10 @@ Verwenden Sie es, um ein Schema aus einer bereits bestehenden Datenbank zu begin
 ## Was pull erhält {#what-pull-keeps}
 
 Pull liest die Tabellen und Spalten der Datenbanken und führt sie im Schema zusammen: Neue Tabellen werden zu Entitäten, neue Spalten zu Eigenschaften, und die Mappings werden aktualisiert. Pull ändert die Datenbanken nicht.
-Standardmäßig entfernt es außerdem die Entitäten, Eigenschaften und Beziehungen aus dem Schema, die nicht mehr in der Datenbank vorhanden sind
-(`orm.stage.pull({ stage, removeEntities: false, removeProperties: false, removeRelations: false })` behält sie bei).
+Standardmäßig entfernt es außerdem die Entitäten, Eigenschaften und Beziehungen aus dem Schema, die nicht mehr in der Datenbank vorhanden sind,
+auch bei einem dünnen Mapping (eine Entität oder Eigenschaft ohne eigenen Eintrag, benannt wie ihre Tabelle oder
+Spalte). Jedes Entfernen lässt sich einzeln mit `removeEntities: false`, `removeProperties: false` oder
+`removeRelations: false` abschalten, und `lambdaorm pull --keep` entfernt nichts.
 Es kann auf ein bestehendes Schema angewendet werden: Was von Hand geschrieben wurde, bleibt erhalten, zum Beispiel
 
 - von Hand gewählte Beziehungsnamen und `weak`-Beziehungen zwischen Quellen (die in der Datenbank keinen Fremdschlüssel haben),
@@ -15,6 +17,45 @@ Es kann auf ein bestehendes Schema angewendet werden: Was von Hand geschrieben w
 - `infrastructure.stages`.
 
 Spalten, deren Namen reservierte Wörter sind (zum Beispiel `order`), werden unterstützt.
+
+Was pull schreibt:
+
+- Der Primärschlüssel und der eindeutige Schlüssel sind die der Datenbank, mit ihren Spalten in deren Reihenfolge. Der
+  eindeutige Schlüssel ist λORMs `<table>_UK` oder sonst die einzige Unique-Constraint; jede andere Unique-Constraint
+  oder jeder eindeutige Index wird ein Index mit `unique: true`.
+- Eine Beziehung wird nach den Spalten ihres Fremdschlüssels ohne ihr Id-Suffix benannt (`customer_id`, `CustomerID` →
+  `customer`) oder nach der referenzierten Entität im Singular (`Customers` → `customer`), und nie mit dem Namen einer
+  anderen Beziehung oder Eigenschaft der Entität.
+- Eine neue Eigenschaft einer Entität, deren Mapping keine Eigenschaften auflistet, erhält ihre Spalte im Mapping.
+- Weder der `dbType` noch die Standardlänge 80 noch die Präzision einer Spalte werden ins Modell geschrieben (ein
+  Modell gibt sie in seinem `dbType` an).
+- Auf SQLite ist ein `INTEGER PRIMARY KEY` die rowid, die sich selbst nummeriert: pull funktioniert, ob das Modell sie
+  als `autoIncrement` deklariert oder nicht.
+
+## Vorschau {#preview}
+
+Mit `dryRun: true` antwortet pull das Schema, das es in `lambdaORM.yaml` schreiben würde, und schreibt nichts (weder
+die Datei noch das Modell im Speicher noch `orm_state`):
+
+```typescript
+const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```
+
+## Einige Tabellen und Spalten {#some-tables-and-columns}
+
+Mit `entities` (oder `sources`) liest pull nur diese Tabellen. `columns` beschränkt es auf einige Spalten einer Tabelle,
+`names` gibt den Namen einer neuen Entität oder einer neuen Eigenschaft, und `tablePrefix` wird aus dem Namen einer
+neuen Entität weggelassen; alle nach den Namen, die die Datenbank hat:
+
+```typescript
+await orm.stage.pull({
+	stage: 'default',
+	entities: ['customers', 'legacy_notes', 'cmn_regions'],
+	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
+	names: { legacy_notes: 'Notes', 'legacy_notes.body': 'text' }, // the name of a new entity, of a new property
+	tablePrefix: 'cmn_'                                         // cmn_regions → Regions
+})
+```
 
 ## CLI {#cli}
 
@@ -29,6 +70,7 @@ lambdaorm pull
 | `-w`, `--workspace` | Ordner des Projekts (Standard: der aktuelle Ordner). |
 | `-s`, `--stage` | Name des Stages (Standard: der erste Stage). |
 | `-e`, `--envfile` | Zu lesende Datei mit Umgebungsvariablen. |
+| `--keep` | Nichts aus dem Modell entfernen (standardmäßig entfernt pull die Entitäten, Eigenschaften und Beziehungen, die die Datenbank nicht mehr hat). |
 
 Pull schreibt außerdem in den Ordner `orm_state` das Modell des Stages und die DDL der übernommenen Struktur, in einem Ordner pro Quelle.
 Die DDL dient als Protokoll: Sie wird nicht ausgeführt.

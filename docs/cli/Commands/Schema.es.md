@@ -1,8 +1,8 @@
 # Schema {#schema}
 
-Devuelve una parte del esquema del proyecto, o de un esquema servido por un [Data Gateway](../../data-gateway/index.md)
-con `-u`: el esquema completo, el dominio, una entidad, un mapping, un stage o las vistas. Sirve para inspeccionar lo
-que λORM cargó, con las variables de entorno resueltas y las entidades heredadas completas.
+Devuelve una parte del esquema del proyecto: el esquema completo, el dominio, una entidad, un mapping, un stage o las
+vistas. Sirve para inspeccionar lo que λORM cargó, con las variables de entorno resueltas y las entidades heredadas
+completas.
 
 ## Opciones {#options}
 
@@ -12,7 +12,6 @@ que λORM cargó, con las variables de entorno resueltas y las entidades heredad
 | path | `-p` | La parte del esquema a devolver (obligatoria); ver abajo. |
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | output | `-o` | Formato de salida: `json`, `beautiful`, `light` o `yaml`. |
-| url | `-u` | URL del esquema en un [Data Gateway](../../data-gateway/index.md), para ejecutar el comando allí. |
 
 | Ruta | Devuelve |
 | :-- | :-- |
@@ -32,5 +31,5 @@ Una ruta desconocida imprime `the path … is not valid` y termina con código 1
 
 ```sh
 lambdaorm schema -w lab/northwind -p entities/Orders -o yaml
-lambdaorm schema -u http://gateway:8080/northwind -p mappings/default/Customers -o beautiful
+lambdaorm schema -w lab/northwind -p mappings/default/Customers -o beautiful
 ```

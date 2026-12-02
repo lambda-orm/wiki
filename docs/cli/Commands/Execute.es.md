@@ -12,7 +12,6 @@ Ejecuta una expresión de consulta e imprime su resultado.
 | data | `-d` | Datos (parámetros) de la consulta: JSON, o la ruta de un archivo JSON. |
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | output | `-o` | Formato de salida: `json`, `beautiful`, `light` o `yaml`. |
-| url | `-u` | URL del esquema en un [Data Gateway](../../data-gateway/index.md), para ejecutar el comando allí. |
 
 ## Ejemplos {#examples}
 
@@ -48,11 +47,3 @@ Resultado:
   }
 ]
 ```
-
-### En un Data Gateway {#on-a-data-gateway}
-
-```sh
-lambdaorm execute -u http://gateway:8080/iot/v1 -o beautiful -q "Devices.filter(p => p.status == status)" -d '{"status": "active"}'
-```
-
-Con autenticación bearer, el token se indica en la variable de entorno `SERVICE_TOKEN` (ver la [CLI](../index.md#exit-code-and-data-gateway)).

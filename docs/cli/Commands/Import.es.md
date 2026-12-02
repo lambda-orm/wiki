@@ -10,7 +10,6 @@ Importa datos de un archivo a las bases de datos de un stage. El archivo tiene e
 | stage | `-s` | Nombre del stage (por defecto: el primer stage del esquema). |
 | envfile | `-e` | Lee un archivo de variables de entorno. |
 | data | `-d` | Datos a importar: la ruta de un archivo JSON, o JSON. |
-| url | `-u` | URL del esquema en un [Data Gateway](../../data-gateway/index.md), para ejecutar el comando allí. |
 
 ## Ejemplo {#example}
 

@@ -62,11 +62,10 @@ Cómo se construyen los tipos:
 
 ## Con el cliente de Node.js {#with-the-nodejs-client}
 
-`lambdaorm build -l client-node` escribe el mismo `queries.ts`, importando de `@lambdaorm/client`, para las
-`application.queries` del `lambdaORM.yaml` del proyecto cliente. Los tipos vienen del
-[Data Gateway](../data-gateway/index.md), que compila cada consulta con la vista de quien llama; una consulta que el
-gateway rechaza es un error que la nombra. `required` y `enum` necesitan un gateway que ejecute `@lambdaorm/lib` 3.13 o
-posterior.
+`lambdaorm build` escribe `queries.ts` solo para la librería: `-l client-node`, que lo escribía para `@lambdaorm/client`,
+se eliminó en @lambdaorm/cli 3.0.0. Con un [Data Gateway](../data-gateway/index.md), el
+[cliente de Node](../data-gateway/ClientNode.md) da el modelo del resultado de una consulta con `model(query)`, compilada
+por el gateway con la vista de quien llama, y `execute<T>(query, data)` da el resultado con el tipo que se declara.
 
 ## De dónde vienen los tipos {#where-the-types-come-from}
 

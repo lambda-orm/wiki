@@ -10,7 +10,6 @@ Returns the constraints that are checked when a query expression is executed.
 | query | `-q` | Query expression. |
 | envfile | `-e` | Reads a file of environment variables. |
 | output | `-o` | Output format: `json`, `beautiful`, `light` or `yaml`. |
-| url | `-u` | URL of the schema on a [Data Gateway](../../data-gateway/index.md), to run the command there. |
 
 ## Example
 

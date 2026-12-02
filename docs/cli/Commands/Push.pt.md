@@ -5,6 +5,7 @@ Sincroniza os bancos de dados de um stage com o modelo. Compara o modelo com os 
 índices; nas tabelas existentes, as colunas ausentes são adicionadas e as colunas com outro tipo, tamanho ou
 nulabilidade são alteradas. **Nunca remove** o que existe apenas no banco de dados (`fetch` informa isso). O
 `orm_state` continua sendo escrito como registro. Cada push escreve `V<versão>__push.sql` e o seu desfazer, `U<versão>__push.sql` ([Migrações](../../schema/SchemaSynchronization-Migrations.md)).
+O comando faz push de todo o stage; para fazê-lo só de algumas fontes ou entidades, use `orm.stage.push({ stage, sources, entities })` da biblioteca (veja [Algumas fontes ou entidades](../../schema/SchemaSynchronization.md#some-sources-or-entities)).
 
 ## Opções {#options}
 
@@ -17,9 +18,6 @@ nulabilidade são alteradas. **Nunca remove** o que existe apenas no banco de da
 | force | `-f` | Se uma instrução falhar, continua com as instruções seguintes. |
 | allow-destructive | | Aplica também as mudanças que podem perder dados (um tipo mais estreito, um texto mais curto); sem ela, `push` para e as lista. Veja [Migrações](../../schema/SchemaSynchronization-Migrations.md). |
 | seed | | Depois, insere os dados com que o stage começa ([Seed](Seed.md)). |
-
-!!! note "Nota"
-    `push` é executado apenas localmente: não tem a opção `-u`.
 
 ## Exemplos {#examples}
 

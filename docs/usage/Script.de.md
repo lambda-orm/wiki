@@ -12,7 +12,7 @@ ohne ihre Positionen oder ein Saldo, der für eine nicht gespeicherte Bestellung
 
 [`orm.transaction(options, callback)`](Transaction.md) löst das in Node.js-Code. Ein Skript löst es **in einem einzigen
 Aufruf, der den gesamten Anwendungsfall enthält**, unabhängig davon, woher der Aufruf kommt: Node.js (`orm.executeScript`), das
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), der Node.js-Client (`@lambdaorm/client`) oder die
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), der [Node-Client](../data-gateway/ClientNode.md) des Gateways (`@lambdaorm/data-gateway-client-node`) oder die
 [CLI](../cli/Commands/Script.md) (`lambdaorm script`). Ein Client in jeder beliebigen Sprache kann einen Anwendungsfall mit mehreren Lese-
 und Schreibvorgängen in einer Transaktion ausführen, was ihm nicht möglich wäre, wenn er eine Abfrage pro Anfrage sendet.
 
@@ -464,10 +464,11 @@ Das Skript und seine Daten sind überall gleich; nur der Aufruf ändert sich. Di
 des Schemas, es sei denn, das Gateway stellt wie in diesen Beispielen ein einziges Schema im Stammpfad bereit.
 
 ```typescript
-// @lambdaorm/client, against a Data Gateway
-import { orm } from '@lambdaorm/client'
-await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
-const result = await orm.executeScript(script, data, { stage: 'default', timeout: 10000 })
+// @lambdaorm/data-gateway-client-node, against a Data Gateway
+import { connect } from '@lambdaorm/data-gateway-client-node'
+const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
+const result = await gateway.executeScript(script, data, { stage: 'default', timeout: 10000 })
+await gateway.close()
 ```
 
 ```sh

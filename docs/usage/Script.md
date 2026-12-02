@@ -12,7 +12,7 @@ without its lines, or a balance discounted for an order that was not saved, is a
 
 [`orm.transaction(options, callback)`](Transaction.md) solves it in Node.js code. A script solves it **in a single
 call that carries the whole use case**, wherever the call comes from: Node.js (`orm.executeScript`), the
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the Node.js client (`@lambdaorm/client`) or the
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the [Node client](../data-gateway/ClientNode.md) of the gateway (`@lambdaorm/data-gateway-client-node`) or the
 [CLI](../cli/Commands/Script.md) (`lambdaorm script`). A client in any language can run a use case with several reads
 and writes in one transaction, which it could not do by sending one query per request.
 
@@ -464,10 +464,11 @@ The script and its data are the same everywhere; only the call changes. The URL 
 of the schema, unless the gateway serves a single schema at the root, as in these examples.
 
 ```typescript
-// @lambdaorm/client, against a Data Gateway
-import { orm } from '@lambdaorm/client'
-await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
-const result = await orm.executeScript(script, data, { stage: 'default', timeout: 10000 })
+// @lambdaorm/data-gateway-client-node, against a Data Gateway
+import { connect } from '@lambdaorm/data-gateway-client-node'
+const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
+const result = await gateway.executeScript(script, data, { stage: 'default', timeout: 10000 })
+await gateway.close()
 ```
 
 ```sh

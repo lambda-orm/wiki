@@ -4,6 +4,7 @@ Synchronisiert die Datenbanken eines Stages mit dem Modell. Verglichen wird das 
 [fetch](Fetch.md) liest), nicht mit der Datei `orm_state`: Neue Tabellen werden mit Schlüsseln, Fremdschlüsseln und Indizes erstellt;
 in bestehenden Tabellen werden fehlende Spalten hinzugefügt und Spalten mit abweichendem Typ, abweichender Länge oder Nullbarkeit geändert. Der Befehl
 **löscht niemals**, was nur in der Datenbank existiert (`fetch` meldet es). `orm_state` wird weiterhin als Protokoll geschrieben. Jeder Push schreibt `V<Version>__push.sql` und dessen Rückgängigmachung, `U<Version>__push.sql` ([Migrationen](../../schema/SchemaSynchronization-Migrations.md)).
+Der Befehl pusht den ganzen Stage; um nur einige Quellen oder Entitäten zu pushen, verwenden Sie `orm.stage.push({ stage, sources, entities })` der Bibliothek (siehe [Einige Quellen oder Entitäten](../../schema/SchemaSynchronization.md#some-sources-or-entities)).
 
 ## Optionen {#options}
 
@@ -16,9 +17,6 @@ in bestehenden Tabellen werden fehlende Spalten hinzugefügt und Spalten mit abw
 | force | `-f` | Schlägt eine Anweisung fehl, wird mit den nächsten Anweisungen fortgefahren. |
 | allow-destructive | | Wendet auch die Änderungen an, die Daten verlieren können (ein engerer Typ, ein kürzerer Text); ohne diese Option hält `push` an und listet sie auf. Siehe [Migrationen](../../schema/SchemaSynchronization-Migrations.md). |
 | seed | | Fügt danach die Startdaten der Stage ein ([Seed](Seed.md)). |
-
-!!! note "Hinweis"
-    `push` läuft nur lokal: Es hat keine Option `-u`.
 
 ## Beispiele {#examples}
 

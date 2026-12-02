@@ -2,8 +2,8 @@
 
 The λORM CLI ([`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli)) is a command line application to use
 [λORM](https://www.npmjs.com/package/@lambdaorm/lib): it creates projects, synchronizes the databases with the schema,
-imports and exports data, and runs queries and scripts. Its commands run locally with a workspace (`-w`), and most of
-them can also run on a [Data Gateway](../data-gateway/index.md) (`-u <url>`).
+imports and exports data, and runs queries and scripts. Its commands run locally, on the library, with a workspace
+(`-w`).
 
 ## Installation
 
@@ -56,7 +56,6 @@ The `sync` command no longer exists: it was replaced by [push](Commands/Push.md)
 | stage | `-s` | Name of the stage. Default: the first stage of the schema. |
 | envfile | `-e` | Reads a file of environment variables (for example the connection strings). |
 | output | `-o` | Output format of the result: `json`, `beautiful`, `light` or `yaml`. In `push` and `drop`, it prints (or writes) the statements instead of applying them. |
-| url | `-u` | URL of the schema on a Data Gateway, to run the command there instead of locally. |
 
 Each command page lists the options that command accepts.
 
@@ -64,9 +63,9 @@ Each command page lists the options that command accepts.
 
 Every command exits with code 1 when it fails (from @lambdaorm/cli 1.6.3).
 
-Commands run on a Data Gateway with `-u` and the URL of the schema, for example `http://gateway:8080/iot/v1`. When the
-`SERVICE_TOKEN` environment variable is set, it is sent as `Authorization: Bearer <token>` (for a gateway with
-[bearer authentication](../data-gateway/Security.md#authentication)). See also [Clients](../data-gateway/Clients.md#cli).
+Since @lambdaorm/cli 3.0.0 the CLI works only on the library, with a workspace: its REST mode (the `-u <url>` option
+of every command, with the token in `SERVICE_TOKEN`) was removed. To work with a Data Gateway, use its
+[clients](../data-gateway/Clients.md), its [REST API](../data-gateway/Rest.md) or its [IDE](../ide/index.md).
 
 ## More
 

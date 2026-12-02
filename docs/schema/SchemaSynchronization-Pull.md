@@ -6,8 +6,10 @@ Use it to start a schema from a database that already exists, or to bring into t
 ## What pull keeps
 
 Pull reads the tables and columns of the databases and merges them into the schema: new tables become entities, new columns become properties, and the mappings are updated. Pull does not change the databases.
-By default it also removes from the schema the entities, properties and relations that are no longer in the database
-(`orm.stage.pull({ stage, removeEntities: false, removeProperties: false, removeRelations: false })` keeps them).
+By default it also removes from the schema the entities, properties and relations that are no longer in the database,
+also with a sparse mapping (an entity or property without its own entry, named as its table or column). Each removal
+is turned off on its own with `removeEntities: false`, `removeProperties: false` or `removeRelations: false`, and
+`lambdaorm pull --keep` removes nothing.
 It can be run on an existing schema: what was written by hand is kept, for example
 
 - relation names chosen by hand and `weak` relations between sources (which have no foreign key in the database),
@@ -15,6 +17,45 @@ It can be run on an existing schema: what was written by hand is kept, for examp
 - `infrastructure.stages`.
 
 Columns named with reserved words (for example `order`) are supported.
+
+What pull writes:
+
+- The primary key and the unique key are the database's, with their columns in its order. The unique key is λORM's
+  `<table>_UK`, or else the only unique constraint; every other unique constraint or unique index becomes an index with
+  `unique: true`.
+- A relation is named after the columns of its foreign key without their id suffix (`customer_id`, `CustomerID` →
+  `customer`), or after the entity it references, in singular (`Customers` → `customer`), and never with the name of
+  another relation or property of the entity.
+- A new property of an entity whose mapping lists no properties gets its column in the mapping.
+- Neither the `dbType`, nor the default length 80, nor the precision of a column are written into the model (a model
+  gives them in its `dbType`).
+- On SQLite, an `INTEGER PRIMARY KEY` is the rowid, which numbers itself: pull works whether or not the model declares
+  it `autoIncrement`.
+
+## Preview
+
+With `dryRun: true`, pull answers the schema it would write in `lambdaORM.yaml`, and writes nothing (neither the file,
+nor the model in memory, nor `orm_state`):
+
+```typescript
+const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```
+
+## Some tables and columns
+
+With `entities` (or `sources`), pull reads only those tables. `columns` limits it to some columns of a table, `names`
+gives the name of a new entity or of a new property, and `tablePrefix` is left out of the name of a new entity; all of
+them by the names the database has:
+
+```typescript
+await orm.stage.pull({
+	stage: 'default',
+	entities: ['customers', 'legacy_notes', 'cmn_regions'],
+	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
+	names: { legacy_notes: 'Notes', 'legacy_notes.body': 'text' }, // the name of a new entity, of a new property
+	tablePrefix: 'cmn_'                                         // cmn_regions → Regions
+})
+```
 
 ## CLI
 
@@ -29,6 +70,7 @@ lambdaorm pull
 | `-w`, `--workspace` | Folder of the project (default: the current folder). |
 | `-s`, `--stage` | Name of the stage (default: the first stage). |
 | `-e`, `--envfile` | File of environment variables to read. |
+| `--keep` | Remove nothing from the model (by default pull removes the entities, properties and relations the database no longer has). |
 
 Pull also writes, in the `orm_state` folder, the model of the stage and the DDL of the pulled structure, in one folder per source.
 The DDL is a record: it is not executed.

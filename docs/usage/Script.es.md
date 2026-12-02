@@ -12,7 +12,7 @@ absoluto**: un pedido sin sus líneas, o un saldo descontado por un pedido que n
 
 [`orm.transaction(options, callback)`](Transaction.md) lo resuelve en código Node.js. Un script lo resuelve **en una sola
 llamada que contiene todo el caso de uso**, venga de donde venga la llamada: Node.js (`orm.executeScript`), el
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el cliente de Node.js (`@lambdaorm/client`) o la
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el [cliente de Node](../data-gateway/ClientNode.md) del gateway (`@lambdaorm/data-gateway-client-node`) o la
 [CLI](../cli/Commands/Script.md) (`lambdaorm script`). Un cliente en cualquier lenguaje puede ejecutar un caso de uso con
 varias lecturas y escrituras en una sola transacción, algo que no podría hacer enviando una consulta por petición.
 
@@ -465,10 +465,11 @@ El script y sus datos son los mismos en todas partes; solo cambia la llamada. La
 del esquema, salvo que el gateway sirva un único esquema en la raíz, como en estos ejemplos.
 
 ```typescript
-// @lambdaorm/client, against a Data Gateway
-import { orm } from '@lambdaorm/client'
-await orm.init('http://localhost:8080', { headers: { 'X-Api-Key': process.env.BACKEND_KEY } })
-const result = await orm.executeScript(script, data, { stage: 'default', timeout: 10000 })
+// @lambdaorm/data-gateway-client-node, against a Data Gateway
+import { connect } from '@lambdaorm/data-gateway-client-node'
+const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
+const result = await gateway.executeScript(script, data, { stage: 'default', timeout: 10000 })
+await gateway.close()
 ```
 
 ```sh
