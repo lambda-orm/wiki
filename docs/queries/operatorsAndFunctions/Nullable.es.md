@@ -116,6 +116,24 @@ FROM TBL_STATES s
 WHERE (s.LATITUDE IS NOT NULL)
 ```
 
+## Comparar con null {#comparing-with-null}
+
+`p.x == null` y `p.x != null`, con el literal `null`, son `isNull(p.x)` e `isNotNull(p.x)` (desde `@lambdaorm/lib` 6.1.0): en SQL una comparación con `NULL` nunca es verdadera. Los pedidos todavía no enviados:
+
+```typescript
+Orders.filter(p => p.shippedDate == null).map(p => p.id)
+```
+
+**SQL generado (MySQL):**
+
+```sql
+SELECT o.OrderID AS id
+FROM Orders o
+WHERE (o.ShippedDate IS NULL)
+```
+
+Solo el literal: una variable cuyo valor es `null` cuando corre la consulta se compara como cualquier otro valor (`= ?`), y en SQL no encuentra nada. Use `isNull` cuando el valor de la variable puede ser null.
+
 ## Soporte por base de datos {#database-support}
 
 !!! note "MongoDB"

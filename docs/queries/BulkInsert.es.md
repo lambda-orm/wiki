@@ -4,6 +4,8 @@ Esta página muestra cómo insertar muchos registros a la vez con `bulkInsert`. 
 
 `bulkInsert` recibe un array de registros y los inserta por lotes, con una sentencia por lote en lugar de una sentencia por registro. El tamaño de los lotes depende de la conexión y se puede reducir con la opción `chunkSize` de `orm.execute`. Así se reducen los viajes de ida y vuelta entre la aplicación y la base de datos, lo que hace mucho más rápida la inserción de grandes volúmenes de datos y alivia la carga del servidor de base de datos.
 
+Los valores siempre viajan como parámetros, nunca dentro del texto de la sentencia, así un valor con SQL adentro se escribe como texto. En PostgreSQL y SQL Server cada lote queda dentro de los parámetros que acepta el motor (65535 y 2000); antes de `@lambdaorm/lib` 6.1.0 estos dos motores escribían los valores en la sentencia.
+
 ## Inserción masiva en una entidad {#bulk-insert-into-one-entity}
 
 Inserta una lista de categorías.

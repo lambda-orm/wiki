@@ -14,6 +14,7 @@ Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API RES
 | --- | --- | --- | --- | --- | --- | --- |
 | string sem `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (texto) | nativo |
+| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | string |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, sem funções geo | GeoJSON |
 | `vector` | `vector` (pgvector) | apenas MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | não | Atlas (`$vectorSearch`) |
 | `''` (string vazia) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -31,6 +32,7 @@ Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API RES
 
 - **String sem comprimento**: ilimitada (`TEXT`) apenas no PostgreSQL; nos demais mecanismos é `VARCHAR(80)`. Defina `length` para valores mais longos, ou `dbType` no mapeamento da propriedade.
 - **json**: objetos e listas são gravados e lidos como tais em todos os mecanismos; o que muda é o tipo da coluna (veja a tabela). Um caminho dentro dele (`p.meta.address.city`) pode ser lido, filtrado e gravado em todos os mecanismos.
+- **text**: `TEXT`, e `CLOB` no Oracle. É uma string nas expressões: um texto que parece uma data volta como foi gravado (desde `@lambdaorm/lib` 6.1.0).
 - **point**: um ponto GeoJSON em todos os mecanismos que o têm. O PostgreSQL exige o PostGIS (`CREATE EXTENSION postgis`); o Oracle exige o Spatial (as imagens `slim` do Oracle Free não o têm), e o push não cria seu índice espacial. O SQL Server e o Oracle medem a `distance` sobre o elipsoide, então seus metros diferem um pouco dos demais mecanismos. O SQLite armazena o ponto como texto, mas não tem nenhuma das funções (`distance`, `within`, `inside`).
 - **vector**: PostgreSQL com pgvector, MariaDB 11.7, SQL Server 2025 e Oracle 23ai. MySQL, SQLite e MongoDB sem Atlas não o têm; no MongoDB Atlas uma consulta dos mais próximos é `$vectorSearch` (veja [Vetores](../queries/JsonVectorsPoints.md#vectors)). `innerProduct` não está disponível no MariaDB.
 - **dateTime**: o PostgreSQL o grava com milissegundos e deslocamento, de modo que uma coluna `timestamptz(3)` (`dbType`) preserva o instante exato. Nos demais mecanismos, a precisão depende do tipo da coluna (`DATETIME` preserva pelo menos os segundos).
@@ -45,6 +47,7 @@ Veja [Tipos de propriedade](SchemaDefinition.md#property-types) e [JSON, vetores
 - [`upsert()`](../queries/Insert.md#upsert) usa `ON CONFLICT … DO UPDATE` no PostgreSQL e no SQLite, `ON DUPLICATE KEY UPDATE` no MySQL e no MariaDB, e `MERGE` no SQL Server e no Oracle (a partir do @lambdaorm/lib 3.5.0). No MongoDB, falha com um erro "not supported yet".
 - [`update().include()` de uma relação composta](../queries/Update.md#update-an-aggregate-composite-relation) insere, atualiza e exclui os filhos com upsert, portanto tem o mesmo suporte. No MongoDB, os filhos compostos são incorporados no documento do pai, então a atualização os substitui ali.
 - Uma chave `autoIncrement` é `AUTO_INCREMENT` no MySQL e no MariaDB, `IDENTITY` no SQL Server e o rowid no SQLite (uma chave primária `INTEGER`).
+- [`bulkInsert`](../queries/BulkInsert.md) envia cada valor como um parâmetro em todos os mecanismos; no PostgreSQL e no SQL Server cada lote fica dentro dos parâmetros que o mecanismo aceita (65535 e 2000).
 
 ## Mascaramento {#masking}
 
@@ -54,6 +57,7 @@ As funções de máscara das [visões](Views.md#mask-functions) (`mask`, `maskLe
 
 - `push` e `fetch` comparam tabelas, colunas, chaves e índices em todos os mecanismos SQL; `fetch` compara as chaves estrangeiras, a chave única e os índices pelas suas colunas.
 - `read()` dá o tipo nativo de cada coluna em `dbType`, como o mecanismo o chama (no PostgreSQL o nome curto: `varchar`, `int4`, `timestamptz`, `bpchar`), o seu comprimento e, quando o tipo os tem, `precision` e `scale` (`NUMBER(19,4)` do Oracle → 19 e 4; `timestamp` do PostgreSQL → 6, `datetime` do MySQL → 0, `datetime2(3)` do SQL Server → 3; um inteiro, um texto, o `DATE` do Oracle e o `datetime` do SQL Server não têm).
+- `read()` dá a cada mapping, em `dbSchema`, o esquema do banco de dados que leu: `current_schema()` no PostgreSQL, o banco de dados no MySQL, no MariaDB e no MongoDB, `SCHEMA_NAME()` no SQL Server e o esquema atual no Oracle; o SQLite não tem (desde `@lambdaorm/lib` 6.1.0).
 - MySQL e MariaDB leem as chaves primária e única de cada tabela na sua ordem, e criam, leem e removem índices; um índice único solitário de uma entidade sem `uniqueKey` é lido como o seu `uniqueKey`, porque ali um índice único é uma restrição única. O Oracle lê e remove os seus índices normais.
 - No SQLite, um `INTEGER PRIMARY KEY` é o rowid, que se numera sozinho: o `pull` funciona quer o modelo o declare `autoIncrement` ou não.
 - O `push` altera o tipo, o comprimento ou a nulabilidade de uma coluna com a sintaxe de cada mecanismo: `MODIFY` com a definição completa no MySQL e no MariaDB (preserva o `AUTO_INCREMENT`), `ALTER COLUMN` com o tipo e a nulabilidade no SQL Server, `ALTER COLUMN … SET DATA TYPE` / `SET NOT NULL` no PostgreSQL e `MODIFY` no Oracle.
@@ -66,6 +70,6 @@ Veja [Push](SchemaSynchronization-Push.md) e [Fetch](SchemaSynchronization-Fetch
 ## Transações {#transactions}
 
 - Em todos os mecanismos SQL, uma transação usa uma conexão por fonte e faz commit ou rollback fonte por fonte (não há commit em duas fases).
-- O SQLite tem transações reais (`BEGIN`, `COMMIT`, `ROLLBACK`). Todas as suas conexões compartilham o mesmo banco de dados em memória, que é lido do arquivo quando a primeira conexão é aberta e gravado nele quando o ORM termina (`orm.end()`).
+- O SQLite tem transações reais (`BEGIN`, `COMMIT`, `ROLLBACK`). Todas as suas conexões compartilham o mesmo banco de dados em memória, que é lido do arquivo quando a primeira conexão é aberta e gravado nele em cada gravação fora de uma transação, em cada commit e quando o ORM termina (`orm.end()`).
 - As transações do MongoDB exigem um replica set.
 - Uma fonte Http ou Grpc não tem rollback: dentro de uma transação, suas gravações esperam o commit, que ela faz antes dos bancos de dados (veja [Uma API REST como fonte](HttpSource.md)).

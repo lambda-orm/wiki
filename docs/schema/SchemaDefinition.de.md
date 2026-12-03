@@ -359,12 +359,14 @@ domain:
 | date      | Date                     | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
 | time      | Date                     | `TIME` (Oracle `DATE`)                                                                     |
 | json      | Objekt oder Liste        | `JSONB` (PostgreSQL), `JSON` (MySQL, MariaDB, SQLite), `NVARCHAR(MAX)` (SqlServer), `CLOB` (Oracle) |
+| text      | string                   | `TEXT` (Oracle `CLOB`)                                                                     |
 | point     | GeoJSON `Point`          | `geography(Point, 4326)` (PostgreSQL mit PostGIS), `POINT SRID 4326` (MySQL), `POINT` (MariaDB), `geography` (SqlServer), `SDO_GEOMETRY` (Oracle mit Spatial), `TEXT` (SQLite, ohne die Geo-Funktionen) |
 | vector    | number[]                 | `vector(length)` (PostgreSQL mit pgvector), `VECTOR(length)` (MariaDB 11.7, SQL Server 2025), `VECTOR(length, FLOAT32)` (Oracle 23ai); nicht auf MySQL, SQLite oder MongoDB |
 
 Auf MongoDB wird jeder Wert als Feld des Dokuments gespeichert (ein `point` als GeoJSON).
 
 - **json**: Objekte und Listen werden als solche geschrieben und gelesen (`JSON.stringify` oder `JSON.parse` müssen nicht aufgerufen werden). Eine Abfrage kann einen Pfad darin lesen und schreiben (`p.meta.address.city`); siehe [JSON, Vektoren und Punkte](../queries/JsonVectorsPoints.md).
+- **text**: ein langer Text ohne `length`. In den Ausdrücken ist er ein String: Ein Wert, der wie ein Datum aussieht, wird so geschrieben und gelesen, wie er ist (seit `@lambdaorm/lib` 6.1.0).
 - **point**: ein GeoJSON-Punkt, `{ "type": "Point", "coordinates": [longitude, latitude] }`, der als solcher geschrieben und gelesen wird; er wird mit `distance`, `within` und `inside` verwendet.
 - **vector**: eine Liste von Zahlen, deren Dimensionen ihre `length` sind (zum Beispiel die 1536 eines Embeddings); er wird mit `cosineDistance`, `l2Distance` und `innerProduct` verwendet.
 - **dateTime**: Auf PostgreSQL wird der Wert mit Millisekunden und seinem Offset geschrieben, sodass eine Spalte `timestamptz` (siehe `dbType` im [Eigenschafts-Mapping](#property-mapping)) den exakten Zeitpunkt behält.
@@ -935,6 +937,8 @@ Die Verbindung ist die des Treibers der jeweiligen Datenbank-Engine:
 | Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (siehe [Eine gRPC-API als Quelle](GrpcSource.md)) |
 
 SQLite läuft mit [sql.js](https://www.npmjs.com/package/sql.js) innerhalb des Prozesses, ohne Server: Die Datei wird beim Öffnen der ersten Verbindung gelesen (eine fehlende Datei beginnt leer) und beim Beenden des ORM (`orm.end()`) geschrieben.
+
+Seit `@lambdaorm/lib` 6.1.0 werden auch jeder Schreibvorgang außerhalb einer Transaktion und jeder Commit in die Datei geschrieben (in eine Datei daneben, die dann umbenannt wird), sodass ein Prozess, der anhält, sie nicht verliert.
 
 #### Verbindung einer Quelle festlegen {#set-connection-in-source}
 

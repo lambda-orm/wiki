@@ -4,6 +4,110 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/lib
 
+### 6.1.0
+
+#### Minor Changes
+
+- f5bc961: What the Data Gateway found using λORM (docs/info/FEATURES.md §31). `bulkInsert` on PostgreSQL and SQL Server sends
+  each value as a parameter (a `text` went without quotes into the sentence: SQL injection), in batches within the limit
+  of the engine. A `text` property is a string in the expressions (it was `any`: a value that looked like a date was read
+  as one); Oracle creates it as `CLOB`. `.page(page, size)` takes variables. `p.x == null` and `p.x != null` are
+  `IS NULL` / `IS NOT NULL`. A property named `context` arrives with its value (`context.<name>` is still the context of
+  who runs it). A `map` with an aggregate groups by the values it computes (`year(p.placedAt)`). SQLjs with a file writes
+  each write out of a transaction and each commit to it, not only at `end()`. `IOrm` has `onDataChange`, `outbox` and
+  `checkConnections({ stage?, sources?, timeout? })`. `stage.read()` gives each mapping its `dbSchema` (the schema of the
+  database it read).
+
+#### Patch Changes
+
+- Updated dependencies [f5bc961]
+  - @lambdaorm/base@5.1.0
+
+### 6.0.0
+
+#### Major Changes
+
+- a61b698: The application is made of projects (docs/info/APPLICATION.md): `application.projects: [{ name, file }]`, each project
+  in its own file (or inline) with folders, queries, listeners and tasks, named `<project>.<name>`. `orm.executeQuery(name,
+data, options)` runs a query of a project by its name, and its optional `signature` must be the parameters of its body.
+  `lambdaorm build` writes, in `queries.ts`, a class per project (`<Project>Queries`) whose methods call
+  `orm.executeQuery`. Breaking: `application.queries`, `listeners`, `start` and `end` are gone (a schema with them is an
+  error that says so): they are elements of a project (`type: query`, `listener`, `task` with `on: start | end`).
+  An `expressionFunction` (`Geo.distance`: a signature and a 3xpr body, with its tests) is used in the expressions of the
+  schema and of the projects, not inside a query; it is blocked until its tests pass: `orm.executeTests()` runs them and
+  keeps the results in `<paths.state>/application-tests.json`.
+  A `dialectFunction` (`Crm.fullName(p)`: a `base` of existing functions and/or a template by dialect) is used inside a
+  query and solved by the database, with the paths of an object argument (a row, a relation, an object, a parameter); it
+  is blocked on each dialect until its tests pass there: `orm.executeTests({ stage })` runs them on a source of each
+  dialect (`others.selectExpression` of each dialect, `Connection.evaluate`).
+  A `transformationFunction` (`Crm.User2Person(Users.filter(…))`, or in an include by the relation of the rows:
+  `Invoices.include(p => Crm.User2Person(p.user))`) gives rows of an entity as rows of another (an abstract one): agnostic of
+  the dialect and of the source, the databases bring the rows and λORM applies its body in memory, each value with the
+  type of its property; its tests are queries, in 3xpr.
+  `lambdaorm test [-s stage] [-f Crm.fullName,Crm] [-o json]` runs the tests of the functions of the projects (exit code
+  1 when one fails).
+  Depends on 3xpr ^5.5.0: a function that leaves the schema when it loads again is removed from 3xpr.
+
+#### Patch Changes
+
+- Updated dependencies [a61b698]
+- Updated dependencies [b27813f]
+  - @lambdaorm/base@5.0.0
+
+### 5.4.0
+
+#### Minor Changes
+
+- 153dfbd: `pull({ write: false })` updates the model in memory and orm_state, and doesn't write the schema's file: whoever calls
+  writes the schema pull leaves in `orm.state.originalSchema` (`SchemaState.match` takes `write`). `pull` with `columns`:
+  a listed column the table no longer has removes its property (with `removeProperties`, on by default); one not listed
+  stays, as before (docs/info/FEATURES.md §28).
+
+#### Patch Changes
+
+- Updated dependencies [153dfbd]
+  - @lambdaorm/base@4.5.0
+
+### 5.3.0
+
+#### Minor Changes
+
+- db17715: `read()` answers the precision of a column: `precision` and `scale` of a numeric/decimal, `precision` of a time (the
+  digits of the fraction of a second), as the database has them. `pull` on SQLite of an `INTEGER PRIMARY KEY` no longer
+  fails when the model doesn't declare its `autoIncrement`. A search by vector on MongoDB Atlas: a sort by a distance
+  with its page is the stage `$vectorSearch`, over the vector search index that push creates (docs/JSON_VECTOR.md §3.1).
+  A gRPC API as a source: the dialect `Grpc`, with the `.proto` of the API and the methods of Google's AIP
+  (docs/GRPC_SOURCE.md); it needs `@grpc/grpc-js` and `@grpc/proto-loader`.
+  read() of a database with views no longer fails on Oracle and SQL Server and reads them on PostgreSQL; identity columns
+  of SQL Server and Oracle are autoIncrement; the length of a column is only a text's, in characters.
+
+#### Patch Changes
+
+- Updated dependencies [db17715]
+  - @lambdaorm/base@4.4.0
+
+### 5.2.0
+
+#### Minor Changes
+
+- 5c51137: The source view, after 5.1 (docs/LAMBDAORM_FEATURES.md §25): `pull` writes the column of a new property in a sparse mapping, removes the entities and properties of a sparse mapping that are gone (`MatchOptions.entitiesOf`), and each of its removals is on by default also when other options are given (`lambdaorm pull` now removes what the database no longer has). `read()` gives PostgreSQL's short type names as `dbType`. `fetch` answers `diff`, each difference as data, next to `differences`. `drop` drops the FKs the database has, by their names, without an `UPDATE … SET NULL`. `pull` takes `columns`, `names` and `tablePrefix` (some columns of a table, the names of new entities and properties); `lambdaorm pull --keep` removes nothing.
+
+#### Patch Changes
+
+- Updated dependencies [5c51137]
+  - @lambdaorm/base@4.3.0
+
+### 5.1.0
+
+#### Minor Changes
+
+- 24c8242: Stage commands of one source (docs/SOURCE_PENDINGS.md S1–S5). `QueryOptions.sources` and `QueryOptions.entities` limit `read`, `fetch`, `push`, `drop`, `truncate` and `pull`: what is out of the scope is not read nor changed and keeps its `orm_state`. `read()` answers each column's `dbType` and its real `length` (80 included) as enumerable properties. MySQL and MariaDB read each table's own primary and unique keys, in order. Relations read from the database are named by their columns or by the entity they reference, never twice. An index can be `unique: true`: each unique key other than the entity's `uniqueKey` is read, pulled and pushed as one. Also fixed: MySQL index DDL, the index queries of MySQL, MariaDB and Oracle, Oracle's DROP INDEX, and `pull` (entities whose table is gone, duplicated properties, keys). The CLI has `lambdaorm read` (`-o json|yaml`), and `read` and `fetch` take `--sources` and `--entities`. `stage.pull({ dryRun: true })` answers the schema pull would write and writes nothing. `stage.introspect(data, name, { dryRun: true })` answers the schema, the rows and the push plan; introspect and incorporate push only the entities they create or change, infer a key only from a name that says so or 100 values or more, give rows without a key an `id`, and keep an object without a key as `json`. `drop` and `truncate` plan from what the databases have, not from `orm_state`. `fetch` compares the FKs, the unique key and the indexes by their columns, and on MongoDB the fields of the documents; `read()` on MongoDB gives each collection's fields, and SQL Server and Oracle read FKs right.
+
+#### Patch Changes
+
+- Updated dependencies [24c8242]
+  - @lambdaorm/base@4.2.0
+
 ### 5.0.0
 
 #### Major Changes
@@ -21,6 +125,524 @@ All notable changes to this project will be documented in this file.
 - Updated dependencies [25bd075]
 - Updated dependencies [50d8410]
   - @lambdaorm/base@4.1.0
+
+### 4.0.1
+
+#### Patch Changes
+
+- 3d0e9b7: **License:** from this version, the PolyForm Noncommercial License 1.0.0 instead of the Business Source License 1.1
+  (LICENSE): free for any noncommercial purpose (personal use, research, education, hobby projects, and use by
+  charitable, educational, public research and government organizations); any commercial or enterprise use needs a
+  commercial license (flaviolrita@proton.me).
+- Updated dependencies [3d0e9b7]
+  - @lambdaorm/base@4.0.1
+
+### 4.0.0
+
+#### Major Changes
+
+- 08ed59d: **License:** from this version, the Business Source License 1.1 instead of MIT (LICENSE): free for non-production
+  use and for non-commercial open-source, non-profit, educational and research projects; a commercial production use
+  needs a commercial license. Each version changes to the Apache License 2.0 on 2030-11-29 or four years after it is
+  published, whichever comes first.
+
+  Views with roles (docs/VIEWS.md, docs/VIEWS_AUTHORIZATION.md). A view lists the entities it **includes** (names,
+  patterns with `*`, `childs: true` for its children) and, when it lists `properties`, the ones it includes (`"*"` for all
+  of them). A view can have `roles`, each with the entities it reads and writes (`read`, `write`), the filters of the rows
+  (`readExp`, `writeExp`, with the context), its properties and `extends`; a query names `options.view: 'view.role'`. The
+  filters of the role are added when the sentence is built (they are in `orm.plan`); `Authorization` checks the action
+  and the properties (`AuthorizationError`, a `ViewError`); an insert out of the `writeExp` is checked in memory, an
+  update in memory or in its sentence, and an update by key that the role leaves without rows is an `AuthorizationError`.
+  With a filter of the rows it writes (of the role or of the view), `upsert`, `merge`, `bulkMerge`, `bulkDelete` and
+  `insertConditional` are an `AuthorizationError` (their sentence can't apply it).
+  Every view and role is resolved when the schema is loaded. A listener runs with `default.owner` (with the stage, context
+  and transaction of the sentence that fires it): what it writes is the schema's, not the role's. The view `default` has the entities `"*"` and the role
+  `owner` with everything: a schema is generated with it, it is assumed (or completed) when the schema doesn't have it,
+  and a query without a view (or with `default`) uses `default.owner`. `lambdaorm build --view view.role` generates the
+  `model.ts` and the repositories of the role (what it doesn't write, `readonly`; an entity it only reads, a
+  `ReadRepository`; one it only writes, a `WriteRepository`), and `--all-roles` one folder per role. `bulkMerge`
+  (`Repository.bulkMerge`) was compiled as a select and no connection implemented it: it is the upsert of each row.
+  Fixed on the way: on SQL Server, a filter with the context (`context.x`, of a view or a role) sent its parameter as
+  NULL (no rows); on MySQL, MariaDB, SQL Server and Oracle, a string without length (created as `VARCHAR(80)`) was a
+  difference for `fetch` and an `ALTER` for every `push`. **Changes of behaviour:** an entity not listed in a view
+  isn't in it (`exclude: true` on an entity is a `SchemaError`), and `properties` of a view is the list of the ones it
+  includes (add `{ name: "*" }` to keep the others); `Entity.viewFilter` is `readFilter` / `writeFilter`;
+  `getSchemaViews()` lists the names a query can use (`default.owner`, `crm.admin`...).
+
+#### Patch Changes
+
+- 41be21f: A query across sources checks the names it reads after a relation: `Areas.map(p => p.areaType.nme)` with `AreaTypes` in
+  another source is again `nme is neither a property nor a relation of AreaTypes (areaType); did you mean name?` (since
+  lib 3.13 it ran in memory and gave an empty field). `IOrm` has `observeWith`. The `Queryable` declarations have the
+  functions of json (`jsonValue`, `jsonHas`, `jsonIncludes`, `jsonSet`), vectors (`cosineDistance`, `l2Distance`,
+  `innerProduct`) and points (`point`, `distance`, `within`, `inside`), so an editor knows them.
+- Updated dependencies [41be21f]
+- Updated dependencies [08ed59d]
+  - @lambdaorm/base@4.0.0
+
+### 3.15.1
+
+#### Patch Changes
+
+- 649d34d: `merge()` (and `Repository.merge()`) is the upsert: it ran a select and wrote nothing. A MongoDB sequence starts at 1 (its first id was 2). SQLite (sql.js) has its own date, text and number functions in its YAML instead of MySQL's, which SQLite rejected.
+
+### 3.15.0
+
+#### Minor Changes
+
+- 731e117: A query across sources reads relations at any level (`p.customer.country.name`): they come by a nested include and are mapped, grouped and sorted in memory.
+- 7e658ea: `inside(p.location, area)`: a point inside a GeoJSON polygon, on PostgreSQL, MySQL, MariaDB, SQL Server, Oracle and MongoDB. Oracle has points (`SDO_GEOMETRY`), `distance` and `within`. Fixed: the bulk insert of points on SQL Server and of json, points and vectors on Oracle, and PostgreSQL reading the type of a `geography` or `vector` column (a second `push` failed).
+- f969159: A source Http authenticates with OAuth2 client credentials (`connection.auth`: the token is kept until it expires and renewed after a 401) and forwards headers from the context of the query (`connection.forward`: header → 3xpr on `context`).
+- 0b29da7: `jsonSet(json, path, value)` writes a path of a json without rewriting it (`Customers.update(p => { meta: jsonSet(p.meta, "address.city", city) })`), on PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB. Text constants are written as each dialect escapes them (`others.escapeString`): they were escaped as MySQL's everywhere, and so were the lists of an `in` on SQL Server and Oracle.
+- ac7c7eb: SQLite with sql.js works: the connection is a file (`{ file }` or its path) or memory; real transactions; `push` reads the tables from `sqlite_master` and the pragmas; a unique key is a unique index. A DDL template with `{table}` is the whole sentence, and the value an upsert writes when the row exists is `others.upsertValue` of each dialect's YAML.
+
+#### Patch Changes
+
+- 516e631: `push` changes a column right on MySQL, MariaDB and SQL Server: MySQL's `MODIFY` takes the whole definition of the column (it wrote Oracle's `MODIFY (x NOT NULL)`), SQL Server's `ALTER COLUMN` the type and the nullability. Each dialect's template, in its YAML, can use `{name}`, `{type}`, `{required}` and `{column}`. SQL Server's `sysname` is a string.
+- 5f66694: MongoDB sorts by an expression (`sort(p => upper(p.name))`, `p.price * 2`): the expression is a field of an `$addFields` before the `$project` of the map.
+- Updated dependencies [ac7c7eb]
+  - @lambdaorm/base@3.11.1
+
+### 3.14.0
+
+#### Minor Changes
+
+- bdbb432: Points (docs/GEO.md): the type `point` as GeoJSON, `point(lng, lat)`, `distance` in meters and `within`, functions of
+  3xpr added by the orm and translated by the YAML of PostgreSQL (PostGIS), MySQL, MariaDB, SQL Server and MongoDB, with
+  `writePoint`/`readPoint` and a spatial index. A template a dialect cancels with null is one it doesn't have.
+
+### 3.13.0
+
+#### Minor Changes
+
+- 5f7ae4a: Queries across sources (docs/CROSS_SOURCE.md): a map, sort or having with fields of a relation in another source,
+  which sent a JOIN to a table that database doesn't have, runs as the root with an include of the other source and then
+  maps, groups, sorts and pages in memory; a sort of the root's fields goes to its database with the page; at most
+  `maxRows` rows to sort or group in memory (`CrossSourceError`). `orm.plan` shows what runs in memory.
+- 55ab035: A REST API as a source (docs/HTTP_SOURCE.md): the dialect `Http` reads by key (`GET /x/{id}`), lists with the
+  parameters the API filters by and does the rest in memory (the engine of the queries across sources), writes with
+  `POST`/`PATCH`/`DELETE`, and in a transaction sends its writes at the commit, before the databases.
+- 664671b: Migrations (docs/MIGRATIONS.md): push stops the changes that can lose data (a type that narrows, a shorter text)
+  unless `allowDestructive`, writes the undo of each push (`U<version>__push.sql`) and, with `infrastructure.migrations`,
+  records each push in the database; `orm.stage.migrations.list()` and `orm.stage.migrate(version)` go back. An absolute
+  `paths.state` is used as it is.
+
+#### Patch Changes
+
+- Updated dependencies [5f7ae4a]
+- Updated dependencies [55ab035]
+- Updated dependencies [664671b]
+  - @lambdaorm/base@3.11.0
+
+### 3.12.0
+
+#### Minor Changes
+
+- 4996771: The queries with a name of the schema (`application.queries`) are compiled when the orm starts: one that doesn't is an
+  `Invalid application.queries` error then, not when it runs (docs/RESULT_TYPES.md).
+- b18265a: The outbox (docs/OUTBOX.md): the changes of the data that `infrastructure.outbox` chooses are written in
+  `LambdaOrmOutbox` in the same transaction, before its commit (a write on its own runs in a transaction); a rollback
+  writes nothing. `orm.outbox.pending`, `done`, `failed` (retries with a growing wait, dead after `maxAttempts`) and
+  `dispatch(handler)`.
+- 15a625e: `orm.model` says, for each field that reads a property of the domain as it is, whether it always has a value
+  (`required`: required or of the primary key) and its `enum` (docs/RESULT_TYPES.md); it no longer carries the internal
+  column `LambdaOrmParentId` of the includes.
+- 2da3500: `orm.stage.seed(options).execute()` (docs/SEED.md): of each file of `stages[].seed`, in order, the rows whose key
+  (primary, or unique) is not in the database yet; a row that is there is left as it is, so it can run again.
+
+#### Patch Changes
+
+- Updated dependencies [4996771]
+- Updated dependencies [b18265a]
+- Updated dependencies [15a625e]
+- Updated dependencies [2da3500]
+  - @lambdaorm/base@3.10.0
+
+### 3.11.0
+
+#### Minor Changes
+
+- 1ef679f: The context of who runs it (`options.context`, docs/CONTEXT.md): the expressions of the schema read it as `context`
+  (filters, `default`, `writeValue`, `constraints`, conditions of listeners, `readExp`) as a parameter that the data
+  can't replace; a transaction passes it on. The filter of the rows of a view is added to every select, update and
+  delete, to the joins and the includes, and a write can't leave it (`ViewError`); a value of the context a filter
+  needs and doesn't come is a `ContextError`.
+
+  Fixes: a `filter` of the mapping with a variable gets its parameter; the filters and keys of a joined entity apply
+  also when the root has none, with its alias; in MongoDB the `filter` of the mapping of the root reads its fields; the
+  cache of the sentences keeps their `values` and `defaults`.
+
+- 060d103: The changes of the data (docs/DATA_EVENTS.md): `orm.onDataChange(listener)` receives a `DataChange` per sentence that
+  writes, after its commit (the ones of a transaction or a script together, with its id; a rollback emits nothing), with
+  its keys when they are known (an insert, a write by key) and never the values. The listeners aren't awaited and their
+  error goes to the log. `QueryExecutor.changes` is optional.
+- b3edb1a: JSON paths and vectors (docs/JSON_VECTOR.md), every translation in the YAML of each dialect: `p.meta.address.zip`
+  reads, filters and sorts by a path of a json property (a number compares as a number), `includes` on a list of the
+  json and `jsonHas`; the type `vector`, `cosineDistance`, `l2Distance` and `innerProduct` (functions of 3xpr added by
+  the orm) on PostgreSQL (pgvector), SQL Server 2025, Oracle 23ai and MariaDB 11.7, and vector indexes created by push.
+  A template can be for a number of arguments (`name/n`) and take a path as `{n:raw}`; a function a dialect doesn't have
+  is `Function X is not supported by <dialect>`. Fixes: the `toNumber` of PostgreSQL is NUMERIC (a decimal failed),
+  SQLite has its own `toNumber`/`toString`, and the bulk insert of PostgreSQL writes a json property as its text.
+- 798f307: Masks (docs/MASKING.md): λORM adds to 3xpr `maskLeft`, `maskRight`, `maskEmail` and `hash(x, key?)` and translates them,
+  with `left` and `right`, to every engine with the result of the memory. `mask` has a new rule, the same in memory and in
+  the database: a quarter of each side visible (3 at most), the rest `*`, all `*` under 4 characters (before, 3 + `***` +
+  3, and a short value was all visible). `hash` with a key only in PostgreSQL (`pgcrypto`); `hash` isn't in MongoDB.
+
+#### Patch Changes
+
+- Updated dependencies [1ef679f]
+- Updated dependencies [060d103]
+- Updated dependencies [b3edb1a]
+- Updated dependencies [798f307]
+  - @lambdaorm/base@3.9.0
+
+### 3.10.1
+
+#### Patch Changes
+
+- ff38499: The `readExp` of a property (the one of the domain, and the mask or the new property of a view) is applied when the
+  property is read through a relation: `Orders.map(p => p.customer.email)` and `Orders.filter(p => p.customer.email ==
+x)` read and filter the email of Customers as its view shows it. Before, they read the real value when the root entity
+  had no `readExp` of its own.
+
+### 3.10.0
+
+#### Minor Changes
+
+- 6a4dfa8: The trace condition of an entity (`observability.trace`) decides for its expressions instead of `traces.rules`: met,
+  the trace is kept; not met, it isn't. Before running when it uses only the sentence (no span is created), when the
+  expression ends when it uses the result. `orm.observeWith(config)` applies a configuration from outside (an
+  application or a gateway with its own SDK) with those conditions.
+- 2a0e720: The views (docs/VIEWS.md): an expression is compiled against the domain of its view, so a view restricts the entities
+  (`ViewError` for one it excludes, also in an `include`) and the properties (not in "all the fields", not found when
+  named), adds new properties computed by `readExp` (read only, also in filters and sorts) and masks properties with an
+  expression (read through it, written with the real value). Each view compiles with its own caches.
+
+  Fixes, with or without views: a property of the domain computed by `readExp` (`view: true`) is no longer written by an
+  insert; a `readExp` that is only a name works; in MongoDB the fields of a `readExp` are the ones of the document, not of
+  a join; `+` of texts is the concatenation of the engine (`||`, `CONCAT`, `$concat`; in MySQL it was a numeric sum).
+
+  `orm.metadata`, `model`, `parameters` and `constraints` take `options` (its `view`); a transaction, and the scripts
+  and listeners inside it, inherit its view; a `Repository` takes a view (`new Repository(name, stage, orm, view)`).
+
+  A property a view hides with a `default` is written by every insert and bulk insert in the view with that value,
+  whatever the data brings; naming it is an error. Without a view, the view `default`: the domain.
+
+#### Patch Changes
+
+- Updated dependencies [6a4dfa8]
+- Updated dependencies [3345fb7]
+  - @lambdaorm/base@3.8.0
+
+### 3.9.0
+
+#### Minor Changes
+
+- 93698de: Observability, phase 2a: spans and metrics of OpenTelemetry, configured by `infrastructure.observability`.
+  `lambdaorm.execute` for each expression, a database span for each sentence (with the attributes of the conventions:
+  `db.system.name`, `db.collection.name`, `db.namespace`, `server.address`…, and `lambdaorm.dialect`),
+  `lambdaorm.transaction` and `lambdaorm.stage.<action>`; the metrics `db.client.operation.duration`,
+  `db.client.response.returned_rows`, `db.client.connection.count`/`wait_time`, `lambdaorm.query.duration`,
+  `lambdaorm.query.compile.duration`, `lambdaorm.constraint.violations`, `lambdaorm.transaction.duration`,
+  `lambdaorm.stage.operation.duration` and `lambdaorm.schema.load.duration`. `db.query.text` and `lambdaorm.expression`
+  go without the values written in the expression (`queryText: sanitized`, the default). Without an SDK registered and
+  with an exporter configured, λORM starts one (once per process, released by the last `orm.end()`): its packages are
+  optional peer dependencies. The errors keep their data out of the spans. `ObservabilitySdk.prometheusMetrics()` gives
+  the text of Prometheus without a server of its own. The logger of `observability.logs` replaces the default one when
+  no logger is given to the `Orm`.
+
+  Phase 2b, the trace rules: `traces.rules` decide which expressions are traced, the first one met decides. The ones
+  that use only the sentence (`entity`, `action`, `write`…) decide before running, and then no span is created; the ones
+  that use the result (`durationMs`, `rows`, `error`, `sources`) decide when the expression ends, and the new
+  `RuleBasedSpanProcessor` (exported, for an application or a gateway with its own SDK; the SDK of λORM puts it before
+  its batch) keeps or discards its spans from the attribute `lambdaorm.trace.record`.
+
+  Phase 2c, the events of the schema: with `infrastructure.observability`, the stage commands that change something
+  (push, pull, drop, truncate, delete, import) leave a `schema.change` in the logger (and in `logs/changes.jsonl` with a
+  file adapter), with the DDL they wrote in `orm_state`, the hash of the `lambdaORM.yaml` before and after, the actor and
+  the result, and count `lambdaorm.schema.changes`; `schema.file` when the `lambdaORM.yaml` changed since the last time
+  (its hash is kept in `logs/schema.hash`). `QueryOptions.actor` gives who runs an expression (`enduser.id`, the variable
+  `user` of the trace rules) or a command; the CLI passes `lambdaorm-cli <version>` and the user of the system. `ObservabilitySdk.collectMetrics()` gives
+  the metrics as the SDK has them, for whoever renders them with others (a gateway that adds those of its workers).
+
+#### Patch Changes
+
+- Updated dependencies [17d67b0]
+- Updated dependencies [93698de]
+- Updated dependencies [50d4164]
+  - @lambdaorm/base@3.7.0
+
+### 3.8.1
+
+#### Patch Changes
+
+- Updated dependencies [37a1e21]
+  - @lambdaorm/base@3.6.0
+
+### 3.8.0
+
+#### Minor Changes
+
+- d1decf3: What Ilusor's whole Cloud model (192 entities, 7 PostgreSQL schemas, FerretDB) needed (docs/LAMBDAORM_PENDING.md
+  L34–L40):
+
+  - PostgreSQL `stage.fetch` / `push` read the catalog of the current schema only, with `pg_catalog`: partitions are not
+    tables of their own (the partitioned table is), and primary, unique and foreign keys and indexes keep their schema
+    and the order of their columns (a composite foreign key pairs each column with its referenced one) — L40.
+  - A column whose model gives a `dbType` is compared with the database's type: `uuid`, `inet`, `jsonb`,
+    `timestamptz(3)`, `char(3)` are no longer reported as drift (a length only when the dbType has one; an 80 long
+    varchar keeps its length in the comparison) — L38. `character`, `inet`, `cidr`, `macaddr` columns are read as
+    strings — L39.
+  - PostgreSQL: `col IN ($n)` with a list binds as `col = ANY($n)`, typed as the column, so an include by a `uuid`
+    column with several parents works — L36.
+  - A read with includes runs without a transaction (a write of an aggregate still has one). MongoDB connection option
+    `transactions: false` for a server without transactions (FerretDB): each write stands alone — L35.
+  - MongoDB: a UUID (binary subtype 4) and a Decimal128 are read as text (like PostgreSQL `uuid` and `numeric`); with
+    the connection options `uuid: "binary"` and `decimal: "decimal128"`, UUID-looking strings are written as binary
+    subtype 4 (any version, UUIDv7 included) and decimals as Decimal128 — L37. Fetch types a document's objects and
+    lists as `json`.
+  - A relation of several fields (L34): `from: [locationId, areaId]`, `to: [locationId, code]` — joins, includes and
+    their inverse, composite children (saved with the parent's whole key, pruned within it), the foreign key of several
+    columns that push creates, and fetch/pull read such a foreign key as one relation. `Relation.keys` and
+    `relationKeys()` in `@lambdaorm/base`. Not yet to MongoDB nor in a filter across sources (a clear error).
+
+#### Patch Changes
+
+- 5edab28: A connection whose environment variable is not set (`${ORM_MAIN_CNX}`) fails with a ConnectionError that names the
+  variable (`source main: its connection needs the environment variable ORM_MAIN_CNX, which is not set`), instead of the
+  driver failing on undefined (L43).
+- e7b8ea8: An error of the query keeps its name, so a client can tell it from a failure (the data gateway answers it 400, not
+  500):
+
+  - An entity that doesn't exist (`Nope.map(p => p.name)`) is a `SchemaError`, with the expression in its message. It
+    was a plain `Error`.
+  - A value that breaks a constraint of the model (a required property without value, a value out of its enum) is a
+    `ValidationError`. It was wrapped in an `ExecutionError`.
+
+- 2923a57: The errors of a query for a name that doesn't exist carry the closest names as data, `suggestions: [{ name: 'nme',
+didYouMean: ['name'] }]` (SchemaError and SintaxisError), for a client to offer them. The data gateway answers them on
+  REST, WebSocket and MCP, and the Node client's GatewayError has them.
+- 8ecbb98: The errors of a query say what is there instead (L41): `nam is neither a property nor a relation of Areas; did you
+mean name?`, `entity Area not found; did you mean Areas?`, `relation zone not found in Areas; did you mean
+zoneVertices?`, or the key of the entity when no name is close. An include of a relation that doesn't exist and a
+  function that doesn't exist are now a SchemaError and a SintaxisError (the data gateway answers them 400, not 500).
+  base exports `suggestion`, `closestNames` and `nameDistance`.
+- Updated dependencies [2923a57]
+- Updated dependencies [d1decf3]
+- Updated dependencies [8ecbb98]
+  - @lambdaorm/base@3.5.0
+
+### 3.7.0
+
+#### Minor Changes
+
+- 41bba54: Dates are stored in UTC on every engine, whatever the time zone of the process. They were written in the time zone of
+  the process on PostgreSQL, MySQL, MariaDB and Oracle (12:34Z was stored as 13:34 by an application in Madrid), so the
+  database's functions (`hour`, `dateToString`, a comparison with `now()`), other applications and two applications in
+  different zones saw different times; λORM itself read them back right.
+
+  - `@lambdaorm/base`: `dateFormat` formats in UTC, and a text without a time zone (`"2026-03-04 10:00:00"`) is UTC.
+  - MySQL and MariaDB: the driver reads and writes `DATETIME` as UTC, and the session's time zone is UTC.
+  - PostgreSQL: a `timestamp` or `date` without a time zone is read as UTC, and the session's time zone is UTC.
+  - Oracle: the session is UTC with fixed date formats; dates are bound as UTC text (the driver would send a `Date` in
+    the process's zone) and read as UTC.
+  - SQL Server: the parameters are the UTC instant (the driver was already UTC).
+
+  Dates already stored in the local time of the process are read shifted by its offset. The engines lab checks it on the
+  six engines, with the process in `Europe/Madrid` and in `UTC`.
+
+#### Patch Changes
+
+- Updated dependencies [41bba54]
+  - @lambdaorm/base@3.4.0
+
+### 3.6.0
+
+#### Minor Changes
+
+- 714d30b: MongoDB stores dates as BSON dates (the `Date` of MongoDB): `date` and `dateTime` values of inserts, bulk inserts and
+  updates, and the dates of filters (a variable, or a date written in the query and compared with a date field, such as
+  `p.createdAt >= "2026-04-01"`). Before, they were ISO text: other applications and Compass saw text and ranges were
+  compared as text. Documents written before keep their text dates; filters by date only match BSON dates.
+
+  Oracle:
+
+  - A date written in the query and compared with (or assigned to) a date field is a `DATE` or `TIMESTAMP` literal; Oracle
+    read the text with the format of the session and failed (`ORA-01861`).
+  - A variable whose name is a reserved word of Oracle (`to`, `from`, `date`, `level`, …) works: the binds get a suffix
+    (`ORA-01745`).
+  - The insert used the sentence before its list variables were expanded.
+
+  The engines lab checks dates filtered and updated by a constant and by a variable on every engine.
+
+#### Patch Changes
+
+- ffcca6f: `distinct`:
+
+  - As a function of the map (`Orders.map(p => distinct(p.customerId))`) it is the same as the `distinct` clause: on SQL
+    the column has the field's key (`customerId`), and on MongoDB the pipeline was invalid JSON.
+  - On MongoDB it is a `$group` by the fields, with the fields out of the `_id`, so `sort` (by the field or by a field of
+    a relation) and `page` apply to its rows: before, they were ignored, and the rows came nested in one list
+    (`[[…]]`).
+
+  The bit shifts `<<` and `>>` work on MongoDB and Oracle, which have no operator for them: they are a multiplication or
+  a division by a power of 2. With a negative number each engine shifts its own way (arithmetically on PostgreSQL,
+  Oracle and MongoDB, over unsigned integers on MySQL, MariaDB and SQL Server).
+
+  An operator a dialect doesn't have is a clear error (`the operator … is not supported on …`) instead of
+  `Cannot read properties of undefined`.
+
+### 3.5.6
+
+#### Patch Changes
+
+- 67cd58c: READMEs: the one of `@lambdaorm/lib` is about the library (installation, getting started, queries across databases,
+  dialects, stages), with the CLI, the Data Gateway, the client and the UI as related projects at the end; no emojis,
+  and only the npm and license badges.
+- Updated dependencies [67cd58c]
+  - @lambdaorm/base@3.3.4
+
+### 3.5.5
+
+#### Patch Changes
+
+- 8be132e: The declarations of the query functions (the types of typed queries and the autocompletion of the UI's editor) match
+  the language: `hour`, `minute`, `second`, `addHour`, `addMinute`, `addSecond` instead of `hours`, `minutes`, `seconds`,
+  `addHours`, `addMinutes`, `addSeconds`, which don't exist; the differences (`dayDiff`, …) return a number;
+  `millisecond`, `addMillisecond`, `subtractTime`, `dayDiff`, `hourDiff`, `secondDiff`, `millisecondDiff`, the
+  `…ToDate` functions, `dateToString`, `log10`, `length`, `strCount` and `mask` are declared (`length` not in the lib's global `syntax.d.ts`, where it would clash with the DOM's `length`); `toDateTime`, `toTime`, `toJson`,
+  `user`, `source`, `dateDiff` and `timeDiff`, which the language doesn't have (or no SQL engine translates), are not.
+- d31eee9: A map of one expression gets a key, as the items of a list do: `Orders.map(p => upper(p.name))` is
+  `{ upper: upper(p.name) }`, and any other expression (`p.price * 2`) is `{ value: … }`. On SQL the column was named
+  after the expression, differently on each engine, and `orm.model` couldn't describe it; on MongoDB the `$project` was
+  invalid JSON.
+- 4b7e3dc: MongoDB: the date functions work on the stored dates. Dates are stored as ISO text, and `$year`, `$dateAdd`,
+  `$dateDiff`, … need a BSON date, so they failed on every column ("can't convert from BSON type string to Date"); a
+  date argument now goes through `$toDate`, which takes both. `day` is `$dayOfMonth` (`$day` doesn't exist), `today` is
+  `$dateTrunc` of now (`$currentDate` isn't an aggregation operator), `dayDiff(a, b)` and the other differences are
+  `a - b` as on SQL (the sign was inverted), `log(base, value)` and `trunc(value, decimals)` take their arguments as on
+  SQL, and `time`, `dateTime`, `subtractTime`, `…ToDate`, `dateToString`, `remainder`, `strCount` and `mask` exist.
+  In a filter, a comparison whose left side is an expression (`year(p.date) == 2026`) or whose right side is another
+  field (`p.a > p.b`) goes in a `$expr`; it was invalid JSON. Checked on MongoDB 7: 54 of 56 functions (`chr` and
+  `lpad` have no MongoDB equivalent).
+- bec918f: Oracle: the date functions are Oracle's. The dialect had MySQL's (`DATEDIFF`, `TIMESTAMPDIFF`, `ADDTIME`, `SUBTIME`,
+  `DATE_FORMAT`, `LEFT`/`RIGHT`), an invalid `DAY(DAY FROM …)`, `EXTRACT(HOUR …)` of a `DATE` (not allowed) and a `TIME`
+  type Oracle doesn't have: 20 of 56 functions failed on Oracle 23. Now `day`, `hour`, `minute`, `second`,
+  `millisecond`, `curTime`, `time`, `date`, the `add…` functions (`NUMTODSINTERVAL`, `ADD_MONTHS`, also with a
+  variable), the differences (`dayDiff`, `hourDiff`, `secondDiff`, `millisecondDiff`), `…ToDate`, `dateToString`,
+  `dateTime` (a timestamp, not a text) and `mask` work.
+- Updated dependencies [8be132e]
+  - @lambdaorm/base@3.3.3
+
+### 3.5.4
+
+#### Patch Changes
+
+- 054ba46: `first(x)` and `last(x)` as aggregates were written as `FIRST(...)` / `LAST(...)`, which no SQL database has, so the
+  query failed in the database. On SQL they are now an error when the query is built, which says why (the order of the
+  rows of a group is not defined) and what to use instead (`min` / `max`, or the `.first()` / `.last()` clause of the
+  query). MongoDB keeps `$first` / `$last`. The `.first()` / `.last()` clauses don't change.
+- f22f330: An `include` with a filter of its own (`Orders.filter(…).include(p => p.details.filter(d => d.quantity > 5))`) kept only its filter and lost the condition on the parents, so it read the children of every parent; now both apply (`WHERE Quantity > 5 AND OrderID IN (…)`).
+- cd0044e: `includes` has two meanings, as in JavaScript: a list includes a value (`["USA", "Mexico"].includes(p.country)`, an
+  `IN`) and a text includes a text (`p.name.includes("fre")`, contains). Which one applied depended on the order of the
+  functions in the configuration of each dialect: on SQL Server a list became a `LIKE`, and on MongoDB the pipeline was
+  invalid. Now the type of the first operand decides, on every engine: a list, or a variable, is an `IN`; a text (a
+  column or any expression of text, such as `upper(p.name)`) is a contains. On MongoDB the text is searched literally
+  (`$indexOfCP`), not as a regular expression. The declaration of `includes` for lists is `includes(list, value)`, as it
+  works and as the wiki documents.
+- 877dfa7: MongoDB: `startsWith`, `like`, `isNull` and `isNotNull` work in filters (`$match`, and the filters of updates and
+  deletes), where they go in a `$expr`, and in maps. `startsWith` and `like` produced invalid JSON (regular expression
+  literals), and `isNull`/`isNotNull` an aggregation expression where a query was expected. `like` translates the SQL
+  pattern (`%`, `_`, the rest literal) to a regular expression, also when the pattern is a parameter. `addTime` produced
+  invalid JSON too; it adds seconds.
+- 9554ac8: MongoDB: functions and operators in a projection that produced invalid pipelines now work — `&`, `|`, `^` and `~` (`$bitAnd`, `$bitOr`, `$bitXor`, `$bitNot`), `trim`, `ltrim`, `rtrim`, `replace`, `substr` / `substring` (1-based, as in SQL), `addYear`, `addMonth`, `addDay`, `addHour`, `addMinute`, `addSecond`, `dayDiff` and the other differences, `toNumber`, `nvl`, `nvl2`, `isNull`, `isNotNull` — and `curTime`, `hour`, `minute`, `second` and `millisecond` exist with the names of the other engines. `includes` on a text in a filter is a regular expression on the field.
+- cff14a4: MongoDB: field, index and sequence names are written as they are, without the SQL delimiters. A composite relation
+  whose mapping has a space, is a reserved word or starts with `_` (`Order Details`) was embedded in a field whose name
+  included the quotes (`"Order Details"`); it is now embedded in `Order Details`. Index names, the fields of indexes and
+  keys, and the `_id` of sequences with those names lose the quotes too, so a sequence with such a name is the one the
+  inserts look for. Documents written before with the quoted field must be migrated (rename the field).
+- 317b5f5: MongoDB: a `sort` by a column goes before the `$project` of the map, which removes the columns, so the rows come
+  sorted (`Products.map(p => ({ name: p.name })).sort(p => desc(p.price))`); a sort by an alias of the map stays after
+  it, with the projected columns by their alias.
+- 0deeb1a: SQL Server: the functions are T-SQL. The dialect had copied Oracle's — `SYSTIMESTAMP`, `TRUNC(SYSDATE)`, `EXTRACT`,
+  `ADD_MONTHS`, `interval`, `TO_CHAR`, `NVL`, `NVL2`, `SUBSTR`, `LENGTH`, `LPAD`, `CHR`, `VARCHAR2`, `CAST AS NUMBER`,
+  `COSH`, `REMAINDER`, … — which SQL Server doesn't have, so 52 of the 62 functions failed on it. Dates use
+  `SYSDATETIME`, `DATEPART`, `DATEADD` and `DATEDIFF`; texts `SUBSTRING`, `LEN`, `REPLICATE`, `CHAR`; nulls `ISNULL` and
+  `CASE`. Checked against SQL Server 2022.
+- Updated dependencies [cd0044e]
+  - @lambdaorm/base@3.3.2
+
+### 3.5.3
+
+#### Patch Changes
+
+- 7f754d1: PostgreSQL: a `bytea` column is read as `buffer` (`pull`, `fetch` and `introspect` failed with `error with type: bytea`), and a `buffer` property is created as `BYTEA` (it was `BLOB`, which PostgreSQL doesn't have).
+
+### 3.5.2
+
+#### Patch Changes
+
+- 49a04a1: Text matching on the SQL engines:
+
+  - `like(p.name, 'Ch%')` with the pattern written in the query generated `LIKE Ch%` (without quotes); now `LIKE 'Ch%'`.
+  - `startsWith(p.name, prefix)` and `includes(p.name, text)` with the value in a variable put the parameter inside a quoted pattern (`LIKE '$1%'`), so it was never used; now the pattern is concatenated (`LIKE $1 || '%'`).
+  - `p.name.includes('ch')` / `includes(p.name, text)` on a column generated `'ch' IN (p.name)`; now it means "contains" (`LIKE '%ch%'`). `includes` of a list (`[1, 2].includes(p.id)`, `ids.includes(p.id)`) is still `IN`.
+  - SQL Server: `concat` generated `||`, which SQL Server doesn't have (now `CONCAT`), and a parameter whose type the query doesn't say takes the type of its value instead of failing.
+
+### 3.5.1
+
+#### Patch Changes
+
+- e378532: PostgreSQL: the date functions (`year`, `month`, `day`, `weekday`, `hour`, `minute`, `second`, `millisecond`, `addYear` … `addMillisecond`, `addTime`, `subtractTime`, `dayDiff`, `hourDiff`, `secondDiff`, `millisecondDiff`) work on a column: they generated `timestamp c.createdAt`, a syntax error (that form only takes a string literal); now `(c.createdAt)::timestamp`.
+
+### 3.5.0
+
+#### Minor Changes
+
+- 32397a9: `upsert()` on SQL Server and Oracle: `MERGE … ON (primary key)` — update the row with that key, or insert it. With it,
+  `update().include()` of a composite relation saves the aggregate on every SQL engine. The "delete the children not
+  sent" sentence binds named parameters (SQL Server, Oracle) with their types.
+
+### 3.4.1
+
+#### Patch Changes
+
+- f788508: 3xpr 5.3.1: in scripts, an empty list literal (`names = [];`) and a query result indexed directly
+  (`orm.execute(…)[0].name`) work.
+- Updated dependencies [f788508]
+  - @lambdaorm/base@3.3.1
+
+### 3.4.0
+
+#### Minor Changes
+
+- 7096f5b: `orm.executeScript(script, data, options)`: the script's limits go in its options, with the stage —
+  `{ stage, timeout, maxIterations }` (`ScriptOptions extends QueryOptions`, in base). There is no fourth argument any
+  more: up to lib 3.3.0 the limits were `executeScript(script, data, options, { timeout, maxIterations })`. The REST service takes them from
+  the request's `options` too, never above its own limits (SCRIPT_TIMEOUT_MS, SCRIPT_MAX_ITERATIONS).
+
+#### Patch Changes
+
+- 1667900: SQL Server: decimal and number parameters keep their decimals (tedious's default scale is 0, so 10.5 was written as 11).
+- Updated dependencies [7096f5b]
+  - @lambdaorm/base@3.3.0
+
+### 3.3.0
+
+#### Minor Changes
+
+- 407d832: 3xpr 5.3.0. `executeScript(script, data, options, { timeout, maxIterations })`: `maxIterations` limits the loop
+  iterations of the script (all loops together; past it the script fails and rolls back), and the timeout now also stops
+  the script's loops — a `while (true) {}` no longer blocks the process.
+- 91dc97b: A transaction (orm.transaction, orm.executeScript) can span stages: an execution with another stage
+  (`orm.execute(query, data, { stage })`, `tr.execute(query, data, { stage })`) joins it on the same connections, one per
+  source, and commits or rolls back with the rest; before it failed. `toBase64`/`getBase64` return strings (they returned
+  a crypto-js object), and `encrypt`/`decrypt` declare their `key` parameter.
+
+#### Patch Changes
+
+- Updated dependencies [407d832]
+  - @lambdaorm/base@3.2.2
 
 ### 3.2.2
 

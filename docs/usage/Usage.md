@@ -503,6 +503,25 @@ import path from 'path'
 })()
 ```
 
+## Checking the connections
+
+`orm.checkConnections()` opens and releases a connection of each source, so a database that is down, wrong credentials or an environment variable that isn't set show up at start, and not in the first query. It doesn't throw: it answers, for each source, whether the connection opened, in how many milliseconds and why not.
+
+```typescript
+await orm.init('./lambdaORM.yaml')
+const checks = await orm.checkConnections({ timeout: 5000 })
+// [ { source: 'Catalog', ok: true, ms: 12 }, { source: 'Crm', ok: false, ms: 5001, error: 'no answer in 5000 ms' } ]
+for (const check of checks.filter(p => !p.ok)) console.error(check.source, check.error)
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `stage` | The sources of this stage. |  |
+| `sources` | These sources. |  |
+| `timeout` | Milliseconds to wait for each connection. | 10000 |
+
+Without `stage` nor `sources`, it checks every source that has a connection. Since `@lambdaorm/lib` 6.1.0; `checkConnections`, `onDataChange` and `outbox` are part of the `IOrm` interface.
+
 ## Considerations
 
 - With both `@lambdaorm/lib` and `@lambdaorm/data-gateway-client-node`, queries can be written as lambda expressions or

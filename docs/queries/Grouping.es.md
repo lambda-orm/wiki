@@ -70,6 +70,24 @@ HAVING MAX(p.UnitPrice) > 50
 ORDER BY largestPrice desc
 ```
 
+## Agrupar por un valor calculado {#grouping-by-a-computed-value}
+
+Cuando el map devuelve un valor calculado, los registros se agrupan por ese valor y no por las propiedades que tiene dentro (desde `@lambdaorm/lib` 6.1.0). La cantidad de pedidos de cada año:
+
+**Lambda:**
+
+```typescript
+Orders.map(p => ({ year: year(p.orderDate), orders: count(1) }))
+```
+
+**SQL resultante:**
+
+```sql
+SELECT EXTRACT(YEAR FROM o.OrderDate) AS year, COUNT(1) AS orders
+FROM Orders o
+GROUP BY EXTRACT(YEAR FROM o.OrderDate)
+```
+
 ## Ejemplo de código {#code-example}
 
 ```typescript

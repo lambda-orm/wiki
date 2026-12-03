@@ -49,7 +49,7 @@ Pull updates the schema with the structure of the sources (databases), with the 
 ## Fetch
 
 Fetch shows the differences between the sources and the schema, without applying any change, with the command `lambdaorm fetch`. The result is empty when the databases are in step with the model, and the command exits with code 1 when there are differences (useful in CI).
-To see the databases as they are (tables, columns with their native type, keys, indexes and relations), use `lambdaorm read` or `orm.stage.read()`.
+To see the databases as they are (tables, columns with their native type, keys, indexes and relations), use `lambdaorm read` or `orm.stage.read()`. Each mapping it gives says, in `dbSchema`, the schema of the database it read (see [Engines](Engines.md#stage-commands)).
 
 [More information](SchemaSynchronization-Fetch.md)
 

@@ -14,6 +14,7 @@ Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine RE
 | --- | --- | --- | --- | --- | --- | --- |
 | String ohne `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (Text) | nativ |
+| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | String |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, ohne Geo-Funktionen | GeoJSON |
 | `vector` | `vector` (pgvector) | nur MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | nein | Atlas (`$vectorSearch`) |
 | `''` (leerer String) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -31,6 +32,7 @@ Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine RE
 
 - **String ohne Länge**: Nur auf PostgreSQL unbegrenzt (`TEXT`); auf den anderen Datenbank-Engines ist er `VARCHAR(80)`. Setzen Sie `length` für längere Werte oder `dbType` im Mapping der Eigenschaft.
 - **json**: Objekte und Listen werden auf jeder Datenbank-Engine als solche geschrieben und gelesen; nur der Spaltentyp ändert sich (siehe Tabelle). Ein Pfad darin (`p.meta.address.city`) kann auf jeder Datenbank-Engine gelesen, gefiltert und geschrieben werden.
+- **text**: `TEXT`, auf Oracle `CLOB`. In den Ausdrücken ist er ein String: Ein Text, der wie ein Datum aussieht, kommt so zurück, wie er geschrieben wurde (seit `@lambdaorm/lib` 6.1.0).
 - **point**: ein GeoJSON-Punkt auf jeder Datenbank-Engine, die ihn unterstützt. PostgreSQL benötigt PostGIS (`CREATE EXTENSION postgis`); Oracle benötigt Spatial (die `slim`-Images von Oracle Free enthalten es nicht), und push erstellt seinen räumlichen Index nicht. SQL Server und Oracle messen `distance` auf dem Ellipsoid, daher weichen ihre Meter geringfügig von denen der anderen Datenbank-Engines ab. SQLite speichert den Punkt als Text, hat aber keine der Funktionen (`distance`, `within`, `inside`).
 - **vector**: PostgreSQL mit pgvector, MariaDB 11.7, SQL Server 2025 und Oracle 23ai. MySQL, SQLite und MongoDB ohne Atlas unterstützen ihn nicht; auf MongoDB Atlas ist eine Abfrage der nächsten Nachbarn `$vectorSearch` (siehe [Vektoren](../queries/JsonVectorsPoints.md#vectors)). `innerProduct` ist auf MariaDB nicht verfügbar.
 - **dateTime**: PostgreSQL schreibt den Wert mit Millisekunden und Offset, sodass eine Spalte `timestamptz(3)` (`dbType`) den exakten Zeitpunkt behält. Auf den anderen Datenbank-Engines hängt die Genauigkeit vom Spaltentyp ab (`DATETIME` behält mindestens die Sekunden).
@@ -45,6 +47,7 @@ Siehe [Eigenschaftstypen](SchemaDefinition.md#property-types) und [JSON, Vektore
 - [`upsert()`](../queries/Insert.md#upsert) verwendet `ON CONFLICT … DO UPDATE` auf PostgreSQL und SQLite, `ON DUPLICATE KEY UPDATE` auf MySQL und MariaDB sowie `MERGE` auf SQL Server und Oracle (ab @lambdaorm/lib 3.5.0). Auf MongoDB schlägt es mit dem Fehler „not supported yet“ fehl.
 - [`update().include()` einer Komposit-Beziehung](../queries/Update.md#update-an-aggregate-composite-relation) fügt die Kinder per Upsert ein, aktualisiert und löscht sie und wird daher in gleichem Umfang unterstützt. Auf MongoDB sind die Komposit-Kinder im Dokument des Elternobjekts eingebettet, daher ersetzt die Aktualisierung sie dort.
 - Ein `autoIncrement`-Schlüssel ist `AUTO_INCREMENT` auf MySQL und MariaDB, `IDENTITY` auf SQL Server und die Rowid auf SQLite (ein `INTEGER`-Primärschlüssel).
+- [`bulkInsert`](../queries/BulkInsert.md) sendet jeden Wert auf jeder Engine als Parameter; auf PostgreSQL und SQL Server bleibt jeder Block innerhalb der Parameter, die die Engine annimmt (65535 und 2000).
 
 ## Maskierung {#masking}
 
@@ -54,6 +57,7 @@ Die Maskierungsfunktionen der [Sichten](Views.md#mask-functions) (`mask`, `maskL
 
 - `push` und `fetch` vergleichen Tabellen, Spalten, Schlüssel und Indizes auf jeder SQL-Datenbank-Engine; `fetch` vergleicht die Fremdschlüssel, den eindeutigen Schlüssel und die Indizes nach ihren Spalten.
 - `read()` liefert den nativen Typ jeder Spalte in `dbType`, wie die Engine ihn nennt (auf PostgreSQL den Kurznamen: `varchar`, `int4`, `timestamptz`, `bpchar`), ihre Länge und, wenn der Typ sie hat, `precision` und `scale` (Oracles `NUMBER(19,4)` → 19 und 4; `timestamp` von PostgreSQL → 6, `datetime` von MySQL → 0, `datetime2(3)` von SQL Server → 3; eine Ganzzahl, ein Text, Oracles `DATE` und `datetime` von SQL Server haben keine).
+- `read()` gibt jedem Mapping in `dbSchema` das Schema der Datenbank, die es gelesen hat: `current_schema()` auf PostgreSQL, die Datenbank auf MySQL, MariaDB und MongoDB, `SCHEMA_NAME()` auf SQL Server und das aktuelle Schema auf Oracle; SQLite hat keines (seit `@lambdaorm/lib` 6.1.0).
 - MySQL und MariaDB lesen die Primär- und eindeutigen Schlüssel jeder Tabelle in ihrer Reihenfolge und erstellen, lesen und entfernen Indizes; ein einzelner eindeutiger Index einer Entität ohne `uniqueKey` wird als ihr `uniqueKey` gelesen, weil dort ein eindeutiger Index eine Unique-Constraint ist. Oracle liest und entfernt seine normalen Indizes.
 - Auf SQLite ist ein `INTEGER PRIMARY KEY` die rowid, die sich selbst nummeriert: `pull` funktioniert, ob das Modell sie als `autoIncrement` deklariert oder nicht.
 - `push` ändert Typ, Länge oder Nullbarkeit einer Spalte mit der Syntax der jeweiligen Datenbank-Engine: `MODIFY` mit der vollständigen Definition auf MySQL und MariaDB (es behält `AUTO_INCREMENT`), `ALTER COLUMN` mit Typ und Nullbarkeit auf SQL Server, `ALTER COLUMN … SET DATA TYPE` / `SET NOT NULL` auf PostgreSQL und `MODIFY` auf Oracle.
@@ -66,6 +70,6 @@ Siehe [Push](SchemaSynchronization-Push.md) und [Fetch](SchemaSynchronization-Fe
 ## Transaktionen {#transactions}
 
 - Auf jeder SQL-Datenbank-Engine verwendet eine Transaktion eine Verbindung pro Quelle und führt Commit oder Rollback Quelle für Quelle aus (es gibt kein Two-Phase-Commit).
-- SQLite hat echte Transaktionen (`BEGIN`, `COMMIT`, `ROLLBACK`). Alle seine Verbindungen teilen sich dieselbe Datenbank im Speicher, die beim Öffnen der ersten Verbindung aus der Datei gelesen und beim Beenden des ORM (`orm.end()`) in sie geschrieben wird.
+- SQLite hat echte Transaktionen (`BEGIN`, `COMMIT`, `ROLLBACK`). Alle seine Verbindungen teilen sich dieselbe Datenbank im Speicher, die beim Öffnen der ersten Verbindung aus der Datei gelesen und bei jedem Schreibvorgang außerhalb einer Transaktion, bei jedem Commit und beim Beenden des ORM (`orm.end()`) in sie geschrieben wird.
 - MongoDB-Transaktionen erfordern ein Replica Set.
 - Eine Http- oder Grpc-Quelle hat kein Rollback: Innerhalb einer Transaktion warten ihre Schreibvorgänge auf den Commit, den sie vor den Datenbanken ausführt (siehe [Eine REST-API als Quelle](HttpSource.md)).

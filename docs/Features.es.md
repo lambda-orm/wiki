@@ -48,6 +48,8 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
   transacción, también a través del Data Gateway.
 - [Cambios de los datos y outbox](usage/DataEvents.md): `orm.onDataChange` después de cada commit, y un outbox escrito
   en la misma transacción.
+- [Comprobar las conexiones](usage/Usage.md#checking-the-connections): `orm.checkConnections()` dice al arrancar qué
+  fuente no abre y por qué.
 - [Consultas tipadas](usage/TypedQueries.md): consultas con nombre en el esquema y los tipos de sus resultados.
 
 ## Esquema {#schema}

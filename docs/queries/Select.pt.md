@@ -155,6 +155,8 @@ LIMIT 0,10
 
 `page(page, records)` recebe o número da página (começando em 1) e o número de registros por página. A forma de expressar a página depende do dialeto: `LIMIT` no MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` no Oracle, e assim por diante.
 
+A página e o seu tamanho podem ser variáveis: `.page(page, size)` com `{ page: 2, size: 20 }` nos dados. A sentença é compilada uma vez e cada execução escreve os números dos seus dados, por isso `orm.plan` mostra uma marca no lugar deles (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). Um valor que não é um inteiro é um erro, nunca parte da sentença (desde `@lambdaorm/lib` 6.1.0).
+
 ## Valores nulos e vazios {#null-and-empty-values}
 
 Desde `@lambdaorm/lib` 5.0.0, uma leitura não devolve as propriedades cujo valor é `null`, uma string vazia `""` ou um

@@ -51,7 +51,7 @@ Pull aktualisiert das Schema mit der Struktur der Quellen (Datenbanken), mit dem
 ## Fetch {#fetch}
 
 Fetch zeigt die Unterschiede zwischen den Quellen und dem Schema an, ohne Änderungen anzuwenden, mit dem Befehl `lambdaorm fetch`. Das Ergebnis ist leer, wenn die Datenbanken mit dem Modell übereinstimmen, und der Befehl endet mit dem Code 1, wenn es Unterschiede gibt (nützlich in CI).
-Um die Datenbanken so zu sehen, wie sie sind (Tabellen, Spalten mit ihrem nativen Typ, Schlüssel, Indizes und Beziehungen), verwenden Sie `lambdaorm read` oder `orm.stage.read()`.
+Um die Datenbanken so zu sehen, wie sie sind (Tabellen, Spalten mit ihrem nativen Typ, Schlüssel, Indizes und Beziehungen), verwenden Sie `lambdaorm read` oder `orm.stage.read()`. Jedes Mapping, das es liefert, nennt in `dbSchema` das Schema der Datenbank, die es gelesen hat (siehe [Engines](Engines.md#stage-commands)).
 
 [Weitere Informationen](SchemaSynchronization-Fetch.md)
 
