@@ -48,6 +48,8 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
   einer Transaktion, auch über das Data Gateway.
 - [Datenänderungen und Outbox](usage/DataEvents.md): `orm.onDataChange` nach jedem Commit und eine Outbox, die in
   derselben Transaktion geschrieben wird.
+- [Verbindungen prüfen](usage/Usage.md#checking-the-connections): `orm.checkConnections()` sagt beim Start, welche
+  Quelle sich nicht öffnet und warum.
 - [Typisierte Abfragen](usage/TypedQueries.md): benannte Abfragen im Schema und die Typen ihrer Ergebnisse.
 
 ## Schema {#schema}

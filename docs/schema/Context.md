@@ -29,6 +29,8 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 
 `context` is a reserved name in the expressions of the schema (`context.region`, `context.roles.includes("admin")`).
 
+A property of an entity named `context` is not the context: `context` alone, without a dot, is a value of the data, so an `insert` or an `update` writes it with its value (since `@lambdaorm/base` 5.1.0). `context.<name>` is still the context of who runs the query.
+
 ## The filter of the rows of a view
 
 ```yaml

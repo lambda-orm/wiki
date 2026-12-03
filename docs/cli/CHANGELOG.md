@@ -4,6 +4,489 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/cli
 
+### 4.0.1
+
+#### Patch Changes
+
+- f5bc961: What the Data Gateway found using λORM (docs/info/FEATURES.md §31). `bulkInsert` on PostgreSQL and SQL Server sends
+  each value as a parameter (a `text` went without quotes into the sentence: SQL injection), in batches within the limit
+  of the engine. A `text` property is a string in the expressions (it was `any`: a value that looked like a date was read
+  as one); Oracle creates it as `CLOB`. `.page(page, size)` takes variables. `p.x == null` and `p.x != null` are
+  `IS NULL` / `IS NOT NULL`. A property named `context` arrives with its value (`context.<name>` is still the context of
+  who runs it). A `map` with an aggregate groups by the values it computes (`year(p.placedAt)`). SQLjs with a file writes
+  each write out of a transaction and each commit to it, not only at `end()`. `IOrm` has `onDataChange`, `outbox` and
+  `checkConnections({ stage?, sources?, timeout? })`. `stage.read()` gives each mapping its `dbSchema` (the schema of the
+  database it read).
+- Updated dependencies [f5bc961]
+  - @lambdaorm/base@5.1.0
+  - @lambdaorm/lib@6.1.0
+
+### 4.0.0
+
+#### Major Changes
+
+- a61b698: The application is made of projects (docs/info/APPLICATION.md): `application.projects: [{ name, file }]`, each project
+  in its own file (or inline) with folders, queries, listeners and tasks, named `<project>.<name>`. `orm.executeQuery(name,
+data, options)` runs a query of a project by its name, and its optional `signature` must be the parameters of its body.
+  `lambdaorm build` writes, in `queries.ts`, a class per project (`<Project>Queries`) whose methods call
+  `orm.executeQuery`. Breaking: `application.queries`, `listeners`, `start` and `end` are gone (a schema with them is an
+  error that says so): they are elements of a project (`type: query`, `listener`, `task` with `on: start | end`).
+  An `expressionFunction` (`Geo.distance`: a signature and a 3xpr body, with its tests) is used in the expressions of the
+  schema and of the projects, not inside a query; it is blocked until its tests pass: `orm.executeTests()` runs them and
+  keeps the results in `<paths.state>/application-tests.json`.
+  A `dialectFunction` (`Crm.fullName(p)`: a `base` of existing functions and/or a template by dialect) is used inside a
+  query and solved by the database, with the paths of an object argument (a row, a relation, an object, a parameter); it
+  is blocked on each dialect until its tests pass there: `orm.executeTests({ stage })` runs them on a source of each
+  dialect (`others.selectExpression` of each dialect, `Connection.evaluate`).
+  A `transformationFunction` (`Crm.User2Person(Users.filter(…))`, or in an include by the relation of the rows:
+  `Invoices.include(p => Crm.User2Person(p.user))`) gives rows of an entity as rows of another (an abstract one): agnostic of
+  the dialect and of the source, the databases bring the rows and λORM applies its body in memory, each value with the
+  type of its property; its tests are queries, in 3xpr.
+  `lambdaorm test [-s stage] [-f Crm.fullName,Crm] [-o json]` runs the tests of the functions of the projects (exit code
+  1 when one fails).
+  Depends on 3xpr ^5.5.0: a function that leaves the schema when it loads again is removed from 3xpr.
+
+#### Patch Changes
+
+- Updated dependencies [a61b698]
+- Updated dependencies [b27813f]
+  - @lambdaorm/base@5.0.0
+  - @lambdaorm/lib@6.0.0
+
+### 3.0.2
+
+#### Patch Changes
+
+- Updated dependencies [153dfbd]
+  - @lambdaorm/base@4.5.0
+  - @lambdaorm/lib@5.4.0
+
+### 3.0.1
+
+#### Patch Changes
+
+- Updated dependencies [db17715]
+  - @lambdaorm/base@4.4.0
+  - @lambdaorm/lib@5.3.0
+
+### 3.0.0
+
+#### Major Changes
+
+- b0b545a: `@lambdaorm/client` is removed from core (its last version is 1.0.4): the Node client of the Data Gateway is `@lambdaorm/data-gateway-client-node`, in lambda-orm/data-gateway. The CLI works on the library with a workspace: its REST mode (`-u <url>` of every command) and `lambdaorm build -l client-node` are removed.
+
+### 2.2.0
+
+#### Minor Changes
+
+- 5c51137: The source view, after 5.1 (docs/LAMBDAORM_FEATURES.md §25): `pull` writes the column of a new property in a sparse mapping, removes the entities and properties of a sparse mapping that are gone (`MatchOptions.entitiesOf`), and each of its removals is on by default also when other options are given (`lambdaorm pull` now removes what the database no longer has). `read()` gives PostgreSQL's short type names as `dbType`. `fetch` answers `diff`, each difference as data, next to `differences`. `drop` drops the FKs the database has, by their names, without an `UPDATE … SET NULL`. `pull` takes `columns`, `names` and `tablePrefix` (some columns of a table, the names of new entities and properties); `lambdaorm pull --keep` removes nothing.
+
+#### Patch Changes
+
+- Updated dependencies [5c51137]
+  - @lambdaorm/base@4.3.0
+  - @lambdaorm/lib@5.2.0
+  - @lambdaorm/client@1.0.4
+
+### 2.1.0
+
+#### Minor Changes
+
+- 24c8242: Stage commands of one source (docs/SOURCE_PENDINGS.md S1–S5). `QueryOptions.sources` and `QueryOptions.entities` limit `read`, `fetch`, `push`, `drop`, `truncate` and `pull`: what is out of the scope is not read nor changed and keeps its `orm_state`. `read()` answers each column's `dbType` and its real `length` (80 included) as enumerable properties. MySQL and MariaDB read each table's own primary and unique keys, in order. Relations read from the database are named by their columns or by the entity they reference, never twice. An index can be `unique: true`: each unique key other than the entity's `uniqueKey` is read, pulled and pushed as one. Also fixed: MySQL index DDL, the index queries of MySQL, MariaDB and Oracle, Oracle's DROP INDEX, and `pull` (entities whose table is gone, duplicated properties, keys). The CLI has `lambdaorm read` (`-o json|yaml`), and `read` and `fetch` take `--sources` and `--entities`. `stage.pull({ dryRun: true })` answers the schema pull would write and writes nothing. `stage.introspect(data, name, { dryRun: true })` answers the schema, the rows and the push plan; introspect and incorporate push only the entities they create or change, infer a key only from a name that says so or 100 values or more, give rows without a key an `id`, and keep an object without a key as `json`. `drop` and `truncate` plan from what the databases have, not from `orm_state`. `fetch` compares the FKs, the unique key and the indexes by their columns, and on MongoDB the fields of the documents; `read()` on MongoDB gives each collection's fields, and SQL Server and Oracle read FKs right.
+
+#### Patch Changes
+
+- Updated dependencies [24c8242]
+  - @lambdaorm/base@4.2.0
+  - @lambdaorm/lib@5.1.0
+  - @lambdaorm/client@1.0.3
+
+### 2.0.2
+
+#### Patch Changes
+
+- Updated dependencies [25bd075]
+- Updated dependencies [50d8410]
+  - @lambdaorm/base@4.1.0
+  - @lambdaorm/lib@5.0.0
+  - @lambdaorm/client@1.0.2
+
+### 2.0.1
+
+#### Patch Changes
+
+- 3d0e9b7: **License:** from this version, the PolyForm Noncommercial License 1.0.0 instead of the Business Source License 1.1
+  (LICENSE): free for any noncommercial purpose (personal use, research, education, hobby projects, and use by
+  charitable, educational, public research and government organizations); any commercial or enterprise use needs a
+  commercial license (flaviolrita@proton.me).
+- Updated dependencies [3d0e9b7]
+  - @lambdaorm/base@4.0.1
+  - @lambdaorm/lib@4.0.1
+  - @lambdaorm/client@1.0.1
+
+### 2.0.0
+
+#### Major Changes
+
+- 08ed59d: **License:** from this version, the Business Source License 1.1 instead of MIT (LICENSE): free for non-production
+  use and for non-commercial open-source, non-profit, educational and research projects; a commercial production use
+  needs a commercial license. Each version changes to the Apache License 2.0 on 2030-11-29 or four years after it is
+  published, whichever comes first.
+
+  Views with roles (docs/VIEWS.md, docs/VIEWS_AUTHORIZATION.md). A view lists the entities it **includes** (names,
+  patterns with `*`, `childs: true` for its children) and, when it lists `properties`, the ones it includes (`"*"` for all
+  of them). A view can have `roles`, each with the entities it reads and writes (`read`, `write`), the filters of the rows
+  (`readExp`, `writeExp`, with the context), its properties and `extends`; a query names `options.view: 'view.role'`. The
+  filters of the role are added when the sentence is built (they are in `orm.plan`); `Authorization` checks the action
+  and the properties (`AuthorizationError`, a `ViewError`); an insert out of the `writeExp` is checked in memory, an
+  update in memory or in its sentence, and an update by key that the role leaves without rows is an `AuthorizationError`.
+  With a filter of the rows it writes (of the role or of the view), `upsert`, `merge`, `bulkMerge`, `bulkDelete` and
+  `insertConditional` are an `AuthorizationError` (their sentence can't apply it).
+  Every view and role is resolved when the schema is loaded. A listener runs with `default.owner` (with the stage, context
+  and transaction of the sentence that fires it): what it writes is the schema's, not the role's. The view `default` has the entities `"*"` and the role
+  `owner` with everything: a schema is generated with it, it is assumed (or completed) when the schema doesn't have it,
+  and a query without a view (or with `default`) uses `default.owner`. `lambdaorm build --view view.role` generates the
+  `model.ts` and the repositories of the role (what it doesn't write, `readonly`; an entity it only reads, a
+  `ReadRepository`; one it only writes, a `WriteRepository`), and `--all-roles` one folder per role. `bulkMerge`
+  (`Repository.bulkMerge`) was compiled as a select and no connection implemented it: it is the upsert of each row.
+  Fixed on the way: on SQL Server, a filter with the context (`context.x`, of a view or a role) sent its parameter as
+  NULL (no rows); on MySQL, MariaDB, SQL Server and Oracle, a string without length (created as `VARCHAR(80)`) was a
+  difference for `fetch` and an `ALTER` for every `push`. **Changes of behaviour:** an entity not listed in a view
+  isn't in it (`exclude: true` on an entity is a `SchemaError`), and `properties` of a view is the list of the ones it
+  includes (add `{ name: "*" }` to keep the others); `Entity.viewFilter` is `readFilter` / `writeFilter`;
+  `getSchemaViews()` lists the names a query can use (`default.owner`, `crm.admin`...).
+
+#### Patch Changes
+
+- Updated dependencies [41be21f]
+- Updated dependencies [08ed59d]
+  - @lambdaorm/lib@4.0.0
+  - @lambdaorm/base@4.0.0
+  - @lambdaorm/client@1.0.0
+
+### 1.10.1
+
+#### Patch Changes
+
+- Updated dependencies [649d34d]
+  - @lambdaorm/lib@3.15.1
+
+### 1.10.0
+
+#### Minor Changes
+
+- 90bb3fb: `lambdaorm build -l client-node` writes `queries.ts` for `application.queries`: the types of each named query come from the `/model` and `/parameters` of the data gateway.
+
+#### Patch Changes
+
+- Updated dependencies [516e631]
+- Updated dependencies [731e117]
+- Updated dependencies [7e658ea]
+- Updated dependencies [f969159]
+- Updated dependencies [0b29da7]
+- Updated dependencies [5f66694]
+- Updated dependencies [ac7c7eb]
+  - @lambdaorm/lib@3.15.0
+  - @lambdaorm/base@3.11.1
+  - @lambdaorm/client@0.10.13
+
+### 1.9.1
+
+#### Patch Changes
+
+- Updated dependencies [bdbb432]
+  - @lambdaorm/lib@3.14.0
+
+### 1.9.0
+
+#### Minor Changes
+
+- 664671b: `lambdaorm push --allow-destructive` and `lambdaorm migrate --list | --to <version>` (docs/MIGRATIONS.md).
+
+#### Patch Changes
+
+- Updated dependencies [5f7ae4a]
+- Updated dependencies [5f7ae4a]
+- Updated dependencies [55ab035]
+- Updated dependencies [55ab035]
+- Updated dependencies [664671b]
+- Updated dependencies [664671b]
+  - @lambdaorm/base@3.11.0
+  - @lambdaorm/lib@3.13.0
+  - @lambdaorm/client@0.10.12
+
+### 1.8.0
+
+#### Minor Changes
+
+- 4996771: `lambdaorm build` writes `queries.ts` next to `model.ts` when the schema has `application.queries`: the type of the
+  result of each query, the one of its parameters, and a typed method that runs it (docs/RESULT_TYPES.md).
+- 2da3500: `lambdaorm seed -s <stage>` and `lambdaorm push --seed` (docs/SEED.md): insert the data the stage starts with, the rows
+  that aren't there yet.
+
+#### Patch Changes
+
+- Updated dependencies [4996771]
+- Updated dependencies [4996771]
+- Updated dependencies [b18265a]
+- Updated dependencies [b18265a]
+- Updated dependencies [15a625e]
+- Updated dependencies [15a625e]
+- Updated dependencies [2da3500]
+- Updated dependencies [2da3500]
+  - @lambdaorm/base@3.10.0
+  - @lambdaorm/lib@3.12.0
+  - @lambdaorm/client@0.10.11
+
+### 1.7.2
+
+#### Patch Changes
+
+- Updated dependencies [1ef679f]
+- Updated dependencies [1ef679f]
+- Updated dependencies [060d103]
+- Updated dependencies [060d103]
+- Updated dependencies [b3edb1a]
+- Updated dependencies [b3edb1a]
+- Updated dependencies [798f307]
+- Updated dependencies [798f307]
+  - @lambdaorm/base@3.9.0
+  - @lambdaorm/lib@3.11.0
+  - @lambdaorm/client@0.10.10
+
+### 1.7.1
+
+#### Patch Changes
+
+- Updated dependencies [ff38499]
+  - @lambdaorm/lib@3.10.1
+
+### 1.7.0
+
+#### Minor Changes
+
+- 1f5bfdc: `lambdaorm build --view <name>` generates the model and the repositories of a view: only its entities and properties,
+  with its new ones, and repositories that use it. The repositories that `lambdaorm build` generates take a view:
+  `new CustomersRepository(stage, orm, view)`.
+
+#### Patch Changes
+
+- 25ebb75: `lambdaorm init` adds the folder of the logs of λORM (`infrastructure.paths.logs`, `logs/` by default: the history of
+  the schema, `changes.jsonl` and `schema.hash`) to the `.gitignore` of the workspace, creating it if there is none.
+- Updated dependencies [6a4dfa8]
+- Updated dependencies [6a4dfa8]
+- Updated dependencies [3345fb7]
+- Updated dependencies [2a0e720]
+  - @lambdaorm/base@3.8.0
+  - @lambdaorm/lib@3.10.0
+  - @lambdaorm/client@0.10.9
+
+### 1.6.19
+
+#### Patch Changes
+
+- 93698de: Observability, phase 2a: spans and metrics of OpenTelemetry, configured by `infrastructure.observability`.
+  `lambdaorm.execute` for each expression, a database span for each sentence (with the attributes of the conventions:
+  `db.system.name`, `db.collection.name`, `db.namespace`, `server.address`…, and `lambdaorm.dialect`),
+  `lambdaorm.transaction` and `lambdaorm.stage.<action>`; the metrics `db.client.operation.duration`,
+  `db.client.response.returned_rows`, `db.client.connection.count`/`wait_time`, `lambdaorm.query.duration`,
+  `lambdaorm.query.compile.duration`, `lambdaorm.constraint.violations`, `lambdaorm.transaction.duration`,
+  `lambdaorm.stage.operation.duration` and `lambdaorm.schema.load.duration`. `db.query.text` and `lambdaorm.expression`
+  go without the values written in the expression (`queryText: sanitized`, the default). Without an SDK registered and
+  with an exporter configured, λORM starts one (once per process, released by the last `orm.end()`): its packages are
+  optional peer dependencies. The errors keep their data out of the spans. `ObservabilitySdk.prometheusMetrics()` gives
+  the text of Prometheus without a server of its own. The logger of `observability.logs` replaces the default one when
+  no logger is given to the `Orm`.
+
+  Phase 2b, the trace rules: `traces.rules` decide which expressions are traced, the first one met decides. The ones
+  that use only the sentence (`entity`, `action`, `write`…) decide before running, and then no span is created; the ones
+  that use the result (`durationMs`, `rows`, `error`, `sources`) decide when the expression ends, and the new
+  `RuleBasedSpanProcessor` (exported, for an application or a gateway with its own SDK; the SDK of λORM puts it before
+  its batch) keeps or discards its spans from the attribute `lambdaorm.trace.record`.
+
+  Phase 2c, the events of the schema: with `infrastructure.observability`, the stage commands that change something
+  (push, pull, drop, truncate, delete, import) leave a `schema.change` in the logger (and in `logs/changes.jsonl` with a
+  file adapter), with the DDL they wrote in `orm_state`, the hash of the `lambdaORM.yaml` before and after, the actor and
+  the result, and count `lambdaorm.schema.changes`; `schema.file` when the `lambdaORM.yaml` changed since the last time
+  (its hash is kept in `logs/schema.hash`). `QueryOptions.actor` gives who runs an expression (`enduser.id`, the variable
+  `user` of the trace rules) or a command; the CLI passes `lambdaorm-cli <version>` and the user of the system. `ObservabilitySdk.collectMetrics()` gives
+  the metrics as the SDK has them, for whoever renders them with others (a gateway that adds those of its workers).
+
+- Updated dependencies [17d67b0]
+- Updated dependencies [93698de]
+- Updated dependencies [50d4164]
+  - @lambdaorm/base@3.7.0
+  - @lambdaorm/lib@3.9.0
+  - @lambdaorm/client@0.10.8
+
+### 1.6.18
+
+#### Patch Changes
+
+- 37a1e21: `NodeCodeBuilder`: the code of a domain for Node (model.ts and a repository per entity), as `lambdaorm build -l node`
+  writes it, as text. The CLI uses it (the same files as before) and so does the data gateway.
+- Updated dependencies [37a1e21]
+  - @lambdaorm/base@3.6.0
+  - @lambdaorm/client@0.10.7
+  - @lambdaorm/lib@3.8.1
+
+### 1.6.17
+
+#### Patch Changes
+
+- Updated dependencies [5edab28]
+- Updated dependencies [e7b8ea8]
+- Updated dependencies [2923a57]
+- Updated dependencies [d1decf3]
+- Updated dependencies [8ecbb98]
+  - @lambdaorm/lib@3.8.0
+  - @lambdaorm/base@3.5.0
+  - @lambdaorm/client@0.10.6
+
+### 1.6.16
+
+#### Patch Changes
+
+- Updated dependencies [f81cbee]
+  - @lambdaorm/client@0.10.5
+
+### 1.6.15
+
+#### Patch Changes
+
+- Updated dependencies [41bba54]
+  - @lambdaorm/base@3.4.0
+  - @lambdaorm/lib@3.7.0
+  - @lambdaorm/client@0.10.4
+
+### 1.6.14
+
+#### Patch Changes
+
+- Updated dependencies [ffcca6f]
+- Updated dependencies [714d30b]
+  - @lambdaorm/lib@3.6.0
+
+### 1.6.13
+
+#### Patch Changes
+
+- 67cd58c: READMEs: the one of `@lambdaorm/lib` is about the library (installation, getting started, queries across databases,
+  dialects, stages), with the CLI, the Data Gateway, the client and the UI as related projects at the end; no emojis,
+  and only the npm and license badges.
+- Updated dependencies [67cd58c]
+  - @lambdaorm/lib@3.5.6
+  - @lambdaorm/base@3.3.4
+  - @lambdaorm/client@0.10.3
+
+### 1.6.12
+
+#### Patch Changes
+
+- da5162e: `lambdaorm build` waits for the generation to end, so an error in it is reported and sets the exit code (it ran
+  without `await`). `lambdaorm script -u` and the client's `executeScript` say what the data gateway needs to run
+  scripts — `scripts.enabled: true` in its configuration and a credential with the `script` permission — instead of
+  the former service's `SCRIPT_ENABLED=true`.
+- Updated dependencies [8be132e]
+- Updated dependencies [da5162e]
+- Updated dependencies [d31eee9]
+- Updated dependencies [4b7e3dc]
+- Updated dependencies [bec918f]
+  - @lambdaorm/base@3.3.3
+  - @lambdaorm/lib@3.5.5
+  - @lambdaorm/client@0.10.2
+
+### 1.6.11
+
+#### Patch Changes
+
+- Updated dependencies [054ba46]
+- Updated dependencies [f22f330]
+- Updated dependencies [cd0044e]
+- Updated dependencies [877dfa7]
+- Updated dependencies [9554ac8]
+- Updated dependencies [cff14a4]
+- Updated dependencies [317b5f5]
+- Updated dependencies [0deeb1a]
+  - @lambdaorm/lib@3.5.4
+  - @lambdaorm/base@3.3.2
+  - @lambdaorm/client@0.10.1
+
+### 1.6.10
+
+#### Patch Changes
+
+- Updated dependencies [7f754d1]
+  - @lambdaorm/lib@3.5.3
+
+### 1.6.9
+
+#### Patch Changes
+
+- Updated dependencies [49a04a1]
+  - @lambdaorm/lib@3.5.2
+
+### 1.6.8
+
+#### Patch Changes
+
+- Updated dependencies [e378532]
+  - @lambdaorm/lib@3.5.1
+
+### 1.6.7
+
+#### Patch Changes
+
+- Updated dependencies [3205b48]
+  - @lambdaorm/client@0.10.0
+
+### 1.6.6
+
+#### Patch Changes
+
+- Updated dependencies [32397a9]
+  - @lambdaorm/lib@3.5.0
+
+### 1.6.5
+
+#### Patch Changes
+
+- f788508: 3xpr 5.3.1: in scripts, an empty list literal (`names = [];`) and a query result indexed directly
+  (`orm.execute(…)[0].name`) work.
+- Updated dependencies [f788508]
+  - @lambdaorm/base@3.3.1
+  - @lambdaorm/lib@3.4.1
+  - @lambdaorm/client@0.9.4
+
+### 1.6.4
+
+#### Patch Changes
+
+- 7096f5b: `orm.executeScript(script, data, options)`: the script's limits go in its options, with the stage —
+  `{ stage, timeout, maxIterations }` (`ScriptOptions extends QueryOptions`, in base). There is no fourth argument any
+  more: up to lib 3.3.0 the limits were `executeScript(script, data, options, { timeout, maxIterations })`. The REST service takes them from
+  the request's `options` too, never above its own limits (SCRIPT_TIMEOUT_MS, SCRIPT_MAX_ITERATIONS).
+- Updated dependencies [7096f5b]
+- Updated dependencies [1667900]
+  - @lambdaorm/base@3.3.0
+  - @lambdaorm/lib@3.4.0
+  - @lambdaorm/client@0.9.3
+
+### 1.6.3
+
+#### Patch Changes
+
+- 41a9651: Every command exits with code 1 when it fails (only `fetch` did, on drift). Commands on a service (`-u`) send
+  `SERVICE_TOKEN` from the environment as `Authorization: Bearer`, for a service started with a token.
+- 407d832: 3xpr 5.3.0. `executeScript(script, data, options, { timeout, maxIterations })`: `maxIterations` limits the loop
+  iterations of the script (all loops together; past it the script fails and rolls back), and the timeout now also stops
+  the script's loops — a `while (true) {}` no longer blocks the process.
+- Updated dependencies [407d832]
+- Updated dependencies [91dc97b]
+  - @lambdaorm/lib@3.3.0
+  - @lambdaorm/base@3.2.2
+  - @lambdaorm/client@0.9.2
+
 ### 1.6.2
 
 #### Patch Changes

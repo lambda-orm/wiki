@@ -30,6 +30,8 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 
 `context` é um nome reservado nas expressões do esquema (`context.region`, `context.roles.includes("admin")`).
 
+Uma propriedade de uma entidade chamada `context` não é o contexto: `context` sozinho, sem ponto, é um valor dos dados, então um `insert` ou um `update` a grava com o seu valor (desde `@lambdaorm/base` 5.1.0). `context.<nome>` continua sendo o contexto de quem executa a consulta.
+
 ## O filtro das linhas de uma visão {#the-filter-of-the-rows-of-a-view}
 
 ```yaml

@@ -502,6 +502,25 @@ import path from 'path'
 })()
 ```
 
+## Verificar as conexões {#checking-the-connections}
+
+`orm.checkConnections()` abre e libera uma conexão de cada fonte, assim um banco de dados fora do ar, credenciais erradas ou uma variável de ambiente não definida aparecem ao iniciar, e não na primeira consulta. Não lança erros: responde, para cada fonte, se a conexão abriu, em quantos milissegundos e por que não.
+
+```typescript
+await orm.init('./lambdaORM.yaml')
+const checks = await orm.checkConnections({ timeout: 5000 })
+// [ { source: 'Catalog', ok: true, ms: 12 }, { source: 'Crm', ok: false, ms: 5001, error: 'no answer in 5000 ms' } ]
+for (const check of checks.filter(p => !p.ok)) console.error(check.source, check.error)
+```
+
+| Opção | Descrição | Padrão |
+| --- | --- | --- |
+| `stage` | As fontes deste stage. |  |
+| `sources` | Estas fontes. |  |
+| `timeout` | Milissegundos que espera cada conexão. | 10000 |
+
+Sem `stage` nem `sources`, verifica todas as fontes que têm conexão. Desde `@lambdaorm/lib` 6.1.0; `checkConnections`, `onDataChange` e `outbox` fazem parte da interface `IOrm`.
+
 ## Considerações {#considerations}
 
 - Tanto com `@lambdaorm/lib` quanto com `@lambdaorm/data-gateway-client-node`, as consultas podem ser escritas como

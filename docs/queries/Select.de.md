@@ -155,6 +155,8 @@ LIMIT 0,10
 
 `page(page, records)` erhält die Seitennummer (beginnend bei 1) und die Anzahl der Datensätze pro Seite. Wie die Seite ausgedrückt wird, hängt vom Dialekt ab: `LIMIT` auf MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` auf Oracle und so weiter.
 
+Seite und Seitengröße können Variablen sein: `.page(page, size)` mit `{ page: 2, size: 20 }` in den Daten. Die Anweisung wird einmal kompiliert, und jede Ausführung schreibt die Zahlen ihrer Daten hinein; deshalb zeigt `orm.plan` an ihrer Stelle eine Markierung (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). Ein Wert, der keine ganze Zahl ist, ist ein Fehler und nie Teil der Anweisung (seit `@lambdaorm/lib` 6.1.0).
+
 ## Null- und leere Werte {#null-and-empty-values}
 
 Seit `@lambdaorm/lib` 5.0.0 liefert ein Lesevorgang die Eigenschaften, deren Wert `null`, eine leere Zeichenfolge `""`

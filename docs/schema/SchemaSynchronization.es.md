@@ -50,7 +50,7 @@ Pull actualiza el esquema con la estructura de las fuentes (bases de datos), med
 ## Fetch {#fetch}
 
 Fetch muestra las diferencias entre las fuentes y el esquema, sin aplicar ningún cambio, mediante el comando `lambdaorm fetch`. El resultado está vacío cuando las bases de datos están sincronizadas con el modelo, y el comando termina con código 1 cuando hay diferencias (útil en CI).
-Para ver las bases de datos como están (tablas, columnas con su tipo nativo, claves, índices y relaciones), se usa `lambdaorm read` u `orm.stage.read()`.
+Para ver las bases de datos como están (tablas, columnas con su tipo nativo, claves, índices y relaciones), se usa `lambdaorm read` u `orm.stage.read()`. Cada mapping que da dice, en `dbSchema`, el esquema de la base de datos que leyó (ver [Motores](Engines.md#stage-commands)).
 
 [Más información](SchemaSynchronization-Fetch.md)
 

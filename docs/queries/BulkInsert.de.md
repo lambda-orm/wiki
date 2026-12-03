@@ -4,6 +4,8 @@ Diese Seite zeigt, wie Sie mit `bulkInsert` viele Datensätze auf einmal einfüg
 
 `bulkInsert` erhält ein Array von Datensätzen und fügt sie in Blöcken ein, mit einer Anweisung pro Block statt einer Anweisung pro Datensatz. Die Größe der Blöcke hängt von der Verbindung ab; Sie können sie mit der Option `chunkSize` von `orm.execute` verringern. Dadurch sinkt die Zahl der Roundtrips zwischen Anwendung und Datenbank, was das Einfügen großer Datenmengen deutlich beschleunigt und den Datenbankserver entlastet.
 
+Die Werte werden immer als Parameter übertragen, nie im Text der Anweisung, daher wird ein Wert mit SQL darin als Text geschrieben. Auf PostgreSQL und SQL Server bleibt jeder Block innerhalb der Parameter, die die Engine annimmt (65535 und 2000); vor `@lambdaorm/lib` 6.1.0 schrieben diese beiden Engines die Werte in die Anweisung.
+
 ## Masseneinfügung in eine Entität {#bulk-insert-into-one-entity}
 
 Fügt eine Liste von Kategorien ein.

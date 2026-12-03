@@ -4,6 +4,8 @@ This page shows how to insert many records at once with `bulkInsert`. Use it ins
 
 `bulkInsert` receives an array of records and inserts them in chunks, with one statement per chunk instead of one statement per record. The size of the chunks depends on the connection, and you can lower it with the `chunkSize` option of `orm.execute`. This reduces the round trips between the application and the database, which makes inserting large volumes of data much faster and lightens the load on the database server.
 
+The values always travel as parameters, never inside the text of the sentence, so a value with SQL in it is written as text. On PostgreSQL and SQL Server each chunk stays within the parameters the engine accepts (65535 and 2000); before `@lambdaorm/lib` 6.1.0 these two engines wrote the values in the sentence.
+
 ## Bulk insert into one entity
 
 Inserts a list of categories.
