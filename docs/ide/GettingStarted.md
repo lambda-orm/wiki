@@ -57,8 +57,8 @@ Customers
 	.page(1, 10)
 ```
 
-The editor suggests while you type: after `Customers.` the clauses, after `p.` the fields and relations. **execute**
-(Ctrl+Enter) runs it; **table** shows the rows as a table.
+The editor suggests while you type: after `Customers.` the clauses, after `p.` the fields and relations. **run**
+(Ctrl+Enter) executes it; **table** shows the rows as a table.
 
 ![A query and its result](images/ide-query.png)
 
@@ -73,7 +73,7 @@ A new tab (**+**), then **wizard**:
    `name`. Leave the lines (`Orders.details`) with all their fields;
 4. **filter:** `p.customer.country == 'Germany'`;
 5. **+ add an order:** `orderDate`, **descending**; **rows per page:** `20`;
-6. **create the query**, then **execute**.
+6. **create the query**, then **run**.
 
 Each order comes with its customer and its lines, each line with its product. The [Query wizard](QueryWizard.md) page
 explains every step.

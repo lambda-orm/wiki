@@ -36,7 +36,7 @@ Der Editor kennt die Domäne des Schemas und die Sprache von λORM:
 
 - **Fehler**, beim Tippen im Text markiert: eine halbe Sekunde nachdem du aufhörst, liest λORM die Abfrage im Gateway
   und markiert, wo sie fehlschlägt (`entity Area not found`). Das braucht `read`.
-- **Strg+Enter** führt die Hauptaktion aus: **execute** (oder **execute script**).
+- **Strg+Enter** führt die Hauptaktion aus: **run** (oder **execute script**).
 
 ![Vorschläge](images/ide-autocomplete.png)
 
@@ -56,6 +56,12 @@ Orders
 	.include(p => p.customer)
 	.page(1, 10)
 ```
+
+## Daten, Optionen und ausführen {#the-tabs}
+
+Unter der Abfrage drei Tabs in einem Panel: **Daten**, **Optionen** und **ausführen** (der, mit dem es sich öffnet). Das
+Panel lässt sich auf seine Tabs einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der
+Browser merkt sich beides. Ein • auf Daten oder Optionen zeigt, dass dort etwas steht.
 
 ## Daten {#data}
 
@@ -86,26 +92,34 @@ Ein leeres Feld wird nicht gesendet. Optionen, die das Formular nicht kennt, ble
 **Topic** und **Block**, neben den Optionen, sind die von **execute queued**: das Topic der Warteschlange und die
 Zeilen pro Nachricht.
 
-## Aktionen {#actions}
+## Ausführen {#execute}
 
-| Aktion | Was sie tut | Braucht |
+Seit der IDE 1.10.0 hat der Tab **ausführen** (er war **Ergebnis**) die Aktionen der Abfrage in einer Leiste:
+**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. Links vom Strich, was die Abfrage
+ausführt; rechts davon die Ansichten des Tabs, jede das, was λORM über die Abfrage sagt, wenn sie gewählt wird.
+
+![Der Tab Ausführen](images/ide-query-execute.png)
+
+| Schaltfläche | Was sie tut | Braucht |
 | --- | --- | --- |
+| **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen in **result** (sie war **execute**) | `read`, oder `write` für eine Abfrage, die schreibt |
+| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen | `queue` |
+| **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
+| **result** | die Zeilen der letzten Ausführung erneut, ohne sie auszuführen | |
 | **plan** | die Anweisungen, die sie auf jeder Quelle ausführen würde, ohne sie auszuführen | `read` |
 | **metadata** | was die Abfrage liest und liefert: ihre Felder, Typen und Parameter | `read` |
 | **model** | die Form ihres Ergebnisses | `read` |
-| **parameters** | ihre Parameter; füllt die Daten | `read` |
+| **parameters** | die Parameter, nach denen sie laut λORM fragt; ergänzt damit auch **Daten** (ohne diesen Tab zu verlassen) | `read` |
 | **constraints** | die Einschränkungen, die sie prüft | `read` |
-| **execute** (Strg+Enter) | führt sie aus | `read`, oder `write` für eine Abfrage, die schreibt |
-| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen | `queue` |
-| **execute script** | führt das Skript aus (Skriptmodus) | `script`, und Skripte im Schema aktiviert |
 
-Eine Aktion, die die Zugangsdaten nicht nutzen können, ist deaktiviert, und ihr Tooltip sagt warum
+Eine Schaltfläche, die die Zugangsdaten nicht nutzen können, ist deaktiviert, und ihr Tooltip sagt warum
 (`„reader“ hat die Berechtigung queue nicht`). **plan**, **metadata**, **model**, **parameters** und **constraints**
-lesen nur den Text der Abfrage: Sie senden keine Daten und keine Optionen.
+lesen nur den Text der Abfrage: Sie senden keine Daten und keine Optionen. Eine davon zu wählen verliert die Zeilen der
+Ausführung nicht: **result** zeigt sie wieder.
 
 ## Das Ergebnis {#the-result}
 
-Der Status, die Operation, ihre Zeit, die Zeilen und die Größe; dann vier Ansichten:
+Was **result** (oder eine Ansicht) zeigt: der Status, die Operation, ihre Zeit, die Zeilen und die Größe; dann vier Ansichten:
 
 | Ansicht | Zeigt |
 | --- | --- |

@@ -173,3 +173,14 @@ when `connect()` gets none, and the URL can carry `?timeout=<ms>` and `?stage=<s
 is the same on every transport: `invalid`, `unauthorized`, `forbidden`, `not_found`, `unique`, `foreign_key`,
 `timeout`, `unavailable`, `truncated` (MCP, a list cut at `mcp.maxRows`), … Its [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) has the whole API and the codes.
 It replaces `@lambdaorm/client`, which is deprecated (its last version is 1.0.4).
+
+### The gateway, its types and its files {#gateway-files}
+
+Since 0.5.0, what the gateway 8 serves besides the queries: `gw.general.ping()`, `gw.general.schemas()` (on a connection to the root of the gateway, `http://localhost:8080`), `gw.schema.typings()` and `gw.files` (`list()`, `upload(entity, property, { name, type, size })`, `url(entity, property, key)`). Typings, schemas and the files are on REST and
+WebSocket; on MCP they fail with the code `unsupported` ([the operations](Clients.md#gateway-files)).
+
+```ts
+const pong = await gw.general.ping()                       // { message: 'pong', time }
+await writeFile('model.d.ts', await gw.schema.typings())    // the TypeScript declarations of the domain
+const files = await gw.files.list()                         // the properties that keep files
+```

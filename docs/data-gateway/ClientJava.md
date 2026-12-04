@@ -214,3 +214,14 @@ try (Subscription subscription = gw.subscribe(SubscribeTarget.entity("Orders"),
 	// …
 }
 ```
+
+### The gateway, its types and its files {#gateway-files}
+
+Since 0.4.0, what the gateway 8 serves besides the queries: `gw.general().ping()`, `gw.general().schemas()` (on a connection to the root of the gateway, `http://localhost:8080`), `gw.schema().typings()` and `gw.files()` (`list()`, `upload(entity, property, new FileUploadRequest(name, type, size))`, `url(entity, property, key)`). Typings, schemas and the files are on REST and
+WebSocket; on MCP they fail with the code `unsupported` ([the operations](Clients.md#gateway-files)).
+
+```java
+var pong = gw.general().ping();            // pong.message() == "pong"
+var typings = gw.schema().typings();       // the TypeScript declarations of the domain
+var files = gw.files().list();             // the properties that keep files
+```

@@ -163,3 +163,14 @@ recebe as [notificações](WebSocket.md#notifications):
 await using var subscription = await gw.SubscribeAsync(new SubscribeTarget { Entity = "Orders" },
     e => Console.WriteLine($"{e.Type} {e.Params["action"]}")); // na thread que lê o socket: não bloqueá-la
 ```
+
+### O gateway, seus tipos e seus arquivos {#gateway-files}
+
+Desde a 0.4.0, o que o gateway 8 serve além das consultas: `gw.General.PingAsync()`, `gw.General.SchemasAsync()` (numa conexão à raiz do gateway, `http://localhost:8080`), `gw.Schema.TypingsAsync()` e `gw.Files` (`ListAsync()`, `UploadAsync(entity, property, new FileUploadRequest { Name, Type, Size })`, `UrlAsync(entity, property, key)`). Os tipos, os esquemas e os arquivos estão em REST e
+WebSocket; em MCP falham com o código `unsupported` ([as operações](Clients.md#gateway-files)).
+
+```csharp
+var pong = await gw.General.PingAsync();           // pong.Message == "pong"
+var typings = await gw.Schema.TypingsAsync();      // as declarações TypeScript do domínio
+var files = await gw.Files.ListAsync();            // as propriedades que guardam arquivos
+```

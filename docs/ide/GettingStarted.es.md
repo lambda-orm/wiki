@@ -58,7 +58,7 @@ Customers
 ```
 
 El editor sugiere mientras escribes: después de `Customers.` las cláusulas, después de `p.` los campos y las
-relaciones. **execute** (Ctrl+Enter) la ejecuta; **table** muestra las filas como una tabla.
+relaciones. **run** (Ctrl+Enter) la ejecuta; **table** muestra las filas como una tabla.
 
 ![Una consulta y su resultado](images/ide-query.png)
 
@@ -74,7 +74,7 @@ Una pestaña nueva (**+**), luego **asistente**:
    `name`. Deja las líneas (`Orders.details`) con todos sus campos;
 4. **filtro:** `p.customer.country == 'Germany'`;
 5. **+ agregar un orden:** `orderDate`, **descendente**; **filas por página:** `20`;
-6. **crear la consulta**, luego **execute**.
+6. **crear la consulta**, luego **run**.
 
 Cada pedido viene con su cliente y sus líneas, cada línea con su producto. La página
 [Asistente de consultas](QueryWizard.md) explica cada paso.

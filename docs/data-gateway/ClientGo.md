@@ -179,3 +179,14 @@ if err != nil {
 }
 defer sub.Unsubscribe(ctx)
 ```
+
+### The gateway, its types and its files {#gateway-files}
+
+Since 0.4.0, what the gateway 8 serves besides the queries: `gw.General.Ping`, `gw.General.Schemas` (on a connection to the root of the gateway, `http://localhost:8080`), `gw.Schema.Typings` and `gw.Files` (`List`, `Upload(ctx, entity, property, gateway.FileUploadRequest{Name, Type, Size})`, `URL(ctx, entity, property, key)`). Typings, schemas and the files are on REST and
+WebSocket; on MCP they fail with the code `unsupported` ([the operations](Clients.md#gateway-files)).
+
+```go
+pong, err := gw.General.Ping(ctx)          // pong.Message == "pong"
+typings, err := gw.Schema.Typings(ctx)     // the TypeScript declarations of the domain
+files, err := gw.Files.List(ctx)           // the properties that keep files
+```

@@ -62,6 +62,18 @@ box.
 | **expressionFunction**, **transformationFunction** | **Definition**: its **Signature**, **Deterministic** on its right, and its **Body** (3xpr), which fills the window down to its bottom. **Tests**: each one with its **Name**, what it **Executes** (`geo.distance(1, 2)`), what it is **Expected** to give and a **Tolerance** |
 | **dialectFunction** | **Definition**: its **Signature** and **Deterministic**; its **Base** (3xpr of existing functions, checked, its parameters as variables: what it does on every dialect) and a card for each **Dialect** with its **Template**, which suggests `{param}` and `{param.property}`; **Add a dialect**, and × removes one. **Tests**, as an expression function's |
 
+**A query** (IDE 1.10.0, data-gateway 8.1): its **Body** completes as the [query editor](Queries.md#the-editor) does
+(the entities, their properties and relations, the clauses and the functions) and also the parameters of its
+signature. Its form has two tabs, **Definition** (the signature and the body) and **Run**: its **Data** (its parameters,
+as JSON), the **View** it runs with (the one of the session, or another of the credential's) and **Run**, which calls it
+by the name its signature says (`POST /{schema}/queries/{name}`, a [named query](../data-gateway/Rest.md#named-queries))
+and shows the result as the query editor does. It runs as saved: a new or changed query says `Save it to run it`.
+Before it is saved, its signature warns of what λORM 7 refuses: a result type that is not an entity of the domain, a
+namespace that is the name of an entity, an enum or `orm`, and types that are none of λORM's, the entities' or the
+enums'.
+
+![The tab Run of a query of a project](images/ide-app-query-run.png)
+
 The **signature** suggests the types of λORM, the entities, the abstract entities and the enums of the domain; one that
 can't be read says `Not a signature: [namespace.]name(param:type, …):type`.
 

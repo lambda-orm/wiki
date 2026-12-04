@@ -394,6 +394,7 @@ to upload and read.
 | `admin.enabled` | — | **removed in 4.0.0** (warned about and ignored): the [administration](Admin.md) is on when `transports.management` has a port |
 | `admin.allowAnonymous` | `false` | with `authentication: none`, anyone administers (local development only) |
 | `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | how long a command may take; the largest file written |
+| `admin.model` | `update` | 8.1.0: the `model.ts` of each workspace (`src/node/domain`, the one of `lambdaorm build`) kept in step with its domain, written each time a version of the schema starts: `update` rewrites the one there, `create` also writes it when there is none, `off` never. The repositories are not touched |
 | `runtime.transports` | `shared` | every transport in one edge worker; `thread` and `process` are warned about and run as `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | per worker |

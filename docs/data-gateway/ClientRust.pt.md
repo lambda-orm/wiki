@@ -176,3 +176,14 @@ let sub = gw
 // …
 sub.unsubscribe().await?;
 ```
+
+### O gateway, seus tipos e seus arquivos {#gateway-files}
+
+Desde a 0.4.0, o que o gateway 8 serve além das consultas: `gw.general().ping()`, `gw.general().schemas()` (numa conexão à raiz do gateway, `http://localhost:8080`), `gw.schema().typings()` e `gw.files()` (`list()`, `upload(entity, property, &FileUploadRequest { name, kind, size })`, `url(entity, property, key)`; `kind` é o tipo MIME, enviado como `type`). Os tipos, os esquemas e os arquivos estão em REST e
+WebSocket; em MCP falham com o código `unsupported` ([as operações](Clients.md#gateway-files)).
+
+```rust
+let pong = gw.general().ping().await?;          // pong.message == "pong"
+let typings = gw.schema().typings().await?;     // as declarações TypeScript do domínio
+let files = gw.files().list().await?;           // as propriedades que guardam arquivos
+```

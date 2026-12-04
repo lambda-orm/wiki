@@ -175,3 +175,14 @@ mesmo em todos os transportes: `invalid`, `unauthorized`, `forbidden`, `not_foun
 `timeout`, `unavailable`, `truncated` (MCP, uma lista cortada em `mcp.maxRows`), …
 Seu [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) tem toda a API e os códigos.
 Ele substitui o `@lambdaorm/client`, que está obsoleto (a sua última versão é a 1.0.4).
+
+### O gateway, seus tipos e seus arquivos {#gateway-files}
+
+Desde a 0.5.0, o que o gateway 8 serve além das consultas: `gw.general.ping()`, `gw.general.schemas()` (numa conexão à raiz do gateway, `http://localhost:8080`), `gw.schema.typings()` e `gw.files` (`list()`, `upload(entity, property, { name, type, size })`, `url(entity, property, key)`). Os tipos, os esquemas e os arquivos estão em REST e
+WebSocket; em MCP falham com o código `unsupported` ([as operações](Clients.md#gateway-files)).
+
+```ts
+const pong = await gw.general.ping()                       // { message: 'pong', time }
+await writeFile('model.d.ts', await gw.schema.typings())    // as declarações TypeScript do domínio
+const files = await gw.files.list()                         // as propriedades que guardam arquivos
+```

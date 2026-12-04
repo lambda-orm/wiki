@@ -216,3 +216,14 @@ try (Subscription subscription = gw.subscribe(SubscribeTarget.entity("Orders"),
 	// …
 }
 ```
+
+### Das Gateway, seine Typen und seine Dateien {#gateway-files}
+
+Seit 0.4.0 das, was das Gateway 8 neben den Abfragen bereitstellt: `gw.general().ping()`, `gw.general().schemas()` (über eine Verbindung zur Wurzel des Gateways, `http://localhost:8080`), `gw.schema().typings()` und `gw.files()` (`list()`, `upload(entity, property, new FileUploadRequest(name, type, size))`, `url(entity, property, key)`). Typings, Schemas und die Dateien gibt es über REST und
+WebSocket; über MCP schlagen sie mit dem Code `unsupported` fehl ([die Operationen](Clients.md#gateway-files)).
+
+```java
+var pong = gw.general().ping();            // pong.message() == "pong"
+var typings = gw.schema().typings();       // die TypeScript-Deklarationen der Domäne
+var files = gw.files().list();             // die Eigenschaften, die Dateien speichern
+```

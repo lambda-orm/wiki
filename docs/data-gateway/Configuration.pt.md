@@ -394,6 +394,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `admin.enabled` | — | **removida na 4.0.0** (avisada e ignorada): a [administração](Admin.md) fica ligada quando `transports.management` tem uma porta |
 | `admin.allowAnonymous` | `false` | com `authentication: none`, qualquer um administra (só desenvolvimento local) |
 | `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | quanto um comando pode demorar; o maior arquivo gravado |
+| `admin.model` | `update` | 8.1.0: o `model.ts` de cada workspace (`src/node/domain`, o do `lambdaorm build`) mantido em dia com seu domínio, escrito cada vez que uma versão do esquema inicia: `update` reescreve o que estiver lá, `create` também o escreve quando não há nenhum, `off` nunca. Os repositórios não são tocados |
 | `runtime.transports` | `shared` | todos os transportes em um único edge worker; `thread` e `process` geram um aviso e rodam como `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | por worker |

@@ -282,7 +282,8 @@ content:
 ```sh
 curl http://localhost:8080/queries -H "X-Api-Key: $KEY"
 # [{ "name": "Northwind.customersOf", "description": "…", "parameters": [{ "name": "country", "type": "string" }],
-#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }], "writes": false }]
+#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }],
+#    "signature": "Northwind.customersOf(country:string)", "entity": "Customers", "writes": false, "reads": ["Customers"] }]
 curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{ "data": { "country": "Germany" } }'
 ```
@@ -291,6 +292,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   Abfrage ohne Signatur, oder mit einer ohne Namespace, ist global: `customersOf`. Der Namespace ist frei (er muss nicht
   das Projekt sein), und ein Name kommt in der Anwendung nur einmal vor. In 7.x war er immer `<project>.<query>`; vor
   7.0.0 waren die Abfragen `application.queries`.
+- `GET /queries` liefert für jede ihre `parameters`, das `model` ihrer Zeilen, ob sie schreibt (`writes`) und was sie
+  liest (`reads`); seit 8.1.0 auch ihre `signature` und die `entity` ihrer Zeilen (die, von der ihr Rumpf ausgeht).
 - In der [Rolle des Aufrufers](Security.md#views): Eine Abfrage, die verwendet, was seine Rolle nicht hat, wird ihm
   nicht aufgelistet, und ihre Zeilen sind die seiner Rolle.
 - Sie läuft als `execute`: Eine Abfrage, die schreibt, benötigt `write`, und das [Audit](Security.md#audit) nennt ihren
