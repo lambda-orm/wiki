@@ -60,8 +60,8 @@ no banco.
 2. **Propriedades**: de cada entidade escolhida, suas colunas: **nova**, **difere** ou **já não está no banco** (sua
    propriedade). Cada uma pode ficar de fora; uma entidade nova e uma coluna nova podem ter outro nome que o do λORM
    (`legacy_notes` → `Notes`, `tax_id` → `vat`), e **Prefixo das tabelas** sai do nome de uma entidade nova
-   (`cmn_regions` → `Regions`). As propriedades cuja coluna já não está saem só quando todas as mudanças da entidade
-   são escolhidas. Sem colunas para escolher, este passo é pulado.
+   (`cmn_regions` → `Regions`). Uma coluna que já não está no banco, escolhida, tira sua propriedade do modelo; deixada
+   de fora, a propriedade fica. Sem colunas para escolher, este passo é pulado.
 3. **Revisão**: o diff do `lambdaORM.yaml` que vai escrever (mantendo seus comentários). Quando a regra do source no
    stage é `entity.in([...])`, **Adicionar as entidades novas à regra** as coloca nela; outra condição é mudada à mão
    ([Administração](Administration.md#the-diagram-of-a-stage)).

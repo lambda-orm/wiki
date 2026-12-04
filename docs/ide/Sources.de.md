@@ -63,9 +63,9 @@ nicht geschehen):
 2. **Eigenschaften**: von jeder gewählten Entität ihre Spalten: **neu**, **abweichend** oder **nicht mehr in der
    Datenbank** (ihre Eigenschaft). Jede kann weggelassen werden; eine neue Entität und eine neue Spalte können einen
    anderen Namen als den von λORM bekommen (`legacy_notes` → `Notes`, `tax_id` → `vat`), und **Präfix der Tabellen**
-   wird aus dem Namen einer neuen Entität entfernt (`cmn_regions` → `Regions`). Die Eigenschaften, deren Spalte nicht
-   mehr da ist, werden nur entfernt, wenn alle Änderungen der Entität gewählt sind. Ohne Spalten zur Auswahl wird
-   dieser Schritt übersprungen.
+   wird aus dem Namen einer neuen Entität entfernt (`cmn_regions` → `Regions`). Eine Spalte, die nicht mehr in
+   der Datenbank ist, entfernt gewählt ihre Eigenschaft aus dem Modell; weggelassen bleibt die Eigenschaft. Ohne
+   Spalten zur Auswahl wird dieser Schritt übersprungen.
 3. **Prüfung**: der Diff der `lambdaORM.yaml`, die geschrieben wird (mit ihren Kommentaren). Ist die Regel der
    Source in der Stage `entity.in([...])`, fügt **Die neuen Entitäten zur Regel hinzufügen** sie dort ein; eine andere
    Bedingung wird von Hand geändert ([Administration](Administration.md#the-diagram-of-a-stage)).

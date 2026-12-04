@@ -60,8 +60,8 @@ que lo que corre es lo que muestra. Una sentencia que puede perder datos se marc
 2. **Propiedades**: de cada entidad elegida, sus columnas: **nueva**, **difiere** o **ya no está en la base** (su
    propiedad). Cada una se puede dejar fuera; una entidad nueva y una columna nueva pueden llevar otro nombre que el de
    λORM (`legacy_notes` → `Notes`, `tax_id` → `vat`), y **Prefijo de las tablas** se quita del nombre de una entidad
-   nueva (`cmn_regions` → `Regions`). Las propiedades cuya columna ya no está se quitan solo cuando se eligen todos los
-   cambios de la entidad. Sin columnas que elegir, este paso se salta.
+   nueva (`cmn_regions` → `Regions`). Una columna que ya no está en la base, elegida, quita su propiedad del modelo;
+   dejada fuera, la propiedad se queda. Sin columnas que elegir, este paso se salta.
 3. **Revisión**: el diff del `lambdaORM.yaml` que va a escribir (conservando sus comentarios). Cuando la regla del
    source en el stage es `entity.in([...])`, **Agregar las entidades nuevas a la regla** las pone en ella; otra
    condición se cambia a mano ([Administración](Administration.md#the-diagram-of-a-stage)).

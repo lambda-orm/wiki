@@ -60,8 +60,8 @@ remove what is only in the database.
 2. **Properties**: of each entity chosen, its columns: **new**, **differs**, or **gone from the database** (its
    property). Each one can be left out; a new entity and a new column can be given another name than λORM's
    (`legacy_notes` → `Notes`, `tax_id` → `vat`), and **Prefix of the tables** is left out of the name of a new entity
-   (`cmn_regions` → `Regions`). The properties whose column is gone are taken out only when every change of the entity
-   is chosen. Without columns to choose, this step is skipped.
+   (`cmn_regions` → `Regions`). A column gone from the database, chosen, takes its property out of the model; left out,
+   the property stays. Without columns to choose, this step is skipped.
 3. **Review**: the diff of the `lambdaORM.yaml` it will write (keeping its comments). When the rule of the source in
    the stage is `entity.in([...])`, **Add the new entities to the rule** puts them in it; another condition is changed
    by hand ([Administration](Administration.md#the-diagram-of-a-stage)).
