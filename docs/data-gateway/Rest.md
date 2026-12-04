@@ -279,7 +279,8 @@ content:
 ```sh
 curl http://localhost:8080/queries -H "X-Api-Key: $KEY"
 # [{ "name": "Northwind.customersOf", "description": "…", "parameters": [{ "name": "country", "type": "string" }],
-#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }], "writes": false }]
+#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }],
+#    "signature": "Northwind.customersOf(country:string)", "entity": "Customers", "writes": false, "reads": ["Customers"] }]
 curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{ "data": { "country": "Germany" } }'
 ```
@@ -288,6 +289,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   without a signature, or with one without a namespace, is global: `customersOf`. The namespace is free (it doesn't
   have to be the project), and a name is once in the application. In 7.x it was always `<project>.<query>`; before
   7.0.0, the queries were `application.queries`.
+- `GET /queries` gives, for each one, its `parameters`, the `model` of its rows, whether it `writes` and what it
+  `reads`; since 8.1.0 also its `signature` and the `entity` of its rows (the one its body starts from).
 - In the [role of who calls](Security.md#views): a query that uses what its role doesn't have is not listed to it, and
   its rows are those of its role.
 - It runs as `execute`: a query that writes needs `write`, and the [audit](Security.md#audit) says its `name`.

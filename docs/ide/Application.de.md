@@ -64,6 +64,19 @@ es steht (`In crm / geo`). Es öffnet sich schreibgeschützt; **Bearbeiten** mac
 | **expressionFunction**, **transformationFunction** | **Definition**: ihre **Signatur**, **Deterministisch** rechts daneben, und ihr **Rumpf** (3xpr), der das Fenster bis unten füllt. **Tests**: jeder mit seinem **Namen**, dem, was er **Führt aus** (`geo.distance(1, 2)`), dem, was **Erwartet** wird, und einer **Toleranz** |
 | **dialectFunction** | **Definition**: ihre **Signatur** und **Deterministisch**; ihre **Basis** (3xpr aus vorhandenen Funktionen, geprüft, ihre Parameter als Variablen: was sie in jedem Dialekt tut) und eine Karte für jeden **Dialekt** mit seiner **Vorlage**, die `{param}` und `{param.eigenschaft}` vorschlägt; **Dialekt hinzufügen**, und × entfernt einen. **Tests**, wie die einer Ausdrucksfunktion |
 
+**Eine Abfrage** (IDE 1.10.0, data-gateway 8.1): Ihr **Rumpf** vervollständigt wie der [Abfrage-Editor](Queries.md#the-editor)
+(die Entitäten, ihre Eigenschaften und Beziehungen, die Klauseln und die Funktionen) und auch die Parameter ihrer
+Signatur. Ihr Formular hat zwei Tabs, **Definition** (die Signatur und der Rumpf) und **Ausführen**: ihre **Daten** (ihre
+Parameter, als JSON), die **Sicht** (View), mit der sie läuft (die der Sitzung oder eine andere der Anmeldedaten), und **Ausführen**,
+das sie über den Namen aufruft, den ihre Signatur nennt (`POST /{schema}/queries/{name}`, eine
+[benannte Abfrage](../data-gateway/Rest.md#named-queries)), und das Ergebnis zeigt, wie es der Abfrage-Editor tut. Sie
+läuft so, wie sie gespeichert ist: Eine neue oder geänderte Abfrage sagt `Speichern, um sie auszuführen`. Bevor sie gespeichert
+wird, warnt ihre Signatur vor dem, was λORM 7 ablehnt: ein Ergebnistyp, der keine Entität der Domäne ist, ein
+Namespace, der der Name einer Entität, eines Enums oder `orm` ist, und Typen, die weder die von λORM noch die der
+Entitäten noch die der Enums sind.
+
+![Der Tab Ausführen einer Abfrage eines Projekts](images/ide-app-query-run.png)
+
 Die **Signatur** schlägt die Typen von λORM, die Entitäten, die abstrakten Entitäten und die Enums der Domäne vor; eine,
 die nicht gelesen werden kann, sagt `Keine Signatur: [namespace.]name(param:typ, …):typ`.
 

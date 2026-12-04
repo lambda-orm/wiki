@@ -176,3 +176,14 @@ Verbindungszeichenfolge, wenn `connect()` keine erhält, und die URL kann `?time
 Die Fehler haben einen `code`, der auf jedem Transport gleich ist: `invalid`, `unauthorized`, `forbidden`, `not_found`,
 `unique`, `foreign_key`, `timeout`, `unavailable`, `truncated` (MCP, eine bei `mcp.maxRows` abgeschnittene Liste), … Sein [README](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) enthält die ganze API und
 die Codes. Er ersetzt `@lambdaorm/client`, das veraltet ist (seine letzte Version ist 1.0.4).
+
+### Das Gateway, seine Typen und seine Dateien {#gateway-files}
+
+Seit 0.5.0 das, was das Gateway 8 neben den Abfragen bereitstellt: `gw.general.ping()`, `gw.general.schemas()` (über eine Verbindung zur Wurzel des Gateways, `http://localhost:8080`), `gw.schema.typings()` und `gw.files` (`list()`, `upload(entity, property, { name, type, size })`, `url(entity, property, key)`). Typings, Schemas und die Dateien gibt es über REST und
+WebSocket; über MCP schlagen sie mit dem Code `unsupported` fehl ([die Operationen](Clients.md#gateway-files)).
+
+```ts
+const pong = await gw.general.ping()                       // { message: 'pong', time }
+await writeFile('model.d.ts', await gw.schema.typings())    // die TypeScript-Deklarationen der Domäne
+const files = await gw.files.list()                         // die Eigenschaften, die Dateien speichern
+```

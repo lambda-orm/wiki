@@ -282,12 +282,14 @@ Ver todas las [características](Features.md).
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | los esquemas por REST, MCP y WebSocket |
 | [IDE del Data Gateway](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [escritorio: Linux, Windows, macOS](ide/Download.md) | el IDE de los gateways: conexiones, explorador, consultas, diagramas, administración |
 | [Cliente de Node.js](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | el cliente de un Data Gateway: REST, WebSocket y MCP con una sola API |
+| [Clientes de Go, Rust, C#, Java](data-gateway/Clients.md) | el proxy de Go, crates.io, NuGet, Maven Central ([Descargas](Downloads.md#clients)) | el mismo cliente en cada lenguaje |
+| [dgw](data-gateway/Cli.md) | [binarios para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | la línea de comandos de un Data Gateway: terminales, scripts y pipelines |
 | [Componentes de UI](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | componentes de React: el editor de consultas, los resultados, el explorador y los diagramas |
 | [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | los contratos que comparten la librería, la CLI y el cliente de Node |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | el motor de expresiones sobre el que se construyen las consultas, los scripts y las reglas del esquema |
 
-El código fuente de la librería y la CLI está en
-[github.com/lambda-orm/core](https://github.com/lambda-orm/core); el Data Gateway, su cliente de Node, su IDE y
+Todo lo que se instala o descarga, en una página: [Descargas](Downloads.md). El código fuente de la librería y la CLI
+está en [github.com/lambda-orm/core](https://github.com/lambda-orm/core); el Data Gateway, sus clientes, `dgw`, su IDE y
 `@lambdaorm/ui` están en
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 

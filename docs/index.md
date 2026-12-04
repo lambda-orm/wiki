@@ -278,12 +278,14 @@ See all the [features](Features.md).
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | the schemas over REST, MCP and WebSocket |
 | [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [desktop: Linux, Windows, macOS](ide/Download.md) | the IDE of the gateways: connections, explorer, queries, diagrams, administration |
 | [Node.js client](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | the client of a Data Gateway: REST, WebSocket and MCP with one API |
+| [Go, Rust, C#, Java clients](data-gateway/Clients.md) | the Go proxy, crates.io, NuGet, Maven Central ([Downloads](Downloads.md#clients)) | the same client in each language |
+| [dgw](data-gateway/Cli.md) | [binaries for Linux, Windows, macOS](Downloads.md#dgw) · `go install` | the command line of a Data Gateway: terminals, scripts and pipelines |
 | [UI components](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | React components: the query editor, results, explorer and diagrams |
 | [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | the contracts shared by the library, the CLI and the Node client |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | the expression engine the queries, scripts and schema rules are built on |
 
-The source of the library and the CLI is in [github.com/lambda-orm/core](https://github.com/lambda-orm/core); the
-Data Gateway, its Node client, its IDE and `@lambdaorm/ui` are in
+Everything to install or download, in one page: [Downloads](Downloads.md). The source of the library and the CLI is in [github.com/lambda-orm/core](https://github.com/lambda-orm/core); the
+Data Gateway, its clients, `dgw`, its IDE and `@lambdaorm/ui` are in
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
 !!! note

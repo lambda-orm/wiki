@@ -165,3 +165,14 @@ Rest der API ist die von Node mit den Namen von .NET: `ExecuteScriptAsync`, `Exe
 await using var subscription = await gw.SubscribeAsync(new SubscribeTarget { Entity = "Orders" },
     e => Console.WriteLine($"{e.Type} {e.Params["action"]}")); // im Thread, der den Socket liest: nicht blockieren
 ```
+
+### Das Gateway, seine Typen und seine Dateien {#gateway-files}
+
+Seit 0.4.0 das, was das Gateway 8 neben den Abfragen bereitstellt: `gw.General.PingAsync()`, `gw.General.SchemasAsync()` (über eine Verbindung zur Wurzel des Gateways, `http://localhost:8080`), `gw.Schema.TypingsAsync()` und `gw.Files` (`ListAsync()`, `UploadAsync(entity, property, new FileUploadRequest { Name, Type, Size })`, `UrlAsync(entity, property, key)`). Typings, Schemas und die Dateien gibt es über REST und
+WebSocket; über MCP schlagen sie mit dem Code `unsupported` fehl ([die Operationen](Clients.md#gateway-files)).
+
+```csharp
+var pong = await gw.General.PingAsync();           // pong.Message == "pong"
+var typings = await gw.Schema.TypingsAsync();      // die TypeScript-Deklarationen der Domäne
+var files = await gw.Files.ListAsync();            // die Eigenschaften, die Dateien speichern
+```

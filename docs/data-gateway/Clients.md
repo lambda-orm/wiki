@@ -1,7 +1,8 @@
 # Clients
 
 A Data Gateway is plain HTTP, WebSocket and MCP: any language can call it. This page lists the clients made for it:
-the Node, Go, Rust, C# and Java clients, a generated client from its OpenAPI document, and an AI agent through MCP.
+the Node, Go, Rust, C# and Java clients, [`dgw`](Cli.md) (its command line, for terminals, scripts and pipelines), a
+generated client from its OpenAPI document, and an AI agent through MCP. Where to get each one: [Downloads](../Downloads.md#clients).
 
 ## Step by step {#step-by-step}
 
@@ -38,6 +39,40 @@ those of the gateway too: `view` and `stage`, [the role and the stage](Security.
 | Rust | `gw.execute(query, data, Some(&QueryOptions { include_null: Some(true), ..Default::default() })).await?` |
 | C# | `await gw.ExecuteAsync(query, data, new QueryOptions { IncludeNull = true })` |
 | Java | `gw.execute(query, data, new QueryOptions().includeNull(true))` |
+
+### The gateway, its schemas, its types and its files {#gateway-files}
+
+Since the clients 0.4.0 (Node 0.5.0) they also have what the gateway 8 serves besides the queries:
+
+| Operation | What it answers | Transports |
+| --- | --- | --- |
+| **ping** | `{ message: "pong", time }`: the gateway answers, without checking the schema | all (on MCP, MCP's own `ping`) |
+| **schemas** | the schemas of the gateway and their state (`path`, `status`, `since`, `restarts`, and why when it is not ready), on a connection to its root (`http://localhost:8080`, without the route of a schema) | REST, WebSocket |
+| **typings** | the TypeScript declarations of the domain of the schema, as text ([REST](Rest.md)) | REST, WebSocket |
+| **files** | the properties that keep files ([Files](Rest.md#files)): `list`, `upload` (a URL signed by the gateway to `PUT` the bytes of a file, with its `key`) and `url` (a signed URL to read one by its key) | REST, WebSocket |
+
+On MCP, schemas, typings and files fail with the code `unsupported`; a type of file the property doesn't take
+(`FileTypeError`, 415) is the code `invalid`.
+
+| Client | ping | schemas | typings | files |
+| --- | --- | --- | --- | --- |
+| Node | `gw.general.ping()` | `gw.general.schemas()` | `gw.schema.typings()` | `gw.files.list()`, `.upload(entity, property, { name, type, size })`, `.url(entity, property, key)` |
+| Go | `gw.General.Ping(ctx)` | `gw.General.Schemas(ctx)` | `gw.Schema.Typings(ctx)` | `gw.Files.List(ctx)`, `.Upload(ctx, entity, property, gateway.FileUploadRequest{…})`, `.URL(ctx, entity, property, key)` |
+| Rust | `gw.general().ping().await?` | `gw.general().schemas().await?` | `gw.schema().typings().await?` | `gw.files().list()`, `.upload(entity, property, &FileUploadRequest { name, kind, size })`, `.url(entity, property, key)` |
+| C# | `await gw.General.PingAsync()` | `await gw.General.SchemasAsync()` | `await gw.Schema.TypingsAsync()` | `gw.Files.ListAsync()`, `.UploadAsync(entity, property, new FileUploadRequest { Name, Type, Size })`, `.UrlAsync(entity, property, key)` |
+| Java | `gw.general().ping()` | `gw.general().schemas()` | `gw.schema().typings()` | `gw.files().list()`, `.upload(entity, property, new FileUploadRequest(name, type, size))`, `.url(entity, property, key)` |
+| dgw | `dgw ping` | `dgw schemas` | `dgw schema typings > model.d.ts` | `dgw files list`, `dgw files upload <entity> <property> <file>` (it also sends the bytes), `dgw files url <entity> <property> <key>` |
+
+An upload is two steps: the client asks the gateway for the URL (it checks the type and the size of the file against
+the storage of the property), then sends the bytes to the storage with a `PUT` to that URL, and the `key` it answered
+is what the property keeps:
+
+```ts
+const file = await readFile('chai.png')
+const upload = await gw.files.upload('Products', 'photo', { name: 'chai.png', type: 'image/png', size: file.length })
+await fetch(upload.url, { method: upload.method, body: file, headers: { 'Content-Type': 'image/png', ...upload.headers } })
+await gw.execute('Products.update(p => ({ photo: key })).filter(p => p.id == id)', { key: upload.key, id: 1 })
+```
 
 ## Node: @lambdaorm/data-gateway-client-node {#node}
 
@@ -85,6 +120,19 @@ is the same client in Java, on `java.net.http` and Jackson: the same connection 
 error codes, and the same conformance suite. It needs Java 17 or later.
 
 Step by step: [the Java client](ClientJava.md).
+
+## dgw: the command line {#dgw}
+
+[`dgw`](Cli.md) is the command line of the gateway, built on the Go client: one static binary for Linux, macOS and
+Windows ([Downloads](../Downloads.md#dgw)), with the same connection strings and error codes, its credential in the
+environment (`DATA_GATEWAY_URL`, `DATA_GATEWAY_API_KEY`, `DATA_GATEWAY_TOKEN`) or in a profile, and its output as JSON,
+YAML, a table, NDJSON or values for the shell. It passes the same conformance suite, each operation run as its command.
+
+```sh
+dgw x 'Products.filter(p => p.price > min).map(p => [p.name, p.price])' --var min=100 -o raw
+```
+
+Step by step: [the command line](Cli.md).
 
 ## Side by side {#side-by-side}
 

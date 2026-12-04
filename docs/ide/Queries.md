@@ -35,7 +35,7 @@ The editor knows the domain of the schema and λORM's language:
 
 - **Errors** marked in the text while typing: half a second after you stop, λORM reads the query in the gateway and
   marks where it fails (`entity Area not found`). It needs `read`.
-- **Ctrl+Enter** runs the main action: **execute** (or **execute script**).
+- **Ctrl+Enter** runs the main action: **run** (or **execute script**).
 
 ![Suggestions](images/ide-autocomplete.png)
 
@@ -54,6 +54,12 @@ Orders
 	.include(p => p.customer)
 	.page(1, 10)
 ```
+
+## data, options and execute {#the-tabs}
+
+Under the query, three tabs in a panel: **data**, **options** and **execute** (the one it opens on). The panel folds to
+its tabs (▾) and its height is dragged (or set with the arrow keys); the browser remembers both. A • on data or options
+says it has something.
 
 ## Data
 
@@ -84,26 +90,33 @@ An empty field is not sent. Options the form doesn't know are kept as they are i
 **topic** and **chunk**, next to the options, are those of **execute queued**: the topic of the queue, and the rows
 per message.
 
-## Actions
+## Execute {#execute}
 
-| Action | What it does | Needs |
+Since the IDE 1.10.0 the tab **execute** (it was **result**) has the actions of the query in one bar:
+**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. Left of the line, what executes
+the query; right of it, the views of the tab, each one what λORM says of the query when it is chosen.
+
+![The tab Execute](images/ide-query-execute.png)
+
+| Button | What it does | Needs |
 | --- | --- | --- |
+| **run** (Ctrl+Enter) | runs the query and shows its rows in **result** (it was **execute**) | `read`, or `write` for a query that writes |
+| **execute queued** | sends it to the queue of **topic**, to run later | `queue` |
+| **execute script** | runs the script (script mode; the only one there) | `script`, and scripts enabled in the schema |
+| **result** | the rows of the last run again, without running it | |
 | **plan** | the sentences it would run on each source, without running them | `read` |
 | **metadata** | what the query reads and gives: its fields, types and parameters | `read` |
 | **model** | the shape of its result | `read` |
-| **parameters** | its parameters; fills the data | `read` |
+| **parameters** | the parameters λORM says it asks for; it also completes **data** with them (without leaving this tab) | `read` |
 | **constraints** | the constraints it checks | `read` |
-| **execute** (Ctrl+Enter) | runs it | `read`, or `write` for a query that writes |
-| **execute queued** | sends it to the queue of **topic**, to run later | `queue` |
-| **execute script** | runs the script (script mode) | `script`, and scripts enabled in the schema |
 
-An action the credential can't use is disabled, and its tooltip says why (`"reader" has no queue permission`).
+A button the credential can't use is disabled, and its tooltip says why (`"reader" has no queue permission`).
 **plan**, **metadata**, **model**, **parameters** and **constraints** read only the text of the query: they send no
-data and no options.
+data and no options. Choosing one of them doesn't lose the rows of the run: **result** shows them again.
 
 ## The result {#the-result}
 
-The status, the operation, its time, the rows and the size; then four views:
+What **result** (or a view) shows: the status, the operation, its time, the rows and the size; then four views:
 
 | View | Shows |
 | --- | --- |

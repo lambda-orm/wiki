@@ -64,6 +64,18 @@ uma caixa maior.
 | **expressionFunction**, **transformationFunction** | **Definição**: a sua **Assinatura**, **Determinística** à direita, e o seu **Corpo** (3xpr), que preenche a janela até embaixo. **Testes**: cada um com o seu **Nome**, o que **Executa** (`geo.distance(1, 2)`), o que se **Espera** que dê e uma **Tolerância** |
 | **dialectFunction** | **Definição**: a sua **Assinatura** e **Determinística**; a sua **Base** (3xpr de funções existentes, verificado, os seus parâmetros como variáveis: o que faz em todo dialeto) e um cartão para cada **Dialeto** com o seu **Modelo**, que sugere `{param}` e `{param.propriedade}`; **Adicionar um dialeto**, e × remove um. **Testes**, como os de uma função de expressão |
 
+**Uma consulta** (IDE 1.10.0, data-gateway 8.1): o seu **Corpo** completa como o [editor de consultas](Queries.md#the-editor)
+faz (as entidades, as suas propriedades e relações, as cláusulas e as funções) e também os parâmetros da sua
+assinatura. O seu formulário tem duas abas, **Definição** (a assinatura e o corpo) e **Executar**: os seus **Dados** (os seus
+parâmetros, como JSON), a **Visão** com que roda (**a da sessão**, ou outra da credencial) e **Executar**, que a chama pelo nome
+que a sua assinatura diz (`POST /{schema}/queries/{name}`, uma [consulta nomeada](../data-gateway/Rest.md#named-queries))
+e mostra o resultado como o editor de consultas faz. Roda como foi salva: uma consulta nova ou alterada diz `Salve-a para executá-la`.
+Antes de ser salva, a sua assinatura avisa do que o λORM 7 recusa: um tipo de resultado que não é uma entidade do
+domínio, um namespace que é o nome de uma entidade, de um enum ou `orm`, e tipos que não são nenhum dos do λORM, das
+entidades ou dos enums.
+
+![A aba Executar de uma consulta de um projeto](images/ide-app-query-run.png)
+
 A **assinatura** sugere os tipos do λORM, as entidades, as entidades abstratas e os enums do domínio; uma que não pode
 ser lida diz `Não é uma assinatura: [namespace.]nome(param:tipo, …):tipo`.
 

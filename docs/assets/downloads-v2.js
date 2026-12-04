@@ -1,11 +1,13 @@
-// The downloads of the IDE page (docs/ide/index.md): the GitHub releases ide-v<version> of lambda-orm/data-gateway, read
-// by the browser (no file of them is in this wiki). The OS of the visitor is detected to recommend its download; every
+// The downloads of a page (docs/ide/Download.md, docs/Downloads.md): the GitHub releases of a repository whose tag
+// starts with a prefix (ide-v<version> of lambda-orm/data-gateway, the IDE; v<version> of lambda-orm/data-gateway-cli,
+// dgw), read by the browser (no file of them is in this wiki). Each element with the class ide-downloads is one list:
+// data-repo, data-tag-prefix, data-labels. The files are recognized by their name: the installers of the IDE
+// (AppImage, deb, exe, dmg) and the archives of a Go binary (<name>_<version>_<linux|darwin|windows>_<arch>.tar.gz/.zip). The OS of the visitor is detected to recommend its download; every
 // version is listed with its files for Linux, Windows and macOS. The texts come from the page (its language), in
 // data-labels. Without JavaScript, or if GitHub doesn't answer, the page still links to the releases.
 (function () {
 	'use strict'
-	var root = document.getElementById('ide-downloads')
-	if (!root) return
+	var init = function (root) {
 	var repo = root.getAttribute('data-repo') || 'lambda-orm/data-gateway'
 	var prefix = root.getAttribute('data-tag-prefix') || 'ide-v'
 	var labels = {}
@@ -17,7 +19,7 @@
 	}
 	var releasesUrl = 'https://github.com/' + repo + '/releases?q=' + encodeURIComponent(prefix) + '&expanded=true'
 	var latestUrl = 'https://github.com/' + repo + '/releases/latest'
-	var CACHE = 'ide-downloads-v1:' + repo
+	var CACHE = 'ide-downloads-v2:' + repo + ':' + prefix
 	var TEN_MINUTES = 10 * 60 * 1000
 
 	var escape = function (text) {
@@ -53,8 +55,11 @@
 	}
 
 	// the files of a release by platform and architecture, from their names (and their extension, else)
-	var SKIP = /\.blockmap$|latest[^/]*\.yml$|\.7z$/i
+	var SKIP = /\.blockmap$|latest[^/]*\.yml$|\.7z$|checksums[^/]*\.txt$/i
 	var platformOf = function (name) {
+		if (/[_-]darwin[_-]/i.test(name)) return 'mac'
+		if (/[_-]windows[_-]/i.test(name)) return 'win'
+		if (/[_-]linux[_-]/i.test(name)) return 'linux'
 		if (/\.dmg$|\.pkg$|-mac[^/]*\.zip$/i.test(name)) return 'mac'
 		if (/\.exe$|\.msi$|-win[^/]*\.zip$/i.test(name)) return 'win'
 		if (/\.AppImage$|\.deb$|\.rpm$|\.tar\.gz$/i.test(name)) return 'linux'
@@ -153,6 +158,12 @@
 			}
 			return undefined
 		}
+		if (!list.some(function (f) { return /^(dmg|exe|appimage)$/i.test(f.format) })) {
+			// the archives of a binary: the one of the architecture (x64 when the browser doesn't say it)
+			var archive = list.filter(function (f) { return f.arch === (arch || 'x64') })[0] || list[0]
+			if (os === 'mac' && !arch) return [list.filter(function (f) { return f.arch === 'arm64' })[0], list.filter(function (f) { return f.arch === 'x64' })[0]].filter(Boolean)
+			return [archive].filter(Boolean)
+		}
 		if (os === 'mac') return arch ? [pick('dmg', [arch])].filter(Boolean) : [pick('dmg', ['arm64']), pick('dmg', ['x64'])].filter(Boolean)
 		if (os === 'win') return [arch ? pick('exe', [arch, 'both']) : pick('exe', ['both', 'x64'])].filter(Boolean)
 		return [pick('appimage', [arch || 'x64', 'x64'])].filter(Boolean)
@@ -226,4 +237,6 @@
 	root.innerHTML = '<p class="ide-dl-muted">' + escape(t('loading')) + '</p>'
 	Promise.all([read(), detect()]).then(function (results) { render(results[0], results[1]) }, renderError)
 		.then(function () { root.removeAttribute('aria-busy') })
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('.ide-downloads'), init)
 })()

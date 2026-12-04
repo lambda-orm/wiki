@@ -280,7 +280,8 @@ content:
 ```sh
 curl http://localhost:8080/queries -H "X-Api-Key: $KEY"
 # [{ "name": "Northwind.customersOf", "description": "…", "parameters": [{ "name": "country", "type": "string" }],
-#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }], "writes": false }]
+#    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }],
+#    "signature": "Northwind.customersOf(country:string)", "entity": "Customers", "writes": false, "reads": ["Customers"] }]
 curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{ "data": { "country": "Germany" } }'
 ```
@@ -289,6 +290,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   sem assinatura, ou com uma sem namespace, é global: `customersOf`. O namespace é livre (não precisa ser o projeto), e
   um nome está uma só vez na aplicação. Na 7.x era sempre `<project>.<query>`; antes da 7.0.0, as consultas eram
   `application.queries`.
+- `GET /queries` dá, para cada uma, seus `parameters`, o `model` de suas linhas, se ela grava (`writes`) e o que
+  lê (`reads`); desde a 8.1.0 também sua `signature` e a `entity` de suas linhas (aquela da qual seu corpo parte).
 - No [papel de quem chama](Security.md#views): uma consulta que usa o que seu papel não tem não lhe é listada, e
   suas linhas são as do seu papel.
 - Executa como `execute`: uma consulta que grava precisa de `write`, e a [auditoria](Security.md#audit) informa seu `name`.

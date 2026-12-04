@@ -166,7 +166,7 @@ Orders
 	.page(1, 20)
 ```
 
-**execute** (Strg+Enter) führt sie aus. Jede Bestellung kommt mit ihrem `customer` und ihren `details`:
+**run** (Strg+Enter) führt sie aus. Jede Bestellung kommt mit ihrem `customer` und ihren `details`:
 
 ![Die Abfrage des Assistenten, ausgeführt](images/ide-wizard-result.png)
 

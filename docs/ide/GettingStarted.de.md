@@ -58,7 +58,7 @@ Customers
 ```
 
 Der Editor macht beim Tippen Vorschläge: nach `Customers.` die Klauseln, nach `p.` die Felder und Beziehungen.
-**execute** (Strg+Enter) führt sie aus; **table** zeigt die Zeilen als Tabelle.
+**run** (Strg+Enter) führt sie aus; **table** zeigt die Zeilen als Tabelle.
 
 ![Eine Abfrage und ihr Ergebnis](images/ide-query.png)
 
@@ -74,7 +74,7 @@ Ein neuer Tab (**+**), dann **Assistent**:
    und bei `Products` und hake `name` an. Lass die Positionen (`Orders.details`) mit all ihren Feldern;
 4. **Filter:** `p.customer.country == 'Germany'`;
 5. **+ Reihenfolge hinzufügen:** `orderDate`, **absteigend**; **Zeilen pro Seite:** `20`;
-6. **Abfrage erstellen**, dann **execute**.
+6. **Abfrage erstellen**, dann **run**.
 
 Jede Bestellung kommt mit ihrem Kunden und ihren Positionen, jede Position mit ihrem Produkt. Die Seite
 [Abfrage-Assistent](QueryWizard.md) erklärt jeden Schritt.

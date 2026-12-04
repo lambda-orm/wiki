@@ -19,8 +19,8 @@ extra_css:
   - assets/wiki-v6.css
 extra_javascript:
   - assets/wiki-v3.js
-  # the downloads of the IDE (docs/ide/Download.md): GitHub releases ide-v*, read by the browser
-  - assets/downloads-v1.js
+  # the downloads of the IDE and of dgw (docs/ide/Download.md, docs/Downloads.md): GitHub releases, read by the browser
+  - assets/downloads-v2.js
 
 plugins:
   - search
@@ -51,6 +51,8 @@ plugins:
           build: true
           site_description: λORM — ein ORM für Lambda-Abfragen über mehrere Datenbanken und das Data Gateway, das seine Schemas veröffentlicht
           nav_translations:
+            Downloads: Downloads
+            Command line (dgw): Kommandozeile (dgw)
             Home: Start
             Features: Funktionen
             Overview: Überblick
@@ -134,6 +136,8 @@ plugins:
           build: true
           site_description: λORM — un ORM de consultas lambda sobre varias bases de datos, y el Data Gateway que publica sus esquemas
           nav_translations:
+            Downloads: Descargas
+            Command line (dgw): Línea de comandos (dgw)
             Home: Inicio
             Features: Características
             Overview: Introducción
@@ -220,6 +224,8 @@ plugins:
             locale: pt_BR
           site_description: λORM — um ORM de consultas lambda sobre vários bancos de dados, e o Data Gateway que publica seus esquemas
           nav_translations:
+            Downloads: Downloads
+            Command line (dgw): Linha de comando (dgw)
             Home: Início
             Features: Recursos
             Overview: Visão geral
@@ -314,6 +320,7 @@ nav:
   - Home:
       - index.md
       - Features: Features.md
+      - Downloads: Downloads.md
       - Labs: labs/index.md
   - Data Gateway:
       - Overview: data-gateway/index.md
@@ -333,6 +340,7 @@ nav:
           - Rust: data-gateway/ClientRust.md
           - 'C#': data-gateway/ClientCSharp.md
           - Java: data-gateway/ClientJava.md
+          - Command line (dgw): data-gateway/Cli.md
       - Operations: data-gateway/Operations.md
       - Change log: data-gateway/CHANGELOG.md
   - Data Gateway IDE:

@@ -36,7 +36,7 @@ El editor conoce el dominio del esquema y el lenguaje de λORM:
 
 - **Errores** marcados en el texto mientras escribes: medio segundo después de que te detienes, λORM lee la consulta en
   el gateway y marca dónde falla (`entity Area not found`). Necesita `read`.
-- **Ctrl+Enter** ejecuta la acción principal: **execute** (o **execute script**).
+- **Ctrl+Enter** ejecuta la acción principal: **run** (o **execute script**).
 
 ![Sugerencias](images/ide-autocomplete.png)
 
@@ -55,6 +55,12 @@ Orders
 	.include(p => p.customer)
 	.page(1, 10)
 ```
+
+## datos, opciones y ejecutar {#the-tabs}
+
+Debajo de la consulta, tres pestañas en un panel: **datos**, **opciones** y **ejecutar** (la que abre). El panel se
+pliega a sus pestañas (▾) y su altura se arrastra (o se ajusta con las flechas del teclado); el navegador recuerda
+ambas. Un • en datos u opciones dice que tiene algo.
 
 ## Datos {#data}
 
@@ -85,26 +91,35 @@ Un campo vacío no se envía. Las opciones que el formulario no conoce se conser
 **tópico** y **lote**, junto a las opciones, son los de **execute queued**: el tópico de la cola, y las filas por
 mensaje.
 
-## Acciones {#actions}
+## Ejecutar {#execute}
 
-| Acción | Qué hace | Necesita |
+Desde el IDE 1.10.0 la pestaña **ejecutar** (antes **result**) tiene las acciones de la consulta en una barra:
+**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. A la izquierda de la línea, lo que
+ejecuta la consulta; a su derecha, las vistas de la pestaña, cada una lo que λORM dice de la consulta cuando se elige.
+
+![La pestaña Ejecutar](images/ide-query-execute.png)
+
+| Botón | Qué hace | Necesita |
 | --- | --- | --- |
+| **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas en **result** (antes era **execute**) | `read`, o `write` para una consulta que escribe |
+| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después | `queue` |
+| **execute script** | ejecuta el script (modo script; el único allí) | `script`, y los scripts habilitados en el esquema |
+| **result** | las filas de la última ejecución otra vez, sin ejecutarla | |
 | **plan** | las sentencias que ejecutaría en cada source, sin ejecutarlas | `read` |
 | **metadata** | lo que la consulta lee y devuelve: sus campos, tipos y parámetros | `read` |
 | **model** | la forma de su resultado | `read` |
-| **parameters** | sus parámetros; llena los datos | `read` |
+| **parameters** | los parámetros que λORM dice que pide; también completa **datos** con ellos (sin salir de esta pestaña) | `read` |
 | **constraints** | las restricciones que verifica | `read` |
-| **execute** (Ctrl+Enter) | la ejecuta | `read`, o `write` para una consulta que escribe |
-| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después | `queue` |
-| **execute script** | ejecuta el script (modo script) | `script`, y los scripts habilitados en el esquema |
 
-Una acción que la credencial no puede usar está deshabilitada, y su tooltip dice por qué
+Un botón que la credencial no puede usar está deshabilitado, y su tooltip dice por qué
 (`"reader" no tiene el permiso queue`). **plan**, **metadata**, **model**, **parameters** y **constraints** leen solo
-el texto de la consulta: no envían datos ni opciones.
+el texto de la consulta: no envían datos ni opciones. Elegir uno de ellos no pierde las filas de la ejecución:
+**result** las muestra otra vez.
 
 ## El resultado {#the-result}
 
-El estado, la operación, su tiempo, las filas y el tamaño; luego cuatro vistas:
+Lo que muestra **result** (o una vista): el estado, la operación, su tiempo, las filas y el tamaño; luego cuatro
+vistas:
 
 | Vista | Muestra |
 | --- | --- |

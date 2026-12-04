@@ -2,6 +2,15 @@
 
 The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway).
 
+### 8.1.0 (2026-12-04)
+
+- **`admin.model`** ([configuration](Configuration.md#reference)): the `model.ts` of each workspace (`src/node/domain`,
+  the one of `lambdaorm build`) kept in step with the domain of its schema. Each time a version of the schema starts,
+  the gateway generates it from the domain it serves and writes it if it changed: `update` (the default) rewrites the
+  one there, `create` also writes it when there is none, `off` never. A version that doesn't start changes nothing.
+- **[`GET /queries`](Rest.md#named-queries)** also gives the `signature` of a query and the `entity` of its rows, as
+  the [IDE](../ide/index.md) 1.10.0 uses them to complete and run a query of a project.
+
 ### 8.0.0 (2026-12-04)
 
 **Breaking (λORM 7):** a query, a script or a function is called by the name its signature says, `[namespace.]name`,

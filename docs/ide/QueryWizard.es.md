@@ -159,7 +159,7 @@ Orders
 	.page(1, 20)
 ```
 
-**execute** (Ctrl+Enter) la ejecuta. Cada pedido viene con su `customer` y sus `details`:
+**run** (Ctrl+Enter) la ejecuta. Cada pedido viene con su `customer` y sus `details`:
 
 ![La consulta del asistente, ejecutada](images/ide-wizard-result.png)
 

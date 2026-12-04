@@ -64,6 +64,18 @@ carpetas, dónde está (`En crm / geo`). Se abre en solo lectura; **Editar** lo 
 | **expressionFunction**, **transformationFunction** | **Definición**: su **Firma**, **Determinista** a su derecha, y su **Cuerpo** (3xpr), que llena la ventana hasta abajo. **Tests**: cada uno con su **Nombre**, lo que **Ejecuta** (`geo.distance(1, 2)`), lo que se **Espera** que dé y una **Tolerancia** |
 | **dialectFunction** | **Definición**: su **Firma** y **Determinista**; su **Base** (3xpr de funciones existentes, comprobado, sus parámetros como variables: lo que hace en todo dialecto) y una tarjeta por cada **Dialecto** con su **Plantilla**, que sugiere `{param}` y `{param.propiedad}`; **Agregar un dialecto**, y × quita uno. **Tests**, como los de una función de expresión |
 
+**Una consulta** (IDE 1.10.0, data-gateway 8.1): su **Cuerpo** completa como lo hace el [editor de consultas](Queries.md#the-editor)
+(las entidades, sus propiedades y relaciones, las cláusulas y las funciones) y también los parámetros de su firma. Su
+formulario tiene dos pestañas, **Definición** (la firma y el cuerpo) y **Ejecutar**: sus **Datos** (sus parámetros, como
+JSON), la **Vista** con que se ejecuta (la de la sesión, u otra de la credencial) y **Ejecutar**, que la llama por el
+nombre que dice su firma (`POST /{schema}/queries/{name}`, una [consulta con nombre](../data-gateway/Rest.md#named-queries))
+y muestra el resultado como lo hace el editor de consultas. Se ejecuta tal como está guardada: una consulta nueva o
+cambiada dice `Guardala para ejecutarla`. Antes de guardarla, su firma avisa de lo que λORM 7 rechaza: un tipo de
+resultado que no es una entidad del dominio, un namespace que es el nombre de una entidad, un enum u `orm`, y tipos que
+no son de λORM, ni de las entidades, ni de los enums.
+
+![La pestaña Ejecutar de una consulta de un proyecto](images/ide-app-query-run.png)
+
 La **firma** sugiere los tipos de λORM, las entidades, las entidades abstractas y los enums del dominio; una que no se
 puede leer dice `No es una firma: [namespace.]nombre(param:tipo, …):tipo`.
 

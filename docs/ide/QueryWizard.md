@@ -157,7 +157,7 @@ Orders
 	.page(1, 20)
 ```
 
-**execute** (Ctrl+Enter) runs it. Each order comes with its `customer` and its `details`:
+**run** (Ctrl+Enter) executes it. Each order comes with its `customer` and its `details`:
 
 ![The query of the wizard, executed](images/ide-wizard-result.png)
 

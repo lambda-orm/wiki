@@ -402,6 +402,7 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `admin.enabled` | — | **in 4.0.0 entfernt** (mit Warnung ignoriert): die [Administration](Admin.md) ist aktiv, wenn `transports.management` einen Port hat |
 | `admin.allowAnonymous` | `false` | mit `authentication: none` administriert jeder (nur lokale Entwicklung) |
 | `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | wie lange ein Befehl dauern darf; die größte geschriebene Datei |
+| `admin.model` | `update` | 8.1.0: das `model.ts` jedes Workspaces (`src/node/domain`, das von `lambdaorm build`), mit seiner Domäne im Einklang gehalten, geschrieben jedes Mal, wenn eine Version des Schemas startet: `update` schreibt das vorhandene neu, `create` schreibt es auch, wenn keines da ist, `off` nie. Die Repositories werden nicht angetastet |
 | `runtime.transports` | `shared` | alle Transporte in einem Edge-Worker; `thread` und `process` werden gemeldet und laufen als `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | pro Worker |

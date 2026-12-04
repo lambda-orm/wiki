@@ -394,6 +394,7 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `admin.enabled` | — | **eliminada en 4.0.0** (se avisa y se ignora): la [administración](Admin.md) está activa cuando `transports.management` tiene un puerto |
 | `admin.allowAnonymous` | `false` | con `authentication: none`, cualquiera administra (solo desarrollo local) |
 | `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | cuánto puede tardar un comando; el archivo más grande que se escribe |
+| `admin.model` | `update` | 8.1.0: el `model.ts` de cada workspace (`src/node/domain`, el de `lambdaorm build`) mantenido al día con su dominio, escrito cada vez que arranca una versión del esquema: `update` reescribe el que hay, `create` también lo escribe cuando no hay ninguno, `off` nunca. Los repositorios no se tocan |
 | `runtime.transports` | `shared` | todos los transportes en un worker edge; `thread` y `process` se avisan y corren como `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | por worker |
