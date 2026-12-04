@@ -13,13 +13,13 @@ ações dos papéis de um esquema; `schema.admin` é dos papéis de administraç
 
 | Permissão | Permite, na IDE |
 | --- | --- |
-| `config.read` | a linha **config** do explorador (o `lambdaORM.yaml` inteiro, sem segredos); as **Informações** e o **Histórico** de um esquema |
-| `config.write` | **Editar** no YAML e nas **Informações**; **pull**, **introspect** e **incorporate** |
+| `config.read` | a linha **config** de **infrastructure → out** (o `lambdaORM.yaml` inteiro, sem segredos, e o arquivo de cada projeto da application); as **Informações** e o **Histórico** de um esquema |
+| `config.write` | **Editar** no YAML (o `lambdaORM.yaml`, o arquivo de um projeto) e nas **Informações**; **pull**, **introspect**, **incorporate** e o comando **test** |
 | `domain.read` / `domain.write` | os formulários das entidades, abstratas e enums; com write, o seu **+**, **Editar**, **Renomear** e **Remover** |
-| `infrastructure.read` / `infrastructure.write` | a linha **infrastructure**: mappings, sources, stages, views e os seus roles, **Variáveis (.env)**; com write, o seu **+**, **Editar**, **Renomear** e **Remover**, e os valores das variáveis |
-| `application.read` / `application.write` | a linha **application**; com write, o seu **Editar** |
-| `state.read` | a linha **Estado** (os arquivos de `data/`) |
-| `sourceCode.read` / `sourceCode.write` | a linha **Código-fonte**; com write, **build**, e gerar de novo ou excluir um código |
+| `infrastructure.read` / `infrastructure.write` | em **infrastructure**, as **views** e os seus roles (em **in**), os **mappings**, **sources**, **stages** e **variáveis (.env)** (em **out**); com write, o seu **+**, **Editar**, **Renomear** e **Remover**, e os valores das variáveis |
+| `application.read` / `application.write` | a linha **application**, os seus projetos e os seus elementos ([Aplicação](Application.md)); com write, o seu **Editar**, o seu **+**, os formulários dos elementos (**Editar**, **Renomear**, **Excluir**) |
+| `state.read` | a linha **state** de **infrastructure → in** (os arquivos de `data/`) |
+| `sourceCode.read` / `sourceCode.write` | a linha **source code** de **infrastructure → in**; com write, **build**, e gerar de novo ou excluir um código |
 | `ddl` | **push**, **drop**, **migrate** (e **incorporate**, com `config.write` e `stage.import`) |
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; salvar no [workbench](Projects.md) do gateway |
@@ -64,6 +64,7 @@ desativado.
 | **migrations** | o histórico das migrations do stage (data-gateway 4.1.0): versão, source, aplicada ou desfeita, quando e quem; **voltar aqui** em uma versão aplicada executa **migrate** | executa na hora |
 | **migrate…** | volta a uma versão: o desfazer de cada migration posterior | mostra as sentenças do desfazer, por migration |
 | **seed…** | insere as linhas dos arquivos de seed do stage que ainda não estão lá (data-gateway 4.1.0) | mostra os seus arquivos |
+| **test** | executa os testes das funções dos projetos da application (IDE 1.8.0): cada função em cada dialeto, **passou** ou **falhou** com o seu erro ([Aplicação](Application.md#tests)) | executa na hora |
 | **version** | as versões do λORM no gateway | executa na hora |
 
 Para executar um comando que mostra antes o que vai fazer:
@@ -96,8 +97,10 @@ aba **Histórico** ([Entidades](Entities.md#history)). O gateway o guarda desde 
 
 ## O YAML {#the-yaml}
 
-**config** abre o `lambdaORM.yaml` do esquema em um editor que o verifica enquanto você digita (`3 erros`,
-`2 avisos`, `Válido`), com as sugestões do seu esquema. **Editar**, depois **Salvar** (Ctrl+S): `Salvo: a gateway
+**infrastructure → out → config** tem o `lambdaORM.yaml` do esquema e o arquivo de cada projeto da sua application
+(`projects/crm.yaml`, data-gateway 8.0). O `lambdaORM.yaml` abre em um editor que o verifica enquanto você digita
+(`3 erros`, `2 avisos`, `Válido`), com as sugestões do seu esquema e, sobre um nome, a sua ajuda
+([A ajuda do editor](Application.md#the-help-of-the-editor)); o arquivo de um projeto é editado do mesmo jeito. **Editar**, depois **Salvar** (Ctrl+S): `Salvo: a gateway
 recarrega o esquema`; **Cancelar** descarta as alterações. Um esquema com erros não é salvo. Os segredos nunca são
 mostrados: as conexões estão nas variáveis ([abaixo](#variables)).
 
@@ -105,6 +108,21 @@ Se outra pessoa salvou uma versão nova enquanto você editava, as duas são mos
 **O seu**, com quem a alterou e quando: **Salvar o meu por cima**, ou **Usar o da gateway**.
 
 ![O YAML do esquema](images/ide-schema-yaml.png)
+
+Desde a IDE 1.9.0 um editor de YAML preenche a aba até o fundo da janela (uma só rolagem, a do editor), e tem uma
+barra de ferramentas acima:
+
+| Botão | Faz |
+| --- | --- |
+| **Expandir tudo**, **Recolher tudo** | expande ou recolhe todos os blocos |
+| **1** a **5** | recolhe até esse nível |
+| **Desfazer**, **Refazer** (Ctrl+Z, Ctrl+Y) | enquanto é editado |
+| **Localizar / substituir** (Ctrl+F) | só localizar, quando é somente leitura |
+| **Copiar tudo** | copia todo o texto |
+| **Números de linha** | os mostra ou oculta |
+| **Visão geral** | todo o texto em miniatura à direita, como o outline de um diagrama |
+| **Quebrar as linhas longas** | as quebra, ou não |
+| **Formatar** (Shift+Alt+F) | enquanto é editado: o escreve bem, mantendo os seus comentários |
 
 ## Formulários {#forms}
 
@@ -120,7 +138,7 @@ do arquivo. Se outra pessoa alterou o elemento enquanto isso, o formulário diz 
 | **Entidade** | extends, abstract, view, primaryKey, uniqueKey; depois as abas **Propriedades** (name, type, length, required, autoIncrement, default, enum, expressions), **Relações** (name, type, from, entity, to, target, weak), **Índices** (name, fields) e **Restrições** (message, condition), cada uma com quantos tem |
 | **Enum** | os seus valores (name, value) |
 | **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
-| **Mapping** | extends; o nome de cada entidade no banco de dados |
+| **Mapping** | extends (um mapping, ou vários separados por vírgulas); o nome de cada entidade no banco de dados |
 | **Stage** | as suas sources em ordem, cada uma com uma condição: a primeira cuja condição é verdadeira fica com a sentença; uma última sem condição fica com o resto |
 | **View** | pii (mask, hash, exclude); as suas entidades e propriedades ([abaixo](#views-and-roles)) |
 | **Role** | extends (outro role da view); o que lê e escreve de cada entidade e propriedade ([abaixo](#views-and-roles)) |
@@ -138,26 +156,43 @@ adiciona uma.
 
 ![Um stage](images/ide-schema-stage.png)
 
-**application** é editado como YAML (as suas tarefas de início e listeners).
+**application** abre como YAML, somente leitura até **Editar**; os seus projetos e os seus elementos, cada um com um
+formulário, estão na árvore ([Aplicação](Application.md)).
+
+## Mappings {#mappings}
+
+Um clique em um mapping em **infrastructure → out → mappings** abre a sua vista, em três abas, cada uma com o seu ícone:
+
+- **Config** (a primeira, e onde abre): o mapping como o `lambdaORM.yaml` o tem, em YAML. **Editar** o edita ali mesmo,
+  e **Salvar** o salva com a versão lida; o seu nome continua o mesmo (é renomeado pela árvore).
+- **Lista (n)** (antes da IDE 1.9.0, **Entidades**): as suas entidades, cada uma com a sua tabela e, expandida, as suas
+  propriedades com as suas colunas e o seu tipo no banco de dados; um filtro (`Filtrar: entidade, tabela, propriedade,
+  coluna`).
+- **Diagrama**: as suas tabelas; cada caixa diz a entidade e a sua tabela, cada linha a propriedade e a sua coluna.
+
+Em **Lista** e **Diagrama**, **Editar** abre o seu [formulário](#forms).
 
 ## Views e roles {#views-and-roles}
 
-**infrastructure → Views** lista as [views](../schema/Views.md) do esquema, cada uma com as suas **Entidades** (como a
+**infrastructure → in → views** lista as [views](../schema/Views.md) do esquema, cada uma com as suas **Entidades** (como a
 view as lista: um nome, um padrão com `*`, `+ childs`, `· filter`) e os seus **Roles** ([roles](../schema/Roles.md)).
 Um clique no nome de uma view ou de um role abre o seu formulário; a sua seta o expande.
 
-O formulário de uma view e o de um role têm duas abas: **Diagrama** (a primeira) e **Entidades (n)**.
+Desde a IDE 1.9.0 o formulário de uma view e o de um role têm três abas, cada uma com o seu ícone, e abrem na
+primeira: **Config**, **Lista (n)** (era **Entidades (n)**) e **Diagrama**. **Editar** edita na aba em que está: o
+YAML, a lista ou o diagrama.
 
-- **Diagrama**: as entidades da view ou do role como caixas, com uma marca em cada propriedade (as que tem); o **+**
-  de uma caixa adiciona as suas entidades relacionadas (em uma view, os seus childs de uma vez), o seu **×** a tira;
-  **Adicionar uma entidade** adiciona uma do domínio. Ocupa o espaço da aba. As entidades que um padrão (`Case*`) ou os
-  `childs` de outra trazem também são desenhadas, com uma borda tracejada e o que as traz no seu cabeçalho; só um
-  padrão que não encontra nenhuma entidade é listado à parte. As linhas não mostram tipos: uma propriedade tem
-  `readExp` ao lado quando tem um, e o cabeçalho de cada entidade diz o que a view ou o role diz dela: um role
-  `write`, `readExp`, `writeExp`; uma view `filter`.
-- **Entidades (n)**: o mesmo como lista: **name**, depois em uma view **childs** e **filter**, em um role **read**,
+- **Config**: a view ou o role em YAML, como está sendo editado; o seu nome continua o mesmo (é renomeado pela árvore).
+- **Lista (n)**: as suas entidades: **name**, depois em uma view **childs** e **filter**, em um role **read**,
   **write**, **readExp** e **writeExp**, e **Campos** (`todos os seus campos`, ou os que tem). **Adicionar uma
   entidade** aceita um nome do domínio ou um padrão (`Customer*`).
+- **Diagrama**: as entidades da view ou do role como caixas, com uma marca em cada propriedade (as que tem); o **+**
+  de uma caixa adiciona as suas entidades relacionadas (em uma view, os seus childs de uma vez), o seu **×** a tira;
+  **Adicionar uma entidade** adiciona uma do domínio. Preenche a aba até embaixo. As entidades que um padrão (`Case*`)
+  ou os `childs` de outra trazem também são desenhadas, com uma borda tracejada e o que as traz no seu cabeçalho; só
+  um padrão que não encontra nenhuma entidade é listado à parte. As linhas não mostram tipos: uma propriedade tem
+  `readExp` ao lado quando tem um, e o cabeçalho de cada entidade diz o que a view ou o role diz dela: um role
+  `write`, `readExp`, `writeExp`; uma view `filter`.
 
 Um clique em uma entidade (o seu cabeçalho, a sua linha) ou em uma propriedade a mostra à direita, em uma grade de
 propriedades (**O escolhido**): **»** a recolhe, **«** a abre de novo, e a sua borda esquerda é arrastada para mudar a
@@ -175,7 +210,7 @@ view, **Propriedade nova** abaixo deles adiciona uma que não é do domínio. Tu
 
 ## O diagrama de um stage {#the-diagram-of-a-stage}
 
-O ◇ de um stage no explorador abre **Stage nome**: o **Data Gateway** e, abaixo dele, cada source do stage na sua
+O ◇ de um stage no explorador (**infrastructure → out → stages**) abre **Stage nome**: o **Data Gateway** e, abaixo dele, cada source do stage na sua
 ordem, com o seu dialeto, o seu mapping e as tabelas que vivem nela (nomeadas pelo seu mapping), e as tabelas cujas
 leituras ou escritas ela recebe enquanto vivem em outra source (uma réplica para leitura). Um clique na seta de uma
 source mostra a sua condição abaixo, com as cores do editor; uma entidade que nenhuma source recebe é indicada acima do
@@ -192,7 +227,7 @@ arrastadas para onde você quiser (várias selecionadas de uma vez). **Salvar** 
 
 ## Variáveis (.env) {#variables}
 
-**infrastructure → Variáveis (.env)**: as variáveis do `.env` do workspace, cada uma **definida** ou **não está no
+**infrastructure → out → variáveis (.env)**: as variáveis do `.env` do workspace, cada uma **definida** ou **não está no
 .env**, e onde é usada. Os seus valores nunca são mostrados. Com `infrastructure.write`, **Valor novo** e **Definir**,
 **Remover**, e **Adicionar** uma nova; alterá-las recarrega o esquema. Uma variável também pode vir da configuração ou
 do ambiente do gateway.
@@ -201,19 +236,20 @@ do ambiente do gateway.
 
 ## Estado {#state}
 
-**Estado → data** lista os arquivos de `data/` do workspace (os exports salvos ali, os dados dos stages): cada um abre
+**infrastructure → in → state → data** lista os arquivos de `data/` do workspace (os exports salvos ali, os dados dos stages): cada um abre
 somente leitura, com as cores do seu tipo.
 
 ## Código-fonte {#source-code}
 
-**Código-fonte** lista o código gerado a partir do domínio, um nó para cada código em `src/`, nomeado pela sua
-linguagem e, para um build do gateway, a sua pasta (`TypeScript · node`, `TypeScript · client-node`); os seus arquivos
+**infrastructure → in → source code** lista o código gerado a partir do domínio, um nó para cada código em `src/`,
+nomeado pela sua linguagem e, para um build do gateway, a sua pasta (`TypeScript · node`); os seus arquivos
 abrem somente leitura. Cada nó tem ⤓ **Baixar como .zip**, ↻ **Gerar de novo** e 🗑 **Excluir** (com confirmação: os
 seus arquivos se vão, também os repositórios escritos à mão).
 
-**build** (o </> de **Código-fonte**, ou **build…** na aba do esquema; com `sourceCode.write`) pede:
+**build** (o </> de **source code**, ou **build…** na aba do esquema; com `sourceCode.write`) pede:
 
-- a linguagem: `node` (`@lambdaorm/lib`) ou `client-node` (`@lambdaorm/client`);
+- a linguagem: `node` (`@lambdaorm/lib`), a única desde a IDE 1.8.0 (`client-node`, o código para `@lambdaorm/client`,
+  não existe mais);
 - **O que gera**: o **modelo** (`-m`, reescrito) e os **repositórios** (`-r`; um que já existe fica), pelo menos um;
 - depois **Baixar .zip**, ou **Gravar em src/ do workspace**, que lista os arquivos criados e atualizados.
 

@@ -261,34 +261,42 @@ execution ends.
 
 ### Named queries {#named-queries}
 
-Since data-gateway 4.1.0. The queries of the application declared in the schema with a name
-([`application.queries`](../usage/TypedQueries.md)) are served by their name: a client (or an agent) uses a curated
-query instead of writing its own, and never sees its text.
+Since data-gateway 4.1.0. The queries of the [projects of the application](../schema/SchemaDefinition-Application.md#queries)
+(`type: query`) are served by their name: a client (or an agent) uses a curated query instead of writing its own, and
+never sees its text.
 
 ```yaml
-# lambdaORM.yaml
-application:
-  queries:
-    - name: customersOf
-      description: the customers of a country, by their id
-      query: 'Customers.filter(p => p.country == country).map(p => [p.id, p.city]).sort(p => p.id)'
+# projects/northwind.yaml (application.projects of the lambdaORM.yaml)
+name: Northwind
+content:
+  - name: customersOf
+    type: query
+    signature: Northwind.customersOf(country:string)
+    description: the customers of a country, by their id
+    body: Customers.filter(p => p.country == country).map(p => [p.id, p.city]).sort(p => p.id)
 ```
 
 ```sh
 curl http://localhost:8080/queries -H "X-Api-Key: $KEY"
-# [{ "name": "customersOf", "description": "…", "parameters": [{ "name": "country", "type": "string" }],
+# [{ "name": "Northwind.customersOf", "description": "…", "parameters": [{ "name": "country", "type": "string" }],
 #    "model": [{ "name": "id", "type": "string" }, { "name": "city", "type": "string" }], "writes": false }]
-curl -X POST http://localhost:8080/queries/customersOf -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{ "data": { "country": "Germany" } }'
 ```
 
+- **Its name** is the one its `signature` says, `[namespace.]name` (8.0.0, λORM 7): `Northwind.customersOf`. A query
+  without a signature, or with one without a namespace, is global: `customersOf`. The namespace is free (it doesn't
+  have to be the project), and a name is once in the application. In 7.x it was always `<project>.<query>`; before
+  7.0.0, the queries were `application.queries`.
 - In the [role of who calls](Security.md#views): a query that uses what its role doesn't have is not listed to it, and
   its rows are those of its role.
 - It runs as `execute`: a query that writes needs `write`, and the [audit](Security.md#audit) says its `name`.
-- Its limits, besides those of the gateway: `orm.schemas[].queries: { customersOf: { maxRows: 100, timeout: 5s } }`
-  in the [configuration](Configuration.md#reference); more rows is `422 TooManyRowsError`, longer is `504`.
+- Its limits, besides those of the gateway: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
+  in the [configuration](Configuration.md#reference), by its name; more rows is `422 TooManyRowsError`, longer is `504`.
 - Over [WebSocket](WebSocket.md#methods), `queries.list` and `queries.execute`; over [MCP](Mcp.md#named-queries), a
-  tool `query_<name>` each.
+  tool `query_[<namespace>__]<query>` each (`query_Northwind__customersOf`: a tool name has no dot).
+- The scripts of the projects (`type: script`, 8.0.0) are saved and tested from the [administration](Admin.md#projects),
+  but REST, WebSocket and MCP don't serve them yet.
 
 ### Files {#files}
 
@@ -413,7 +421,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | model | `POST /model` | `orm_model` | `query.model` | `read` |
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
-| [named queries](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_<name>` | `queries.list`, `queries.execute` | `read` / `write` |
+| [named queries](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
 | [subscribe](Changes.md#subscriptions) (4.2.0) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
 | [an approval](Security.md#approvals) (4.3.0) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
 | [files](#files) (4.3.0) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
@@ -467,3 +475,10 @@ of a stage; `infrastructure.read`), `GET …/files.zip?dir=` (a folder of `data/
 Since 6.0.0, the [users and roles](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`,
 `…/revert`, `/admin/changes` (`roles`); and of a session, `PUT /sessions/current/schemas/{schema}`
 ([Sessions](Transports.md#sessions)).
+
+Since 7.0.0, the [projects of the application](Admin.md#projects): `GET …/projects`, `GET` / `PUT …/projects/{name}`
+and `…/project-file?file=` (the file of a project; `config.read` / `config.write`), `POST …/projects` (a new one),
+`POST` / `PUT …/project-elements` (an element added or replaced; a function or a script only if its tests pass, else
+`422 FunctionTestsError`) and `POST …/function-tests` (`application.write`); the command `test`. Since 8.0.0,
+`POST …/project-elements/rename` and `DELETE …/project-elements` (`{ project, folders?, name, to?, expected? }`: `412`
+when it changed, `409` when the new name is taken).

@@ -16,12 +16,15 @@ content:
   - name: deviceWithType
     type: query
     description: a device with its type and category
+    signature: Iot.deviceWithType(code:string)
     body: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
 ```
 
-Sie werden beim Laden des Schemas geprüft: Der Name muss ein Bezeichner und in seinem Projekt eindeutig sein, und die
-Abfrage muss kompilieren. Ein Fehler nennt die Abfrage: `Invalid queries: Iot.deviceWithType: …`. Mit einer `signature`
-(`deviceWithType(code:string)`) müssen ihre Parameter die der Abfrage sein, und sie erhalten deren Typen.
+Sie werden beim Laden des Schemas geprüft: Der Name muss ein Bezeichner und in der Anwendung eindeutig sein, und die
+Abfrage muss kompilieren. Ein Fehler nennt die Abfrage: `Invalid queries: Iot.deviceWithType: …`. Die `signature` gibt
+den [Namen](../schema/SchemaDefinition-Application.md#names) an, über den sie aufgerufen wird (`Iot.deviceWithType`),
+und ihre Parameter, die die der Abfrage sein müssen und deren Typen erhalten. Ohne Namespace oder ohne Signatur ist die
+Abfrage global: `deviceWithType`. Vor @lambdaorm/lib 7.0.0 war es immer `<project>.<name>`.
 
 `orm.executeQuery('Iot.deviceWithType', { code: 'd1' })` führt eine Abfrage über ihren Namen aus.
 
@@ -43,7 +46,7 @@ export interface IotDeviceWithType {
   } | null
 }
 export interface IotDeviceWithTypeParams { code?: string }
-/** The queries of the project Iot, with the type of their result */
+/** The queries of the namespace Iot, with the type of their result */
 export class IotQueries {
   constructor (orm?: IOrm, options?: QueryOptions)
   deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // orm.executeQuery("Iot.deviceWithType", …)
@@ -60,6 +63,11 @@ await orm.init()
 const queries = new IotQueries(orm, { stage: 'default' })
 const devices = await queries.deviceWithType({ code: 'd1' })   // IotDeviceWithType[]
 ```
+
+Es gibt eine Klasse pro Namespace (`IotQueries`); die globalen Abfragen stehen in `Queries`, und ihre Typen haben kein
+Präfix (`DeviceWithType`). Ein [Skript](Script.md#a-script-with-a-name-in-a-project) eines Projekts erhält eine Methode
+in der Klasse seines Namespace, mit seinen Parametern und dem Typ seines Ergebnisses (`any`, wenn seine Signatur ihn
+nicht angibt).
 
 Wie die Typen entstehen:
 

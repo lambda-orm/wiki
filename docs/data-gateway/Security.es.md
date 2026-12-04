@@ -418,7 +418,7 @@ estándar, para que el recolector de logs (Loki, ELK, CloudWatch, …) pueda sep
 ```
 
 - Se escribe después de la ejecución, también cuando falla (`"result": "error"` con el mensaje).
-- Una [consulta con nombre](Rest.md#named-queries) se audita con su `name` (4.1.0).
+- Una [consulta con nombre](Rest.md#named-queries) se audita con su `name` (4.1.0): desde 8.0.0, el que dice su firma, `[namespace.]name`.
 - Contiene el nombre del usuario (`credential`), nunca su secreto. Los parámetros (`data`) solo se añaden con
   `audit.includeData: true`, porque pueden contener datos personales. `audit.enabled: false` la desactiva.
 
@@ -464,7 +464,7 @@ Una petición fallida responde un status que un cliente puede mapear y un cuerpo
 | `409` | una violación de clave única o foránea (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); en la administración, un workspace ocupado, un comando en curso o sin su vista previa, un `push` que puede perder datos sin `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | administración: alguien lo cambió desde que se leyó; una escritura sin la versión que cambia |
 | `413` | un cuerpo, una respuesta o un script demasiado grandes |
-| `422` | administración: el esquema no sería válido (`details.issues`, cada uno en su línea); una consulta entre sources con más filas de las que puede traer a memoria (`CrossSourceError`); una consulta con nombre por encima de su `maxRows` (`TooManyRowsError`) |
+| `422` | administración: el esquema no sería válido (`details.issues`, cada uno en su línea), una función o un script de un [proyecto](Admin.md#projects) no pasó sus tests (`FunctionTestsError`, `details.tests`) o el esquema no inicia con un cambio (`SchemaStartError`); una consulta entre sources con más filas de las que puede traer a memoria (`CrossSourceError`); una consulta con nombre por encima de su `maxRows` (`TooManyRowsError`) |
 | `429` | límite de tasa, o demasiadas operaciones simultáneas en el esquema |
 | `503` | el esquema no está `ready` (`SchemaUnavailableError`: arrancando, en error, reiniciándose); una source que el gateway no alcanza, o cuya variable de conexión no está definida (`ConnectionError`); el emisor de los tokens no se puede alcanzar |
 | `504` | la operación tardó más que `server.timeout` (`TimeoutError`) |

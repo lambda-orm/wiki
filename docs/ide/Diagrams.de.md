@@ -10,7 +10,7 @@ Dokument zu exportieren. Diagramme werden wie die Abfragen in der [Workbench](Pr
 
 ## Ein neues Diagramm {#a-new-diagram}
 
-1. Das **+** eines Ordners (oder von **Workbench**) → **Neues Diagramm**.
+1. Das **+** eines Ordners (oder von **workbench**) → **Neues Diagramm**.
 2. Ein **Name**, eine **Beschreibung** und sein **Ordner**.
 3. **Die Entitäten**: gesucht, einzeln angehakt oder mit **Nachbarn hinzufügen** ergänzt (die Entitäten, die mit den
    angehakten verwandt sind); **Leeren** hakt sie alle ab.
@@ -55,10 +55,19 @@ die Entitäten, die sie erweitert (anfangs angekreuzt).
 Kopfzeile in eigener Farbe, ihr Name kursiv mit «abstract»; die Entitäten, die sie erweitern, erreichen sie mit einer
 gestrichelten Linie. So auch im exportierten SVG und PNG, im hellen und im dunklen Design.
 
+## Das Diagramm der Domäne {#the-diagram-of-the-domain}
+
+Seit IDE 1.9.0 öffnet sich **domain** in zwei Tabs: **Config** (ihr YAML, schreibgeschützt) und **Diagramm**, alle
+Entitäten der Domäne, auf dem ganzen Platz des Tabs gezeichnet und daran angepasst (erneut, wenn sich der Platz ändert,
+solange weder gezoomt noch verschoben wurde). Ihre Boxen lassen sich verschieben, werden aber nicht gespeichert: Ein
+[gespeichertes Diagramm](#a-new-diagram) behält sie. Ein Doppelklick auf eine Box öffnet ihre Entität. Der Rest
+(suchen, Zoom, anzeigen, Übersicht, exportieren) ist wie in [einem Diagramm](#in-a-diagram).
+
 ## Das Diagramm einer View oder einer Rolle {#the-diagram-of-a-view-or-of-a-role}
 
-Das Formular einer [View oder einer Rolle](Administration.md#views-and-roles) öffnet sich auf ihrem **Diagramm** (IDE
-1.6.0), so breit wie ihr Formular und bis zum unteren Rand des Fensters. Es zeichnet die Entitäten der View oder der
+**Diagramm** ist ein Tab des Formulars einer [View oder einer Rolle](Administration.md#views-and-roles) (seit IDE 1.9.0
+der dritte, nach **Config** und **Liste**; ab IDE 1.6.0 war es der erste), so breit wie ihr Formular und bis zum
+unteren Rand des Fensters. Es zeichnet die Entitäten der View oder der
 Rolle, mit einem Haken an jeder Eigenschaft, und auch die, die ein Muster (`Case*`) oder die `childs` einer anderen
 Entität mitbringen: ein gestrichelter Rand und in ihrem Kopf, was sie mitbringt. Ihre Zeilen zeigen keine Typen: nur
 `readExp` an einer Eigenschaft, die eines hat; der Kopf jeder Entität sagt, was die View oder die Rolle über sie sagt

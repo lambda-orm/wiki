@@ -164,7 +164,8 @@ mit diesen bleiben sie erhalten (`gateway.execute(query, data, { includeNull: tr
 Seit 4.1.0 kann `token` eine Funktion sein, die ihn liefert (`token: () => idp.accessToken()`), abgefragt bei jeder
 Anfrage über REST und MCP und beim Öffnen eines WebSocket: das [JWT](Security.md#jwt) eines Identitätsanbieters,
 erneuert. Und `gateway.queries()` listet die [benannten Abfragen](Rest.md#named-queries), die die Anmeldedaten nutzen
-dürfen, `gateway.query(name, data)` führt eine aus, auf jedem Transport. Seit 4.2.0 erfährt über eine `ws://`-Verbindung
+dürfen, `gateway.query(name, data)` führt eine über ihren Namen aus
+(`gateway.query('Northwind.customersOf', { country: 'Germany' })`; seit 8.0.0 der, den ihre Signatur nennt), auf jedem Transport. Seit 4.2.0 erfährt über eine `ws://`-Verbindung
 `gateway.subscribe({ entity } | { query, data } | { name, data }, listener)` von den
 [Datenänderungen](Changes.md#from-node). Seit 4.3.0 sagt `isApprovalPending(result)`, ob ein Schreibvorgang
 [auf eine Person wartet](Security.md#approvals), und `gateway.approval(id)` seinen Zustand, auf jedem Transport.

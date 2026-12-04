@@ -27,9 +27,11 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 | [Conexões](Connections.md) | uma conexão a um gateway, sua credencial, sua sessão, seus papéis, seu REST, WebSocket e MCP |
 | [Explorador](Explorer.md) | a árvore das conexões e seus esquemas, seu filtro, as abas |
 | [Entidades](Entities.md) | a vista de uma entidade: propriedades, relações, chaves, restrições, suas linhas, seu diagrama e seu histórico |
+| [Sources](Sources.md) | a vista de um source: os stages que lhe enviam entidades, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
 | [Consultas](Queries.md) | o editor de consultas, suas sugestões, dados e opções, suas ações, o resultado, o histórico |
 | [Assistente de consultas](QueryWizard.md) | uma consulta escrita a partir de um diagrama: tabelas, campos, filtro, ordem e página |
 | [Diagramas](Diagrams.md) | os diagramas do domínio: salvos, editados, exportados |
+| [Aplicação](Application.md) | os projetos da application: as suas consultas, scripts, listeners, tarefas e funções, os seus formulários, testes e nomes, a ajuda dos editores |
 | [Workbench](Projects.md) | projetos, pastas, consultas e diagramas salvos; onde ficam guardados, exportação e importação |
 | [Administração](Administration.md) | os esquemas editados a partir da IDE: YAML e formulários, variáveis, comandos, stages, código, histórico, novos esquemas |
 | [Implantação](Deploying.md) | a IDE web em um contêiner, seus destinos, onde ela roda e como alcança um gateway |
@@ -41,7 +43,7 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 | --- | --- | --- |
 | **O menu λORM Data Gateway ▾** | em cima à esquerda, sobre o explorador | **Preferências**, **Wiki** (esta documentação, no idioma da IDE), **Atualizar** e **Sobre** |
 | **Conexões** | ao lado do menu | quantas conexões existem, ⟳ (ler tudo de novo) e **+** (**Nova conexão**) |
-| **O explorador** | à esquerda | as conexões e, para cada uma, seus esquemas: metadados, estado, código-fonte e workbench ([Explorador](Explorer.md)) |
+| **O explorador** | à esquerda | as conexões e, para cada uma, seus esquemas: application, domain, infrastructure e workbench ([Explorador](Explorer.md)) |
 | **As abas** | à direita | consultas, entidades, diagramas, esquemas, conexões e preferências, lado a lado; várias conexões ao mesmo tempo |
 
 ![O menu do aplicativo](images/ide-app-menu.png)

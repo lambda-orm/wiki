@@ -162,7 +162,8 @@ The options of a query are the `QueryOptions` of `@lambdaorm/base`, with `includ
 Since 4.1.0, `token` can be a function that gives it (`token: () => idp.accessToken()`), asked for on every request of
 REST and MCP and on opening a WebSocket: the [JWT](Security.md#jwt) of an identity provider, refreshed. And
 `gateway.queries()` lists the [named queries](Rest.md#named-queries) the credential can use, `gateway.query(name, data)`
-runs one, on every transport. Since 4.2.0, over a `ws://` connection, `gateway.subscribe({ entity } | { query, data } |
+runs one by its name (`gateway.query('Northwind.customersOf', { country: 'Germany' })`; since 8.0.0 the one its
+signature says), on every transport. Since 4.2.0, over a `ws://` connection, `gateway.subscribe({ entity } | { query, data } |
 { name, data }, listener)` is told of the [changes of the data](Changes.md#from-node). Since 4.3.0, `isApprovalPending(result)` says whether a
 write [waits for a person](Security.md#approvals) and `gateway.approval(id)` tells its state, on every transport.
 

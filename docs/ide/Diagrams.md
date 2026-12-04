@@ -10,7 +10,7 @@ the [workbench](Projects.md), like the queries.
 
 ## A new diagram {#a-new-diagram}
 
-1. The **+** of a folder (or of **Workbench**) → **New diagram**.
+1. The **+** of a folder (or of **workbench**) → **New diagram**.
 2. A **Name**, a **Description** and its **Folder**.
 3. **The entities**: searched, ticked one by one, or completed with **Add their neighbours** (the entities related to
    the ones ticked); **Clear** unticks them all.
@@ -52,10 +52,18 @@ drawn: the names of the relations, its related entities and the entities it exte
 name in italics with «abstract»; the entities that extend it reach it with a dashed line. So it is in the SVG and PNG
 exported, in the light and the dark theme.
 
+## The diagram of the domain {#the-diagram-of-the-domain}
+
+Since IDE 1.9.0 **domain** opens in two tabs: **Config** (its YAML, read only) and **Diagram**, all the entities of the
+domain, drawn on all the room of the tab and fitted to it (again when the room changes, while it is not zoomed nor
+moved). Its boxes can be moved, but not saved: a [saved diagram](#a-new-diagram) keeps them. A double click on a box
+opens its entity. The rest (find, zoom, show, outline, export) is as in [a diagram](#in-a-diagram).
+
 ## The diagram of a view or of a role {#the-diagram-of-a-view-or-of-a-role}
 
-The form of a [view or of a role](Administration.md#views-and-roles) opens on its **Diagram** (IDE 1.6.0), as wide as
-its form and down to the bottom of the window. It draws the entities of the view or the role, with a check on each
+**Diagram** is a tab of the form of a [view or of a role](Administration.md#views-and-roles) (since IDE 1.9.0 the third,
+after **Config** and **List**; from IDE 1.6.0 it was the first), as wide as its form and down to the bottom of the
+window. It draws the entities of the view or the role, with a check on each
 property, and also those that a pattern (`Case*`) or the `childs` of another entity bring: a dashed border and, in
 their header, what brings them. Its rows show no types: only `readExp` on a property that has one; the header of each
 entity says what the view or the role says of it (a role: `write`, `readExp`, `writeExp`; a view: `filter`).

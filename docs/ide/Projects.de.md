@@ -1,17 +1,17 @@
 # Workbench
 
-Was du von einem Schema aufbewahrst, unter **Workbench** im [Explorer](Explorer.md): Projekte, Ordner, Abfragen und
+Was du von einem Schema aufbewahrst, unter **workbench** im [Explorer](Explorer.md): Projekte, Ordner, Abfragen und
 Diagramme. Ein Projekt ist ein Ordner auf oberster Ebene; Ordner lassen sich verschachteln, um das Gespeicherte zu
 ordnen. Bewahre dort die Abfragen auf, die du wieder ausführst, die Diagramme, die die Domäne erklären, und die
 [Diagramme der Stages](Administration.md#the-diagram-of-a-stage), jedes mit einem Namen und einer Beschreibung.
 
 ## Hinzufügen {#adding}
 
-Das **+** von **Workbench** oder eines Ordners:
+Das **+** von **workbench** oder eines Ordners:
 
 | Element | Was es abfragt |
 | --- | --- |
-| **Neues Projekt** (in **Workbench**) / **Neuer Ordner** (in einem Ordner): beide öffnen den Dialog **Neuer Ordner** | einen Namen, eine Beschreibung und den Ordner, in den es kommt |
+| **Neues Projekt** (in **workbench**) / **Neuer Ordner** (in einem Ordner): beide öffnen den Dialog **Neuer Ordner** | einen Namen, eine Beschreibung und den Ordner, in den es kommt |
 | **Neue Abfrage** | öffnet einen Abfrage-Tab in diesem Ordner; ihr erstes **Speichern** fragt nach ihrem Namen |
 | **Neues Diagramm** | einen Namen, eine Beschreibung, den Ordner und die Entitäten ([Diagramme](Diagrams.md#a-new-diagram)) |
 | **Neues Panel** (IDE 1.3.0) | nichts: ein Panel namens **Neues Panel** öffnet sich sofort (im Explorer umbenannt) |
@@ -46,7 +46,7 @@ fragt beim ersten Mal nach seinem Namen, seiner Beschreibung und seinem Ordner u
 
 Jede Zeile hat ✎ **Bearbeiten** (ihr Name, ihre Beschreibung und ihr Ordner) und 🗑 **Löschen** (vorher gefragt; ein
 Ordner nimmt mit, was er enthält). Elemente werden **durch Ziehen verschoben**: auf einen Ordner, oder auf
-**Workbench**, um sie auf die oberste Ebene zu bringen, innerhalb desselben Schemas. Zwei Elemente derselben Art können
+**workbench**, um sie auf die oberste Ebene zu bringen, innerhalb desselben Schemas. Zwei Elemente derselben Art können
 in einem Ordner nicht denselben Namen haben (`Hier gibt es schon eines mit diesem Namen.`). Die Beschreibung erscheint,
 wenn der Mauszeiger über dem Element ist.
 

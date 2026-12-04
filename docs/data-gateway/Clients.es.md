@@ -111,6 +111,10 @@ Paso a paso: [el cliente de Java](ClientJava.md).
 | Cambios de los datos (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Cerrar | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
+El `name` de una consulta con nombre es el que dice su firma, `[namespace.]name`
+([consultas con nombre](Rest.md#named-queries), 8.0.0): `gw.query("Northwind.customersOf", { country: "Germany" })`,
+igual en todos los clientes.
+
 ## Otros lenguajes {#other-languages}
 
 El gateway sirve el documento OpenAPI 3 de la API REST en `/openapi.json` (Swagger UI en `/doc`): a partir de él se

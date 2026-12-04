@@ -106,6 +106,10 @@ plugins:
             Use: Verwendung
             Engines: Datenbanken
             Usage: Verwendung
+            Single source: Einzelne Quelle
+            Multiple sources: Mehrere Quellen
+            CQRS with Kafka: CQRS mit Kafka
+            Node.js client: Node.js-Client
             Repository: Repository
             Transaction: Transaktion
             Script: Skript
@@ -185,6 +189,10 @@ plugins:
             Use: Uso
             Engines: Motores
             Usage: Uso
+            Single source: Una sola fuente
+            Multiple sources: Varias fuentes
+            CQRS with Kafka: CQRS con Kafka
+            Node.js client: Cliente de Node.js
             Repository: Repositorio
             Transaction: Transacción
             Script: Script
@@ -267,6 +275,10 @@ plugins:
             Use: Uso
             Engines: Bancos de dados
             Usage: Uso
+            Single source: Fonte única
+            Multiple sources: Várias fontes
+            CQRS with Kafka: CQRS com Kafka
+            Node.js client: Cliente Node.js
             Repository: Repositório
             Transaction: Transação
             Script: Script
@@ -329,7 +341,9 @@ nav:
       - Getting started: ide/GettingStarted.md
       - Connections: ide/Connections.md
       - Explorer: ide/Explorer.md
+      - Application: ide/Application.md
       - Entities: ide/Entities.md
+      - Sources: ide/Sources.md
       - Queries: ide/Queries.md
       - Query wizard: ide/QueryWizard.md
       - Diagrams: ide/Diagrams.md
@@ -395,6 +409,11 @@ nav:
       - Engines: schema/Engines.md
   - Usage:
       - usage/Usage.md
+      - Single source: usage/SingleSource.md
+      - Multiple sources: usage/MultipleSources.md
+      - CQRS: usage/Cqrs.md
+      - CQRS with Kafka: usage/CqrsKafka.md
+      - Node.js client: usage/NodeClient.md
       - Repository: usage/Repository.md
       - Transaction: usage/Transaction.md
       - Script: usage/Script.md

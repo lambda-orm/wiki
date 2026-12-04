@@ -1,7 +1,8 @@
 # Aplicación {#application}
 
 La `application` de un esquema es una lista de **proyectos**. Cada proyecto está en su propio archivo y tiene
-**carpetas** y **elementos**: consultas, listeners, tareas y tres tipos de funciones que extienden el lenguaje de λORM.
+**carpetas** y **elementos**: consultas, scripts, listeners, tareas y tres tipos de funciones que extienden el lenguaje
+de λORM.
 
 ```yaml
 # lambdaORM.yaml
@@ -26,7 +27,7 @@ content:
       - name: byName
         type: query
         description: the customers with a name
-        signature: byName(name:string)
+        signature: Crm.byName(name:string)
         body: Customers.filter(p => p.name == name)
       - name: audit
         type: listener
@@ -36,7 +37,7 @@ content:
       - name: fullName
         type: dialectFunction
         description: the full name of a person
-        signature: fullName(person:PersonalName):string
+        signature: Crm.fullName(person:PersonalName):string
         dialects:
           base: concat(person.title, " ", person.firstname, " ", person.lastname)
         tests:
@@ -49,7 +50,7 @@ content:
 
 | Clave       | Descripción                                                                                         | Obligatorio |
 |-------------|-----------------------------------------------------------------------------------------------------|:--------:|
-| name        | Un identificador: el prefijo de sus elementos (`Crm.byName`). No el nombre de una entidad, un enum, una vista, ni `orm`. | sí |
+| name        | Un identificador: el prefijo de sus listeners y tareas (`Crm.audit`). No el nombre de una entidad, un enum, una vista, ni `orm`. | sí |
 | file        | El archivo del proyecto (YAML o JSON): relativo al archivo del esquema, absoluto o una URL.          |          |
 | content     | Los elementos, escritos en el esquema en lugar de en un archivo.                                    |          |
 | description | Para qué sirve el proyecto.                                                                         |          |
@@ -62,14 +63,15 @@ content:
 
 ## Elementos {#elements}
 
-Todo elemento tiene `name`, `type` y `description`. Su nombre completo es `<project>.<name>`: las carpetas solo
-organizan, no forman parte del nombre, y un nombre aparece una sola vez en su proyecto. Un nombre no tiene `__` (está
-reservado para λORM).
+Todo elemento tiene `name`, `type` y `description`. Las carpetas solo organizan: no forman parte de ningún nombre, y un
+nombre aparece una sola vez en su proyecto. Un nombre no tiene `__` (está reservado para λORM). Una consulta, un script
+o una función se llama por el nombre de su signature ([Nombres](#names)).
 
 | type                     | Qué es                                                                   |
 |--------------------------|--------------------------------------------------------------------------|
 | `folder`                 | `content`: más elementos.                                                |
 | `query`                  | Una consulta con nombre ([Consultas](#queries)).                         |
+| `script`                 | Un script de 3xpr con nombre, que se ejecuta en una transacción ([Scripts](#scripts)). |
 | `listener`               | Expresiones que se ejecutan antes o después de una sentencia ([Listeners](#listeners)). |
 | `task`                   | Una expresión que se ejecuta cuando el ORM inicia o termina ([Tareas](#tasks)). |
 | `expressionFunction`     | Una función de 3xpr, para las expresiones del esquema ([Funciones de expresión](#expression-functions)). |
@@ -79,19 +81,78 @@ reservado para λORM).
 Los elementos se cargan en el orden de los proyectos y de su contenido (primero en profundidad): las tareas se
 ejecutan, y los listeners se suscriben, en ese orden.
 
+## Nombres {#names}
+
+Desde @lambdaorm/lib 7.0.0, una consulta, un script o una función se llama por el nombre que dice su signature, con un
+namespace o global (hasta entonces era siempre `<project>.<name>`):
+
+| Signature | Se llama |
+|-----------|----------|
+| `geo.distance(a:Coordinates,b:Coordinates):number` | `geo.distance(…)` |
+| `distance(a:Coordinates,b:Coordinates):number` | `distance(…)`: global |
+| Una consulta sin signature | su nombre: global |
+
+- El namespace es un identificador (`a.b.distance` no es una signature) y libre: no tiene que ser el nombre del
+  proyecto, y los elementos de varios proyectos pueden compartirlo. No es el nombre de una entidad (también abstracta),
+  un enum, una vista ni `orm`: `Customers.x` se leería como algo de la entidad.
+- El nombre de la signature, sin el namespace, es el del elemento.
+- Un nombre aparece una sola vez en la aplicación: `the function geo.distance is defined twice (in the projects Crm and
+  Sales)`. Las consultas y los scripts (ambos se ejecutan con `orm.executeQuery`) aparte de las funciones.
+- Una función global no toma el nombre de una función de 3xpr (`distance`, `concat`, …):
+  `concat: 3xpr has a function with that name: give it another name or a namespace (geo.concat)`.
+- Los listeners y las tareas, que nadie llama, siguen siendo `<project>.<name>`. Los errores de un elemento siguen
+  diciendo dónde está: `<project>.<name>`.
+
 ## Consultas {#queries}
 
 | Clave       | Descripción                                                                                        | Obligatorio |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | La expresión de la consulta; sus variables son sus parámetros.                                     | sí       |
-| signature   | `name(param:type, …)`: los parámetros del body, con sus tipos. Sin ella se infieren.               |          |
+| signature   | `[namespace.]name(param:type, …)`: su [nombre](#names) y los parámetros del body, con sus tipos. Sin ella la consulta es global por su nombre y sus parámetros se infieren. |          |
 | description | Lo que devuelve la consulta; va al comentario de su tipo.                                          |          |
 
 - Las consultas se compilan al cargar el esquema (`Invalid queries: Crm.byName: …`); con una `signature`, sus
   parámetros son los del body.
-- `orm.executeQuery('Crm.byName', { name: 'Acme' })` ejecuta una consulta por su nombre.
-- `lambdaorm build` escribe `queries.ts`: para cada proyecto una clase (`CrmQueries`) con un método por consulta, y los
-  tipos de sus resultados y parámetros. Ver [Consultas tipadas](../usage/TypedQueries.md).
+- `orm.executeQuery('Crm.byName', { name: 'Acme' })` ejecuta una consulta por su nombre: `Crm.byName` con la
+  signature `Crm.byName(name:string)`; `byName` sin namespace o sin signature.
+- `lambdaorm build` escribe `queries.ts`: para cada namespace una clase (`CrmQueries`, `Queries` para las globales) con
+  un método por consulta, y los tipos de sus resultados y parámetros. Ver [Consultas tipadas](../usage/TypedQueries.md).
+
+## Scripts {#scripts}
+
+```yaml
+- name: rename
+  type: script
+  description: renames a user and gives how many users have that name
+  signature: Crm.rename(id:integer,username:string):integer
+  body: |
+    orm.execute("Users.update(p => { username: username }).filter(p => p.id == id)", { id: id, username: username });
+    rows = orm.execute("Users.filter(p => p.username == username).map(p => p.id)", { username: username });
+    count(rows)
+  tests:
+    - name: one
+      data: { id: 1, username: carla }
+      expected: 1
+```
+
+| Clave       | Descripción                                                                                        | Obligatorio |
+|-------------|----------------------------------------------------------------------------------------------------|:--------:|
+| signature   | `[namespace.]name(param:type, …)[:type]`: su [nombre](#names), sus parámetros y, opcional, el tipo de su resultado. | sí |
+| body        | Un script de 3xpr sobre los parámetros, con `orm.execute`, variables, `if`, `for`, `throw` y `return`. | sí |
+| tests       | Al menos uno: `name`, `data` (sus parámetros), `expected`, y `tolerance` (lo máximo que puede diferir un número). | sí |
+| description | Lo que hace el script; va al comentario de su método.                                              |          |
+
+- Un [script](../usage/Script.md) con nombre: sus llamadas a `orm.execute` se ejecutan en **una transacción** (también
+  entre fuentes; commit al terminar, rollback cuando algo falla). Su valor es el de su última sentencia, o el de
+  `return`.
+- Se ejecuta por su nombre, como una consulta: `orm.executeQuery('Crm.rename', { id: 2, username: 'beto' }, options)`,
+  con las opciones de un script (`stage`, `timeout`, `maxIterations`). Una consulta y un script no comparten nombre.
+- Su `body` se compila al cargar el esquema (`Invalid scripts: Crm.rename: …`).
+- **Un script está bloqueado hasta que pasan sus tests**: `Crm.rename hasn't passed its tests: run orm.executeTests`.
+  Cada test se ejecuta con su `data` en el stage, en una transacción que **siempre vuelve atrás**: no cambia los datos
+  (ver [Tests](#tests)).
+- `lambdaorm build` escribe un método para él en la clase de su namespace, con el tipo de sus parámetros y de su
+  resultado (`any` sin `:type`).
 
 ## Listeners {#listeners}
 
@@ -121,11 +182,11 @@ Los tres tipos de funciones tienen:
 
 | Clave         | Descripción                                                                                       | Obligatorio |
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
-| signature     | `name(param:type, …):type`, sin el proyecto. Los tipos: `string`, `number`, `integer`, `decimal`, `boolean`, `date`, `dateTime`, `time`, `json`, `object`, `any`, una entidad (también abstracta) o un enum; `T[]` es una lista. | sí |
+| signature     | `[namespace.]name(param:type, …):type`: su [nombre](#names). Los tipos: `string`, `number`, `integer`, `decimal`, `boolean`, `date`, `dateTime`, `time`, `json`, `object`, `any`, una entidad (también abstracta) o un enum; `T[]` es una lista. | sí |
 | tests         | Al menos uno: `name`, `execute` (una expresión que llama a la función), `expected`, y `tolerance` (lo máximo que puede diferir un número). | sí |
 | deterministic | Informativo: λORM nunca reduce una llamada a una constante al compilar.                           |          |
 
-Una función se llama por su nombre completo: `Crm.fullName(p)`. **Una función está bloqueada hasta que pasan sus
+Una función se llama por el nombre de su signature: `Crm.fullName(p)`. **Una función está bloqueada hasta que pasan sus
 tests** (ver [Tests](#tests)).
 
 ### Funciones de expresión {#expression-functions}
@@ -134,7 +195,7 @@ tests** (ver [Tests](#tests)).
 - name: distance
   type: expressionFunction
   description: the distance between two coordinates, in km
-  signature: distance(a:Coordinates,b:Coordinates):number
+  signature: Geo.distance(a:Coordinates,b:Coordinates):number
   body: |
     dLat = radians(b.lat - a.lat);
     dLong = radians(b.long - a.long);
@@ -164,7 +225,7 @@ tests** (ver [Tests](#tests)).
 ```yaml
 - name: fullName
   type: dialectFunction
-  signature: fullName(person:PersonalName):string
+  signature: Crm.fullName(person:PersonalName):string
   dialects:
     base: concat(person.title, " ", person.firstname, " ", person.lastname)
     PostgreSQL: "{person.firstname} || ' ' || upper({person.lastname})"
@@ -200,7 +261,7 @@ tests** (ver [Tests](#tests)).
 - name: User2Person
   type: transformationFunction
   description: a user as a person
-  signature: User2Person(user:Users):Person      # Person in domain.abstracts
+  signature: Crm.User2Person(user:Users):Person      # Person in domain.abstracts
   body: 'user => { firstname: user.username, lastname: "User", email: user.email, id: concat("user_", user.id) }'
   tests:
     - name: ana
@@ -224,7 +285,8 @@ tests** (ver [Tests](#tests)).
 ## Tests {#tests}
 
 - `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, o [lambdaorm test](../cli/Commands/Test.md),
-  ejecuta los tests de cada función después de los de las funciones que llama: en 3xpr (`dialect: '3xpr'`) las
+  ejecuta los tests de las funciones y los scripts (todos, o los indicados por nombre, namespace o proyecto): cada
+  función después de las funciones que llama: en 3xpr (`dialect: '3xpr'`) las
   funciones de expresión, el `base` de las funciones de dialecto y las transformaciones, y las funciones de dialecto en
   una fuente de cada dialecto del stage. Devuelve, por función y dialecto, `{ function, dialect, passed, date, error, tests }`.
 - Hasta que pasan, una función da `Crm.fullName hasn't passed its tests on SQLjs: run orm.executeTests`, o
@@ -236,3 +298,20 @@ tests** (ver [Tests](#tests)).
   (`SELECT {0} AS value`; Oracle `… FROM DUAL`; MongoDB una agregación sobre `$documents`, MongoDB ≥ 5.1); el de una
   función `boolean`, en SQL Server y Oracle, como `CASE WHEN {0} THEN 1 ELSE 0 END`. Lo que da la base de datos se lee
   con el tipo del resultado de la signature (`1` es `true` para un `boolean`).
+- Un test de un script se ejecuta con su `data` en el stage, en una transacción que siempre vuelve atrás; su reporte
+  tiene `dialect: 'script'`. Hasta que pasan: `Crm.rename hasn't passed its tests: run orm.executeTests`, o
+  `Crm.rename failed its tests (<date>): <test>: expected …, got …`. Sus resultados se guardan en
+  `<paths.state>/scripts-tests.json` con el hash de su definición: cuando cambia, vuelve a quedar bloqueado.
+
+## Migración {#migration}
+
+@lambdaorm/lib 7.0.0 (@lambdaorm/base 6.0.0, @lambdaorm/cli 5.0.0) llama a una consulta o una función por el nombre de
+su signature: hasta entonces era siempre `<project>.<name>`. Para mantener los nombres:
+
+- Escriba el proyecto como namespace de cada signature: `fullName(person:PersonalName):string` →
+  `Crm.fullName(person:PersonalName):string`.
+- Dé a cada consulta que se llama como `<project>.<name>` una signature con él: `Crm.byName(name:string)`. Una consulta
+  sin namespace es global: `byName`.
+- `lambdaorm build` escribe una clase por namespace (`<Namespace>Queries`, `Queries` para las globales), no por
+  proyecto.
+- Los listeners y las tareas no cambian.

@@ -74,7 +74,7 @@ domain:
     - name: string
 application:
   projects:
-    - name: string            # the prefix of its elements: <project>.<name>
+    - name: string            # the prefix of its listeners and tasks: <project>.<name>
       file: string            # the file of the project (or content: [...] here)
 infrastructure:
   mappings:
@@ -167,7 +167,7 @@ infrastructure:
 | description    | What the schema is for (λORM does not use it).                                               |
 | version        | The version of the schema.                                                                   |
 | domain         | The business model: enums and entities.                                                      |
-| application    | The projects of the application: queries, listeners, tasks and functions (see [Application](SchemaDefinition-Application.md)). |
+| application    | The projects of the application: queries, scripts, listeners, tasks and functions (see [Application](SchemaDefinition-Application.md)). |
 | infrastructure | How and where the data is stored: mappings, sources, stages, views, and the optional services (outbox, migrations, observability). |
 
 ## Domain
@@ -709,10 +709,10 @@ application:
 
 | Key      | Description                                                                                            |
 |:---------|:-------------------------------------------------------------------------------------------------------|
-| projects | The projects: `name` (an identifier, the prefix of its elements) and `file` (relative to the schema), or their `content` written here. |
+| projects | The projects: `name` (an identifier, the prefix of its listeners and tasks) and `file` (relative to the schema), or their `content` written here. |
 
 A project has folders and elements: [queries](SchemaDefinition-Application.md#queries),
-[listeners](SchemaDefinition-Application.md#listeners), [tasks](SchemaDefinition-Application.md#tasks) and the
+[scripts](SchemaDefinition-Application.md#scripts), [listeners](SchemaDefinition-Application.md#listeners), [tasks](SchemaDefinition-Application.md#tasks) and the
 [expression](SchemaDefinition-Application.md#expression-functions), [dialect](SchemaDefinition-Application.md#dialect-functions)
 and [transformation](SchemaDefinition-Application.md#transformation-functions) functions. See
 [Application](SchemaDefinition-Application.md).

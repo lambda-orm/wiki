@@ -34,7 +34,7 @@ On a [WebSocket](WebSocket.md) connection, three methods:
 - **`subscribe.query`:** the query runs at once (its result is in the answer) and runs again when one of the entities
   it reads is written (also through an `include` or a relation); a `query.changed` is sent **only if the result
   changed**. Many writes together run it again at most once every 200 ms. A [named query](Rest.md#named-queries) too:
-  `{ "name": "customersOf", "data": { "country": "Germany" } }`.
+  `{ "name": "Northwind.customersOf", "data": { "country": "Germany" } }`.
 - A query that can no longer run (the schema changed under it) sends `subscription.failed` with the `error` and its
   `message`, and the subscription ends.
 - A subscription lives as long as its connection: they all go when it closes, and when its token expires the
@@ -54,7 +54,7 @@ curl -N "http://localhost:8080/subscribe?entity=Orders" -H "X-Api-Key: $KEY"
 # data: {"subscription":"s1","entity":"Orders","action":"update","keys":[{"id":10248}],"count":1}
 
 curl -N "http://localhost:8080/subscribe?query=Orders.filter(p%20%3D%3E%20p.customerId%20%3D%3D%20c).map(p%20%3D%3E%20p.id)&data=%7B%22c%22%3A%22ALFKI%22%7D" -H "X-Api-Key: $KEY"
-curl -N "http://localhost:8080/subscribe?name=customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
+curl -N "http://localhost:8080/subscribe?name=Northwind.customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
 ```
 
 The events are those of WebSocket (`event: data.changed`, `query.changed`, `subscription.failed`); a comment every 25

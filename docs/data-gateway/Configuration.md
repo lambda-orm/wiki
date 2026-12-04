@@ -417,7 +417,7 @@ to upload and read.
 | `authorization.users.<name>` | — | (6.0.0) `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, a role of the administration), `context` (variable → a text, a number or a boolean), `password`, `keys` (`{ name, value }`) — [users](Security.md#users) |
 | `authentication.methods` | — | (4.1.0) several authentications in order: `jwt` and `local` ([Security](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | (4.1.0) the role of λORM (`view.role`) of a caller without roles (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` of a [named query](Rest.md#named-queries) |
+| `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` of a [named query](Rest.md#named-queries), by its name `[namespace.]name` (8.0.0) |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | (4.3.0) the Valkey of the [replicas](#cluster) |
 | `files.storages.<name>` | — | (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
 | `files.properties.<Entity.property>` | — | (4.3.0) the storage of its files |

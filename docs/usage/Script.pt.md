@@ -465,6 +465,45 @@ const quoteId = await orm.executeScript(`
 )
 ```
 
+## Um script com nome, em um projeto {#a-script-with-a-name-in-a-project}
+
+Desde @lambdaorm/lib 7.0.0 um script pode ser um elemento de um
+[projeto](../schema/SchemaDefinition-Application.md#scripts) (`type: script`): a sua signature dá o seu nome e os seus
+parâmetros, e o λORM o executa por esse nome, como uma consulta.
+
+```yaml
+# projects/shop.yaml
+name: Shop
+content:
+  - name: renameCustomer
+    type: script
+    description: renames a customer and gives the rows updated
+    signature: Shop.renameCustomer(code:string,name:string):integer
+    body: |
+      updated = orm.execute("Customers.update(p => ({ name: name })).filter(p => p.code == code)", { code: code, name: name });
+      if (updated == 0) {
+        throw { status: 404, message: "customer " + code + " not found" };
+      }
+      updated
+    tests:
+      - name: renamesOne
+        data: { code: c1, name: Ana }
+        expected: 1
+```
+
+```typescript
+await orm.executeTests({ functions: ['Shop.renameCustomer'], stage: 'default' })   // os seus testes fazem rollback
+const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name: 'Ana' }, { stage: 'default' })
+```
+
+- As suas chamadas a `orm.execute` são executadas em uma transação, como com `orm.executeScript`, e `orm.executeQuery`
+  recebe as opções de um script (`stage`, `timeout`, `maxIterations`).
+- **Fica bloqueado até que os seus testes passem**: cada teste é executado com o seu `data` no stage, em uma transação
+  que sempre faz rollback, então não muda os dados (aqui, em um stage onde o cliente `c1` existe). Os resultados são
+  guardados em `<paths.state>/scripts-tests.json`; quando o script muda, ele fica bloqueado de novo.
+- [`lambdaorm build`](../cli/Commands/Build.md) grava um método tipado para ele:
+  `new ShopQueries(orm).renameCustomer({ code, name })` dá um `Promise<number>` ([Consultas tipadas](TypedQueries.md)).
+
 ## O mesmo script a partir de um cliente {#the-same-script-from-a-client}
 
 O script e seus dados são os mesmos em todos os lugares; só a chamada muda. A URL do Data Gateway inclui a rota do

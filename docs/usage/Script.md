@@ -461,6 +461,44 @@ const quoteId = await orm.executeScript(`
 )
 ```
 
+## A script with a name, in a project
+
+Since @lambdaorm/lib 7.0.0 a script can be an element of a [project](../schema/SchemaDefinition-Application.md#scripts)
+(`type: script`): its signature gives its name and its parameters, and λORM runs it by that name, like a query.
+
+```yaml
+# projects/shop.yaml
+name: Shop
+content:
+  - name: renameCustomer
+    type: script
+    description: renames a customer and gives the rows updated
+    signature: Shop.renameCustomer(code:string,name:string):integer
+    body: |
+      updated = orm.execute("Customers.update(p => ({ name: name })).filter(p => p.code == code)", { code: code, name: name });
+      if (updated == 0) {
+        throw { status: 404, message: "customer " + code + " not found" };
+      }
+      updated
+    tests:
+      - name: renamesOne
+        data: { code: c1, name: Ana }
+        expected: 1
+```
+
+```typescript
+await orm.executeTests({ functions: ['Shop.renameCustomer'], stage: 'default' })   // its tests roll back
+const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name: 'Ana' }, { stage: 'default' })
+```
+
+- Its `orm.execute` calls run in one transaction, as with `orm.executeScript`, and `orm.executeQuery` takes the options
+  of a script (`stage`, `timeout`, `maxIterations`).
+- **It is blocked until its tests pass**: each test runs with its `data` on the stage, in a transaction that always
+  rolls back, so it doesn't change the data (here, on a stage where the customer `c1` exists). The results are kept in
+  `<paths.state>/scripts-tests.json`; when the script changes, it is blocked again.
+- [`lambdaorm build`](../cli/Commands/Build.md) writes a typed method for it:
+  `new ShopQueries(orm).renameCustomer({ code, name })` gives a `Promise<number>` ([Typed queries](TypedQueries.md)).
+
 ## The same script from a client
 
 The script and its data are the same everywhere; only the call changes. The URL of the Data Gateway includes the route

@@ -47,7 +47,7 @@ tem as suas:
 | `config.read` / `config.write` | o `lambdaORM.yaml` inteiro do workspace, sua validação e seu histórico / substituí-lo, `pull`, `introspect`, `incorporate`, o nome e a descrição do esquema |
 | `domain.read` / `domain.write` | suas entidades, abstratos e enums / alterá-los |
 | `infrastructure.read` / `infrastructure.write` | seus mappings, sources, stages, views e seus papéis, as variáveis das suas conexões, o outbox / alterá-los |
-| `application.read` / `application.write` | sua seção `application` / alterá-la |
+| `application.read` / `application.write` | sua seção `application` / alterá-la: seus [projetos](#projects), seus elementos, os testes das suas funções |
 | `state.read` | os arquivos de `data/` |
 | `sourceCode.read` / `sourceCode.write` | os arquivos de `src/` / gerar ali o código do domínio e removê-lo |
 | `workbench.write` | salvar consultas, scripts e diagramas nos workspaces, sem tocar no esquema |
@@ -142,6 +142,7 @@ esquema), pelo painel **Comandos** da UI:
 | `migrations` (4.1.0) | — (o [histórico das migrations](../schema/SchemaSynchronization-Migrations.md) do stage) | `read` |
 | `migrate` (4.1.0) | o desfazer de cada migration posterior à `version`, e o que dele pode perder dados | `ddl` |
 | `seed` (4.1.0) | os arquivos do [seed](../schema/SchemaSynchronization-Seed.md) do stage | `stage.import` |
+| `test` (7.0.0) | — (os testes das funções e dos scripts dos [projetos](#projects); `{ functions? }`) | `config.write` |
 
 Um comando que altera os bancos ou o esquema executa **exatamente a prévia que foi mostrada**, uma vez, dentro de 10
 minutos, e só enquanto o `lambdaORM.yaml` for o mesmo com que ela foi feita (caso contrário, `409
@@ -161,6 +162,56 @@ curl -X POST http://data-gateway:9090/admin/workspaces/~/commands/push -H "$S" -
 # 202 {"id":"…","command":"push","status":"running",…}
 curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 ```
+
+## Os projetos da aplicação {#projects}
+
+**Desde o data-gateway 7.0.0** (λORM 6; os nomes pela sua assinatura desde a 8.0.0, λORM 7). A
+[aplicação](../schema/SchemaDefinition-Application.md) de um esquema é feita de projetos, cada um em seu próprio
+arquivo junto ao `lambdaORM.yaml` (`projects/northwind.yaml`). O gateway os observa como observa o `lambdaORM.yaml`:
+uma mudança no arquivo de um projeto recarrega seu esquema.
+
+- **Seu arquivo:** `GET` / `PUT /admin/workspaces/{route}/projects/{name}`, pelo nome do projeto, e
+  `…/project-file?file=projects/northwind.yaml`, pelo seu caminho como diz `application.projects[].file` (só um arquivo
+  que o `lambdaORM.yaml` declara): seu texto e sua versão (`If-Match`; `412` com o texto atual, `428` sem ele),
+  verificado como o λORM verifica um projeto (`422` com seus problemas). `GET …/projects` os lista. Com `config.read` /
+  `config.write`.
+- **Um projeto novo:** `POST …/projects` `{ name, file?, description? }` escreve seu arquivo (`projects/<name>.yaml`
+  por padrão) e sua referência em `application.projects`; `409` se o projeto ou o arquivo já existem.
+- **Um elemento:** `POST …/project-elements` `{ project, folders?, element }` adiciona uma pasta, uma consulta, um
+  script, um listener, uma tarefa ou uma função a um projeto ou a uma pasta dele (`409` se seu nome está no projeto);
+  `PUT` `{ project, folders?, element, expected? }` substitui um se ainda é o lido (`412` com o atual se não), com seu
+  nome e seu tipo. Os comentários do arquivo são mantidos.
+- **Renomeado** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Uma consulta,
+  um script ou uma função muda também o nome da sua assinatura (seu namespace fica) e as chamadas dos seus próprios
+  testes; o que outros elementos chamam pelo nome anterior não muda. `412` se mudou desde que foi lido, `409` se `to`
+  já está no projeto. Responde `{ project, file, version, element, called?, tests? }`.
+- **Removido** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (uma pasta com o que tem;
+  `412` como acima).
+- Adicionar, alterar, renomear e remover precisam de `application.write`.
+
+**Uma função ou um script só é salvo se seus testes passam.** O arquivo é escrito, o esquema recarrega com ele e seus
+testes rodam pelo nome que diz sua assinatura, `[namespace.]name` (uma função em 3xpr e em uma source de cada dialeto
+do primeiro stage; um script em uma transação que é desfeita); a resposta traz seus resultados em `tests`. Se o
+esquema não inicia ou um teste falha, o arquivo volta a como estava e a resposta é `422`: `FunctionTestsError` com
+`details.tests`, ou `SchemaStartError`. Uma renomeação é verificada da mesma forma (os testes pelo nome novo), uma
+remoção só por se o esquema inicia. Um gateway sem `orm.watch` só o salva.
+
+**Os testes:** `POST …/function-tests` `{ functions?, stage? }` roda os testes das funções e dos scripts dos projetos
+(por nome, `Crm.fullName`, por namespace ou por projeto; todos quando nenhum é dito) com o `executeTests` do λORM no
+worker do esquema, e responde seus resultados por dialeto. O λORM os guarda: uma função ou um script fica bloqueado
+até seus testes passarem (`application.write`). O comando `test` os roda como um job.
+
+```sh
+S="X-Data-Gateway-Session: $TOKEN"
+curl -X POST http://data-gateway:9090/admin/workspaces/~/project-elements/rename -H "$S" -H "Content-Type: application/json" \
+  -d '{"project": "Northwind", "name": "customersOf", "to": "customersByCountry"}'
+# {"project":"Northwind","file":"projects/northwind.yaml","version":"…","element":"customersByCountry","called":"Northwind.customersByCountry"}
+curl -X POST http://data-gateway:9090/admin/workspaces/~/function-tests -H "$S" -H "Content-Type: application/json" \
+  -d '{"functions": ["Crm.fullName"]}'
+```
+
+Os scripts dos projetos são salvos e testados, mas REST, WebSocket e MCP ainda não os servem; as consultas são as
+[consultas nomeadas](Rest.md#named-queries).
 
 ## O que é salvo {#what-is-saved}
 

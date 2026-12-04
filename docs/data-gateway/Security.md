@@ -413,7 +413,7 @@ output, so the log collector (Loki, ELK, CloudWatch, …) can keep it apart.
 ```
 
 - It is written after running, also when it fails (`"result": "error"` with the message).
-- A [named query](Rest.md#named-queries) is audited with its `name` (4.1.0).
+- A [named query](Rest.md#named-queries) is audited with its `name` (4.1.0): since 8.0.0, the one its signature says, `[namespace.]name`.
 - It has the name of the user (`credential`), never its secret. The parameters (`data`) are added only with
   `audit.includeData: true`, because they can have personal data. `audit.enabled: false` turns it off.
 
@@ -459,7 +459,7 @@ A failed request answers a status a client can map and a JSON body:
 | `409` | a unique or foreign key violation (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); in the administration, a workspace busy, a command running or without its preview, a `push` that can lose data without `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | administration: someone changed it since it was read; a write without the version it changes |
 | `413` | a body, an answer or a script too large |
-| `422` | administration: the schema would not be valid (`details.issues`, each at its line); a query across sources with more rows than it can bring to memory (`CrossSourceError`); a named query over its `maxRows` (`TooManyRowsError`) |
+| `422` | administration: the schema would not be valid (`details.issues`, each at its line), a function or a script of a [project](Admin.md#projects) failed its tests (`FunctionTestsError`, `details.tests`) or the schema doesn't start with a change (`SchemaStartError`); a query across sources with more rows than it can bring to memory (`CrossSourceError`); a named query over its `maxRows` (`TooManyRowsError`) |
 | `429` | rate limit, or too many simultaneous operations on the schema |
 | `503` | the schema is not `ready` (`SchemaUnavailableError`: starting, in error, restarting); a source the gateway can't reach, or whose connection variable is not set (`ConnectionError`); the issuer of the tokens can't be reached |
 | `504` | the operation took longer than `server.timeout` (`TimeoutError`) |

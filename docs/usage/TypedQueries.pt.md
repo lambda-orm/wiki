@@ -16,12 +16,15 @@ content:
   - name: deviceWithType
     type: query
     description: a device with its type and category
+    signature: Iot.deviceWithType(code:string)
     body: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
 ```
 
-Elas são validadas quando o esquema é carregado: o nome deve ser um identificador e único no seu projeto, e a consulta
-deve compilar. Um erro nomeia a consulta: `Invalid queries: Iot.deviceWithType: …`. Com uma `signature`
-(`deviceWithType(code:string)`), os seus parâmetros devem ser os da consulta e recebem os seus tipos.
+Elas são validadas quando o esquema é carregado: o nome deve ser um identificador, uma única vez na aplicação, e a
+consulta deve compilar. Um erro nomeia a consulta: `Invalid queries: Iot.deviceWithType: …`. A `signature` dá o
+[nome](../schema/SchemaDefinition-Application.md#names) pelo qual ela é chamada (`Iot.deviceWithType`) e os seus
+parâmetros, que devem ser os da consulta e recebem os seus tipos. Sem namespace, ou sem signature, a consulta é global:
+`deviceWithType`. Antes do @lambdaorm/lib 7.0.0 era sempre `<project>.<name>`.
 
 `orm.executeQuery('Iot.deviceWithType', { code: 'd1' })` executa uma consulta pelo seu nome.
 
@@ -43,7 +46,7 @@ export interface IotDeviceWithType {
   } | null
 }
 export interface IotDeviceWithTypeParams { code?: string }
-/** The queries of the project Iot, with the type of their result */
+/** The queries of the namespace Iot, with the type of their result */
 export class IotQueries {
   constructor (orm?: IOrm, options?: QueryOptions)
   deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // orm.executeQuery("Iot.deviceWithType", …)
@@ -60,6 +63,10 @@ await orm.init()
 const queries = new IotQueries(orm, { stage: 'default' })
 const devices = await queries.deviceWithType({ code: 'd1' })   // IotDeviceWithType[]
 ```
+
+Há uma classe por namespace (`IotQueries`); as consultas globais ficam em `Queries`, e os seus tipos não têm prefixo
+(`DeviceWithType`). Um [script](Script.md#a-script-with-a-name-in-a-project) de um projeto tem um método na classe do
+seu namespace, com os seus parâmetros e o tipo do seu resultado (`any` quando a sua signature não o dá).
 
 Como os tipos são construídos:
 

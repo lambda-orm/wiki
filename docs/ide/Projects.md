@@ -1,17 +1,17 @@
 # Workbench
 
-What you keep of a schema, under **Workbench** in the [explorer](Explorer.md): projects, folders, queries and
+What you keep of a schema, under **workbench** in the [explorer](Explorer.md): projects, folders, queries and
 diagrams. A project is a folder at the top; folders nest to organise what is saved. Keep there the queries you run
 again, the diagrams that explain the domain and the [diagrams of the stages](Administration.md#the-diagram-of-a-stage),
 each with a name and a description.
 
 ## Adding
 
-The **+** of **Workbench** or of a folder:
+The **+** of **workbench** or of a folder:
 
 | Item | What it asks |
 | --- | --- |
-| **New project** (in **Workbench**) / **New folder** (in a folder): both open the **New folder** dialog | a name, a description and the folder it goes in |
+| **New project** (in **workbench**) / **New folder** (in a folder): both open the **New folder** dialog | a name, a description and the folder it goes in |
 | **New query** | opens a query tab in that folder; its first **Save** asks for its name |
 | **New diagram** | a name, a description, the folder and the entities ([Diagrams](Diagrams.md#a-new-diagram)) |
 | **New panel** (IDE 1.3.0) | nothing: a panel named **New panel** opens at once (renamed from the explorer) |
@@ -43,7 +43,7 @@ name, description and folder, and has **Save as…** too.
 ## Editing, moving, deleting
 
 Each row has ✎ **Edit** (its name, description and folder) and 🗑 **Delete** (asked first; a folder takes what it
-holds). Items are **moved by dragging** them onto a folder, or onto **Workbench** to take them to the top, within the
+holds). Items are **moved by dragging** them onto a folder, or onto **workbench** to take them to the top, within the
 same schema. Two items of the same kind can't have the same name in a folder (`There is already one with that name
 here.`). The description shows when the pointer is over the item.
 

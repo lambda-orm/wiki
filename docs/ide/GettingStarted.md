@@ -39,7 +39,7 @@ and query; what you save stays in your browser ([Workbench](Projects.md#where-it
 
 ## 3. The explorer
 
-On the left, the connection and its schema (`/`, the only one of this gateway). Unfold **Metadata → domain →
+On the left, the connection and its schema (`/`, the only one of this gateway). Unfold **domain →
 Entities**: the entities of Northwind. A click on `Orders` opens its view: its properties, its relations, its keys, its
 rows and its diagram ([Entities](Entities.md)).
 
@@ -83,7 +83,7 @@ explains every step.
 ## 6. Save it
 
 **Save** (Ctrl+S) asks for a name, a description and a folder. A folder is created first with the **+** of
-**Workbench** → **New project**. The saved query keeps its wizard: its **wizard** button opens it as it was left.
+**workbench** → **New project**. The saved query keeps its wizard: its **wizard** button opens it as it was left.
 
 ![Save the query](images/ide-save-query.png)
 

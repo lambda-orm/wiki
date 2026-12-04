@@ -39,7 +39,7 @@ lees y consultas; lo que guardas queda en tu navegador ([Workbench](Projects.md#
 
 ## 3. El explorador {#3-the-explorer}
 
-A la izquierda, la conexión y su esquema (`/`, el único de este gateway). Despliega **Metadata → domain →
+A la izquierda, la conexión y su esquema (`/`, el único de este gateway). Despliega **domain →
 Entidades**: las entidades de Northwind. Un clic en `Orders` abre su vista: sus propiedades, sus relaciones, sus
 claves, sus filas y su diagrama ([Entidades](Entities.md)).
 
@@ -84,7 +84,7 @@ Cada pedido viene con su cliente y sus líneas, cada línea con su producto. La 
 ## 6. Guárdala {#6-save-it}
 
 **Guardar** (Ctrl+S) pide un nombre, una descripción y una carpeta. Antes se crea una carpeta con el **+** de
-**Workbench** → **Nuevo proyecto**. La consulta guardada conserva su asistente: su botón **asistente** lo abre como
+**workbench** → **Nuevo proyecto**. La consulta guardada conserva su asistente: su botón **asistente** lo abre como
 quedó.
 
 ![Guardar la consulta](images/ide-save-query.png)
