@@ -19,7 +19,7 @@
 	}
 	var releasesUrl = 'https://github.com/' + repo + '/releases?q=' + encodeURIComponent(prefix) + '&expanded=true'
 	var latestUrl = 'https://github.com/' + repo + '/releases/latest'
-	var CACHE = 'ide-downloads-v2:' + repo + ':' + prefix
+	var CACHE = 'ide-downloads-v3:' + repo + ':' + prefix
 	var TEN_MINUTES = 10 * 60 * 1000
 
 	var escape = function (text) {
@@ -134,11 +134,23 @@
 				})
 			})
 		}
+		// newest first by version: GitHub doesn't list them in that order (ide-v1.9.0 before ide-v1.10.0)
+		var parts = function (version) {
+			var m = /^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/.exec(version) || []
+			return [Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 0, m[4]]
+		}
+		var newer = function (a, b) {
+			var x = parts(a.version), y = parts(b.version)
+			for (var i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i]
+			if (x[3] === y[3]) return new Date(b.date) - new Date(a.date)
+			return x[3] === undefined ? -1 : y[3] === undefined ? 1 : (x[3] < y[3] ? 1 : -1)
+		}
 		return page(1).then(function (releases) {
 			var slim = releases.map(function (r) {
 				return { tag: r.tag_name, version: r.tag_name.slice(prefix.length), date: r.published_at, url: r.html_url, prerelease: r.prerelease, notes: r.body || '',
 					assets: (r.assets || []).map(function (a) { return { name: a.name, browser_download_url: a.browser_download_url, size: a.size } }) }
 			})
+			slim.sort(newer)
 			try { sessionStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), releases: slim })) } catch (e) { /* no storage */ }
 			return slim
 		})

@@ -20,7 +20,7 @@ extra_css:
 extra_javascript:
   - assets/wiki-v3.js
   # the downloads of the IDE and of dgw (docs/ide/Download.md, docs/Downloads.md): GitHub releases, read by the browser
-  - assets/downloads-v2.js
+  - assets/downloads-v3.js
 
 plugins:
   - search
