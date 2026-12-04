@@ -461,6 +461,47 @@ const quoteId = await orm.executeScript(`
 )
 ```
 
+## Ein Skript mit einem Namen, in einem Projekt {#a-script-with-a-name-in-a-project}
+
+Seit @lambdaorm/lib 7.0.0 kann ein Skript ein Element eines
+[Projekts](../schema/SchemaDefinition-Application.md#scripts) sein (`type: script`): Seine Signatur gibt seinen Namen
+und seine Parameter an, und λORM führt es über diesen Namen aus, wie eine Abfrage.
+
+```yaml
+# projects/shop.yaml
+name: Shop
+content:
+  - name: renameCustomer
+    type: script
+    description: renames a customer and gives the rows updated
+    signature: Shop.renameCustomer(code:string,name:string):integer
+    body: |
+      updated = orm.execute("Customers.update(p => ({ name: name })).filter(p => p.code == code)", { code: code, name: name });
+      if (updated == 0) {
+        throw { status: 404, message: "customer " + code + " not found" };
+      }
+      updated
+    tests:
+      - name: renamesOne
+        data: { code: c1, name: Ana }
+        expected: 1
+```
+
+```typescript
+await orm.executeTests({ functions: ['Shop.renameCustomer'], stage: 'default' })   // seine Tests werden zurückgerollt
+const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name: 'Ana' }, { stage: 'default' })
+```
+
+- Seine `orm.execute`-Aufrufe laufen in einer Transaktion, wie bei `orm.executeScript`, und `orm.executeQuery` nimmt
+  die Optionen eines Skripts (`stage`, `timeout`, `maxIterations`).
+- **Es ist gesperrt, bis seine Tests bestanden sind**: Jeder Test läuft mit seinen `data` auf dem Stage, in einer
+  Transaktion, die immer zurückgerollt wird, sodass er die Daten nicht ändert (hier auf einem Stage, in dem der Kunde
+  `c1` existiert). Die Ergebnisse werden in `<paths.state>/scripts-tests.json` gespeichert; ändert sich das Skript, ist
+  es wieder gesperrt.
+- [`lambdaorm build`](../cli/Commands/Build.md) schreibt dafür eine typisierte Methode:
+  `new ShopQueries(orm).renameCustomer({ code, name })` liefert ein `Promise<number>`
+  ([Typisierte Abfragen](TypedQueries.md)).
+
 ## Dasselbe Skript von einem Client {#the-same-script-from-a-client}
 
 Das Skript und seine Daten sind überall gleich; nur der Aufruf ändert sich. Die URL des Data Gateway enthält die Route

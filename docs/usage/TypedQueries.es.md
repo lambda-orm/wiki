@@ -16,12 +16,15 @@ content:
   - name: deviceWithType
     type: query
     description: a device with its type and category
+    signature: Iot.deviceWithType(code:string)
     body: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
 ```
 
-Se validan al cargar el esquema: el nombre debe ser un identificador y único en su proyecto, y la consulta debe
-compilar. Un error nombra la consulta: `Invalid queries: Iot.deviceWithType: …`. Con una `signature`
-(`deviceWithType(code:string)`), sus parámetros deben ser los de la consulta y toman sus tipos.
+Se validan al cargar el esquema: el nombre debe ser un identificador, una sola vez en la aplicación, y la consulta debe
+compilar. Un error nombra la consulta: `Invalid queries: Iot.deviceWithType: …`. La `signature` da el
+[nombre](../schema/SchemaDefinition-Application.md#names) con el que se llama (`Iot.deviceWithType`) y sus parámetros,
+que deben ser los de la consulta y toman sus tipos. Sin namespace, o sin signature, la consulta es global:
+`deviceWithType`. Antes de @lambdaorm/lib 7.0.0 era siempre `<project>.<name>`.
 
 `orm.executeQuery('Iot.deviceWithType', { code: 'd1' })` ejecuta una consulta por su nombre.
 
@@ -43,7 +46,7 @@ export interface IotDeviceWithType {
   } | null
 }
 export interface IotDeviceWithTypeParams { code?: string }
-/** The queries of the project Iot, with the type of their result */
+/** The queries of the namespace Iot, with the type of their result */
 export class IotQueries {
   constructor (orm?: IOrm, options?: QueryOptions)
   deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // orm.executeQuery("Iot.deviceWithType", …)
@@ -60,6 +63,10 @@ await orm.init()
 const queries = new IotQueries(orm, { stage: 'default' })
 const devices = await queries.deviceWithType({ code: 'd1' })   // IotDeviceWithType[]
 ```
+
+Hay una clase por namespace (`IotQueries`); las consultas globales están en `Queries`, y sus tipos no tienen prefijo
+(`DeviceWithType`). Un [script](Script.md#a-script-with-a-name-in-a-project) de un proyecto tiene un método en la clase
+de su namespace, con sus parámetros y el tipo de su resultado (`any` cuando su signature no lo da).
 
 Cómo se construyen los tipos:
 

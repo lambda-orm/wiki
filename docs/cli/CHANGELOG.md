@@ -4,6 +4,41 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/cli
 
+### 5.0.0
+
+#### Major Changes
+
+- f4ad0bd: A query or a function of a project is called by the name its signature says, with a namespace or global (breaking: it
+  was always `<project>.<name>`). `geo.distance(a:Coordinates,b:Coordinates):number` is `geo.distance`;
+  `distance(…)` is `distance`, global; a query without a signature is its name, global. The namespace is free (not the
+  project's name), one identifier, and not an entity, an enum, a view or `orm`. A name is once in the application (the
+  queries apart from the functions); a global function doesn't take the name of one of 3xpr. Listeners and tasks stay
+  `<project>.<name>`; the errors of an element still say where it is (`<project>.<name>`).
+
+  `parseSignature` gives `namespace`; `appCallName(element)`; `AppElementInfo.fullName` of a query or a function is its
+  call name. `orm.executeQuery(name)` takes that name; `orm.executeTests({ functions })` takes functions, namespaces or
+  projects. `lambdaorm build` writes `<Namespace>Queries` (and `Queries` for the global ones), and `QueryTypes` takes
+  `fullName`.
+
+  To migrate: write the project as the namespace in each signature (`fullName(…)` → `Crm.fullName(…)`), and a
+  signature with it for each query called as `<project>.<name>`.
+
+#### Minor Changes
+
+- ca1519e: A `script` element of a project: a 3xpr script with a signature (`[namespace.]name(param:type, …)[:type]`), its
+  `orm.execute` calls in one transaction, run by its name with `orm.executeQuery` (a query and a script don't share a
+  name). It is blocked until its tests pass (`orm.executeTests`): each test (`name`, `data`, `expected`, `tolerance`)
+  runs on the stage in a transaction that always rolls back (`ScriptOptions.rollback`); the results are kept in
+  `<paths.state>/scripts-tests.json` with the hash of its definition. `appScripts(schema)`; `lambdaorm build` writes a
+  method for each script with its parameters and its result (`QueryTypes.script`, `returns`).
+
+#### Patch Changes
+
+- Updated dependencies [f4ad0bd]
+- Updated dependencies [ca1519e]
+  - @lambdaorm/base@6.0.0
+  - @lambdaorm/lib@7.0.0
+
 ### 4.0.1
 
 #### Patch Changes

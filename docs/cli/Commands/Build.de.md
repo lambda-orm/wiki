@@ -21,9 +21,12 @@ jedes Mal neu erzeugt.
 | view | | Erzeugt das Modell und die Repositories einer [View](../../schema/Views.md) oder einer [Rolle](../../schema/Roles.md) (`--view crm.customer`): nur ihre Entitäten und Eigenschaften; ihre Repositories verwenden sie und haben die Methoden, die die Rolle erlaubt. |
 | all-roles | | Mit `--view` einer View mit Rollen: das Modell und die Repositories jeder Rolle, jede in ihrem Ordner (`domain/<rolle>/`). |
 
-Mit [Abfragen](../../schema/SchemaDefinition-Application.md#queries) in den Projekten des Schemas schreibt das Modell
-auch `queries.ts`: eine Klasse pro Projekt (`CrmQueries`), den Typ des Ergebnisses jeder Abfrage und eine typisierte
-Methode, die sie ausführt ([Typisierte Abfragen](../../usage/TypedQueries.md)).
+Mit [Abfragen](../../schema/SchemaDefinition-Application.md#queries) oder
+[Skripten](../../schema/SchemaDefinition-Application.md#scripts) in den Projekten des Schemas schreibt das Modell auch
+`queries.ts`: eine Klasse pro Namespace ihrer Signaturen (`CrmQueries`, `Queries` für die globalen), den Typ des
+Ergebnisses jeder Abfrage und eine typisierte Methode, die sie ausführt; ein Skript erhält eine Methode mit seinen
+Parametern und dem Typ seines Ergebnisses ([Typisierte Abfragen](../../usage/TypedQueries.md)). Vor @lambdaorm/cli 5.0.0
+gab es eine Klasse pro Projekt.
 
 Außerdem bereitet er das Projekt vor: Er legt `package.json` und `tsconfig.json` an, falls sie fehlen, und installiert
 `typescript`, die Bibliothek (`@lambdaorm/lib`) und den Treiber des Dialekts jeder Quelle (`mysql2`, `pg`, `tedious`,

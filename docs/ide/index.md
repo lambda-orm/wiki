@@ -30,6 +30,7 @@ It comes in two ways, the same app and the same version:
 | [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result, the history |
 | [Query wizard](QueryWizard.md) | a query written from a diagram: tables, fields, filter, order and page |
 | [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, exported |
+| [Application](Application.md) | the projects of the application: their queries, scripts, listeners, tasks and functions, their forms, tests and names, the help of the editors |
 | [Workbench](Projects.md) | projects, folders, saved queries and diagrams; where they are kept, export and import |
 | [Administration](Administration.md) | the schemas edited from the IDE: YAML and forms, variables, commands, stages, code, history, new schemas |
 | [Deploying](Deploying.md) | the web IDE in a container, its targets, where it runs and how it reaches a gateway |
@@ -41,7 +42,7 @@ It comes in two ways, the same app and the same version:
 | --- | --- | --- |
 | **The menu λORM Data Gateway ▾** | top left, over the explorer | **Preferences**, **Wiki** (this documentation, in the language of the IDE), **Update** and **About** |
 | **Connections** | next to the menu | how many connections there are, ⟳ (read everything again) and **+** (**New connection**) |
-| **The explorer** | left | the connections and, for each one, its schemas: metadata, state, source code and workbench ([Explorer](Explorer.md)) |
+| **The explorer** | left | the connections and, for each one, its schemas: application, domain, infrastructure and workbench ([Explorer](Explorer.md)) |
 | **The tabs** | right | queries, entities, diagrams, schemas, connections and preferences, side by side; several connections at once |
 
 ![The menu of the app](images/ide-app-menu.png)

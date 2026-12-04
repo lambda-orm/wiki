@@ -55,7 +55,8 @@ muss erlaubt werden (`destructive`). push löscht nicht, was nur in der Datenban
 ### pull {#pull}
 
 **pull…** (`config.write`) übernimmt die Datenbank ins Schema, in drei Schritten (vorher wird verglichen, falls noch
-nicht geschehen):
+nicht geschehen); seit IDE 1.9.0 zeigt es das Schema der Datenbank, die es liest (`Schema der Datenbank: public`,
+λORM 6.1.0):
 
 1. **Entitäten**: die Tabellen der Datenbank und die Entitäten der Source nach ihrem Zustand: **neu** (nur in der
    Datenbank), **unterscheidet sich**, **nur im Schema** und, mit **Auch Übereinstimmendes zeigen**, **gleich**; ein Filter nach

@@ -31,6 +31,7 @@ Viene de dos formas, la misma app y la misma versión:
 | [Consultas](Queries.md) | el editor de consultas, sus sugerencias, datos y opciones, sus acciones, el resultado, el historial |
 | [Asistente de consultas](QueryWizard.md) | una consulta escrita desde un diagrama: tablas, campos, filtro, orden y página |
 | [Diagramas](Diagrams.md) | los diagramas del dominio: guardados, editados, exportados |
+| [Aplicación](Application.md) | los proyectos de la application: sus consultas, scripts, listeners, tareas y funciones, sus formularios, tests y nombres, la ayuda de los editores |
 | [Workbench](Projects.md) | proyectos, carpetas, consultas y diagramas guardados; dónde se guardan, exportar e importar |
 | [Administración](Administration.md) | los esquemas editados desde el IDE: YAML y formularios, variables, comandos, stages, código, historial, esquemas nuevos |
 | [Despliegue](Deploying.md) | el IDE web en un contenedor, sus destinos, dónde corre y cómo llega a un gateway |
@@ -42,7 +43,7 @@ Viene de dos formas, la misma app y la misma versión:
 | --- | --- | --- |
 | **El menú λORM Data Gateway ▾** | arriba a la izquierda, sobre el explorador | **Preferencias**, **Wiki** (esta documentación, en el idioma del IDE), **Actualizar** y **Acerca de** |
 | **Conexiones** | junto al menú | cuántas conexiones hay, ⟳ (volver a leer todo) y **+** (**Nueva conexión**) |
-| **El explorador** | a la izquierda | las conexiones y, para cada una, sus esquemas: metadata, estado, código fuente y workbench ([Explorador](Explorer.md)) |
+| **El explorador** | a la izquierda | las conexiones y, para cada una, sus esquemas: application, domain, infrastructure y workbench ([Explorador](Explorer.md)) |
 | **Las pestañas** | a la derecha | consultas, entidades, diagramas, esquemas, conexiones y preferencias, una al lado de otra; varias conexiones a la vez |
 
 ![El menú de la aplicación](images/ide-app-menu.png)

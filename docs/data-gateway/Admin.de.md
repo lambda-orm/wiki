@@ -47,7 +47,7 @@ jeder Abschnitt des Schemas seine eigenen:
 | `config.read` / `config.write` | die ganze `lambdaORM.yaml` des Workspace, ihre Validierung und ihre Historie / sie ersetzen, `pull`, `introspect`, `incorporate`, Name und Beschreibung des Schemas |
 | `domain.read` / `domain.write` | seine Entitäten, Abstrakte und Enums / sie ändern |
 | `infrastructure.read` / `infrastructure.write` | seine Mappings, Sources, Stages, Views und ihre Rollen, die Variablen seiner Verbindungen, die Outbox / sie ändern |
-| `application.read` / `application.write` | seinen Abschnitt `application` / ihn ändern |
+| `application.read` / `application.write` | seinen Abschnitt `application` / ihn ändern: seine [Projekte](#projects), ihre Elemente, die Tests ihrer Funktionen |
 | `state.read` | die Dateien von `data/` |
 | `sourceCode.read` / `sourceCode.write` | die Dateien von `src/` / dort den Code der Domäne erzeugen und ihn entfernen |
 | `workbench.write` | Abfragen, Skripte und Diagramme in den Workspaces speichern, ohne das Schema zu ändern |
@@ -145,6 +145,7 @@ nach dem anderen pro Schema), aus dem Bereich **Befehle** der UI:
 | `migrations` (4.1.0) | — (die [Historie der Migrations](../schema/SchemaSynchronization-Migrations.md) der Stage) | `read` |
 | `migrate` (4.1.0) | das Rückgängigmachen jeder Migration nach der `version` und was davon Daten verlieren kann | `ddl` |
 | `seed` (4.1.0) | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stage.import` |
+| `test` (7.0.0) | — (die Tests der Funktionen und Skripte der [Projekte](#projects); `{ functions? }`) | `config.write` |
 
 Ein Befehl, der die Datenbanken oder das Schema ändert, führt **genau die gezeigte Vorschau** aus, einmal, innerhalb
 von 10 Minuten, und nur solange die `lambdaORM.yaml` die ist, mit der sie erstellt wurde (sonst
@@ -164,6 +165,60 @@ curl -X POST http://data-gateway:9090/admin/workspaces/~/commands/push -H "$S" -
 # 202 {"id":"…","command":"push","status":"running",…}
 curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 ```
+
+## Die Projekte der Anwendung {#projects}
+
+**Seit data-gateway 7.0.0** (λORM 6; die Namen nach ihrer Signatur seit 8.0.0, λORM 7). Die
+[Anwendung](../schema/SchemaDefinition-Application.md) eines Schemas besteht aus Projekten, jedes in seiner eigenen
+Datei neben der `lambdaORM.yaml` (`projects/northwind.yaml`). Das Gateway überwacht sie wie die `lambdaORM.yaml`: Eine
+Änderung an der Datei eines Projekts lädt sein Schema neu.
+
+- **Seine Datei:** `GET` / `PUT /admin/workspaces/{route}/projects/{name}`, nach dem Namen des Projekts, und
+  `…/project-file?file=projects/northwind.yaml`, nach ihrem Pfad, wie `application.projects[].file` ihn nennt (nur eine
+  Datei, die die `lambdaORM.yaml` deklariert): ihr Text und ihre Version (`If-Match`; `412` mit dem aktuellen Text,
+  `428` ohne), geprüft, wie λORM ein Projekt prüft (`422` mit seinen Problemen). `GET …/projects` listet sie. Mit
+  `config.read` / `config.write`.
+- **Ein neues Projekt:** `POST …/projects` `{ name, file?, description? }` schreibt seine Datei (standardmäßig
+  `projects/<name>.yaml`) und seinen Verweis in `application.projects`; `409`, wenn das Projekt oder die Datei schon da
+  ist.
+- **Ein Element:** `POST …/project-elements` `{ project, folders?, element }` fügt einem Projekt oder einem seiner
+  Ordner einen Ordner, eine Abfrage, ein Skript, einen Listener, einen Task oder eine Funktion hinzu (`409`, wenn sein
+  Name im Projekt ist); `PUT` `{ project, folders?, element, expected? }` ersetzt eines, wenn es noch das gelesene ist
+  (sonst `412` mit dem aktuellen), mit seinem Namen und seinem Typ. Die Kommentare der Datei bleiben erhalten.
+- **Umbenannt** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Eine Abfrage,
+  ein Skript oder eine Funktion ändert auch den Namen ihrer Signatur (ihr Namespace bleibt) und die Aufrufe ihrer
+  eigenen Tests; was andere Elemente mit dem alten Namen aufrufen, ändert sich nicht. `412`, wenn es sich seit dem
+  Lesen geändert hat, `409`, wenn `to` im Projekt vergeben ist. Die Antwort ist
+  `{ project, file, version, element, called?, tests? }`.
+- **Entfernt** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (ein Ordner mit seinem
+  Inhalt; `412` wie oben).
+- Hinzufügen, Ändern, Umbenennen und Entfernen benötigen `application.write`.
+
+**Eine Funktion oder ein Skript wird nur gespeichert, wenn ihre Tests bestehen.** Die Datei wird geschrieben, das
+Schema lädt mit ihr neu und ihre Tests laufen unter dem Namen, den ihre Signatur nennt, `[namespace.]name` (eine
+Funktion in 3xpr und auf einer Quelle jedes Dialekts der ersten Stage; ein Skript in einer Transaktion, die
+zurückgerollt wird); die Antwort enthält ihre Ergebnisse in `tests`. Startet das Schema nicht oder schlägt ein Test
+fehl, wird die Datei zurückgesetzt und die Antwort ist `422`: `FunctionTestsError` mit `details.tests` oder
+`SchemaStartError`. Eine Umbenennung wird ebenso geprüft (die Tests unter dem neuen Namen), ein Entfernen nur daran, ob
+das Schema startet. Ein Gateway ohne `orm.watch` speichert nur.
+
+**Die Tests:** `POST …/function-tests` `{ functions?, stage? }` führt die Tests der Funktionen und Skripte der
+Projekte aus (nach Name, `Crm.fullName`, nach Namespace oder nach Projekt; alle, wenn keiner genannt wird), mit
+`executeTests` von λORM im Worker des Schemas, und antwortet mit ihren Ergebnissen pro Dialekt. λORM behält sie: Eine
+Funktion oder ein Skript ist gesperrt, bis ihre Tests bestehen (`application.write`). Der Befehl `test` führt sie als
+Job aus.
+
+```sh
+S="X-Data-Gateway-Session: $TOKEN"
+curl -X POST http://data-gateway:9090/admin/workspaces/~/project-elements/rename -H "$S" -H "Content-Type: application/json" \
+  -d '{"project": "Northwind", "name": "customersOf", "to": "customersByCountry"}'
+# {"project":"Northwind","file":"projects/northwind.yaml","version":"…","element":"customersByCountry","called":"Northwind.customersByCountry"}
+curl -X POST http://data-gateway:9090/admin/workspaces/~/function-tests -H "$S" -H "Content-Type: application/json" \
+  -d '{"functions": ["Crm.fullName"]}'
+```
+
+Die Skripte der Projekte werden gespeichert und getestet, aber REST, WebSocket und MCP stellen sie noch nicht bereit;
+die Abfragen sind die [benannten Abfragen](Rest.md#named-queries).
 
 ## Gespeichertes {#what-is-saved}
 

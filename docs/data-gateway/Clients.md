@@ -110,6 +110,9 @@ Step by step: [the Java client](ClientJava.md).
 | Changes of the data (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Close | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
+The `name` of a named query is the one its signature says, `[namespace.]name` ([named queries](Rest.md#named-queries),
+8.0.0): `gw.query("Northwind.customersOf", { country: "Germany" })`, the same in every client.
+
 ## Other languages
 
 The OpenAPI 3 document of the REST API is served by the gateway at `/openapi.json` (Swagger UI at `/doc`): a client

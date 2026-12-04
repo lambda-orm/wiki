@@ -27,7 +27,7 @@ credencial permitir**. As descrições e os esquemas de entrada são gerados qua
 | `orm_model` | `query` | `POST /model` | `read` | somente leitura |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | somente leitura |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | somente leitura |
-| `query_<name>` (4.1.0) | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
+| `query_[<namespace>__]<query>` (4.1.0) | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
 | `schema_get` | — | `GET /schema` | `read` | somente leitura |
 | `schema_version` | — | `GET /schema/version` | `read` | somente leitura |
 | `schema_domain` | — | `GET /domain` | `read` | somente leitura |
@@ -57,7 +57,7 @@ As tools `admin_*` existem só quando o transporte `management` está exposto ([
 - As mesmas regras do REST: `orm_execute_script` falha se os scripts estiverem desabilitados; `orm_execute_queued`, se o esquema não tiver
   fila.
 - `mcp.tools.include` / `exclude` (global ou por esquema) restringem ainda mais a lista, por exemplo
-  `exclude: [ orm_execute_script, stage_import ]` (ou `query_<name>`).
+  `exclude: [ orm_execute_script, stage_import ]` (ou `query_[<namespace>__]<query>`).
 - As descrições e os resources levam o domínio **do [papel](Security.md#views) de quem chama** (4.1.0 sua view,
   6.0.0 seu papel do λORM): um agente não é informado do que não pode ver.
 - `options` de `orm_execute` e `orm_plan` são as do REST: `includeNull` e `includeEmpty` (6.0.0) mantêm as
@@ -66,9 +66,14 @@ As tools `admin_*` existem só quando o transporte `management` está exposto ([
 
 ### Consultas nomeadas e ferramentas curadas {#named-queries}
 
-Desde o data-gateway 4.1.0. Cada [consulta nomeada](Rest.md#named-queries) do esquema é uma ferramenta `query_<name>`:
-sua descrição, seus parâmetros como argumentos tipados e o que ela retorna. Um agente chama uma consulta curada em vez
-de escrever uma:
+Desde o data-gateway 4.1.0. Cada [consulta nomeada](Rest.md#named-queries) do esquema é uma ferramenta
+`query_[<namespace>__]<query>`: sua descrição, seus parâmetros como argumentos tipados e o que ela retorna. Um agente
+chama uma consulta curada em vez de escrever uma.
+
+- **O nome da ferramenta** é o que diz a assinatura da consulta, seu ponto como `__` (o nome de uma ferramenta não tem
+  ponto): `Northwind.customersOf` é `query_Northwind__customersOf`, e uma global `customersOf` é `query_customersOf`
+  (8.0.0, λORM 7; na 7.x, `query_<project>__<query>`).
+- Os scripts dos projetos (`type: script`) ainda não são ferramentas.
 
 ```yaml
 mcp:
@@ -78,7 +83,7 @@ orm:
     - path: shop
       mcp: { freeQueries: false }                         # ou por esquema
       queries:
-        customersOf: { maxRows: 100, timeout: 5s }        # os limites de uma consulta
+        Northwind.customersOf: { maxRows: 100, timeout: 5s }  # os limites de uma consulta
 ```
 
 Com `freeQueries: false` um agente tem apenas as consultas nomeadas e as ferramentas do esquema (`schema_*`): o que ele

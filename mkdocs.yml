@@ -329,6 +329,7 @@ nav:
       - Getting started: ide/GettingStarted.md
       - Connections: ide/Connections.md
       - Explorer: ide/Explorer.md
+      - Application: ide/Application.md
       - Entities: ide/Entities.md
       - Sources: ide/Sources.md
       - Queries: ide/Queries.md

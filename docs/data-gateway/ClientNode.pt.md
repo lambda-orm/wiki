@@ -162,7 +162,8 @@ As opções de uma consulta são as `QueryOptions` do `@lambdaorm/base`, com `in
 Desde a 4.1.0, `token` pode ser uma função que o fornece (`token: () => idp.accessToken()`), chamada em cada requisição
 REST e MCP e ao abrir um WebSocket: o [JWT](Security.md#jwt) de um provedor de identidade, renovado. E
 `gateway.queries()` lista as [consultas nomeadas](Rest.md#named-queries) que a credencial pode usar, e
-`gateway.query(name, data)` executa uma, em todos os transportes. Desde a 4.2.0, com uma conexão `ws://`,
+`gateway.query(name, data)` executa uma pelo seu nome
+(`gateway.query('Northwind.customersOf', { country: 'Germany' })`; desde a 8.0.0 o que diz sua assinatura), em todos os transportes. Desde a 4.2.0, com uma conexão `ws://`,
 `gateway.subscribe({ entity } | { query, data } | { name, data }, listener)` fica sabendo das
 [mudanças dos dados](Changes.md#from-node). Desde a 4.3.0, `isApprovalPending(result)` diz se uma escrita
 [aguarda uma pessoa](Security.md#approvals) e `gateway.approval(id)` diz o estado, em todo transporte.

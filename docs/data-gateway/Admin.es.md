@@ -47,7 +47,7 @@ esquema tiene las suyas:
 | `config.read` / `config.write` | el `lambdaORM.yaml` entero del workspace, su validación y su historial / reemplazarlo, `pull`, `introspect`, `incorporate`, el nombre y la descripción del esquema |
 | `domain.read` / `domain.write` | sus entidades, abstracts y enums / cambiarlos |
 | `infrastructure.read` / `infrastructure.write` | sus mappings, sources, stages, vistas y sus roles, las variables de sus conexiones, el outbox / cambiarlos |
-| `application.read` / `application.write` | su sección `application` / cambiarla |
+| `application.read` / `application.write` | su sección `application` / cambiarla: sus [proyectos](#projects), sus elementos, los tests de sus funciones |
 | `state.read` | los archivos de `data/` |
 | `sourceCode.read` / `sourceCode.write` | los archivos de `src/` / generar ahí el código del dominio y eliminarlo |
 | `workbench.write` | guardar consultas, scripts y diagramas en los workspaces, sin tocar el esquema |
@@ -143,6 +143,7 @@ por esquema), desde el panel **Comandos** de la UI:
 | `migrations` (4.1.0) | — (el [historial de las migraciones](../schema/SchemaSynchronization-Migrations.md) del stage) | `read` |
 | `migrate` (4.1.0) | el deshacer de cada migración posterior a la `version`, y lo que de él puede perder datos | `ddl` |
 | `seed` (4.1.0) | los archivos del [seed](../schema/SchemaSynchronization-Seed.md) del stage | `stage.import` |
+| `test` (7.0.0) | — (los tests de las funciones y los scripts de los [proyectos](#projects); `{ functions? }`) | `config.write` |
 
 Un comando que cambia las bases o el esquema ejecuta **exactamente la vista previa que se mostró**, una vez, dentro de
 10 minutos, y solo mientras el `lambdaORM.yaml` sea el mismo con que se hizo (si no, `409 PreviewRequiredError`); otro
@@ -162,6 +163,56 @@ curl -X POST http://data-gateway:9090/admin/workspaces/~/commands/push -H "$S" -
 # 202 {"id":"…","command":"push","status":"running",…}
 curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 ```
+
+## Los proyectos de la aplicación {#projects}
+
+**Desde data-gateway 7.0.0** (λORM 6; los nombres por su firma desde 8.0.0, λORM 7). La
+[aplicación](../schema/SchemaDefinition-Application.md) de un esquema está hecha de proyectos, cada uno en su propio
+archivo junto al `lambdaORM.yaml` (`projects/northwind.yaml`). El gateway los vigila como vigila el `lambdaORM.yaml`:
+un cambio en el archivo de un proyecto recarga su esquema.
+
+- **Su archivo:** `GET` / `PUT /admin/workspaces/{route}/projects/{name}`, por el nombre del proyecto, y
+  `…/project-file?file=projects/northwind.yaml`, por su ruta como la dice `application.projects[].file` (solo un
+  archivo que el `lambdaORM.yaml` declara): su texto y su versión (`If-Match`; `412` con el texto actual, `428` sin
+  él), revisado como λORM revisa un proyecto (`422` con sus problemas). `GET …/projects` los lista. Con `config.read` /
+  `config.write`.
+- **Un proyecto nuevo:** `POST …/projects` `{ name, file?, description? }` escribe su archivo (`projects/<name>.yaml`
+  por defecto) y su referencia en `application.projects`; `409` si el proyecto o el archivo ya están.
+- **Un elemento:** `POST …/project-elements` `{ project, folders?, element }` agrega una carpeta, una consulta, un
+  script, un listener, una tarea o una función a un proyecto o a una carpeta suya (`409` si su nombre está en el
+  proyecto); `PUT` `{ project, folders?, element, expected? }` reemplaza uno si sigue siendo el leído (`412` con el
+  actual si no), con su nombre y su tipo. Los comentarios del archivo se conservan.
+- **Renombrado** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Una
+  consulta, un script o una función cambia también el nombre de su firma (su namespace queda) y las llamadas de sus
+  propios tests; lo que otros elementos llaman por el nombre anterior no cambia. `412` si cambió desde que se leyó,
+  `409` si `to` ya está en el proyecto. Responde `{ project, file, version, element, called?, tests? }`.
+- **Eliminado** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (una carpeta con lo que
+  tiene; `412` como arriba).
+- Agregar, cambiar, renombrar y eliminar necesitan `application.write`.
+
+**Una función o un script se guarda solo si pasan sus tests.** El archivo se escribe, el esquema recarga con él y sus
+tests corren por el nombre que dice su firma, `[namespace.]name` (una función en 3xpr y en un source de cada dialecto
+del primer stage; un script en una transacción que se deshace); la respuesta trae sus resultados en `tests`. Si el
+esquema no inicia o un test falla, el archivo vuelve a como estaba y la respuesta es `422`: `FunctionTestsError` con
+`details.tests`, o `SchemaStartError`. Un renombrado se revisa igual (los tests por el nombre nuevo), una eliminación
+solo por si el esquema inicia. Un gateway sin `orm.watch` solo la guarda.
+
+**Los tests:** `POST …/function-tests` `{ functions?, stage? }` corre los tests de las funciones y los scripts de los
+proyectos (por nombre, `Crm.fullName`, por namespace o por proyecto; todos si no se dice ninguno) con `executeTests`
+de λORM en el worker del esquema, y responde sus resultados por dialecto. λORM los guarda: una función o un script
+queda bloqueado hasta que pasan sus tests (`application.write`). El comando `test` los corre como un job.
+
+```sh
+S="X-Data-Gateway-Session: $TOKEN"
+curl -X POST http://data-gateway:9090/admin/workspaces/~/project-elements/rename -H "$S" -H "Content-Type: application/json" \
+  -d '{"project": "Northwind", "name": "customersOf", "to": "customersByCountry"}'
+# {"project":"Northwind","file":"projects/northwind.yaml","version":"…","element":"customersByCountry","called":"Northwind.customersByCountry"}
+curl -X POST http://data-gateway:9090/admin/workspaces/~/function-tests -H "$S" -H "Content-Type: application/json" \
+  -d '{"functions": ["Crm.fullName"]}'
+```
+
+Los scripts de los proyectos se guardan y se prueban, pero REST, WebSocket y MCP todavía no los sirven; las consultas
+son las [consultas con nombre](Rest.md#named-queries).
 
 ## Lo guardado {#what-is-saved}
 

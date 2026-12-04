@@ -417,7 +417,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `authorization.users.<name>` | — | (6.0.0) `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, um papel da administração), `context` (variável → um texto, um número ou um booleano), `password`, `keys` (`{ name, value }`) — [usuários](Security.md#users) |
 | `authentication.methods` | — | (4.1.0) várias autenticações em ordem: `jwt` e `local` ([Segurança](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | (4.1.0) o papel do λORM (`view.role`) de quem chama sem papéis (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries) |
+| `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries), pelo seu nome `[namespace.]name` (8.0.0) |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | (4.3.0) o Valkey das [réplicas](#cluster) |
 | `files.storages.<nome>` | — | (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) ou `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [arquivos](#files) |
 | `files.properties.<Entidade.propriedade>` | — | (4.3.0) o armazenamento dos seus arquivos |

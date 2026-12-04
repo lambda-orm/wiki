@@ -1,17 +1,17 @@
 # Workbench {#workbench}
 
-O que você guarda de um esquema, sob **Workbench** no [explorador](Explorer.md): projetos, pastas, consultas e
+O que você guarda de um esquema, sob **workbench** no [explorador](Explorer.md): projetos, pastas, consultas e
 diagramas. Um projeto é uma pasta no topo; as pastas se aninham para organizar o que está salvo. Guarde ali as
 consultas que você executa de novo, os diagramas que explicam o domínio e os
 [diagramas dos stages](Administration.md#the-diagram-of-a-stage), cada um com um nome e uma descrição.
 
 ## Adicionar {#adding}
 
-O **+** do **Workbench** ou de uma pasta:
+O **+** do **workbench** ou de uma pasta:
 
 | Item | O que pede |
 | --- | --- |
-| **Novo projeto** (no **Workbench**) / **Nova pasta** (em uma pasta): os dois abrem o diálogo **Nova pasta** | um nome, uma descrição e a pasta em que vai |
+| **Novo projeto** (no **workbench**) / **Nova pasta** (em uma pasta): os dois abrem o diálogo **Nova pasta** | um nome, uma descrição e a pasta em que vai |
 | **Nova consulta** | abre uma aba de consulta nessa pasta; o seu primeiro **Salvar** pede o seu nome |
 | **Novo diagrama** | um nome, uma descrição, a pasta e as entidades ([Diagramas](Diagrams.md#a-new-diagram)) |
 | **Novo painel** (IDE 1.3.0) | nada: abre na hora um painel chamado **Novo painel** (renomeado pelo explorador) |
@@ -43,7 +43,7 @@ vez o seu nome, descrição e pasta, e também tem **Salvar como…**.
 ## Editar, mover, excluir {#editing-moving-deleting}
 
 Cada linha tem ✎ **Editar** (o seu nome, descrição e pasta) e 🗑 **Excluir** (com confirmação; uma pasta leva o que
-contém). Os itens são **movidos arrastando-os** para uma pasta, ou para o **Workbench** para levá-los ao topo, dentro
+contém). Os itens são **movidos arrastando-os** para uma pasta, ou para o **workbench** para levá-los ao topo, dentro
 do mesmo esquema. Dois itens do mesmo tipo não podem ter o mesmo nome em uma pasta (`Já existe um com esse nome
 aqui.`). A descrição aparece quando o ponteiro está sobre o item.
 

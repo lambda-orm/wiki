@@ -112,6 +112,10 @@ Schritt für Schritt: [der Java-Client](ClientJava.md).
 | Datenänderungen (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Schließen | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
+Der `name` einer benannten Abfrage ist der, den ihre Signatur nennt, `[namespace.]name`
+([benannte Abfragen](Rest.md#named-queries), 8.0.0): `gw.query("Northwind.customersOf", { country: "Germany" })`,
+gleich in jedem Client.
+
 ## Andere Sprachen {#other-languages}
 
 Das OpenAPI-3-Dokument der REST API wird vom Gateway unter `/openapi.json` bereitgestellt (Swagger UI unter `/doc`):

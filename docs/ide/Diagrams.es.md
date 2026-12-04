@@ -10,7 +10,7 @@ diagramas se guardan en el [workbench](Projects.md), como las consultas.
 
 ## Un diagrama nuevo {#a-new-diagram}
 
-1. El **+** de una carpeta (o de **Workbench**) → **Nuevo diagrama**.
+1. El **+** de una carpeta (o de **workbench**) → **Nuevo diagrama**.
 2. Un **Nombre**, una **Descripción** y su **Carpeta**.
 3. **Las entidades**: buscadas, marcadas una por una, o completadas con **Agregar sus vecinas** (las entidades
    relacionadas con las marcadas); **Limpiar** las desmarca todas.
@@ -55,10 +55,19 @@ entidades que extiende (marcadas al principio).
 color, su nombre en cursiva con «abstract»; las entidades que la extienden llegan a ella con una línea punteada. Así
 queda también en el SVG y el PNG exportados, en el tema claro y el oscuro.
 
+## El diagrama del dominio {#the-diagram-of-the-domain}
+
+Desde IDE 1.9.0 **domain** se abre en dos pestañas: **Config** (su YAML, solo lectura) y **Diagrama**, todas las
+entidades del dominio, dibujadas en todo el espacio de la pestaña y ajustadas a él (otra vez cuando el espacio cambia,
+mientras no se hizo zoom ni se movió). Sus cajas se pueden mover, pero no se guardan: un
+[diagrama guardado](#a-new-diagram) las conserva. Un doble clic en una caja abre su entidad. El resto (buscar, zoom,
+mostrar, outline, exportar) es como en [un diagrama](#in-a-diagram).
+
 ## El diagrama de una view o de un rol {#the-diagram-of-a-view-or-of-a-role}
 
-El formulario de una [view o de un rol](Administration.md#views-and-roles) se abre en su **Diagrama** (IDE 1.6.0), tan
-ancho como su formulario y hasta el borde inferior de la ventana. Dibuja las entidades de la view o del rol, con una
+**Diagrama** es una pestaña del formulario de una [view o de un rol](Administration.md#views-and-roles) (desde IDE
+1.9.0 la tercera, después de **Config** y **Lista**; desde IDE 1.6.0 era la primera), tan ancho como su formulario y
+hasta el borde inferior de la ventana. Dibuja las entidades de la view o del rol, con una
 casilla en cada propiedad, y también las que trae un patrón (`Case*`) o los `childs` de otra entidad: un borde
 punteado y, en su cabecera, lo que las trae. Sus filas no muestran tipos: solo `readExp` en una propiedad que lo tiene;
 la cabecera de cada entidad dice lo que la view o el rol dice de ella (un rol: `write`, `readExp`, `writeExp`; una

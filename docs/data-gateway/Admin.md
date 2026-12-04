@@ -47,7 +47,7 @@ actions are **never given by default**: a user has them only when one of its [ro
 | `config.read` / `config.write` | the whole `lambdaORM.yaml` of the workspace, its validation and its history / replacing it, `pull`, `introspect`, `incorporate`, the name and description of the schema |
 | `domain.read` / `domain.write` | its entities, abstracts and enums / changing them |
 | `infrastructure.read` / `infrastructure.write` | its mappings, sources, stages, views and their roles, the variables of its connections, the outbox / changing them |
-| `application.read` / `application.write` | its section `application` / changing it |
+| `application.read` / `application.write` | its section `application` / changing it: its [projects](#projects), their elements, the tests of their functions |
 | `state.read` | the files of `data/` |
 | `sourceCode.read` / `sourceCode.write` | the files of `src/` / generating the code of the domain there and removing it |
 | `workbench.write` | save queries, scripts and diagrams in the workspaces, without touching the schema |
@@ -143,6 +143,7 @@ a time per schema), from the **Commands** panel of the UI:
 | `migrations` (4.1.0) | — (the [history of the migrations](../schema/SchemaSynchronization-Migrations.md) of the stage) | `read` |
 | `migrate` (4.1.0) | the undo of each migration after the `version`, and what of it can lose data | `ddl` |
 | `seed` (4.1.0) | the files of the [seed](../schema/SchemaSynchronization-Seed.md) of the stage | `stage.import` |
+| `test` (7.0.0) | — (the tests of the functions and the scripts of the [projects](#projects); `{ functions? }`) | `config.write` |
 
 A command that changes the databases or the schema runs **exactly the preview that was shown**, once, within 10
 minutes, and only while the `lambdaORM.yaml` is the one it was made with (otherwise `409 PreviewRequiredError`); another
@@ -162,6 +163,56 @@ curl -X POST http://data-gateway:9090/admin/workspaces/~/commands/push -H "$S" -
 # 202 {"id":"…","command":"push","status":"running",…}
 curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 ```
+
+## The projects of the application {#projects}
+
+**Since data-gateway 7.0.0** (λORM 6; the names by their signature since 8.0.0, λORM 7). The
+[application](../schema/SchemaDefinition-Application.md) of a schema is made of projects, each in its own file next to
+the `lambdaORM.yaml` (`projects/northwind.yaml`). The gateway watches them as it watches the `lambdaORM.yaml`: a
+change to the file of a project reloads its schema.
+
+- **Its file:** `GET` / `PUT /admin/workspaces/{route}/projects/{name}`, by the name of the project, and
+  `…/project-file?file=projects/northwind.yaml`, by its path as `application.projects[].file` says it (only a file the
+  `lambdaORM.yaml` declares): its text and its version (`If-Match`; `412` with the current text, `428` without it),
+  checked as λORM checks a project (`422` with its issues). `GET …/projects` lists them. With `config.read` /
+  `config.write`.
+- **A new project:** `POST …/projects` `{ name, file?, description? }` writes its file (`projects/<name>.yaml` by
+  default) and its reference in `application.projects`; `409` when the project or the file is there.
+- **An element:** `POST …/project-elements` `{ project, folders?, element }` adds a folder, a query, a script, a
+  listener, a task or a function to a project or to a folder of it (`409` when its name is in the project); `PUT`
+  `{ project, folders?, element, expected? }` replaces one if it is still the one read (`412` with the current one if
+  not), with its name and its type. The comments of the file are kept.
+- **Renamed** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. A query, a
+  script or a function changes the name of its signature too (its namespace stays) and the calls of its own tests;
+  what other elements call by the old name doesn't change. `412` when it changed since it was read, `409` when `to` is
+  taken in the project. It answers `{ project, file, version, element, called?, tests? }`.
+- **Removed** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (a folder with what it
+  has; `412` as above).
+- Adding, changing, renaming and removing need `application.write`.
+
+**A function or a script is saved only if its tests pass.** The file is written, the schema reloads with it and its
+tests run by the name its signature says, `[namespace.]name` (a function in 3xpr and on a source of each dialect of the
+first stage; a script in a transaction that is rolled back); the answer has their results in `tests`. When the schema
+doesn't start or a test fails, the file is put back as it was and the answer is `422`: `FunctionTestsError` with
+`details.tests`, or `SchemaStartError`. A rename is checked the same way (the tests by the new name), a removal only
+by the schema starting. A gateway without `orm.watch` only saves it.
+
+**The tests:** `POST …/function-tests` `{ functions?, stage? }` runs the tests of the functions and the scripts of the
+projects (by name, `Crm.fullName`, by namespace or by project; all of them when none is said) with λORM's
+`executeTests` in the worker of the schema, and answers their results by dialect. λORM keeps them: a function or a
+script is blocked until its tests pass (`application.write`). The command `test` runs them as a job.
+
+```sh
+S="X-Data-Gateway-Session: $TOKEN"
+curl -X POST http://data-gateway:9090/admin/workspaces/~/project-elements/rename -H "$S" -H "Content-Type: application/json" \
+  -d '{"project": "Northwind", "name": "customersOf", "to": "customersByCountry"}'
+# {"project":"Northwind","file":"projects/northwind.yaml","version":"…","element":"customersByCountry","called":"Northwind.customersByCountry"}
+curl -X POST http://data-gateway:9090/admin/workspaces/~/function-tests -H "$S" -H "Content-Type: application/json" \
+  -d '{"functions": ["Crm.fullName"]}'
+```
+
+The scripts of the projects are saved and tested, but REST, WebSocket and MCP don't serve them yet; the queries are
+the [named queries](Rest.md#named-queries).
 
 ## What is saved
 

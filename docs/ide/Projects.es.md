@@ -1,17 +1,17 @@
 # Workbench {#workbench}
 
-Lo que guardas de un esquema, bajo **Workbench** en el [explorador](Explorer.md): proyectos, carpetas, consultas y
+Lo que guardas de un esquema, bajo **workbench** en el [explorador](Explorer.md): proyectos, carpetas, consultas y
 diagramas. Un proyecto es una carpeta en la raíz; las carpetas se anidan para organizar lo guardado. Guarda ahí las
 consultas que vuelves a ejecutar, los diagramas que explican el dominio y los
 [diagramas de los stages](Administration.md#the-diagram-of-a-stage), cada uno con un nombre y una descripción.
 
 ## Agregar {#adding}
 
-El **+** de **Workbench** o de una carpeta:
+El **+** de **workbench** o de una carpeta:
 
 | Elemento | Qué pide |
 | --- | --- |
-| **Nuevo proyecto** (en **Workbench**) / **Nueva carpeta** (en una carpeta): los dos abren el diálogo **Nueva carpeta** | un nombre, una descripción y la carpeta en la que va |
+| **Nuevo proyecto** (en **workbench**) / **Nueva carpeta** (en una carpeta): los dos abren el diálogo **Nueva carpeta** | un nombre, una descripción y la carpeta en la que va |
 | **Nueva consulta** | abre una pestaña de consulta en esa carpeta; su primer **Guardar** pide su nombre |
 | **Nuevo diagrama** | un nombre, una descripción, la carpeta y las entidades ([Diagramas](Diagrams.md#a-new-diagram)) |
 | **Nuevo panel** (IDE 1.3.0) | nada: se abre al instante un panel llamado **Nuevo panel** (se renombra desde el explorador) |
@@ -44,7 +44,7 @@ vez su nombre, descripción y carpeta, y también tiene **Guardar como…**.
 ## Editar, mover, eliminar {#editing-moving-deleting}
 
 Cada fila tiene ✎ **Editar** (su nombre, descripción y carpeta) y 🗑 **Eliminar** (pregunta antes; una carpeta se lleva
-lo que contiene). Los elementos se **mueven arrastrándolos** sobre una carpeta, o sobre **Workbench** para llevarlos a
+lo que contiene). Los elementos se **mueven arrastrándolos** sobre una carpeta, o sobre **workbench** para llevarlos a
 la raíz, dentro del mismo esquema. Dos elementos del mismo tipo no pueden tener el mismo nombre en una carpeta
 (`Ya hay uno con ese nombre acá.`). La descripción se muestra cuando el puntero está sobre el elemento.
 

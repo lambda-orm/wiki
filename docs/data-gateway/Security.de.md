@@ -427,7 +427,7 @@ Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Ei
 ```
 
 - Er wird nach der Ausführung geschrieben, auch wenn sie fehlschlägt (`"result": "error"` mit der Meldung).
-- Eine [benannte Abfrage](Rest.md#named-queries) wird mit ihrem `name` auditiert (4.1.0).
+- Eine [benannte Abfrage](Rest.md#named-queries) wird mit ihrem `name` auditiert (4.1.0): seit 8.0.0 dem, den ihre Signatur nennt, `[namespace.]name`.
 - Er enthält den Namen des Benutzers (`credential`), nie dessen Secret. Die Parameter (`data`) werden nur mit
   `audit.includeData: true` hinzugefügt, da sie personenbezogene Daten enthalten können. `audit.enabled: false`
   deaktiviert ihn.
@@ -474,7 +474,7 @@ Eine fehlgeschlagene Anfrage liefert einen Status, den ein Client zuordnen kann,
 | `409` | eine Verletzung eines eindeutigen Schlüssels oder Fremdschlüssels (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); in der Administration ein belegter Workspace, ein laufender Befehl oder einer ohne seine Vorschau, ein `push`, der Daten verlieren kann, ohne `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | Administration: jemand hat es seit dem Lesen geändert; ein Schreiben ohne die Version, die es ändert |
 | `413` | ein zu großer Body, eine zu große Antwort oder ein zu großes Skript |
-| `422` | Administration: das Schema wäre nicht gültig (`details.issues`, jeweils mit seiner Zeile); eine Abfrage über mehrere Sources mit mehr Zeilen, als sie in den Speicher holen kann (`CrossSourceError`); eine benannte Abfrage über ihrem `maxRows` (`TooManyRowsError`) |
+| `422` | Administration: das Schema wäre nicht gültig (`details.issues`, jeweils mit seiner Zeile), eine Funktion oder ein Skript eines [Projekts](Admin.md#projects) hat seine Tests nicht bestanden (`FunctionTestsError`, `details.tests`) oder das Schema startet mit einer Änderung nicht (`SchemaStartError`); eine Abfrage über mehrere Sources mit mehr Zeilen, als sie in den Speicher holen kann (`CrossSourceError`); eine benannte Abfrage über ihrem `maxRows` (`TooManyRowsError`) |
 | `429` | Rate Limit oder zu viele gleichzeitige Operationen auf dem Schema |
 | `503` | das Schema ist nicht `ready` (`SchemaUnavailableError`: startet, im Fehlerzustand, startet neu); eine Source, die das Gateway nicht erreicht oder deren Verbindungsvariable nicht gesetzt ist (`ConnectionError`); der Aussteller der Tokens ist nicht erreichbar |
 | `504` | die Operation dauerte länger als `server.timeout` (`TimeoutError`) |

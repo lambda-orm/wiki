@@ -39,7 +39,7 @@ und fragst du ab; was du speicherst, bleibt in deinem Browser ([Workbench](Proje
 
 ## 3. Der Explorer {#3-the-explorer}
 
-Links die Verbindung und ihr Schema (`/`, das einzige dieses Gateways). Klappe **Metadaten → domain → Entitäten** auf:
+Links die Verbindung und ihr Schema (`/`, das einzige dieses Gateways). Klappe **domain → Entitäten** auf:
 die Entitäten von Northwind. Ein Klick auf `Orders` öffnet seine Ansicht: seine Eigenschaften, seine Beziehungen, seine
 Schlüssel, seine Zeilen und sein Diagramm ([Entitäten](Entities.md)).
 
@@ -84,7 +84,7 @@ Jede Bestellung kommt mit ihrem Kunden und ihren Positionen, jede Position mit i
 ## 6. Speichere sie {#6-save-it}
 
 **Speichern** (Strg+S) fragt nach einem Namen, einer Beschreibung und einem Ordner. Ein Ordner wird zuerst mit dem
-**+** von **Workbench** → **Neues Projekt** angelegt. Die gespeicherte Abfrage behält ihren Assistenten: Ihre
+**+** von **workbench** → **Neues Projekt** angelegt. Die gespeicherte Abfrage behält ihren Assistenten: Ihre
 Schaltfläche **Assistent** öffnet ihn so, wie er verlassen wurde.
 
 ![Die Abfrage speichern](images/ide-save-query.png)

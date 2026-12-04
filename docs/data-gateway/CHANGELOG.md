@@ -2,6 +2,79 @@
 
 The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway).
 
+### 8.0.0 (2026-12-04)
+
+**Breaking (λORM 7):** a query, a script or a function is called by the name its signature says, `[namespace.]name`,
+global without a namespace; it was always `<project>.<name>`.
+
+- **[Named queries](Rest.md#named-queries) by that name:** `signature: Northwind.customersOf(country:string)` keeps
+  `Northwind.customersOf` (`POST /queries/Northwind.customersOf`, the [MCP](Mcp.md#named-queries) tool
+  `query_Northwind__customersOf`); a query without a signature, or with one without a namespace, is global:
+  `customersOf`, `query_customersOf`. The limits of `orm.schemas[].queries`, the subscriptions and the approvals go by
+  that name. The Northwind workspaces of the repository give their queries the namespace `Northwind`: their names
+  don't change.
+- **[Rename and remove an element of a project](Admin.md#projects):** `POST /admin/workspaces/{route}/project-elements/rename`
+  `{ project, folders?, name, to, expected? }` (the name of its signature too, its namespace kept, and the calls of its
+  own tests) and `DELETE …/project-elements` `{ project, folders?, name, expected? }` (a folder with what it has); `412`
+  when it changed since it was read, `409` when the new name is taken. When the schema doesn't start, or a function or
+  a script renamed fails its tests, the file is put back and the answer is `422` (`SchemaStartError` or
+  `FunctionTestsError`).
+- **A function or a script is tested by that name** when it is saved and in `function-tests`. **A script**
+  (`type: script`: a signature, a body of 3xpr with `orm.execute`, tests with their `data`) is an element of a project
+  too, saved only if its tests pass (they run in a transaction that is rolled back). REST, WebSocket and MCP don't serve
+  the scripts of the projects yet.
+- **[A function is saved only if its tests pass](Admin.md#projects):** `POST` / `PUT …/project-elements` of a function
+  writes it, waits for the schema to reload, runs its tests and answers them in `tests`; when one fails, the file is put
+  back and the answer is `422 FunctionTestsError` with `details.tests`. Without `orm.watch` it is only saved.
+- **A new project, a new element:** `POST …/projects` creates a project in its own file (`projects/<name>.yaml`) and
+  its reference in the `lambdaORM.yaml`; `POST` / `PUT …/project-elements` adds or changes a folder, a query, a script,
+  a listener, a task or a function, keeping the comments (`application.write`).
+- **The tests of the functions:** `POST …/function-tests` `{ functions?, stage? }` runs λORM's `executeTests` and
+  answers its results by dialect; a function is blocked until they pass (`application.write`).
+- **The files of the projects:** `GET` / `PUT …/project-file?file=` read and write the file of a project by the path
+  the `lambdaORM.yaml` declares (`config.read`, `config.write`, `If-Match`).
+- The structure of a source (`GET …/sources/{source}/structure`) has `dbSchema`, the schema of the database that was
+  read. The state of the gateway on λORM keeps its JSON in `text` columns (on MySQL its `VARCHAR` columns widen at the
+  next push; on Oracle a `VARCHAR2` column can't become `CLOB`).
+- With `@lambdaorm/base` 6.0.0 and `@lambdaorm/lib` 7.0.0. With it, the [IDE](../ide/index.md) 1.9.0.
+
+### 7.0.0 (2026-12-02)
+
+The application made of projects (λORM 6) and the view of a source.
+
+- **Breaking — the queries of the projects:** the [named queries](Rest.md#named-queries) are those of the projects of
+  the schema (`application.projects`, each in its own file), by their full name `<project>.<query>`
+  (`POST /queries/Northwind.categoryByName`, WebSocket, approvals, subscriptions, the audit); over MCP the tool
+  `query_<project>__<query>` (a tool name has no dot). The limits of `orm.schemas[].queries` are by the full name. A
+  schema with `application.queries`, `listeners`, `start` or `end` doesn't load with λORM 6: they are elements of a
+  project.
+- **[The command `test`](Admin.md#the-commands)** (`config.write`, audited as `stageTest`): the tests of the functions
+  of the projects (λORM's `orm.executeTests`); a function is blocked until they pass.
+- **[The files of the projects](Admin.md#projects):** `GET /admin/workspaces/{route}/projects` and `GET` / `PUT
+  …/projects/{name}` (its text with its version, `If-Match`, `412` / `428`, checked as λORM checks a project: `422`
+  with its issues), with `config.read` / `config.write`. A change to the file of a project reloads its schema, as its
+  `lambdaORM.yaml`.
+- **The commands of one source:** `fetch`, `push`, `drop`, `pull`, `introspect` and `incorporate` take `source` and
+  `entities`: only that source of the stage, and those entities, are read or changed. A source that is not in the
+  stage, `400`.
+- **`GET /admin/workspaces/{route}/sources/{source}/structure?stage=`:** the database of a source as it is (its tables
+  and views with `dbType`, `length`, `precision` and `scale`, keys, indexes and relations), with
+  `infrastructure.read`.
+- **`pull` takes some columns, with given names:** its preview takes `columns`, `names` and `tablePrefix`. `fetch`
+  answers each difference as data in `diff` too.
+- The previews of `pull`, `introspect` and `incorporate` are λORM's dry runs; `incorporate` pushes only the entities it
+  creates or changes.
+- **`@lambdaorm/client` is gone**: the build of the administration has no language `client-node` any more (`400`),
+  only `node`. λORM's Node client is [`@lambdaorm/data-gateway-client-node`](ClientNode.md).
+- The jobs of a schema and the retry of an event of the outbox check the actions of the user with its roles of the
+  schema, as the other commands.
+- With `@lambdaorm/base` 5.0.0, `@lambdaorm/lib` 6.0.0 and 3xpr 5.5.0. With it, the [IDE](../ide/index.md) 1.8.0.
+
+### 6.0.1 (2026-12-01)
+
+- The command `export` of the administration needs `stage.export`, as an export over REST, WebSocket or MCP (it needed
+  only `read`).
+
 ### 6.0.0 (2026-11-30)
 
 **Breaking:** what a user reads and writes is said by the **roles of the views of λORM**. The model of 5.0.0 (roles

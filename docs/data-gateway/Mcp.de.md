@@ -28,7 +28,7 @@ was es abfragen kann.
 | `orm_model` | `query` | `POST /model` | `read` | nur lesend |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | nur lesend |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | nur lesend |
-| `query_<name>` (4.1.0) | die Parameter der Abfrage | `POST /queries/{name}` | `read` (oder `write`, wenn sie schreibt) | nur lesend oder destruktiv |
+| `query_[<namespace>__]<query>` (4.1.0) | die Parameter der Abfrage | `POST /queries/{name}` | `read` (oder `write`, wenn sie schreibt) | nur lesend oder destruktiv |
 | `schema_get` | — | `GET /schema` | `read` | nur lesend |
 | `schema_version` | — | `GET /schema/version` | `read` | nur lesend |
 | `schema_domain` | — | `GET /domain` | `read` | nur lesend |
@@ -58,7 +58,7 @@ Die Tools `admin_*` gibt es nur, wenn der Transport `management` bereitgestellt 
 - Es gelten dieselben Regeln wie bei REST: `orm_execute_script` schlägt fehl, wenn Skripte deaktiviert sind;
   `orm_execute_queued`, wenn das Schema keine Warteschlange hat.
 - `mcp.tools.include` / `exclude` (global oder pro Schema) schränken die Liste weiter ein, zum Beispiel
-  `exclude: [ orm_execute_script, stage_import ]` (oder `query_<name>`).
+  `exclude: [ orm_execute_script, stage_import ]` (oder `query_[<namespace>__]<query>`).
 - Die Beschreibungen und die Ressourcen tragen die Domäne **der [Rolle](Security.md#views) des Aufrufers** (4.1.0 seine
   View, 6.0.0 seine Rolle von λORM): einem Agenten wird nichts von dem mitgeteilt, was er nicht sehen kann.
 - `options` von `orm_execute` und `orm_plan` sind die von REST: `includeNull` und `includeEmpty` (6.0.0) behalten die
@@ -67,9 +67,14 @@ Die Tools `admin_*` gibt es nur, wenn der Transport `management` bereitgestellt 
 
 ### Benannte Abfragen und kuratierte Tools {#named-queries}
 
-Seit data-gateway 4.1.0. Jede [benannte Abfrage](Rest.md#named-queries) des Schemas ist ein Tool `query_<name>`: ihre
-Beschreibung, ihre Parameter als typisierte Argumente und was sie zurückgibt. Ein Agent ruft eine kuratierte Abfrage
-auf, statt selbst eine zu schreiben:
+Seit data-gateway 4.1.0. Jede [benannte Abfrage](Rest.md#named-queries) des Schemas ist ein Tool
+`query_[<namespace>__]<query>`: ihre Beschreibung, ihre Parameter als typisierte Argumente und was sie zurückgibt. Ein
+Agent ruft eine kuratierte Abfrage auf, statt selbst eine zu schreiben.
+
+- **Der Name des Tools** ist der, den die Signatur der Abfrage nennt, sein Punkt als `__` (ein Tool-Name hat keinen
+  Punkt): `Northwind.customersOf` ist `query_Northwind__customersOf`, und ein globales `customersOf` ist
+  `query_customersOf` (8.0.0, λORM 7; in 7.x `query_<project>__<query>`).
+- Die Skripte der Projekte (`type: script`) sind noch keine Tools.
 
 ```yaml
 mcp:
@@ -79,7 +84,7 @@ orm:
     - path: shop
       mcp: { freeQueries: false }                         # or per schema
       queries:
-        customersOf: { maxRows: 100, timeout: 5s }        # the limits of a query
+        Northwind.customersOf: { maxRows: 100, timeout: 5s }  # the limits of a query
 ```
 
 Mit `freeQueries: false` hat ein Agent nur die benannten Abfragen und die Tools des Schemas (`schema_*`): Was er

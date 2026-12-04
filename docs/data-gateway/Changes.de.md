@@ -38,7 +38,7 @@ Auf einer [WebSocket](WebSocket.md)-Verbindung gibt es drei Methoden:
   Entitäten geschrieben wird, die sie liest (auch über ein `include` oder eine Relation); ein `query.changed` wird
   **nur gesendet, wenn sich das Ergebnis geändert hat**. Viele Schreibvorgänge zusammen lassen sie höchstens einmal
   alle 200 ms erneut laufen. Auch eine [benannte Abfrage](Rest.md#named-queries):
-  `{ "name": "customersOf", "data": { "country": "Germany" } }`.
+  `{ "name": "Northwind.customersOf", "data": { "country": "Germany" } }`.
 - Eine Abfrage, die nicht mehr laufen kann (das Schema hat sich unter ihr geändert), sendet `subscription.failed` mit
   dem `error` und seiner `message`, und das Abonnement endet.
 - Ein Abonnement lebt so lange wie seine Verbindung: Alle enden, wenn sie geschlossen wird, und wenn ihr Token abläuft,
@@ -58,7 +58,7 @@ curl -N "http://localhost:8080/subscribe?entity=Orders" -H "X-Api-Key: $KEY"
 # data: {"subscription":"s1","entity":"Orders","action":"update","keys":[{"id":10248}],"count":1}
 
 curl -N "http://localhost:8080/subscribe?query=Orders.filter(p%20%3D%3E%20p.customerId%20%3D%3D%20c).map(p%20%3D%3E%20p.id)&data=%7B%22c%22%3A%22ALFKI%22%7D" -H "X-Api-Key: $KEY"
-curl -N "http://localhost:8080/subscribe?name=customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
+curl -N "http://localhost:8080/subscribe?name=Northwind.customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
 ```
 
 Die Ereignisse sind die von WebSocket (`event: data.changed`, `query.changed`, `subscription.failed`); ein Kommentar

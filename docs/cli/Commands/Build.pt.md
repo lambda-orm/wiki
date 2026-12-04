@@ -21,9 +21,12 @@ mantido; o modelo é regenerado todas as vezes.
 | view | | Gera o modelo e os repositórios de uma [view](../../schema/Views.md) ou de um [papel](../../schema/Roles.md) (`--view crm.customer`): apenas as suas entidades e propriedades; os seus repositórios a usam e têm os métodos que o papel permite. |
 | all-roles | | Com `--view` de uma view com papéis: o modelo e os repositórios de cada papel, cada um na sua pasta (`domain/<papel>/`). |
 
-Com [consultas](../../schema/SchemaDefinition-Application.md#queries) nos projetos do schema, o modelo também
-escreve `queries.ts`: uma classe por projeto (`CrmQueries`), o tipo do resultado de cada consulta e um método tipado que
-a executa ([Consultas tipadas](../../usage/TypedQueries.md)).
+Com [consultas](../../schema/SchemaDefinition-Application.md#queries) ou
+[scripts](../../schema/SchemaDefinition-Application.md#scripts) nos projetos do schema, o modelo também escreve
+`queries.ts`: uma classe por namespace das suas signatures (`CrmQueries`, `Queries` para as globais), o tipo do
+resultado de cada consulta e um método tipado que a executa; um script tem um método com os seus parâmetros e o tipo do
+seu resultado ([Consultas tipadas](../../usage/TypedQueries.md)). Antes do @lambdaorm/cli 5.0.0 a classe era por
+projeto.
 
 Também prepara o projeto: cria `package.json` e `tsconfig.json` se não existirem, e instala `typescript`, a biblioteca
 (`@lambdaorm/lib`) e o driver do dialeto de cada fonte (`mysql2`, `pg`, `tedious`, …) quando faltam. O caminho do

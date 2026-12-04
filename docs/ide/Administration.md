@@ -13,13 +13,13 @@ They are actions of the roles of a schema; `schema.admin` is of the roles of the
 
 | Permission | Allows, in the IDE |
 | --- | --- |
-| `config.read` | the row **config** of the explorer (the whole `lambdaORM.yaml`, without secrets); the **About** and the **History** of a schema |
-| `config.write` | **Edit** in the YAML and in the **About**; **pull**, **introspect** and **incorporate** |
+| `config.read` | the row **config** of **infrastructure → out** (the whole `lambdaORM.yaml`, without secrets, and the file of each project of the application); the **About** and the **History** of a schema |
+| `config.write` | **Edit** in the YAML (the `lambdaORM.yaml`, the file of a project) and in the **About**; **pull**, **introspect**, **incorporate** and the command **test** |
 | `domain.read` / `domain.write` | the forms of the entities, abstracts and enums; with write, their **+**, **Edit**, **Rename** and **Remove** |
-| `infrastructure.read` / `infrastructure.write` | the row **infrastructure**: mappings, sources, stages, views and their roles, **Variables (.env)**; with write, their **+**, **Edit**, **Rename** and **Remove**, and the values of the variables |
-| `application.read` / `application.write` | the row **application**; with write, its **Edit** |
-| `state.read` | the row **State** (the files of `data/`) |
-| `sourceCode.read` / `sourceCode.write` | the row **Source code**; with write, **build**, and building again or deleting a code |
+| `infrastructure.read` / `infrastructure.write` | in **infrastructure**, the **views** and their roles (in **in**), the **mappings**, **sources**, **stages** and **variables (.env)** (in **out**); with write, their **+**, **Edit**, **Rename** and **Remove**, and the values of the variables |
+| `application.read` / `application.write` | the row **application**, its projects and their elements ([Application](Application.md)); with write, its **Edit**, its **+**, the forms of the elements (**Edit**, **Rename**, **Delete**) |
+| `state.read` | the row **state** of **infrastructure → in** (the files of `data/`) |
+| `sourceCode.read` / `sourceCode.write` | the row **source code** of **infrastructure → in**; with write, **build**, and building again or deleting a code |
 | `ddl` | **push**, **drop**, **migrate** (and **incorporate**, with `config.write` and `stage.import`) |
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; saving in the [workbench](Projects.md) of the gateway |
@@ -63,6 +63,7 @@ The commands are icons; the pointer over one says what it does. A command the cr
 | **migrations** | the history of the migrations of the stage (data-gateway 4.1.0): version, source, applied or undone, when and who; **go back here** on an applied version runs **migrate** | runs at once |
 | **migrate…** | goes back to a version: the undo of each later migration | shows the sentences of the undo, by migration |
 | **seed…** | inserts the rows of the seed files of the stage that are not there yet (data-gateway 4.1.0) | shows its files |
+| **test** | runs the tests of the functions of the projects of the application (IDE 1.8.0): each function on each dialect, **passed** or **failed** with its error ([Application](Application.md#tests)) | runs at once |
 | **version** | the versions of λORM in the gateway | runs at once |
 
 To run a command that shows first what it will do:
@@ -95,8 +96,10 @@ The gateway keeps it since data-gateway 4.1.0.
 
 ## The YAML {#the-yaml}
 
-**config** opens the `lambdaORM.yaml` of the schema in an editor that checks it while you type (`3 errors`,
-`2 warnings`, `Valid`), with the suggestions of its schema. **Edit**, then **Save** (Ctrl+S): `Saved: the gateway
+**infrastructure → out → config** has the `lambdaORM.yaml` of the schema and the file of each project of its
+application (`projects/crm.yaml`, data-gateway 8.0). The `lambdaORM.yaml` opens in an editor that checks it while you
+type (`3 errors`, `2 warnings`, `Valid`), with the suggestions of its schema and, over a name, its help
+([The help of the editor](Application.md#the-help-of-the-editor)); the file of a project is edited the same way. **Edit**, then **Save** (Ctrl+S): `Saved: the gateway
 reloads the schema`; **Cancel** drops the changes. A schema with errors is not saved. The secrets are never shown: the
 connections are in the variables ([below](#variables)).
 
@@ -104,6 +107,21 @@ If someone else saved a new version while you were editing, both are shown side 
 **Yours**, with who changed it and when: **Save mine over it**, or **Take the one on the gateway**.
 
 ![The YAML of the schema](images/ide-schema-yaml.png)
+
+Since IDE 1.9.0 an editor of YAML fills the tab down to the bottom of the window (one scroll, the editor's), and has a
+toolbar above it:
+
+| Button | Does |
+| --- | --- |
+| **Expand all**, **Collapse all** | unfolds or folds every block |
+| **1** to **5** | collapses to that level |
+| **Undo**, **Redo** (Ctrl+Z, Ctrl+Y) | while it is edited |
+| **Find / replace** (Ctrl+F) | only find, when it is read only |
+| **Copy all** | copies the whole text |
+| **Line numbers** | shows or hides them |
+| **Overview** | the whole text in small on the right, as the outline of a diagram |
+| **Wrap long lines** | wraps them, or not |
+| **Format** (Shift+Alt+F) | while it is edited: writes it well, keeping its comments |
 
 ## Forms {#forms}
 
@@ -119,7 +137,7 @@ the element meanwhile, the form says who and shows what it has now.
 | **Entity** | extends, abstract, view, primaryKey, uniqueKey; then the tabs **Properties** (name, type, length, required, autoIncrement, default, enum, expressions), **Relations** (name, type, from, entity, to, target, weak), **Indexes** (name, fields) and **Constraints** (message, condition), each with how many it has |
 | **Enum** | its values (name, value) |
 | **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
-| **Mapping** | extends; the name of each entity in the database |
+| **Mapping** | extends (one mapping, or several separated by commas); the name of each entity in the database |
 | **Stage** | its sources in order, each with a condition: the first whose condition is true takes the sentence; a last one without condition takes the rest |
 | **View** | pii (mask, hash, exclude); its entities and properties ([below](#views-and-roles)) |
 | **Role** | extends (another role of the view); what it reads and writes of each entity and property ([below](#views-and-roles)) |
@@ -137,26 +155,42 @@ one.
 
 ![A stage](images/ide-schema-stage.png)
 
-**application** is edited as YAML (its start tasks and listeners).
+**application** opens as YAML, read only until **Edit**; its projects and their elements, with a form each, are in the
+tree ([Application](Application.md)).
+
+## Mappings {#mappings}
+
+A click on a mapping in **infrastructure → out → mappings** opens its view, in three tabs, each with its icon:
+
+- **Config** (first, and where it opens): the mapping as the `lambdaORM.yaml` has it, in YAML. **Edit** edits it right
+  there, and **Save** saves it with the version read; its name stays (it is renamed from the tree).
+- **List (n)** (before IDE 1.9.0, **Entities**): its entities, each with its table and, unfolded, its properties with
+  their columns and their type in the database; a filter (`Filter: entity, table, property, column`).
+- **Diagram**: its tables; each box says the entity and its table, each row the property and its column.
+
+On **List** and **Diagram**, **Edit** opens its [form](#forms).
 
 ## Views and roles {#views-and-roles}
 
-**infrastructure → Views** lists the [views](../schema/Views.md) of the schema, each one with its **Entities** (as the
+**infrastructure → in → views** lists the [views](../schema/Views.md) of the schema, each one with its **Entities** (as the
 view lists them: a name, a pattern with `*`, `+ childs`, `· filter`) and its **Roles**
 ([roles](../schema/Roles.md)). A click on the name of a view or of a role opens its form; its chevron unfolds it.
 
-The form of a view and the one of a role have two tabs: **Diagram** (first) and **Entities (n)**.
+Since IDE 1.9.0 the form of a view and the one of a role have three tabs, each with its icon, and open on the first:
+**Config**, **List (n)** (it was **Entities (n)**) and **Diagram**. **Edit** edits on the tab it is on: the YAML, the
+list or the diagram.
 
+- **Config**: the view or the role in YAML, as it is being edited; its name stays (it is renamed from the tree).
+- **List (n)**: its entities: **name**, then a view **childs** and **filter**, a role **read**, **write**,
+  **readExp** and **writeExp**, and **Fields** (`all its fields`, or those it has). **Add an entity** takes a name of
+  the domain or a pattern (`Customer*`).
 - **Diagram**: the entities of the view or the role as boxes, with a check on each property (the ones it has); the
   **+** of a box adds its related entities (in a view, its childs at once), its **×** takes it out; **Add an entity**
-  adds one of the domain. It fills the space of the tab. The entities that a pattern (`Case*`) or the `childs` of
+  adds one of the domain. It fills the tab down to its bottom. The entities that a pattern (`Case*`) or the `childs` of
   another bring are drawn too, with a dashed border and what brings them in their header; only a pattern that finds
   no entity is listed apart. The rows show no types: a property has `readExp` next to it when it has one, and the
   header of each entity says what the view or the role says of it: a role `write`, `readExp`, `writeExp`; a view
   `filter`.
-- **Entities (n)**: the same as a list: **name**, then a view **childs** and **filter**, a role **read**, **write**,
-  **readExp** and **writeExp**, and **Fields** (`all its fields`, or those it has). **Add an entity** takes a name of
-  the domain or a pattern (`Customer*`).
 
 A click on an entity (its header, its row) or on a property shows it on the right, in a property grid (**What is
 chosen**): **»** folds it, **«** opens it again, and its left edge is dragged to resize it (or the arrows, on the edge).
@@ -173,7 +207,7 @@ role need λORM 5 (data-gateway 6.0).
 
 ## The diagram of a stage
 
-The ◇ of a stage in the explorer opens **Stage name**: the **Data Gateway** and, under it, each source of the stage in
+The ◇ of a stage in the explorer (**infrastructure → out → stages**) opens **Stage name**: the **Data Gateway** and, under it, each source of the stage in
 its order, with its dialect, its mapping and the tables that live in it (named by its mapping), and the tables whose
 reads or writes it takes while they live in another source (a replica for reading). A click on the arrow of a source
 shows its condition below, in the colours of the editor; an entity that no source takes is told above the drawing.
@@ -189,7 +223,7 @@ saved. It needs data-gateway 4.1.0 or later.
 
 ## Variables (.env) {#variables}
 
-**infrastructure → Variables (.env)**: the variables of the `.env` of the workspace, each one **defined** or **not in
+**infrastructure → out → variables (.env)**: the variables of the `.env` of the workspace, each one **defined** or **not in
 .env**, and where it is used. Their values are never shown. With `infrastructure.write`, **New value** and **Set**, **Remove**,
 and **Add** a new one; changing them reloads the schema. A variable may also come from the configuration or the
 environment of the gateway.
@@ -198,19 +232,20 @@ environment of the gateway.
 
 ## State
 
-**State → data** lists the files of `data/` of the workspace (the exports saved there, the data of the stages): each
+**infrastructure → in → state → data** lists the files of `data/` of the workspace (the exports saved there, the data of the stages): each
 one opens read only, with the colours of its type.
 
 ## Source code {#source-code}
 
-**Source code** lists the code generated from the domain, a node for each code in `src/`, named by its language and,
-for a build of the gateway, its folder (`TypeScript · node`, `TypeScript · client-node`); its files open read only.
+**infrastructure → in → source code** lists the code generated from the domain, a node for each code in `src/`, named
+by its language and, for a build of the gateway, its folder (`TypeScript · node`); its files open read only.
 Each node has ⤓ **Download as .zip**, ↻ **Build again** and 🗑 **Delete** (asked first: its files go, the repositories
 written by hand too).
 
-**build** (the </> of **Source code**, or **build…** in the schema tab; with `sourceCode.write`) asks:
+**build** (the </> of **source code**, or **build…** in the schema tab; with `sourceCode.write`) asks:
 
-- the language: `node` (`@lambdaorm/lib`) or `client-node` (`@lambdaorm/client`);
+- the language: `node` (`@lambdaorm/lib`), the only one since IDE 1.8.0 (`client-node`, the code for
+  `@lambdaorm/client`, is gone);
 - **What it generates**: the **model** (`-m`, rewritten) and the **repositories** (`-r`; one already there stays), at
   least one;
 - then **Download .zip**, or **Write in src/ of the workspace**, which lists the files created and updated.

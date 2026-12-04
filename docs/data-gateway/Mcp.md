@@ -27,7 +27,7 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `orm_model` | `query` | `POST /model` | `read` | read only |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | read only |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | read only |
-| `query_<name>` (4.1.0) | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
+| `query_[<namespace>__]<query>` (4.1.0) | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
 | `schema_get` | — | `GET /schema` | `read` | read only |
 | `schema_version` | — | `GET /schema/version` | `read` | read only |
 | `schema_domain` | — | `GET /domain` | `read` | read only |
@@ -57,7 +57,7 @@ The `admin_*` tools exist only when the `management` transport is exposed ([Admi
 - The same rules as REST: `orm_execute_script` fails if scripts are disabled; `orm_execute_queued`, if the schema has
   no queue.
 - `mcp.tools.include` / `exclude` (global or per schema) restrict the list further, for example
-  `exclude: [ orm_execute_script, stage_import ]` (or `query_<name>`).
+  `exclude: [ orm_execute_script, stage_import ]` (or `query_[<namespace>__]<query>`).
 - The descriptions and the resources carry the domain **of the [role](Security.md#views) of who calls** (4.1.0 its
   view, 6.0.0 its role of λORM): an agent is not told of what it can't see.
 - `options` of `orm_execute` and `orm_plan` are those of REST: `includeNull` and `includeEmpty` (6.0.0) keep the
@@ -66,9 +66,14 @@ The `admin_*` tools exist only when the `management` transport is exposed ([Admi
 
 ### Named queries and curated tools {#named-queries}
 
-Since data-gateway 4.1.0. Each [named query](Rest.md#named-queries) of the schema is a tool `query_<name>`: its
-description, its parameters as typed arguments and what it returns. An agent calls a curated query instead of writing
-one:
+Since data-gateway 4.1.0. Each [named query](Rest.md#named-queries) of the schema is a tool
+`query_[<namespace>__]<query>`: its description, its parameters as typed arguments and what it returns. An agent calls
+a curated query instead of writing one.
+
+- **The name of the tool** is the one the signature of the query says, its dot as `__` (a tool name has no dot):
+  `Northwind.customersOf` is `query_Northwind__customersOf`, and a global `customersOf` is `query_customersOf` (8.0.0,
+  λORM 7; in 7.x, `query_<project>__<query>`).
+- The scripts of the projects (`type: script`) are not tools yet.
 
 ```yaml
 mcp:
@@ -78,7 +83,7 @@ orm:
     - path: shop
       mcp: { freeQueries: false }                         # or per schema
       queries:
-        customersOf: { maxRows: 100, timeout: 5s }        # the limits of a query
+        Northwind.customersOf: { maxRows: 100, timeout: 5s }  # the limits of a query
 ```
 
 With `freeQueries: false` an agent has only the named queries and the tools of the schema (`schema_*`): what it can

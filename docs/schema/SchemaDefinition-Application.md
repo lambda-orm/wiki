@@ -1,7 +1,7 @@
 # Application
 
 The `application` of a schema is a list of **projects**. Each project is in its own file and has **folders** and
-**elements**: queries, listeners, tasks and three kinds of functions that extend the language of λORM.
+**elements**: queries, scripts, listeners, tasks and three kinds of functions that extend the language of λORM.
 
 ```yaml
 # lambdaORM.yaml
@@ -26,7 +26,7 @@ content:
       - name: byName
         type: query
         description: the customers with a name
-        signature: byName(name:string)
+        signature: Crm.byName(name:string)
         body: Customers.filter(p => p.name == name)
       - name: audit
         type: listener
@@ -36,7 +36,7 @@ content:
       - name: fullName
         type: dialectFunction
         description: the full name of a person
-        signature: fullName(person:PersonalName):string
+        signature: Crm.fullName(person:PersonalName):string
         dialects:
           base: concat(person.title, " ", person.firstname, " ", person.lastname)
         tests:
@@ -49,7 +49,7 @@ content:
 
 | Key         | Description                                                                                         | Required |
 |-------------|-----------------------------------------------------------------------------------------------------|:--------:|
-| name        | An identifier: the prefix of its elements (`Crm.byName`). Not the name of an entity, an enum, a view, nor `orm`. | yes |
+| name        | An identifier: the prefix of its listeners and tasks (`Crm.audit`). Not the name of an entity, an enum, a view, nor `orm`. | yes |
 | file        | The file of the project (YAML or JSON): relative to the schema's file, absolute or a URL.            |          |
 | content     | The elements, written in the schema instead of a file.                                              |          |
 | description | What the project is for.                                                                            |          |
@@ -62,13 +62,15 @@ content:
 
 ## Elements
 
-Every element has `name`, `type` and `description`. Its full name is `<project>.<name>`: folders only organize, they
-are not part of the name, and a name is once in its project. A name has no `__` (it is for λORM).
+Every element has `name`, `type` and `description`. Folders only organize: they are not part of any name, and a name is
+once in its project. A name has no `__` (it is for λORM). A query, a script or a function is called by the name of its
+signature ([Names](#names)).
 
 | type                     | What it is                                                               |
 |--------------------------|--------------------------------------------------------------------------|
 | `folder`                 | `content`: more elements.                                                |
 | `query`                  | A query with a name ([Queries](#queries)).                              |
+| `script`                 | A script of 3xpr with a name, run in one transaction ([Scripts](#scripts)). |
 | `listener`               | Expressions run before or after a sentence ([Listeners](#listeners)).    |
 | `task`                   | An expression run when the ORM starts or ends ([Tasks](#tasks)).         |
 | `expressionFunction`     | A function of 3xpr, for the expressions of the schema ([Expression functions](#expression-functions)). |
@@ -78,19 +80,77 @@ are not part of the name, and a name is once in its project. A name has no `__` 
 The elements load in the order of the projects and of their content (depth first): the tasks run, and the listeners are
 subscribed, in that order.
 
+## Names
+
+Since @lambdaorm/lib 7.0.0, a query, a script or a function is called by the name its signature says, with a namespace
+or global (until then it was always `<project>.<name>`):
+
+| Signature | Called as |
+|-----------|-----------|
+| `geo.distance(a:Coordinates,b:Coordinates):number` | `geo.distance(…)` |
+| `distance(a:Coordinates,b:Coordinates):number` | `distance(…)`: global |
+| A query without a signature | its name: global |
+
+- The namespace is one identifier (`a.b.distance` is not a signature) and free: it doesn't have to be the name of the
+  project, and the elements of several projects can share it. It is not the name of an entity (also abstract), an enum,
+  a view nor `orm`: `Customers.x` would read as something of the entity.
+- The name of the signature, without the namespace, is the one of the element.
+- A name is once in the application: `the function geo.distance is defined twice (in the projects Crm and Sales)`. The
+  queries and the scripts (both run with `orm.executeQuery`) apart from the functions.
+- A global function doesn't take the name of a function of 3xpr (`distance`, `concat`, …):
+  `concat: 3xpr has a function with that name: give it another name or a namespace (geo.concat)`.
+- Listeners and tasks, which nobody calls, are still `<project>.<name>`. The errors of an element still say where it
+  is: `<project>.<name>`.
+
 ## Queries
 
 | Key         | Description                                                                                        | Required |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | The query expression; its variables are its parameters.                                            | yes      |
-| signature   | `name(param:type, …)`: the parameters of the body, with their types. Without it they are inferred. |          |
+| signature   | `[namespace.]name(param:type, …)`: its [name](#names) and the parameters of the body, with their types. Without it the query is global by its name and its parameters are inferred. |          |
 | description | What the query returns; it goes to the comment of its type.                                        |          |
 
 - The queries compile when the schema loads (`Invalid queries: Crm.byName: …`); with a `signature`, its parameters are
   the ones of the body.
-- `orm.executeQuery('Crm.byName', { name: 'Acme' })` runs a query by its name.
-- `lambdaorm build` writes `queries.ts`: for each project a class (`CrmQueries`) with a method per query, and the types
-  of their results and parameters. See [Typed queries](../usage/TypedQueries.md).
+- `orm.executeQuery('Crm.byName', { name: 'Acme' })` runs a query by its name: `Crm.byName` with the
+  signature `Crm.byName(name:string)`; `byName` without a namespace or without a signature.
+- `lambdaorm build` writes `queries.ts`: for each namespace a class (`CrmQueries`, `Queries` for the global ones) with a
+  method per query, and the types of their results and parameters. See [Typed queries](../usage/TypedQueries.md).
+
+## Scripts
+
+```yaml
+- name: rename
+  type: script
+  description: renames a user and gives how many users have that name
+  signature: Crm.rename(id:integer,username:string):integer
+  body: |
+    orm.execute("Users.update(p => { username: username }).filter(p => p.id == id)", { id: id, username: username });
+    rows = orm.execute("Users.filter(p => p.username == username).map(p => p.id)", { username: username });
+    count(rows)
+  tests:
+    - name: one
+      data: { id: 1, username: carla }
+      expected: 1
+```
+
+| Key         | Description                                                                                        | Required |
+|-------------|----------------------------------------------------------------------------------------------------|:--------:|
+| signature   | `[namespace.]name(param:type, …)[:type]`: its [name](#names), its parameters and, optional, the type of its result. | yes |
+| body        | A script of 3xpr over the parameters, with `orm.execute`, variables, `if`, `for`, `throw` and `return`. | yes |
+| tests       | At least one: `name`, `data` (its parameters), `expected`, and `tolerance` (the most a number may differ). | yes |
+| description | What the script does; it goes to the comment of its method.                                        |          |
+
+- A [script](../usage/Script.md) with a name: its `orm.execute` calls run in **one transaction** (also across sources;
+  commit at the end, rollback when anything fails). Its value is the one of its last statement, or of `return`.
+- It runs by its name, as a query: `orm.executeQuery('Crm.rename', { id: 2, username: 'beto' }, options)`, with the
+  options of a script (`stage`, `timeout`, `maxIterations`). A query and a script don't share a name.
+- Its `body` compiles when the schema loads (`Invalid scripts: Crm.rename: …`).
+- **A script is blocked until its tests pass**: `Crm.rename hasn't passed its tests: run orm.executeTests`. Each test
+  runs with its `data` on the stage, in a transaction that **always rolls back**: it doesn't change the data (see
+  [Tests](#tests)).
+- `lambdaorm build` writes a method for it in the class of its namespace, with the type of its parameters and of its
+  result (`any` without `:type`).
 
 ## Listeners
 
@@ -120,11 +180,11 @@ The three kinds of functions have:
 
 | Key           | Description                                                                                       | Required |
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
-| signature     | `name(param:type, …):type`, without the project. The types: `string`, `number`, `integer`, `decimal`, `boolean`, `date`, `dateTime`, `time`, `json`, `object`, `any`, an entity (also abstract) or an enum; `T[]` is a list. | yes |
+| signature     | `[namespace.]name(param:type, …):type`: its [name](#names). The types: `string`, `number`, `integer`, `decimal`, `boolean`, `date`, `dateTime`, `time`, `json`, `object`, `any`, an entity (also abstract) or an enum; `T[]` is a list. | yes |
 | tests         | At least one: `name`, `execute` (an expression that calls the function), `expected`, and `tolerance` (the most a number may differ). | yes |
 | deterministic | Informative: λORM never folds a call into a constant while compiling.                             |          |
 
-A function is called by its full name: `Crm.fullName(p)`. **A function is blocked until its tests pass** (see
+A function is called by the name of its signature: `Crm.fullName(p)`. **A function is blocked until its tests pass** (see
 [Tests](#tests)).
 
 ### Expression functions
@@ -133,7 +193,7 @@ A function is called by its full name: `Crm.fullName(p)`. **A function is blocke
 - name: distance
   type: expressionFunction
   description: the distance between two coordinates, in km
-  signature: distance(a:Coordinates,b:Coordinates):number
+  signature: Geo.distance(a:Coordinates,b:Coordinates):number
   body: |
     dLat = radians(b.lat - a.lat);
     dLong = radians(b.long - a.long);
@@ -163,7 +223,7 @@ A function is called by its full name: `Crm.fullName(p)`. **A function is blocke
 ```yaml
 - name: fullName
   type: dialectFunction
-  signature: fullName(person:PersonalName):string
+  signature: Crm.fullName(person:PersonalName):string
   dialects:
     base: concat(person.title, " ", person.firstname, " ", person.lastname)
     PostgreSQL: "{person.firstname} || ' ' || upper({person.lastname})"
@@ -199,7 +259,7 @@ A function is called by its full name: `Crm.fullName(p)`. **A function is blocke
 - name: User2Person
   type: transformationFunction
   description: a user as a person
-  signature: User2Person(user:Users):Person      # Person in domain.abstracts
+  signature: Crm.User2Person(user:Users):Person      # Person in domain.abstracts
   body: 'user => { firstname: user.username, lastname: "User", email: user.email, id: concat("user_", user.id) }'
   tests:
     - name: ana
@@ -223,7 +283,8 @@ A function is called by its full name: `Crm.fullName(p)`. **A function is blocke
 ## Tests
 
 - `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, or [lambdaorm test](../cli/Commands/Test.md),
-  runs the tests of each function after the ones of the functions it calls: in 3xpr (`dialect: '3xpr'`) the expression
+  runs the tests of the functions and the scripts (all of them, or the ones given by name, namespace or project): each
+  function after the ones of the functions it calls: in 3xpr (`dialect: '3xpr'`) the expression
   functions, the `base` of the dialect functions and the transformations, and the dialect functions on a source of each
   dialect of the stage. It returns, by function and dialect, `{ function, dialect, passed, date, error, tests }`.
 - Until they pass, a function gives `Crm.fullName hasn't passed its tests on SQLjs: run orm.executeTests`, or
@@ -235,3 +296,19 @@ A function is called by its full name: `Crm.fullName(p)`. **A function is blocke
   Oracle `… FROM DUAL`; MongoDB an aggregation on `$documents`, MongoDB ≥ 5.1); the one of a `boolean` function, on SQL
   Server and Oracle, as `CASE WHEN {0} THEN 1 ELSE 0 END`. What the database gives is read with the type of the result
   of the signature (`1` is `true` for a `boolean`).
+- A test of a script runs with its `data` on the stage, in a transaction that always rolls back; its report has
+  `dialect: 'script'`. Until they pass: `Crm.rename hasn't passed its tests: run orm.executeTests`, or
+  `Crm.rename failed its tests (<date>): <test>: expected …, got …`. Its results are kept in
+  `<paths.state>/scripts-tests.json` with the hash of its definition: when it changes, it is blocked again.
+
+## Migration
+
+@lambdaorm/lib 7.0.0 (@lambdaorm/base 6.0.0, @lambdaorm/cli 5.0.0) calls a query or a function by the name of its
+signature: until then it was always `<project>.<name>`. To keep the names:
+
+- Write the project as the namespace of each signature: `fullName(person:PersonalName):string` →
+  `Crm.fullName(person:PersonalName):string`.
+- Give each query called as `<project>.<name>` a signature with it: `Crm.byName(name:string)`. A query without a
+  namespace is global: `byName`.
+- `lambdaorm build` writes a class per namespace (`<Namespace>Queries`, `Queries` for the global ones), not per project.
+- Listeners and tasks don't change.

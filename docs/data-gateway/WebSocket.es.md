@@ -46,7 +46,7 @@ Los `params` son el cuerpo (o los parámetros de ruta) del método REST equivale
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
 | `queries.list` (4.1.0) | — | `GET /queries` |
-| `queries.execute` (4.1.0) | `name`, `data?`, `options?` | `POST /queries/{name}` |
+| `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
 | `approvals.status` (4.3.0) | `id` | `GET /approvals/{id}` ([escrituras que esperan](Security.md#approvals)) |
 | `files.list` / `files.upload` / `files.url` (4.3.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([archivos](Rest.md#files)) |
 | `query.executeQueued` | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |

@@ -39,7 +39,7 @@ e consulta; o que você salva fica no seu navegador ([Workbench](Projects.md#whe
 
 ## 3. O explorador {#3-the-explorer}
 
-À esquerda, a conexão e o seu esquema (`/`, o único deste gateway). Expanda **Metadados → domain →
+À esquerda, a conexão e o seu esquema (`/`, o único deste gateway). Expanda **domain →
 Entidades**: as entidades do Northwind. Um clique em `Orders` abre a sua vista: suas propriedades, suas relações,
 suas chaves, suas linhas e seu diagrama ([Entidades](Entities.md)).
 
@@ -83,7 +83,7 @@ Cada pedido vem com o seu cliente e as suas linhas, cada linha com o seu produto
 ## 6. Salve-a {#6-save-it}
 
 **Salvar** (Ctrl+S) pede um nome, uma descrição e uma pasta. Uma pasta é criada antes com o **+** de
-**Workbench** → **Novo projeto**. A consulta salva mantém o seu assistente: o botão **assistente** o abre como foi
+**workbench** → **Novo projeto**. A consulta salva mantém o seu assistente: o botão **assistente** o abre como foi
 deixado.
 
 ![Salvar a consulta](images/ide-save-query.png)

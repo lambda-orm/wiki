@@ -110,6 +110,10 @@ Passo a passo: [o cliente Java](ClientJava.md).
 | Mudanças dos dados (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Fechar | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
+O `name` de uma consulta nomeada é o que diz sua assinatura, `[namespace.]name`
+([consultas nomeadas](Rest.md#named-queries), 8.0.0): `gw.query("Northwind.customersOf", { country: "Germany" })`,
+igual em todos os clientes.
+
 ## Outras linguagens {#other-languages}
 
 O documento OpenAPI 3 da API REST é servido pelo gateway em `/openapi.json` (Swagger UI em `/doc`): a partir dele é

@@ -31,6 +31,7 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 | [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis, der Verlauf |
 | [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben: Tabellen, Felder, Filter, Reihenfolge und Seite |
 | [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, exportiert |
+| [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |
 | [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen und Diagramme; wo sie aufbewahrt werden, Export und Import |
 | [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: YAML und Formulare, Variablen, Befehle, Stages, Code, Verlauf, neue Schemas |
 | [Bereitstellen](Deploying.md) | die Web-IDE in einem Container, ihre Ziele, wo sie läuft und wie sie ein Gateway erreicht |
@@ -42,7 +43,7 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 | --- | --- | --- |
 | **Das Menü λORM Data Gateway ▾** | oben links, über dem Explorer | **Einstellungen**, **Wiki** (diese Dokumentation, in der Sprache der IDE), **Aktualisieren** und **Über** |
 | **Verbindungen** | neben dem Menü | wie viele Verbindungen es gibt, ⟳ (alles neu lesen) und **+** (**Neue Verbindung**) |
-| **Der Explorer** | links | die Verbindungen und für jede ihre Schemas: Metadaten, Zustand, Quellcode und Workbench ([Explorer](Explorer.md)) |
+| **Der Explorer** | links | die Verbindungen und für jede ihre Schemas: application, domain, infrastructure und workbench ([Explorer](Explorer.md)) |
 | **Die Tabs** | rechts | Abfragen, Entitäten, Diagramme, Schemas, Verbindungen und Einstellungen nebeneinander; mehrere Verbindungen gleichzeitig |
 
 ![Das Menü der App](images/ide-app-menu.png)

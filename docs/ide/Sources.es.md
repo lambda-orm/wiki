@@ -52,7 +52,8 @@ que lo que corre es lo que muestra. Una sentencia que puede perder datos se marc
 
 ### pull {#pull}
 
-**pull…** (`config.write`) trae la base al esquema, en tres pasos (antes compara, si no se había comparado):
+**pull…** (`config.write`) trae la base al esquema, en tres pasos (antes compara, si no se había comparado); desde IDE
+1.9.0 muestra el esquema de la base que lee (`Esquema de la base de datos: public`, λORM 6.1.0):
 
 1. **Entidades**: las tablas de la base y las entidades del source, por su estado: **nueva** (solo en la base),
    **difiere**, **solo en el esquema** y, con **Mostrar también lo que coincide**, **igual**; un filtro por nombre.

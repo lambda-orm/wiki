@@ -34,7 +34,7 @@ Numa conexão [WebSocket](WebSocket.md), três métodos:
 - **`subscribe.query`:** a consulta roda na hora (seu resultado vem na resposta) e roda de novo quando é escrita uma
   das entidades que ela lê (também por um `include` ou uma relação); um `query.changed` é enviado **só se o resultado
   mudou**. Muitas escritas juntas a rodam de novo no máximo uma vez a cada 200 ms. Uma
-  [consulta com nome](Rest.md#named-queries) também: `{ "name": "customersOf", "data": { "country": "Germany" } }`.
+  [consulta com nome](Rest.md#named-queries) também: `{ "name": "Northwind.customersOf", "data": { "country": "Germany" } }`.
 - Uma consulta que não pode mais rodar (o schema mudou por baixo dela) envia `subscription.failed` com o `error` e
   sua `message`, e a assinatura termina.
 - Uma assinatura vive enquanto vive a sua conexão: todas vão embora quando ela fecha, e quando o seu token vence a
@@ -54,7 +54,7 @@ curl -N "http://localhost:8080/subscribe?entity=Orders" -H "X-Api-Key: $KEY"
 # data: {"subscription":"s1","entity":"Orders","action":"update","keys":[{"id":10248}],"count":1}
 
 curl -N "http://localhost:8080/subscribe?query=Orders.filter(p%20%3D%3E%20p.customerId%20%3D%3D%20c).map(p%20%3D%3E%20p.id)&data=%7B%22c%22%3A%22ALFKI%22%7D" -H "X-Api-Key: $KEY"
-curl -N "http://localhost:8080/subscribe?name=customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
+curl -N "http://localhost:8080/subscribe?name=Northwind.customersOf&data=%7B%22country%22%3A%22Germany%22%7D" -H "X-Api-Key: $KEY"
 ```
 
 Os eventos são os do WebSocket (`event: data.changed`, `query.changed`, `subscription.failed`); um comentário a cada 25

@@ -10,7 +10,7 @@ diagramas são salvos no [workbench](Projects.md), como as consultas.
 
 ## Um novo diagrama {#a-new-diagram}
 
-1. O **+** de uma pasta (ou do **Workbench**) → **Novo diagrama**.
+1. O **+** de uma pasta (ou do **workbench**) → **Novo diagrama**.
 2. Um **Nome**, uma **Descrição** e a sua **Pasta**.
 3. **As entidades**: buscadas, marcadas uma a uma, ou completadas com **Adicionar as vizinhas** (as entidades
    relacionadas às marcadas); **Limpar** desmarca todas.
@@ -54,10 +54,19 @@ entidades que estende (marcadas no início).
 própria cor, seu nome em itálico com «abstract»; as entidades que a estendem chegam a ela com uma linha tracejada. Assim
 fica também no SVG e no PNG exportados, no tema claro e no escuro.
 
+## O diagrama do domínio {#the-diagram-of-the-domain}
+
+Desde a IDE 1.9.0 **domain** abre em duas abas: **Config** (o seu YAML, somente leitura) e **Diagrama**, todas as
+entidades do domínio, desenhadas em todo o espaço da aba e ajustadas a ele (de novo quando o espaço muda, enquanto não
+houve zoom nem movimento). As suas caixas podem ser movidas, mas não são salvas: um [diagrama salvo](#a-new-diagram) as
+mantém. Um duplo clique em uma caixa abre a sua entidade. O resto (procurar, zoom, mostrar, outline, exportar) é como em
+[um diagrama](#in-a-diagram).
+
 ## O diagrama de uma view ou de um role {#the-diagram-of-a-view-or-of-a-role}
 
-O formulário de uma [view ou de um role](Administration.md#views-and-roles) abre no seu **Diagrama** (IDE 1.6.0), tão
-largo quanto o formulário e até o fim da janela. Ele desenha as entidades da view ou do role, com uma marca em cada
+**Diagrama** é uma aba do formulário de uma [view ou de um role](Administration.md#views-and-roles) (desde a IDE 1.9.0
+a terceira, depois de **Config** e **Lista**; desde a IDE 1.6.0 era a primeira), tão largo quanto o formulário e até o
+fim da janela. Ele desenha as entidades da view ou do role, com uma marca em cada
 propriedade, e também as que um padrão (`Case*`) ou os `childs` de outra entidade trazem: uma borda tracejada e, no
 seu cabeçalho, o que as traz. Suas linhas não mostram tipos: só `readExp` em uma propriedade que tem um; o cabeçalho de
 cada entidade diz o que a view ou o role diz dela (um role: `write`, `readExp`, `writeExp`; uma view: `filter`).

@@ -52,7 +52,8 @@ remove what is only in the database.
 
 ### pull {#pull}
 
-**pull…** (`config.write`) brings the database into the schema, in three steps (it compares first, if it wasn't):
+**pull…** (`config.write`) brings the database into the schema, in three steps (it compares first, if it wasn't); since
+IDE 1.9.0 it shows the schema of the database it reads (`Database schema: public`, λORM 6.1.0):
 
 1. **Entities**: the tables of the database and the entities of the source, by their state: **new** (only in the
    database), **differs**, **only in the schema** and, with **Show also what matches**, **equal**; a filter by name.

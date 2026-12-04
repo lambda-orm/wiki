@@ -74,7 +74,7 @@ domain:
     - name: string
 application:
   projects:
-    - name: string            # the prefix of its elements: <project>.<name>
+    - name: string            # the prefix of its listeners and tasks: <project>.<name>
       file: string            # the file of the project (or content: [...] here)
 infrastructure:
   mappings:
@@ -167,7 +167,7 @@ infrastructure:
 | description    | Para que serve o esquema (o λORM não o usa).                                                 |
 | version        | A versão do esquema.                                                                         |
 | domain         | O modelo de negócio: enums e entidades.                                                      |
-| application    | Os projetos da aplicação: consultas, listeners, tarefas e funções (veja [Aplicação](SchemaDefinition-Application.md)). |
+| application    | Os projetos da aplicação: consultas, scripts, listeners, tarefas e funções (veja [Aplicação](SchemaDefinition-Application.md)). |
 | infrastructure | Como e onde os dados são armazenados: mapeamentos, fontes, stages, views, e os serviços opcionais (outbox, migrações, observabilidade). |
 
 ## Domínio {#domain}
@@ -710,10 +710,10 @@ application:
 
 | Chave    | Descrição                                                                                              |
 |:---------|:-------------------------------------------------------------------------------------------------------|
-| projects | Os projetos: `name` (um identificador, o prefixo dos seus elementos) e `file` (relativo ao esquema), ou o seu `content` escrito aqui. |
+| projects | Os projetos: `name` (um identificador, o prefixo dos seus listeners e tarefas) e `file` (relativo ao esquema), ou o seu `content` escrito aqui. |
 
 Um projeto tem pastas e elementos: [consultas](SchemaDefinition-Application.md#queries),
-[listeners](SchemaDefinition-Application.md#listeners), [tarefas](SchemaDefinition-Application.md#tasks) e as funções
+[scripts](SchemaDefinition-Application.md#scripts), [listeners](SchemaDefinition-Application.md#listeners), [tarefas](SchemaDefinition-Application.md#tasks) e as funções
 de [expressão](SchemaDefinition-Application.md#expression-functions), de [dialeto](SchemaDefinition-Application.md#dialect-functions)
 e de [transformação](SchemaDefinition-Application.md#transformation-functions). Veja
 [Aplicação](SchemaDefinition-Application.md).

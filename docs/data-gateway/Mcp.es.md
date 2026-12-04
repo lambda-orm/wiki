@@ -27,7 +27,7 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `orm_model` | `query` | `POST /model` | `read` | solo lectura |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | solo lectura |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | solo lectura |
-| `query_<name>` (4.1.0) | los parámetros de la consulta | `POST /queries/{name}` | `read` (o `write` si escribe) | solo lectura, o destructiva |
+| `query_[<namespace>__]<query>` (4.1.0) | los parámetros de la consulta | `POST /queries/{name}` | `read` (o `write` si escribe) | solo lectura, o destructiva |
 | `schema_get` | — | `GET /schema` | `read` | solo lectura |
 | `schema_version` | — | `GET /schema/version` | `read` | solo lectura |
 | `schema_domain` | — | `GET /domain` | `read` | solo lectura |
@@ -57,7 +57,7 @@ Las tools `admin_*` existen solo cuando el transporte `management` está expuest
 - Las mismas reglas que en REST: `orm_execute_script` falla si los scripts están deshabilitados; `orm_execute_queued`, si el esquema no tiene
   cola.
 - `mcp.tools.include` / `exclude` (globales o por esquema) restringen aún más la lista, por ejemplo
-  `exclude: [ orm_execute_script, stage_import ]` (o `query_<name>`).
+  `exclude: [ orm_execute_script, stage_import ]` (o `query_[<namespace>__]<query>`).
 - Las descripciones y los recursos llevan el dominio **del [rol](Security.md#views) de quien llama** (4.1.0 su vista,
   6.0.0 su rol de λORM): a un agente no se le habla de lo que no puede ver.
 - Las `options` de `orm_execute` y `orm_plan` son las de REST: `includeNull` e `includeEmpty` (6.0.0) conservan las
@@ -67,8 +67,13 @@ Las tools `admin_*` existen solo cuando el transporte `management` está expuest
 ### Consultas con nombre y herramientas curadas {#named-queries}
 
 Desde data-gateway 4.1.0. Cada [consulta con nombre](Rest.md#named-queries) del esquema es una herramienta
-`query_<name>`: su descripción, sus parámetros como argumentos tipados y lo que devuelve. Un agente llama a una
-consulta curada en lugar de escribir una:
+`query_[<namespace>__]<query>`: su descripción, sus parámetros como argumentos tipados y lo que devuelve. Un agente
+llama a una consulta curada en lugar de escribir una.
+
+- **El nombre de la herramienta** es el que dice la firma de la consulta, su punto como `__` (el nombre de una
+  herramienta no tiene punto): `Northwind.customersOf` es `query_Northwind__customersOf`, y una global `customersOf` es
+  `query_customersOf` (8.0.0, λORM 7; en 7.x, `query_<project>__<query>`).
+- Los scripts de los proyectos (`type: script`) todavía no son herramientas.
 
 ```yaml
 mcp:
@@ -78,7 +83,7 @@ orm:
     - path: shop
       mcp: { freeQueries: false }                         # or per schema
       queries:
-        customersOf: { maxRows: 100, timeout: 5s }        # the limits of a query
+        Northwind.customersOf: { maxRows: 100, timeout: 5s }  # the limits of a query
 ```
 
 Con `freeQueries: false` un agente tiene solo las consultas con nombre y las herramientas del esquema (`schema_*`): lo

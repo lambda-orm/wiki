@@ -52,7 +52,8 @@ no banco.
 
 ### pull {#pull}
 
-**pull…** (`config.write`) traz o banco para o esquema, em três passos (antes compara, se não tinha comparado):
+**pull…** (`config.write`) traz o banco para o esquema, em três passos (antes compara, se não tinha comparado); desde a
+IDE 1.9.0 mostra o esquema do banco que lê (`Esquema do banco de dados: public`, λORM 6.1.0):
 
 1. **Entidades**: as tabelas do banco e as entidades do source, pelo seu estado: **nova** (só no banco), **difere**,
    **só no esquema** e, com **Mostrar também o que coincide**, **igual**; um filtro por nome. As novas e as que
