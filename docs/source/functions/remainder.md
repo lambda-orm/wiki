@@ -8,7 +8,7 @@
 
 > **remainder**(`n1`, `n2`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:190
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:192
 
 Get remainder
 

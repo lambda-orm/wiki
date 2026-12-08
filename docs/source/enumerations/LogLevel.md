@@ -10,11 +10,19 @@ Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:1
 
 ## Enumeration Members
 
+### DEBUG
+
+> **DEBUG**: `"debug"`
+
+Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:2
+
+***
+
 ### ERROR
 
 > **ERROR**: `"error"`
 
-Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:3
+Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:5
 
 ***
 
@@ -22,4 +30,12 @@ Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:3
 
 > **INFO**: `"info"`
 
-Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:2
+Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:3
+
+***
+
+### WARN
+
+> **WARN**: `"warn"`
+
+Defined in: packages/base/build/lib/shared/domain/ports/logger.d.ts:4

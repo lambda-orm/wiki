@@ -6,15 +6,15 @@
 
 # Class: DDLBuilderService
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:12](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L12)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L12)
 
 ## Constructors
 
 ### Constructor
 
-> **new DDLBuilderService**(`schemaState`, `languages`, `stage`, `helper`): `DDLBuilderService`
+> **new DDLBuilderService**(`schemaState`, `languages`, `stage`, `helper`, `scope?`): `DDLBuilderService`
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:14](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L14)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L16)
 
 #### Parameters
 
@@ -34,6 +34,12 @@ Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:14
 
 [`OrmH3lp`](OrmH3lp.md)
 
+##### scope?
+
+[`StageScope`](StageScope.md)
+
+some sources or entities of the stage (docs/info/FEATURES.md §24, S1); without it, the whole stage
+
 #### Returns
 
 `DDLBuilderService`
@@ -44,7 +50,7 @@ Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:14
 
 > `readonly` **stage**: `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L16)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:18](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L18)
 
 ## Methods
 
@@ -52,7 +58,7 @@ Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:16
 
 > **drop**(`mappings`): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:22](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L22)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:26](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L26)
 
 #### Parameters
 
@@ -70,7 +76,7 @@ Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:22
 
 > **sync**(`mappings`): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:48](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L48)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:52](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L52)
 
 #### Parameters
 
@@ -88,7 +94,7 @@ Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:48
 
 > **syncWithDatabase**(`database`): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:77](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L77)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:81](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L81)
 
 The DDL that takes the databases (as fetch reads them) to the model — L19, L27, L20:
 tables missing in the database are created (with their keys, FKs and indexes, as the usual sync does from a state
@@ -108,11 +114,42 @@ with another type, length or nullability are altered. Nothing that exists only i
 
 ***
 
+### syncWithDatabasePlan()
+
+> **syncWithDatabasePlan**(`database`): `object`
+
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:91](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L91)
+
+The DDL of syncWithDatabase and its undo (docs/info/MIGRATIONS.md): what takes the databases back to how they were —
+the tables created are dropped, the columns added are dropped, the renamed ones get their name back, the altered
+ones their type and nullability of the database. In the reverse order. What push writes in a column that the undo
+drops doesn't come back.
+
+#### Parameters
+
+##### database
+
+[`Mapping`](../interfaces/Mapping.md)[]
+
+#### Returns
+
+`object`
+
+##### queries
+
+> **queries**: [`Query`](Query.md)[]
+
+##### undo
+
+> **undo**: [`Query`](Query.md)[]
+
+***
+
 ### truncate()
 
 > **truncate**(`mappings`): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:35](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L35)
+Defined in: [packages/lib/src/lib/language/application/services/ddlBuilder.ts:39](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/ddlBuilder.ts#L39)
 
 #### Parameters
 

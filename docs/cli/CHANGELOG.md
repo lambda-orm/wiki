@@ -4,6 +4,46 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/cli
 
+### 5.0.3
+
+#### Patch Changes
+
+- Updated dependencies [7feb7db]
+  - @lambdaorm/lib@7.1.1
+
+### 5.0.2
+
+#### Patch Changes
+
+- Updated dependencies [d699ecc]
+- Updated dependencies [a9efb61]
+- Updated dependencies [29fe82a]
+- Updated dependencies [1253465]
+- Updated dependencies [9f86488]
+- Updated dependencies [ef5ae4c]
+- Updated dependencies [afa1b55]
+- Updated dependencies [3862654]
+- Updated dependencies [8608945]
+- Updated dependencies [0b163f1]
+- Updated dependencies [3b80ee7]
+- Updated dependencies [81a22bf]
+- Updated dependencies [add4702]
+- Updated dependencies [1b8b9c7]
+- Updated dependencies [1b8b9c7]
+- Updated dependencies [14a9f8c]
+- Updated dependencies [c34b259]
+- Updated dependencies [a9efb61]
+- Updated dependencies [05e7a69]
+  - @lambdaorm/lib@7.1.0
+  - @lambdaorm/base@6.1.0
+
+### 5.0.1
+
+#### Patch Changes
+
+- Updated dependencies [e5b8bca]
+  - @lambdaorm/lib@7.0.1
+
 ### 5.0.0
 
 #### Major Changes

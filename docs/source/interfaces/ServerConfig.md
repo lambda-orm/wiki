@@ -6,7 +6,7 @@
 
 # Interface: ServerConfig
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:170
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:456
 
 ## Properties
 
@@ -14,4 +14,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:170
 
 > **url**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:171
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:457

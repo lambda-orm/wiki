@@ -177,6 +177,56 @@ await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNu
 They are options of `orm.execute`, of `tr.execute` in a [transaction](../usage/Transaction.md) and of `executeList`.
 Only properties are left out: the items of an array stay as they are. A write returns what it returned before.
 
+## Large reads
+
+Two options of `orm.execute` keep a read from bringing more than the process can hold. See
+[Performance](../Performance.md#memory-bounded-by-design).
+
+### At most maxRows rows
+
+```ts
+await orm.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
+// TooManyRowsError: Customers gives more than 1000 rows (maxRows): filter it or ask for a page
+```
+
+Since `@lambdaorm/lib` 7.1.0, `maxRows` applies to every read (before, only to [queries across
+sources](CrossSource.md)). A read without a page runs with `.page(1, maxRows + 1)`, so the database brings at most one
+row more and λORM builds nothing beyond it: more than `maxRows` rows is a `TooManyRowsError`, never a silent cut.
+`first`, `last` and a page of at most `maxRows` rows run as they are; a bigger page, or one of variables, is checked
+after it is read. The rows of the includes are not counted, writes are not limited, and without `maxRows` nothing
+changes. The [Data Gateway](../data-gateway/Security.md#roles) passes the `maxRows` of the role of each request.
+
+### In batches: executeStream
+
+```ts
+for await (const orders of orm.executeStream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
+	await send(orders)
+}
+```
+
+`orm.executeStream(query, data, { batchSize })` (since `@lambdaorm/lib` 7.1.0) gives the rows of a read in batches of at
+most `batchSize` (1 000 by default), each as `orm.execute` would answer it (with its includes, without the empty
+properties). It reads with a cursor of the database, so the memory is that of one batch and the first batch comes
+before the whole result: of 10 000 rows, the first 1 000 in 7–14 ms.
+
+| Engine | Cursor |
+| --- | --- |
+| PostgreSQL | `DECLARE … NO SCROLL CURSOR` and `FETCH` |
+| MySQL, MariaDB | the row stream of mysql2 |
+| SQL Server | the rows of tedious, paused between batches |
+| Oracle | a result set of oracledb |
+| MongoDB | the cursor of the aggregation |
+| SQLite, Http, Grpc | none: the read is whole, given in batches |
+
+- Stopping the iteration (`break`, `return`, an error) closes the cursor.
+- The cursor uses a connection of its own and the includes of each batch another one. Inside a
+  [transaction](../usage/Transaction.md) it reads whole on the connection of the transaction and gives it in batches.
+- A write is an error, and so is a query across sources or with a transformation (they are solved in memory: use
+  `orm.execute`). With `maxRows`, a row more is a `TooManyRowsError`.
+- The [listeners](../schema/SchemaExample-Listener.md) of reads run `before` at its start and `after` at its end, also
+  when it is stopped (`result` without the rows). With [traces](../schema/Observability.md), a span
+  `lambdaorm.executeStream` holds the sentences of its batches.
+
 ## Usage
 
 The same query, with the minimum price as a parameter (`minPrice`), run in three ways.

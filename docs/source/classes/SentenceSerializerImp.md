@@ -6,7 +6,7 @@
 
 # Class: SentenceSerializerImp
 
-Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L8)
+Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L8)
 
 ## Implements
 
@@ -28,7 +28,7 @@ Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializ
 
 > **clone**(`sentence`): [`Sentence`](Sentence.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L9)
+Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L9)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializ
 
 > **deserialize**(`value`): [`Sentence`](Sentence.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L19)
+Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:19](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L19)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializ
 
 > **serialize**(`sentence`): `string`
 
-Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L15)
+Defined in: [packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/services/sentenceSerializer.ts#L15)
 
 #### Parameters
 

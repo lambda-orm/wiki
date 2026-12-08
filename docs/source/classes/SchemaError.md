@@ -6,7 +6,7 @@
 
 # Class: SchemaError
 
-Defined in: packages/base/build/lib/schema/domain/errors.d.ts:1
+Defined in: packages/base/build/lib/schema/domain/errors.d.ts:6
 
 ## Extends
 
@@ -16,15 +16,19 @@ Defined in: packages/base/build/lib/schema/domain/errors.d.ts:1
 
 ### Constructor
 
-> **new SchemaError**(`message`): `SchemaError`
+> **new SchemaError**(`message`, `suggestions?`): `SchemaError`
 
-Defined in: packages/base/build/lib/schema/domain/errors.d.ts:2
+Defined in: packages/base/build/lib/schema/domain/errors.d.ts:9
 
 #### Parameters
 
 ##### message
 
 `string`
+
+##### suggestions?
+
+[`NameSuggestion`](../interfaces/NameSuggestion.md)[]
 
 #### Returns
 
@@ -69,6 +73,16 @@ Defined in: node\_modules/.pnpm/typescript@5.8.3/node\_modules/typescript/lib/li
 #### Inherited from
 
 `Error.stack`
+
+***
+
+### suggestions?
+
+> `readonly` `optional` **suggestions**: [`NameSuggestion`](../interfaces/NameSuggestion.md)[]
+
+Defined in: packages/base/build/lib/schema/domain/errors.d.ts:8
+
+the names of the query that don't exist, with the closest ones (empty when there is none)
 
 ***
 

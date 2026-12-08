@@ -8,7 +8,7 @@
 
 > **concat**(...`values`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:229
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:237
 
 String concatenation
 

@@ -54,7 +54,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:15
 
 > **bufferToString**(`buffer`): `string`
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:19
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:24
 
 #### Parameters
 
@@ -182,7 +182,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:16
 
 > **getInfo**(`action`, `entity`, `type?`): [`SentenceInfo`](../interfaces/SentenceInfo.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:24
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:29
 
 #### Parameters
 
@@ -208,7 +208,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:24
 
 > **getSentenceCategory**(`action`): [`SentenceCategory`](../enumerations/SentenceCategory.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:23
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:28
 
 #### Parameters
 
@@ -226,7 +226,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:23
 
 > **getSentenceType**(`action`): [`SentenceType`](../enumerations/SentenceType.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:22
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:27
 
 #### Parameters
 
@@ -244,7 +244,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:22
 
 > **raw**(`sql`): `string`
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:20
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:25
 
 #### Parameters
 
@@ -262,7 +262,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:20
 
 > **transformParameter**(`name`): `string`
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:21
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:26
 
 #### Parameters
 

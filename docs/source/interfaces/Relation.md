@@ -6,7 +6,7 @@
 
 # Interface: Relation
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:39
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:58
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:39
 
 > `optional` **composite**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:42
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:61
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:42
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:44
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:64
 
 ***
 
@@ -30,7 +30,30 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:44
 
 > **from**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:43
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:63
+
+The entity's field; in the model, a list for a relation of more than one field (`from: [locationId, areaId]`)
+
+***
+
+### inheritedFrom?
+
+> `optional` **inheritedFrom**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:75
+
+Filled when the schema is completed: the entity (abstract or not) it comes from, for an inherited relation (L53)
+
+***
+
+### keys?
+
+> `optional` **keys**: [`RelationKey`](RelationKey.md)[]
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:73
+
+Every pair of fields of the relation, when it has more than one (L34): `from` and `to` keep the last pair (the
+relation's own field — the others, e.g. locationId, narrow it). Filled when the schema is completed.
 
 ***
 
@@ -38,7 +61,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:43
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:40
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:59
 
 ***
 
@@ -46,7 +69,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:40
 
 > `optional` **target**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:47
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:68
 
 ***
 
@@ -54,7 +77,9 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:47
 
 > **to**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:45
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:66
+
+The related entity's field; a list when `from` is one (`to: [locationId, code]`)
 
 ***
 
@@ -62,7 +87,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:45
 
 > **type**: [`RelationType`](../enumerations/RelationType.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:41
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:60
 
 ***
 
@@ -70,4 +95,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:41
 
 > `optional` **weak**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:46
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:67

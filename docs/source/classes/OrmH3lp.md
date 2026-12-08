@@ -6,7 +6,7 @@
 
 # Class: OrmH3lp
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L25)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:27](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L27)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:25](https://gi
 
 > **new OrmH3lp**(`h3lp`, `logger`): `OrmH3lp`
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L27)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L33)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **crypto**: [`CryptoHelper`](CryptoHelper.md)
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:26](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L26)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L28)
 
 ***
 
@@ -64,11 +64,21 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:26](https://gi
 
 > **expression**: `ExpressionHelper`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastructure/helper.d.ts:5
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/infrastructure/helper.d.ts:5
 
 #### Inherited from
 
 [`OrmBaseH3lp`](OrmBaseH3lp.md).[`expression`](OrmBaseH3lp.md#expression)
+
+***
+
+### expressions?
+
+> `optional` **expressions**: `Expressions`
+
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L32)
+
+the 3xpr of this Orm, with its functions: what a source without a query language evaluates in memory with
 
 ***
 
@@ -98,9 +108,9 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 ### logger
 
-> `readonly` **logger**: [`Logger`](Logger.md)
+> **logger**: [`Logger`](Logger.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:34
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:39
 
 #### Inherited from
 
@@ -124,7 +134,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **operand**: `OperandHelper`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastructure/helper.d.ts:6
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/infrastructure/helper.d.ts:6
 
 #### Inherited from
 
@@ -136,7 +146,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastruct
 
 > **query**: [`QueryHelper`](QueryHelper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:37
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:42
 
 #### Inherited from
 
@@ -148,7 +158,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:37
 
 > **schema**: [`SchemaHelper`](SchemaHelper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:35
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:40
 
 #### Inherited from
 
@@ -165,6 +175,16 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 #### Inherited from
 
 [`OrmBaseH3lp`](OrmBaseH3lp.md).[`str`](OrmBaseH3lp.md#str)
+
+***
+
+### telemetry
+
+> **telemetry**: [`Telemetry`](Telemetry.md)
+
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:30](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L30)
+
+the spans and metrics of this Orm (disabled until the schema configures them)
 
 ***
 
@@ -196,7 +216,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **uuid**: [`UUIDWrapper`](UUIDWrapper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:38
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:43
 
 #### Inherited from
 
@@ -220,7 +240,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **yaml**: [`YamlWrapper`](YamlWrapper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:36
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:41
 
 #### Inherited from
 

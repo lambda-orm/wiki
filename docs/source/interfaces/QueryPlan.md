@@ -6,7 +6,7 @@
 
 # Interface: QueryPlan
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:1
+Defined in: packages/base/build/lib/query/domain/query.d.ts:2
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/query/domain/query.d.ts:1
 
 > `optional` **children**: `QueryPlan`[]
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:6
+Defined in: packages/base/build/lib/query/domain/query.d.ts:7
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/query/domain/query.d.ts:6
 
 > **dialect**: `string`
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:3
+Defined in: packages/base/build/lib/query/domain/query.d.ts:4
 
 ***
 
@@ -30,7 +30,17 @@ Defined in: packages/base/build/lib/query/domain/query.d.ts:3
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:2
+Defined in: packages/base/build/lib/query/domain/query.d.ts:3
+
+***
+
+### inMemory?
+
+> `optional` **inMemory**: `string`[]
+
+Defined in: packages/base/build/lib/query/domain/query.d.ts:9
+
+a query across sources (docs/info/CROSS_SOURCE.md): what runs in memory after the sentences, in order
 
 ***
 
@@ -38,7 +48,7 @@ Defined in: packages/base/build/lib/query/domain/query.d.ts:2
 
 > **sentence**: `string`
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:5
+Defined in: packages/base/build/lib/query/domain/query.d.ts:6
 
 ***
 
@@ -46,4 +56,4 @@ Defined in: packages/base/build/lib/query/domain/query.d.ts:5
 
 > **source**: `string`
 
-Defined in: packages/base/build/lib/query/domain/query.d.ts:4
+Defined in: packages/base/build/lib/query/domain/query.d.ts:5

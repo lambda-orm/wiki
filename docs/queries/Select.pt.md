@@ -177,6 +177,57 @@ await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNu
 São opções de `orm.execute`, de `tr.execute` em uma [transação](../usage/Transaction.md) e de `executeList`. Apenas
 propriedades são omitidas: os itens de um array ficam como estão. Uma escrita devolve o que devolvia antes.
 
+## Leituras grandes {#large-reads}
+
+Duas opções de `orm.execute` impedem que uma leitura traga mais do que o processo pode suportar. Veja
+[Desempenho](../Performance.md#memory-bounded-by-design).
+
+### No máximo maxRows linhas {#at-most-maxrows-rows}
+
+```ts
+await orm.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
+// TooManyRowsError: Customers gives more than 1000 rows (maxRows): filter it or ask for a page
+```
+
+Desde `@lambdaorm/lib` 7.1.0, `maxRows` se aplica a toda leitura (antes, apenas às [consultas entre
+fontes](CrossSource.md)). Uma leitura sem página é executada com `.page(1, maxRows + 1)`, de modo que o banco de dados
+traz no máximo uma linha a mais e o λORM não constrói nada além dela: mais de `maxRows` linhas é um `TooManyRowsError`,
+nunca um corte silencioso. `first`, `last` e uma página de no máximo `maxRows` linhas são executados como estão; uma
+página maior, ou uma de variáveis, é verificada depois de ser lida. As linhas dos includes não são contadas, as
+escritas não são limitadas e, sem `maxRows`, nada muda. O [Data Gateway](../data-gateway/Security.md#roles) passa o
+`maxRows` do papel de cada requisição.
+
+### Em lotes: executeStream {#in-batches-executestream}
+
+```ts
+for await (const orders of orm.executeStream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
+	await send(orders)
+}
+```
+
+`orm.executeStream(query, data, { batchSize })` (desde `@lambdaorm/lib` 7.1.0) dá as linhas de uma leitura em lotes de
+no máximo `batchSize` (1.000 por padrão), cada um como `orm.execute` o responderia (com os seus includes, sem as
+propriedades vazias). Lê com um cursor do banco de dados, de modo que a memória é a de um lote e o primeiro lote chega
+antes do resultado inteiro: de 10.000 linhas, as primeiras 1.000 em 7–14 ms.
+
+| Mecanismo | Cursor |
+| --- | --- |
+| PostgreSQL | `DECLARE … NO SCROLL CURSOR` e `FETCH` |
+| MySQL, MariaDB | o stream de linhas do mysql2 |
+| SQL Server | as linhas do tedious, pausadas entre os lotes |
+| Oracle | um result set do oracledb |
+| MongoDB | o cursor da agregação |
+| SQLite, Http, Grpc | nenhum: a leitura é inteira, entregue em lotes |
+
+- Interromper a iteração (`break`, `return`, um erro) fecha o cursor.
+- O cursor usa uma conexão própria e os includes de cada lote outra. Dentro de uma
+  [transação](../usage/Transaction.md) lê tudo na conexão da transação e o entrega em lotes.
+- Uma escrita é um erro, assim como uma consulta entre fontes ou com uma transformação (são resolvidas em memória: use
+  `orm.execute`). Com `maxRows`, uma linha a mais é um `TooManyRowsError`.
+- Os [listeners](../schema/SchemaExample-Listener.md) de leituras executam `before` no seu início e `after` no seu fim,
+  também quando é interrompido (`result` sem as linhas). Com [traces](../schema/Observability.md), um span
+  `lambdaorm.executeStream` contém as sentenças dos seus lotes.
+
 ## Uso {#usage}
 
 A mesma consulta, com o preço mínimo como parâmetro (`minPrice`), executada de três formas.

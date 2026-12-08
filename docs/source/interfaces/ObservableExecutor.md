@@ -6,7 +6,7 @@
 
 # Interface: ObservableExecutor
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:53](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L53)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:61](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L61)
 
 ## Extended by
 
@@ -14,11 +14,35 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:53](https://githu
 
 ## Methods
 
+### onDataChange()
+
+> **onDataChange**(`listener`): () => `void`
+
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:65](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L65)
+
+listens to the changes of the data, after their commit; answers the function that stops it (docs/info/DATA_EVENTS.md)
+
+#### Parameters
+
+##### listener
+
+[`DataChangeListener`](../type-aliases/DataChangeListener.md)
+
+#### Returns
+
+> (): `void`
+
+##### Returns
+
+`void`
+
+***
+
 ### subscribe()
 
 > **subscribe**(`observer`): `void`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:54](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L54)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:62](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L62)
 
 #### Parameters
 
@@ -36,13 +60,33 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:54](https://githu
 
 > **unsubscribe**(`observer`): `void`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:55](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L55)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:63](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L63)
 
 #### Parameters
 
 ##### observer
 
 [`ActionObserver`](../classes/ActionObserver.md)
+
+#### Returns
+
+`void`
+
+***
+
+### useQueryBuilder()?
+
+> `optional` **useQueryBuilder**(`builder`): `void`
+
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:67](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L67)
+
+how the executor builds a query of an expression (the outbox writes its events with it, docs/info/OUTBOX.md)
+
+#### Parameters
+
+##### builder
+
+(`expression`, `options`) => [`Query`](../classes/Query.md)
 
 #### Returns
 

@@ -27,6 +27,9 @@ Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine RE
 | Umbenennen einer Spalte (`previousMapping`) | `RENAME COLUMN` | `RENAME COLUMN` | `sp_rename` | `RENAME COLUMN` | `RENAME COLUMN` | — |
 | `hash(x)` / `hash(x, key)` | ja / ja (`pgcrypto`) | ja / nein | ja / nein | ja / nein | nein / nein | nein / nein |
 | Transaktionen | ja | ja | ja | ja | ja | erfordert ein Replica Set |
+| Verbindungspool | `pg.Pool` | mysql2 | der von λORM | oracledb | im Prozess | `MongoClient` |
+| Bulk Insert | `unnest` | `VALUES` | `OPENJSON` | `VALUES` | `VALUES` | `insertMany` |
+| Cursor von `executeStream` | `DECLARE CURSOR` | Zeilen-Stream | Zeilen-Stream | Result Set | vollständiges Lesen | Cursor der Aggregation |
 
 ## Typen {#types}
 
@@ -37,6 +40,11 @@ Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine RE
 - **vector**: PostgreSQL mit pgvector, MariaDB 11.7, SQL Server 2025 und Oracle 23ai. MySQL, SQLite und MongoDB ohne Atlas unterstützen ihn nicht; auf MongoDB Atlas ist eine Abfrage der nächsten Nachbarn `$vectorSearch` (siehe [Vektoren](../queries/JsonVectorsPoints.md#vectors)). `innerProduct` ist auf MariaDB nicht verfügbar.
 - **dateTime**: PostgreSQL schreibt den Wert mit Millisekunden und Offset, sodass eine Spalte `timestamptz(3)` (`dbType`) den exakten Zeitpunkt behält. Auf den anderen Datenbank-Engines hängt die Genauigkeit vom Spaltentyp ab (`DATETIME` behält mindestens die Sekunden).
 - **boolean** und **json** werden auf SQLite als `0`/`1` bzw. als Text gespeichert und kommen so zurück, wie das Modell sie definiert.
+- **BIGINT, NUMERIC und MONEY auf PostgreSQL**: Sie kommen als Zahlen, die jenseits von 2^53 oder mit vielen
+  Dezimalstellen an Genauigkeit verlieren. `exactNumbers: true` in der `connection` der Quelle liefert sie als den
+  exakten Text, den Postgres schreibt (`"12345678901234567890"`, `"1234.56"`), für Geldbeträge oder IDs mit 64 Bit. Ein
+  `MONEY` wird mit seiner Währung und seinen Trennzeichen gelesen (`$1,234.56`, `1.234,56 €`); vor `@lambdaorm/lib` 7.1.0
+  war es `NaN`.
 - **Leerer String**: `''`, `0` und `false` sind Werte, niemals NULL. Oracle ist die Ausnahme: Es kennt keinen leeren String und speichert `''` als NULL, sodass ein als `''` geschriebener Wert als `null` zurückkommt und ein Filter `p.email == ""` nichts findet.
 
 Siehe [Eigenschaftstypen](SchemaDefinition.md#property-types) und [JSON, Vektoren und Punkte](../queries/JsonVectorsPoints.md).
@@ -47,7 +55,7 @@ Siehe [Eigenschaftstypen](SchemaDefinition.md#property-types) und [JSON, Vektore
 - [`upsert()`](../queries/Insert.md#upsert) verwendet `ON CONFLICT … DO UPDATE` auf PostgreSQL und SQLite, `ON DUPLICATE KEY UPDATE` auf MySQL und MariaDB sowie `MERGE` auf SQL Server und Oracle (ab @lambdaorm/lib 3.5.0). Auf MongoDB schlägt es mit dem Fehler „not supported yet“ fehl.
 - [`update().include()` einer Komposit-Beziehung](../queries/Update.md#update-an-aggregate-composite-relation) fügt die Kinder per Upsert ein, aktualisiert und löscht sie und wird daher in gleichem Umfang unterstützt. Auf MongoDB sind die Komposit-Kinder im Dokument des Elternobjekts eingebettet, daher ersetzt die Aktualisierung sie dort.
 - Ein `autoIncrement`-Schlüssel ist `AUTO_INCREMENT` auf MySQL und MariaDB, `IDENTITY` auf SQL Server und die Rowid auf SQLite (ein `INTEGER`-Primärschlüssel).
-- [`bulkInsert`](../queries/BulkInsert.md) sendet jeden Wert auf jeder Engine als Parameter; auf PostgreSQL und SQL Server bleibt jeder Block innerhalb der Parameter, die die Engine annimmt (65535 und 2000).
+- [`bulkInsert`](../queries/BulkInsert.md) sendet jeden Wert auf jeder Engine als Parameter. Seit `@lambdaorm/lib` 7.1.0 sendet PostgreSQL einen Parameter pro Spalte, das Array ihrer Werte (`INSERT … SELECT * FROM unnest($1::type[], …)`), und SQL Server die Zeilen als einen JSON-Parameter (`OPENJSON`), typisiert wie die Spalten in der Datenbank; mit einer Punkt-, Vektor- oder Array-Spalte verwenden beide `VALUES`, innerhalb der Parameter, die die Engine annimmt (65535 und 2000). Siehe [Performance](../Performance.md#bulk-writes).
 
 ## Maskierung {#masking}
 
@@ -63,9 +71,56 @@ Die Maskierungsfunktionen der [Sichten](Views.md#mask-functions) (`mask`, `maskL
 - `push` ändert Typ, Länge oder Nullbarkeit einer Spalte mit der Syntax der jeweiligen Datenbank-Engine: `MODIFY` mit der vollständigen Definition auf MySQL und MariaDB (es behält `AUTO_INCREMENT`), `ALTER COLUMN` mit Typ und Nullbarkeit auf SQL Server, `ALTER COLUMN … SET DATA TYPE` / `SET NOT NULL` auf PostgreSQL und `MODIFY` auf Oracle.
 - SQLite fügt einer bestehenden Tabelle keine Constraints hinzu und ändert keine Spalte: Der Unique Key ist ein eindeutiger Index, Fremdschlüssel werden nicht erstellt (SQLite prüft sie standardmäßig nicht), und eine Änderung des Typs oder der Nullbarkeit einer Spalte ist ein eindeutiger Fehler. Push liest seine Struktur aus `sqlite_master`.
 - PostgreSQL liest den Typ von Spalten vom Typ `geography` und `vector`, sodass ein zweiter Push oder ein Fetch bei ihnen keinen Unterschied findet.
+- Auf MongoDB erstellt `push` einer neuen Collection den eindeutigen Index ihres Primärschlüssels, `<collection>_PK`
+  (seit `@lambdaorm/lib` 7.1.0; nicht, wenn der Schlüssel auf `_id` gemappt ist, das seinen eigenen hat), sodass ein
+  Lesevorgang über den Schlüssel die Collection nicht durchsucht. Eine früher gepushte Collection braucht ihn einmal:
+  `db.<collection>.createIndex({ <key>: 1 }, { name: '<collection>_PK', unique: true })`.
 - MongoDB ist schemalos: Ihre Felder sind diejenigen, die ihre Dokumente enthalten. `read()` liefert die Felder jeder Collection, und `fetch` meldet die, die das Modell nicht hat.
 
 Siehe [Push](SchemaSynchronization-Push.md) und [Fetch](SchemaSynchronization-Fetch.md).
+
+## Verbindungen und Pools {#connections-and-pools}
+
+Seit `@lambdaorm/lib` 7.1.0 hält jede Engine mit einem Server ihre Verbindungen in einem Pool: Eine Ausführung nimmt
+eine und gibt sie zurück, wenn sie endet, und eine Transaktion behält ihre eigene bis zum Commit oder Rollback. Eine
+Verbindung, die abgebrochen ist oder in einer Transaktion zurückgelassen wurde, wird geschlossen, statt in den Pool
+zurückzukehren. Die Optionen stehen in der `connection` der Quelle, neben denen des Treibers:
+
+| Engine | Pool | Optionen (Standard) |
+| --- | --- | --- |
+| PostgreSQL | ein `pg.Pool` pro Quelle | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` ohne Grenze), `preparedStatements` (`true`), `exactNumbers` (`false`) und die übrigen Optionen von `pg.Pool` |
+| MySQL, MariaDB | der Pool von mysql2 | `connectionLimit` (10) und die übrigen Optionen von `createPool` |
+| SQL Server | ein Pool von λORM (tedious hat keinen) | `max` (10), `idleTimeoutMillis` (30 s) |
+| Oracle | der Pool von oracledb, mit einer Warteschlange in Reihenfolge der Ankunft | `poolMax` (10), `queueTimeout` (60 s; `0` ohne Grenze) und die übrigen Optionen von `createPool` |
+| MongoDB | ein `MongoClient` pro Quelle, von ihren Ausführungen geteilt | `maxPoolSize` und die übrigen Optionen in der `url` |
+| SQLite (SQLjs) | im Prozess: kein Pool | — |
+
+```yaml
+sources:
+  - name: Crm
+    dialect: PostgreSQL
+    connection:
+      host: ${PG_HOST}
+      user: ${PG_USER}
+      password: ${PG_PASSWORD}
+      database: crm
+      max: 20
+      connectionTimeoutMillis: 5000
+```
+
+- **PostgreSQL**: Ein Client verbindet sich innerhalb von `connectionTimeoutMillis`, 10 s, wenn die Verbindung nichts
+  angibt (der Standard von pg ist keine Grenze: Ein durch das Netzwerk blockierter Verbindungsaufbau ließ jede
+  Ausführung dahinter für immer warten; seit `@lambdaorm/lib` 7.1.1). Jede Anweisung ist ein Prepared Statement
+  (höchstens 200 pro Client); hat sich eine Tabelle geändert, nachdem ein Client eine Anweisung auf ihr vorbereitet hat,
+  führt λORM sie erneut ohne Namen aus. Die Sitzung ist in UTC (`-c TimeZone=UTC` geht mit den `options` der
+  Verbindung). Die Includes einer Abfrage laufen parallel auf freien Verbindungen des Pools.
+- **Oracle**: Eine zurückgegebene Verbindung geht an die Anfrage, die zuerst gewartet hat, und `queueTimeout` gilt für
+  diese Warteschlange. `orm.end()` schließt den Pool, sodass der Prozess beendet werden kann.
+- **SQL Server**: Zwischen Ausführungen leben höchstens `max` Verbindungen; eine untätige schließt nach
+  `idleTimeoutMillis`.
+
+Mehrere Prozesse haben jeweils ihre eigenen Pools: Halten Sie die Summe ihrer Größen unter den Verbindungen, die die
+Datenbank annimmt. Siehe [Performance](../Performance.md).
 
 ## Transaktionen {#transactions}
 

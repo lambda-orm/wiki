@@ -6,7 +6,7 @@
 
 # Class: OrmBaseH3lp
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:33
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:38
 
 ## Extends
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:33
 
 > **new OrmBaseH3lp**(`h3lp`, `logger`): `OrmBaseH3lp`
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:39
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:44
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **expression**: `ExpressionHelper`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastructure/helper.d.ts:5
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/infrastructure/helper.d.ts:5
 
 #### Inherited from
 
@@ -94,9 +94,9 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 ### logger
 
-> `readonly` **logger**: [`Logger`](Logger.md)
+> **logger**: [`Logger`](Logger.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:34
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:39
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **operand**: `OperandHelper`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastructure/helper.d.ts:6
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/infrastructure/helper.d.ts:6
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/infrastruct
 
 > **query**: [`QueryHelper`](QueryHelper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:37
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:42
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:37
 
 > **schema**: [`SchemaHelper`](SchemaHelper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:35
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:40
 
 ***
 
@@ -180,7 +180,7 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **uuid**: [`UUIDWrapper`](UUIDWrapper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:38
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:43
 
 ***
 
@@ -200,4 +200,4 @@ Defined in: node\_modules/.pnpm/h3lp@5.0.0/node\_modules/h3lp/application/h3lp.d
 
 > **yaml**: [`YamlWrapper`](YamlWrapper.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:36
+Defined in: packages/base/build/lib/shared/infrastructure/helper.d.ts:41

@@ -6,7 +6,7 @@
 
 # Interface: IQueryBuilder
 
-Defined in: [packages/lib/src/lib/expressions/domain/services.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/domain/services.ts#L4)
+Defined in: [packages/lib/src/lib/expressions/domain/services.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/domain/services.ts#L4)
 
 ## Methods
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/expressions/domain/services.ts:4](https://gith
 
 > **build**(`expression`, `options`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/expressions/domain/services.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/domain/services.ts#L5)
+Defined in: [packages/lib/src/lib/expressions/domain/services.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/domain/services.ts#L5)
 
 #### Parameters
 

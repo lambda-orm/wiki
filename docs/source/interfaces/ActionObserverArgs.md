@@ -6,7 +6,7 @@
 
 # Interface: ActionObserverArgs
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L7)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L7)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:7](https://github
 
 > **action**: [`SentenceAction`](../enumerations/SentenceAction.md)
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L8)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L8)
 
 ***
 
@@ -22,7 +22,17 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:8](https://github
 
 > **category**: [`SentenceCategory`](../enumerations/SentenceCategory.md)
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L10)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L10)
+
+***
+
+### context
+
+> **context**: `Record`\<`string`, `any`\>
+
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:19](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L19)
+
+the context of who runs it (options.context): the condition of a listener reads it as context
 
 ***
 
@@ -30,7 +40,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:10](https://githu
 
 > **data**: `any`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L16)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L16)
 
 ***
 
@@ -38,7 +48,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:16](https://githu
 
 > **dialect**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:12](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L12)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L12)
 
 ***
 
@@ -46,7 +56,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:12](https://githu
 
 > **entity**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:14](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L14)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L14)
 
 ***
 
@@ -54,7 +64,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:14](https://githu
 
 > `optional` **error**: `any`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L19)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:21](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L21)
 
 ***
 
@@ -62,7 +72,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:19](https://githu
 
 > **options**: [`QueryOptions`](QueryOptions.md)
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:17](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L17)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:17](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L17)
 
 ***
 
@@ -70,7 +80,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:17](https://githu
 
 > **query**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L15)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L15)
 
 ***
 
@@ -78,7 +88,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:15](https://githu
 
 > `optional` **result**: `any`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:18](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L18)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:20](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L20)
 
 ***
 
@@ -86,7 +96,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:18](https://githu
 
 > **sentence**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L11)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L11)
 
 ***
 
@@ -94,7 +104,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:11](https://githu
 
 > **source**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L13)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L13)
 
 ***
 
@@ -102,4 +112,4 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:13](https://githu
 
 > **type**: [`SentenceType`](../enumerations/SentenceType.md)
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L9)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L9)

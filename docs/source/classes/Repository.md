@@ -6,7 +6,7 @@
 
 # Class: Repository\<TEntity, TQuery\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L9)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L9)
 
 ## Type Parameters
 
@@ -26,9 +26,11 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:9](htt
 
 ### Constructor
 
-> **new Repository**\<`TEntity`, `TQuery`\>(`name`, `stage?`, `orm?`): `Repository`\<`TEntity`, `TQuery`\>
+> **new Repository**\<`TEntity`, `TQuery`\>(`name`, `stage?`, `orm?`, `view?`): `Repository`\<`TEntity`, `TQuery`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L11)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L12)
+
+view: the one its queries use (docs/info/VIEWS.md §8); without it, the first one
 
 #### Parameters
 
@@ -44,6 +46,10 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](ht
 
 [`IOrm`](../interfaces/IOrm.md) = `_orm`
 
+##### view?
+
+`string`
+
 #### Returns
 
 `Repository`\<`TEntity`, `TQuery`\>
@@ -54,7 +60,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](ht
 
 > `readonly` **name**: `string`
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L11)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L12)
 
 ***
 
@@ -62,7 +68,15 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](ht
 
 > `optional` **stage**: `string`
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L11)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L12)
+
+***
+
+### view?
+
+> `optional` **view**: `string`
+
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L12)
 
 ## Methods
 
@@ -72,7 +86,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:11](ht
 
 > **bulkDelete**(`entities`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:18](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L18)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:19](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L19)
 
 ##### Parameters
 
@@ -92,7 +106,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:18](ht
 
 > **bulkDelete**(`entities`, `include`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L19)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:20](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L20)
 
 ##### Parameters
 
@@ -120,7 +134,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:19](ht
 
 > **bulkInsert**(`entities`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:59](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L59)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:60](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L60)
 
 ##### Parameters
 
@@ -140,7 +154,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:59](ht
 
 > **bulkInsert**(`entities`, `include`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:61](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L61)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:62](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L62)
 
 ##### Parameters
 
@@ -168,7 +182,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:61](ht
 
 > **bulkMerge**(`entities`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L24)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:25](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L25)
 
 ##### Parameters
 
@@ -188,7 +202,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:24](ht
 
 > **bulkMerge**(`entities`, `include`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L25)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:26](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L26)
 
 ##### Parameters
 
@@ -216,7 +230,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:25](ht
 
 > **delete**(`entity`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:91](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L91)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:92](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L92)
 
 ##### Parameters
 
@@ -236,7 +250,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:91](ht
 
 > **delete**(`entity`, `include`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:93](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L93)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:94](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L94)
 
 ##### Parameters
 
@@ -262,7 +276,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:93](ht
 
 > **deleteAll**(`data`, `filter?`, `include?`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:98](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L98)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:99](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L99)
 
 #### Parameters
 
@@ -292,7 +306,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:98](ht
 
 > **distinct**(`data`, `filter?`, `include?`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:112](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L112)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:113](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L113)
 
 #### Parameters
 
@@ -322,7 +336,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:112](h
 
 > **execute**(`query`, `data?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:46](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L46)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:47](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L47)
 
 #### Parameters
 
@@ -348,7 +362,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:46](ht
 
 > **first**(`data`, `filter?`, `include?`): `Promise`\<`TEntity` \| `null`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:119](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L119)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:120](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L120)
 
 #### Parameters
 
@@ -380,7 +394,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:119](h
 
 > **insert**(`entity`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:51](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L51)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:52](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L52)
 
 ##### Parameters
 
@@ -400,7 +414,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:51](ht
 
 > **insert**(`entity`, `include`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:53](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L53)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:54](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L54)
 
 ##### Parameters
 
@@ -426,7 +440,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:53](ht
 
 > **last**(`data`, `filter?`, `include?`): `Promise`\<`TEntity` \| `null`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:131](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L131)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:132](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L132)
 
 #### Parameters
 
@@ -456,7 +470,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:131](h
 
 > **list**(`data`, `filter?`, `include?`): `Promise`\<`TEntity`[]\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:105](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L105)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:106](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L106)
 
 #### Parameters
 
@@ -488,7 +502,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:105](h
 
 > **merge**(`entity`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:83](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L83)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:84](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L84)
 
 ##### Parameters
 
@@ -508,7 +522,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:83](ht
 
 > **merge**(`entity`, `include`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:85](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L85)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:86](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L86)
 
 ##### Parameters
 
@@ -534,7 +548,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:85](ht
 
 > **query**(): [`Queryable`](Queryable.md)\<`TQuery`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:143](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L143)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:144](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L144)
 
 #### Returns
 
@@ -552,7 +566,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:143](h
 
 > **update**(`entity`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:67](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L67)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:68](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L68)
 
 ##### Parameters
 
@@ -572,7 +586,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:67](ht
 
 > **update**(`entity`, `include`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:69](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L69)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:70](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L70)
 
 ##### Parameters
 
@@ -598,7 +612,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:69](ht
 
 > **updateAll**(`data`, `map`, `filter?`, `include?`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:74](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L74)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:75](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L75)
 
 #### Parameters
 
@@ -634,7 +648,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:74](ht
 
 > **upsert**(`entity`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L12)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L13)
 
 ##### Parameters
 
@@ -654,7 +668,7 @@ Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:12](ht
 
 > **upsert**(`entity`, `include`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/infrastructure/repository.ts#L13)
+Defined in: [packages/lib/src/lib/repository/infrastructure/repository.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/infrastructure/repository.ts#L14)
 
 ##### Parameters
 

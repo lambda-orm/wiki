@@ -8,7 +8,7 @@
 
 > **replace**(`value`, `source`, `target`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:215
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:217
 
 The replace() method searches a string for a specified value and returns a new string where the specified values are replaced.
 

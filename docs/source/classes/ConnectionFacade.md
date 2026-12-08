@@ -6,7 +6,7 @@
 
 # Class: ConnectionFacade
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L7)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L7)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:7](https://gi
 
 > **new ConnectionFacade**(`dialectService`, `poolService`, `acquireConnection`, `releaseConnection`): `ConnectionFacade`
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L9)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L9)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:9](https://gi
 
 > **acquire**(`name`): `Promise`\<[`Connection`](../interfaces/Connection.md)\>
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:32](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L32)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L32)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:32](https://g
 
 > **addDialect**(`dialect`, `classConnectionPool`): `ConnectionFacade`
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L15)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L15)
 
 #### Parameters
 
@@ -84,7 +84,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:15](https://g
 
 > **end**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:28](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L28)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L28)
 
 #### Returns
 
@@ -96,7 +96,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:28](https://g
 
 > **getConfig**(`name`): [`ConnectionConfig`](../interfaces/ConnectionConfig.md)
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L24)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:24](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L24)
 
 #### Parameters
 
@@ -114,7 +114,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:24](https://g
 
 > **load**(`config`): `void`
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:20](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L20)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:20](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L20)
 
 #### Parameters
 
@@ -132,7 +132,7 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:20](https://g
 
 > **release**(`connection`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/application/facade.ts:36](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/facade.ts#L36)
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:49](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L49)
 
 #### Parameters
 
@@ -143,3 +143,23 @@ Defined in: [packages/lib/src/lib/connection/application/facade.ts:36](https://g
 #### Returns
 
 `Promise`\<`void`\>
+
+***
+
+### tryAcquire()
+
+> **tryAcquire**(`name`): `Promise`\<[`Connection`](../interfaces/Connection.md) \| `undefined`\>
+
+Defined in: [packages/lib/src/lib/connection/application/facade.ts:44](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/facade.ts#L44)
+
+a connection of the source only if its pool has one free now (PF6); undefined otherwise
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+`Promise`\<[`Connection`](../interfaces/Connection.md) \| `undefined`\>

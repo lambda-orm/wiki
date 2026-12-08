@@ -196,6 +196,28 @@ Defined in: packages/base/build/lib/schema/application/facade.d.ts:26
 
 ***
 
+### readProject()
+
+> **readProject**(`file`, `schemaPath?`): `Promise`\<[`AppProject`](../interfaces/AppProject.md)\>
+
+Defined in: packages/base/build/lib/schema/application/facade.d.ts:28
+
+#### Parameters
+
+##### file
+
+`string`
+
+##### schemaPath?
+
+`string`
+
+#### Returns
+
+`Promise`\<[`AppProject`](../interfaces/AppProject.md)\>
+
+***
+
 ### schemaData()
 
 > **schemaData**(`source`, `name`, `type`): [`SchemaData`](../interfaces/SchemaData.md)
@@ -235,6 +257,32 @@ Defined in: packages/base/build/lib/schema/application/facade.d.ts:27
 [`Schema`](../interfaces/Schema.md)
 
 ##### path
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### writeProject()
+
+> **writeProject**(`project`, `file`, `schemaPath?`): `Promise`\<`void`\>
+
+Defined in: packages/base/build/lib/schema/application/facade.d.ts:29
+
+#### Parameters
+
+##### project
+
+[`AppProject`](../interfaces/AppProject.md)
+
+##### file
+
+`string`
+
+##### schemaPath?
 
 `string`
 

@@ -6,7 +6,7 @@
 
 # Interface: SchemaInfo
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:192
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:616
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:192
 
 > `optional` **path**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:194
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:618
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:194
 
 > **schema**: [`Schema`](Schema.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:193
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:617

@@ -6,7 +6,7 @@
 
 # Class: QueryActionsImpl
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:3](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L3)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:3](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L3)
 
 ## Implements
 
@@ -16,9 +16,9 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:3](https://github
 
 ### Constructor
 
-> **new QueryActionsImpl**(`name`, `orm`, `stage?`): `QueryActionsImpl`
+> **new QueryActionsImpl**(`name`, `orm`, `stage?`, `view?`): `QueryActionsImpl`
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L7)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L8)
 
 #### Parameters
 
@@ -34,6 +34,10 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:7](https://github
 
 `string`
 
+##### view?
+
+`string`
+
 #### Returns
 
 `QueryActionsImpl`
@@ -44,7 +48,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:7](https://github
 
 > **constraints**(`query`): `Promise`\<[`MetadataConstraint`](../interfaces/MetadataConstraint.md)\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L29)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:31](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L31)
 
 #### Parameters
 
@@ -66,7 +70,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:29](https://githu
 
 > **execute**(`query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L13)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L15)
 
 #### Parameters
 
@@ -92,7 +96,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:13](https://githu
 
 > **metadata**(`query`): `Promise`\<[`Metadata`](../interfaces/Metadata.md)\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L33)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:35](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L35)
 
 #### Parameters
 
@@ -114,7 +118,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:33](https://githu
 
 > **model**(`query`): `Promise`\<[`MetadataModel`](../interfaces/MetadataModel.md)[]\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:21](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L21)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:23](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L23)
 
 #### Parameters
 
@@ -136,7 +140,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:21](https://githu
 
 > **normalize**(`query`): `string`
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:17](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L17)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:19](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L19)
 
 #### Parameters
 
@@ -158,7 +162,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:17](https://githu
 
 > **parameters**(`query`): `Promise`\<[`MetadataParameter`](../interfaces/MetadataParameter.md)[]\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L25)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:27](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L27)
 
 #### Parameters
 
@@ -180,7 +184,7 @@ Defined in: [packages/lib/src/lib/repository/domain/actions.ts:25](https://githu
 
 > **plan**(`query`): `Promise`\<[`QueryPlan`](../interfaces/QueryPlan.md)\>
 
-Defined in: [packages/lib/src/lib/repository/domain/actions.ts:37](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/repository/domain/actions.ts#L37)
+Defined in: [packages/lib/src/lib/repository/domain/actions.ts:39](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/repository/domain/actions.ts#L39)
 
 #### Parameters
 

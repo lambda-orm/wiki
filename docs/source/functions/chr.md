@@ -8,7 +8,7 @@
 
 > **chr**(`value`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:206
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:208
 
 Get character from ASCII code
 

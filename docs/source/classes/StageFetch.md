@@ -6,15 +6,15 @@
 
 # Class: StageFetch
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/fetch.ts#L6)
+Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/fetch.ts#L7)
 
 ## Constructors
 
 ### Constructor
 
-> **new StageFetch**(`executor`, `schemaState`, `languages`, `helper`, `options`): `StageFetch`
+> **new StageFetch**(`executor`, `schemaState`, `languages`, `helper`, `options`, `scope?`): `StageFetch`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/fetch.ts#L8)
+Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/fetch.ts#L9)
 
 #### Parameters
 
@@ -38,6 +38,10 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:8](https:/
 
 [`QueryOptions`](../interfaces/QueryOptions.md)
 
+##### scope?
+
+[`StageScope`](StageScope.md)
+
 #### Returns
 
 `StageFetch`
@@ -48,12 +52,13 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:8](https:/
 
 > **differences**(): `Promise`\<[`Mapping`](../interfaces/Mapping.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:39](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/fetch.ts#L39)
+Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:61](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/fetch.ts#L61)
 
 The database compared with the model (L22): per mapping, only the entities that differ — present in one side only,
-or with different columns (name, type, length, required) or primary key. Empty entities: in step.
-Each entity carries `differences` (what differs, readable) and is the database's version (or the model's, when the
-table is missing). Relations are not compared.
+or with different columns (name, type, length, required), primary key, FKs, unique key or indexes (S10: by their
+columns, whatever their names). Empty entities: in step. Each entity carries `differences` (what differs,
+readable) and is the database's version (or the model's, when the table is missing). On MongoDB, the fields of the
+documents the model doesn't have.
 
 #### Returns
 
@@ -65,7 +70,7 @@ table is missing). Relations are not compared.
 
 > **execute**(): `Promise`\<[`Mapping`](../interfaces/Mapping.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/fetch.ts#L16)
+Defined in: [packages/lib/src/lib/stage/application/useCases/fetch.ts:23](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/fetch.ts#L23)
 
 #### Returns
 

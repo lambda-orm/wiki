@@ -6,7 +6,7 @@
 
 # Interface: MappingConfig
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:199
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:623
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:199
 
 > **inconsistency**: `any`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:202
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:626
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:202
 
 > **mapping**: `any`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:200
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:624
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:200
 
 > **pending**: `any`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:201
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:625

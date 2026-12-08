@@ -6,7 +6,7 @@
 
 # Interface: MetadataConstraint
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:13
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:18
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:13
 
 > `optional` **children**: `MetadataConstraint`[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:16
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:21
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:16
 
 > **constraints**: [`Constraint`](Constraint.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:15
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:20
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:15
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:14
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:19

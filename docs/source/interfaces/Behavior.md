@@ -6,7 +6,7 @@
 
 # Interface: Behavior
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:204
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:628
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:204
 
 > `optional` **alias**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:205
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:629
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:205
 
 > **expression**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:207
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:631
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:207
 
 > **property**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:206
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:630

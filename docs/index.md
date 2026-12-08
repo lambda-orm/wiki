@@ -33,6 +33,9 @@ an AI agent through MCP.
 - **Every channel.** TypeScript (typed), a string, the CLI, REST, WebSocket, MCP: the same language everywhere.
 - **Governed access.** The [Data Gateway](data-gateway/index.md) publishes your schemas with users, the
   roles of the views of λORM (what each one reads and writes) and an audit of every change, for applications, people and AI agents alike.
+- **Fast.** A query is compiled once and cached, the database does the filtering, grouping and paging, relations are
+  read with one query per level (never one per row), connections are pooled, and large reads are limited or streamed:
+  a read by its key takes 0.2 ms over PostgreSQL ([performance](Performance.md)).
 - **Schema-first, both ways.** From a YAML to the tables (`push`), from the databases to the YAML (`pull`), or from a
   JSON file of data to a schema, tables and rows (`incorporate`).
 
@@ -158,8 +161,8 @@ Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … 
 ```
 
 **One query per relation, never one per row:** each level reads the keys of the level above with an `IN`. When there
-are many, the keys are split into chunks (at most 999 on Oracle, 7000 on the others) that run in parallel. The
-result is one JSON tree, as if everything were in one database. See [include](queries/Include.md).
+are many, the keys are split into chunks (at most 999 on Oracle, 7000 on the others), and the includes of a query run
+in parallel. The result is one JSON tree, as if everything were in one database. See [include](queries/Include.md).
 
 ## One query, each engine's dialect
 

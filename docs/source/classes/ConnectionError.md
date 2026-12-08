@@ -6,7 +6,7 @@
 
 # Class: ConnectionError
 
-Defined in: [packages/lib/src/lib/connection/domain/errors.ts:1](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/errors.ts#L1)
+Defined in: [packages/lib/src/lib/connection/domain/errors.ts:1](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/errors.ts#L1)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/connection/domain/errors.ts:1](https://github.
 
 > **new ConnectionError**(`message`): `ConnectionError`
 
-Defined in: [packages/lib/src/lib/connection/domain/errors.ts:2](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/errors.ts#L2)
+Defined in: [packages/lib/src/lib/connection/domain/errors.ts:2](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/errors.ts#L2)
 
 #### Parameters
 

@@ -42,6 +42,16 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:6
 
 Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:5
 
+***
+
+### KEY\_MIN\_SAMPLE
+
+> `readonly` **KEY\_MIN\_SAMPLE**: `100` = `100`
+
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:19
+
+the values a property must have, all different, to be a key without a name that says so (S8)
+
 ## Methods
 
 ### capitalize()
@@ -104,15 +114,19 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:9
 
 ### getFk()
 
-> **getFk**(`objType`): `PropertyType` \| `undefined`
+> **getFk**(`objType`, `entityName?`): `PropertyType` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:18
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:25
 
 #### Parameters
 
 ##### objType
 
 `ObjType`
+
+##### entityName?
+
+`string`
 
 #### Returns
 
@@ -122,15 +136,24 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:18
 
 ### getKey()
 
-> **getKey**(`uniques`): `PropertyType` \| `undefined`
+> **getKey**(`uniques`, `entityName?`): `PropertyType` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:19
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:32
+
+The key among the properties whose values are all different (docs/info/FEATURES.md §24, S8): one whose name says it is
+a key (_id, id, <entity>Id, code, <entity>Code, key, <entity>Key, uuid, name), or else, only when the sample has
+KEY_MIN_SAMPLE values or more, a number, or the first one. Values that happen to be unique in a few rows (a
+latitude, a phone code) are not a key.
 
 #### Parameters
 
 ##### uniques
 
 `PropertyType`[]
+
+##### entityName?
+
+`string`
 
 #### Returns
 
@@ -140,15 +163,19 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:19
 
 ### getPk()
 
-> **getPk**(`objType`): `PropertyType` \| `undefined`
+> **getPk**(`objType`, `entityName?`): `PropertyType` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:16
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:20
 
 #### Parameters
 
 ##### objType
 
 `ObjType`
+
+##### entityName?
+
+`string`
 
 #### Returns
 
@@ -158,15 +185,21 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:16
 
 ### getPkName()
 
-> **getPkName**(`objType`): `string`
+> **getPkName**(`objType`, `entityName?`): `string`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:17
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:22
+
+the key of the rows: the inferred one, or the id introspect adds when there is none
 
 #### Parameters
 
 ##### objType
 
 `ObjType`
+
+##### entityName?
+
+`string`
 
 #### Returns
 
@@ -192,11 +225,35 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:14
 
 ***
 
+### isUniqueCandidate()
+
+> **isUniqueCandidate**(`property`, `entityName?`): `boolean`
+
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:34
+
+whether a property that isn't a key can be a unique key: its name says so, or the sample is large enough
+
+#### Parameters
+
+##### property
+
+`PropertyType`
+
+##### entityName?
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### length()
 
 > **length**(`length?`): `number` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:21
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:38
 
 #### Parameters
 
@@ -214,7 +271,7 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:21
 
 > **lengthFromType**(`type`): `number` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:22
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:39
 
 #### Parameters
 
@@ -284,7 +341,7 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:12
 
 > **relationName**(`name`): `string`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:15
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:17
 
 #### Parameters
 
@@ -298,11 +355,51 @@ Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:15
 
 ***
 
+### singular()
+
+> **singular**(`name`): `string`
+
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:16
+
+a name in singular (Customers → Customer), for the relation to an entity
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+`string`
+
+***
+
+### surrogateKeyName()
+
+> **surrogateKeyName**(`objType`): `string`
+
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:24
+
+the name of the id introspect adds to rows without a key: id, or _id when the rows have an id that isn't one
+
+#### Parameters
+
+##### objType
+
+`ObjType`
+
+#### Returns
+
+`string`
+
+***
+
 ### type()
 
 > **type**(`type?`, `length?`): `string` \| `undefined`
 
-Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:20
+Defined in: packages/base/build/lib/schema/infrastructure/schemaHelper.d.ts:37
 
 #### Parameters
 

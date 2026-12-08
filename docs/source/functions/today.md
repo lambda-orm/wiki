@@ -8,7 +8,7 @@
 
 > **today**(): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:243
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:251
 
 Get the current date
 

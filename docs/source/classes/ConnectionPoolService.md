@@ -6,7 +6,7 @@
 
 # Class: ConnectionPoolService
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L4)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L4)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/connectionPool
 
 > **new ConnectionPoolService**(`dialectPoolService`): `ConnectionPoolService`
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L7)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L7)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/connectionPool
 
 > **end**(`name`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:21](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L21)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:21](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L21)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/connectionPool
 
 > **endAll**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:28](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L28)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L28)
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/connectionPool
 
 > **get**(`name`): [`ConnectionPool`](../interfaces/ConnectionPool.md)
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L13)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L13)
 
 #### Parameters
 
@@ -80,7 +80,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/connectionPool
 
 > **load**(`config`): `void`
 
-Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L9)
+Defined in: [packages/lib/src/lib/connection/application/services/connectionPoolService.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/connectionPoolService.ts#L9)
 
 #### Parameters
 

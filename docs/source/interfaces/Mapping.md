@@ -6,23 +6,36 @@
 
 # Interface: Mapping
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:106
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:219
 
 ## Properties
+
+### dbSchema?
+
+> `optional` **dbSchema**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:230
+
+the schema of the database it was read from (stage.read): PostgreSQL its current_schema(), MySQL and MariaDB the
+database, SQL Server SCHEMA_NAME(), Oracle the current schema, MongoDB the database; SQLite none
+
+***
 
 ### entities?
 
 > `optional` **entities**: [`EntityMapping`](EntityMapping.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:110
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:224
 
 ***
 
 ### extends?
 
-> `optional` **extends**: `string`
+> `optional` **extends**: `string` \| `string`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:107
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:221
+
+the mapping (or mappings, in order: IM4) whose entities it takes; its own entities win, then the first base's
 
 ***
 
@@ -30,7 +43,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:107
 
 > `optional` **format**: [`FormatMapping`](FormatMapping.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:111
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:225
 
 ***
 
@@ -38,7 +51,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:111
 
 > `optional` **mapping**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:108
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:222
 
 ***
 
@@ -46,4 +59,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:108
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:109
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:223

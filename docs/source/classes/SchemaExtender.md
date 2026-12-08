@@ -36,7 +36,7 @@ Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d
 
 > **complete**(`schema`): `void`
 
-Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:15
+Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:24
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d
 
 > **extend**(`schema`): `void`
 
-Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:8
+Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:12
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d
 
 > **isCompound**(`parent`, `child`): `boolean`
 
-Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:16
+Defined in: packages/base/build/lib/schema/application/services/schemaExtender.d.ts:25
 
 #### Parameters
 

@@ -8,7 +8,7 @@
 
 > **rtrim**(`value`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:219
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:221
 
 Remove trailing spaces
 

@@ -6,7 +6,11 @@
 
 # Class: SentenceFacade
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:18](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L18)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:18](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L18)
+
+## Extended by
+
+- [`ViewSentenceFacade`](ViewSentenceFacade.md)
 
 ## Constructors
 
@@ -14,7 +18,7 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:18](https://git
 
 > **new SentenceFacade**(`schemaState`, `operandFacade`, `expressions`, `cache`, `serializer`, `helper`): `SentenceFacade`
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L27)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:27](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L27)
 
 #### Parameters
 
@@ -52,7 +56,7 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:27](https://git
 
 > **build**(`expression`, `view`, `stage`): [`Sentence`](Sentence.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:44](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L44)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:44](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L44)
 
 #### Parameters
 
@@ -76,13 +80,17 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:44](https://git
 
 ### constraints()
 
-> **constraints**(`expression`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
+> **constraints**(`expression`, `_view?`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:48](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L48)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:49](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L49)
 
 #### Parameters
 
 ##### expression
+
+`string`
+
+##### \_view?
 
 `string`
 
@@ -96,7 +104,7 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:48](https://git
 
 > **getSource**(`sentence`, `stage`): [`Source`](../interfaces/Source.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:64](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L64)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:68](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L68)
 
 #### Parameters
 
@@ -116,13 +124,17 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:64](https://git
 
 ### metadata()
 
-> **metadata**(`expression`): [`Metadata`](../interfaces/Metadata.md)
+> **metadata**(`expression`, `_view?`): [`Metadata`](../interfaces/Metadata.md)
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:52](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L52)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:54](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L54)
 
 #### Parameters
 
 ##### expression
+
+`string`
+
+##### \_view?
 
 `string`
 
@@ -134,13 +146,17 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:52](https://git
 
 ### model()
 
-> **model**(`expression`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
+> **model**(`expression`, `_view?`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:56](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L56)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:59](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L59)
 
 #### Parameters
 
 ##### expression
+
+`string`
+
+##### \_view?
 
 `string`
 
@@ -152,13 +168,17 @@ Defined in: [packages/lib/src/lib/sentence/application/facade.ts:56](https://git
 
 ### parameters()
 
-> **parameters**(`expression`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
+> **parameters**(`expression`, `_view?`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
 
-Defined in: [packages/lib/src/lib/sentence/application/facade.ts:60](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/sentence/application/facade.ts#L60)
+Defined in: [packages/lib/src/lib/sentence/application/facade.ts:64](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/sentence/application/facade.ts#L64)
 
 #### Parameters
 
 ##### expression
+
+`string`
+
+##### \_view?
 
 `string`
 

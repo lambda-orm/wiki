@@ -6,7 +6,7 @@
 
 # Interface: DdlBuilder
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L4)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L4)
 
 ## Methods
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:4](https:/
 
 > **addFk**(`entity`, `relation`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L25)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:30](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L30)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:25](https:
 
 > **addPk**(`entity`, `primaryKey`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:23](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L23)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:23](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L23)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:23](https:
 
 > **addProperty**(`entity`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:14](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L14)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L14)
 
 #### Parameters
 
@@ -80,7 +80,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:14](https:
 
 > **addUk**(`entity`, `uniqueKey`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L24)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:29](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L29)
 
 #### Parameters
 
@@ -102,7 +102,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:24](https:
 
 > **alterProperty**(`entity`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L19)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:19](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L19)
 
 #### Parameters
 
@@ -128,7 +128,7 @@ Use alterPropertyType or alterPropertyRequired
 
 > **alterPropertyRequired**(`entity`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:21](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L21)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:21](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L21)
 
 #### Parameters
 
@@ -150,7 +150,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:21](https:
 
 > **alterPropertyType**(`entity`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:20](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L20)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:20](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L20)
 
 #### Parameters
 
@@ -172,7 +172,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:20](https:
 
 > **createEntity**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L13)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L13)
 
 #### Parameters
 
@@ -190,7 +190,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:13](https:
 
 > **createFk**(`entity`, `relation`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:26](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L26)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:31](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L31)
 
 #### Parameters
 
@@ -212,7 +212,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:26](https:
 
 > **createIndex**(`entity`, `index`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L27)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L32)
 
 #### Parameters
 
@@ -234,7 +234,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:27](https:
 
 > **createSequence**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:28](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L28)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L33)
 
 #### Parameters
 
@@ -248,11 +248,25 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:28](https:
 
 ***
 
+### currentSchema()
+
+> **currentSchema**(): [`Query`](../classes/Query.md) \| `undefined`
+
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:36](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L36)
+
+the schema of the database the source reads; undefined when the dialect has none (SQLite)
+
+#### Returns
+
+[`Query`](../classes/Query.md) \| `undefined`
+
+***
+
 ### dropEntity()
 
 > **dropEntity**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L10)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L10)
 
 #### Parameters
 
@@ -270,7 +284,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:10](https:
 
 > **dropFk**(`entity`, `relation`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L7)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L7)
 
 #### Parameters
 
@@ -292,7 +306,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:7](https:/
 
 > **dropIndex**(`entity`, `index`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L8)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L8)
 
 #### Parameters
 
@@ -314,7 +328,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:8](https:/
 
 > **dropPk**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L11)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L11)
 
 #### Parameters
 
@@ -332,7 +346,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:11](https:
 
 > **dropProperty**(`entity`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:22](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L22)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:22](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L22)
 
 #### Parameters
 
@@ -354,7 +368,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:22](https:
 
 > **dropSequence**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L9)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L9)
 
 #### Parameters
 
@@ -372,7 +386,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:9](https:/
 
 > **dropUk**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:12](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L12)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L12)
 
 #### Parameters
 
@@ -390,7 +404,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:12](https:
 
 > **foreignKeys**(`tableNames`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:34](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L34)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:41](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L41)
 
 #### Parameters
 
@@ -408,7 +422,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:34](https:
 
 > **indexes**(`tableNames`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:35](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L35)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:42](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L42)
 
 #### Parameters
 
@@ -422,11 +436,32 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:35](https:
 
 ***
 
+### newEntityPk()?
+
+> `optional` **newEntityPk**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
+
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L28)
+
+The primary key of a new entity when its creation doesn't have it (a collection of MongoDB: only _id has an index of
+its own); undefined when createEntity has it (SQL)
+
+#### Parameters
+
+##### entity
+
+[`EntityMapping`](EntityMapping.md)
+
+#### Returns
+
+[`Query`](../classes/Query.md) \| `undefined`
+
+***
+
 ### objects()
 
 > **objects**(): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L29)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:34](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L34)
 
 #### Returns
 
@@ -438,7 +473,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:29](https:
 
 > **primaryKeys**(`tableNames`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:32](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L32)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:39](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L39)
 
 #### Parameters
 
@@ -456,7 +491,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:32](https:
 
 > **renameProperty**(`entity`, `previousMapping`, `property`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L15)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L15)
 
 #### Parameters
 
@@ -482,7 +517,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:15](https:
 
 > **sequences**(): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:36](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L36)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:43](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L43)
 
 #### Returns
 
@@ -494,7 +529,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:36](https:
 
 > **setNull**(`entity`, `relation`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L6)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L6)
 
 #### Parameters
 
@@ -516,7 +551,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:6](https:/
 
 > **tables**(`names`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:30](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L30)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:37](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L37)
 
 #### Parameters
 
@@ -534,7 +569,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:30](https:
 
 > **truncateEntity**(`entity`): [`Query`](../classes/Query.md) \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L5)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L5)
 
 #### Parameters
 
@@ -552,7 +587,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:5](https:/
 
 > **uniqueKeys**(`tableNames`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L33)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:40](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L40)
 
 #### Parameters
 
@@ -570,7 +605,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:33](https:
 
 > **views**(`names`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:31](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L31)
+Defined in: [packages/lib/src/lib/language/domain/ports/DdlBuilder.ts:38](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DdlBuilder.ts#L38)
 
 #### Parameters
 

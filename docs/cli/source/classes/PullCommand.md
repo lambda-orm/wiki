@@ -6,7 +6,7 @@
 
 # Class: PullCommand
 
-Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/pull.ts#L7)
+Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/pull.ts#L7)
 
 ## Implements
 
@@ -28,7 +28,7 @@ Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:7](https://gith
 
 > **command**: `string` = `'pull'`
 
-Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/pull.ts#L8)
+Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/pull.ts#L8)
 
 string (or array of strings) that executes this command when given on the command line, first string may contain positional args
 
@@ -42,7 +42,7 @@ string (or array of strings) that executes this command when given on the comman
 
 > **describe**: `string` = `'Pull the stage with the sources'`
 
-Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/pull.ts#L9)
+Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/pull.ts#L9)
 
 string used as the description for the command in help text, use `false` for a hidden command
 
@@ -56,7 +56,7 @@ string used as the description for the command in help text, use `false` for a h
 
 > **builder**(`args`): `Argv`\<`object` & `object` & `object` & `object`\>
 
-Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/pull.ts#L11)
+Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/pull.ts#L11)
 
 object declaring the options the command accepts, or a function accepting and returning a yargs instance
 
@@ -80,7 +80,7 @@ object declaring the options the command accepts, or a function accepting and re
 
 > **handler**(`args`): `Promise`\<`void`\>
 
-Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:31](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/pull.ts#L31)
+Defined in: [packages/cli/src/lib/infrastructure/command/pull.ts:31](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/pull.ts#L31)
 
 a function which will be passed the parsed argv.
 

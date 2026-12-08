@@ -6,9 +6,11 @@
 
 # Function: addTime()
 
-> **addTime**(`date`, `value`): `Date`
+> **addTime**(`date`, `seconds`): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:279
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:291
+
+Adds seconds
 
 ## Parameters
 
@@ -16,7 +18,7 @@ Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:279
 
 `Date`
 
-### value
+### seconds
 
 `number`
 

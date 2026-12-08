@@ -6,7 +6,7 @@
 
 # Class: QueryExecutorImpl
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:21](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L21)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:29](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L29)
 
 ## Implements
 
@@ -17,9 +17,9 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 ### Constructor
 
-> **new QueryExecutorImpl**(`connectionFacade`, `languages`, `schemaState`, `expressions`, `_options`, `helper`, `transactional?`, `connections?`): `QueryExecutorImpl`
+> **new QueryExecutorImpl**(`connectionFacade`, `languages`, `schemaState`, `expressions`, `_options`, `helper`, `transactional?`, `connections?`, `_changes?`): `QueryExecutorImpl`
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L33)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:41](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L41)
 
 #### Parameters
 
@@ -55,11 +55,39 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 `SourceConnections`
 
+##### \_changes?
+
+[`DataChange`](../interfaces/DataChange.md)[] = `[]`
+
+the writes that went well, shared by the executors of a transaction (docs/info/DATA_EVENTS.md)
+
 #### Returns
 
 `QueryExecutorImpl`
 
 ## Accessors
+
+### changes
+
+#### Get Signature
+
+> **get** **changes**(): [`DataChange`](../interfaces/DataChange.md)[]
+
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:70](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L70)
+
+the writes it made that went well (docs/info/DATA_EVENTS.md): its executor emits them after the commit
+
+##### Returns
+
+[`DataChange`](../interfaces/DataChange.md)[]
+
+the writes it made that went well (docs/info/DATA_EVENTS.md): its executor emits them after the commit
+
+#### Implementation of
+
+[`QueryExecutor`](../interfaces/QueryExecutor.md).[`changes`](../interfaces/QueryExecutor.md#changes)
+
+***
 
 ### options
 
@@ -67,7 +95,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 > **get** **options**(): [`QueryOptions`](../interfaces/QueryOptions.md)
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:56](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L56)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:66](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L66)
 
 ##### Returns
 
@@ -83,7 +111,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 > **\_execute**(`query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:105](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L105)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:241](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L241)
 
 #### Parameters
 
@@ -105,11 +133,36 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 ***
 
+### apart()
+
+> **apart**(`source`): `Promise`\<\{ `executor`: [`QueryInternalExecutor`](../interfaces/QueryInternalExecutor.md); `release`: () => `Promise`\<`void`\>; \} \| `undefined`\>
+
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:125](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L125)
+
+An executor of reads with a connection of its own to the source, out of a transaction and only if the pool has one
+free now (PF6): the includes run in parallel on it. Release it when done. Undefined: run on this one
+
+#### Parameters
+
+##### source
+
+`string`
+
+#### Returns
+
+`Promise`\<\{ `executor`: [`QueryInternalExecutor`](../interfaces/QueryInternalExecutor.md); `release`: () => `Promise`\<`void`\>; \} \| `undefined`\>
+
+#### Implementation of
+
+[`QueryInternalExecutor`](../interfaces/QueryInternalExecutor.md).[`apart`](../interfaces/QueryInternalExecutor.md#apart)
+
+***
+
 ### commit()
 
 > **commit**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:60](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L60)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:113](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L113)
 
 #### Returns
 
@@ -125,7 +178,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 > **execute**(`query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:72](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L72)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:135](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L135)
 
 #### Parameters
 
@@ -151,7 +204,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 > **release**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:68](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L68)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:121](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L121)
 
 #### Returns
 
@@ -167,7 +220,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 
 > **rollback**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:64](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L64)
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:117](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L117)
 
 #### Returns
 
@@ -176,3 +229,37 @@ Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/q
 #### Implementation of
 
 [`QueryExecutor`](../interfaces/QueryExecutor.md).[`rollback`](../interfaces/QueryExecutor.md#rollback)
+
+***
+
+### stream()
+
+> **stream**(`query`, `data`, `batchSize`): `AsyncGenerator`\<`any`[]\>
+
+Defined in: [packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts:196](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/queryExecutor/queryExecutor.ts#L196)
+
+A read in batches of at most batchSize rows (PF9 of docs/roadmap/PERFORMANCE.md): the main query with a cursor on
+a connection of its own, and the includes of each batch on the connections of this executor (a cursor of MySQL or
+SQL Server keeps its connection busy until its end). Each batch comes as execute answers it
+
+#### Parameters
+
+##### query
+
+[`Query`](Query.md)
+
+##### data
+
+`any`
+
+##### batchSize
+
+`number`
+
+#### Returns
+
+`AsyncGenerator`\<`any`[]\>
+
+#### Implementation of
+
+[`QueryExecutor`](../interfaces/QueryExecutor.md).[`stream`](../interfaces/QueryExecutor.md#stream)

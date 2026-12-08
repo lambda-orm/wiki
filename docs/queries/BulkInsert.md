@@ -6,6 +6,8 @@ This page shows how to insert many records at once with `bulkInsert`. Use it ins
 
 The values always travel as parameters, never inside the text of the sentence, so a value with SQL in it is written as text. On PostgreSQL and SQL Server each chunk stays within the parameters the engine accepts (65535 and 2000); before `@lambdaorm/lib` 6.1.0 these two engines wrote the values in the sentence.
 
+Since `@lambdaorm/lib` 7.1.0 the defaults, constraints and checks of the rows are compiled once for the whole list, PostgreSQL inserts the rows with `unnest` (one parameter per column, the array of its values) and SQL Server with `OPENJSON` (the rows as one JSON parameter): 100 000 rows take 0.78 s on PostgreSQL, 10 000 take 0.17 s on SQL Server. See [Performance](../Performance.md#bulk-writes).
+
 ## Bulk insert into one entity
 
 Inserts a list of categories.

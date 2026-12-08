@@ -8,7 +8,7 @@
 
 > **month**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:255
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:263
 
 ## Parameters
 

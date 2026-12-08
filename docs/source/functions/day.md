@@ -8,7 +8,7 @@
 
 > **day**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:257
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:265
 
 ## Parameters
 

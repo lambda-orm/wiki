@@ -8,7 +8,7 @@
 
 > **lpad**(`value`, `len`, `pad`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:211
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:213
 
 Pad the left-side of string
 

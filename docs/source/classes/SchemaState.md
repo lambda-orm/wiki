@@ -6,15 +6,15 @@
 
 # Class: SchemaState
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:11
+Defined in: packages/base/build/lib/schema/application/state.d.ts:12
 
 ## Constructors
 
 ### Constructor
 
-> **new SchemaState**(`source`, `domain`, `mapping`, `stage`, `view`, `routeService`, `facade`, `loadSchema`, `helper`): `SchemaState`
+> **new SchemaState**(`source`, `domain`, `mapping`, `stage`, `view`, `routeService`, `facade`, `loadSchema`, `helper`, `fork?`, `functions?`): `SchemaState`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:24
+Defined in: packages/base/build/lib/schema/application/state.d.ts:31
 
 #### Parameters
 
@@ -54,6 +54,18 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:24
 
 [`OrmBaseH3lp`](OrmBaseH3lp.md)
 
+##### fork?
+
+() => `SchemaState`
+
+a new, empty state like this one (SchemaStateBuilder), for a copy
+
+##### functions?
+
+[`AppFunctionRegistry`](AppFunctionRegistry.md)
+
+the functions of the projects (docs/info/APPLICATION.md); a copy doesn't have them
+
 #### Returns
 
 `SchemaState`
@@ -64,7 +76,17 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:24
 
 > `readonly` **domain**: [`DomainConfigService`](DomainConfigService.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:13
+Defined in: packages/base/build/lib/schema/application/state.d.ts:14
+
+***
+
+### functions?
+
+> `readonly` `optional` **functions**: [`AppFunctionRegistry`](AppFunctionRegistry.md)
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:25
+
+the functions of the projects (docs/info/APPLICATION.md); a copy doesn't have them
 
 ***
 
@@ -72,7 +94,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:13
 
 > `readonly` **mapping**: [`MappingsConfigService`](MappingsConfigService.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:14
+Defined in: packages/base/build/lib/schema/application/state.d.ts:15
 
 ***
 
@@ -80,7 +102,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:14
 
 > **originalSchema**: [`Schema`](../interfaces/Schema.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:22
+Defined in: packages/base/build/lib/schema/application/state.d.ts:27
 
 ***
 
@@ -88,7 +110,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:22
 
 > **schema**: [`Schema`](../interfaces/Schema.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:21
+Defined in: packages/base/build/lib/schema/application/state.d.ts:26
 
 ***
 
@@ -96,7 +118,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:21
 
 > `optional` **schemaPath**: `string`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:23
+Defined in: packages/base/build/lib/schema/application/state.d.ts:28
 
 ***
 
@@ -104,7 +126,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:23
 
 > `readonly` **source**: [`DataSourceConfigService`](DataSourceConfigService.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:12
+Defined in: packages/base/build/lib/schema/application/state.d.ts:13
 
 ***
 
@@ -112,7 +134,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:12
 
 > `readonly` **stage**: [`StageConfigService`](StageConfigService.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:15
+Defined in: packages/base/build/lib/schema/application/state.d.ts:16
 
 ***
 
@@ -120,15 +142,35 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:15
 
 > `readonly` **view**: [`ViewsConfigService`](ViewsConfigService.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:16
+Defined in: packages/base/build/lib/schema/application/state.d.ts:17
 
 ## Methods
+
+### copy()
+
+> **copy**(`schema`): `Promise`\<`SchemaState`\>
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:59
+
+another state with a schema (a preview of introspect or pull), without its file: this one doesn't change
+
+#### Parameters
+
+##### schema
+
+[`Schema`](../interfaces/Schema.md)
+
+#### Returns
+
+`Promise`\<`SchemaState`\>
+
+***
 
 ### evalSourceRule()
 
 > **evalSourceRule**(`rule`, `info`): `boolean`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:29
+Defined in: packages/base/build/lib/schema/application/state.d.ts:70
 
 #### Parameters
 
@@ -146,11 +188,40 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:29
 
 ***
 
+### forView()
+
+> **forView**(`name`): `SchemaState` \| `undefined`
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:87
+
+This state as a view sees it (docs/info/VIEWS.md §2): its domain and its mappings are the ones of the view, the rest is
+this one. Undefined for a view that changes nothing (the state itself serves it).
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+`SchemaState` \| `undefined`
+
+***
+
 ### getSchemaDomain()
 
-> **getSchemaDomain**(): [`DomainSchema`](../interfaces/DomainSchema.md)
+> **getSchemaDomain**(`view?`): [`DomainSchema`](../interfaces/DomainSchema.md)
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:42
+Defined in: packages/base/build/lib/schema/application/state.d.ts:89
+
+the domain, or the one of a view: without what it excludes, with its new and masked properties (docs/info/VIEWS.md)
+
+#### Parameters
+
+##### view?
+
+`string`
 
 #### Returns
 
@@ -160,9 +231,15 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:42
 
 ### getSchemaEntities()
 
-> **getSchemaEntities**(): [`Entity`](../interfaces/Entity.md)[]
+> **getSchemaEntities**(`view?`): [`Entity`](../interfaces/Entity.md)[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:43
+Defined in: packages/base/build/lib/schema/application/state.d.ts:90
+
+#### Parameters
+
+##### view?
+
+`string`
 
 #### Returns
 
@@ -172,13 +249,17 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:43
 
 ### getSchemaEntity()
 
-> **getSchemaEntity**(`entity`): [`Entity`](../interfaces/Entity.md) \| `undefined`
+> **getSchemaEntity**(`entity`, `view?`): [`Entity`](../interfaces/Entity.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:44
+Defined in: packages/base/build/lib/schema/application/state.d.ts:91
 
 #### Parameters
 
 ##### entity
+
+`string`
+
+##### view?
 
 `string`
 
@@ -192,7 +273,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:44
 
 > **getSchemaEntityMapping**(`mapping`, `entity`): [`EntityMapping`](../interfaces/EntityMapping.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:49
+Defined in: packages/base/build/lib/schema/application/state.d.ts:96
 
 #### Parameters
 
@@ -214,7 +295,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:49
 
 > **getSchemaEnum**(`_enum`): [`Enum`](../interfaces/Enum.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:46
+Defined in: packages/base/build/lib/schema/application/state.d.ts:93
 
 #### Parameters
 
@@ -232,7 +313,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:46
 
 > **getSchemaEnums**(): [`Enum`](../interfaces/Enum.md)[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:45
+Defined in: packages/base/build/lib/schema/application/state.d.ts:92
 
 #### Returns
 
@@ -244,7 +325,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:45
 
 > **getSchemaMapping**(`mapping`): [`Mapping`](../interfaces/Mapping.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:48
+Defined in: packages/base/build/lib/schema/application/state.d.ts:95
 
 #### Parameters
 
@@ -262,7 +343,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:48
 
 > **getSchemaMappings**(): [`Mapping`](../interfaces/Mapping.md)[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:47
+Defined in: packages/base/build/lib/schema/application/state.d.ts:94
 
 #### Returns
 
@@ -274,7 +355,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:47
 
 > **getSchemaSource**(`source`): `object`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:35
+Defined in: packages/base/build/lib/schema/application/state.d.ts:76
 
 #### Parameters
 
@@ -300,7 +381,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:35
 
 > **getSchemaSources**(): `object`[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:31
+Defined in: packages/base/build/lib/schema/application/state.d.ts:72
 
 #### Returns
 
@@ -312,7 +393,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:31
 
 > **getSchemaStage**(`stage`): [`Stage`](../interfaces/Stage.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:51
+Defined in: packages/base/build/lib/schema/application/state.d.ts:98
 
 #### Parameters
 
@@ -330,7 +411,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:51
 
 > **getSchemaStages**(): [`Stage`](../interfaces/Stage.md)[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:50
+Defined in: packages/base/build/lib/schema/application/state.d.ts:97
 
 #### Returns
 
@@ -342,7 +423,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:50
 
 > **getSchemaVersion**(): `object`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:39
+Defined in: packages/base/build/lib/schema/application/state.d.ts:80
 
 #### Returns
 
@@ -354,11 +435,29 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:39
 
 ***
 
+### getSchemaViewRoles()
+
+> **getSchemaViewRoles**(): [`ViewRoles`](../interfaces/ViewRoles.md)[]
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:106
+
+The views with their roles (V4): for each view, the full name of each role (`view.role`), or the name of the view
+when it has no roles; the view default always with `default.owner`. Who builds the roles of a user (`<view>.*`,
+`<schema>.*`) or says `default` ≡ `default.owner` reads it from here instead of comparing prefixes.
+
+#### Returns
+
+[`ViewRoles`](../interfaces/ViewRoles.md)[]
+
+***
+
 ### getSchemaViews()
 
 > **getSchemaViews**(): `string`[]
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:52
+Defined in: packages/base/build/lib/schema/application/state.d.ts:100
+
+what a query can name in options.view: each view.role, and each view without roles (docs/info/VIEWS_AUTHORIZATION.md §2)
 
 #### Returns
 
@@ -370,7 +469,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:52
 
 > **getSource**(`info`, `stage?`): `string`
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:30
+Defined in: packages/base/build/lib/schema/application/state.d.ts:71
 
 #### Parameters
 
@@ -392,7 +491,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:30
 
 > **initialize**(`args`): `Promise`\<[`Schema`](../interfaces/Schema.md)\>
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:25
+Defined in: packages/base/build/lib/schema/application/state.d.ts:36
 
 #### Parameters
 
@@ -410,7 +509,7 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:25
 
 > **introspect**(`data`, `name`): `Promise`\<[`SchemaData`](../interfaces/SchemaData.md)\>
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:27
+Defined in: packages/base/build/lib/schema/application/state.d.ts:49
 
 #### Parameters
 
@@ -428,17 +527,58 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:27
 
 ***
 
+### introspectPreview()
+
+> **introspectPreview**(`data`, `name`): `object`
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:54
+
+the schema introspect would leave and the rows it would import, on a copy: neither the schema, nor its file, nor
+the data given change (docs/info/FEATURES.md §24, S8)
+
+#### Parameters
+
+##### data
+
+`any`
+
+##### name
+
+`string`
+
+#### Returns
+
+`object`
+
+##### data
+
+> **data**: [`SchemaData`](../interfaces/SchemaData.md)
+
+##### schema
+
+> **schema**: [`Schema`](../interfaces/Schema.md)
+
+***
+
 ### load()
 
-> **load**(`source`): `Promise`\<[`Schema`](../interfaces/Schema.md)\>
+> **load**(`source`, `projectsFrom?`): `Promise`\<[`Schema`](../interfaces/Schema.md)\>
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:26
+Defined in: packages/base/build/lib/schema/application/state.d.ts:41
 
 #### Parameters
 
 ##### source
 
+the schema's file (or its folder, or a URL) or the schema
+
 `string` | [`Schema`](../interfaces/Schema.md)
+
+##### projectsFrom?
+
+`string`
+
+with a schema given as an object: the file its projects' files are relative to (it isn't its file)
 
 #### Returns
 
@@ -448,9 +588,41 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:26
 
 ### match()
 
-> **match**(`mappings`, `options?`): `Promise`\<`void`\>
+> **match**(`mappings`, `options?`, `write?`): `Promise`\<`void`\>
 
-Defined in: packages/base/build/lib/schema/application/state.d.ts:28
+Defined in: packages/base/build/lib/schema/application/state.d.ts:64
+
+updates the model with the mappings read; with `write` false it doesn't write the schema's file: whoever calls
+writes `originalSchema` (C8 of the source view)
+
+#### Parameters
+
+##### mappings
+
+[`Mapping`](../interfaces/Mapping.md)[]
+
+##### options?
+
+[`MatchOptions`](../interfaces/MatchOptions.md)
+
+##### write?
+
+`boolean`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### matchPreview()
+
+> **matchPreview**(`mappings`, `options?`): [`Schema`](../interfaces/Schema.md)
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:69
+
+the schema match would leave (as pull writes it in the schema's file), on a copy: neither the file nor the model
+change (docs/info/FEATURES.md §24, S7)
 
 #### Parameters
 
@@ -464,4 +636,25 @@ Defined in: packages/base/build/lib/schema/application/state.d.ts:28
 
 #### Returns
 
-`Promise`\<`void`\>
+[`Schema`](../interfaces/Schema.md)
+
+***
+
+### writeProject()
+
+> **writeProject**(`project`): `Promise`\<[`Schema`](../interfaces/Schema.md)\>
+
+Defined in: packages/base/build/lib/schema/application/state.d.ts:46
+
+Writes a project (docs/info/APPLICATION.md): in its file, or in the schema when it is written there; the schema
+loaded is updated.
+
+#### Parameters
+
+##### project
+
+[`AppProject`](../interfaces/AppProject.md)
+
+#### Returns
+
+`Promise`\<[`Schema`](../interfaces/Schema.md)\>

@@ -8,7 +8,7 @@
 
 > **first**(`value`): `any`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:313
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:353
 
 ## Parameters
 

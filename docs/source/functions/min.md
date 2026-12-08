@@ -8,7 +8,7 @@
 
 > **min**(`value`): `any`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:319
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:359
 
 ## Parameters
 

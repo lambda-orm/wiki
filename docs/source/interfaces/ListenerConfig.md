@@ -6,7 +6,11 @@
 
 # Interface: ListenerConfig
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:141
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:342
+
+## Extended by
+
+- [`AppListener`](AppListener.md)
 
 ## Properties
 
@@ -14,7 +18,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:141
 
 > `optional` **after**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:146
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:347
 
 ***
 
@@ -22,7 +26,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:146
 
 > `optional` **before**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:145
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:346
 
 ***
 
@@ -30,7 +34,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:145
 
 > `optional` **condition**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:144
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:345
 
 ***
 
@@ -38,7 +42,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:144
 
 > `optional` **error**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:147
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:348
 
 ***
 
@@ -46,7 +50,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:147
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:142
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:343
 
 ***
 
@@ -54,7 +58,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:142
 
 > **on**: [`SentenceCategory`](../enumerations/SentenceCategory.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:143
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:344
 
 ***
 
@@ -62,7 +66,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:143
 
 > `optional` **transactional**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:153
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:354
 
 true (default): the listener runs in the sentence's transaction (its orm.execute calls use the same connections,
 a rollback undoes them, an error fails the sentence). false: it runs outside it, and its writes are kept even if

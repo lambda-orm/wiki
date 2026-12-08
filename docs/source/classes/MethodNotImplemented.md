@@ -6,7 +6,7 @@
 
 # Class: MethodNotImplemented
 
-Defined in: packages/base/build/lib/shared/domain/error.d.ts:4
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:12
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: packages/base/build/lib/shared/domain/error.d.ts:4
 
 > **new MethodNotImplemented**(`_class`, `method`): `MethodNotImplemented`
 
-Defined in: packages/base/build/lib/shared/domain/error.d.ts:5
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:13
 
 #### Parameters
 

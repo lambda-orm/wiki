@@ -8,7 +8,7 @@
 
 > **curTime**(): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:241
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:249
 
 Get the current time
 

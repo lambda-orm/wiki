@@ -8,7 +8,7 @@
 
 > **toDate**(`value`): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:287
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:315
 
 ## Parameters
 

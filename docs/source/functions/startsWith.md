@@ -8,7 +8,7 @@
 
 > **startsWith**(`field`, `searchString`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:237
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:245
 
 Returns true if the sequence of elements of searchString converted to a String is the
 same as the corresponding elements of this object (converted to a String) starting at

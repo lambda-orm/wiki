@@ -6,15 +6,17 @@
 
 # Class: ViewConfigService
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:2
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:3
+
+a resolved view (view.role): its entities and, when the role restricts something, what it can do
 
 ## Constructors
 
 ### Constructor
 
-> **new ViewConfigService**(`view`): `ViewConfigService`
+> **new ViewConfigService**(`view`, `access?`): `ViewConfigService`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:4
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:7
 
 #### Parameters
 
@@ -22,9 +24,23 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 [`View`](../interfaces/View.md)
 
+##### access?
+
+[`ViewAccess`](../interfaces/ViewAccess.md)
+
 #### Returns
 
 `ViewConfigService`
+
+## Properties
+
+### access?
+
+> `readonly` `optional` **access**: [`ViewAccess`](../interfaces/ViewAccess.md)
+
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:6
+
+undefined: the role can do everything with its domain (docs/info/VIEWS_AUTHORIZATION.md §8)
 
 ## Accessors
 
@@ -34,7 +50,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **get** **entities**(): [`EntityView`](../interfaces/EntityView.md)[]
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:8
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:11
 
 ##### Returns
 
@@ -48,7 +64,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **get** **name**(): `string`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:5
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:8
 
 ##### Returns
 
@@ -60,7 +76,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **excludeEntity**(`name`): `boolean`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:11
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:14
 
 #### Parameters
 
@@ -78,7 +94,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **get**(): [`View`](../interfaces/View.md)
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:6
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:9
 
 #### Returns
 
@@ -90,7 +106,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **getEntity**(`name`): [`EntityView`](../interfaces/EntityView.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:9
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:12
 
 #### Parameters
 
@@ -108,7 +124,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **getProperty**(`entityName`, `name`): [`PropertyView`](../interfaces/PropertyView.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:10
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:13
 
 #### Parameters
 
@@ -130,7 +146,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/viewConfi
 
 > **set**(`value`): `void`
 
-Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:7
+Defined in: packages/base/build/lib/schema/application/services/config/viewConfigService.d.ts:10
 
 #### Parameters
 

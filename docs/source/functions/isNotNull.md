@@ -8,7 +8,7 @@
 
 > **isNotNull**(`value`): `boolean`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:307
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:325
 
 ## Parameters
 

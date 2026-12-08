@@ -6,7 +6,7 @@
 
 # Interface: ModelConfig
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:196
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:620
 
 ## Properties
 
@@ -14,4 +14,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:196
 
 > **mappings**: [`Mapping`](Mapping.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:197
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:621

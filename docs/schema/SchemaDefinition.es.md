@@ -477,6 +477,10 @@ domain:
     ...
 ```
 
+La base de datos guarda lo que da `writeValue`, así que una propiedad con `readValue` no se puede comparar en un
+`filter`, un `having` o un `sort`: desde `@lambdaorm/lib` 7.1.0 eso es un error que explica por qué, en lugar de una
+consulta que no encuentra nada. Si es nula (`isNull(p.email)`) y `count` funcionan como siempre.
+
 #### Valor key en la propiedad {#key-value-in-property}
 
 El valor definido en **key** se usa como filtro en las consultas de lectura, actualización y eliminación, y se asigna a la propiedad al insertar un registro.
@@ -934,6 +938,9 @@ La conexión es la del driver de cada motor:
 | SQLjs (SQLite)   | La ruta del archivo, o `{ file }`; `{}` o `":memory:"` para una base de datos en memoria         |
 | Http             | `{ url, headers, timeout, auth, forward }` (ver [Una API REST como fuente](HttpSource.md))       |
 | Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (ver [Una API gRPC como fuente](GrpcSource.md)) |
+
+Cada motor con servidor guarda las conexiones de una fuente en un pool, cuyo tamaño y tiempos de espera también van en
+la conexión (`max`, `connectionTimeoutMillis`, `poolMax`, …): ver [Conexiones y pools](Engines.md#connections-and-pools).
 
 SQLite se ejecuta dentro del proceso con [sql.js](https://www.npmjs.com/package/sql.js), sin servidor: el archivo se lee cuando se abre la primera conexión (un archivo que no existe empieza vacío) y se escribe cuando termina el ORM (`orm.end()`).
 

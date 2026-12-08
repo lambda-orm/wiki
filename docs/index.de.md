@@ -35,6 +35,10 @@ REST- oder WebSocket-API oder einem KI-Agenten über MCP.
 - **Kontrollierter Zugriff.** Das [Data Gateway](data-gateway/index.md) veröffentlicht Ihre Schemas mit
   Benutzern, den Rollen der Views von λORM (was jeder liest und schreibt) und einem Audit jeder Änderung, für Anwendungen, Menschen und
   KI-Agenten gleichermaßen.
+- **Schnell.** Eine Abfrage wird einmal kompiliert und gecacht, die Datenbank übernimmt Filtern, Gruppieren und
+  Paginieren, Beziehungen werden mit einer Abfrage pro Ebene gelesen (nie einer pro Zeile), Verbindungen kommen aus
+  einem Pool, und große Lesevorgänge werden begrenzt oder gestreamt: Ein Lesevorgang über seinen Schlüssel dauert auf
+  PostgreSQL 0,2 ms ([Performance](Performance.md)).
 - **Schema-first, in beide Richtungen.** Von einem YAML zu den Tabellen (`push`), von den Datenbanken zum YAML
   (`pull`) oder von einer JSON-Datei mit Daten zu einem Schema, seinen Tabellen und Zeilen (`incorporate`).
 
@@ -161,7 +165,7 @@ Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … 
 
 **Eine Abfrage pro Beziehung, nie eine pro Zeile:** Jede Ebene liest die Schlüssel der darüberliegenden Ebene mit
 einem `IN`. Sind es viele, werden die Schlüssel in Blöcke aufgeteilt (höchstens 999 bei Oracle, 7000 bei den anderen),
-die parallel laufen. Das Ergebnis ist ein einziger JSON-Baum, als läge alles in einer Datenbank. Siehe
+und die Includes einer Abfrage laufen parallel. Das Ergebnis ist ein einziger JSON-Baum, als läge alles in einer Datenbank. Siehe
 [include](queries/Include.md).
 
 ## Eine Abfrage, der Dialekt jeder Engine {#one-query-each-engines-dialect}

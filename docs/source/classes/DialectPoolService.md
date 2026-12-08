@@ -6,7 +6,7 @@
 
 # Class: DialectPoolService
 
-Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L4)
+Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L4)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolSer
 
 > **new DialectPoolService**(`helper`): `DialectPoolService`
 
-Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L6)
+Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L6)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolSer
 
 > **add**(`dialect`, `classConnectionPool`): `void`
 
-Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L10)
+Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L10)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolSer
 
 > **create**(`config`): [`ConnectionPool`](../interfaces/ConnectionPool.md)
 
-Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:14](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L14)
+Defined in: [packages/lib/src/lib/connection/application/services/dialectPoolService.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/services/dialectPoolService.ts#L14)
 
 #### Parameters
 

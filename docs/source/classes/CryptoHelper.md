@@ -6,7 +6,7 @@
 
 # Class: CryptoHelper
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L5)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L7)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:5](https://git
 
 > **decrypt**(`value`, `key`): `string`
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L10)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L12)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:10](https://gi
 
 > **encrypt**(`value`, `key`): `string`
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L6)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L8)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:6](https://git
 
 > **getBase64**(`value`): `string`
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:20](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L20)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:22](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L22)
 
 "YWJj" → "abc"
 
@@ -88,7 +88,7 @@ Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:20](https://gi
 
 > **toBase64**(`value`): `string`
 
-Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/shared/infrastructure/helper.ts#L15)
+Defined in: [packages/lib/src/lib/shared/infrastructure/helper.ts:17](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/shared/infrastructure/helper.ts#L17)
 
 "abc" → "YWJj"
 

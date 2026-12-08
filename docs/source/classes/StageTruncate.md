@@ -6,7 +6,7 @@
 
 # Class: StageTruncate
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/truncate.ts#L4)
+Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/truncate.ts#L4)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:4](http
 
 > **new StageTruncate**(`executor`, `stageModelService`, `schemaState`, `languages`, `options`, `helper`): `StageTruncate`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L10)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L11)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:1
 
 > **execute**(): `Promise`\<[`ExecuteResult`](../interfaces/ExecuteResult.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/truncate.ts#L13)
+Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/truncate.ts#L11)
 
 #### Returns
 
@@ -76,7 +76,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:13](htt
 
 > **queries**(): `Promise`\<[`Query`](Query.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/truncate.ts#L5)
+Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/truncate.ts#L5)
 
 #### Returns
 
@@ -92,7 +92,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/truncate.ts:5](http
 
 > **sentence**(): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L19)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:75](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L75)
 
 #### Returns
 
@@ -108,7 +108,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:1
 
 > **sentencesBySource**(): `Promise`\<`object`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L29)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:85](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L85)
 
 The sentences grouped by source, in the stage's order of sources (one script per database) — L19
 

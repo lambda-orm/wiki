@@ -8,7 +8,7 @@
 
 > **trunc**(`value`, `decimals`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:204
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:206
 
 Truncate num
 

@@ -8,7 +8,7 @@
 
 > **sign**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:194
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:196
 
 Get sign of exp
 

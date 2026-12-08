@@ -6,7 +6,7 @@
 
 # Class: AcquireConnection
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/acquire.ts#L4)
+Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/acquire.ts#L4)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:4](
 
 > **new AcquireConnection**(`poolService`): `AcquireConnection`
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/acquire.ts#L6)
+Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/acquire.ts#L6)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:6](
 
 > **acquire**(`name`): `Promise`\<[`Connection`](../interfaces/Connection.md)\>
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/acquire.ts#L8)
+Defined in: [packages/lib/src/lib/connection/application/useCases/acquire.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/acquire.ts#L8)
 
 #### Parameters
 

@@ -476,6 +476,10 @@ domain:
     ...
 ```
 
+The database holds what `writeValue` gives, so a property with `readValue` can't be compared in a `filter`, a
+`having` or a `sort`: since `@lambdaorm/lib` 7.1.0 that is an error that says why, instead of a query that finds
+nothing. Whether it is null (`isNull(p.email)`) and `count` work as always.
+
 #### Key value in Property
 
 The value set in **key** is used as a filter in read, update and delete queries, and it is assigned to the property when a record is inserted.
@@ -933,6 +937,9 @@ The connection is the one of the driver of each engine:
 | SQLjs (SQLite)   | The path of the file, or `{ file }`; `{}` or `":memory:"` for a database in memory               |
 | Http             | `{ url, headers, timeout, auth, forward }` (see [A REST API as a source](HttpSource.md))         |
 | Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (see [A gRPC API as a source](GrpcSource.md)) |
+
+Each engine with a server keeps the connections of a source in a pool, whose size and timeouts also go in the
+connection (`max`, `connectionTimeoutMillis`, `poolMax`, …): see [Connections and pools](Engines.md#connections-and-pools).
 
 SQLite runs inside the process with [sql.js](https://www.npmjs.com/package/sql.js), without a server: the file is read when the first connection opens (a missing file starts empty) and written when the ORM ends (`orm.end()`).
 

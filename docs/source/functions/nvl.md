@@ -8,7 +8,7 @@
 
 > **nvl**(`value`, `_default`): `any`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:301
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:319
 
 ## Parameters
 
