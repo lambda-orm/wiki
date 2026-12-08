@@ -13,7 +13,7 @@ CLI (`@lambdaorm/cli`) and the Oracle Instant Client. It runs `node index.js` as
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -44,10 +44,10 @@ it, and it reaches the `management` port, which is published to nobody else.
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     # … as above, with transports.management.port: 9090 in its configuration, and no port 9090 published
   ide:
-    image: flaviorita/data-gateway-ide:1.10.0
+    image: flaviorita/data-gateway-ide:1.13.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -70,8 +70,12 @@ services:
   [outbox](Changes.md#one-replica-dispatches); since 4.3.0, with [`cluster.valkey`](Configuration.md#cluster), every
   replica sees the writes of the others and the outbox has a lease (no flag).
 - **Behind an ingress with a path:** `transports.<t>.basePath: /data-gateway`.
+- **Behind a balancer** (8.2.0): `server.keepAliveTimeout` (65 s by default) longer than the idle timeout of the
+  balancer, and its network in `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies`, so the rate
+  limit goes by the address of each client.
 - **Shutdown:** `SIGTERM` stops accepting connections, waits for the operations in progress (up to `server.timeout`),
-  closes the queues and the pools, and exits. Give `terminationGracePeriodSeconds` at least that time.
+  closes the queues and the pools, and exits. Give `terminationGracePeriodSeconds` at least that time. A worker that
+  doesn't stop in that time is terminated, and the log names it (8.2.1).
 
 ## Health
 
@@ -110,6 +114,7 @@ each with the label `worker` (`edge`, `schema:iot/v1`):
 
 and the usual metrics of Node with the prefix `node_` (memory, CPU, garbage collection, the lag of the event loop:
 `node_nodejs_eventloop_lag_seconds`). `metrics.enabled: false` turns them off.
+With `runtime.workers` (8.2.0), the metrics of the workers of a schema are summed under its label.
 
 ## Logs
 

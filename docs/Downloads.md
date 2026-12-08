@@ -15,11 +15,11 @@ app and the web one), `dgw` (the command line of the gateway), the clients of ea
 ## Data Gateway {#data-gateway}
 
 The gateway is the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), for
-`linux/amd64`, with the [λORM CLI](cli/index.md) inside. Each version is a tag (`flaviorita/data-gateway:8.1.0`) and `latest` is the last one;
+`linux/amd64`, with the [λORM CLI](cli/index.md) inside. Each version is a tag (`flaviorita/data-gateway:8.2.1`) and `latest` is the last one;
 pin a version in a deployment. Its [change log](data-gateway/CHANGELOG.md) lists them.
 
 ```sh
-docker pull flaviorita/data-gateway:8.1.0
+docker pull flaviorita/data-gateway:8.2.1
 ```
 
 [Getting started](data-gateway/GettingStarted.md) runs it with Docker Compose on a database, step by step;
@@ -45,7 +45,7 @@ The image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), with the same versions as the desktop app:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.10.0
+docker pull flaviorita/data-gateway-ide:1.13.0
 ```
 
 It serves the IDE and reaches the gateways listed in `DATA_GATEWAY_IDE_TARGETS`: [Deploying](ide/Deploying.md#the-web-ide).
@@ -87,13 +87,13 @@ MCP) and the same error codes ([Clients](data-gateway/Clients.md)):
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-client</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.lambda-orm:data-gateway-client:0.4.0")
+implementation("io.github.lambda-orm:data-gateway-client:0.5.0")
 ```
 
 For a web application, the components of the IDE: [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui)

@@ -70,7 +70,7 @@ What a schema can adjust:
 | `mcp.maxRows`, `mcp.tools` | row limit and tools of its MCP server | `mcp` |
 | `server.timeout`, `server.maxConcurrent`, `server.maxResponseBytes` | timeout, simultaneous operations and response size | `server` |
 | `cache`, `outbox` (4.2.0) | the [cache](#cache) of its reads; where its [outbox](Changes.md#the-outbox) goes | `cache`, `outbox` |
-| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections` | `thread` / `process`, memory of its worker, whether its connections are checked at start | `runtime` |
+| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memory of its worker, whether its connections are checked at start, how many workers it has | `runtime` |
 
 The most specific always wins and **replaces** the others: schema → transport → global.
 
@@ -126,6 +126,7 @@ A variable used in `schemas[].env` that is not defined stays undefined: that sch
 runtime:
   transports: shared        # every transport in one edge worker (thread and process: not in this version)
   schemas: thread           # thread | process: one worker per schema (runtime.mode adjusts one schema)
+  workers: 1                # (8.2.0) workers of each schema, 1 to 64 (runtime.workers of a schema adjusts one)
   maxMemoryMb: 512          # JavaScript heap of each worker; above it, only that worker is restarted
   checkConnections: true    # at start each schema opens a connection of each source: a database down → error, retried
   threadpoolSize: auto      # UV_THREADPOOL_SIZE; auto = max(4, 2 × schemas in thread mode), at most 64
@@ -153,6 +154,17 @@ What each mode isolates:
 `thread` suits development and small schemas; `runtime.mode: process` a critical schema in production (Oracle in thick
 mode uses native code); a separate instance, schemas of different teams or customers.
 
+**Several workers per schema (8.2.0).** With `runtime.workers: n` (or `orm.schemas[].runtime.workers` for one schema)
+a schema runs in `n` workers, all in its mode. The edge sends each request to the one with fewer in flight: a heavy
+query no longer holds back the light ones of the same schema, and the schema uses more than one core.
+
+- The first worker does what only one may do: the [outbox](Changes.md#the-outbox), the consumers of the queue, the
+  changes of the other replicas.
+- A write through one worker drops the [cached](#cache) results of the others; `/metrics` sums them.
+- The supervisor sees them as one: if one falls or hangs, all start again.
+- `maxMemoryMb` and the pools of the sources are **per worker**: `n` workers are `n` times the memory and the
+  connections. λORM's tasks `on: start` / `end` run in each.
+
 ## Complete example
 
 ```yaml
@@ -167,7 +179,7 @@ orm:
     - path: iot/v2
       env: { DB_CONNECTION: $IOT_V2_DB }
       mcp: { maxRows: 100 }
-      runtime: { maxMemoryMb: 1024 }
+      runtime: { maxMemoryMb: 1024, workers: 2 }   # two workers: a heavy query doesn't hold back the others
     - path: accounts/v1                 # declared: defines and adjusts
       workspace: /mnt/accounts
       env: { DB_CONNECTION: $ACCOUNTS_DB }
@@ -185,6 +197,8 @@ server:
   maxConcurrent: 64                # simultaneous operations per schema; above it, 429
   requestBodySize: 14MB
   maxResponseBytes: 256MB          # 0 = no limit
+  compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
+  keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
 logger: { adapter: console, level: info }
 metrics: { enabled: true }
@@ -207,7 +221,7 @@ authentication:                    # for every schema and transport that doesn't
   type: apikey
   header: X-Api-Key
 
-rateLimit: { windowMs: 30000, max: 0 }   # http only; max: 0 = no rate limit
+rateLimit: { windowMs: 30000, max: 600 } # http and mcpHttp, per client address; max: 0 = no rate limit
 
 scripts: { enabled: true, maxLength: 20000, timeoutMs: 30000, maxIterations: 100000 }
 
@@ -220,8 +234,10 @@ mcp:
 transports:
   http:
     port: $DATA_GATEWAY_HTTP_PORT
+    trustedProxies: [ 10.0.0.0/8 ] # the balancer: its X-Forwarded-For gives the client's address (rate limit)
   mcpHttp:
     port: $DATA_GATEWAY_MCP_HTTP_PORT
+    trustedProxies: [ 10.0.0.0/8 ]
   mcpWebSocket:
     port: $DATA_GATEWAY_MCP_WS_PORT
   webSocket:
@@ -398,6 +414,7 @@ to upload and read.
 | `runtime.transports` | `shared` | every transport in one edge worker; `thread` and `process` are warned about and run as `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | per worker |
+| `runtime.workers` | `1` | (8.2.0) workers of each schema, 1 to 64; also `orm.schemas[].runtime.workers` — [several workers](#runtime) |
 | `runtime.checkConnections` | `true` | a database down leaves the schema in `error`, retried, instead of failing in the first query |
 | `runtime.threadpoolSize` | `auto` | `max(4, 2 × schemas in thread mode)`, at most 64 |
 | `runtime.heartbeat.intervalMs` / `timeoutMs` | `5000` / `30000` | |
@@ -406,7 +423,9 @@ to upload and read.
 | `server.timeout` | `120000` | per HTTP request, WebSocket message and MCP tool call; above it, `504` |
 | `server.maxConcurrent` | `64` | simultaneous operations per schema; above it `429`; `0` = no limit |
 | `server.requestBodySize` | `14MB` | |
-| `server.maxResponseBytes` | `256MB` | above it, `413`; `0` = no limit |
+| `server.maxResponseBytes` | `256MB` | above it, `413`; `0` = no limit. Since 8.2.0 checked while the result is serialized, row by row |
+| `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) the answers of `http` and `management` from that size go compressed when the client sends `Accept-Encoding`: `br`, else `gzip`, at their fastest level |
+| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | (8.2.0) ms an idle connection stays open (longer than a balancer's); ms the headers of a request may take (more than `keepAliveTimeout`); for the servers of every transport |
 | `logger.adapter` / `logger.level` | `console` / `info` | `console` or `winston`; `error`, `warn`, `info`, `debug` |
 | `metrics.enabled` | `true` | |
 | `audit.enabled` | `true` | the audit of writes ([Security](Security.md#audit)) |
@@ -439,14 +458,15 @@ to upload and read.
 | `outbox.interval` / `batch` | `1s` / `100` | (4.2.0) how often it looks for pending events; how many per round |
 | `outbox.dispatch` | `true` | (4.2.0) this replica dispatches; `false` (or `DATA_GATEWAY_OUTBOX_DISPATCH=false`) in all replicas but one |
 | `transports.<t>.authentication` | `authentication` | replaces the global one for that transport |
-| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `30` | `http` only; `max: 0` turns it off |
+| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | `http` and `mcpHttp`, per address of the client; `max: 0` turns it off. Before 8.2.0 `max` was `30` |
 | `scripts.enabled` | `false` | `POST /script` and its tool and method |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | a request can ask for less, never more |
 | `mcp.name` | `data-gateway` | the name of the MCP servers; each one adds its route |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | names of [tools](Mcp.md#tools) |
 | `mcp.pageSize` | `50` | page of `tools/list` and `resources/list` |
-| `mcp.maxRows` | `500` | rows of `orm_execute` / `orm_execute_script`; `0` = no limit |
+| `mcp.maxRows` | `500` | rows of `orm_execute` / `orm_execute_script`; `0` = no limit. Since 8.2.0 `orm_execute` reads at most `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | (4.1.0) `false`: an agent only with the [named queries](Mcp.md#named-queries); also per schema |
+| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | (8.2.0) addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the balancer, so the rate limit goes by the address of each client |
 | `transports.<t>.port` | **none** | without a port, the transport is not exposed |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | a prefix before the schema's route (`/data-gateway`), behind an ingress with a path |

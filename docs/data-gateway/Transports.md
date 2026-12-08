@@ -21,6 +21,8 @@ and notifications, `management` only where the [IDE](../ide/index.md) is used.
   `ready` answers `503` with the reason.
 - Each transport authenticates every request (or the WebSocket upgrade) with the effective authentication of the
   schema ([Security](Security.md)).
+- The servers of every transport keep an idle connection open `server.keepAliveTimeout` (65 s, since 8.2.0): longer
+  than a balancer's, which Node's 5 s cut while the balancer still used them.
 - **No transport answers CORS** (since 4.0.0): a web application calls the gateway from its own backend, as the
   [IDE](../ide/index.md) does.
 
@@ -35,6 +37,7 @@ transports:
     port: 8080
     basePath: /data-gateway   # optional
     swagger: { enabled: true }   # /doc and /api-docs (Swagger UI, OpenAPI 3)
+    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer: its X-Forwarded-For gives the client's address
 ```
 
 - `GET /doc` (and `/api-docs`; `/` redirects there) serves Swagger UI with the OpenAPI document, whose servers are the
@@ -42,7 +45,12 @@ transports:
   its header, a bearer token or a user and password. `GET /openapi.json` is the document itself.
 - `/ping`, `/health`, `/metrics`, `/version`, `/schemas`, `/transports` and the documentation need no credential
   (Kubernetes probes, Prometheus, a client finding its way).
-- The rate limit (`rateLimit`) applies to this transport only.
+- The rate limit (`rateLimit`, 600 requests per 30 s by default since 8.2.0) applies to this transport and to
+  `mcpHttp`, by the address of the client. Behind a balancer every client would share its address: `trustedProxies`
+  (8.2.0) lists the addresses or networks (CIDR) whose `X-Forwarded-For` is believed.
+- Since 8.2.0 an answer from `server.compression.threshold` (8 KB) goes compressed when the request sends
+  `Accept-Encoding` (`br`, else `gzip`); `server.compression.enabled: false` turns it off. The same on `management`.
+- `POST /execute` with `Accept: application/x-ndjson` reads [in streaming](Rest.md#streaming) (8.2.0).
 - `GET /transports` says the transports of the gateway, so that a client (or the IDE) can find them:
 
 ```json
@@ -64,6 +72,7 @@ transports:
     port: 8081
     legacySse: true    # also the older HTTP+SSE transport, for older clients
     stateful: false    # stateless: any replica answers any request, no session affinity needed
+    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer, for the rate limit by the client's address
 ```
 
 | Route | Protocol | Clients |

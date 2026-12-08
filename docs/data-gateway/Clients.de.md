@@ -76,6 +76,30 @@ await fetch(upload.url, { method: upload.method, body: file, headers: { 'Content
 await gw.execute('Products.update(p => ({ photo: key })).filter(p => p.id == id)', { key: upload.key, id: 1 })
 ```
 
+### Lesen im Streaming {#stream}
+
+Seit den Clients 0.5.0 (Node 0.6.0; `dgw` 0.2.0) kann ein Lesezugriff im Streaming kommen, von einem Gateway 8.2
+oder neuer: seine Zeilen Batch für Batch, so wie das Gateway sie liest, nie das ganze Ergebnis im Speicher, auf
+keiner Seite. Es gibt es über REST ([`POST /execute` mit `Accept: application/x-ndjson`](Rest.md#streaming)) und WebSocket
+([`query.stream`](WebSocket.md#streaming)); über MCP schlägt es mit dem Code `unsupported` fehl. Die Zeilen jedes Batches sind eine Option der
+Abfrage, `batchSize` (1 bis 10 000). Vor dem Ende aufzuhören (die Schleife verlassen, den Stream schließen) beendet
+das Lesen im Gateway. Nur Lesezugriffe: ein Schreibzugriff oder eine Abfrage über mehrere Quellen schlägt mit dem
+Code `invalid` fehl; ein Fehler nach den ersten Zeilen kommt in der Schleife, mit demselben Code wie bei einer
+Abfrage, und ein vor seinem Ende abgebrochener Stream hat den Code `transport`.
+
+| Client | Lesen im Streaming |
+| --- | --- |
+| Node | `for await (const row of gw.stream(query, data, { batchSize: 500 }))`; `gw.streamBatches(…)` Batch für Batch |
+| Go | `s, err := gw.Stream(ctx, query, data, &gateway.QueryOptions{BatchSize: 500})`, `for s.Next() { s.Decode(&rows) }`, `s.Err()`, `s.Close()` |
+| Rust | `let mut s = gw.stream(query, data, Some(&options)).await?`, `while let Some(rows) = s.next_batch_as::<T>().await? { … }` |
+| C# | `await foreach (var row in gw.StreamAsync<T>(query, data, new QueryOptions { BatchSize = 500 }))`; `StreamBatchesAsync` Batch für Batch |
+| Java | `try (RowStream s = gw.stream(query, data, new QueryOptions().batchSize(500)))`, `s.nextBatch(T.class)` bis `null` |
+| dgw | `dgw stream <query> --batch-size 500 > rows.ndjson` ([dgw](Cli.md#stream)) |
+
+Seit den Clients 0.5.0 fordert das REST von Rust, C# und Java seine Antworten auch komprimiert an
+(`Accept-Encoding`): ein großes Ergebnis eines Gateways mit `server.compression` (8.2) wird um ein Mehrfaches kleiner
+übertragen.
+
 ## Node: @lambdaorm/data-gateway-client-node {#node}
 
 [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) ist der
@@ -145,6 +169,7 @@ Schritt für Schritt: [die Kommandozeile](Cli.md).
 | Eine Abfrage | `await gw.execute<Product[]>(query, data)` | `gateway.ExecuteInto[[]Product](ctx, gw, query, data, nil)` |
 | Ein Skript | `await gw.executeScript(script, data)` | `gw.ExecuteScript(ctx, script, data, nil)` |
 | Eine benannte Abfrage | `await gw.query(name, data)` | `gw.Query(ctx, name, data, nil)` |
+| Lesen im Streaming | `for await (const row of gw.stream(query, data))` | `s, err := gw.Stream(ctx, query, data, nil)`, `for s.Next() { s.Decode(&rows) }` |
 | Das Schema | `await gw.schema.search(text)` | `gw.Schema.Search(ctx, text)` |
 | Ein Fehler | `error instanceof GatewayError && error.code === 'unique'` | `gateway.IsCode(err, gateway.CodeUnique)` |
 | Datenänderungen (`ws://`) | `await gw.subscribe({ entity }, listener)` | `gw.Subscribe(ctx, gateway.SubscribeTarget{Entity: …}, listener)` |
@@ -156,6 +181,7 @@ Schritt für Schritt: [die Kommandozeile](Cli.md).
 | Eine Abfrage | `gw.execute_as::<Vec<Product>>(query, data, None).await?` | `await gw.ExecuteAsync<List<Product>>(query, data)` | `gw.execute(query, data, null, new TypeReference<List<Product>>() {})` |
 | Ein Skript | `gw.execute_script(script, data, None).await?` | `await gw.ExecuteScriptAsync(script, data)` | `gw.executeScript(script, data, null)` |
 | Eine benannte Abfrage | `gw.query(name, data, None).await?` | `await gw.QueryAsync(name, data)` | `gw.query(name, data, null)` |
+| Lesen im Streaming | `gw.stream(query, data, None).await?`, `next_batch_as::<T>()` | `await foreach (var row in gw.StreamAsync<T>(query, data))` | `gw.stream(query, data, null)`, `nextBatch(type)` |
 | Das Schema | `gw.schema().search(text).await?` | `await gw.Schema.SearchAsync(text)` | `gw.schema().search(text)` |
 | Ein Fehler | `e.is(ErrorCode::Unique)` | `catch (GatewayException e) when (e.Code == ErrorCode.Unique)` | `e.is(ErrorCode.UNIQUE)` |
 | Datenänderungen (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |

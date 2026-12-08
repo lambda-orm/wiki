@@ -30,6 +30,8 @@ import '@lambdaorm/ui/styles.css'
 | `DomainDiagram` | un diagrama del dominio (una entidad y sus vecinas, el modelo entero, o entidades elegidas) |
 | `EntityView` | el formulario de una entidad |
 | `ResultViewer` | un resultado como árbol, tabla, JSON o YAML, con copiar y exportar |
+| `ExecutionHistory` | las ejecuciones de un esquema, como las muestra la pestaña **historial** ([Consultas](Queries.md#history)) |
+| `FilePath` | el archivo en que se grabó un resultado: su ruta (o su nombre), con un botón que lo copia |
 | `ExpressionInput` | un editor de una expresión de 3xpr, verificada por el gateway |
 | `SchemaEditor` | el `lambdaORM.yaml` de un esquema, verificado mientras se escribe ([Administración](Administration.md#the-yaml)) |
 | `SchemaForms` | los formularios de los elementos de un esquema ([Administración](Administration.md#forms)) |
@@ -41,3 +43,21 @@ Lo guardado puede ir a otro lugar que no sea el navegador dando `store` (un `Wor
 propio). Varios gateways van en un mismo `Workspace` con `connections` (cada uno con su nombre, su `baseUrl`, sus
 `headers` o su propio `fetch`), como hace el IDE; `pages` y `openPage` muestran páginas de tu aplicación (una cuenta,
 las preferencias) como pestañas.
+
+## Resultados grandes y archivos {#large-results-and-files}
+
+Desde `@lambdaorm/ui` 0.10.0 (el IDE 1.11.0 a 1.13.0), el workbench lee una consulta en streaming y la graba en un
+archivo ([Consultas](Queries.md#large-results)):
+
+| Nombre | Qué es |
+| --- | --- |
+| `QueryApiPort.stream` | una lectura en streaming: las filas a `onRows` a medida que llegan (`RestQueryApi.stream`: `POST /execute` como NDJSON, un gateway ≥ 8.2). Una `api` sin él ejecuta cada consulta como antes |
+| `WorkbenchController.maxStreamRows` | las filas que guarda una lectura en streaming, y las que toma un archivo escrito al final (100 000) |
+| `maxTextBytes` | de `ResultViewer`: pasado ese tamaño (10 MB) no se arman las vistas json y yaml |
+| `files` | de `QueryWorkbench` y `Workspace`: un `FileSinkPort`, dónde escribe **grabar en archivo…**; `files={false}` oculta la acción |
+| `FileSinkPort` | `direct` (true: se escribe a medida que llegan las filas, sin límite; false: se guarda hasta el final, hasta `maxStreamRows`) y `open(suggestedName, gzip)`, que pregunta dónde y da un `FileSink` (`name`, `path` cuando la plataforma lo dice, `write`, `close`, `abort`), o `undefined` cuando el usuario cancela |
+| `BrowserFileSinks` | el `FileSinkPort` por defecto: la File System Access API en Chrome y Edge (directo), si no una descarga al final. Un navegador da solo el nombre del archivo |
+| `ExecutionOutcome` | lo que el historial guarda de una ejecución: estado o error, filas, bytes, tiempo total, tiempo hasta las primeras filas, el archivo (`file.path` cuando lo hay). Nunca sus filas |
+
+El IDE de escritorio le da a `files` su propio `FileSinkPort`: el diálogo nativo, el archivo escrito por la app
+(comprimido con gzip cuando se pide), y su ruta completa.

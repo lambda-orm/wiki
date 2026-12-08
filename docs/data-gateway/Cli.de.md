@@ -30,8 +30,8 @@ Thüringer Rostbratwurst  123.79
 Unter Linux und macOS entpacke es und lege `dgw` in den `PATH` (unter Windows die `dgw.exe` aus der `.zip` in einen Ordner des `PATH`):
 
 ```sh
-tar -xzf dgw_0.1.1_linux_amd64.tar.gz          # ein Ordner dgw_0.1.1_linux_amd64/ mit dgw, README.md und LICENSE
-sudo install dgw_0.1.1_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.2.0_linux_amd64.tar.gz          # ein Ordner dgw_0.2.0_linux_amd64/ mit dgw, README.md und LICENSE
+sudo install dgw_0.2.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -78,6 +78,7 @@ gewählten Profil, dann der Umgebung, dann dem aktuellen Profil.
 | Befehl | |
 | --- | --- |
 | `execute <query>` (`exec`, `x`) | führt eine Abfrage von λORM aus: ihre Zeilen, oder was ein Schreibvorgang antwortet |
+| `stream <query>` (`st`) | liest eine Abfrage im Streaming: ihre Zeilen, so wie das Gateway sie liest, eine pro Zeile (Gateway ≥ 8.2) |
 | `query <name>` (`q`), `queries` | eine Abfrage der Projekte des Schemas über ihren Namen (`Northwind.customersOf`); die, die die Anmeldedaten nutzen dürfen |
 | `script <script>` | ein Skript von λORM in einer Transaktion (`scripts.enabled`) |
 | `queued <query> --topic <topic>` | stellt eine Abfrage in die Warteschlange: das Gateway führt sie im Hintergrund aus |
@@ -139,6 +140,21 @@ wie die der Fehler der Clients (`invalid`, `unauthorized`, `forbidden`, `not_fou
 | `1` | das Gateway hat einen Fehler geantwortet, oder eine Prüfung ist falsch (`stage exists`, eine abgelehnte Genehmigung) |
 | `2` | Verwendung: ein Befehl, ein Flag, Daten, die kein JSON sind, ein Profil, das nicht existiert |
 | `3` | keine Verbindung: das Gateway ist nicht erreichbar |
+
+### Lesen im Streaming {#stream}
+
+Seit 0.2.0 liest `dgw stream` (`st`) eine Abfrage im Streaming, von einem Gateway 8.2 oder neuer über `http(s)://`
+oder `ws(s)://`: es schreibt die Zeilen, so wie das Gateway sie liest, eine pro Zeile mit `-o ndjson` (sein
+Standard) oder `raw`, ohne das ganze Ergebnis im Speicher; `json`, `yaml` und `table` warten auf alle. `--batch-size`
+sind die Zeilen jedes Batches (1 bis 10 000), `--max-rows` die meisten Zeilen, die die Abfrage geben darf (mehr ist
+ein Fehler), und `--limit` beendet das Lesen im Gateway nach so vielen Zeilen. Ein Fehler nach den ersten Zeilen
+kommt nach ihnen, mit seinem Exit-Code.
+
+```sh
+dgw stream 'Orders.include(p => p.details)' --batch-size 500 > orders.ndjson
+dgw st 'Products.map(p => [p.name, p.price])' -o raw --limit 10 |
+while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
+```
 
 ### In einer Pipeline {#pipeline}
 

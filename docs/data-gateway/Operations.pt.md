@@ -13,7 +13,7 @@ A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -44,10 +44,10 @@ ela, e ela alcança a porta `management`, que não é publicada para mais ningu�
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     # … como acima, com transports.management.port: 9090 na sua configuração, e sem publicar a porta 9090
   ide:
-    image: flaviorita/data-gateway-ide:1.10.0
+    image: flaviorita/data-gateway-ide:1.13.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -70,8 +70,12 @@ services:
   [outbox](Changes.md#one-replica-dispatches); desde a 4.3.0, com [`cluster.valkey`](Configuration.md#cluster), cada
   réplica vê as escritas das outras e o outbox tem um lease (sem flag).
 - **Atrás de um ingress com um caminho:** `transports.<t>.basePath: /data-gateway`.
+- **Atrás de um balanceador** (8.2.0): `server.keepAliveTimeout` (65 s por padrão) maior que o tempo de ociosidade do
+  balanceador, e sua rede em `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies`, para que o limite
+  de taxa vá pelo endereço de cada cliente.
 - **Encerramento:** `SIGTERM` deixa de aceitar conexões, aguarda as operações em andamento (até `server.timeout`),
-  fecha as filas e os pools, e encerra. Defina `terminationGracePeriodSeconds` com pelo menos esse tempo.
+  fecha as filas e os pools, e encerra. Defina `terminationGracePeriodSeconds` com pelo menos esse tempo. Um worker
+  que não para nesse tempo é encerrado, e o log o nomeia (8.2.1).
 
 ## Saúde {#health}
 
@@ -110,6 +114,7 @@ cada uma com o rótulo `worker` (`edge`, `schema:iot/v1`):
 
 e as métricas habituais do Node com o prefixo `node_` (memória, CPU, coleta de lixo, o atraso do event loop:
 `node_nodejs_eventloop_lag_seconds`). `metrics.enabled: false` as desativa.
+Com `runtime.workers` (8.2.0), as métricas dos workers de um esquema são somadas sob seu rótulo.
 
 ## Logs {#logs}
 

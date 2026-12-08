@@ -91,7 +91,8 @@ Its rows, 50 per page, **◀ Previous** and **Next ▶**. An abstract entity has
   (`p.price > 18`) and **Apply** (or Enter).
 - **Export** the page (**CSV**, **JSON**, **XLSX**) or everything (**CSV ∀**, **JSON ∀**, **XLSX ∀**): every page, with
   its sort and its filter, up to 100 000 rows, with the rows read so far and **Cancel**. The `.xlsx` is a real Excel
-  file (`Orders.xlsx`, `Orders-page-1.csv`).
+  file (`Orders.xlsx`, `Orders-page-1.csv`). Since the IDE 1.11.0, with a data-gateway ≥ 8.2, everything comes in
+  one read in streaming instead of page by page.
 
 With a credential that has `write` and an entity with a primary key, the table is also a **backoffice** (since IDE
 1.2.0):

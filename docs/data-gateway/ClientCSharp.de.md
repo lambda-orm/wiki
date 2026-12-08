@@ -176,3 +176,26 @@ var pong = await gw.General.PingAsync();           // pong.Message == "pong"
 var typings = await gw.Schema.TypingsAsync();      // die TypeScript-Deklarationen der Domäne
 var files = await gw.Files.ListAsync();            // die Eigenschaften, die Dateien speichern
 ```
+
+### Lesen im Streaming {#stream}
+
+Seit 0.5.0 liest `gw.StreamAsync<T>(query, data, options)` eine Abfrage im Streaming: ein `IAsyncEnumerable` ihrer
+Zeilen, in `T` dekodiert, so wie das Gateway sie liest, nie das ganze Ergebnis im Speicher, in Batches von
+`QueryOptions.BatchSize` Zeilen (1 bis 10 000); `StreamBatchesAsync` liefert sie Batch für Batch (je ein
+`JsonArray`). Das `await foreach` vor dem Ende zu verlassen beendet das Lesen im Gateway.
+
+```csharp
+var options = new QueryOptions { BatchSize = 500 };
+await foreach (var p in gw.StreamAsync<Product>("Products.map(p => ({ name: p.name, price: p.price }))", null, options))
+    Console.WriteLine(FormattableString.Invariant($"{p.Name} {p.Price:F2}"));
+```
+
+Es braucht ein Gateway 8.2 oder neuer, über REST (`POST /execute` mit `Accept: application/x-ndjson`) und WebSocket
+(`query.stream`); über MCP schlägt es mit dem Code `unsupported` fehl. Nur Lesezugriffe: ein Schreibzugriff oder eine
+Abfrage über mehrere Quellen schlägt mit dem Code `invalid` fehl (`StreamNotSupportedError`). Ein Fehler nach den
+ersten Zeilen kommt in der Schleife, mit demselben Code wie bei einer Abfrage; ein vor seinem Ende abgebrochener
+Stream hat den Code `transport` ([alle Clients](Clients.md#stream)).
+
+Seit 0.5.0 fordert REST seine Antworten komprimiert an (`gzip`, `br`: die `AutomaticDecompression` des `HttpClient`, den der Client erstellt; einer aus
+`GatewayOptions.HttpClient` wird so verwendet, wie er ist) und entpackt sie: ein großes Ergebnis eines Gateways
+mit `server.compression` (8.2) wird um ein Mehrfaches kleiner übertragen.

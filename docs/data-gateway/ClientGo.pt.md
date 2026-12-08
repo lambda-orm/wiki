@@ -190,3 +190,37 @@ pong, err := gw.General.Ping(ctx)          // pong.Message == "pong"
 typings, err := gw.Schema.Typings(ctx)     // as declarações TypeScript do domínio
 files, err := gw.Files.List(ctx)           // as propriedades que guardam arquivos
 ```
+
+### Ler em streaming {#stream}
+
+Desde a 0.5.0, `gw.Stream(ctx, query, data, options)` lê uma consulta em streaming: as linhas um lote de cada vez, à
+medida que o gateway as lê, nunca o resultado inteiro em memória, `QueryOptions.BatchSize` linhas cada um (de 1 a
+10 000; com 0, o padrão do gateway). Usa-se como `sql.Rows`: `Next` avança ao lote seguinte, `Decode` o decodifica
+num slice (`Batch` dá as linhas como JSON), `Err` diz o erro que o terminou. `Close` antes do fim interrompe a
+leitura no gateway.
+
+```go
+stream, err := gw.Stream(ctx, "Products.map(p => ({ name: p.name, price: p.price }))", nil, &gateway.QueryOptions{BatchSize: 500})
+if err != nil {
+	log.Fatal(err)
+}
+defer stream.Close()
+for stream.Next() {
+	var products []Product
+	if err := stream.Decode(&products); err != nil {
+		log.Fatal(err)
+	}
+	for _, p := range products {
+		fmt.Printf("%s %.2f\n", p.Name, p.Price)
+	}
+}
+if err := stream.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+Precisa de um gateway 8.2 ou posterior, em REST (`POST /execute` com `Accept: application/x-ndjson`) e WebSocket
+(`query.stream`); em MCP falha com o código `unsupported`. Só leituras: uma escrita, ou uma consulta entre várias
+fontes, falha com o código `invalid` (`StreamNotSupportedError`). Um erro depois das primeiras linhas chega no laço,
+com o mesmo código que o de uma consulta; um stream cortado antes do fim é o código `transport`
+([todos os clientes](Clients.md#stream)).

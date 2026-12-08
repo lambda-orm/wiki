@@ -28,7 +28,7 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
 | [Sources](Sources.md) | die Ansicht einer Source: die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
-| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis, der Verlauf |
+| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis, große Ergebnisse, in Datei speichern, der Verlauf |
 | [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben: Tabellen, Felder, Filter, Reihenfolge und Seite |
 | [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, exportiert |
 | [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |

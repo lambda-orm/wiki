@@ -29,6 +29,8 @@ import '@lambdaorm/ui/styles.css'
 | `DomainDiagram` | a diagram of the domain (an entity and its neighbours, the whole model, or chosen entities) |
 | `EntityView` | the form of an entity |
 | `ResultViewer` | a result as tree, table, JSON or YAML, with copy and export |
+| `ExecutionHistory` | the executions of a schema, as the tab **history** shows them ([Queries](Queries.md#history)) |
+| `FilePath` | the file a result was saved to: its path (or its name), with a button that copies it |
 | `ExpressionInput` | an editor of one expression of 3xpr, checked by the gateway |
 | `SchemaEditor` | the `lambdaORM.yaml` of a schema, checked while it is written ([Administration](Administration.md#the-yaml)) |
 | `SchemaForms` | the forms of the elements of a schema ([Administration](Administration.md#forms)) |
@@ -40,3 +42,21 @@ What is saved can go to another place than the browser by giving `store` (a `Wor
 your own). Several gateways go in one `Workspace` with `connections` (each one with its name, its `baseUrl`, its
 `headers` or its own `fetch`), as the IDE does; `pages` and `openPage` show pages of your application (an account, the
 preferences) as tabs.
+
+## Large results and files {#large-results-and-files}
+
+Since `@lambdaorm/ui` 0.10.0 (the IDE 1.11.0 to 1.13.0), the workbench reads a query in streaming and saves it to a
+file ([Queries](Queries.md#large-results)):
+
+| Name | What it is |
+| --- | --- |
+| `QueryApiPort.stream` | a read in streaming: the rows to `onRows` as they come (`RestQueryApi.stream`: `POST /execute` as NDJSON, a gateway ≥ 8.2). An `api` without it runs every query as before |
+| `WorkbenchController.maxStreamRows` | the rows a read in streaming keeps, and those a file written at the end takes (100 000) |
+| `maxTextBytes` | of `ResultViewer`: past it (10 MB) the json and yaml views are not built |
+| `files` | of `QueryWorkbench` and `Workspace`: a `FileSinkPort`, where **save to file…** writes; `files={false}` hides the action |
+| `FileSinkPort` | `direct` (true: written as the rows come, with no limit; false: kept until the end, up to `maxStreamRows`) and `open(suggestedName, gzip)`, which asks where and gives a `FileSink` (`name`, `path` when the platform tells it, `write`, `close`, `abort`), or `undefined` when the user cancels |
+| `BrowserFileSinks` | the default `FileSinkPort`: the File System Access API in Chrome and Edge (direct), else a download at the end. A browser gives only the name of the file |
+| `ExecutionOutcome` | what the history keeps of an execution: status or error, rows, bytes, total time, time to the first rows, the file (`file.path` when there is one). Never its rows |
+
+The desktop IDE gives `files` its own `FileSinkPort`: the native dialog, the file written by the app (gzipped when
+asked), and its whole path.

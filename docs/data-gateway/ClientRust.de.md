@@ -189,3 +189,31 @@ let pong = gw.general().ping().await?;          // pong.message == "pong"
 let typings = gw.schema().typings().await?;     // die TypeScript-Deklarationen der Domäne
 let files = gw.files().list().await?;           // die Eigenschaften, die Dateien speichern
 ```
+
+### Lesen im Streaming {#stream}
+
+Seit 0.5.0 gibt `gw.stream(query, data, options)` einen `RowStream`: die Zeilen einer Abfrage Batch für Batch, so
+wie das Gateway sie liest (`next_batch()`, oder `next_batch_as::<T>()` in einen Typ dekodiert; `None` am Ende), nie
+das ganze Ergebnis im Speicher, je `QueryOptions::batch_size` Zeilen (1 bis 10 000). Ihn vor dem Ende fallen zu
+lassen (drop) oder `close()` beendet das Lesen im Gateway.
+
+```rust
+let options = QueryOptions { batch_size: Some(500), ..Default::default() };
+let mut stream = gw
+    .stream("Products.map(p => ({ name: p.name, price: p.price }))", json!({}), Some(&options))
+    .await?;
+while let Some(products) = stream.next_batch_as::<Product>().await? {
+    for p in &products {
+        println!("{} {:.2}", p.name, p.price);
+    }
+}
+```
+
+Es braucht ein Gateway 8.2 oder neuer, über REST (`POST /execute` mit `Accept: application/x-ndjson`) und WebSocket
+(`query.stream`); über MCP schlägt es mit dem Code `unsupported` fehl. Nur Lesezugriffe: ein Schreibzugriff oder eine
+Abfrage über mehrere Quellen schlägt mit dem Code `invalid` fehl (`StreamNotSupportedError`). Ein Fehler nach den
+ersten Zeilen kommt in der Schleife, mit demselben Code wie bei einer Abfrage; ein vor seinem Ende abgebrochener
+Stream hat den Code `transport` ([alle Clients](Clients.md#stream)).
+
+Seit 0.5.0 fordert REST seine Antworten komprimiert an (`Accept-Encoding: gzip, br`, die Features `gzip` und `brotli` von `reqwest`) und entpackt sie: ein großes Ergebnis eines Gateways
+mit `server.compression` (8.2) wird um ein Mehrfaches kleiner übertragen.

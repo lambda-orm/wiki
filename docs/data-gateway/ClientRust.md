@@ -186,3 +186,30 @@ let pong = gw.general().ping().await?;          // pong.message == "pong"
 let typings = gw.schema().typings().await?;     // the TypeScript declarations of the domain
 let files = gw.files().list().await?;           // the properties that keep files
 ```
+
+### Reading in streaming {#stream}
+
+Since 0.5.0, `gw.stream(query, data, options)` gives a `RowStream`: the rows of a query a batch at a time as the
+gateway reads them (`next_batch()`, or `next_batch_as::<T>()` decoded into a type; `None` at the end), never the
+whole result in memory, `QueryOptions::batch_size` rows each (1 to 10 000). Dropping it, or `close()`, before its end
+stops the read in the gateway.
+
+```rust
+let options = QueryOptions { batch_size: Some(500), ..Default::default() };
+let mut stream = gw
+    .stream("Products.map(p => ({ name: p.name, price: p.price }))", json!({}), Some(&options))
+    .await?;
+while let Some(products) = stream.next_batch_as::<Product>().await? {
+    for p in &products {
+        println!("{} {:.2}", p.name, p.price);
+    }
+}
+```
+
+It needs a gateway 8.2 or later, on REST (`POST /execute` with `Accept: application/x-ndjson`) and WebSocket
+(`query.stream`); on MCP it fails with the code `unsupported`. Only reads: a write, or a query across sources, fails
+with the code `invalid` (`StreamNotSupportedError`). An error after the first rows comes in the loop, with the same
+code as a query's; a stream cut before its end is the code `transport` ([all the clients](Clients.md#stream)).
+
+Since 0.5.0, REST asks for its answers compressed (`Accept-Encoding: gzip, br`, the `gzip` and `brotli` features of `reqwest`) and uncompresses them: a large result of a gateway with
+`server.compression` (8.2) travels several times smaller.

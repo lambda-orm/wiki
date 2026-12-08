@@ -112,11 +112,22 @@ descrição dá os nomes das entidades e aponta para duas ferramentas, para que 
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  Ele se aplica apenas ao MCP e depois que a consulta foi executada: protege o contexto do modelo. O banco de dados é protegido por
-  `server.maxResponseBytes` e `server.timeout`.
+  **Desde a 8.2.0** `orm_execute` lê uma leitura em streaming e para em `mcp.maxRows + 1` linhas, sem ler o resto:
+  `total` é então o que leu, com `atLeast: true` (o resultado tem pelo menos essas).
+
+  ```json
+  { "rows": [ "…500 rows…" ], "truncated": true, "returned": 500, "total": 501, "atLeast": true,
+    "hint": "The result has more than 500 rows and was cut to 500. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
+  ```
+
+  Uma escrita, uma consulta entre fontes e `orm_execute_script` são cortadas depois de executadas, com seu `total`
+  inteiro. Ele se aplica apenas ao MCP: protege o contexto do modelo. O banco de dados é protegido pelo `maxRows` do
+  [papel](Security.md#roles), `server.maxResponseBytes` e `server.timeout`.
+- **Desde a 8.2.0** uma leitura acima do `maxRows` do papel é `TooManyRowsError` (`isError: true`, com
+  `details: { entity, maxRows }` e como pedir menos).
 - Um erro do λORM (sintaxe, uma entidade desconhecida, uma restrição, um script desabilitado) ou uma ação ou um acesso ausente responde
   `isError: true` com a mensagem, para que o modelo possa lê-la e corrigir a consulta.
-- O erro vem também em `structuredContent`: `{ error, status, code?, message, suggestions? }`, o status e o código do
+- O erro vem também em `structuredContent`: `{ error, status, code?, message, suggestions?, details? }`, o status e o código do
   banco de dados que o REST responderia, e para um nome que não existe os mais próximos.
 
 ## Recursos {#resources}

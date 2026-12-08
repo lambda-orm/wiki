@@ -80,7 +80,7 @@ und wird erneut versucht, während die anderen weiterarbeiten.
 | **Benutzer** | ein Name mit seinen **Rollen**, seinem Kontext und seinen Schlüsseln oder seinem Passwort (oder den Claims eines Tokens); der Client sendet seine Zugangsdaten mit jeder Anfrage |
 | **Rolle** | in einem Schema eine Rolle einer View von λORM (`crm.company`): was sie liest und schreibt; das Gateway fügt ihre Stages und ihre Aktionen hinzu (`script`, `queue`, `stage.import`, `domain.write`, …); die Administration hat eigene Rollen (`roles`, `persist`, …) |
 | **Stage** | ein λORM-Szenario eines Schemas (welche Quellen welche Entitäten enthalten); ausgewählt mit `options.stage` |
-| **Worker** | wo ein Schema läuft: ein eigener Thread oder Prozess |
+| **Worker** | wo ein Schema läuft: ein eigener Thread oder Prozess; seit 8.2.0 mehrere (`runtime.workers`), jede Anfrage an den mit weniger laufenden |
 
 ### Eine Anfrage Schritt für Schritt {#a-request-step-by-step}
 

@@ -92,7 +92,8 @@ Sus filas, 50 por página, **◀ Anterior** y **Siguiente ▶**. Una entidad abs
   condición sobre `p` (`p.price > 18`) y **Aplicar** (o Enter).
 - **Exportar** la página (**CSV**, **JSON**, **XLSX**) o todo (**CSV ∀**, **JSON ∀**, **XLSX ∀**): todas las páginas,
   con su orden y su filtro, hasta 100 000 filas, con las filas leídas hasta el momento y **Cancelar**. El `.xlsx` es un
-  archivo de Excel de verdad (`Orders.xlsx`, `Orders-page-1.csv`).
+  archivo de Excel de verdad (`Orders.xlsx`, `Orders-page-1.csv`). Desde el IDE 1.11.0, con un data-gateway ≥ 8.2,
+  todo llega en una lectura en streaming en lugar de página por página.
 
 Con una credencial que tiene `write` y una entidad con clave primaria, la tabla es además un **backoffice** (desde el
 IDE 1.2.0):

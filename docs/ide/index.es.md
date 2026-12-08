@@ -28,7 +28,7 @@ Viene de dos formas, la misma app y la misma versión:
 | [Explorador](Explorer.md) | el árbol de las conexiones y sus esquemas, su filtro, las pestañas |
 | [Entidades](Entities.md) | la vista de una entidad: propiedades, relaciones, claves, restricciones, sus filas, su diagrama y su historial |
 | [Sources](Sources.md) | la vista de un source: los stages que le envían entidades, el diagrama de su base comparado con el modelo, push, pull y drop solo sobre él |
-| [Consultas](Queries.md) | el editor de consultas, sus sugerencias, datos y opciones, sus acciones, el resultado, el historial |
+| [Consultas](Queries.md) | el editor de consultas, sus sugerencias, datos y opciones, sus acciones, el resultado, resultados grandes, grabar en archivo, el historial |
 | [Asistente de consultas](QueryWizard.md) | una consulta escrita desde un diagrama: tablas, campos, filtro, orden y página |
 | [Diagramas](Diagrams.md) | los diagramas del dominio: guardados, editados, exportados |
 | [Aplicación](Application.md) | los proyectos de la application: sus consultas, scripts, listeners, tareas y funciones, sus formularios, tests y nombres, la ayuda de los editores |

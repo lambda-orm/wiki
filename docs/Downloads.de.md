@@ -15,11 +15,11 @@ IDE (die Desktop-App und die Web-IDE), `dgw` (die Kommandozeile des Gateways), d
 ## Data Gateway {#data-gateway}
 
 Das Gateway ist das Docker-Image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), für
-`linux/amd64`, mit der [λORM CLI](cli/index.md) darin. Jede Version ist ein Tag (`flaviorita/data-gateway:8.1.0`), und `latest` ist die neueste;
+`linux/amd64`, mit der [λORM CLI](cli/index.md) darin. Jede Version ist ein Tag (`flaviorita/data-gateway:8.2.1`), und `latest` ist die neueste;
 lege in einem Deployment eine Version fest. Sein [Änderungsprotokoll](data-gateway/CHANGELOG.md) listet sie auf.
 
 ```sh
-docker pull flaviorita/data-gateway:8.1.0
+docker pull flaviorita/data-gateway:8.2.1
 ```
 
 [Erste Schritte](data-gateway/GettingStarted.md) startet es Schritt für Schritt mit Docker Compose auf einer Datenbank;
@@ -45,7 +45,7 @@ Das Image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), mit denselben Versionen wie die Desktop-App:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.10.0
+docker pull flaviorita/data-gateway-ide:1.13.0
 ```
 
 Es stellt die IDE bereit und erreicht die in `DATA_GATEWAY_IDE_TARGETS` aufgeführten Gateways: [Bereitstellung](ide/Deploying.md#the-web-ide).
@@ -87,13 +87,13 @@ MCP) und denselben Fehlercodes ([Clients](data-gateway/Clients.md)):
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-client</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.lambda-orm:data-gateway-client:0.4.0")
+implementation("io.github.lambda-orm:data-gateway-client:0.5.0")
 ```
 
 Für eine Webanwendung die Komponenten der IDE: [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui)
