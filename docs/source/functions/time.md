@@ -8,7 +8,7 @@
 
 > **time**(`value`): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:247
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:255
 
 ## Parameters
 

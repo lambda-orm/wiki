@@ -6,7 +6,7 @@
 
 # Class: ReleaseConnection
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/release.ts#L4)
+Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/release.ts#L4)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:4](
 
 > **new ReleaseConnection**(`poolService`): `ReleaseConnection`
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/release.ts#L6)
+Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/release.ts#L6)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:6](
 
 > **release**(`connection`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/application/useCases/release.ts#L8)
+Defined in: [packages/lib/src/lib/connection/application/useCases/release.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/application/useCases/release.ts#L8)
 
 #### Parameters
 

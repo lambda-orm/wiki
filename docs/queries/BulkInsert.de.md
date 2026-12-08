@@ -6,6 +6,8 @@ Diese Seite zeigt, wie Sie mit `bulkInsert` viele Datensätze auf einmal einfüg
 
 Die Werte werden immer als Parameter übertragen, nie im Text der Anweisung, daher wird ein Wert mit SQL darin als Text geschrieben. Auf PostgreSQL und SQL Server bleibt jeder Block innerhalb der Parameter, die die Engine annimmt (65535 und 2000); vor `@lambdaorm/lib` 6.1.0 schrieben diese beiden Engines die Werte in die Anweisung.
 
+Seit `@lambdaorm/lib` 7.1.0 werden die Standardwerte, Constraints und Prüfungen der Zeilen einmal für die ganze Liste kompiliert, PostgreSQL fügt die Zeilen mit `unnest` ein (ein Parameter pro Spalte, das Array ihrer Werte) und SQL Server mit `OPENJSON` (die Zeilen als ein JSON-Parameter): 100.000 Zeilen dauern auf PostgreSQL 0,78 s, 10.000 auf SQL Server 0,17 s. Siehe [Performance](../Performance.md#bulk-writes).
+
 ## Masseneinfügung in eine Entität {#bulk-insert-into-one-entity}
 
 Fügt eine Liste von Kategorien ein.

@@ -6,7 +6,7 @@
 
 # Class: StagePush
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/push.ts#L6)
+Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/push.ts#L7)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:6](https://
 
 > **new StagePush**(`executor`, `stageModelService`, `schemaState`, `languages`, `options`, `helper`): `StagePush`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L10)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L11)
 
 #### Parameters
 
@@ -54,13 +54,45 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:1
 
 [`StageActionDDL`](StageActionDDL.md).[`constructor`](StageActionDDL.md#constructor)
 
+## Properties
+
+### recorder()?
+
+> `optional` **recorder**: (`version`, `queries`, `undo`, `files`) => `Promise`\<`void`\>
+
+Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/push.ts#L10)
+
+records a push in the history of the migrations (docs/info/MIGRATIONS.md)
+
+#### Parameters
+
+##### version
+
+`string`
+
+##### queries
+
+[`Query`](Query.md)[]
+
+##### undo
+
+[`Query`](Query.md)[]
+
+##### files
+
+`object`[]
+
+#### Returns
+
+`Promise`\<`void`\>
+
 ## Methods
 
 ### execute()
 
 > **execute**(): `Promise`\<[`ExecuteResult`](../interfaces/ExecuteResult.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/push.ts#L13)
+Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:24](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/push.ts#L24)
 
 #### Returns
 
@@ -72,13 +104,25 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:13](https:/
 
 ***
 
+### plan()
+
+> **plan**(): `Promise`\<\{ `queries`: [`Query`](Query.md)[]; `undo`: [`Query`](Query.md)[]; \}\>
+
+Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:17](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/push.ts#L17)
+
+the DDL and its undo (docs/info/MIGRATIONS.md)
+
+#### Returns
+
+`Promise`\<\{ `queries`: [`Query`](Query.md)[]; `undo`: [`Query`](Query.md)[]; \}\>
+
+***
+
 ### queries()
 
 > **queries**(): `Promise`\<[`Query`](Query.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/push.ts#L8)
-
-The DDL from what the databases have (read like fetch) to the model; orm_state is only a record (L19)
+Defined in: [packages/lib/src/lib/stage/application/useCases/push.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/push.ts#L12)
 
 #### Returns
 
@@ -94,7 +138,7 @@ The DDL from what the databases have (read like fetch) to the model; orm_state i
 
 > **sentence**(): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L19)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:75](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L75)
 
 #### Returns
 
@@ -110,7 +154,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:1
 
 > **sentencesBySource**(): `Promise`\<`object`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L29)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:85](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L85)
 
 The sentences grouped by source, in the stage's order of sources (one script per database) — L19
 

@@ -6,7 +6,7 @@
 
 # Class: ExecutionActionObserver
 
-Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/observer.ts#L5)
+Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/observer.ts#L5)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:5](
 
 > **new ExecutionActionObserver**(`config`, `expressions`): `ExecutionActionObserver`
 
-Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/observer.ts#L6)
+Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/observer.ts#L6)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:6](
 
 > `optional` **condition**: `string`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L24)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:26](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L26)
 
 #### Inherited from
 
@@ -56,7 +56,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:24](https://githu
 
 > **on**: [`SentenceCategory`](../enumerations/SentenceCategory.md)[]
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:23](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L23)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:25](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L25)
 
 #### Inherited from
 
@@ -68,7 +68,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:23](https://githu
 
 > `optional` **transactional**: `boolean`
 
-Defined in: [packages/lib/src/lib/execution/domain/executor.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/executor.ts#L25)
+Defined in: [packages/lib/src/lib/execution/domain/executor.ts:27](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/executor.ts#L27)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [packages/lib/src/lib/execution/domain/executor.ts:25](https://githu
 
 > **after**(`args`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/observer.ts#L16)
+Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/observer.ts#L16)
 
 #### Parameters
 
@@ -102,7 +102,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:16]
 
 > **before**(`args`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/observer.ts#L10)
+Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/observer.ts#L10)
 
 #### Parameters
 
@@ -124,7 +124,7 @@ Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:10]
 
 > **error**(`args`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:22](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/application/services/observer.ts#L22)
+Defined in: [packages/lib/src/lib/execution/application/services/observer.ts:22](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/application/services/observer.ts#L22)
 
 #### Parameters
 

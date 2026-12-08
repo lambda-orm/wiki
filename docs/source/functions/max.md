@@ -8,7 +8,7 @@
 
 > **max**(`value`): `any`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:317
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:357
 
 ## Parameters
 

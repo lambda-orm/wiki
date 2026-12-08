@@ -94,7 +94,8 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
 
 - El namespace es un identificador (`a.b.distance` no es una signature) y libre: no tiene que ser el nombre del
   proyecto, y los elementos de varios proyectos pueden compartirlo. No es el nombre de una entidad (también abstracta),
-  un enum, una vista ni `orm`: `Customers.x` se leería como algo de la entidad.
+  un enum ni `orm`: `Customers.x` se leería como algo de la entidad. Desde `@lambdaorm/base` 6.1.0 puede ser el nombre
+  de una vista (`crm.byName` con una vista `crm`): una consulta no nombra una vista antes de un punto.
 - El nombre de la signature, sin el namespace, es el del elemento.
 - Un nombre aparece una sola vez en la aplicación: `the function geo.distance is defined twice (in the projects Crm and
   Sales)`. Las consultas y los scripts (ambos se ejecutan con `orm.executeQuery`) aparte de las funciones.
@@ -108,7 +109,7 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
 | Clave       | Descripción                                                                                        | Obligatorio |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | La expresión de la consulta; sus variables son sus parámetros.                                     | sí       |
-| signature   | `[namespace.]name(param:type, …)`: su [nombre](#names) y los parámetros del body, con sus tipos. Sin ella la consulta es global por su nombre y sus parámetros se infieren. |          |
+| signature   | `[namespace.]name(param:type, …)[:Entity]`: su [nombre](#names), los parámetros del body con sus tipos y, opcional, su resultado: una entidad del dominio, que se comprueba contra la entidad de la que parte su body. Sin ella la consulta es global por su nombre y sus parámetros se infieren. |          |
 | description | Lo que devuelve la consulta; va al comentario de su tipo.                                          |          |
 
 - Las consultas se compilan al cargar el esquema (`Invalid queries: Crm.byName: …`); con una `signature`, sus
@@ -117,6 +118,28 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
   signature `Crm.byName(name:string)`; `byName` sin namespace o sin signature.
 - `lambdaorm build` escribe `queries.ts`: para cada namespace una clase (`CrmQueries`, `Queries` para las globales) con
   un método por consulta, y los tipos de sus resultados y parámetros. Ver [Consultas tipadas](../usage/TypedQueries.md).
+
+### Una consulta dentro de otra {#a-query-inside-another-query}
+
+Desde `@lambdaorm/lib` 7.1.0 una consulta con signature se llama por su nombre al inicio de otra consulta, con sus
+argumentos, y el resto de la consulta se agrega a su body:
+
+```ts
+// signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
+await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+// runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
+```
+
+- Su body se ejecuta con los argumentos en lugar de sus parámetros (constantes, parámetros de la consulta, campos de un
+  objeto: `person.name`).
+- `filter`, `having` e `include` se agregan a los de su body; `map`, `first`, `last`, `distinct`, `sort` y `page`
+  reemplazan los suyos.
+- Después de ella solo van cláusulas de una lectura: nada se escribe a través de ella. Va al inicio (dentro de otra
+  consulta es un error), y una consulta no puede llamarse a sí misma, ni directamente ni a través de otras.
+- Se expande cuando la consulta se compila, así que se guarda en caché como cualquier otra consulta.
+- Un [script](#scripts) la llama como un valor, en la transacción del script: `count(Crm.byName(name))`;
+  `orm.executeQuery` también funciona dentro de un script.
+- Una consulta o un script no puede tener el nombre de una función.
 
 ## Scripts {#scripts}
 

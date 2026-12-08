@@ -6,7 +6,7 @@
 
 # Class: Sentence
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:52
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:61
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:52
 
 > **new Sentence**(`pos`, `name`, `children`, `entity`, `alias`): `Sentence`
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:61
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:78
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:61
 
 > **action**: [`SentenceAction`](../enumerations/SentenceAction.md)
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:57
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:66
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:57
 
 > **alias**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:56
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:65
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:56
 
 > **children**: `Operand`[]
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:45
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:45
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **columns**: [`Property`](../interfaces/Property.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:53
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:62
 
 ***
 
@@ -92,7 +92,17 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:53
 
 > **constraints**: [`Constraint`](../interfaces/Constraint.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:58
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:67
+
+***
+
+### contextRequired
+
+> **contextRequired**: `Record`\<`string`, `string`\>
+
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:71
+
+the values of the context a filter of the mapping or of the view needs: its variable and the filter (docs/info/CONTEXT.md)
 
 ***
 
@@ -100,7 +110,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:58
 
 > **defaults**: [`Behavior`](../interfaces/Behavior.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:60
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:69
 
 ***
 
@@ -108,7 +118,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:60
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:55
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:64
 
 ***
 
@@ -116,7 +126,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:55
 
 > `optional` **evaluator**: `IEvaluator`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:47
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:47
 
 #### Inherited from
 
@@ -128,7 +138,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > `optional` **id**: `string`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:49
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:49
 
 #### Inherited from
 
@@ -136,11 +146,31 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 ***
 
+### keyParams?
+
+> `optional` **keyParams**: `Record`\<`string`, `string`\>
+
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:75
+
+an update or a delete by key: each property of the primary key and the variable with its value (docs/info/DATA_EVENTS.md)
+
+***
+
+### keyValues?
+
+> `optional` **keyValues**: `Record`\<`string`, `any`\>
+
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:77
+
+an update or a delete by key with a literal (`p.id == 2`): each of those properties and its value (docs/info/VIEWS_AUTHORIZATION.md §5.1)
+
+***
+
 ### name
 
 > **name**: `any`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:43
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:43
 
 #### Inherited from
 
@@ -152,7 +182,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > `optional` **number**: `number`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:48
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:48
 
 #### Inherited from
 
@@ -164,7 +194,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **parameters**: `Parameter`[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:54
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:63
 
 ***
 
@@ -172,7 +202,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:54
 
 > `readonly` **pos**: `Position`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:42
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:42
 
 #### Inherited from
 
@@ -184,7 +214,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > `optional` **returnType**: `Type`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:46
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:46
 
 #### Inherited from
 
@@ -196,7 +226,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > `readonly` **type**: `OperandType`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:44
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:44
 
 #### Inherited from
 
@@ -208,7 +238,17 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **values**: [`Behavior`](../interfaces/Behavior.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:59
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:68
+
+***
+
+### viewCheck?
+
+> `optional` **viewCheck**: [`ViewCheck`](../interfaces/ViewCheck.md)
+
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:73
+
+a write in a view with a filter: the condition its values must meet (docs/info/CONTEXT.md §3)
 
 ## Methods
 
@@ -216,7 +256,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:59
 
 > **eval**(`context`): `any`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:51
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:51
 
 #### Parameters
 
@@ -238,7 +278,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **evalAsync**(`context`): `Promise`\<`any`\>
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:52
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:52
 
 #### Parameters
 
@@ -260,7 +300,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **getCompositeIncludes**(): [`SentenceInclude`](SentenceInclude.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:63
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:80
 
 #### Returns
 
@@ -272,7 +312,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:63
 
 > **getIncludes**(): [`SentenceInclude`](SentenceInclude.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:62
+Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:79
 
 #### Returns
 
@@ -284,7 +324,7 @@ Defined in: packages/base/build/lib/sentence/domain/sentence.d.ts:62
 
 > **isAsync**(): `boolean`
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:53
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:53
 
 #### Returns
 
@@ -300,7 +340,7 @@ Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/oper
 
 > **solve**(`context`): `Promise`\<`any`\>
 
-Defined in: node\_modules/.pnpm/3xpr@5.3.1/node\_modules/3xpr/shared/domain/operand.d.ts:54
+Defined in: node\_modules/.pnpm/3xpr@5.5.0/node\_modules/3xpr/shared/domain/operand.d.ts:54
 
 #### Parameters
 

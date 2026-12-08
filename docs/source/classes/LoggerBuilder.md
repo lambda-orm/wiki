@@ -6,7 +6,7 @@
 
 # Class: LoggerBuilder
 
-Defined in: packages/base/build/lib/shared/infrastructure/loggerBuilder.d.ts:2
+Defined in: packages/base/build/lib/shared/infrastructure/loggerBuilder.d.ts:9
 
 ## Constructors
 
@@ -22,15 +22,22 @@ Defined in: packages/base/build/lib/shared/infrastructure/loggerBuilder.d.ts:2
 
 ### build()
 
-> **build**(`name?`): [`Logger`](Logger.md)
+> **build**(`config?`, `options?`): [`Logger`](Logger.md)
 
-Defined in: packages/base/build/lib/shared/infrastructure/loggerBuilder.d.ts:3
+Defined in: packages/base/build/lib/shared/infrastructure/loggerBuilder.d.ts:14
+
+build() and build('winston') work as before. With the logs of infrastructure.observability (better, the
+resolved ones of ObservabilityConfigService, where OTEL_* override) it builds the logger with its adapters.
 
 #### Parameters
 
-##### name?
+##### config?
 
-`string`
+`string` | [`LogsConfig`](../interfaces/LogsConfig.md)
+
+##### options?
+
+[`LoggerBuildOptions`](../interfaces/LoggerBuildOptions.md)
 
 #### Returns
 

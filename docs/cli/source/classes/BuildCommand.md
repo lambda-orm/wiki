@@ -6,7 +6,7 @@
 
 # Class: BuildCommand
 
-Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/build.ts#L6)
+Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/build.ts#L6)
 
 ## Implements
 
@@ -28,7 +28,7 @@ Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:6](https://git
 
 > **command**: `string` = `'build'`
 
-Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/build.ts#L7)
+Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/build.ts#L7)
 
 string (or array of strings) that executes this command when given on the command line, first string may contain positional args
 
@@ -42,7 +42,7 @@ string (or array of strings) that executes this command when given on the comman
 
 > **describe**: `string` = `'build model, repositories'`
 
-Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/build.ts#L8)
+Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/build.ts#L8)
 
 string used as the description for the command in help text, use `false` for a hidden command
 
@@ -54,9 +54,9 @@ string used as the description for the command in help text, use `false` for a h
 
 ### builder()
 
-> **builder**(`args`): `Argv`\<`object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object`\>
+> **builder**(`args`): `Argv`\<`object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object`\>
 
-Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/build.ts#L10)
+Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/build.ts#L10)
 
 object declaring the options the command accepts, or a function accepting and returning a yargs instance
 
@@ -68,7 +68,7 @@ object declaring the options the command accepts, or a function accepting and re
 
 #### Returns
 
-`Argv`\<`object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object`\>
+`Argv`\<`object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object` & `object`\>
 
 #### Implementation of
 
@@ -80,7 +80,7 @@ object declaring the options the command accepts, or a function accepting and re
 
 > **handler**(`args`): `Promise`\<`void`\>
 
-Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:47](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/cli/src/lib/infrastructure/command/build.ts#L47)
+Defined in: [packages/cli/src/lib/infrastructure/command/build.ts:51](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/cli/src/lib/infrastructure/command/build.ts#L51)
 
 a function which will be passed the parsed argv.
 

@@ -8,7 +8,7 @@
 
 > **columnTypeDifference**(`dialect`, `model`, `database`): \{ `database`: `string`; `model`: `string`; \} \| `undefined`
 
-Defined in: [packages/lib/src/lib/language/application/services/columnType.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/columnType.ts#L10)
+Defined in: [packages/lib/src/lib/language/application/services/columnType.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/columnType.ts#L10)
 
 A model property and a database column (as stage.fetch reads it) compared the way the dialect creates the column, so
 that a type the engine stores as another one is not a difference: MySQL BOOLEAN is TINYINT, Oracle integer is

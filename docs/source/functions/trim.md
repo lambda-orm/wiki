@@ -8,7 +8,7 @@
 
 > **trim**(`value`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:225
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:227
 
 Remove characters
 

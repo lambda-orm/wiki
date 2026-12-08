@@ -6,7 +6,7 @@
 
 # Interface: ExecuteResult
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:67](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L67)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:87](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L87)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:67](https://github.com/l
 
 > **description**: `string`
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:69](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L69)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:89](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L89)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:69](https://github.com/l
 
 > `optional` **error**: `Error`
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:70](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L70)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:90](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L90)
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:70](https://github.com/l
 
 > `optional` **result**: `any`
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:68](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L68)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:88](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L88)

@@ -23,6 +23,18 @@ El [lab de observabilidad](https://github.com/lambda-orm/core/tree/main/packages
 envía los logs, las métricas y las trazas de una consulta sobre PostgreSQL y MySQL a un colector de OpenTelemetry.
 Véase [Observabilidad](../schema/Observability.md).
 
+## Labs de rendimiento {#performance-labs}
+
+Dos labs miden la velocidad de λORM, y cada versión de `@lambdaorm/lib` se mide allí antes de publicarse
+(véase [Rendimiento](../Performance.md#measure-it-yourself)):
+
+- El [lab neondatabase](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/neondatabase):
+  PostgreSQL 17 con la base de datos `employees` de Neon (300 000 empleados, 2.8 millones de salarios): lecturas por
+  clave de a una y en paralelo, páginas de 10 000 y 50 000 empleados con cuatro includes, y una inserción masiva de
+  100 000 filas (`npm run lab:neondatabase:up` y `npm run lab:neondatabase:test` en `packages/lib`).
+- El benchmark del lab de motores: las mismas lecturas, escrituras e inserciones masivas en los seis motores
+  (`npm run lab:engines:bench`).
+
 ## Data Gateway {#data-gateway}
 
 La sección [Data Gateway](../data-gateway/index.md) contiene ejemplos completos de su configuración, de sus API REST, MCP y

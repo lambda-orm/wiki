@@ -6,7 +6,17 @@
 
 # Interface: DmlBuilder
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:3](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L3)
+Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L4)
+
+## Properties
+
+### sanitize?
+
+> `optional` **sanitize**: `boolean`
+
+Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L6)
+
+true: the constants go as "?", for the text of a span (db.query.text) without the values written in the expression
 
 ## Methods
 
@@ -14,7 +24,7 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:3](https:/
 
 > **build**(`sentence`): [`Query`](../classes/Query.md)
 
-Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L4)
+Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L7)
 
 #### Parameters
 
@@ -25,3 +35,23 @@ Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:4](https:/
 #### Returns
 
 [`Query`](../classes/Query.md)
+
+***
+
+### buildExpression()
+
+> **buildExpression**(`operand`): `string`
+
+Defined in: [packages/lib/src/lib/language/domain/ports/DmlBuilder.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/domain/ports/DmlBuilder.ts#L9)
+
+an expression without an entity, in the language of the dialect (the tests of a dialect function)
+
+#### Parameters
+
+##### operand
+
+`Operand`
+
+#### Returns
+
+`string`

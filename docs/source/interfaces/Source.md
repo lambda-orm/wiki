@@ -6,7 +6,7 @@
 
 # Interface: Source
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:127
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:323
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:127
 
 > **connection**: `any`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:131
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:327
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:131
 
 > **dialect**: [`Dialect`](../enumerations/Dialect.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:129
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:325
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:129
 
 > **mapping**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:130
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:326
 
 ***
 
@@ -38,4 +38,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:130
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:128
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:324

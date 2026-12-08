@@ -6,7 +6,7 @@
 
 # Class: ExecutionError
 
-Defined in: [packages/lib/src/lib/connection/domain/errors.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/errors.ts#L8)
+Defined in: [packages/lib/src/lib/connection/domain/errors.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/errors.ts#L8)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/connection/domain/errors.ts:8](https://github.
 
 > **new ExecutionError**(`source`, `entity`, `sentence`, `message`, `data?`, `code?`): `ExecutionError`
 
-Defined in: [packages/lib/src/lib/connection/domain/errors.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/errors.ts#L11)
+Defined in: [packages/lib/src/lib/connection/domain/errors.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/errors.ts#L11)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: [packages/lib/src/lib/connection/domain/errors.ts:11](https://github
 
 > `readonly` `optional` **code**: `string`
 
-Defined in: [packages/lib/src/lib/connection/domain/errors.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/errors.ts#L10)
+Defined in: [packages/lib/src/lib/connection/domain/errors.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/errors.ts#L10)
 
 The database's error code, when the error comes from the database (e.g. Postgres "23505" unique violation)
 

@@ -27,7 +27,7 @@ Orders.map(p => ({ country: p.customer.country.name, orders: count(p.id) })).sor
 ## Limites {#limits}
 
 - **Ordenar e paginar no banco de dados quando possível.** Se o `sort` lê apenas campos da raiz e nada é agrupado, o `sort` e o `page` vão para o banco de dados da raiz (`ORDER BY … LIMIT`) e em memória roda só o `map`, de modo que uma consulta paginada não traz a tabela inteira.
-- **No máximo `maxRows` linhas em memória.** Para ordenar, agrupar ou paginar em memória, o λORM traz no máximo `maxRows` linhas (10.000 por padrão; configurável em `infrastructure.crossSource.maxRows` do esquema ou em `options.maxRows` de `orm.execute`). Se houver mais, a consulta falha com `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. Nunca corta em silêncio, porque um resultado ordenado sobre uma parte das linhas estaria errado.
+- **No máximo `maxRows` linhas em memória.** Para ordenar, agrupar ou paginar em memória, o λORM traz no máximo `maxRows` linhas (10.000 por padrão; configurável em `infrastructure.crossSource.maxRows` do esquema ou em `options.maxRows` de `orm.execute`). Se houver mais, a consulta falha com `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. Nunca corta em silêncio, porque um resultado ordenado sobre uma parte das linhas estaria errado. Desde `@lambdaorm/lib` 7.1.0 `options.maxRows` limita toda leitura, não apenas estas ([Leituras grandes](Select.md#large-reads)).
 - **Não suportado:** `include`, `distinct` ou `first` na mesma consulta geram um `CrossSourceError`.
 
 ## Ver o plano {#see-the-plan}

@@ -6,7 +6,7 @@
 
 # Interface: PropertyMapping
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:86
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:148
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:86
 
 > `optional` **autoIncrement**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:29
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:31
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:29
 
 > `optional` **dbType**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:89
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:151
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:89
 
 > `optional` **default**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:33
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:35
 
 #### Inherited from
 
@@ -50,7 +50,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:33
 
 > `optional` **enum**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:36
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:38
 
 #### Inherited from
 
@@ -58,11 +58,25 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:36
 
 ***
 
+### inheritedFrom?
+
+> `optional` **inheritedFrom**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:51
+
+Filled when the schema is completed: the entity (abstract or not) it comes from, for an inherited property (L53)
+
+#### Inherited from
+
+[`Property`](Property.md).[`inheritedFrom`](Property.md#inheritedfrom)
+
+***
+
 ### key?
 
 > `optional` **key**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:37
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:39
 
 #### Inherited from
 
@@ -74,7 +88,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:37
 
 > `optional` **length**: `number`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:26
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:28
 
 #### Inherited from
 
@@ -86,7 +100,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:26
 
 > **mapping**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:87
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:149
 
 ***
 
@@ -102,11 +116,37 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:24
 
 ***
 
+### pii?
+
+> `optional` **pii**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:27
+
+the kind of data of a person it is (docs/info/MASKING.md §3): email, phone, card, id, name or another one
+
+#### Inherited from
+
+[`Property`](Property.md).[`pii`](Property.md#pii)
+
+***
+
+### precision?
+
+> `optional` **precision**: `number`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:157
+
+read(): the column's precision as the database has it, when its type has one: the digits of a numeric/decimal
+(numeric(10,2) → 10) and the digits of the fraction of a second of a time (timestamptz(3) → 3). A model writes it
+in its dbType
+
+***
+
 ### previousMapping?
 
 > `optional` **previousMapping**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:91
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:161
 
 The column's previous name: push renames it (ALTER … RENAME COLUMN) instead of adding a new one — L20
 
@@ -116,7 +156,7 @@ The column's previous name: push renames it (ALTER … RENAME COLUMN) instead of
 
 > `optional` **primaryKey**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:28
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:30
 
 #### Inherited from
 
@@ -128,7 +168,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:28
 
 > `optional` **readExp**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:31
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:33
 
 #### Inherited from
 
@@ -140,7 +180,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:31
 
 > `optional` **readMappingExp**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:88
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:150
 
 ***
 
@@ -148,7 +188,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:88
 
 > `optional` **readValue**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:34
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:36
 
 #### Inherited from
 
@@ -160,11 +200,21 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:34
 
 > `optional` **required**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:27
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:29
 
 #### Inherited from
 
 [`Property`](Property.md).[`required`](Property.md#required)
+
+***
+
+### scale?
+
+> `optional` **scale**: `number`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:159
+
+read(): the digits after the point of a numeric/decimal (numeric(10,2) → 2)
 
 ***
 
@@ -184,7 +234,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:25
 
 > `optional` **view**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:30
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:32
 
 #### Inherited from
 
@@ -192,11 +242,41 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:30
 
 ***
 
+### viewReadExp?
+
+> `optional` **viewReadExp**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:44
+
+Internal: in the domain of a view (docs/info/VIEWS.md), the readExp of the view that masks this property, applied on
+the value (after the readExp of the domain, if any). Never written in a lambdaORM.yaml.
+
+#### Inherited from
+
+[`Property`](Property.md).[`viewReadExp`](Property.md#viewreadexp)
+
+***
+
+### viewWriteFilter?
+
+> `optional` **viewWriteFilter**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:49
+
+Internal: in the domain of a view.role, the writeExp of the role for this property: a write of it applies also this
+filter of the rows (docs/info/VIEWS_AUTHORIZATION.md §6). Never written in a lambdaORM.yaml.
+
+#### Inherited from
+
+[`Property`](Property.md).[`viewWriteFilter`](Property.md#viewwritefilter)
+
+***
+
 ### writeExp?
 
 > `optional` **writeExp**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:32
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:34
 
 #### Inherited from
 
@@ -208,7 +288,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:32
 
 > `optional` **writeValue**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:35
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:37
 
 #### Inherited from
 

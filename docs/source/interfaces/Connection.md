@@ -6,7 +6,7 @@
 
 # Interface: Connection
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L5)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L5)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:5](https
 
 > **cnx**: `any`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L7)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L7)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:7](https
 
 > **id**: `string`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L6)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L6)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:6](https
 
 > **inTransaction**: `boolean`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L9)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L9)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:9](https
 
 > **maxChunkSizeIdsOnSelect**: `number`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L11)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L11)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:11](http
 
 > **maxChunkSizeOnBulkInsert**: `number`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:12](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L12)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L12)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:12](http
 
 > **maxChunkSizeOnSelect**: `number`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L10)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:10](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L10)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:10](http
 
 > **pool**: `any`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L8)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:8](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L8)
 
 ## Accessors
 
@@ -72,7 +72,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:8](https
 
 > **get** **config**(): [`ConnectionConfig`](ConnectionConfig.md)
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L13)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L13)
 
 ##### Returns
 
@@ -84,7 +84,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:13](http
 
 > **addFk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:45](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L45)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:57](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L57)
 
 #### Parameters
 
@@ -106,7 +106,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:45](http
 
 > **addPk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:43](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L43)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:55](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L55)
 
 #### Parameters
 
@@ -128,7 +128,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:43](http
 
 > **addProperty**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:42](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L42)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:54](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L54)
 
 #### Parameters
 
@@ -150,7 +150,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:42](http
 
 > **addUk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:44](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L44)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:56](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L56)
 
 #### Parameters
 
@@ -172,7 +172,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:44](http
 
 > **alterProperty**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:41](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L41)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:53](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L53)
 
 #### Parameters
 
@@ -194,7 +194,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:41](http
 
 > **beginTransaction**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:32](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L32)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:44](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L44)
 
 #### Returns
 
@@ -206,7 +206,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:32](http
 
 > **bulkDelete**(`_mapping`, `_dialect`, `_query`, `_array`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:26](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L26)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L33)
 
 #### Parameters
 
@@ -234,9 +234,11 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:26](http
 
 ### bulkInsert()
 
-> **bulkInsert**(`mapping`, `dialect`, `query`, `array`): `Promise`\<`any`[]\>
+> **bulkInsert**(`mapping`, `dialect`, `query`, `array`, `context?`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:21](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L21)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L28)
+
+context: the one of who runs it (QueryOptions.context), for a source whose requests carry it (Http forward)
 
 #### Parameters
 
@@ -256,6 +258,10 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:21](http
 
 `any`[]
 
+##### context?
+
+`Record`\<`string`, `any`\>
+
 #### Returns
 
 `Promise`\<`any`[]\>
@@ -266,7 +272,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:21](http
 
 > **bulkMerge**(`mapping`, `dialect`, `query`, `array`): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:28](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L28)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:35](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L35)
 
 #### Parameters
 
@@ -296,7 +302,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:28](http
 
 > **bulkUpdate**(`_mapping`, `_dialect`, `_query`, `_array`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L24)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:31](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L31)
 
 #### Parameters
 
@@ -326,7 +332,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:24](http
 
 > **commit**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L33)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:45](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L45)
 
 #### Returns
 
@@ -338,7 +344,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:33](http
 
 > **createEntity**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:37](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L37)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:49](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L49)
 
 #### Parameters
 
@@ -360,7 +366,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:37](http
 
 > **createFk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:39](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L39)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:51](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L51)
 
 #### Parameters
 
@@ -382,7 +388,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:39](http
 
 > **createIndex**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:40](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L40)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:52](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L52)
 
 #### Parameters
 
@@ -404,7 +410,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:40](http
 
 > **createSequence**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:38](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L38)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:50](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L50)
 
 #### Parameters
 
@@ -422,11 +428,43 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:38](http
 
 ***
 
+### currentSchema()?
+
+> `optional` **currentSchema**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`string` \| `undefined`\>
+
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:67](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L67)
+
+the schema of the database it reads: optional, a connection without it (an adapter of its own) says none
+
+#### Parameters
+
+##### mapping
+
+[`MappingConfigService`](../classes/MappingConfigService.md)
+
+##### dialect
+
+[`DialectService`](DialectService.md)
+
+##### query
+
+[`Query`](../classes/Query.md)
+
+##### data
+
+[`Data`](../classes/Data.md)
+
+#### Returns
+
+`Promise`\<`string` \| `undefined`\>
+
+***
+
 ### delete()
 
 > **delete**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L25)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L32)
 
 #### Parameters
 
@@ -456,7 +494,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:25](http
 
 > **dropEntity**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:47](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L47)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:59](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L59)
 
 #### Parameters
 
@@ -478,7 +516,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:47](http
 
 > **dropFk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:51](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L51)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:63](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L63)
 
 #### Parameters
 
@@ -500,7 +538,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:51](http
 
 > **dropIndex**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:52](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L52)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:64](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L64)
 
 #### Parameters
 
@@ -522,7 +560,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:52](http
 
 > **dropPk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:49](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L49)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:61](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L61)
 
 #### Parameters
 
@@ -544,7 +582,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:49](http
 
 > **dropProperty**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:48](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L48)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:60](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L60)
 
 #### Parameters
 
@@ -566,7 +604,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:48](http
 
 > **dropSequence**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:46](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L46)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:58](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L58)
 
 #### Parameters
 
@@ -588,7 +626,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:46](http
 
 > **dropUk**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:50](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L50)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:62](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L62)
 
 #### Parameters
 
@@ -610,7 +648,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:50](http
 
 > **end**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:14](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L14)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L14)
 
 #### Returns
 
@@ -618,11 +656,44 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:14](http
 
 ***
 
+### evaluate()
+
+> **evaluate**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
+
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:41](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L41)
+
+the value of an expression without an entity (the selectExpression of the dialect, docs/info/APPLICATION.md): what
+the tests of a dialect function run
+
+#### Parameters
+
+##### mapping
+
+[`MappingConfigService`](../classes/MappingConfigService.md)
+
+##### dialect
+
+[`DialectService`](DialectService.md)
+
+##### query
+
+[`Query`](../classes/Query.md)
+
+##### data
+
+[`Data`](../classes/Data.md)
+
+#### Returns
+
+`Promise`\<`any`\>
+
+***
+
 ### execute()
 
 > **execute**(`query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L29)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:36](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L36)
 
 #### Parameters
 
@@ -640,7 +711,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:29](http
 
 > **executeDDL**(`query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:30](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L30)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:42](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L42)
 
 #### Parameters
 
@@ -658,7 +729,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:30](http
 
 > **executeSentence**(`sentence`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:31](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L31)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:43](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L43)
 
 #### Parameters
 
@@ -676,7 +747,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:31](http
 
 > **foreignKeys**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:58](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L58)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:72](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L72)
 
 #### Parameters
 
@@ -706,7 +777,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:58](http
 
 > **indexes**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:61](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L61)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:75](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L75)
 
 #### Parameters
 
@@ -736,7 +807,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:61](http
 
 > **insert**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L19)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:25](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L25)
 
 #### Parameters
 
@@ -766,7 +837,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:19](http
 
 > **insertConditional**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:20](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L20)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:26](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L26)
 
 #### Parameters
 
@@ -796,7 +867,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:20](http
 
 > **merge**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L27)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:34](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L34)
 
 #### Parameters
 
@@ -826,7 +897,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:27](http
 
 > **objects**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:53](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L53)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:65](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L65)
 
 #### Parameters
 
@@ -856,7 +927,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:53](http
 
 > **partitions**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:56](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L56)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:70](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L70)
 
 #### Parameters
 
@@ -886,7 +957,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:56](http
 
 > **primaryKeys**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:59](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L59)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:73](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L73)
 
 #### Parameters
 
@@ -916,7 +987,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:59](http
 
 > **rollback**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:34](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L34)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:46](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L46)
 
 #### Returns
 
@@ -928,7 +999,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:34](http
 
 > **select**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:18](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L18)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:18](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L18)
 
 #### Parameters
 
@@ -954,11 +1025,49 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:18](http
 
 ***
 
+### selectStream()?
+
+> `optional` **selectStream**(`mapping`, `dialect`, `query`, `data`, `batchSize`): `AsyncIterable`\<`any`[]\>
+
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:24](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L24)
+
+the rows of a read in batches of at most batchSize, with a cursor of the database (PF9 of
+docs/roadmap/PERFORMANCE.md): the memory of a batch, not of the whole result. Stopping the iteration closes the
+cursor. Without one, the adapter reads everything and gives it in batches
+
+#### Parameters
+
+##### mapping
+
+[`MappingConfigService`](../classes/MappingConfigService.md)
+
+##### dialect
+
+[`DialectService`](DialectService.md)
+
+##### query
+
+[`Query`](../classes/Query.md)
+
+##### data
+
+[`Data`](../classes/Data.md)
+
+##### batchSize
+
+`number`
+
+#### Returns
+
+`AsyncIterable`\<`any`[]\>
+
+***
+
 ### sequences()
 
 > **sequences**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:57](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L57)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:71](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L71)
 
 #### Parameters
 
@@ -988,7 +1097,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:57](http
 
 > **tables**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:54](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L54)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:68](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L68)
 
 #### Parameters
 
@@ -1018,7 +1127,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:54](http
 
 > **truncateEntity**(`_mapping`, `query`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:36](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L36)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:48](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L48)
 
 #### Parameters
 
@@ -1040,7 +1149,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:36](http
 
 > **uniqueKeys**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:60](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L60)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:74](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L74)
 
 #### Parameters
 
@@ -1070,7 +1179,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:60](http
 
 > **update**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`number`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:22](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L22)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:29](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L29)
 
 #### Parameters
 
@@ -1100,7 +1209,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:22](http
 
 > **upsert**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:23](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L23)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:30](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L30)
 
 #### Parameters
 
@@ -1130,7 +1239,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:23](http
 
 > **views**(`mapping`, `dialect`, `query`, `data`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:55](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L55)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:69](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L69)
 
 #### Parameters
 
@@ -1160,7 +1269,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:55](http
 
 > **writeDate**(`value`, `mapping`, `dialect`): `any`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L15)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L15)
 
 #### Parameters
 
@@ -1186,7 +1295,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:15](http
 
 > **writeTime**(`value`, `mapping`, `dialect`): `any`
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connection.ts#L16)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connection.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connection.ts#L16)
 
 #### Parameters
 

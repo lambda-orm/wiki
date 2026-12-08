@@ -106,6 +106,16 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:34
 
 ***
 
+### currentSchema
+
+> **currentSchema**: `"currentSchema"`
+
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:51
+
+the schema of the database a source reads (its connection's: search_path, the database, the user)
+
+***
+
 ### delete
 
 > **delete**: `"delete"`
@@ -174,7 +184,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:46
 
 > **foreignKeys**: `"foreignKeys"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:56
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:58
 
 ***
 
@@ -182,7 +192,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:56
 
 > **indexes**: `"indexes"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:53
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:55
 
 ***
 
@@ -222,7 +232,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:49
 
 > **partitions**: `"partitions"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:57
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:59
 
 ***
 
@@ -230,7 +240,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:57
 
 > **primaryKeys**: `"primaryKeys"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:54
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:56
 
 ***
 
@@ -246,7 +256,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:22
 
 > **sequences**: `"sequences"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:52
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:54
 
 ***
 
@@ -254,7 +264,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:52
 
 > **tables**: `"tables"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:50
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:52
 
 ***
 
@@ -278,7 +288,7 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:21
 
 > **uniqueKeys**: `"uniqueKeys"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:55
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:57
 
 ***
 
@@ -302,4 +312,4 @@ Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:28
 
 > **views**: `"views"`
 
-Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:51
+Defined in: packages/base/build/lib/schema/domain/sentence.d.ts:53

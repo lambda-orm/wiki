@@ -6,7 +6,7 @@
 
 # Interface: Dependent
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:49
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:81
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:49
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:50
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:82
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:50
 
 > **relation**: [`Relation`](Relation.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:51
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:83

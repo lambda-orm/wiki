@@ -6,15 +6,15 @@
 
 # Class: LoadSchema
 
-Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:8
+Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:11
 
 ## Constructors
 
 ### Constructor
 
-> **new LoadSchema**(`source`, `domain`, `mapping`, `stage`, `view`, `helper`): `LoadSchema`
+> **new LoadSchema**(`source`, `domain`, `mapping`, `stage`, `view`, `helper`, `observability?`, `views?`, `functions?`): `LoadSchema`
 
-Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:15
+Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:22
 
 #### Parameters
 
@@ -42,6 +42,20 @@ Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:15
 
 [`OrmBaseH3lp`](OrmBaseH3lp.md)
 
+##### observability?
+
+[`ObservabilityValidator`](ObservabilityValidator.md)
+
+##### views?
+
+[`ViewValidator`](ViewValidator.md)
+
+##### functions?
+
+[`AppFunctionRegistry`](AppFunctionRegistry.md)
+
+the functions of the projects: registered in 3xpr before the validators compile expressions that may call them
+
 #### Returns
 
 `LoadSchema`
@@ -50,15 +64,21 @@ Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:15
 
 ### load()
 
-> **load**(`source`): [`Schema`](../interfaces/Schema.md)
+> **load**(`source`, `original?`): [`Schema`](../interfaces/Schema.md)
 
-Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:16
+Defined in: packages/base/build/lib/schema/application/useCases/load.d.ts:26
+
+original: the entities as written (with the abstract ones, which the loaded domain doesn't keep), for the views
 
 #### Parameters
 
 ##### source
 
 [`Schema`](../interfaces/Schema.md)
+
+##### original?
+
+[`Entity`](../interfaces/Entity.md)[]
 
 #### Returns
 

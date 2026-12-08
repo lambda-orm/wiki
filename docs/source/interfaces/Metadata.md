@@ -6,7 +6,7 @@
 
 # Interface: Metadata
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:18
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:23
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:18
 
 > `optional` **alias**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:34
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:50
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:34
 
 > `optional` **children**: `Metadata`[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:22
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:27
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:22
 
 > **classtype**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:19
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:24
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:19
 
 > `optional` **clause**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:33
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:49
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:33
 
 > `optional` **columns**: [`Property`](Property.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:26
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:31
 
 ***
 
@@ -54,7 +54,17 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:26
 
 > `optional` **constraints**: [`Constraint`](Constraint.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:29
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:34
+
+***
+
+### contextRequired?
+
+> `optional` **contextRequired**: `Record`\<`string`, `string`\>
+
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:38
+
+the values of the context its filters need (docs/info/CONTEXT.md)
 
 ***
 
@@ -62,7 +72,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:29
 
 > `optional` **defaults**: [`Behavior`](Behavior.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:31
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:36
 
 ***
 
@@ -70,7 +80,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:31
 
 > `optional` **entity**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:25
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:30
 
 ***
 
@@ -78,7 +88,23 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:25
 
 > `optional` **isRoot**: `boolean`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:35
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:51
+
+***
+
+### keyParams?
+
+> `optional` **keyParams**: `Record`\<`string`, `string`\>
+
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:46
+
+***
+
+### keyValues?
+
+> `optional` **keyValues**: `Record`\<`string`, `any`\>
+
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:47
 
 ***
 
@@ -86,7 +112,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:35
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:21
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:26
 
 ***
 
@@ -94,7 +120,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:21
 
 > `optional` **number**: `number`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:36
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:52
 
 ***
 
@@ -102,7 +128,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:36
 
 > `optional` **parameters**: `Parameter`[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:28
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:33
 
 ***
 
@@ -110,7 +136,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:28
 
 > **pos**: `Position`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:20
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:25
 
 ***
 
@@ -118,7 +144,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:20
 
 > `optional` **property**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:27
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:32
 
 ***
 
@@ -126,7 +152,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:27
 
 > `optional` **relation**: [`Relation`](Relation.md)
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:32
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:48
 
 ***
 
@@ -134,7 +160,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:32
 
 > `optional` **returnType**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:24
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:29
 
 ***
 
@@ -142,7 +168,7 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:24
 
 > **type**: `string`
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:23
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:28
 
 ***
 
@@ -150,4 +176,30 @@ Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:23
 
 > `optional` **values**: [`Behavior`](Behavior.md)[]
 
-Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:30
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:35
+
+***
+
+### viewCheck?
+
+> `optional` **viewCheck**: `object`
+
+Defined in: packages/base/build/lib/sentence/domain/metadata.d.ts:40
+
+a write in a view with a filter: the condition its values must meet
+
+#### condition
+
+> **condition**: `string`
+
+#### entity
+
+> **entity**: `string`
+
+#### role?
+
+> `optional` **role**: `string`
+
+#### view
+
+> **view**: `string`

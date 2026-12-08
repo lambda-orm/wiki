@@ -6,7 +6,7 @@
 
 # Class: NotImplemented
 
-Defined in: packages/base/build/lib/shared/domain/error.d.ts:7
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:15
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: packages/base/build/lib/shared/domain/error.d.ts:7
 
 > **new NotImplemented**(`message`): `NotImplemented`
 
-Defined in: packages/base/build/lib/shared/domain/error.d.ts:8
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:16
 
 #### Parameters
 

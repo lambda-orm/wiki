@@ -6,7 +6,7 @@
 
 # Class: ValidationError
 
-Defined in: [packages/lib/src/lib/execution/domain/errors.ts:1](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/errors.ts#L1)
+Defined in: [packages/lib/src/lib/execution/domain/errors.ts:1](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/errors.ts#L1)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/execution/domain/errors.ts:1](https://github.c
 
 > **new ValidationError**(`source`, `entity`, `expression`, `sentence`, `message`, `data?`): `ValidationError`
 
-Defined in: [packages/lib/src/lib/execution/domain/errors.ts:2](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/errors.ts#L2)
+Defined in: [packages/lib/src/lib/execution/domain/errors.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/errors.ts#L5)
 
 #### Parameters
 
@@ -55,6 +55,24 @@ Defined in: [packages/lib/src/lib/execution/domain/errors.ts:2](https://github.c
 `Error.constructor`
 
 ## Properties
+
+### constraint
+
+> `readonly` **constraint**: `string`
+
+Defined in: [packages/lib/src/lib/execution/domain/errors.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/errors.ts#L4)
+
+***
+
+### entity
+
+> `readonly` **entity**: `string`
+
+Defined in: [packages/lib/src/lib/execution/domain/errors.ts:3](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/errors.ts#L3)
+
+the entity and the message of the constraint, without the data (they can go in a metric or a span)
+
+***
 
 ### message
 

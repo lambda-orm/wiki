@@ -12,6 +12,10 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 - `DomainConfigServiceBase`\<[`Entity`](../interfaces/Entity.md), [`Property`](../interfaces/Property.md)\>
 
+## Extended by
+
+- [`ViewDomainConfigService`](ViewDomainConfigService.md)
+
 ## Constructors
 
 ### Constructor
@@ -94,7 +98,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 > **getAutoIncrement**(`entityName`): [`Property`](../interfaces/Property.md) \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:11
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:13
 
 #### Parameters
 
@@ -160,7 +164,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 > **getFieldIds**(`entityName`): [`Property`](../interfaces/Property.md)[] \| `undefined`
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:12
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:14
 
 #### Parameters
 
@@ -230,7 +234,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 > **getRelation**(`entity`, `relation`): [`RelationInfo`](../interfaces/RelationInfo.md)
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:44
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:56
 
 #### Parameters
 
@@ -249,6 +253,34 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 #### Inherited from
 
 `DomainConfigServiceBase.getRelation`
+
+***
+
+### getWriteProperty()
+
+> **getWriteProperty**(`entityName`, `name`): [`Property`](../interfaces/Property.md)
+
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:12
+
+a property a write names: one of the entity, or one its view hides and an insert writes with its default
+
+#### Parameters
+
+##### entityName
+
+`string`
+
+##### name
+
+`string`
+
+#### Returns
+
+[`Property`](../interfaces/Property.md)
+
+#### Inherited from
+
+`DomainConfigServiceBase.getWriteProperty`
 
 ***
 
@@ -278,7 +310,7 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 > **listEntities**(): `string`[]
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:13
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:15
 
 #### Returns
 
@@ -290,11 +322,69 @@ Defined in: packages/base/build/lib/schema/application/services/config/domainCon
 
 ***
 
+### memberSuggestions()
+
+> **memberSuggestions**(`name`, `entity`): `object`[]
+
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:51
+
+the closest properties and relations of an entity to a name, as data (L41)
+
+#### Parameters
+
+##### name
+
+`string`
+
+##### entity
+
+[`Entity`](../interfaces/Entity.md)
+
+#### Returns
+
+`object`[]
+
+#### Inherited from
+
+`DomainConfigServiceBase.memberSuggestions`
+
+***
+
+### notMember()
+
+> **notMember**(`name`, `entity`, `via?`): `string`
+
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:55
+
+#### Parameters
+
+##### name
+
+`string`
+
+##### entity
+
+[`Entity`](../interfaces/Entity.md)
+
+##### via?
+
+`string`
+
+#### Returns
+
+`string`
+
+#### Inherited from
+
+`DomainConfigServiceBase.notMember`
+
+***
+
 ### sortByDependencies()
 
 > **sortByDependencies**(`entities?`): `string`[]
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:25
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:27
 
 Sort a list of entities according to their dependencies
 
@@ -322,7 +412,7 @@ returns the sorted entities
 
 > **sortByRelations**(`mainEntities`, `allEntities`): `string`[]
 
-Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:19
+Defined in: packages/base/build/lib/schema/application/services/config/domainConfigServiceBase.d.ts:21
 
 Sort a list of entities according to their relationships
 

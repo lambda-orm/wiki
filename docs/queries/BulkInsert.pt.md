@@ -6,6 +6,8 @@ Esta página mostra como inserir muitos registros de uma só vez com `bulkInsert
 
 Os valores sempre viajam como parâmetros, nunca dentro do texto da sentença, assim um valor com SQL dentro é gravado como texto. No PostgreSQL e no SQL Server cada lote fica dentro dos parâmetros que o mecanismo aceita (65535 e 2000); antes de `@lambdaorm/lib` 6.1.0 esses dois mecanismos escreviam os valores na sentença.
 
+Desde `@lambdaorm/lib` 7.1.0 os valores padrão, as restrições e as verificações das linhas são compilados uma vez para a lista inteira, o PostgreSQL insere as linhas com `unnest` (um parâmetro por coluna, o array dos seus valores) e o SQL Server com `OPENJSON` (as linhas como um único parâmetro JSON): 100.000 linhas levam 0,78 s no PostgreSQL, 10.000 levam 0,17 s no SQL Server. Veja [Desempenho](../Performance.md#bulk-writes).
+
 ## Inserção em massa em uma entidade {#bulk-insert-into-one-entity}
 
 Insere uma lista de categorias.

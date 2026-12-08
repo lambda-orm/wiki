@@ -6,28 +6,12 @@
 
 # Interface: ApplicationSchema
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:181
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:603
 
 ## Properties
 
-### end?
+### projects?
 
-> `optional` **end**: [`TaskConfig`](TaskConfig.md)[]
+> `optional` **projects**: [`AppProjectRef`](AppProjectRef.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:184
-
-***
-
-### listeners?
-
-> `optional` **listeners**: [`ListenerConfig`](ListenerConfig.md)[]
-
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:183
-
-***
-
-### start?
-
-> `optional` **start**: [`TaskConfig`](TaskConfig.md)[]
-
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:182
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:604

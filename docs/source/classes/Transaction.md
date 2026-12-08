@@ -6,7 +6,7 @@
 
 # Class: Transaction
 
-Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/transaction.ts#L5)
+Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/transaction.ts#L5)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:5](https://git
 
 > **new Transaction**(`queryExecutor`, `ofStage?`): `Transaction`
 
-Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/transaction.ts#L11)
+Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/transaction.ts#L11)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ the executor of another stage, on the same connections (a transaction can span s
 
 > **get** **options**(): [`QueryOptions`](../interfaces/QueryOptions.md)
 
-Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/transaction.ts#L27)
+Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:27](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/transaction.ts#L27)
 
 ##### Returns
 
@@ -54,7 +54,7 @@ Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:27](https://gi
 
 > **close**(): `void`
 
-Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:23](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/transaction.ts#L23)
+Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:23](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/transaction.ts#L23)
 
 After the commit or the rollback: any later execution fails.
 
@@ -68,7 +68,7 @@ After the commit or the rollback: any later execution fails.
 
 > **execute**(`query`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/execution/domain/transaction.ts#L16)
+Defined in: [packages/lib/src/lib/execution/domain/transaction.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/execution/domain/transaction.ts#L16)
 
 Executes on the transaction's stage, or on the stage of `options` when it is another one.
 

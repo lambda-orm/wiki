@@ -6,7 +6,7 @@
 
 # Class: DialectServiceImpl
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:3](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L3)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L5)
 
 ## Implements
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **new DialectServiceImpl**(`name`, `data`): `DialectServiceImpl`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L15)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:17](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L17)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **format**: [`DialectFormat`](../interfaces/DialectFormat.md)
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L5)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L7)
 
 #### Implementation of
 
@@ -52,7 +52,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **name**: `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L4)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L6)
 
 #### Implementation of
 
@@ -66,7 +66,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **get** **solveComposite**(): `boolean`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:77](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L77)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:97](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L97)
 
 ##### Returns
 
@@ -78,11 +78,83 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 ## Methods
 
+### appFunction()
+
+> **appFunction**(`name`): [`AppFlatFunction`](../interfaces/AppFlatFunction.md) \| `undefined`
+
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:85](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L85)
+
+a dialect function of the projects by its flat call (<name>__flat), as the expander leaves it in a query
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+[`AppFlatFunction`](../interfaces/AppFlatFunction.md) \| `undefined`
+
+#### Implementation of
+
+[`DialectService`](../interfaces/DialectService.md).[`appFunction`](../interfaces/DialectService.md#appfunction)
+
+***
+
+### appFunctionBase()
+
+> **appFunctionBase**(`name`): `Operand` \| `undefined`
+
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:93](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L93)
+
+the base of a dialect function of the projects, compiled: a new operand each time
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+`Operand` \| `undefined`
+
+#### Implementation of
+
+[`DialectService`](../interfaces/DialectService.md).[`appFunctionBase`](../interfaces/DialectService.md#appfunctionbase)
+
+***
+
+### appFunctionBlocked()
+
+> **appFunctionBlocked**(`name`): `string` \| `undefined`
+
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:89](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L89)
+
+why a function of the projects can't be used on this dialect (its tests): undefined when it can
+
+#### Parameters
+
+##### name
+
+`string`
+
+#### Returns
+
+`string` \| `undefined`
+
+#### Implementation of
+
+[`DialectService`](../interfaces/DialectService.md).[`appFunctionBlocked`](../interfaces/DialectService.md#appfunctionblocked)
+
+***
+
 ### dbType()
 
 > **dbType**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:109](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L109)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:135](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L135)
 
 #### Parameters
 
@@ -104,7 +176,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **ddl**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:105](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L105)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:131](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L131)
 
 #### Parameters
 
@@ -126,7 +198,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **delimiter**(`name`, `force?`, `excludeUnderscore?`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:121](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L121)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:147](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L147)
 
 #### Parameters
 
@@ -156,7 +228,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **dml**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:97](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L97)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:123](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L123)
 
 #### Parameters
 
@@ -178,7 +250,9 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **function**(`name`): `any`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:89](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L89)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:114](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L114)
+
+the template of a function; a function the YAML of the dialect cancels (null) is one it doesn't have
 
 #### Parameters
 
@@ -200,7 +274,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **getFunctionMetadata**(`name`): `string` \| `null`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:150](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L150)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:176](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L176)
 
 #### Parameters
 
@@ -222,7 +296,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **getOperatorMetadata**(`name`, `operands`): `string` \| `null`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:138](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L138)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:164](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L164)
 
 #### Parameters
 
@@ -248,7 +322,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **isReservedWord**(`name`): `boolean`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:81](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L81)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:101](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L101)
 
 #### Parameters
 
@@ -270,7 +344,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **operator**(`name`, `operands`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:85](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L85)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:105](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L105)
 
 #### Parameters
 
@@ -296,7 +370,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **other**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:101](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L101)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:127](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L127)
 
 #### Parameters
 
@@ -318,7 +392,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **string**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:133](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L133)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:159](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L159)
 
 #### Parameters
 
@@ -340,7 +414,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **support**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:93](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L93)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:119](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L119)
 
 #### Parameters
 
@@ -362,7 +436,7 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 
 > **type**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:113](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/language/application/services/dialectService.ts#L113)
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:139](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L139)
 
 #### Parameters
 
@@ -377,3 +451,27 @@ Defined in: [packages/lib/src/lib/language/application/services/dialectService.t
 #### Implementation of
 
 [`DialectService`](../interfaces/DialectService.md).[`type`](../interfaces/DialectService.md#type)
+
+***
+
+### useAppFunctions()
+
+> **useAppFunctions**(`functions?`): `void`
+
+Defined in: [packages/lib/src/lib/language/application/services/dialectService.ts:81](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/language/application/services/dialectService.ts#L81)
+
+the functions of the projects of the schema of its Orm (docs/info/APPLICATION.md)
+
+#### Parameters
+
+##### functions?
+
+[`AppFunctionRegistry`](AppFunctionRegistry.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`DialectService`](../interfaces/DialectService.md).[`useAppFunctions`](../interfaces/DialectService.md#useappfunctions)

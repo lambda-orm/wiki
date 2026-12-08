@@ -6,7 +6,7 @@
 
 # Abstract Class: StageActionDML
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L7)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L7)
 
 ## Extended by
 
@@ -20,7 +20,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:7
 
 > **new StageActionDML**(`stageMappingService`, `domain`, `expressionFacade`, `executor`, `options`): `StageActionDML`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L15)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L15)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:1
 
 > **queries**(): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L33)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L33)
 
 #### Returns
 
@@ -66,7 +66,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:3
 
 > **sentence**(): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L24)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:24](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L24)
 
 #### Returns
 

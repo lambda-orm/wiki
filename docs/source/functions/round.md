@@ -8,7 +8,7 @@
 
 > **round**(`value`, `decimals`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:192
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:194
 
 Get rounded value
 

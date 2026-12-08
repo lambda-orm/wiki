@@ -6,7 +6,7 @@
 
 # Class: Include
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:57](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L57)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:77](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L77)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:57](https://github.com/l
 
 > **new Include**(`name`, `query`, `relation`): `Include`
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:61](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L61)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:81](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L81)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:61](https://github.com/l
 
 > **name**: `string`
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:58](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L58)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:78](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L78)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:58](https://github.com/l
 
 > **query**: [`Query`](Query.md)
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:59](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L59)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:79](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L79)
 
 ***
 
@@ -56,4 +56,4 @@ Defined in: [packages/lib/src/lib/query/domain/query.ts:59](https://github.com/l
 
 > **relation**: [`Relation`](../interfaces/Relation.md)
 
-Defined in: [packages/lib/src/lib/query/domain/query.ts:60](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/query/domain/query.ts#L60)
+Defined in: [packages/lib/src/lib/query/domain/query.ts:80](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/query/domain/query.ts#L80)

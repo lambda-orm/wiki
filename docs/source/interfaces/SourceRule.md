@@ -6,7 +6,7 @@
 
 # Interface: SourceRule
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:133
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:329
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:133
 
 > `optional` **condition**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:135
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:331
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:135
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:134
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:330

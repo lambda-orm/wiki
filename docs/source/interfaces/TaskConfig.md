@@ -6,7 +6,11 @@
 
 # Interface: TaskConfig
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:155
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:356
+
+## Extended by
+
+- [`AppTask`](AppTask.md)
 
 ## Properties
 
@@ -14,7 +18,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:155
 
 > `optional` **condition**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:157
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:358
 
 ***
 
@@ -22,7 +26,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:157
 
 > **expression**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:158
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:359
 
 ***
 
@@ -30,4 +34,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:158
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:156
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:357

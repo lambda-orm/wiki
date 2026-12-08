@@ -6,7 +6,7 @@
 
 # Class: OperandFacade
 
-Defined in: [packages/lib/src/lib/operand/application/facade.ts:10](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/operand/application/facade.ts#L10)
+Defined in: [packages/lib/src/lib/operand/application/facade.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/operand/application/facade.ts#L11)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/operand/application/facade.ts:10](https://gith
 
 > **new OperandFacade**(`expressions`, `schemaState`, `cache`, `operandSerializer`, `operandHelper`, `helper`): `OperandFacade`
 
-Defined in: [packages/lib/src/lib/operand/application/facade.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/operand/application/facade.ts#L13)
+Defined in: [packages/lib/src/lib/operand/application/facade.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/operand/application/facade.ts#L14)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/lib/src/lib/operand/application/facade.ts:13](https://gith
 
 > **build**(`expression`): `Operand`
 
-Defined in: [packages/lib/src/lib/operand/application/facade.ts:27](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/operand/application/facade.ts#L27)
+Defined in: [packages/lib/src/lib/operand/application/facade.ts:28](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/operand/application/facade.ts#L28)
 
 #### Parameters
 
@@ -70,7 +70,7 @@ Defined in: [packages/lib/src/lib/operand/application/facade.ts:27](https://gith
 
 > **getClauses**(`operand`): `any`
 
-Defined in: [packages/lib/src/lib/operand/application/facade.ts:35](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/operand/application/facade.ts#L35)
+Defined in: [packages/lib/src/lib/operand/application/facade.ts:36](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/operand/application/facade.ts#L36)
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: [packages/lib/src/lib/operand/application/facade.ts:35](https://gith
 
 > **normalize**(`expression`): `string`
 
-Defined in: [packages/lib/src/lib/operand/application/facade.ts:31](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/operand/application/facade.ts#L31)
+Defined in: [packages/lib/src/lib/operand/application/facade.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/operand/application/facade.ts#L32)
 
 #### Parameters
 

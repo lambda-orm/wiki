@@ -8,7 +8,7 @@
 
 > **weekday**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:259
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:267
 
 ## Parameters
 

@@ -16,15 +16,19 @@ Defined in: packages/base/build/lib/shared/domain/error.d.ts:1
 
 ### Constructor
 
-> **new SintaxisError**(`message`): `SintaxisError`
+> **new SintaxisError**(`message`, `suggestions?`): `SintaxisError`
 
-Defined in: packages/base/build/lib/shared/domain/error.d.ts:2
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:7
 
 #### Parameters
 
 ##### message
 
 `string`
+
+##### suggestions?
+
+`object`[]
 
 #### Returns
 
@@ -69,6 +73,24 @@ Defined in: node\_modules/.pnpm/typescript@5.8.3/node\_modules/typescript/lib/li
 #### Inherited from
 
 `Error.stack`
+
+***
+
+### suggestions?
+
+> `readonly` `optional` **suggestions**: `object`[]
+
+Defined in: packages/base/build/lib/shared/domain/error.d.ts:3
+
+the names of the query that don't exist, with the closest ones (L41)
+
+#### didYouMean
+
+> **didYouMean**: `string`[]
+
+#### name
+
+> **name**: `string`
 
 ***
 

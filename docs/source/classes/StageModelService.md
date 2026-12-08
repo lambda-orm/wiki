@@ -6,7 +6,7 @@
 
 # Class: StageModelService
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:50](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L50)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:72](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L72)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:50]
 
 > **new StageModelService**(`schemaState`, `helper`): `StageModelService`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L7)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L9)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:7](
 
 > **get** **schemaDirPath**(): `string`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L9)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L11)
 
 ##### Returns
 
@@ -56,13 +56,62 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](
 
 `StageStateService.schemaDirPath`
 
+***
+
+### stateDirPath
+
+#### Get Signature
+
+> **get** **stateDirPath**(): `string`
+
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L16)
+
+the folder of the state (paths.state): relative to the schema, or as it is when it is absolute
+
+##### Returns
+
+`string`
+
+#### Inherited from
+
+`StageStateService.stateDirPath`
+
 ## Methods
+
+### collect()
+
+> **collect**\<`T`\>(`run`): `Promise`\<\{ `ddl`: [`SchemaChangeDdl`](../interfaces/SchemaChangeDdl.md)[]; `result`: `T`; \}\>
+
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:85](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L85)
+
+runs a stage command and gives back what it wrote in orm_state
+
+#### Type Parameters
+
+##### T
+
+`T`
+
+#### Parameters
+
+##### run
+
+() => `Promise`\<`T`\>
+
+#### Returns
+
+`Promise`\<\{ `ddl`: [`SchemaChangeDdl`](../interfaces/SchemaChangeDdl.md)[]; `result`: `T`; \}\>
+
+***
 
 ### ddl()
 
-> **ddl**(`action`, `queries`): `Promise`\<`void`\>
+> **ddl**(`action`, `queries`, `undo?`, `version?`): `Promise`\<[`SchemaChangeDdl`](../interfaces/SchemaChangeDdl.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:59](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L59)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:95](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L95)
+
+writes the DDL of a stage command per source (V<version>__<action>), and its undo (U<version>__<action>) when it
+has one (docs/info/MIGRATIONS.md); version: the one of the migration, the time by default
 
 #### Parameters
 
@@ -74,9 +123,17 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:59]
 
 [`Query`](Query.md)[]
 
+##### undo?
+
+[`Query`](Query.md)[] = `[]`
+
+##### version?
+
+`string` = `...`
+
 #### Returns
 
-`Promise`\<`void`\>
+`Promise`\<[`SchemaChangeDdl`](../interfaces/SchemaChangeDdl.md)[]\>
 
 ***
 
@@ -84,7 +141,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:59]
 
 > **get**(`name`): `Promise`\<[`ModelConfig`](../interfaces/ModelConfig.md)\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L13)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:21](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L21)
 
 #### Parameters
 
@@ -106,7 +163,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:13]
 
 > **getFile**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:55](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L55)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:77](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L77)
 
 #### Parameters
 
@@ -124,11 +181,25 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:55]
 
 ***
 
+### getSequential()
+
+> **getSequential**(): `string`
+
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:130](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L130)
+
+the version of a migration: the time, yyMMddHHmmss
+
+#### Returns
+
+`string`
+
+***
+
 ### remove()
 
 > **remove**(`name`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:30](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L30)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:38](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L38)
 
 #### Parameters
 
@@ -150,7 +221,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:30]
 
 > **update**(`name`, `data`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L25)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L33)
 
 #### Parameters
 

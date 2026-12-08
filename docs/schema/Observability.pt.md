@@ -51,7 +51,9 @@ nenhuma chave para eles no esquema.
   condições sobre a sentença (`entity`, `action`, `write`…) e sobre o seu resultado (`durationMs`, `rows`, `error`);
   sem regras, todas as sentenças são rastreadas, e com regras a primeira que se cumpre decide (`record: false` a
   descarta). Uma entidade pode decidir por si mesma, em vez das regras:
-  `entities[].observability.trace: 'write || durationMs > 500'` no [domínio](SchemaDefinition.md#entity).
+  `entities[].observability.trace: 'write || durationMs > 500'` no [domínio](SchemaDefinition.md#entity). Um
+  [`orm.executeStream`](../queries/Select.md#in-batches-executestream) é um único span, `lambdaorm.executeStream` (com
+  `lambdaorm.rows`), do seu início ao seu fim, com as sentenças dos seus lotes dentro dele.
 - **Métricas:** a duração das operações e consultas, linhas retornadas, conexões, violações de restrições, transações,
   comandos de stage e carregamentos do esquema; por OTLP ou Prometheus.
 - **Logs:** níveis, eventos, ocultação de segredos e adaptadores (console, file, OpenTelemetry, winston).

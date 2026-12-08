@@ -50,7 +50,9 @@ is no key for them in the schema.
   conditions on the sentence (`entity`, `action`, `write`…) and on its result (`durationMs`, `rows`, `error`); without
   rules every sentence is traced, and with rules the first one met decides (`record: false` drops it). An entity can
   decide for itself, instead of the rules: `entities[].observability.trace: 'write || durationMs > 500'` in the
-  [domain](SchemaDefinition.md#entity).
+  [domain](SchemaDefinition.md#entity). An [`orm.executeStream`](../queries/Select.md#in-batches-executestream) is one
+  span, `lambdaorm.executeStream` (with `lambdaorm.rows`), from its start to its end, with the sentences of its batches
+  inside it.
 - **Metrics:** the duration of operations and queries, rows returned, connections, constraint violations,
   transactions, stage commands and schema loads; by OTLP or Prometheus.
 - **Logs:** levels, events, redaction of secrets and adapters (console, file, OpenTelemetry, winston).

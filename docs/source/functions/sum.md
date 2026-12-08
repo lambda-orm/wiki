@@ -8,7 +8,7 @@
 
 > **sum**(`value`): `any`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:321
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:361
 
 ## Parameters
 

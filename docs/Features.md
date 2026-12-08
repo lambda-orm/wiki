@@ -91,9 +91,15 @@ An overview of what λORM does today, with links to the pages that describe each
 
 ## Performance and operations
 
-- [Bulk insert](queries/BulkInsert.md), and includes that read the keys of each level with `IN`, in chunks run in
-  parallel.
-- Connection pooling.
+- [Performance](Performance.md): what makes λORM fast and what was measured on each engine.
+- Queries compiled once and cached (at most 10 000 each, the least recently used dropped), with their values as
+  parameters.
+- Includes that read the keys of each level with `IN`, merged in linear time, and run in parallel on free connections.
+- [Pools of connections](schema/Engines.md#connections-and-pools) on every engine, and prepared statements on
+  PostgreSQL.
+- [Bulk insert](queries/BulkInsert.md): `unnest` on PostgreSQL, `OPENJSON` on SQL Server.
+- [Large reads](queries/Select.md#large-reads): `maxRows` on every read, and `orm.executeStream` in batches with a
+  cursor of the database.
 - [Observability](schema/Observability.md): logs, metrics and traces with OpenTelemetry.
 
 ## Tools and clients

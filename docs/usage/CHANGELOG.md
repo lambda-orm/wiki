@@ -4,6 +4,110 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/lib
 
+### 7.1.1
+
+#### Patch Changes
+
+- 7feb7db: PostgreSQL: a client of the pool connects within `connectionTimeoutMillis`, 10 s when the `connection` of the source
+  doesn't say it (pg's default is no limit: a connect stalled by the network kept every execution behind it waiting
+  forever). `0` in the source is pg's, no limit.
+
+### 7.1.0
+
+#### Minor Changes
+
+- 29fe82a: A pool of connections on PostgreSQL and MongoDB (PF1 of docs/roadmap/PERFORMANCE.md). PostgreSQL uses a `pg.Pool` per
+  source (`max: 10` by default; `max`, `idleTimeoutMillis`, `connectionTimeoutMillis`, … in the `connection` of the
+  source) instead of a new client per execution, whose `connect()` wasn't awaited; a client that lost its connection or
+  is still in a transaction is destroyed instead of going back to the pool, and an idle one that Postgres closes leaves
+  it without ending the process. `-c TimeZone=UTC` now goes with the `options` of the connection instead of being
+  replaced by them. MongoDB shares one `MongoClient` per source instead of connecting and closing per execution. In the
+  neondatabase lab a query by its key went from 8 ms to 0.3 ms (117 → ~2 000 req/s; 50 at once 1 251 → ~7 200 req/s) and
+  50 queries open no connection instead of 50.
+- 1253465: The caches of compilation (PF10 of docs/roadmap/PERFORMANCE.md) keep at most 10 000 entries each and drop the least
+  recently used (`LruCache`): they grew without limit with every distinct query. Their key is the text of the expression,
+  not a 32-bit hash that could give two expressions the same compilation. The cache of queries keeps the compiled
+  `Query` frozen instead of its JSON parsed again in each hit (~11 µs → ~1 µs per execution): a `Query` answered by
+  `build` can't be changed, copy it to change it.
+- 9f86488: Prepared statements on PostgreSQL (PF13 of docs/roadmap/PERFORMANCE.md): each sentence of a query goes with a name
+  (a hash of its text) so that the client of the pool prepares it once, at most 200 per client. A sentence whose table
+  changed after it was prepared (Postgres: cached plan must not change result type) runs again without a name, out of a
+  transaction. `preparedStatements: false` in the connection of the source turns it off. The regex of `IN ($n)` is
+  built once per parameter instead of in each execution.
+- ef5ae4c: A faster bulk insert (PF14 of docs/roadmap/PERFORMANCE.md): the constraints, defaults, values and view check of a write
+  of many rows are compiled once instead of once per row; a Date is written with the formats of the dialects without
+  luxon; PostgreSQL inserts with `INSERT … SELECT * FROM unnest($1::type[], …)`, one parameter per column typed as the
+  column in the database (VALUES as before with a point, a vector or an array column). 100 000 rows went from 2.1 s to
+  0.85 s in the neondatabase lab.
+- afa1b55: SQL Server (PF16 of docs/roadmap/PERFORMANCE.md): a pool of connections (tedious has none): at most `max` (10 by
+  default) live between executions and an idle one closes after `idleTimeoutMillis` (30 s), both in the `connection` of
+  the source; a connection broken or left in a transaction is closed instead of reused. `bulkInsert` sends the rows as
+  one JSON parameter (`INSERT … SELECT … FROM OPENJSON(@rows) WITH (…)`, a `MERGE` whose OUTPUT gives each id with its
+  row when the key is an identity), typed from `sys.columns`; VALUES as before with a point, a vector or another type.
+  The small query went from 421 to 1 780 per second and a bulk insert of 10 000 rows from 4.3 s to 0.17 s.
+- 3862654: MongoDB (PF17 of docs/roadmap/PERFORMANCE.md): `stage push` of a new collection creates the unique index of its primary
+  key (`<collection>_PK`), so a read by the key no longer scans the collection (the small query went from 248 to 969 per
+  second). A collection pushed before needs it once: `db.<collection>.createIndex({ <key>: 1 }, { name:
+'<collection>_PK', unique: true })`.
+- 8608945: Oracle (PF18 of docs/roadmap/PERFORMANCE.md): the pool gives its connections in order of arrival (oracledb let a request
+  that arrives just as a connection is given back take it first, and the ones waiting were left until the burst ended:
+  p99 45 → 9 ms with 50 at a time), `poolMax` is 10 by default (oracledb's is 4), `queueTimeout` of the connection applies
+  to that queue (60 s by default), and `orm.end()` closes the pool so the process can exit.
+- 0b163f1: PostgreSQL (PF4 of docs/roadmap/PERFORMANCE.md): `exactNumbers: true` in the `connection` of a source gives `INT8`,
+  `NUMERIC` and `MONEY` as the exact text Postgres writes (by default they are still numbers, which lose precision beyond
+  2^53); a `MONEY` is read with its currency and its separators (`$1,234.56`, `1.234,56 €`), it was `NaN`.
+- add4702: The includes of a query in parallel, and one sentence at a time per connection (PF6 of docs/roadmap/PERFORMANCE.md).
+  The chunks of ids of an include went at once on the same connection (pg warned it is deprecated and fails from pg@9):
+  now one after the other. Out of a transaction, each include after the first runs on a connection of its own when the
+  pool has one free at that moment (`ConnectionPool.tryAcquire`, which never waits, so no deadlock with a full pool;
+  PostgreSQL only), else after the first on the connection of the execution. In the neondatabase lab a page of 100
+  employees with four includes went from 9.7 to 7.8 ms (p50).
+- 1b8b9c7: `options.maxRows` on every read of `orm.execute` (PF8 of docs/roadmap/PERFORMANCE.md): a read without a page gets
+  `.page(1, maxRows + 1)`, so the database brings one row more at most before λORM builds the result, and more than
+  `maxRows` rows is a `TooManyRowsError` (never a silent cut). `first`, `last` and a page of at most `maxRows` rows are left
+  as they are; writes are not limited; without `maxRows` nothing changes. Before, it applied only to queries across
+  sources: the `maxRows` of the roles the Data Gateway passes now holds on every read.
+- 14a9f8c: `orm.executeStream(query, data, { batchSize })` (PF9 of docs/roadmap/PERFORMANCE.md): the rows of a read in batches of
+  at most `batchSize` (1 000 by default), each as `execute` answers it (with its includes), with a cursor of the database
+  (PostgreSQL `DECLARE CURSOR`/`FETCH`, the row streams of mysql2 and tedious, a result set of oracledb, the cursor of a
+  MongoDB aggregation): the memory is of one batch. Stopping the iteration closes the cursor. A write, or a query across
+  sources, is an error; inside a transaction it reads whole and gives batches. Oracle reads its rows a little faster too.
+- c34b259: `orm.executeStream` with observability and listeners (PF9): a span `lambdaorm.executeStream` from its start to its end
+  (with `lambdaorm.rows`, the sentences of each batch inside it, the trace rules applied) and `lambdaorm.query.duration`;
+  the listeners of reads run `before` at its start and `after` at its end, also when it is stopped (`result` without the
+  rows).
+- a9efb61: A query of a project with a signature is called by its name: at the start of another query (`crm.byName(name).filter(…).include(…)`: its body with the arguments, its filters and includes added, a map, sort or page in the place of its own) and from a script (`count(crm.byName(name))`, also `orm.executeQuery` in 3xpr), in the script's transaction. Its signature may say its result, an entity of the domain (`crm.byName(name:string):Customers`), checked against the entity its body starts from. A query or a script can't have the name of a function.
+- 05e7a69: A property with readValue (stored as its writeValue gives it, an email encrypted for one) in a filter, having or sort
+  is an error that says why, instead of a query that finds nothing; whether it is null and count are as always.
+
+#### Patch Changes
+
+- d699ecc: MongoDB: `bulkInsert` of an entity with an autoIncrement key gives each row the value of its sequence, as `insert`
+  does; it gave the `_id` (an ObjectId) of each document, so the rows of a bulk insert didn't get their id and the
+  children inserted with them (`include`) pointed to an id that doesn't exist.
+- 3b80ee7: PostgreSQL reads a DATE and a TIMESTAMP by their digits instead of parsing an ISO text (the same Date, ~3 times faster
+  to read; PF4 of docs/roadmap/PERFORMANCE.md), and its parsers of the types go to the `types` of each pool of λORM
+  instead of the global `pg.types`: another use of `pg` in the process keeps its own. 475 000 salaries read 3 % faster
+  in the neondatabase lab.
+- 81a22bf: The result of a read is built without `delete` (PF5 of docs/roadmap/PERFORMANCE.md): the fields that join the
+  includes (`__<from>`, `LambdaOrmParentId`) and the properties null, '' and [] are left out by building copies of the
+  rows, which keep the fast shape of V8. In the neondatabase lab a page of 50 000 employees with four includes went
+  from 3.19 to 2.65 s, its heap from 1 035 to 727 MB and its JSON.stringify 13 % faster. `executeList` now answers its
+  reads without empty properties too (it ignored what omitEmpty answered).
+- Updated dependencies [a9efb61]
+- Updated dependencies [1b8b9c7]
+- Updated dependencies [a9efb61]
+  - @lambdaorm/base@6.1.0
+
+### 7.0.1
+
+#### Patch Changes
+
+- e5b8bca: An include merges its rows into their parents in linear time: by a Map of the children by the parent's keys (of
+  several fields too, L34) instead of a scan of every child per parent, and the ids of the parents without repeats by a
+  Set. The merge of 10 000 parents and 100 000 children went from 12.7 s to 18 ms; it was most of the 12 s of a page of
+  10 000 employees with four includes, whose SQL takes 60 ms.
+
 ### 7.0.0
 
 #### Major Changes

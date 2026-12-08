@@ -92,8 +92,9 @@ or global (until then it was always `<project>.<name>`):
 | A query without a signature | its name: global |
 
 - The namespace is one identifier (`a.b.distance` is not a signature) and free: it doesn't have to be the name of the
-  project, and the elements of several projects can share it. It is not the name of an entity (also abstract), an enum,
-  a view nor `orm`: `Customers.x` would read as something of the entity.
+  project, and the elements of several projects can share it. It is not the name of an entity (also abstract), an enum
+  nor `orm`: `Customers.x` would read as something of the entity. Since `@lambdaorm/base` 6.1.0 it may be the name of
+  a view (`crm.byName` with a view `crm`): a query doesn't name a view before a dot.
 - The name of the signature, without the namespace, is the one of the element.
 - A name is once in the application: `the function geo.distance is defined twice (in the projects Crm and Sales)`. The
   queries and the scripts (both run with `orm.executeQuery`) apart from the functions.
@@ -107,7 +108,7 @@ or global (until then it was always `<project>.<name>`):
 | Key         | Description                                                                                        | Required |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | The query expression; its variables are its parameters.                                            | yes      |
-| signature   | `[namespace.]name(param:type, …)`: its [name](#names) and the parameters of the body, with their types. Without it the query is global by its name and its parameters are inferred. |          |
+| signature   | `[namespace.]name(param:type, …)[:Entity]`: its [name](#names), the parameters of the body with their types and, optional, its result: an entity of the domain, checked against the entity its body starts from. Without it the query is global by its name and its parameters are inferred. |          |
 | description | What the query returns; it goes to the comment of its type.                                        |          |
 
 - The queries compile when the schema loads (`Invalid queries: Crm.byName: …`); with a `signature`, its parameters are
@@ -116,6 +117,28 @@ or global (until then it was always `<project>.<name>`):
   signature `Crm.byName(name:string)`; `byName` without a namespace or without a signature.
 - `lambdaorm build` writes `queries.ts`: for each namespace a class (`CrmQueries`, `Queries` for the global ones) with a
   method per query, and the types of their results and parameters. See [Typed queries](../usage/TypedQueries.md).
+
+### A query inside another query
+
+Since `@lambdaorm/lib` 7.1.0 a query with a signature is called by its name at the start of another query, with its
+arguments, and the rest of the query is added to its body:
+
+```ts
+// signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
+await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+// runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
+```
+
+- Its body runs with the arguments in the place of its parameters (constants, parameters of the query, fields of an
+  object: `person.name`).
+- `filter`, `having` and `include` are added to those of its body; `map`, `first`, `last`, `distinct`, `sort` and
+  `page` take the place of its own.
+- After it only the clauses of a read: nothing is written through it. It goes at the start (inside another query it is
+  an error), and a query can't call itself, directly or through others.
+- It is expanded when the query compiles, so it is cached as any other query.
+- A [script](#scripts) calls it as a value, in the script's transaction: `count(Crm.byName(name))`; `orm.executeQuery`
+  works inside a script too.
+- A query or a script can't have the name of a function.
 
 ## Scripts
 

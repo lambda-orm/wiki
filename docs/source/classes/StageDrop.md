@@ -6,7 +6,7 @@
 
 # Class: StageDrop
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/drop.ts#L9)
+Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/drop.ts#L9)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:9](https://
 
 > **new StageDrop**(`executor`, `stateService`, `mappingService`, `schemaState`, `languages`, `options`, `helper`): `StageDrop`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:11](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/drop.ts#L11)
+Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/drop.ts#L11)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:11](https:/
 
 > **execute**(): `Promise`\<[`ExecuteResult`](../interfaces/ExecuteResult.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/drop.ts#L24)
+Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:22](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/drop.ts#L22)
 
 #### Returns
 
@@ -80,7 +80,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:24](https:/
 
 > **queries**(): `Promise`\<[`Query`](Query.md)[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:16](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/drop.ts#L16)
+Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/drop.ts#L16)
 
 #### Returns
 
@@ -96,7 +96,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/drop.ts:16](https:/
 
 > **sentence**(): `Promise`\<`any`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L19)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:75](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L75)
 
 #### Returns
 
@@ -112,7 +112,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:1
 
 > **sentencesBySource**(): `Promise`\<`object`[]\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:29](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L29)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts:85](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDDL.ts#L85)
 
 The sentences grouped by source, in the stage's order of sources (one script per database) — L19
 

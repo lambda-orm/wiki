@@ -6,7 +6,7 @@
 
 # Class: StageMappingService
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:40](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L40)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:62](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L62)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:40]
 
 > **new StageMappingService**(`schemaState`, `helper`): `StageMappingService`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L7)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L9)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:7](
 
 > **get** **schemaDirPath**(): `string`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L9)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:11](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L11)
 
 ##### Returns
 
@@ -56,13 +56,33 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:9](
 
 `StageStateService.schemaDirPath`
 
+***
+
+### stateDirPath
+
+#### Get Signature
+
+> **get** **stateDirPath**(): `string`
+
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:16](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L16)
+
+the folder of the state (paths.state): relative to the schema, or as it is when it is absolute
+
+##### Returns
+
+`string`
+
+#### Inherited from
+
+`StageStateService.stateDirPath`
+
 ## Methods
 
 ### get()
 
 > **get**(`name`): `Promise`\<[`MappingConfig`](../interfaces/MappingConfig.md)\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:13](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L13)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:21](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L21)
 
 #### Parameters
 
@@ -84,7 +104,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:13]
 
 > **getFile**(`name`): `string`
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:45](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L45)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:67](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L67)
 
 #### Parameters
 
@@ -106,7 +126,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:45]
 
 > **remove**(`name`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:30](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L30)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:38](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L38)
 
 #### Parameters
 
@@ -128,7 +148,7 @@ Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:30]
 
 > **update**(`name`, `data`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/services/stateService.ts#L25)
+Defined in: [packages/lib/src/lib/stage/application/services/stateService.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/services/stateService.ts#L33)
 
 #### Parameters
 

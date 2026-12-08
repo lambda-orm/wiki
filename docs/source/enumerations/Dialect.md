@@ -10,6 +10,26 @@ Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:1
 
 ## Enumeration Members
 
+### Grpc
+
+> **Grpc**: `"Grpc"`
+
+Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:12
+
+a gRPC API as a source (docs/info/GRPC_SOURCE.md)
+
+***
+
+### Http
+
+> **Http**: `"Http"`
+
+Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:10
+
+a REST API as a source (docs/info/HTTP_SOURCE.md)
+
+***
+
 ### MariaDB
 
 > **MariaDB**: `"MariaDB"`
@@ -62,7 +82,7 @@ Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:6
 
 > **SqlLite**: `"SqlLite"`
 
-Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:9
+Defined in: packages/base/build/lib/schema/domain/dialect.d.ts:13
 
 ***
 

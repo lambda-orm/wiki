@@ -38,9 +38,18 @@ Defined in: packages/base/build/lib/schema/infrastructure/stateBuilder.d.ts:8
 
 ### build()
 
-> **build**(): [`SchemaState`](SchemaState.md)
+> **build**(`functions?`): [`SchemaState`](SchemaState.md)
 
-Defined in: packages/base/build/lib/schema/infrastructure/stateBuilder.d.ts:9
+Defined in: packages/base/build/lib/schema/infrastructure/stateBuilder.d.ts:13
+
+#### Parameters
+
+##### functions?
+
+[`AppFunctionRegistry`](AppFunctionRegistry.md)
+
+the registry of the functions of the projects in this 3xpr; a copy of a state (a preview) doesn't
+register them: it would replace the ones of its original
 
 #### Returns
 

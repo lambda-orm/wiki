@@ -6,7 +6,7 @@
 
 # Interface: SchemaData
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:213
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:637
 
 ## Properties
 
@@ -14,4 +14,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:213
 
 > **entities**: [`SchemaEntityData`](SchemaEntityData.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:214
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:638

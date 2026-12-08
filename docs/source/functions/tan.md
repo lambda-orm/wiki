@@ -8,7 +8,7 @@
 
 > **tan**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:200
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:202
 
 Get tangent
 

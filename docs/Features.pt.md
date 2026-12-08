@@ -93,9 +93,16 @@ Uma visão geral do que o λORM faz hoje, com links para as páginas que descrev
 
 ## Desempenho e operação {#performance-and-operations}
 
-- [Inserção em massa](queries/BulkInsert.md), e includes que leem as chaves de cada nível com `IN`, em lotes
-  executados em paralelo.
-- Pool de conexões.
+- [Desempenho](Performance.md): o que torna o λORM rápido e o que foi medido em cada mecanismo.
+- Consultas compiladas uma vez e guardadas em cache (no máximo 10.000 cada, descartando a usada menos recentemente),
+  com os seus valores como parâmetros.
+- Includes que leem as chaves de cada nível com `IN`, juntados em tempo linear e executados em paralelo em conexões
+  livres.
+- [Pools de conexões](schema/Engines.md#connections-and-pools) em todos os mecanismos, e prepared statements no
+  PostgreSQL.
+- [Inserção em massa](queries/BulkInsert.md): `unnest` no PostgreSQL, `OPENJSON` no SQL Server.
+- [Leituras grandes](queries/Select.md#large-reads): `maxRows` em toda leitura, e `orm.executeStream` em lotes com um
+  cursor do banco de dados.
 - [Observabilidade](schema/Observability.md): logs, métricas e traces com OpenTelemetry.
 
 ## Ferramentas e clientes {#tools-and-clients}

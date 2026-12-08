@@ -27,7 +27,7 @@ Orders.map(p => ({ country: p.customer.country.name, orders: count(p.id) })).sor
 ## Limits
 
 - **Sort and page in the database when possible.** If the `sort` reads only fields of the root and nothing is grouped, the `sort` and the `page` go to the database of the root (`ORDER BY … LIMIT`) and only the `map` runs in memory, so a paged query does not bring the whole table.
-- **At most `maxRows` rows in memory.** To sort, group or page in memory, λORM brings at most `maxRows` rows (10,000 by default; set it in `infrastructure.crossSource.maxRows` of the schema or in `options.maxRows` of `orm.execute`). If there are more, the query fails with `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. It never cuts silently, because a result sorted over a part of the rows would be wrong.
+- **At most `maxRows` rows in memory.** To sort, group or page in memory, λORM brings at most `maxRows` rows (10,000 by default; set it in `infrastructure.crossSource.maxRows` of the schema or in `options.maxRows` of `orm.execute`). If there are more, the query fails with `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. It never cuts silently, because a result sorted over a part of the rows would be wrong. Since `@lambdaorm/lib` 7.1.0 `options.maxRows` limits every read, not only these ([Large reads](Select.md#large-reads)).
 - **Not supported:** `include`, `distinct` or `first` in the same query raise a `CrossSourceError`.
 
 ## See the plan

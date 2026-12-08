@@ -6,7 +6,7 @@
 
 # Interface: Schema
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:186
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:606
 
 ## Properties
 
@@ -14,7 +14,17 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:186
 
 > `optional` **application**: [`ApplicationSchema`](ApplicationSchema.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:190
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:614
+
+***
+
+### description?
+
+> `optional` **description**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:610
+
+what the schema is for; λORM doesn't use it
 
 ***
 
@@ -22,7 +32,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:190
 
 > **domain**: [`DomainSchema`](DomainSchema.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:188
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:612
 
 ***
 
@@ -30,7 +40,17 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:188
 
 > `optional` **infrastructure**: [`InfrastructureSchema`](InfrastructureSchema.md)
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:189
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:613
+
+***
+
+### name?
+
+> `optional` **name**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:608
+
+a name for people (the route of the schema in a gateway is its folder); λORM doesn't use it
 
 ***
 
@@ -38,4 +58,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:189
 
 > **version**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:187
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:611

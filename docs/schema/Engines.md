@@ -27,6 +27,9 @@ A REST API can also be a source, with the dialect `Http`: see [A REST API as a s
 | column rename (`previousMapping`) | `RENAME COLUMN` | `RENAME COLUMN` | `sp_rename` | `RENAME COLUMN` | `RENAME COLUMN` | — |
 | `hash(x)` / `hash(x, key)` | yes / yes (`pgcrypto`) | yes / no | yes / no | yes / no | no / no | no / no |
 | transactions | yes | yes | yes | yes | yes | needs a replica set |
+| pool of connections | `pg.Pool` | mysql2 | λORM's | oracledb | in the process | `MongoClient` |
+| bulk insert | `unnest` | `VALUES` | `OPENJSON` | `VALUES` | `VALUES` | `insertMany` |
+| `executeStream` cursor | `DECLARE CURSOR` | row stream | row stream | result set | read whole | aggregation cursor |
 
 ## Types
 
@@ -37,6 +40,10 @@ A REST API can also be a source, with the dialect `Http`: see [A REST API as a s
 - **vector**: PostgreSQL with pgvector, MariaDB 11.7, SQL Server 2025 and Oracle 23ai. MySQL, SQLite and MongoDB without Atlas do not have it; on MongoDB Atlas a nearest-neighbor query is `$vectorSearch` (see [Vectors](../queries/JsonVectorsPoints.md#vectors)). `innerProduct` is not available on MariaDB.
 - **dateTime**: PostgreSQL writes it with milliseconds and offset, so a `timestamptz(3)` column (`dbType`) keeps the exact instant. On the other engines the precision depends on the column type (`DATETIME` keeps at least the seconds).
 - **boolean** and **json** on SQLite are stored as `0`/`1` and text, and come back as the model has them.
+- **BIGINT, NUMERIC and MONEY on PostgreSQL**: they come as numbers, which lose precision beyond 2^53 or with many
+  decimals. `exactNumbers: true` in the `connection` of the source gives them as the exact text Postgres writes
+  (`"12345678901234567890"`, `"1234.56"`), for money or ids of 64 bits. A `MONEY` is read with its currency and its
+  separators (`$1,234.56`, `1.234,56 €`); before `@lambdaorm/lib` 7.1.0 it was `NaN`.
 - **Empty string**: `''`, `0` and `false` are values, never NULL. Oracle is the exception: it has no empty string and stores `''` as NULL, so a value written as `''` comes back as `null` and a filter `p.email == ""` finds nothing.
 
 See [Property types](SchemaDefinition.md#property-types) and [JSON, vectors and points](../queries/JsonVectorsPoints.md).
@@ -47,7 +54,7 @@ See [Property types](SchemaDefinition.md#property-types) and [JSON, vectors and 
 - [`upsert()`](../queries/Insert.md#upsert) uses `ON CONFLICT … DO UPDATE` on PostgreSQL and SQLite, `ON DUPLICATE KEY UPDATE` on MySQL and MariaDB, and `MERGE` on SQL Server and Oracle (from @lambdaorm/lib 3.5.0). On MongoDB it fails with a "not supported yet" error.
 - [`update().include()` of a composite relation](../queries/Update.md#update-an-aggregate-composite-relation) inserts, updates and deletes the children with upsert, so it has the same support. On MongoDB the composite children are embedded in the parent's document, so the update replaces them there.
 - An `autoIncrement` key is `AUTO_INCREMENT` on MySQL and MariaDB, `IDENTITY` on SQL Server, and the rowid on SQLite (an `INTEGER` primary key).
-- [`bulkInsert`](../queries/BulkInsert.md) sends each value as a parameter on every engine; on PostgreSQL and SQL Server each chunk stays within the parameters the engine accepts (65535 and 2000).
+- [`bulkInsert`](../queries/BulkInsert.md) sends each value as a parameter on every engine. Since `@lambdaorm/lib` 7.1.0 PostgreSQL sends one parameter per column, the array of its values (`INSERT … SELECT * FROM unnest($1::type[], …)`), and SQL Server the rows as one JSON parameter (`OPENJSON`), typed as the columns in the database; with a point, a vector or an array column both use `VALUES`, within the parameters the engine accepts (65535 and 2000). See [Performance](../Performance.md#bulk-writes).
 
 ## Masking
 
@@ -63,9 +70,54 @@ The mask functions of the [views](Views.md#mask-functions) (`mask`, `maskLeft`, 
 - `push` changes the type, length or nullability of a column with the syntax of each engine: `MODIFY` with the whole definition on MySQL and MariaDB (it keeps `AUTO_INCREMENT`), `ALTER COLUMN` with the type and the nullability on SQL Server, `ALTER COLUMN … SET DATA TYPE` / `SET NOT NULL` on PostgreSQL, and `MODIFY` on Oracle.
 - SQLite does not add constraints to an existing table nor change a column: the unique key is a unique index, foreign keys are not created (SQLite does not check them by default), and changing the type or the nullability of a column is a clear error. Push reads its structure from `sqlite_master`.
 - PostgreSQL reads the type of `geography` and `vector` columns, so a second push or a fetch finds no difference in them.
+- On MongoDB, `push` of a new collection creates the unique index of its primary key, `<collection>_PK` (since
+  `@lambdaorm/lib` 7.1.0; not when the key is mapped to `_id`, which has its own), so a read by the key doesn't scan
+  the collection. A collection pushed before needs it once:
+  `db.<collection>.createIndex({ <key>: 1 }, { name: '<collection>_PK', unique: true })`.
 - MongoDB is schemaless: its fields are whatever its documents have. `read()` gives the fields of each collection, and `fetch` reports the ones the model doesn't have.
 
 See [Push](SchemaSynchronization-Push.md) and [Fetch](SchemaSynchronization-Fetch.md).
+
+## Connections and pools
+
+Since `@lambdaorm/lib` 7.1.0 every engine with a server keeps its connections in a pool: an execution takes one and
+gives it back when it ends, and a transaction keeps its own until the commit or the rollback. A connection that broke,
+or that was left in a transaction, is closed instead of going back to the pool. The options go in the `connection` of
+the source, next to those of the driver:
+
+| Engine | Pool | Options (default) |
+| --- | --- | --- |
+| PostgreSQL | a `pg.Pool` per source | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` no limit), `preparedStatements` (`true`), `exactNumbers` (`false`) and the other options of `pg.Pool` |
+| MySQL, MariaDB | the pool of mysql2 | `connectionLimit` (10) and the other options of `createPool` |
+| SQL Server | a pool of λORM (tedious has none) | `max` (10), `idleTimeoutMillis` (30 s) |
+| Oracle | the pool of oracledb, with a queue in order of arrival | `poolMax` (10), `queueTimeout` (60 s; `0` no limit) and the other options of `createPool` |
+| MongoDB | one `MongoClient` per source, shared by its executions | `maxPoolSize` and the other options in the `url` |
+| SQLite (SQLjs) | in the process: no pool | — |
+
+```yaml
+sources:
+  - name: Crm
+    dialect: PostgreSQL
+    connection:
+      host: ${PG_HOST}
+      user: ${PG_USER}
+      password: ${PG_PASSWORD}
+      database: crm
+      max: 20
+      connectionTimeoutMillis: 5000
+```
+
+- **PostgreSQL**: a client connects within `connectionTimeoutMillis`, 10 s when the connection doesn't say it (pg's
+  default is no limit: a connect stalled by the network kept every execution behind it waiting forever; since
+  `@lambdaorm/lib` 7.1.1). Each sentence is a prepared statement (at most 200 per client); if a table changed after a
+  client prepared a sentence on it, λORM runs it again without a name. The session is in UTC (`-c TimeZone=UTC` goes
+  with the `options` of the connection). The includes of a query run in parallel on free connections of the pool.
+- **Oracle**: a connection given back goes to the request that waited first, and `queueTimeout` applies to that queue.
+  `orm.end()` closes the pool, so the process can exit.
+- **SQL Server**: at most `max` connections live between executions; an idle one closes after `idleTimeoutMillis`.
+
+Several processes each have their own pools: keep the sum of their sizes below the connections the database accepts.
+See [Performance](../Performance.md).
 
 ## Transactions
 

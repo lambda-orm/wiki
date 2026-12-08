@@ -94,7 +94,9 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 
 - Der Namespace ist ein einzelner Bezeichner (`a.b.distance` ist keine Signatur) und frei: Er muss nicht der Name des
   Projekts sein, und die Elemente mehrerer Projekte können ihn teilen. Er ist weder der Name einer Entität (auch einer
-  abstrakten), eines Enums oder einer View noch `orm`: `Customers.x` würde als etwas der Entität gelesen.
+  abstrakten) oder eines Enums noch `orm`: `Customers.x` würde als etwas der Entität gelesen. Seit `@lambdaorm/base`
+  6.1.0 darf er der Name einer View sein (`crm.byName` mit einer View `crm`): Eine Abfrage nennt keine View vor einem
+  Punkt.
 - Der Name der Signatur, ohne den Namespace, ist der des Elements.
 - Ein Name kommt in der Anwendung nur einmal vor: `the function geo.distance is defined twice (in the projects Crm and
   Sales)`. Die Abfragen und die Skripte (beide laufen mit `orm.executeQuery`) getrennt von den Funktionen.
@@ -108,7 +110,7 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 | Schlüssel   | Beschreibung                                                                                       | Erforderlich |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | Der Abfrageausdruck; seine Variablen sind seine Parameter.                                         | ja       |
-| signature   | `[namespace.]name(param:type, …)`: ihr [Name](#names) und die Parameter des Body mit ihren Typen. Ohne sie ist die Abfrage global über ihren Namen und ihre Parameter werden abgeleitet. |          |
+| signature   | `[namespace.]name(param:type, …)[:Entity]`: ihr [Name](#names), die Parameter des Body mit ihren Typen und, optional, ihr Ergebnis: eine Entität der Domäne, geprüft gegen die Entität, von der ihr Body ausgeht. Ohne sie ist die Abfrage global über ihren Namen und ihre Parameter werden abgeleitet. |          |
 | description | Was die Abfrage zurückgibt; geht in den Kommentar ihres Typs ein.                                  |          |
 
 - Die Abfragen werden beim Laden des Schemas kompiliert (`Invalid queries: Crm.byName: …`); mit einer `signature` sind
@@ -118,6 +120,28 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 - `lambdaorm build` schreibt `queries.ts`: für jeden Namespace eine Klasse (`CrmQueries`, `Queries` für die globalen)
   mit einer Methode pro Abfrage sowie die Typen ihrer Ergebnisse und Parameter. Siehe
   [Typisierte Abfragen](../usage/TypedQueries.md).
+
+### Eine Abfrage in einer anderen {#a-query-inside-another-query}
+
+Seit `@lambdaorm/lib` 7.1.0 wird eine Abfrage mit einer Signatur über ihren Namen am Anfang einer anderen Abfrage
+aufgerufen, mit ihren Argumenten, und der Rest der Abfrage wird ihrem Body hinzugefügt:
+
+```ts
+// signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
+await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+// runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
+```
+
+- Ihr Body läuft mit den Argumenten an der Stelle ihrer Parameter (Konstanten, Parameter der Abfrage, Felder eines
+  Objekts: `person.name`).
+- `filter`, `having` und `include` werden zu denen ihres Body hinzugefügt; `map`, `first`, `last`, `distinct`, `sort`
+  und `page` ersetzen ihre eigenen.
+- Nach ihr nur die Klauseln eines Lesevorgangs: Über sie wird nichts geschrieben. Sie steht am Anfang (innerhalb einer
+  anderen Abfrage ist sie ein Fehler), und eine Abfrage kann sich nicht selbst aufrufen, weder direkt noch über andere.
+- Sie wird beim Kompilieren der Abfrage expandiert und daher wie jede andere Abfrage gecacht.
+- Ein [Skript](#scripts) ruft sie als Wert auf, in der Transaktion des Skripts: `count(Crm.byName(name))`;
+  `orm.executeQuery` funktioniert auch innerhalb eines Skripts.
+- Eine Abfrage oder ein Skript kann nicht den Namen einer Funktion tragen.
 
 ## Skripte {#scripts}
 

@@ -92,8 +92,9 @@ namespace ou global (até então era sempre `<project>.<name>`):
 | Uma consulta sem signature | o seu nome: global |
 
 - O namespace é um identificador (`a.b.distance` não é uma signature) e livre: não precisa ser o nome do projeto, e os
-  elementos de vários projetos podem compartilhá-lo. Não pode ser o nome de uma entidade (também abstrata), de um enum,
-  de uma view nem `orm`: `Customers.x` seria lido como algo da entidade.
+  elementos de vários projetos podem compartilhá-lo. Não pode ser o nome de uma entidade (também abstrata), de um enum
+  nem `orm`: `Customers.x` seria lido como algo da entidade. Desde `@lambdaorm/base` 6.1.0 pode ser o nome de uma view
+  (`crm.byName` com uma view `crm`): uma consulta não nomeia uma view antes de um ponto.
 - O nome da signature, sem o namespace, é o do elemento.
 - Um nome aparece uma única vez na aplicação: `the function geo.distance is defined twice (in the projects Crm and
   Sales)`. As consultas e os scripts (ambos executados com `orm.executeQuery`) à parte das funções.
@@ -107,7 +108,7 @@ namespace ou global (até então era sempre `<project>.<name>`):
 | Chave       | Descrição                                                                                          | Obrigatória |
 |-------------|----------------------------------------------------------------------------------------------------|:--------:|
 | body        | A expressão da consulta; suas variáveis são os seus parâmetros.                                    | sim      |
-| signature   | `[namespace.]name(param:type, …)`: o seu [nome](#names) e os parâmetros do body, com os seus tipos. Sem ela, a consulta é global pelo seu nome e os parâmetros são inferidos. |          |
+| signature   | `[namespace.]name(param:type, …)[:Entity]`: o seu [nome](#names), os parâmetros do body com os seus tipos e, opcionalmente, o seu resultado: uma entidade do domínio, verificada contra a entidade pela qual o seu body começa. Sem ela, a consulta é global pelo seu nome e os parâmetros são inferidos. |          |
 | description | O que a consulta retorna; vai para o comentário do seu tipo.                                       |          |
 
 - As consultas são compiladas quando o esquema é carregado (`Invalid queries: Crm.byName: …`); com uma `signature`, os
@@ -116,6 +117,28 @@ namespace ou global (até então era sempre `<project>.<name>`):
   signature `Crm.byName(name:string)`; `byName` sem namespace ou sem signature.
 - `lambdaorm build` grava `queries.ts`: para cada namespace, uma classe (`CrmQueries`, `Queries` para as globais) com um
   método por consulta, e os tipos dos seus resultados e parâmetros. Veja [Consultas tipadas](../usage/TypedQueries.md).
+
+### Uma consulta dentro de outra {#a-query-inside-another-query}
+
+Desde `@lambdaorm/lib` 7.1.0, uma consulta com signature é chamada pelo seu nome no início de outra consulta, com os
+seus argumentos, e o resto da consulta é adicionado ao seu body:
+
+```ts
+// signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
+await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+// runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
+```
+
+- O seu body é executado com os argumentos no lugar dos seus parâmetros (constantes, parâmetros da consulta, campos de
+  um objeto: `person.name`).
+- `filter`, `having` e `include` são adicionados aos do seu body; `map`, `first`, `last`, `distinct`, `sort` e `page`
+  tomam o lugar dos seus.
+- Depois dela, apenas as cláusulas de uma leitura: nada é gravado através dela. Vai no início (dentro de outra
+  consulta é um erro), e uma consulta não pode chamar a si mesma, diretamente ou através de outras.
+- É expandida quando a consulta é compilada, então fica em cache como qualquer outra consulta.
+- Um [script](#scripts) a chama como um valor, na transação do script: `count(Crm.byName(name))`; `orm.executeQuery`
+  também funciona dentro de um script.
+- Uma consulta ou um script não pode ter o nome de uma função.
 
 ## Scripts {#scripts}
 

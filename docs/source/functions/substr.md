@@ -8,7 +8,7 @@
 
 > **substr**(`value`, `from`, `count`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:221
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:223
 
 Get a substring of string
 

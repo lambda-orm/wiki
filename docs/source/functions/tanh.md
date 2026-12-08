@@ -8,7 +8,7 @@
 
 > **tanh**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:202
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:204
 
 Get hyperbolic tangent
 

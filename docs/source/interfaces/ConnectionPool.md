@@ -6,7 +6,7 @@
 
 # Interface: ConnectionPool
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L4)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L4)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:4](h
 
 > **config**: [`ConnectionConfig`](ConnectionConfig.md)
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:5](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L5)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:5](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L5)
 
 ## Methods
 
@@ -22,7 +22,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:5](h
 
 > **acquire**(): `Promise`\<[`Connection`](Connection.md)\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L7)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L7)
 
 #### Returns
 
@@ -34,7 +34,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:7](h
 
 > **end**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:9](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L9)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:14](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L14)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:9](h
 
 > **init**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L6)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L6)
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:6](h
 
 > **release**(`connection`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:8](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L8)
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:13](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L13)
 
 #### Parameters
 
@@ -69,3 +69,18 @@ Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:8](h
 #### Returns
 
 `Promise`\<`void`\>
+
+***
+
+### tryAcquire()?
+
+> `optional` **tryAcquire**(): `Promise`\<[`Connection`](Connection.md) \| `undefined`\>
+
+Defined in: [packages/lib/src/lib/connection/domain/ports/connectionPool.ts:12](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/ports/connectionPool.ts#L12)
+
+A connection only if the pool has one free right now (it never waits for one): to read apart, in parallel, without
+holding a connection while waiting for another (PF6). Undefined when there is none, or the pool can't say
+
+#### Returns
+
+`Promise`\<[`Connection`](Connection.md) \| `undefined`\>

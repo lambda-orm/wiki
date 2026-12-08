@@ -6,7 +6,7 @@
 
 # Class: ExpressionFacade
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:19](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L19)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:26](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L26)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:19](https://
 
 > **new ExpressionFacade**(`sentenceFacade`, `schemaState`, `languages`, `executor`, `expressions`, `cache`, `helper`): `ExpressionFacade`
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:25](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L25)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:32](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L32)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:25](https://
 
 ##### cache
 
-`ICache`\<`string`, `string`\>
+`ICache`\<`string`, [`Query`](Query.md)\>
 
 ##### helper
 
@@ -50,13 +50,23 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:25](https://
 
 `ExpressionFacade`
 
+## Properties
+
+### transformations
+
+> `readonly` **transformations**: `TransformationQuery`
+
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:50](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L50)
+
+the transformations of the projects in a query (docs/info/APPLICATION.md §7)
+
 ## Methods
 
 ### build()
 
 > **build**(`query`, `options?`): [`Query`](Query.md)
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:40](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L40)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:63](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L63)
 
 #### Parameters
 
@@ -74,11 +84,35 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:40](https://
 
 ***
 
+### crossSourcePlan()
+
+> **crossSourcePlan**(`query`, `options?`): `CrossSourcePlan` \| `undefined`
+
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:59](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L59)
+
+the plan of a query across sources (docs/info/CROSS_SOURCE.md), or undefined when it doesn't need it
+
+#### Parameters
+
+##### query
+
+`string`
+
+##### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
+
+#### Returns
+
+`CrossSourcePlan` \| `undefined`
+
+***
+
 ### execute()
 
 > **execute**(`query`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:57](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L57)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:101](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L101)
 
 #### Parameters
 
@@ -104,7 +138,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:57](https://
 
 > **executeList**(`queries`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:61](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L61)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:110](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L110)
 
 #### Parameters
 
@@ -126,7 +160,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:61](https://
 
 > **executeScript**(`script`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:69](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L69)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:118](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L118)
 
 #### Parameters
 
@@ -152,7 +186,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:69](https://
 
 > **plan**(`query`, `options?`): [`QueryPlan`](../interfaces/QueryPlan.md)
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:44](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L44)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:67](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L67)
 
 #### Parameters
 
@@ -174,7 +208,7 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:44](https://
 
 > **solveQueryOptions**(`options?`): [`QueryOptions`](../interfaces/QueryOptions.md)
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:48](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L48)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:81](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L81)
 
 #### Parameters
 
@@ -188,11 +222,43 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:48](https://
 
 ***
 
+### stream()
+
+> **stream**(`query`, `data?`, `options?`, `batchSize?`): `AsyncIterable`\<`any`[]\>
+
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:106](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L106)
+
+a read in batches of at most batchSize rows (PF9 of docs/roadmap/PERFORMANCE.md)
+
+#### Parameters
+
+##### query
+
+`string`
+
+##### data?
+
+`any` = `{}`
+
+##### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
+
+##### batchSize?
+
+`number` = `DEFAULT_BATCH_SIZE`
+
+#### Returns
+
+`AsyncIterable`\<`any`[]\>
+
+***
+
 ### transaction()
 
 > **transaction**(`options?`, `callback`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/expressions/application/facade.ts:65](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/expressions/application/facade.ts#L65)
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:114](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L114)
 
 #### Parameters
 
@@ -207,3 +273,21 @@ Defined in: [packages/lib/src/lib/expressions/application/facade.ts:65](https://
 #### Returns
 
 `Promise`\<`void`\>
+
+***
+
+### transformationPlan()
+
+> **transformationPlan**(`query`): `TransformationPlan` \| `undefined`
+
+Defined in: [packages/lib/src/lib/expressions/application/facade.ts:52](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/expressions/application/facade.ts#L52)
+
+#### Parameters
+
+##### query
+
+`string`
+
+#### Returns
+
+`TransformationPlan` \| `undefined`

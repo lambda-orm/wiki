@@ -6,7 +6,7 @@
 
 # Class: StageImport
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:6](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/import.ts#L6)
+Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:6](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/import.ts#L6)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:6](https:
 
 > **new StageImport**(`stageMappingService`, `domain`, `expressionFacade`, `executor`, `options`): `StageImport`
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:15](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L15)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:15](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L15)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:1
 
 > **execute**(`data`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:7](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/import.ts#L7)
+Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:7](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/import.ts#L7)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/import.ts:7](https:
 
 > **queries**(): [`Query`](Query.md)[]
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L33)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:33](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L33)
 
 #### Returns
 
@@ -90,7 +90,7 @@ Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:3
 
 > **sentence**(): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:24](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L24)
+Defined in: [packages/lib/src/lib/stage/application/useCases/base/actionDML.ts:24](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/stage/application/useCases/base/actionDML.ts#L24)
 
 #### Returns
 

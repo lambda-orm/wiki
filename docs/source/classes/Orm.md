@@ -6,7 +6,7 @@
 
 # Class: Orm
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:30](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L30)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:36](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L36)
 
 Facade through which you can access all the functionalities of the library.
 
@@ -20,7 +20,7 @@ Facade through which you can access all the functionalities of the library.
 
 > **new Orm**(`_logger?`): `Orm`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:43](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L43)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:63](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L63)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:43](https://github.c
 
 > **connection**: [`ConnectionFacade`](ConnectionFacade.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:31](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L31)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:37](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L37)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:31](https://github.c
 
 > **exp**: `Expressions`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:33](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L33)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:39](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L39)
 
 #### Implementation of
 
@@ -58,7 +58,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:33](https://github.c
 
 > **helper**: [`OrmH3lp`](OrmH3lp.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:37](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L37)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:43](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L43)
 
 ***
 
@@ -66,7 +66,21 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:37](https://github.c
 
 > **language**: [`LanguagesService`](LanguagesService.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:32](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L32)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:38](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L38)
+
+***
+
+### outbox
+
+> `readonly` **outbox**: [`OutboxService`](OutboxService.md)
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:49](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L49)
+
+the outbox of the changes of the data (infrastructure.outbox, docs/info/OUTBOX.md)
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`outbox`](../interfaces/IOrm.md#outbox)
 
 ***
 
@@ -74,7 +88,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:32](https://github.c
 
 > **schema**: [`SchemaFacade`](SchemaFacade.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:34](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L34)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:40](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L40)
 
 #### Implementation of
 
@@ -86,7 +100,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:34](https://github.c
 
 > **stage**: [`StageFacade`](StageFacade.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:36](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L36)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:42](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L42)
 
 #### Implementation of
 
@@ -98,7 +112,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:36](https://github.c
 
 > **state**: [`SchemaState`](SchemaState.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:35](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L35)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:41](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L41)
 
 #### Implementation of
 
@@ -112,7 +126,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:35](https://github.c
 
 > **get** **defaultStage**(): [`Stage`](../interfaces/Stage.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:67](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L67)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:94](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L94)
 
 ##### Returns
 
@@ -126,7 +140,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:67](https://github.c
 
 > **get** **logger**(): [`Logger`](Logger.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:59](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L59)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:86](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L86)
 
 ##### Returns
 
@@ -136,7 +150,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:59](https://github.c
 
 > **set** **logger**(`value`): `void`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:63](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L63)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:90](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L90)
 
 ##### Parameters
 
@@ -150,13 +164,38 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:63](https://github.c
 
 ## Methods
 
+### checkConnections()
+
+> **checkConnections**(`options?`): `Promise`\<[`ConnectionCheck`](../interfaces/ConnectionCheck.md)[]\>
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:481](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L481)
+
+Opens and releases a connection of each source: a database down, wrong credentials or a variable that is not set,
+said at start and not in the first query. It doesn't throw: each source says whether it opened and why not.
+
+#### Parameters
+
+##### options?
+
+[`CheckConnectionsOptions`](../interfaces/CheckConnectionsOptions.md) = `{}`
+
+#### Returns
+
+`Promise`\<[`ConnectionCheck`](../interfaces/ConnectionCheck.md)[]\>
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`checkConnections`](../interfaces/IOrm.md#checkconnections)
+
+***
+
 ### constraints()
 
 #### Call Signature
 
-> **constraints**(`query`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
+> **constraints**(`query`, `options?`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:180](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L180)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:291](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L291)
 
 Get constraints of query
 
@@ -167,6 +206,10 @@ Get constraints of query
 `Function`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -180,9 +223,9 @@ Constraints of query
 
 #### Call Signature
 
-> **constraints**(`query`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
+> **constraints**(`query`, `options?`): [`MetadataConstraint`](../interfaces/MetadataConstraint.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:181](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L181)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:292](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L292)
 
 Get constraints of query
 
@@ -193,6 +236,10 @@ Get constraints of query
 `string`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -210,7 +257,7 @@ Constraints of query
 
 > **dialect**(`source`): [`Dialect`](../enumerations/Dialect.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:135](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L135)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:242](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L242)
 
 Get dialect of source
 
@@ -236,7 +283,7 @@ Name of source
 
 > **end**(): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:117](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L117)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:184](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L184)
 
 Frees the resources used, for example the connection pools
 
@@ -256,7 +303,7 @@ Frees the resources used, for example the connection pools
 
 > **execute**(`query`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:219](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L219)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:330](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L330)
 
 Execute query
 
@@ -294,7 +341,7 @@ Result of execution
 
 > **execute**(`query`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:220](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L220)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:331](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L331)
 
 Execute query
 
@@ -330,11 +377,49 @@ Result of execution
 
 ***
 
+### executeQuery()
+
+> **executeQuery**(`name`, `data?`, `options?`): `Promise`\<`any`\>
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:428](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L428)
+
+Runs a query or a script of a project by its name (docs/info/APPLICATION.md); a script once its tests pass
+
+#### Parameters
+
+##### name
+
+`string`
+
+the name its signature says ([namespace.]name, as crm.companiesByLikeName), or its name
+
+##### data?
+
+`any` = `{}`
+
+its parameters
+
+##### options?
+
+of the query, or of the script (timeout, maxIterations)
+
+[`QueryOptions`](../interfaces/QueryOptions.md) | [`ScriptOptions`](../interfaces/ScriptOptions.md)
+
+#### Returns
+
+`Promise`\<`any`\>
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`executeQuery`](../interfaces/IOrm.md#executequery)
+
+***
+
 ### executeScript()
 
 > **executeScript**(`script`, `data?`, `options?`): `Promise`\<`any`\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:253](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L253)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:448](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L448)
 
 Evaluates a 3xpr script whose orm.execute calls all run in one transaction (also across sources):
 commit when it ends, rollback and rethrow when anything fails.
@@ -373,11 +458,116 @@ the value of the last statement (or of `return`)
 
 ***
 
+### executeStream()
+
+#### Call Signature
+
+> **executeStream**(`query`, `data?`, `options?`): `AsyncIterable`\<`any`[]\>
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:352](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L352)
+
+A read in batches of at most options.batchSize rows (1 000 by default), with a cursor of the database (PF9 of
+docs/roadmap/PERFORMANCE.md). Stopping the iteration closes the cursor.
+
+##### Parameters
+
+###### query
+
+`Function`
+
+query expression: a read
+
+###### data?
+
+`any`
+
+Data with variables
+
+###### options?
+
+[`StreamOptions`](../interfaces/StreamOptions.md)
+
+options of execution and batchSize
+
+##### Returns
+
+`AsyncIterable`\<`any`[]\>
+
+##### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`executeStream`](../interfaces/IOrm.md#executestream)
+
+#### Call Signature
+
+> **executeStream**(`query`, `data?`, `options?`): `AsyncIterable`\<`any`[]\>
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:353](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L353)
+
+A read in batches of at most options.batchSize rows (1 000 by default), with a cursor of the database (PF9 of
+docs/roadmap/PERFORMANCE.md). Stopping the iteration closes the cursor.
+
+##### Parameters
+
+###### query
+
+`string`
+
+query expression: a read
+
+###### data?
+
+`any`
+
+Data with variables
+
+###### options?
+
+[`StreamOptions`](../interfaces/StreamOptions.md)
+
+options of execution and batchSize
+
+##### Returns
+
+`AsyncIterable`\<`any`[]\>
+
+##### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`executeStream`](../interfaces/IOrm.md#executestream)
+
+***
+
+### executeTests()
+
+> **executeTests**(`options?`): `Promise`\<[`AppFunctionTestReport`](../interfaces/AppFunctionTestReport.md)[]\>
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:385](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L385)
+
+Runs the tests of the functions and of the scripts of the projects (docs/info/APPLICATION.md) and keeps their
+results in paths.state: each one is blocked until its tests pass. Each function runs after the ones it calls: in
+3xpr (an expression function, the base of a dialect function) and on a source of each dialect of the stage (a
+dialect function). A script runs with the data of each test on the stage, in a transaction that rolls back.
+
+#### Parameters
+
+##### options?
+
+[`AppTestOptions`](../interfaces/AppTestOptions.md) = `{}`
+
+#### Returns
+
+`Promise`\<[`AppFunctionTestReport`](../interfaces/AppFunctionTestReport.md)[]\>
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`executeTests`](../interfaces/IOrm.md#executetests)
+
+***
+
 ### init()
 
 > **init**(`source?`, `connect?`): `Promise`\<[`Schema`](../interfaces/Schema.md)\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:76](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L76)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:103](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L103)
 
 initialize the orm library
 
@@ -409,9 +599,9 @@ promise void
 
 #### Call Signature
 
-> **metadata**(`query`): [`Metadata`](../interfaces/Metadata.md)
+> **metadata**(`query`, `options?`): [`Metadata`](../interfaces/Metadata.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:192](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L192)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:303](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L303)
 
 Get metadata of query
 
@@ -422,6 +612,10 @@ Get metadata of query
 `Function`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -435,9 +629,9 @@ metadata of query
 
 #### Call Signature
 
-> **metadata**(`query`): [`Metadata`](../interfaces/Metadata.md)
+> **metadata**(`query`, `options?`): [`Metadata`](../interfaces/Metadata.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:193](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L193)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:304](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L304)
 
 Get metadata of query
 
@@ -448,6 +642,10 @@ Get metadata of query
 `string`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -465,9 +663,9 @@ metadata of query
 
 #### Call Signature
 
-> **model**(`query`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
+> **model**(`query`, `options?`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:156](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L156)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:263](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L263)
 
 Get model of query
 
@@ -478,6 +676,10 @@ Get model of query
 `Function`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -491,9 +693,9 @@ Model of query
 
 #### Call Signature
 
-> **model**(`query`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
+> **model**(`query`, `options?`): [`MetadataModel`](../interfaces/MetadataModel.md)[]
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:157](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L157)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:264](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L264)
 
 Get model of query
 
@@ -504,6 +706,10 @@ Get model of query
 `string`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -523,7 +729,7 @@ Model of query
 
 > **normalize**(`query`): `string`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:144](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L144)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:251](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L251)
 
 Normalize query
 
@@ -549,7 +755,7 @@ Expression normalized
 
 > **normalize**(`query`): `string`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:145](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L145)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:252](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L252)
 
 Normalize query
 
@@ -573,13 +779,69 @@ Expression normalized
 
 ***
 
+### observeWith()
+
+> **observeWith**(`config`): `void`
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:209](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L209)
+
+Spans and metrics of this Orm with a configuration that is not the one of its schema: the one of an application or
+a gateway for a schema without infrastructure.observability (it doesn't start an SDK: whoever gives it has one).
+The trace conditions of the entities of the schema (observability.trace) still decide for them.
+
+#### Parameters
+
+##### config
+
+[`ResolvedObservability`](../interfaces/ResolvedObservability.md)
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`observeWith`](../interfaces/IOrm.md#observewith)
+
+***
+
+### onDataChange()
+
+> **onDataChange**(`listener`): () => `void`
+
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:477](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L477)
+
+Listens to the changes of the data that go through this Orm (docs/info/DATA_EVENTS.md): the changes of a commit,
+together and in order, after it; a rollback emits nothing. The listener isn't awaited: it doesn't slow nor fail a
+write, and its error goes to the log. Answers the function that stops it.
+
+#### Parameters
+
+##### listener
+
+[`DataChangeListener`](../type-aliases/DataChangeListener.md)
+
+#### Returns
+
+> (): `void`
+
+##### Returns
+
+`void`
+
+#### Implementation of
+
+[`IOrm`](../interfaces/IOrm.md).[`onDataChange`](../interfaces/IOrm.md#ondatachange)
+
+***
+
 ### parameters()
 
 #### Call Signature
 
-> **parameters**(`query`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
+> **parameters**(`query`, `options?`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:168](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L168)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:278](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L278)
 
 Get parameters of query
 
@@ -590,6 +852,10 @@ Get parameters of query
 `Function`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -603,9 +869,9 @@ Parameters of query
 
 #### Call Signature
 
-> **parameters**(`query`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
+> **parameters**(`query`, `options?`): [`MetadataParameter`](../interfaces/MetadataParameter.md)[]
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:169](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L169)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:279](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L279)
 
 Get parameters of query
 
@@ -616,6 +882,10 @@ Get parameters of query
 `string`
 
 query expression
+
+###### options?
+
+[`QueryOptions`](../interfaces/QueryOptions.md)
 
 ##### Returns
 
@@ -635,7 +905,7 @@ Parameters of query
 
 > **plan**(`query`, `options?`): [`QueryPlan`](../interfaces/QueryPlan.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:204](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L204)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:315](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L315)
 
 Get getInfo of query
 
@@ -665,7 +935,7 @@ options of execution
 
 > **plan**(`query`, `options?`): [`QueryPlan`](../interfaces/QueryPlan.md)
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:205](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L205)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:316](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L316)
 
 Get getInfo of query
 
@@ -697,7 +967,7 @@ options of execution
 
 > **subscribe**(`observer`): `void`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:263](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L263)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:464](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L464)
 
 #### Parameters
 
@@ -715,7 +985,7 @@ Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:263](https://github.
 
 > **transaction**(`options`, `callback`): `Promise`\<`void`\>
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:239](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L239)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:372](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L372)
 
 Create a transaction
 
@@ -747,7 +1017,7 @@ Code to be executed in transaction
 
 > **unsubscribe**(`observer`): `void`
 
-Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:267](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/orm/infrastructure/orm.ts#L267)
+Defined in: [packages/lib/src/lib/orm/infrastructure/orm.ts:468](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/orm/infrastructure/orm.ts#L468)
 
 #### Parameters
 

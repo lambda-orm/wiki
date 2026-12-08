@@ -6,7 +6,7 @@
 
 # Interface: ConnectionConfig
 
-Defined in: [packages/lib/src/lib/connection/domain/connection.ts:1](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/connection.ts#L1)
+Defined in: [packages/lib/src/lib/connection/domain/connection.ts:1](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/connection.ts#L1)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/lib/src/lib/connection/domain/connection.ts:1](https://git
 
 > **connection**: `any`
 
-Defined in: [packages/lib/src/lib/connection/domain/connection.ts:4](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/connection.ts#L4)
+Defined in: [packages/lib/src/lib/connection/domain/connection.ts:4](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/connection.ts#L4)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [packages/lib/src/lib/connection/domain/connection.ts:4](https://git
 
 > **dialect**: `string`
 
-Defined in: [packages/lib/src/lib/connection/domain/connection.ts:3](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/connection.ts#L3)
+Defined in: [packages/lib/src/lib/connection/domain/connection.ts:3](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/connection.ts#L3)
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: [packages/lib/src/lib/connection/domain/connection.ts:3](https://git
 
 > **name**: `string`
 
-Defined in: [packages/lib/src/lib/connection/domain/connection.ts:2](https://github.com/lambda-orm/core/blob/937bdc8d9ed3c74f813dedaec3b7e46eae140170/packages/lib/src/lib/connection/domain/connection.ts#L2)
+Defined in: [packages/lib/src/lib/connection/domain/connection.ts:2](https://github.com/lambda-orm/core/blob/ddd43e9a3715e1985630a4497066a9554179877b/packages/lib/src/lib/connection/domain/connection.ts#L2)

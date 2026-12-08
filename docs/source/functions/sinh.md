@@ -8,7 +8,7 @@
 
 > **sinh**(`value`): `number`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:198
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:200
 
 Get hyperbolic sine
 

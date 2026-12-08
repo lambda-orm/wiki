@@ -8,7 +8,7 @@
 
 > **like**(`field`, `searchString`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:231
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:239
 
 Get the position of the first occurrence of substring
 

@@ -34,6 +34,10 @@ comandos, una API REST o WebSocket, o un agente de IA a través de MCP.
 - **Todos los canales.** TypeScript (tipado), un texto, la CLI, REST, WebSocket, MCP: el mismo lenguaje en todas partes.
 - **Acceso gobernado.** El [Data Gateway](data-gateway/index.md) publica tus esquemas con usuarios, los roles
   de las vistas de λORM (lo que cada uno lee y escribe) y una auditoría de cada cambio, tanto para aplicaciones como para personas y agentes de IA.
+- **Rápido.** Una consulta se compila una vez y se guarda en caché, la base de datos hace el filtrado, la agrupación y
+  la paginación, las relaciones se leen con una consulta por nivel (nunca una por fila), las conexiones están en pools,
+  y las lecturas grandes se limitan o se recorren en lotes: una lectura por su clave tarda 0.2 ms sobre PostgreSQL
+  ([rendimiento](Performance.md)).
 - **Schema-first, en ambos sentidos.** De un YAML a las tablas (`push`), de las bases de datos al YAML (`pull`), o de
   un archivo JSON con datos a un esquema, sus tablas y sus filas (`incorporate`).
 
@@ -158,8 +162,8 @@ Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … 
 ```
 
 **Una consulta por relación, nunca una por fila:** cada nivel lee las claves del nivel anterior con un `IN`. Cuando
-son muchas, las claves se dividen en bloques (como máximo 999 en Oracle, 7000 en los demás) que se ejecutan en
-paralelo. El resultado es un único árbol JSON, como si todo estuviera en una sola base de datos. Véase
+son muchas, las claves se dividen en bloques (como máximo 999 en Oracle, 7000 en los demás), y los includes de una
+consulta se ejecutan en paralelo. El resultado es un único árbol JSON, como si todo estuviera en una sola base de datos. Véase
 [include](queries/Include.md).
 
 ## Una consulta, el dialecto de cada motor {#one-query-each-engines-dialect}

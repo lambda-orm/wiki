@@ -55,6 +55,7 @@ plugins:
             Command line (dgw): Kommandozeile (dgw)
             Home: Start
             Features: Funktionen
+            Performance: Performance
             Overview: Überblick
             Administration: Administration
             Getting started: Erste Schritte
@@ -140,6 +141,7 @@ plugins:
             Command line (dgw): Línea de comandos (dgw)
             Home: Inicio
             Features: Características
+            Performance: Rendimiento
             Overview: Introducción
             Administration: Administración
             Getting started: Primeros pasos
@@ -228,6 +230,7 @@ plugins:
             Command line (dgw): Linha de comando (dgw)
             Home: Início
             Features: Recursos
+            Performance: Desempenho
             Overview: Visão geral
             Administration: Administração
             Getting started: Primeiros passos
@@ -320,6 +323,7 @@ nav:
   - Home:
       - index.md
       - Features: Features.md
+      - Performance: Performance.md
       - Downloads: Downloads.md
       - Labs: labs/index.md
   - Data Gateway:

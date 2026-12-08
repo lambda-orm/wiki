@@ -6,7 +6,7 @@
 
 # Interface: SchemaEntityData
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:209
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:633
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:209
 
 > **entity**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:210
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:634
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:210
 
 > **rows**: `any`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:211
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:635

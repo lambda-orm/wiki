@@ -8,7 +8,7 @@
 
 > **ltrim**(`value`): `string`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:213
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:215
 
 Remove leading chars
 

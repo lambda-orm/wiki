@@ -8,7 +8,7 @@
 
 > **addYear**(`date`, `value`): `Date`
 
-Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:267
+Defined in: packages/base/build/lib/repository/domain/queryable.d.ts:277
 
 ## Parameters
 

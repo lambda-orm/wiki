@@ -6,7 +6,7 @@
 
 # Interface: EntityMapping
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:93
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:202
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:93
 
 > `optional` **abstract**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:61
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:114
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:61
 
 > `optional` **composite**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:77
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:139
 
 #### Inherited from
 
@@ -42,7 +42,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:77
 
 > `optional` **constraints**: [`Constraint`](Constraint.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:70
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:123
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:70
 
 > `optional` **dependents**: [`Dependent`](Dependent.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:69
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:122
 
 #### Inherited from
 
@@ -64,9 +64,11 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:69
 
 ### extends?
 
-> `optional` **extends**: `string`
+> `optional` **extends**: `string` \| `string`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:60
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:113
+
+the entity (or entities, in order: L48) it extends, abstract or not; kept in the completed schema (L53)
 
 #### Inherited from
 
@@ -78,7 +80,17 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:60
 
 > `optional` **filter**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:97
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:210
+
+***
+
+### grpc?
+
+> `optional` **grpc**: [`GrpcEntityConfig`](GrpcEntityConfig.md)
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:206
+
+a source Grpc: its methods on the API, with the convention of GrpcEntityConfig
 
 ***
 
@@ -86,7 +98,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:97
 
 > `optional` **hadDefaults**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:75
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:128
 
 #### Inherited from
 
@@ -98,7 +110,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:75
 
 > `optional` **hadKeys**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:98
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:211
 
 ***
 
@@ -106,7 +118,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:98
 
 > `optional` **hadReadExps**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:71
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:124
 
 #### Inherited from
 
@@ -118,7 +130,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:71
 
 > `optional` **hadReadMappingExp**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:99
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:212
 
 ***
 
@@ -126,7 +138,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:99
 
 > `optional` **hadReadValues**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:73
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:126
 
 #### Inherited from
 
@@ -138,7 +150,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:73
 
 > `optional` **hadViewReadExp**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:76
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:129
 
 #### Inherited from
 
@@ -150,7 +162,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:76
 
 > `optional` **hadWriteExps**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:72
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:125
 
 #### Inherited from
 
@@ -162,7 +174,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:72
 
 > `optional` **hadWriteValues**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:74
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:127
 
 #### Inherited from
 
@@ -170,11 +182,21 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:74
 
 ***
 
+### http?
+
+> `optional` **http**: [`HttpEntityConfig`](HttpEntityConfig.md)
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:204
+
+a source Http: the route of the entity on its API, with the convention of HttpEntityConfig
+
+***
+
 ### indexes?
 
 > `optional` **indexes**: [`Index`](Index.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:68
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:121
 
 #### Inherited from
 
@@ -186,7 +208,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:68
 
 > `optional` **intermediate**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:78
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:140
 
 #### Inherited from
 
@@ -198,7 +220,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:78
 
 > `optional` **mapping**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:94
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:207
 
 ***
 
@@ -206,7 +228,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:94
 
 > **name**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:58
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:109
 
 #### Inherited from
 
@@ -214,11 +236,23 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:58
 
 ***
 
+### observability?
+
+> `optional` **observability**: [`EntityObservability`](EntityObservability.md)
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:110
+
+#### Inherited from
+
+[`Entity`](Entity.md).[`observability`](Entity.md#observability)
+
+***
+
 ### primaryKey?
 
 > `optional` **primaryKey**: `string`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:64
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:117
 
 #### Inherited from
 
@@ -230,7 +264,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:64
 
 > `optional` **properties**: [`PropertyMapping`](PropertyMapping.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:96
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:209
 
 #### Overrides
 
@@ -238,11 +272,26 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:96
 
 ***
 
+### readFilter?
+
+> `optional` **readFilter**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:136
+
+a view (and its role): the filter of the rows it reads, the filter of the view && the readExp of the role
+(docs/info/VIEWS_AUTHORIZATION.md §8.1)
+
+#### Inherited from
+
+[`Entity`](Entity.md).[`readFilter`](Entity.md#readfilter)
+
+***
+
 ### relations?
 
 > `optional` **relations**: [`Relation`](Relation.md)[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:66
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:119
 
 #### Inherited from
 
@@ -254,7 +303,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:66
 
 > `optional` **required**: `string`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:67
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:120
 
 #### Inherited from
 
@@ -266,7 +315,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:67
 
 > `optional` **sequence**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:95
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:208
 
 ***
 
@@ -274,7 +323,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:95
 
 > `optional` **singular**: `string`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:62
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:115
 
 #### Inherited from
 
@@ -286,7 +335,7 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:62
 
 > `optional` **uniqueKey**: `string`[]
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:65
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:118
 
 #### Inherited from
 
@@ -298,8 +347,36 @@ Defined in: packages/base/build/lib/schema/domain/schema.d.ts:65
 
 > `optional` **view**: `boolean`
 
-Defined in: packages/base/build/lib/schema/domain/schema.d.ts:63
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:116
 
 #### Inherited from
 
 [`Entity`](Entity.md).[`view`](Entity.md#view)
+
+***
+
+### viewDefaults?
+
+> `optional` **viewDefaults**: [`Property`](Property.md)[]
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:131
+
+a view: the properties it hides that an insert writes with their default (the one of the view or of the domain)
+
+#### Inherited from
+
+[`Entity`](Entity.md).[`viewDefaults`](Entity.md#viewdefaults)
+
+***
+
+### writeFilter?
+
+> `optional` **writeFilter**: `string`
+
+Defined in: packages/base/build/lib/schema/domain/schema.d.ts:138
+
+a view (and its role): the filter of the rows it writes, the filter of the view && (writeExp ?? readExp) of the role
+
+#### Inherited from
+
+[`Entity`](Entity.md).[`writeFilter`](Entity.md#writefilter)
