@@ -175,6 +175,42 @@ A tabela `customers` do mapeamento `crm` tem as colunas `addr_street`, `addr_cit
 O que a entidade de um mapeamento diz de uma propriedade herdada (`{ name: street, mapping: cust_street }`) prevalece; o
 resto do mapeamento do abstract permanece.
 
+### Um mapeamento com as abstratas {#a-mapping-with-the-abstracts}
+
+As colunas das abstratas podem ser escritas uma única vez, em um mapeamento que os outros estendem. O mapeamento
+`postgres` tem apenas `Audited`, então nenhuma fonte o usa; `catalog` o estende. Em `catalog`, `Brands` recebe
+`created_at` e `created_by` embora `Catalog`, a abstrata entre `Brands` e `Audited`, não tenha entidade no mapeamento
+(desde `@lambdaorm/base` 6.2.0). O mapeamento `documents` (um MongoDB, por exemplo) não estende `postgres`: `Quotes`
+mantém `createdAt` e `createdBy`, os nomes das propriedades.
+
+```yaml
+domain:
+  abstracts:
+    - name: Audited
+      properties: [{ name: createdAt, type: dateTime }, { name: createdBy, length: 128 }]
+    - name: Catalog
+      extends: Audited
+      properties: [{ name: code, length: 64 }]
+  entities:
+    - name: Brands
+      extends: Catalog
+      primaryKey: [code]
+      properties: [{ name: title, length: 80 }]
+    - name: Quotes
+      extends: Audited
+      primaryKey: [id]
+      properties: [{ name: id, length: 36 }]
+infrastructure:
+  mappings:
+    - name: postgres
+      entities: [{ name: Audited, properties: [{ name: createdAt, mapping: created_at }, { name: createdBy, mapping: created_by }] }]
+    - name: catalog
+      extends: postgres
+      entities: [{ name: Brands, mapping: cat_brands }]
+    - name: documents
+      entities: [{ name: Quotes, mapping: quotes, properties: [{ name: id, mapping: _id }] }]
+```
+
 ## Laboratórios {#labs}
 
 - [CLI - estender o modelo](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)

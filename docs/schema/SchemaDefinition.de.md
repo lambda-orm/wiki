@@ -805,6 +805,12 @@ Entitäts-Mappings, die wie die Entitäten der Domäne heißen, die seine Entit�
 Entitäts-Mapping `Audited` mit den Spalten seiner Eigenschaften gibt sie an jede Entität des Mappings weiter, die in der
 Domäne `Audited` erweitert. Die Tabelle (`mapping`) wird nur geerbt, wenn das Entitäts-Mapping `extends` angibt.
 
+Seit `@lambdaorm/base` 6.2.0 wird die Kette der Domäne bis zum Ende verfolgt: Wenn `Brands` `Catalog` erweitert, das
+`Audited` erweitert, und das Mapping `Audited` hat, aber nicht `Catalog`, erhält `Brands` trotzdem die Spalten von
+`Audited`. Ein Abstract dazwischen braucht kein Entitäts-Mapping, auch kein leeres. Die Spalten kommen nur aus dem
+eigenen Mapping der Entität und den Mappings, die es erweitert: Ein Mapping ohne `Audited` behält die Namen der
+Eigenschaften.
+
 ##### Filter im Entitäts-Mapping {#filter-in-entity-mapping}
 
 Der Filter eines Entitäts-Mappings wird jedem Select, Update und Delete der Entität, den Joins über eine Beziehung und den Includes hinzugefügt.

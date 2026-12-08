@@ -175,6 +175,42 @@ The table `customers` of the mapping `crm` has the columns `addr_street`, `addr_
 What the entity of a mapping says of an inherited property (`{ name: street, mapping: cust_street }`) wins; the rest of
 the abstract's mapping stays.
 
+### A mapping with the abstracts
+
+The columns of the abstracts can be written once, in a mapping that the others extend. The mapping `postgres` has only
+`Audited`, so no source uses it; `catalog` extends it. In `catalog`, `Brands` gets `created_at` and `created_by`
+although `Catalog`, the abstract between `Brands` and `Audited`, has no entity in the mapping (since
+`@lambdaorm/base` 6.2.0). The mapping `documents` (a MongoDB, for example) doesn't extend `postgres`: `Quotes` keeps
+`createdAt` and `createdBy`, the names of the properties.
+
+```yaml
+domain:
+  abstracts:
+    - name: Audited
+      properties: [{ name: createdAt, type: dateTime }, { name: createdBy, length: 128 }]
+    - name: Catalog
+      extends: Audited
+      properties: [{ name: code, length: 64 }]
+  entities:
+    - name: Brands
+      extends: Catalog
+      primaryKey: [code]
+      properties: [{ name: title, length: 80 }]
+    - name: Quotes
+      extends: Audited
+      primaryKey: [id]
+      properties: [{ name: id, length: 36 }]
+infrastructure:
+  mappings:
+    - name: postgres
+      entities: [{ name: Audited, properties: [{ name: createdAt, mapping: created_at }, { name: createdBy, mapping: created_by }] }]
+    - name: catalog
+      extends: postgres
+      entities: [{ name: Brands, mapping: cat_brands }]
+    - name: documents
+      entities: [{ name: Quotes, mapping: quotes, properties: [{ name: id, mapping: _id }] }]
+```
+
 ## Labs
 
 - [CLI - extend model](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)
