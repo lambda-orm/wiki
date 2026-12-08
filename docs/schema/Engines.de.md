@@ -6,6 +6,8 @@ Diese Seite listet die Unterschiede zwischen den von λORM unterstützten Datenb
 Dasselbe Modell liefert auf jeder Datenbank-Engine dieselben Ergebnisse, mit Ausnahme der unten aufgeführten Unterschiede.
 Diese Unterschiede werden durch das [Engines-Lab](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/engines) geprüft, das dieselben Tests auf PostgreSQL 17, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free und MongoDB 7 ausführt; SQLite wird durch die Unit-Tests von `@lambdaorm/lib` auf einem echten sql.js geprüft.
 
+Die Treiber sind Abhängigkeiten Ihrer Anwendung: `pg`, `mysql2`, `tedious`, `oracledb`, `mongodb` und `sql.js`. MongoDB läuft mit dem Treiber `mongodb` 7 (seit `@lambdaorm/lib` 6.1.1, auch `$vectorSearch` von MongoDB Atlas), 4.x funktioniert weiterhin; die CLI installiert `mongodb` 7.9.1 und `mysql2` 3.26.1. Unter Jest braucht der Treiber 7 `node --experimental-vm-modules` (er lädt `os` mit einem dynamischen `import()`): ohne das lehnt der Server die Verbindung mit "Missing required sub-document 'driver' in the client metadata document" ab.
+
 Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine REST-API als Quelle](HttpSource.md). Ebenso eine gRPC-API, mit dem Dialekt `Grpc`: siehe [Eine gRPC-API als Quelle](GrpcSource.md).
 
 ## Zusammenfassung {#summary}

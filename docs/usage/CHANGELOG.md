@@ -142,6 +142,15 @@ All notable changes to this project will be documented in this file.
 - Updated dependencies [ca1519e]
   - @lambdaorm/base@6.0.0
 
+### 6.1.1
+
+#### Patch Changes
+
+- 5dac4b1: The MongoDB dialect runs on the driver `mongodb` 7 (checked with 7.9.1 on the engines lab, also MongoDB Atlas
+  `$vectorSearch`); 4.x keeps working. The CLI installs `mongodb` 7.9.1 and `mysql2` 3.26.1. Under Jest, the driver 7
+  needs `--experimental-vm-modules` (it loads `os` with a dynamic `import()`): without it the server rejects the
+  connection with "Missing required sub-document 'driver' in the client metadata document".
+
 ### 6.1.0
 
 #### Minor Changes

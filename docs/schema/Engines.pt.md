@@ -6,6 +6,8 @@ O λORM executa as mesmas consultas e os mesmos comandos de stage no PostgreSQL,
 O mesmo modelo produz os mesmos resultados em todos os mecanismos, exceto pelas diferenças abaixo.
 Essas diferenças são verificadas pelo [laboratório de mecanismos](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/engines), que executa os mesmos testes no PostgreSQL 17, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free e MongoDB 7; o SQLite é verificado pelos testes unitários do `@lambdaorm/lib` sobre um sql.js real.
 
+Os drivers são dependências da sua aplicação: `pg`, `mysql2`, `tedious`, `oracledb`, `mongodb` e `sql.js`. O MongoDB usa o driver `mongodb` 7 (desde `@lambdaorm/lib` 6.1.1, também o `$vectorSearch` do MongoDB Atlas), e o 4.x continua funcionando; a CLI instala `mongodb` 7.9.1 e `mysql2` 3.26.1. Com Jest, o driver 7 precisa de `node --experimental-vm-modules` (ele carrega `os` com um `import()` dinâmico): sem isso o servidor recusa a conexão com "Missing required sub-document 'driver' in the client metadata document".
+
 Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API REST como fonte](HttpSource.md). E uma API gRPC, com o dialeto `Grpc`: veja [Uma API gRPC como fonte](GrpcSource.md).
 
 ## Resumo {#summary}
