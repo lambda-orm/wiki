@@ -71,7 +71,7 @@ O que um esquema pode ajustar:
 | `mcp.maxRows`, `mcp.tools` | limite de linhas e ferramentas de seu servidor MCP | `mcp` |
 | `server.timeout`, `server.maxConcurrent`, `server.maxResponseBytes` | timeout, operações simultâneas e tamanho da resposta | `server` |
 | `cache`, `outbox` (4.2.0) | o [cache](#cache) das suas leituras; para onde vai o seu [outbox](Changes.md#the-outbox) | `cache`, `outbox` |
-| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections` | `thread` / `process`, memória de seu worker, se suas conexões são verificadas na inicialização | `runtime` |
+| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memória de seu worker, se suas conexões são verificadas na inicialização, quantos workers ele tem | `runtime` |
 
 O mais específico sempre prevalece e **substitui** os demais: esquema → transporte → global.
 
@@ -127,6 +127,7 @@ Uma variável usada em `schemas[].env` que não está definida fica indefinida: 
 runtime:
   transports: shared        # every transport in one edge worker (thread and process: not in this version)
   schemas: thread           # thread | process: one worker per schema (runtime.mode adjusts one schema)
+  workers: 1                # (8.2.0) workers of each schema, 1 to 64 (runtime.workers of a schema adjusts one)
   maxMemoryMb: 512          # JavaScript heap of each worker; above it, only that worker is restarted
   checkConnections: true    # at start each schema opens a connection of each source: a database down → error, retried
   threadpoolSize: auto      # UV_THREADPOOL_SIZE; auto = max(4, 2 × schemas in thread mode), at most 64
@@ -154,6 +155,17 @@ O que cada modo isola:
 `thread` é adequado para desenvolvimento e esquemas pequenos; `runtime.mode: process`, para um esquema crítico em produção (o Oracle em modo thick
 usa código nativo); uma instância separada, para esquemas de equipes ou clientes diferentes.
 
+**Vários workers por esquema (8.2.0).** Com `runtime.workers: n` (ou `orm.schemas[].runtime.workers` para um esquema)
+um esquema roda em `n` workers, todos no seu modo. O edge worker envia cada requisição ao que tem menos em andamento:
+uma consulta pesada não segura mais as leves do mesmo esquema, e o esquema usa mais de um núcleo.
+
+- O primeiro worker faz o que só um pode fazer: o [outbox](Changes.md#the-outbox), os consumidores da fila, as mudanças
+  das outras réplicas.
+- Uma escrita por um worker descarta os resultados [em cache](#cache) dos outros; `/metrics` os soma.
+- O supervisor os vê como um: se um cai ou trava, todos iniciam de novo.
+- `maxMemoryMb` e os pools das fontes são **por worker**: `n` workers são `n` vezes a memória e as conexões. As tarefas
+  `on: start` / `end` do λORM rodam em cada um.
+
 ## Exemplo completo {#complete-example}
 
 ```yaml
@@ -168,7 +180,7 @@ orm:
     - path: iot/v2
       env: { DB_CONNECTION: $IOT_V2_DB }
       mcp: { maxRows: 100 }
-      runtime: { maxMemoryMb: 1024 }
+      runtime: { maxMemoryMb: 1024, workers: 2 }   # two workers: a heavy query doesn't hold back the others
     - path: accounts/v1                 # declared: defines and adjusts
       workspace: /mnt/accounts
       env: { DB_CONNECTION: $ACCOUNTS_DB }
@@ -186,6 +198,8 @@ server:
   maxConcurrent: 64                # simultaneous operations per schema; above it, 429
   requestBodySize: 14MB
   maxResponseBytes: 256MB          # 0 = no limit
+  compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
+  keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
 logger: { adapter: console, level: info }
 metrics: { enabled: true }
@@ -208,7 +222,7 @@ authentication:                    # for every schema and transport that doesn't
   type: apikey
   header: X-Api-Key
 
-rateLimit: { windowMs: 30000, max: 0 }   # http only; max: 0 = no rate limit
+rateLimit: { windowMs: 30000, max: 600 } # http and mcpHttp, per client address; max: 0 = no rate limit
 
 scripts: { enabled: true, maxLength: 20000, timeoutMs: 30000, maxIterations: 100000 }
 
@@ -221,8 +235,10 @@ mcp:
 transports:
   http:
     port: $DATA_GATEWAY_HTTP_PORT
+    trustedProxies: [ 10.0.0.0/8 ] # the balancer: its X-Forwarded-For gives the client's address (rate limit)
   mcpHttp:
     port: $DATA_GATEWAY_MCP_HTTP_PORT
+    trustedProxies: [ 10.0.0.0/8 ]
   mcpWebSocket:
     port: $DATA_GATEWAY_MCP_WS_PORT
   webSocket:
@@ -398,6 +414,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `runtime.transports` | `shared` | todos os transportes em um único edge worker; `thread` e `process` geram um aviso e rodam como `shared` |
 | `runtime.schemas` | `thread` | `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | por worker |
+| `runtime.workers` | `1` | (8.2.0) workers de cada esquema, de 1 a 64; também `orm.schemas[].runtime.workers` — [vários workers](#runtime) |
 | `runtime.checkConnections` | `true` | um banco de dados fora do ar deixa o esquema em `error`, tentado novamente, em vez de falhar na primeira consulta |
 | `runtime.threadpoolSize` | `auto` | `max(4, 2 × schemas in thread mode)`, no máximo 64 |
 | `runtime.heartbeat.intervalMs` / `timeoutMs` | `5000` / `30000` | |
@@ -406,7 +423,9 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `server.timeout` | `120000` | por requisição HTTP, mensagem WebSocket e chamada de ferramenta MCP; acima dele, `504` |
 | `server.maxConcurrent` | `64` | operações simultâneas por esquema; acima disso, `429`; `0` = sem limite |
 | `server.requestBodySize` | `14MB` | |
-| `server.maxResponseBytes` | `256MB` | acima disso, `413`; `0` = sem limite |
+| `server.maxResponseBytes` | `256MB` | acima disso, `413`; `0` = sem limite. Desde a 8.2.0 verificado enquanto o resultado é serializado, linha a linha |
+| `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) as respostas de `http` e `management` a partir desse tamanho vão comprimidas quando o cliente envia `Accept-Encoding`: `br`, senão `gzip`, no seu nível mais rápido |
+| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | (8.2.0) ms que uma conexão ociosa fica aberta (mais que a de um balanceador); ms que os cabeçalhos de uma requisição podem levar (mais que `keepAliveTimeout`); para os servidores de todos os transportes |
 | `logger.adapter` / `logger.level` | `console` / `info` | `console` ou `winston`; `error`, `warn`, `info`, `debug` |
 | `metrics.enabled` | `true` | |
 | `audit.enabled` | `true` | a auditoria das escritas ([Segurança](Security.md#audit)) |
@@ -439,14 +458,15 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `outbox.interval` / `batch` | `1s` / `100` | (4.2.0) de quanto em quanto tempo procura eventos pendentes; quantos por rodada |
 | `outbox.dispatch` | `true` | (4.2.0) esta réplica despacha; `false` (ou `DATA_GATEWAY_OUTBOX_DISPATCH=false`) em todas as réplicas menos uma |
 | `transports.<t>.authentication` | `authentication` | substitui a global para esse transporte |
-| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `30` | apenas `http`; `max: 0` o desativa |
+| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | `http` e `mcpHttp`, por endereço do cliente; `max: 0` o desativa. Antes da 8.2.0 `max` era `30` |
 | `scripts.enabled` | `false` | `POST /script` e sua ferramenta e seu método |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | uma requisição pode pedir menos, nunca mais |
 | `mcp.name` | `data-gateway` | o nome dos servidores MCP; cada um adiciona sua rota |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | nomes de [ferramentas](Mcp.md#tools) |
 | `mcp.pageSize` | `50` | página de `tools/list` e `resources/list` |
-| `mcp.maxRows` | `500` | linhas de `orm_execute` / `orm_execute_script`; `0` = sem limite |
+| `mcp.maxRows` | `500` | linhas de `orm_execute` / `orm_execute_script`; `0` = sem limite. Desde a 8.2.0 `orm_execute` lê no máximo `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | (4.1.0) `false`: um agente só com as [consultas nomeadas](Mcp.md#named-queries); também por esquema |
+| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | (8.2.0) endereços ou redes (CIDR) cujo `X-Forwarded-For` é aceito: o balanceador, para que o limite de taxa vá pelo endereço de cada cliente |
 | `transports.<t>.port` | **nenhum** | sem porta, o transporte não é exposto |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | um prefixo antes da rota do esquema (`/data-gateway`), atrás de um ingress com um caminho |

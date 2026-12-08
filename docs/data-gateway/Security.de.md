@@ -189,9 +189,13 @@ orm:
 | --- | --- | --- |
 | `stages` | die Stages, die sie nutzen darf; die erste, die dessen, der nicht wählt; `'*'` jede des Schemas | die Stage des Schemas (`orm.schemas[].stage`, oder seine erste) |
 | `actions` | die [Aktionen](#permissions) des Schemas, die sie ausführen darf (`script`, `stage.import`, `domain.write`…) | keine |
-| `maxRows` | die meisten Zeilen, die eine Anfrage verlangen darf (`options.maxRows`: weniger, nie mehr) | kein Limit |
+| `maxRows` | die meisten Zeilen, die eine Lesung bringen darf (`options.maxRows`: weniger, nie mehr); seit 8.2.0 bei jeder Lesung, eine mehr ist `422 TooManyRowsError` | kein Limit |
 | `approval: writes` | ihre Schreibvorgänge [warten auf eine Person](#approvals) | sie warten nicht |
 
+- **`maxRows` gilt für jede Lesung** (8.2.0; vorher nur über Quellen hinweg): Die Datenbank bringt höchstens
+  `maxRows + 1` Zeilen, und eine mehr ist `422 TooManyRowsError` (`details: { entity, maxRows }`), nie ein stiller
+  Schnitt. Eine Lesung einer solchen Rolle, die vor 8.2.0 alle Zeilen lieferte, liefert jetzt `422`: Fordern Sie eine
+  Seite an (`.page(1, n)`).
 - **Nach `view.role` oder nach View:** der Eintrag einer View gilt für jede ihrer Rollen ohne eigenen. Sie mischen sich
   nicht: der spezifischste ersetzt den anderen.
 - **`default` (`default.owner`) hat alles:** jede Stage, jede Aktion des Schemas, keine Limits. Sie wird nicht
@@ -436,14 +440,15 @@ Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Ei
 
 | Limit | Schlüssel | Wenn es erreicht wird |
 | --- | --- | --- |
-| Anfragen pro Zeitfenster (nur `http`) | `rateLimit.windowMs`, `rateLimit.max` (`0` = aus) | `429` |
+| Anfragen pro Zeitfenster und Adresse des Clients (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (600 pro 30 s seit 8.2.0; `0` = aus); hinter einem Load Balancer `transports.<t>.trustedProxies` | `429` |
 | Gleichzeitige Operationen pro Schema | `server.maxConcurrent` | `429` mit `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Dauer einer Operation | `server.timeout` | `504 TimeoutError`, die Operation wird abgebrochen |
 | Größe eines Bodys | `server.requestBodySize` | `413` |
-| Größe einer Antwort | `server.maxResponseBytes` | `413`: Verwenden Sie `.page(1, n)` oder aggregieren Sie in der Abfrage |
+| Größe einer Antwort | `server.maxResponseBytes` | `413`: Verwenden Sie `.page(1, n)` oder aggregieren Sie in der Abfrage (seit 8.2.0 während der Serialisierung geprüft) |
+| Zeilen einer Lesung (8.2.0) | das `maxRows` der [Rolle](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Skripte | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (Länge) oder ein Fehler des Skripts |
-| Zeilen eines Ergebnisses für MCP | `mcp.maxRows` | abgeschnitten, mit einem Hinweis ([MCP](Mcp.md#results-and-errors)) |
-| Zeilen und Dauer einer [benannten Abfrage](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` / `504` |
+| Zeilen eines Ergebnisses für MCP | `mcp.maxRows` | abgeschnitten, mit einem Hinweis ([MCP](Mcp.md#results-and-errors)); seit 8.2.0 liest `orm_execute` den Rest nicht |
+| Zeilen und Dauer einer [benannten Abfrage](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Fehler {#errors}
 
@@ -463,7 +468,7 @@ Eine fehlgeschlagene Anfrage liefert einen Status, den ein Client zuordnen kann,
 | `code` | der Fehlercode der Datenbank, falls vorhanden (Postgres-SQLSTATE wie `23505`, MySQL `ER_DUP_ENTRY`) |
 | `message` | die Meldung |
 | `suggestions` | für einen Namen der Abfrage, den es nicht gibt, die nächstliegenden: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | was zum Weitermachen nötig ist: was die Rolle von λORM nicht darf (`AuthorizationError`); in der Administration die Probleme eines ungültigen Schemas, der aktuelle Stand nach einem Konflikt |
+| `details` | was zum Weitermachen nötig ist: was die Rolle von λORM nicht darf (`AuthorizationError`); das überschrittene Zeilenlimit (`TooManyRowsError`: `entity` oder `query`, `maxRows`); in der Administration die Probleme eines ungültigen Schemas, der aktuelle Stand nach einem Konflikt. Seit 8.2.0 auch, wenn die Anfrage in einem Worker des Schemas lief |
 
 | Status | Ursache |
 | --- | --- |
@@ -474,7 +479,7 @@ Eine fehlgeschlagene Anfrage liefert einen Status, den ein Client zuordnen kann,
 | `409` | eine Verletzung eines eindeutigen Schlüssels oder Fremdschlüssels (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); in der Administration ein belegter Workspace, ein laufender Befehl oder einer ohne seine Vorschau, ein `push`, der Daten verlieren kann, ohne `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | Administration: jemand hat es seit dem Lesen geändert; ein Schreiben ohne die Version, die es ändert |
 | `413` | ein zu großer Body, eine zu große Antwort oder ein zu großes Skript |
-| `422` | Administration: das Schema wäre nicht gültig (`details.issues`, jeweils mit seiner Zeile), eine Funktion oder ein Skript eines [Projekts](Admin.md#projects) hat seine Tests nicht bestanden (`FunctionTestsError`, `details.tests`) oder das Schema startet mit einer Änderung nicht (`SchemaStartError`); eine Abfrage über mehrere Sources mit mehr Zeilen, als sie in den Speicher holen kann (`CrossSourceError`); eine benannte Abfrage über ihrem `maxRows` (`TooManyRowsError`) |
+| `422` | Administration: das Schema wäre nicht gültig (`details.issues`, jeweils mit seiner Zeile), eine Funktion oder ein Skript eines [Projekts](Admin.md#projects) hat seine Tests nicht bestanden (`FunctionTestsError`, `details.tests`) oder das Schema startet mit einer Änderung nicht (`SchemaStartError`); eine Abfrage über mehrere Sources mit mehr Zeilen, als sie in den Speicher holen kann (`CrossSourceError`); eine Lesung über dem `maxRows` ihrer Rolle oder einer benannten Abfrage (`TooManyRowsError`); eine [Lesung im Streaming](Rest.md#streaming) eines Schreibvorgangs oder einer Abfrage, die λORM im Speicher löst (`StreamNotSupportedError`) |
 | `429` | Rate Limit oder zu viele gleichzeitige Operationen auf dem Schema |
 | `503` | das Schema ist nicht `ready` (`SchemaUnavailableError`: startet, im Fehlerzustand, startet neu); eine Source, die das Gateway nicht erreicht oder deren Verbindungsvariable nicht gesetzt ist (`ConnectionError`); der Aussteller der Tokens ist nicht erreichbar |
 | `504` | die Operation dauerte länger als `server.timeout` (`TimeoutError`) |

@@ -30,8 +30,8 @@ Thüringer Rostbratwurst  123.79
 No Linux e no macOS, descompacte-o e coloque `dgw` no `PATH` (no Windows, o `dgw.exe` do `.zip` numa pasta do `PATH`):
 
 ```sh
-tar -xzf dgw_0.1.1_linux_amd64.tar.gz          # uma pasta dgw_0.1.1_linux_amd64/ com dgw, README.md e LICENSE
-sudo install dgw_0.1.1_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.2.0_linux_amd64.tar.gz          # uma pasta dgw_0.2.0_linux_amd64/ com dgw, README.md e LICENSE
+sudo install dgw_0.2.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -77,6 +77,7 @@ Cada configuração vem da primeira fonte que a tem: as flags, depois o perfil e
 | Comando | |
 | --- | --- |
 | `execute <query>` (`exec`, `x`) | executa uma consulta do λORM: suas linhas, ou o que uma escrita responde |
+| `stream <query>` (`st`) | lê uma consulta em streaming: as linhas à medida que o gateway as lê, uma por linha (gateway ≥ 8.2) |
 | `query <name>` (`q`), `queries` | uma consulta dos projetos do esquema pelo seu nome (`Northwind.customersOf`); as que a credencial pode usar |
 | `script <script>` | um script do λORM numa transação (`scripts.enabled`) |
 | `queued <query> --topic <topic>` | enfileira uma consulta: o gateway a executa em segundo plano |
@@ -136,6 +137,21 @@ mesmos dos erros dos clientes (`invalid`, `unauthorized`, `forbidden`, `not_foun
 | `1` | o gateway respondeu um erro, ou uma verificação é falsa (`stage exists`, uma aprovação rejeitada) |
 | `2` | uso: um comando, uma flag, dados que não são JSON, um perfil que não existe |
 | `3` | sem conexão: o gateway não pode ser alcançado |
+
+### Ler em streaming {#stream}
+
+Desde a 0.2.0, `dgw stream` (`st`) lê uma consulta em streaming, de um gateway 8.2 ou posterior por `http(s)://` ou
+`ws(s)://`: escreve as linhas à medida que o gateway as lê, uma por linha com `-o ndjson` (o seu padrão) ou `raw`,
+sem o resultado inteiro em memória; `json`, `yaml` e `table` esperam por todas. `--batch-size` são as linhas de cada
+lote (de 1 a 10 000), `--max-rows` o máximo de linhas que a consulta pode dar (mais é um erro), e `--limit`
+interrompe a leitura no gateway depois dessa quantidade de linhas. Um erro depois das primeiras linhas chega depois
+delas, com o seu código de saída.
+
+```sh
+dgw stream 'Orders.include(p => p.details)' --batch-size 500 > orders.ndjson
+dgw st 'Products.map(p => [p.name, p.price])' -o raw --limit 10 |
+while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
+```
 
 ### Num pipeline {#pipeline}
 

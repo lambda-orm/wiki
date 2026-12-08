@@ -27,7 +27,7 @@ It comes in two ways, the same app and the same version:
 | [Explorer](Explorer.md) | the tree of the connections and their schemas, its filter, the tabs |
 | [Entities](Entities.md) | the view of an entity: properties, relations, keys, constraints, its rows, its diagram and its history |
 | [Sources](Sources.md) | the view of a source: the stages that send it entities, the diagram of its database compared with the model, push, pull and drop on it alone |
-| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result, the history |
+| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result, large results, save to file, the history |
 | [Query wizard](QueryWizard.md) | a query written from a diagram: tables, fields, filter, order and page |
 | [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, exported |
 | [Application](Application.md) | the projects of the application: their queries, scripts, listeners, tasks and functions, their forms, tests and names, the help of the editors |

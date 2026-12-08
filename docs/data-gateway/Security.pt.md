@@ -183,9 +183,13 @@ orm:
 | --- | --- | --- |
 | `stages` | os stages que pode usar; o primeiro, o de quem não escolhe; `'*'` todos os do esquema | o stage do esquema (`orm.schemas[].stage`, ou o primeiro) |
 | `actions` | as [ações](#permissions) do esquema que pode fazer (`script`, `stage.import`, `domain.write`…) | nenhuma |
-| `maxRows` | o máximo de linhas que uma requisição pode pedir (`options.maxRows`: menos, nunca mais) | sem limite |
+| `maxRows` | o máximo de linhas que uma leitura pode trazer (`options.maxRows`: menos, nunca mais); desde a 8.2.0 em toda leitura, uma a mais é `422 TooManyRowsError` | sem limite |
 | `approval: writes` | suas escritas [aguardam uma pessoa](#approvals) | não aguardam |
 
+- **`maxRows` vale para toda leitura** (8.2.0; antes, só entre fontes): o banco de dados traz no máximo `maxRows + 1`
+  linhas e uma a mais é `422 TooManyRowsError` (`details: { entity, maxRows }`), nunca um corte em silêncio. Uma
+  leitura de um papel assim que antes da 8.2.0 respondia todas as linhas agora responde `422`: peça uma página
+  (`.page(1, n)`).
 - **Por `view.role` ou por view:** a entrada de uma view vale para cada um dos seus papéis sem uma própria. Não se
   misturam: a mais específica substitui a outra.
 - **`default` (`default.owner`) tem tudo:** todos os stages, todas as ações do esquema, sem limites. Não é configurado
@@ -424,14 +428,15 @@ padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-l
 
 | Limite | Chave | Quando é atingido |
 | --- | --- | --- |
-| Requisições por janela (apenas `http`) | `rateLimit.windowMs`, `rateLimit.max` (`0` = desativado) | `429` |
+| Requisições por janela e endereço do cliente (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (600 por 30 s desde a 8.2.0; `0` = desativado); atrás de um balanceador, `transports.<t>.trustedProxies` | `429` |
 | Operações simultâneas por esquema | `server.maxConcurrent` | `429` com `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tempo de uma operação | `server.timeout` | `504 TimeoutError`, a operação é abandonada |
 | Tamanho de um corpo | `server.requestBodySize` | `413` |
-| Tamanho de uma resposta | `server.maxResponseBytes` | `413`: use `.page(1, n)` ou agregue na consulta |
+| Tamanho de uma resposta | `server.maxResponseBytes` | `413`: use `.page(1, n)` ou agregue na consulta (desde a 8.2.0 verificado enquanto é serializada) |
+| Linhas de uma leitura (8.2.0) | o `maxRows` do [papel](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (tamanho) ou um erro do script |
-| Linhas de um resultado para o MCP | `mcp.maxRows` | cortado, com uma dica ([MCP](Mcp.md#results-and-errors)) |
-| Linhas e tempo de uma [consulta nomeada](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` / `504` |
+| Linhas de um resultado para o MCP | `mcp.maxRows` | cortado, com uma dica ([MCP](Mcp.md#results-and-errors)); desde a 8.2.0 `orm_execute` não lê o resto |
+| Linhas e tempo de uma [consulta nomeada](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Erros {#errors}
 
@@ -451,7 +456,7 @@ Uma requisição que falha responde com um status que um cliente pode mapear e u
 | `code` | o código de erro do banco de dados, quando existe (SQLSTATE do Postgres como `23505`, `ER_DUP_ENTRY` do MySQL) |
 | `message` | a mensagem |
 | `suggestions` | para um nome da consulta que não existe, os mais próximos: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | o necessário para continuar: o que o papel do λORM não pode fazer (`AuthorizationError`); na administração, os problemas de um esquema inválido, o que há agora após um conflito |
+| `details` | o necessário para continuar: o que o papel do λORM não pode fazer (`AuthorizationError`); o limite de linhas que foi passado (`TooManyRowsError`: `entity` ou `query`, `maxRows`); na administração, os problemas de um esquema inválido, o que há agora após um conflito. Desde a 8.2.0 também quando a requisição rodou em um worker do esquema |
 
 | Status | Causa |
 | --- | --- |
@@ -462,7 +467,7 @@ Uma requisição que falha responde com um status que um cliente pode mapear e u
 | `409` | uma violação de chave única ou estrangeira (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); na administração, um workspace ocupado, um comando em execução ou sem sua pré-visualização, um `push` que pode perder dados sem `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | administração: alguém o alterou desde que foi lido; uma escrita sem a versão que altera |
 | `413` | um corpo, uma resposta ou um script grande demais |
-| `422` | administração: o esquema não seria válido (`details.issues`, cada um em sua linha), uma função ou um script de um [projeto](Admin.md#projects) não passou nos seus testes (`FunctionTestsError`, `details.tests`) ou o esquema não inicia com uma mudança (`SchemaStartError`); uma consulta entre sources com mais linhas do que pode trazer para a memória (`CrossSourceError`); uma consulta nomeada acima do seu `maxRows` (`TooManyRowsError`) |
+| `422` | administração: o esquema não seria válido (`details.issues`, cada um em sua linha), uma função ou um script de um [projeto](Admin.md#projects) não passou nos seus testes (`FunctionTestsError`, `details.tests`) ou o esquema não inicia com uma mudança (`SchemaStartError`); uma consulta entre sources com mais linhas do que pode trazer para a memória (`CrossSourceError`); uma leitura acima do `maxRows` do seu papel ou de uma consulta nomeada (`TooManyRowsError`); uma [leitura em streaming](Rest.md#streaming) de uma escrita ou de uma consulta que o λORM resolve em memória (`StreamNotSupportedError`) |
 | `429` | limite de taxa, ou operações simultâneas demais no esquema |
 | `503` | o esquema não está `ready` (`SchemaUnavailableError`: iniciando, em erro, reiniciando); uma source que o gateway não alcança, ou cuja variável de conexão não está definida (`ConnectionError`); o emissor dos tokens não pode ser alcançado |
 | `504` | a operação demorou mais que `server.timeout` (`TimeoutError`) |

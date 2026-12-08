@@ -44,6 +44,8 @@ Los `params` son el cuerpo (o los parámetros de ruta) del método REST equivale
 | `general.ping` | — | `GET /ping` |
 | `gateway.schemas` | — (solo en la raíz) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
+| `query.stream` (8.2.0) | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` con `Accept: application/x-ndjson` ([streaming](#streaming)) |
+| `query.cancel` (8.2.0) | `id` (del `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
 | `queries.list` (4.1.0) | — | `GET /queries` |
 | `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
@@ -88,6 +90,7 @@ Mensajes del servidor sin `id`:
 | `data.changed` (4.2.0) | una escritura de una entidad de un `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
 | `query.changed` (4.2.0) | cambió el resultado de un `subscribe.query` | `subscription`, `result` |
 | `subscription.failed` (4.2.0) | la consulta de una suscripción ya no puede correr | `subscription`, `error`, `message` |
+| `query.rows` (8.2.0) | un lote de un `query.stream` de esta conexión | `id` (de su petición), `rows` |
 | `workspace.changed` | cambió algo en el workspace del esquema (una conexión a la raíz: en cualquiera): `added`, `removed`, `schema`, `env` o `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -101,3 +104,29 @@ funcionar cuando el esquema se recupera.
 
 El documento AsyncAPI del transporte está en `GET /asyncapi` (y `/asyncapi.json`). Desde Node, el
 [cliente](Clients.md) usa este transporte con una URL `ws://`.
+
+## Streaming {#streaming}
+
+**Desde 8.2.0.** `query.stream` lee en streaming, como [REST](Rest.md#streaming) con NDJSON: las filas llegan en
+notificaciones `query.rows` con el `id` de la petición, un lote cada una, y la respuesta de la petición dice cuántas
+fueron.
+
+```json
+→ { "jsonrpc": "2.0", "id": 9, "method": "query.stream", "params": { "query": "Products.map(p => p.id)", "options": { "batchSize": 50 } } }
+← { "jsonrpc": "2.0", "method": "query.rows", "params": { "id": 9, "rows": [ { "id": 1 }, { "id": 2 }, "…" ] } }
+← { "jsonrpc": "2.0", "method": "query.rows", "params": { "id": 9, "rows": [ "…" ] } }
+← { "jsonrpc": "2.0", "id": 9, "result": { "rows": 77 } }
+```
+
+- Necesita un `id`, y un stream a la vez por `id`; una conexión a la raíz no tiene. El siguiente lote se lee cuando
+  salió el anterior.
+- Un error, antes o después del primer lote, es la respuesta de error de la petición, como la daría `query.execute`
+  (`TooManyRowsError`, `StreamNotSupportedError` para una escritura o una consulta que λORM resuelve en memoria).
+- `query.cancel { id }` lo detiene: responde `{ "cancelled": true }` (`false` cuando ningún stream tiene ese `id`), y
+  el stream responde `{ "rows": n, "cancelled": true }`. Cerrar la conexión detiene sus streams.
+
+```json
+→ { "jsonrpc": "2.0", "id": 10, "method": "query.cancel", "params": { "id": 9 } }
+← { "jsonrpc": "2.0", "id": 10, "result": { "cancelled": true } }
+← { "jsonrpc": "2.0", "id": 9, "result": { "rows": 150, "cancelled": true } }
+```

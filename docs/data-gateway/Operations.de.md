@@ -14,7 +14,7 @@ angibt (per Konvention `/workspace`). Es hat kein `EXPOSE`: Die Ports stehen nur
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -45,10 +45,10 @@ mit ihr, und sie erreicht den `management`-Port, der für niemanden sonst veröf
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.1.0
+    image: flaviorita/data-gateway:8.2.1
     # … wie oben, mit transports.management.port: 9090 in seiner Konfiguration und ohne veröffentlichten Port 9090
   ide:
-    image: flaviorita/data-gateway-ide:1.10.0
+    image: flaviorita/data-gateway-ide:1.13.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -72,9 +72,13 @@ services:
   [`cluster.valkey`](Configuration.md#cluster) jede Replika die Schreibvorgänge der anderen, und die Outbox hat einen
   Lease (kein Flag).
 - **Hinter einem Ingress mit Pfad:** `transports.<t>.basePath: /data-gateway`.
+- **Hinter einem Load Balancer** (8.2.0): `server.keepAliveTimeout` (standardmäßig 65 s) länger als der Leerlauf-Timeout
+  des Load Balancers, und sein Netz in `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies`, damit
+  das Rate Limit nach der Adresse jedes Clients geht.
 - **Herunterfahren:** `SIGTERM` nimmt keine Verbindungen mehr an, wartet auf laufende Operationen (bis zu
   `server.timeout`), schließt die Warteschlangen und die Pools und beendet sich. Setzen Sie
-  `terminationGracePeriodSeconds` auf mindestens diese Zeit.
+  `terminationGracePeriodSeconds` auf mindestens diese Zeit. Ein Worker, der in dieser Zeit nicht anhält, wird beendet,
+  und das Log nennt ihn (8.2.1).
 
 ## Health {#health}
 
@@ -113,6 +117,7 @@ mit dem Label `worker` (`edge`, `schema:iot/v1`):
 
 sowie die üblichen Metriken von Node mit dem Präfix `node_` (Speicher, CPU, Garbage Collection, die Verzögerung des
 Event Loops: `node_nodejs_eventloop_lag_seconds`). `metrics.enabled: false` deaktiviert sie.
+Mit `runtime.workers` (8.2.0) werden die Metriken der Worker eines Schemas unter seinem Label summiert.
 
 ## Logs {#logs}
 

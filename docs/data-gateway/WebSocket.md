@@ -44,6 +44,8 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `general.ping` | — | `GET /ping` |
 | `gateway.schemas` | — (only at the root) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
+| `query.stream` (8.2.0) | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` with `Accept: application/x-ndjson` ([streaming](#streaming)) |
+| `query.cancel` (8.2.0) | `id` (of the `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
 | `queries.list` (4.1.0) | — | `GET /queries` |
 | `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
@@ -88,6 +90,7 @@ Messages from the server without an `id`:
 | `data.changed` (4.2.0) | a write of an entity of a `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
 | `query.changed` (4.2.0) | the result of a `subscribe.query` changed | `subscription`, `result` |
 | `subscription.failed` (4.2.0) | the query of a subscription can't run any more | `subscription`, `error`, `message` |
+| `query.rows` (8.2.0) | a batch of a `query.stream` of this connection | `id` (of its request), `rows` |
 | `workspace.changed` | something changed in the workspace of the schema (a connection to the root: in any): `added`, `removed`, `schema`, `env` or `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -101,3 +104,29 @@ again when the schema recovers.
 
 The AsyncAPI document of the transport is at `GET /asyncapi` (and `/asyncapi.json`). From Node, the
 [client](Clients.md) uses this transport with a `ws://` URL.
+
+## Streaming {#streaming}
+
+**Since 8.2.0.** `query.stream` reads in streaming, as [REST](Rest.md#streaming) does with NDJSON: the rows come in
+`query.rows` notifications with the `id` of the request, a batch each, and the answer of the request says how many
+there were.
+
+```json
+→ { "jsonrpc": "2.0", "id": 9, "method": "query.stream", "params": { "query": "Products.map(p => p.id)", "options": { "batchSize": 50 } } }
+← { "jsonrpc": "2.0", "method": "query.rows", "params": { "id": 9, "rows": [ { "id": 1 }, { "id": 2 }, "…" ] } }
+← { "jsonrpc": "2.0", "method": "query.rows", "params": { "id": 9, "rows": [ "…" ] } }
+← { "jsonrpc": "2.0", "id": 9, "result": { "rows": 77 } }
+```
+
+- It needs an `id`, and one stream at a time per `id`; a connection to the root has none. The next batch is read when
+  the one before left.
+- An error, before or after the first batch, is the error answer of the request, as `query.execute` would answer it
+  (`TooManyRowsError`, `StreamNotSupportedError` for a write or a query λORM solves in memory).
+- `query.cancel { id }` stops it: it answers `{ "cancelled": true }` (`false` when no stream has that `id`), and the
+  stream answers `{ "rows": n, "cancelled": true }`. Closing the connection stops its streams.
+
+```json
+→ { "jsonrpc": "2.0", "id": 10, "method": "query.cancel", "params": { "id": 9 } }
+← { "jsonrpc": "2.0", "id": 10, "result": { "cancelled": true } }
+← { "jsonrpc": "2.0", "id": 9, "result": { "rows": 150, "cancelled": true } }
+```

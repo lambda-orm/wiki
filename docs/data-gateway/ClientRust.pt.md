@@ -187,3 +187,31 @@ let pong = gw.general().ping().await?;          // pong.message == "pong"
 let typings = gw.schema().typings().await?;     // as declarações TypeScript do domínio
 let files = gw.files().list().await?;           // as propriedades que guardam arquivos
 ```
+
+### Ler em streaming {#stream}
+
+Desde a 0.5.0, `gw.stream(query, data, options)` dá um `RowStream`: as linhas de uma consulta um lote de cada vez,
+à medida que o gateway as lê (`next_batch()`, ou `next_batch_as::<T>()` decodificadas num tipo; `None` no fim),
+nunca o resultado inteiro em memória, `QueryOptions::batch_size` linhas cada um (de 1 a 10 000). Descartá-lo (drop),
+ou `close()`, antes do fim interrompe a leitura no gateway.
+
+```rust
+let options = QueryOptions { batch_size: Some(500), ..Default::default() };
+let mut stream = gw
+    .stream("Products.map(p => ({ name: p.name, price: p.price }))", json!({}), Some(&options))
+    .await?;
+while let Some(products) = stream.next_batch_as::<Product>().await? {
+    for p in &products {
+        println!("{} {:.2}", p.name, p.price);
+    }
+}
+```
+
+Precisa de um gateway 8.2 ou posterior, em REST (`POST /execute` com `Accept: application/x-ndjson`) e WebSocket
+(`query.stream`); em MCP falha com o código `unsupported`. Só leituras: uma escrita, ou uma consulta entre várias
+fontes, falha com o código `invalid` (`StreamNotSupportedError`). Um erro depois das primeiras linhas chega no laço,
+com o mesmo código que o de uma consulta; um stream cortado antes do fim é o código `transport`
+([todos os clientes](Clients.md#stream)).
+
+Desde a 0.5.0, o REST pede as respostas comprimidas (`Accept-Encoding: gzip, br`, as features `gzip` e `brotli` do `reqwest`) e as descomprime: um resultado grande de um gateway com
+`server.compression` (8.2) viaja várias vezes menor.

@@ -184,3 +184,20 @@ const pong = await gw.general.ping()                       // { message: 'pong',
 await writeFile('model.d.ts', await gw.schema.typings())    // the TypeScript declarations of the domain
 const files = await gw.files.list()                         // the properties that keep files
 ```
+
+### Reading in streaming {#stream}
+
+Since 0.6.0, `gw.stream(query, data, options)` reads a query in streaming: its rows as the gateway reads them
+(`for await`), never the whole result in memory, in batches of `options.batchSize` rows (1 to 10 000). Breaking the
+loop stops the read in the gateway; `gw.streamBatches()` gives them a batch at a time.
+
+```ts
+for await (const p of gw.stream<Product>('Products.map(p => ({ name: p.name, price: p.price }))', {}, { batchSize: 500 })) {
+	console.log(p.name, p.price)
+}
+```
+
+It needs a gateway 8.2 or later, on REST (`POST /execute` with `Accept: application/x-ndjson`) and WebSocket
+(`query.stream`); on MCP it fails with the code `unsupported`. Only reads: a write, or a query across sources, fails
+with the code `invalid` (`StreamNotSupportedError`). An error after the first rows comes in the loop, with the same
+code as a query's; a stream cut before its end is the code `transport` ([all the clients](Clients.md#stream)).

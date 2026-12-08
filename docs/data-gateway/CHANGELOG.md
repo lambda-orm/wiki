@@ -2,6 +2,66 @@
 
 The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway).
 
+### 8.2.1 (2026-12-07)
+
+- **A read in streaming whose client leaves no longer hangs** ([NDJSON](Rest.md#streaming) compressed with `br` or
+  `gzip`): after each batch the answer waited for the flush of its compressor, which never comes once the client is
+  gone, so the request hung, and with it the stop of the gateway (`server.timeout` of grace). Every wait of the answer
+  now ends when the client leaves, and the compressor is discarded.
+- **A worker that doesn't stop in its grace is named**: on [shutdown](Operations.md#kubernetes) each worker gets
+  `server.timeout` to finish what is in flight and is then terminated; the log now says which one didn't stop (the
+  edge, a schema), as an error.
+
+### 8.2.0 (2026-12-06)
+
+With `@lambdaorm/base` 6.1.0 and `@lambdaorm/lib` 7.1.1: a real pool of connections in PostgreSQL (one MongoClient,
+pools in SQL Server and Oracle), includes in parallel, faster parsers, bulk insert and prepared statements.
+
+- **The `maxRows` of a role holds for every read** ([roles of a schema](Security.md#roles); before, only across
+  sources): the database brings at most `maxRows + 1` rows and one more is **`422 TooManyRowsError`**
+  (`details: { entity, maxRows }`), never a cut in silence. A read of such a role that answered every row now answers
+  `422`: ask for a page (`.page(1, n)`).
+- **[Reads in streaming](Rest.md#streaming):** `POST /execute` with `Accept: application/x-ndjson` sends one row per
+  line as λORM reads them (a cursor of the database in PostgreSQL, MySQL and MongoDB), then `{"@end":{"rows":n}}`; an
+  error after the first row is the last line, `{"@error":{…}}`. `options.batchSize` (1–10 000) is the size of the
+  batches; the next one is read when the client took the one before. A write, or a query λORM solves in memory, is
+  `422 StreamNotSupportedError`. Over [WebSocket](WebSocket.md#streaming), `query.stream` (its rows in `query.rows`
+  notifications) and `query.cancel`.
+- **[MCP](Mcp.md#results-and-errors):** `orm_execute` reads at most `mcp.maxRows + 1` rows (in streaming) and cuts
+  there, without reading the rest: its `total` is then what it read, with `atLeast: true`.
+- The `maxRows` of a [named query](Rest.md#named-queries) goes to λORM: the database brings at most `maxRows + 1` rows
+  instead of all of them to be counted; its `422 TooManyRowsError` names the query (`details: { query, maxRows }`).
+- `server.maxResponseBytes` is checked while a result is serialized, row by row: a result too large is `413` where it
+  goes past the limit, before the whole JSON exists.
+- The `details` of an error of λORM (`AuthorizationError`, `ViewError`, `TooManyRowsError`…) are kept across the
+  channel to the schema worker: before, a request that ran in a worker lost them.
+- **[Several workers per schema](Configuration.md#runtime):** `runtime.workers` (and `orm.schemas[].runtime.workers`,
+  1 to 64; default 1) starts that many workers of a schema, in threads or processes. The edge sends each request to the
+  one with fewer in flight: a heavy query no longer holds back the light ones of the same schema, and a schema uses
+  more than one core. The first worker does what only one may do (the outbox, the consumers of the queue); a write of
+  one worker drops the cached results of the others; `/metrics` sums them. The supervisor sees them as one: if one
+  falls or hangs, all start again. Memory and pools are per worker.
+- **[Compression](Configuration.md#reference):** the answers of `http` and `management` from
+  `server.compression.threshold` (8 KB) go compressed when the client sends `Accept-Encoding`: `br` (else `gzip`) at
+  their fastest level, out of the thread of the transport. `server.compression.enabled: false` turns it off.
+- **Defaults for production** ([Transports](Transports.md#http), [Operations](Operations.md#kubernetes)):
+  `server.keepAliveTimeout` (65 s) and `server.headersTimeout` (+1 s) for the servers of every transport (Node's 5 s cut
+  connections a balancer still used). The rate limit goes by the address of the client:
+  `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` say whose `X-Forwarded-For` to believe (behind
+  a balancer every client shared its address). **`rateLimit.max` defaults to 600** per 30 s (it was 30).
+- **PostgreSQL connects within 10 s** (lib 7.1.1): a connect stalled by the network left every `execute` of the schema
+  waiting forever. `connectionTimeoutMillis` in the `connection` of the source changes it (`0`: no limit).
+- MongoDB: λORM's `stage push` creates the index of the primary key (`<collection>_PK`); a collection created before
+  needs it once: `db.<collection>.createIndex({ <key>: 1 }, { name: '<collection>_PK', unique: true })`.
+- Faster: the edge sends the JSON bytes the schema worker made without serializing them again (the same `ETag`); Basic
+  verifies a password out of the thread of the transport, and not again for 60 s; an API key is found by its hash; the
+  subscribers to the same query with the same identity share one run of it per write.
+
+### 8.1.1 (2026-12-05)
+
+- With `@lambdaorm/lib` 7.0.1: the rows of an include go into their parents in linear time. A page of 10 000 rows with
+  four includes (15.3 MB) went from 8.4 s to 0.83 s, with the same result.
+
 ### 8.1.0 (2026-12-04)
 
 - **`admin.model`** ([configuration](Configuration.md#reference)): the `model.ts` of each workspace (`src/node/domain`,

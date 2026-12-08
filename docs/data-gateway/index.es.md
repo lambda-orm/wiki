@@ -77,7 +77,7 @@ ralentiza a otro; un esquema cuya base de datos está caída responde `503` y se
 | **Usuario** | un nombre con sus **roles**, su contexto y sus claves o su password (o los claims de un token); el cliente envía su credencial en cada petición |
 | **Rol** | en un esquema, un rol de una vista de λORM (`crm.company`): lo que lee y escribe; el gateway agrega sus stages y sus acciones (`script`, `queue`, `stage.import`, `domain.write`, …); la administración tiene roles propios (`roles`, `persist`, …) |
 | **Stage** | un escenario de λORM de un esquema (qué fuentes contienen qué entidades); se elige con `options.stage` |
-| **Worker** | donde se ejecuta un esquema: un hilo o un proceso propio |
+| **Worker** | donde se ejecuta un esquema: un hilo o un proceso propio; desde 8.2.0 varios (`runtime.workers`), cada petición al que tiene menos en curso |
 
 ### Una petición, paso a paso {#a-request-step-by-step}
 

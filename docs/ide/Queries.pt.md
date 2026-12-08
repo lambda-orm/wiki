@@ -58,7 +58,8 @@ Orders
 
 ## dados, opções e executar {#the-tabs}
 
-Abaixo da consulta, três abas num painel: **dados**, **opções** e **executar** (a que ele abre). O painel se recolhe às
+Abaixo da consulta, quatro abas num painel: **dados**, **opções**, **executar** (a que ele abre) e, desde a IDE 1.12.0,
+**histórico** ([abaixo](#history)). O painel se recolhe às
 suas abas (▾, **recolher** / **expandir**) e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as duas. Um • em dados
 ou opções diz que tem algo.
 
@@ -101,6 +102,7 @@ a consulta; à direita dela, as visões da aba, cada uma o que o λORM diz da co
 | Botão | O que faz | Precisa de |
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas em **result** (antes **execute**) | `read`, ou `write` para uma consulta que escreve |
+| **gravar em arquivo…** (**gzip**) | executa a consulta para um arquivo JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
 | **execute queued** | a envia à fila do **tópico**, para executar depois | `queue` |
 | **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
 | **result** | as linhas da última execução de novo, sem executá-la | |
@@ -116,24 +118,84 @@ enviam dados nem opções. Escolher um deles não perde as linhas da execução:
 
 ## O resultado {#the-result}
 
-O que **result** (ou uma visão) mostra: o status, a operação, o seu tempo, as linhas e o tamanho; depois, quatro visões:
+O que **result** (ou uma visão) mostra: o status, a operação, o seu tempo (em ms, s ou min; numa leitura em streaming,
+também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas e o tamanho; depois, quatro visões:
 
 | Visão | Mostra |
 | --- | --- |
-| **tree** | o resultado expandido em dois níveis, cada lista e objeto com o seu tamanho |
-| **table** | as linhas como uma tabela, quando o resultado é uma lista de linhas; um objeto em uma célula, como JSON |
+| **árvore** | o resultado expandido em dois níveis, cada lista e objeto com o seu tamanho |
+| **tabela** | as linhas como uma tabela, quando o resultado é uma lista de linhas; um objeto em uma célula, como JSON |
 | **json** / **yaml** | o texto, somente leitura, com cores, recolhimento e busca |
 
-- A árvore e a tabela mostram até 200 linhas (`Mostrando 200 de N linhas: os downloads têm todas.`); números e datas
-  seguem o formato regional das [preferências](index.md#the-window) (o valor como veio, na sua dica).
+- A árvore mostra até 200 linhas (`Mostrando 200 de N linhas: os downloads têm todas.`). Desde a IDE 1.11.0 a tabela
+  tem todas e desenha só as linhas à vista, então percorre 100 000 linhas como 50. Números e datas seguem o formato
+  regional das [preferências](index.md#the-window) (o valor como veio, na sua dica).
+- **json** e **yaml** são montados só quando escolhidos. Um resultado de mais de 10 MB não é mostrado como texto (`O
+  resultado tem 24.3 MB: grande demais para mostrar como texto aqui. Use a árvore ou a tabela, ou exporte-o.`): é
+  exportado.
 - **copiar** copia o que está sendo mostrado; a tabela, como texto separado por tabulações, pronto para colar em uma
   planilha.
 - **exportar** baixa o resultado inteiro como **JSON**, **YAML** ou **TXT (separado por tabulações)**.
 - **Um erro** mostra o seu nome, código e mensagem. Quando o gateway sugere um nome (`entity Area not found; did you
   mean Areas?`), **usar Areas** o substitui na consulta.
 
+## Resultados grandes {#large-results}
+
+Desde a IDE 1.11.0, com um data-gateway ≥ 8.2, **run** lê a consulta em streaming ([NDJSON](../data-gateway/Rest.md#streaming)):
+as linhas aparecem à medida que chegam (`lendo… 35000 linhas`), e o resultado não espera a última.
+
+- **parar**, ao lado da contagem, termina a leitura: as linhas lidas até então ficam (`Parado: as 35000 linhas lidas
+  até então.`).
+- A área de trabalho guarda no máximo **100 000 linhas**. Para aí e o diz (`Parou em 100000 linhas, o máximo que a área
+  de trabalho guarda: pagine a consulta (.page(1, n)) ou filtre mais.`). Para mais linhas,
+  [grave-as num arquivo](#save-to-file).
+- Com um gateway anterior, uma consulta que escreve, ou uma que não pode ser lida em streaming, **run** executa como
+  antes: o resultado chega inteiro, no fim.
+
+## Gravar em arquivo {#save-to-file}
+
+Desde a IDE 1.12.0, **gravar em arquivo…**, ao lado de **run**, executa a consulta em streaming para um arquivo
+[JSON Lines](https://jsonlines.org/): uma linha por registro, como o gateway as envia, sem guardá-las na IDE. Com
+**gzip** marcado ele é comprimido enquanto é escrito (`.jsonl.gz`). O nome sugerido é o esquema e a hora
+(`northwind-20261207-003801.jsonl`).
+
+| Onde | Como o arquivo é escrito | Limite |
+| --- | --- | --- |
+| Chrome, Edge, a IDE desktop | um diálogo pergunta onde, e as linhas vão para o disco à medida que chegam | nenhum |
+| Firefox, Safari | na memória até o fim, e depois baixado | 100 000 linhas: para aí e o diz |
+
+100 000 funcionários com 4 includes dão um arquivo de 146 MB (15 MB com gzip), em uns 5 s.
+
+- Enquanto grava, o resultado conta as linhas (`gravando… 35000 linhas`) e **parar** o termina: o arquivo mantém as
+  linhas escritas.
+- No fim: `100000 linhas gravadas em` o arquivo.
+- Uma consulta que falha no meio deixa o seu arquivo com as linhas escritas até então, e o resultado diz que está
+  incompleto (`Incompleto: 35000 linhas gravadas antes do erro em` o arquivo). Uma que falha antes da primeira linha
+  não deixa arquivo.
+- Com um gateway anterior à 8.2 o arquivo é escrito quando chega a resposta inteira.
+
+### O caminho do arquivo {#the-path-of-the-file}
+
+Desde a IDE 1.13.0 o resultado e o [histórico](#history) mostram o arquivo com um botão que o copia:
+
+- **A IDE desktop** grava com o diálogo nativo e escreve o arquivo ela mesma: mostra o caminho completo
+  (`/data/exports/northwind-20261207-003801.jsonl`), e **copiar o caminho**.
+- **Um navegador** dá à página só o nome do arquivo, não a pasta: a IDE mostra o nome, **copiar o nome**, e a sua dica
+  diz que o arquivo está onde você escolheu salvá-lo.
+
 ## Histórico {#history}
 
-**histórico (N)**, abaixo do resultado: as últimas 30 consultas de cada esquema que foram executadas, as mais recentes
-primeiro, com os seus dados e opções (nunca um resultado ou uma credencial). Um clique traz uma de volta; **limpar
-histórico** o esvazia. É guardado no navegador.
+Desde a IDE 1.12.0, **histórico (N)** é uma aba ao lado de **executar** (antes era uma lista abaixo do resultado). Tem
+cada execução do esquema, as últimas 100, as mais recentes primeiro, também as que falharam:
+
+| Coluna | O que tem |
+| --- | --- |
+| **quando** | a data e a hora em que foi executada |
+| **consulta** | o seu texto (`script:` antes de um script); um clique a carrega no editor, com os seus dados e opções |
+| **resultado** | o status, ou o erro; `(stopped)` quando foi parada, `(cut)` quando chegou ao limite |
+| **linhas** / **tamanho** | o que leu |
+| **total** | o tempo da execução inteira |
+| **primeiras linhas** | o tempo até as primeiras linhas de uma leitura em streaming |
+| **arquivo** | o arquivo em que foi [gravada](#the-path-of-the-file), com o seu botão de copiar; ⚠ quando está incompleto |
+
+Nunca guarda as linhas nem uma credencial. **limpar histórico** o esvazia. É guardado no navegador.

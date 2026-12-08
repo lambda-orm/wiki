@@ -114,11 +114,22 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  Dies gilt nur für MCP und erst nach Ausführung der Abfrage: Es schützt den Kontext des Modells. Die Datenbank wird
-  durch `server.maxResponseBytes` und `server.timeout` geschützt.
+  **Seit 8.2.0** liest `orm_execute` eine Lesung im Streaming und hört bei `mcp.maxRows + 1` Zeilen auf, ohne den Rest
+  zu lesen: `total` ist dann, was es gelesen hat, mit `atLeast: true` (das Ergebnis hat mindestens so viele).
+
+  ```json
+  { "rows": [ "…500 rows…" ], "truncated": true, "returned": 500, "total": 501, "atLeast": true,
+    "hint": "The result has more than 500 rows and was cut to 500. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
+  ```
+
+  Ein Schreibvorgang, eine Abfrage über Quellen hinweg und `orm_execute_script` werden nach ihrer Ausführung
+  abgeschnitten, mit ihrem ganzen `total`. Dies gilt nur für MCP: Es schützt den Kontext des Modells. Die Datenbank wird
+  durch das `maxRows` der [Rolle](Security.md#roles), `server.maxResponseBytes` und `server.timeout` geschützt.
+- **Seit 8.2.0** ist eine Lesung über dem `maxRows` der Rolle `TooManyRowsError` (`isError: true`, mit
+  `details: { entity, maxRows }` und wie man weniger anfordert).
 - Ein Fehler von λORM (Syntax, eine unbekannte Entität, ein Constraint, ein deaktiviertes Skript) oder eine fehlende
   Aktion oder ein fehlender Zugriff liefert `isError: true` mit der Meldung, sodass das Modell sie lesen und die Abfrage korrigieren kann.
-- Der Fehler kommt auch in `structuredContent`: `{ error, status, code?, message, suggestions? }`, der Status und der
+- Der Fehler kommt auch in `structuredContent`: `{ error, status, code?, message, suggestions?, details? }`, der Status und der
   Datenbankcode, die REST liefern würde, und für einen Namen, den es nicht gibt, die nächstliegenden.
 
 ## Ressourcen {#resources}

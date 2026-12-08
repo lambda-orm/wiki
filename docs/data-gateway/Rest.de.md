@@ -25,6 +25,8 @@ Mit `transports.http.basePath: /data-gateway` liegt jede Route darunter: `/data-
 - `data` (die Parameter einer Abfrage) und `options` (zum Beispiel `{ "stage": "default" }`) sind JSON-Objekte; JSON-Text
   (`"data": "{\"id\": 10}"`) wird ebenfalls akzeptiert.
 - Ein Fehler liefert einen Status und `{ "error", "code"?, "message" }` ([Fehler](Security.md#errors)).
+- **Seit 8.2.0** geht eine Antwort ab `server.compression.threshold` (8 KB) komprimiert, wenn die Anfrage
+  `Accept-Encoding` sendet (`br`, sonst `gzip`); `curl --compressed` fordert es an.
 - Eine Abfrage mit einem Namen, den das Schema nicht hat, liefert `400` mit den nächstliegenden Namen, in der Meldung
   (`nam is neither a property nor a relation of Areas; did you mean name?`) und als Daten: `"suggestions": [{ "name": "nam", "didYouMean": ["name"] }]`.
 - Eine Route, die es nicht gibt, liefert `404` als JSON, mit den nächstliegenden Routen in der Meldung.
@@ -139,6 +141,17 @@ Sie erreichen λORM so, wie der Client sie sendet, und der [Cache](Configuration
 anderen Optionen, aber die, die das Gateway entscheidet: `view` und `stage` unter denen der Rolle, `context` (nur die
 [Schlüssel, die das Schema deklariert](Security.md#context)), `maxRows` bis zu dem der Rolle, `actor`.
 
+**Seit 8.2.0 gilt das `maxRows` der Rolle für jede Lesung** (vorher nur über Quellen hinweg): Die Datenbank bringt
+höchstens `maxRows + 1` Zeilen, und eine mehr ist `422 TooManyRowsError`, nie ein stiller Schnitt. Fordern Sie eine
+Seite an (`.page(1, n)`) oder lesen Sie es [im Streaming](#streaming).
+
+```json
+{ "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
+```
+
+Ein Ergebnis größer als `server.maxResponseBytes` ist `413`; seit 8.2.0 wird das während der Serialisierung erkannt, dort,
+wo es das Limit überschreitet.
+
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"query": "Orders.update(p => ({ freight: freight })).filter(p => p.id == id)", "data": {"id": 10248, "freight": 40}}'
@@ -147,6 +160,41 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 ```json
 1
 ```
+
+### Streaming {#streaming}
+
+**Seit 8.2.0.** `POST /{schema}/execute` mit `Accept: application/x-ndjson` beantwortet eine Lesung im Streaming: eine
+Zeile pro Zeile des Ergebnisses, so wie λORM sie liest (ein Cursor der Datenbank in PostgreSQL, MySQL und MongoDB), und
+eine letzte Zeile, die sagt, wie es endete. Das Gateway hält nie das ganze Ergebnis, und der Client kann jede Zeile
+verwenden, sobald sie kommt.
+
+```sh
+curl -N -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -H "Accept: application/x-ndjson" \
+  -d '{"query": "Products.map(p => ({ id: p.id, name: p.name })).sort(p => p.id)", "options": {"batchSize": 500}}'
+```
+
+```
+{"id":1,"name":"Chai"}
+{"id":2,"name":"Chang"}
+…
+{"@end":{"rows":77}}
+```
+
+- Der Body und die Optionen sind die von `execute`, mit derselben Rolle, Stage und demselben Kontext.
+  `options.batchSize` (1–10 000; der Standard von λORM ist 1 000) ist die Größe der Batches; der nächste wird gelesen,
+  wenn der Client den vorherigen abgenommen hat, sodass ein langsamer Client den Speicher des Gateways nicht füllt.
+- **Die letzte Zeile** ist `{"@end":{"rows":n}}`, wenn es gut endete. Ein Fehler vor der ersten Zeile ist die übliche
+  Antwort (ihr Status und ihr JSON); danach war der Status schon `200`, also ist der Fehler die letzte Zeile,
+  `{"@error":{"error":"TooManyRowsError","message":"…","details":{…},"status":422}}`. Ein Stream ohne `@end` ist nicht
+  vollständig.
+- **Nur eine Lesung einer Quelle:** Ein Schreibvorgang oder eine Abfrage, die λORM im Speicher löst (über Quellen
+  hinweg, eine Transformation), ist `422 StreamNotSupportedError`: Führen Sie sie ohne den Header aus.
+- Das `maxRows` der Rolle gilt (sein Fehler ist die letzte Zeile). Es geht nie durch den
+  [Cache](Configuration.md#cache) und hat kein `ETag` (`Cache-Control: no-store`).
+- Batch für Batch komprimiert mit `Accept-Encoding` (`br`, `gzip`). Ein Client, der die Verbindung schließt, stoppt es:
+  λORM schließt seinen Cursor.
+- Über [WebSocket](WebSocket.md#streaming) `query.stream` und `query.cancel`. MCP streamt nicht.
 
 ### plan {#plan}
 
@@ -299,8 +347,9 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 - Sie läuft als `execute`: Eine Abfrage, die schreibt, benötigt `write`, und das [Audit](Security.md#audit) nennt ihren
   `name`.
 - Ihre Limits, zusätzlich zu denen des Gateways: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
-  in der [Konfiguration](Configuration.md#reference), nach ihrem Namen; mehr Zeilen ergeben `422 TooManyRowsError`,
-  länger ergibt `504`.
+  in der [Konfiguration](Configuration.md#reference), nach ihrem Namen; mehr Zeilen ergeben `422 TooManyRowsError`
+  (`details: { query, maxRows }`), länger ergibt `504`. Seit 8.2.0 bringt die Datenbank höchstens `maxRows + 1` Zeilen,
+  nicht alle, um sie zu zählen.
 - Über [WebSocket](WebSocket.md#methods) `queries.list` und `queries.execute`; über [MCP](Mcp.md#named-queries) je ein
   Tool `query_[<namespace>__]<query>` (`query_Northwind__customersOf`: Ein Tool-Name hat keinen Punkt).
 - Die Skripte der Projekte (`type: script`, 8.0.0) werden über die [Administration](Admin.md#projects) gespeichert und
@@ -419,6 +468,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | Operation | REST | [MCP-Tool](Mcp.md#tools) | [WebSocket-Methode](WebSocket.md#methods) | Berechtigung |
 | --- | --- | --- | --- | --- |
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (Selects) / `write` |
+| [Streaming](#streaming) (8.2.0) | `POST /execute` mit `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | Skript | `POST /script` | `orm_execute_script` | `query.script` | `script` |
 | Ausführung in der Warteschlange | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |

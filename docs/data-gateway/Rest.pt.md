@@ -23,6 +23,8 @@ Com `transports.http.basePath: /data-gateway`, todas as rotas ficam sob ele: `/d
 - `data` (os parâmetros de uma consulta) e `options` (por exemplo `{ "stage": "default" }`) são objetos JSON; texto JSON
   (`"data": "{\"id\": 10}"`) também é aceito.
 - Um erro responde com um status e `{ "error", "code"?, "message" }` ([Erros](Security.md#errors)).
+- **Desde a 8.2.0** uma resposta a partir de `server.compression.threshold` (8 KB) vai comprimida quando a requisição
+  envia `Accept-Encoding` (`br`, senão `gzip`); `curl --compressed` a pede.
 - Uma consulta com um nome que o esquema não tem responde `400` com os nomes mais próximos, na mensagem (`nam is
   neither a property nor a relation of Areas; did you mean name?`) e como dados: `"suggestions": [{ "name": "nam", "didYouMean": ["name"] }]`.
 - Uma rota que não existe responde `404` em JSON, com as rotas mais próximas na mensagem.
@@ -137,6 +139,17 @@ Chegam ao λORM como o cliente as envia, e o [cache](Configuration.md#cache) as 
 as que o gateway decide: `view` e `stage` entre as do papel, `context` (só as
 [chaves que o esquema declara](Security.md#context)), `maxRows` até o do papel, `actor`.
 
+**Desde a 8.2.0 o `maxRows` do papel vale para toda leitura** (antes, só entre fontes): o banco de dados traz no máximo
+`maxRows + 1` linhas, e uma a mais é `422 TooManyRowsError`, nunca um corte em silêncio. Peça uma página
+(`.page(1, n)`), ou leia-a [em streaming](#streaming).
+
+```json
+{ "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
+```
+
+Um resultado maior que `server.maxResponseBytes` é `413`; desde a 8.2.0 isso é detectado enquanto ele é serializado,
+onde passa do limite.
+
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"query": "Orders.update(p => ({ freight: freight })).filter(p => p.id == id)", "data": {"id": 10248, "freight": 40}}'
@@ -145,6 +158,41 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 ```json
 1
 ```
+
+### Streaming {#streaming}
+
+**Desde a 8.2.0.** `POST /{schema}/execute` com `Accept: application/x-ndjson` responde uma leitura em streaming: uma
+linha do resultado por linha, conforme o λORM as lê (um cursor do banco de dados em PostgreSQL, MySQL e MongoDB), e uma
+última linha que diz como terminou. O gateway nunca guarda o resultado inteiro, e o cliente pode usar cada linha
+conforme chega.
+
+```sh
+curl -N -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -H "Accept: application/x-ndjson" \
+  -d '{"query": "Products.map(p => ({ id: p.id, name: p.name })).sort(p => p.id)", "options": {"batchSize": 500}}'
+```
+
+```
+{"id":1,"name":"Chai"}
+{"id":2,"name":"Chang"}
+…
+{"@end":{"rows":77}}
+```
+
+- O corpo e as opções são os de `execute`, com o mesmo papel, stage e contexto. `options.batchSize` (1–10 000; o padrão
+  do λORM é 1 000) é o tamanho dos lotes; o próximo é lido quando o cliente pegou o anterior, assim um cliente lento não
+  enche a memória do gateway.
+- **A última linha** é `{"@end":{"rows":n}}` quando terminou bem. Um erro antes da primeira linha é a resposta de
+  sempre (seu status e seu JSON); depois, o status já foi `200`, então o erro é a última linha,
+  `{"@error":{"error":"TooManyRowsError","message":"…","details":{…},"status":422}}`. Um stream sem `@end` não está
+  completo.
+- **Só uma leitura de uma fonte:** uma escrita, ou uma consulta que o λORM resolve em memória (entre fontes, uma
+  transformação), é `422 StreamNotSupportedError`: execute-a sem o cabeçalho.
+- O `maxRows` do papel vale (seu erro é a última linha). Nunca passa pelo [cache](Configuration.md#cache) e não tem
+  `ETag` (`Cache-Control: no-store`).
+- Comprimido lote a lote com `Accept-Encoding` (`br`, `gzip`). Um cliente que fecha a conexão o interrompe: o λORM fecha
+  seu cursor.
+- Por [WebSocket](WebSocket.md#streaming), `query.stream` e `query.cancel`. O MCP não faz streaming.
 
 ### plan {#plan}
 
@@ -296,7 +344,9 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   suas linhas são as do seu papel.
 - Executa como `execute`: uma consulta que grava precisa de `write`, e a [auditoria](Security.md#audit) informa seu `name`.
 - Seus limites, além dos do gateway: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
-  na [configuração](Configuration.md#reference), pelo seu nome; mais linhas é `422 TooManyRowsError`, mais tempo é `504`.
+  na [configuração](Configuration.md#reference), pelo seu nome; mais linhas é `422 TooManyRowsError`
+  (`details: { query, maxRows }`), mais tempo é `504`. Desde a 8.2.0 o banco de dados traz no máximo `maxRows + 1`
+  linhas, não todas para contá-las.
 - Por [WebSocket](WebSocket.md#methods), `queries.list` e `queries.execute`; por [MCP](Mcp.md#named-queries), uma
   ferramenta `query_[<namespace>__]<query>` cada (`query_Northwind__customersOf`: o nome de uma ferramenta não tem
   ponto).
@@ -416,6 +466,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | Operação | REST | [Ferramenta MCP](Mcp.md#tools) | [Método WebSocket](WebSocket.md#methods) | Permissão |
 | --- | --- | --- | --- | --- |
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (selects) / `write` |
+| [streaming](#streaming) (8.2.0) | `POST /execute` com `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | script | `POST /script` | `orm_execute_script` | `query.script` | `script` |
 | execução enfileirada | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |

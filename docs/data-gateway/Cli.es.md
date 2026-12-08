@@ -30,8 +30,8 @@ Thüringer Rostbratwurst  123.79
 En Linux y macOS, descomprímelo y pon `dgw` en el `PATH` (en Windows, el `dgw.exe` del `.zip` en una carpeta del `PATH`):
 
 ```sh
-tar -xzf dgw_0.1.1_linux_amd64.tar.gz          # una carpeta dgw_0.1.1_linux_amd64/ con dgw, README.md y LICENSE
-sudo install dgw_0.1.1_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.2.0_linux_amd64.tar.gz          # una carpeta dgw_0.2.0_linux_amd64/ con dgw, README.md y LICENSE
+sudo install dgw_0.2.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -78,6 +78,7 @@ Cada ajuste viene de la primera fuente que lo tiene: los flags, después el perf
 | Comando | |
 | --- | --- |
 | `execute <query>` (`exec`, `x`) | ejecuta una consulta de λORM: sus filas, o lo que responde una escritura |
+| `stream <query>` (`st`) | lee una consulta en streaming: sus filas a medida que el gateway las lee, una por línea (gateway ≥ 8.2) |
 | `query <name>` (`q`), `queries` | una consulta de los proyectos del esquema por su nombre (`Northwind.customersOf`); las que la credencial puede usar |
 | `script <script>` | un script de λORM en una transacción (`scripts.enabled`) |
 | `queued <query> --topic <topic>` | encola una consulta: el gateway la ejecuta en segundo plano |
@@ -139,6 +140,21 @@ que los de los errores de los clientes (`invalid`, `unauthorized`, `forbidden`, 
 | `1` | el gateway respondió un error, o una comprobación es falsa (`stage exists`, una aprobación rechazada) |
 | `2` | uso: un comando, un flag, datos que no son JSON, un perfil que no existe |
 | `3` | sin conexión: no se puede llegar al gateway |
+
+### Leer en streaming {#stream}
+
+Desde 0.2.0, `dgw stream` (`st`) lee una consulta en streaming, de un gateway 8.2 o posterior por `http(s)://` o
+`ws(s)://`: escribe las filas a medida que el gateway las lee, una por línea con `-o ndjson` (su valor por defecto) o
+`raw`, sin el resultado entero en memoria; `json`, `yaml` y `table` esperan a todas. `--batch-size` son las filas de
+cada lote (de 1 a 10 000), `--max-rows` las filas que la consulta puede dar como máximo (más es un error), y `--limit`
+detiene la lectura en el gateway después de esa cantidad de filas. Un error después de las primeras filas llega
+después de ellas, con su código de salida.
+
+```sh
+dgw stream 'Orders.include(p => p.details)' --batch-size 500 > orders.ndjson
+dgw st 'Products.map(p => [p.name, p.price])' -o raw --limit 10 |
+while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
+```
 
 ### En un pipeline {#pipeline}
 

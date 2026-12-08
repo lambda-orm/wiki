@@ -59,9 +59,9 @@ Orders
 
 ## Daten, Optionen und ausführen {#the-tabs}
 
-Unter der Abfrage drei Tabs in einem Panel: **Daten**, **Optionen** und **ausführen** (der, mit dem es sich öffnet). Das
-Panel lässt sich auf seine Tabs einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der
-Browser merkt sich beides. Ein • auf Daten oder Optionen zeigt, dass dort etwas steht.
+Unter der Abfrage vier Tabs in einem Panel: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet) und,
+seit der IDE 1.12.0, **Verlauf** ([unten](#history)). Das Panel lässt sich auf seine Tabs einklappen (▾), und seine
+Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der Browser merkt sich beides. Ein • auf Daten oder Optionen zeigt, dass dort etwas steht.
 
 ## Daten {#data}
 
@@ -103,6 +103,7 @@ ausführt; rechts davon die Ansichten des Tabs, jede das, was λORM über die Ab
 | Schaltfläche | Was sie tut | Braucht |
 | --- | --- | --- |
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen in **result** (sie war **execute**) | `read`, oder `write` für eine Abfrage, die schreibt |
+| **in Datei speichern…** (**gzip**) | führt die Abfrage in eine JSON-Lines-Datei aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
 | **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen | `queue` |
 | **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
 | **result** | die Zeilen der letzten Ausführung erneut, ohne sie auszuführen | |
@@ -119,24 +120,86 @@ Ausführung nicht: **result** zeigt sie wieder.
 
 ## Das Ergebnis {#the-result}
 
-Was **result** (oder eine Ansicht) zeigt: der Status, die Operation, ihre Zeit, die Zeilen und die Größe; dann vier Ansichten:
+Was **result** (oder eine Ansicht) zeigt: der Status, die Operation, ihre Zeit (in ms, s oder min; bei einem Lesen im
+Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Zeilen und die Größe; dann vier Ansichten:
 
 | Ansicht | Zeigt |
 | --- | --- |
-| **tree** | das Ergebnis, zwei Ebenen aufgeklappt, jede Liste und jedes Objekt mit seiner Größe |
-| **table** | die Zeilen als Tabelle, wenn das Ergebnis eine Liste von Zeilen ist; ein Objekt in einer Zelle als JSON |
+| **Baum** | das Ergebnis, zwei Ebenen aufgeklappt, jede Liste und jedes Objekt mit seiner Größe |
+| **Tabelle** | die Zeilen als Tabelle, wenn das Ergebnis eine Liste von Zeilen ist; ein Objekt in einer Zelle als JSON |
 | **json** / **yaml** | der Text, schreibgeschützt, mit Farben, Einklappen und Suche |
 
-- Baum und Tabelle zeigen bis zu 200 Zeilen (`200 von N Zeilen angezeigt: die Downloads enthalten alle.`); Zahlen und
-  Daten folgen dem regionalen Format der [Einstellungen](index.md#the-window) (der Wert, wie er kam, in seinem Tooltip).
+- Der Baum zeigt bis zu 200 Zeilen (`200 von N Zeilen angezeigt: die Downloads enthalten alle.`). Seit der IDE 1.11.0
+  hat die Tabelle alle und zeichnet nur die sichtbaren Zeilen, sodass sie durch 100 000 Zeilen scrollt wie durch 50.
+  Zahlen und Daten folgen dem regionalen Format der [Einstellungen](index.md#the-window) (der Wert, wie er kam, in
+  seinem Tooltip).
+- **json** und **yaml** werden erst gebaut, wenn sie gewählt werden. Ein Ergebnis über 10 MB wird nicht als Text
+  gezeigt (`Das Ergebnis hat 24.3 MB: zu groß, um es hier als Text anzuzeigen. Baum oder Tabelle verwenden oder
+  exportieren.`): es wird exportiert.
 - **kopieren** kopiert, was angezeigt wird; die Tabelle als tabulatorgetrennter Text, bereit zum Einfügen in eine
   Tabellenkalkulation.
 - **exportieren** lädt das ganze Ergebnis als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter.
 - **Ein Fehler** zeigt seinen Namen, Code und seine Meldung. Wenn das Gateway einen Namen vorschlägt (`entity Area not
   found; did you mean Areas?`), ersetzt **Areas verwenden** ihn in der Abfrage.
 
+## Große Ergebnisse {#large-results}
+
+Seit der IDE 1.11.0 liest **run** mit einem data-gateway ≥ 8.2 eine Abfrage im Streaming
+([NDJSON](../data-gateway/Rest.md#streaming)): Die Zeilen erscheinen, sobald sie kommen (`lese… 35000 Zeilen`), und das Ergebnis
+wartet nicht auf die letzte.
+
+- **stoppen**, neben der Anzahl, beendet das Lesen: Die bis dahin gelesenen Zeilen bleiben (`Gestoppt: die 35000 bis
+  dahin gelesenen Zeilen.`).
+- Der Arbeitsbereich behält höchstens **100 000 Zeilen**. Dort hält er an und sagt es (`Bei 100000 Zeilen gestoppt,
+  dem Maximum des Arbeitsbereichs: die Abfrage seitenweise lesen (.page(1, n)) oder stärker filtern.`). Für mehr Zeilen
+  [in eine Datei speichern](#save-to-file).
+- Mit einem älteren Gateway, einer Abfrage, die schreibt, oder einer, die nicht im Streaming gelesen werden kann, läuft
+  **run** wie bisher: Das Ergebnis kommt ganz, am Ende.
+
+## In Datei speichern {#save-to-file}
+
+Seit der IDE 1.12.0 führt **in Datei speichern…**, neben **run**, die Abfrage im Streaming in eine
+[JSON-Lines](https://jsonlines.org/)-Datei aus: eine Zeile pro Datensatz, so wie das Gateway sie sendet, ohne sie in
+der IDE zu behalten. Mit **gzip** angehakt wird sie beim Schreiben komprimiert (`.jsonl.gz`). Der vorgeschlagene Name
+ist das Schema und die Uhrzeit (`northwind-20261207-003801.jsonl`).
+
+| Wo | Wie die Datei geschrieben wird | Grenze |
+| --- | --- | --- |
+| Chrome, Edge, die Desktop-IDE | ein Dialog fragt wohin, und die Zeilen gehen auf die Festplatte, sobald sie kommen | keine |
+| Firefox, Safari | bis zum Ende im Speicher, dann heruntergeladen | 100 000 Zeilen: dort hält es an und sagt es |
+
+100 000 Mitarbeiter mit 4 Includes ergeben eine Datei von 146 MB (15 MB mit gzip), in etwa 5 s.
+
+- Während des Speicherns zählt das Ergebnis die Zeilen (`speichere… 35000 Zeilen`), und **stoppen** beendet es: Die
+  Datei behält die geschriebenen Zeilen.
+- Am Ende: `100000 Zeilen gespeichert in` der Datei.
+- Eine Abfrage, die mittendrin fehlschlägt, lässt ihre Datei mit den bis dahin geschriebenen Zeilen, und das Ergebnis
+  sagt, dass sie unvollständig ist (`Unvollständig: 35000 Zeilen vor dem Fehler gespeichert in` der Datei). Eine, die
+  vor ihrer ersten Zeile fehlschlägt, hinterlässt keine Datei.
+- Mit einem Gateway vor 8.2 wird die Datei geschrieben, wenn die ganze Antwort kommt.
+
+### Der Pfad der Datei {#the-path-of-the-file}
+
+Seit der IDE 1.13.0 zeigen das Ergebnis und der [Verlauf](#history) die Datei mit einer Schaltfläche, die sie kopiert:
+
+- **Die Desktop-IDE** speichert mit dem nativen Dialog und schreibt die Datei selbst: Sie zeigt den ganzen Pfad
+  (`/data/exports/northwind-20261207-003801.jsonl`) und **Pfad kopieren**.
+- **Ein Browser** gibt der Seite nur den Namen der Datei, nicht ihren Ordner: Die IDE zeigt den Namen, **Namen
+  kopieren**, und ihr Tooltip sagt, dass die Datei dort liegt, wo Sie sie gespeichert haben.
+
 ## Verlauf {#history}
 
-**Verlauf (N)**, unter dem Ergebnis: die letzten 30 ausgeführten Abfragen jedes Schemas, die neuesten zuerst, mit ihren
-Daten und Optionen (nie ein Ergebnis oder Zugangsdaten). Ein Klick holt eine zurück; **Verlauf löschen** leert ihn. Er
-wird im Browser aufbewahrt.
+Seit der IDE 1.12.0 ist **Verlauf (N)** ein Tab neben **ausführen** (er war eine Liste unter dem Ergebnis). Er hat jede
+Ausführung des Schemas, die letzten 100, die neuesten zuerst, auch die fehlgeschlagenen:
+
+| Spalte | Was sie hat |
+| --- | --- |
+| **wann** | Datum und Uhrzeit der Ausführung |
+| **Abfrage** | ihr Text (`script:` vor einem Skript); ein Klick lädt sie in den Editor, mit ihren Daten und Optionen |
+| **Ergebnis** | der Status oder der Fehler; `(stopped)`, wenn sie gestoppt wurde, `(cut)`, wenn sie die Grenze erreichte |
+| **Zeilen** / **Größe** | was sie gelesen hat |
+| **gesamt** | die Zeit der ganzen Ausführung |
+| **erste Zeilen** | die Zeit bis zu den ersten Zeilen eines Lesens im Streaming |
+| **Datei** | die Datei, in die sie [gespeichert](#the-path-of-the-file) wurde, mit ihrer Kopier-Schaltfläche; ⚠, wenn sie unvollständig ist |
+
+Er behält nie die Zeilen und keine Zugangsdaten. **Verlauf löschen** leert ihn. Er wird im Browser aufbewahrt.

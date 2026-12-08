@@ -227,3 +227,30 @@ var pong = gw.general().ping();            // pong.message() == "pong"
 var typings = gw.schema().typings();       // die TypeScript-Deklarationen der Domäne
 var files = gw.files().list();             // die Eigenschaften, die Dateien speichern
 ```
+
+### Lesen im Streaming {#stream}
+
+Seit 0.5.0 gibt `gw.stream(query, data, options)` einen `RowStream`: die Zeilen einer Abfrage Batch für Batch, so
+wie das Gateway sie liest (`nextBatch()`, ein `ArrayNode`, oder `nextBatch(type)` in eine Klasse dekodiert; `null` am
+Ende), nie das ganze Ergebnis im Speicher, je `QueryOptions.batchSize(n)` Zeilen (1 bis 10 000). `close()` vor dem
+Ende (try-with-resources) beendet das Lesen im Gateway.
+
+```java
+try (RowStream stream = gw.stream("Products.map(p => ({ name: p.name, price: p.price }))", null,
+		new QueryOptions().batchSize(500))) {
+	for (List<Product> products = stream.nextBatch(Product.class); products != null; products = stream.nextBatch(Product.class)) {
+		for (Product p : products) {
+			System.out.printf(Locale.ROOT, "%s %.2f%n", p.name(), p.price());
+		}
+	}
+}
+```
+
+Es braucht ein Gateway 8.2 oder neuer, über REST (`POST /execute` mit `Accept: application/x-ndjson`) und WebSocket
+(`query.stream`); über MCP schlägt es mit dem Code `unsupported` fehl. Nur Lesezugriffe: ein Schreibzugriff oder eine
+Abfrage über mehrere Quellen schlägt mit dem Code `invalid` fehl (`StreamNotSupportedError`). Ein Fehler nach den
+ersten Zeilen kommt in der Schleife, mit demselben Code wie bei einer Abfrage; ein vor seinem Ende abgebrochener
+Stream hat den Code `transport` ([alle Clients](Clients.md#stream)).
+
+Seit 0.5.0 fordert REST seine Antworten komprimiert an (`Accept-Encoding: gzip`; das JDK hat kein Brotli) und entpackt sie: ein großes Ergebnis eines Gateways
+mit `server.compression` (8.2) wird um ein Mehrfaches kleiner übertragen.

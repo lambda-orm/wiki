@@ -77,7 +77,7 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 | **Usuário** | um nome com seus **papéis**, seu contexto e suas chaves ou senha (ou as claims de um token); o cliente envia sua credencial em cada requisição |
 | **Papel** | num esquema, um papel de uma view do λORM (`crm.company`): o que ele lê e escreve; o gateway acrescenta seus stages e suas ações (`script`, `queue`, `stage.import`, `domain.write`, …); a administração tem papéis próprios (`roles`, `persist`, …) |
 | **Stage** | um cenário do λORM de um esquema (quais fontes guardam quais entidades); escolhido com `options.stage` |
-| **Worker** | onde um esquema é executado: uma thread ou um processo próprio |
+| **Worker** | onde um esquema é executado: uma thread ou um processo próprio; desde a 8.2.0 vários (`runtime.workers`), cada requisição ao que tem menos em andamento |
 
 ### Uma requisição, passo a passo {#a-request-step-by-step}
 

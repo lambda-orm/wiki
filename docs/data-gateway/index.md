@@ -77,7 +77,7 @@ slow down another; a schema whose database is down answers `503` and is retried,
 | **User** | a name with its **roles**, its context and its keys or password (or the claims of a token); the client sends its credential in each request |
 | **Role** | in a schema, a role of a view of λORM (`crm.company`): what it reads and writes; the gateway adds its stages and its actions (`script`, `queue`, `stage.import`, `domain.write`, …); the administration has roles of its own (`roles`, `persist`, …) |
 | **Stage** | a λORM scenario of a schema (which sources hold which entities); chosen with `options.stage` |
-| **Worker** | where a schema runs: a thread or a process of its own |
+| **Worker** | where a schema runs: a thread or a process of its own; since 8.2.0 several (`runtime.workers`), each request going to the one with fewer in flight |
 
 ### A request, step by step
 

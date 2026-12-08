@@ -30,8 +30,8 @@ Thüringer Rostbratwurst  123.79
 On Linux and macOS, unpack it and put `dgw` in the `PATH` (on Windows, the `dgw.exe` of the `.zip` in a folder of the `PATH`):
 
 ```sh
-tar -xzf dgw_0.1.1_linux_amd64.tar.gz          # a folder dgw_0.1.1_linux_amd64/ with dgw, README.md and LICENSE
-sudo install dgw_0.1.1_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.2.0_linux_amd64.tar.gz          # a folder dgw_0.2.0_linux_amd64/ with dgw, README.md and LICENSE
+sudo install dgw_0.2.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -78,6 +78,7 @@ Each setting comes from the first source that has it: the flags, then the profil
 | Command | |
 | --- | --- |
 | `execute <query>` (`exec`, `x`) | runs a query of λORM: its rows, or what a write answers |
+| `stream <query>` (`st`) | reads a query in streaming: its rows as the gateway reads them, one per line (gateway ≥ 8.2) |
 | `query <name>` (`q`), `queries` | a query of the projects of the schema by its name (`Northwind.customersOf`); the ones the credential can use |
 | `script <script>` | a script of λORM in one transaction (`scripts.enabled`) |
 | `queued <query> --topic <topic>` | queues a query: the gateway runs it in the background |
@@ -137,6 +138,20 @@ clients' errors (`invalid`, `unauthorized`, `forbidden`, `not_found`, `unique`, 
 | `1` | the gateway answered an error, or a check is false (`stage exists`, an approval rejected) |
 | `2` | usage: a command, a flag, data that is not JSON, a profile that doesn't exist |
 | `3` | no connection: the gateway can't be reached |
+
+### Reading in streaming {#stream}
+
+Since 0.2.0, `dgw stream` (`st`) reads a query in streaming, from a gateway 8.2 or later over `http(s)://` or
+`ws(s)://`: it writes the rows as the gateway reads them, one per line with `-o ndjson` (its default) or `raw`,
+without the whole result in memory; `json`, `yaml` and `table` wait for all of them. `--batch-size` is the rows of
+each batch (1 to 10 000), `--max-rows` the most rows the query may give (more is an error), and `--limit` stops the
+read in the gateway after that many rows. An error after the first rows comes after them, with its exit code.
+
+```sh
+dgw stream 'Orders.include(p => p.details)' --batch-size 500 > orders.ndjson
+dgw st 'Products.map(p => [p.name, p.price])' -o raw --limit 10 |
+while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
+```
 
 ### In a pipeline {#pipeline}
 

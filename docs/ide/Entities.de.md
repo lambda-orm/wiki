@@ -93,7 +93,8 @@ Ihre Zeilen, 50 pro Seite, **◀ Zurück** und **Weiter ▶**. Eine abstrakte En
   mit einer Bedingung auf `p` (`p.price > 18`) und **Anwenden** (oder Enter).
 - **Exportieren** der Seite (**CSV**, **JSON**, **XLSX**) oder von allem (**CSV ∀**, **JSON ∀**, **XLSX ∀**): alle
   Seiten, mit ihrer Sortierung und ihrem Filter, bis zu 100 000 Zeilen, mit den bisher gelesenen Zeilen und
-  **Abbrechen**. Die `.xlsx` ist eine echte Excel-Datei (`Orders.xlsx`, `Orders-page-1.csv`).
+  **Abbrechen**. Die `.xlsx` ist eine echte Excel-Datei (`Orders.xlsx`, `Orders-page-1.csv`). Seit der IDE 1.11.0 kommt mit
+  einem data-gateway ≥ 8.2 alles in einem Lesen im Streaming statt Seite für Seite.
 
 Mit einer Berechtigung, die `write` hat, und einer Entität mit Primärschlüssel ist die Tabelle auch ein
 **Backoffice** (seit IDE 1.2.0):

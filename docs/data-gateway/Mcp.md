@@ -112,11 +112,22 @@ description gives the names of the entities and points to two tools, so the mode
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  It applies only to MCP and after the query ran: it protects the model's context. The database is protected by
-  `server.maxResponseBytes` and `server.timeout`.
+  **Since 8.2.0** `orm_execute` reads a read in streaming and stops at `mcp.maxRows + 1` rows, without reading the
+  rest: `total` is then what it read, with `atLeast: true` (the result has at least that many).
+
+  ```json
+  { "rows": [ "…500 rows…" ], "truncated": true, "returned": 500, "total": 501, "atLeast": true,
+    "hint": "The result has more than 500 rows and was cut to 500. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
+  ```
+
+  A write, a query across sources and `orm_execute_script` are cut after they ran, with their whole `total`. It
+  applies only to MCP: it protects the model's context. The database is protected by the `maxRows` of the
+  [role](Security.md#roles), `server.maxResponseBytes` and `server.timeout`.
+- **Since 8.2.0** a read over the `maxRows` of the role is `TooManyRowsError` (`isError: true`, with
+  `details: { entity, maxRows }` and how to ask for less).
 - An error of λORM (syntax, an unknown entity, a constraint, a disabled script) or a missing action or access answers
   `isError: true` with the message, so the model can read it and correct the query.
-- The error also comes in `structuredContent`: `{ error, status, code?, message, suggestions? }`, the status and the
+- The error also comes in `structuredContent`: `{ error, status, code?, message, suggestions?, details? }`, the status and the
   database code REST would answer, and for a name that doesn't exist the closest ones.
 
 ## Resources

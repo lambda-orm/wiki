@@ -21,6 +21,8 @@ einzige Verbindung und Benachrichtigungen möchte, `management` nur dort, wo die
   Schema, das nicht `ready` ist, antwortet mit `503` und dem Grund.
 - Jeder Transport authentifiziert jede Anfrage (bzw. das WebSocket-Upgrade) mit der effektiven Authentifizierung des
   Schemas ([Sicherheit](Security.md)).
+- Die Server aller Transporte halten eine ruhende Verbindung `server.keepAliveTimeout` offen (65 s, seit 8.2.0): länger
+  als die eines Load Balancers, die Nodes 5 s abschnitten, während der Load Balancer sie noch verwendete.
 - **Kein Transport beantwortet CORS** (seit 4.0.0): Eine Webanwendung ruft das Gateway aus ihrem eigenen Backend auf, wie
   es die [IDE](../ide/index.md) tut.
 
@@ -35,6 +37,7 @@ transports:
     port: 8080
     basePath: /data-gateway   # optional
     swagger: { enabled: true }   # /doc and /api-docs (Swagger UI, OpenAPI 3)
+    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer: its X-Forwarded-For gives the client's address
 ```
 
 - `GET /doc` (und `/api-docs`; `/` leitet dorthin weiter) stellt Swagger UI mit dem OpenAPI-Dokument bereit, dessen
@@ -43,7 +46,13 @@ transports:
   das Dokument selbst.
 - `/ping`, `/health`, `/metrics`, `/version`, `/schemas`, `/transports` und die Dokumentation benötigen keine
   Zugangsdaten (Kubernetes-Probes, Prometheus, ein Client, der sich zurechtfindet).
-- Das Rate Limit (`rateLimit`) gilt nur für diesen Transport.
+- Das Rate Limit (`rateLimit`, seit 8.2.0 standardmäßig 600 Anfragen pro 30 s) gilt für diesen Transport und für
+  `mcpHttp`, nach der Adresse des Clients. Hinter einem Load Balancer würden alle Clients dessen Adresse teilen:
+  `trustedProxies` (8.2.0) listet die Adressen oder Netze (CIDR), deren `X-Forwarded-For` geglaubt wird.
+- Seit 8.2.0 geht eine Antwort ab `server.compression.threshold` (8 KB) komprimiert, wenn die Anfrage
+  `Accept-Encoding` sendet (`br`, sonst `gzip`); `server.compression.enabled: false` deaktiviert es. Ebenso auf
+  `management`.
+- `POST /execute` mit `Accept: application/x-ndjson` liest [im Streaming](Rest.md#streaming) (8.2.0).
 - `GET /transports` nennt die Transporte des Gateways, damit ein Client (oder die IDE) sie finden kann:
 
 ```json
@@ -65,6 +74,7 @@ transports:
     port: 8081
     legacySse: true    # also the older HTTP+SSE transport, for older clients
     stateful: false    # stateless: any replica answers any request, no session affinity needed
+    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer, for the rate limit by the client's address
 ```
 
 | Route | Protokoll | Clients |

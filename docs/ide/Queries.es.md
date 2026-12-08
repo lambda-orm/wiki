@@ -58,9 +58,9 @@ Orders
 
 ## datos, opciones y ejecutar {#the-tabs}
 
-Debajo de la consulta, tres pestañas en un panel: **datos**, **opciones** y **ejecutar** (la que abre). El panel se
-pliega a sus pestañas (▾) y su altura se arrastra (o se ajusta con las flechas del teclado); el navegador recuerda
-ambas. Un • en datos u opciones dice que tiene algo.
+Debajo de la consulta, cuatro pestañas en un panel: **datos**, **opciones**, **ejecutar** (la que abre) y, desde el IDE
+1.12.0, **historial** ([abajo](#history)). El panel se pliega a sus pestañas (▾) y su altura se arrastra (o se ajusta
+con las flechas del teclado); el navegador recuerda ambas. Un • en datos u opciones dice que tiene algo.
 
 ## Datos {#data}
 
@@ -102,6 +102,7 @@ ejecuta la consulta; a su derecha, las vistas de la pestaña, cada una lo que λ
 | Botón | Qué hace | Necesita |
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas en **result** (antes era **execute**) | `read`, o `write` para una consulta que escribe |
+| **grabar en archivo…** (**gzip**) | ejecuta la consulta hacia un archivo JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
 | **execute queued** | la envía a la cola de **tópico**, para ejecutarla después | `queue` |
 | **execute script** | ejecuta el script (modo script; el único allí) | `script`, y los scripts habilitados en el esquema |
 | **result** | las filas de la última ejecución otra vez, sin ejecutarla | |
@@ -118,26 +119,85 @@ el texto de la consulta: no envían datos ni opciones. Elegir uno de ellos no pi
 
 ## El resultado {#the-result}
 
-Lo que muestra **result** (o una vista): el estado, la operación, su tiempo, las filas y el tamaño; luego cuatro
+Lo que muestra **result** (o una vista): el estado, la operación, su tiempo (en ms, s o min; en una lectura en
+streaming, también el tiempo hasta las primeras filas, `primeras filas 120 ms`), las filas y el tamaño; luego cuatro
 vistas:
 
 | Vista | Muestra |
 | --- | --- |
-| **tree** | el resultado desplegado dos niveles, cada lista y objeto con su tamaño |
-| **table** | las filas como una tabla, cuando el resultado es una lista de filas; un objeto en una celda, como JSON |
+| **árbol** | el resultado desplegado dos niveles, cada lista y objeto con su tamaño |
+| **tabla** | las filas como una tabla, cuando el resultado es una lista de filas; un objeto en una celda, como JSON |
 | **json** / **yaml** | el texto, solo lectura, con colores, plegado y búsqueda |
 
-- El árbol y la tabla muestran hasta 200 filas (`Se muestran 200 de N filas: las descargas tienen todas.`); los números
-  y las fechas siguen el formato regional de las [preferencias](index.md#the-window) (el valor tal como llegó, en su
-  tooltip).
+- El árbol muestra hasta 200 filas (`Se muestran 200 de N filas: las descargas tienen todas.`). Desde el IDE 1.11.0 la
+  tabla tiene todas y dibuja solo las filas a la vista, así que recorre 100 000 filas como 50. Los números y las fechas
+  siguen el formato regional de las [preferencias](index.md#the-window) (el valor tal como llegó, en su tooltip).
+- **json** y **yaml** se arman solo cuando se eligen. Un resultado de más de 10 MB no se muestra como texto (`El
+  resultado tiene 24.3 MB: demasiado grande para mostrarlo como texto acá. Usá el árbol o la tabla, o exportalo.`): se
+  exporta.
 - **copiar** copia lo que se muestra; la tabla, como texto separado por tabulaciones, listo para pegar en una hoja de
   cálculo.
 - **exportar** descarga el resultado completo como **JSON**, **YAML** o **TXT (separado por tabulaciones)**.
 - **Un error** muestra su nombre, código y mensaje. Cuando el gateway sugiere un nombre (`entity Area not found; did
   you mean Areas?`), **usar Areas** lo reemplaza en la consulta.
 
+## Resultados grandes {#large-results}
+
+Desde el IDE 1.11.0, con un data-gateway ≥ 8.2, **run** lee la consulta en streaming ([NDJSON](../data-gateway/Rest.md#streaming)):
+las filas se muestran a medida que llegan (`leyendo… 35000 filas`), y el resultado no espera a la última.
+
+- **parar**, junto a la cuenta, termina la lectura: las filas leídas hasta ahí quedan (`Parado: las 35000 filas leídas
+  hasta ahí.`).
+- El área de trabajo guarda como mucho **100 000 filas**. Se para ahí y lo dice (`Se paró en 100000 filas, lo más que
+  guarda el área de trabajo: paginá la consulta (.page(1, n)) o filtrala más.`). Para más filas,
+  [grabalas en un archivo](#save-to-file).
+- Con un gateway anterior, una consulta que escribe, o una que no se puede leer en streaming, **run** ejecuta como
+  antes: el resultado llega entero, al final.
+
+## Grabar en archivo {#save-to-file}
+
+Desde el IDE 1.12.0, **grabar en archivo…**, junto a **run**, ejecuta la consulta en streaming hacia un archivo
+[JSON Lines](https://jsonlines.org/): una fila por línea, tal como las envía el gateway, sin guardarlas en el IDE. Con
+**gzip** marcado se comprime mientras se escribe (`.jsonl.gz`). El nombre sugerido es el esquema y la hora
+(`northwind-20261207-003801.jsonl`).
+
+| Dónde | Cómo se escribe el archivo | Límite |
+| --- | --- | --- |
+| Chrome, Edge, el IDE de escritorio | un diálogo pregunta dónde, y las filas van al disco a medida que llegan | ninguno |
+| Firefox, Safari | en memoria hasta el final, y luego se descarga | 100 000 filas: se para ahí y lo dice |
+
+100 000 empleados con 4 includes dan un archivo de 146 MB (15 MB con gzip), en unos 5 s.
+
+- Mientras graba, el resultado cuenta las filas (`grabando… 35000 filas`) y **parar** lo termina: el archivo conserva
+  las filas escritas.
+- Al final: `Se grabaron 100000 filas en` el archivo.
+- Una consulta que falla a mitad de camino deja su archivo con las filas escritas hasta ahí, y el resultado dice que
+  está incompleto (`Incompleto: se grabaron 35000 filas antes del error en` el archivo). Una que falla antes de su
+  primera fila no deja archivo.
+- Con un gateway anterior a 8.2 el archivo se escribe cuando llega la respuesta entera.
+
+### La ruta del archivo {#the-path-of-the-file}
+
+Desde el IDE 1.13.0 el resultado y el [historial](#history) muestran el archivo con un botón que lo copia:
+
+- **El IDE de escritorio** graba con el diálogo nativo y escribe el archivo él mismo: muestra la ruta completa
+  (`/data/exports/northwind-20261207-003801.jsonl`), y **copiar la ruta**.
+- **Un navegador** le da a la página solo el nombre del archivo, no su carpeta: el IDE muestra el nombre, **copiar el
+  nombre**, y su tooltip dice que el archivo está donde elegiste guardarlo.
+
 ## Historial {#history}
 
-**historial (N)**, debajo del resultado: las últimas 30 consultas ejecutadas de cada esquema, la más reciente primero,
-con sus datos y opciones (nunca un resultado ni una credencial). Un clic trae una de vuelta; **borrar historial** lo
-vacía. Se guarda en el navegador.
+Desde el IDE 1.12.0, **historial (N)** es una pestaña junto a **ejecutar** (antes era una lista debajo del resultado).
+Tiene cada ejecución del esquema, las últimas 100, la más reciente primero, también las que fallaron:
+
+| Columna | Qué tiene |
+| --- | --- |
+| **cuándo** | la fecha y hora en que se ejecutó |
+| **consulta** | su texto (`script:` antes de un script); un clic la carga en el editor, con sus datos y opciones |
+| **resultado** | el estado, o el error; `(stopped)` cuando se paró, `(cut)` cuando llegó al límite |
+| **filas** / **tamaño** | lo que leyó |
+| **total** | el tiempo de toda la ejecución |
+| **primeras filas** | el tiempo hasta las primeras filas de una lectura en streaming |
+| **archivo** | el archivo en que se [grabó](#the-path-of-the-file), con su botón de copiar; ⚠ cuando está incompleto |
+
+Nunca guarda las filas ni una credencial. **borrar historial** lo vacía. Se guarda en el navegador.

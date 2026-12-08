@@ -181,9 +181,12 @@ orm:
 | --- | --- | --- |
 | `stages` | the stages it may use; the first, the one of who doesn't choose; `'*'` every one of the schema | the stage of the schema (`orm.schemas[].stage`, or its first) |
 | `actions` | the [actions](#permissions) of the schema it may do (`script`, `stage.import`, `domain.write`…) | none |
-| `maxRows` | the most rows a request may ask for (`options.maxRows`: fewer, never more) | no limit |
+| `maxRows` | the most rows a read may bring (`options.maxRows`: fewer, never more); since 8.2.0 on every read, one more is `422 TooManyRowsError` | no limit |
 | `approval: writes` | its writes [wait for a person](#approvals) | they don't wait |
 
+- **`maxRows` holds for every read** (8.2.0; before, only across sources): the database brings at most `maxRows + 1`
+  rows and one more is `422 TooManyRowsError` (`details: { entity, maxRows }`), never a cut in silence. A read of such a
+  role that answered every row before 8.2.0 now answers `422`: ask for a page (`.page(1, n)`).
 - **By `view.role` or by view:** the entry of a view is for each of its roles without one of its own. They don't mix:
   the most specific replaces the other.
 - **`default` (`default.owner`) has everything:** every stage, every action of the schema, no limits. It is not
@@ -421,14 +424,15 @@ output, so the log collector (Loki, ELK, CloudWatch, …) can keep it apart.
 
 | Limit | Key | When it is reached |
 | --- | --- | --- |
-| Requests per window (`http` only) | `rateLimit.windowMs`, `rateLimit.max` (`0` = off) | `429` |
+| Requests per window and address of the client (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (600 per 30 s since 8.2.0; `0` = off); behind a balancer, `transports.<t>.trustedProxies` | `429` |
 | Simultaneous operations per schema | `server.maxConcurrent` | `429` with `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Time of an operation | `server.timeout` | `504 TimeoutError`, the operation is abandoned |
 | Size of a body | `server.requestBodySize` | `413` |
-| Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query |
+| Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query (since 8.2.0 checked while it is serialized) |
+| Rows of a read (8.2.0) | the `maxRows` of the [role](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (length) or an error of the script |
-| Rows of a result for MCP | `mcp.maxRows` | cut, with a hint ([MCP](Mcp.md#results-and-errors)) |
-| Rows and time of a [named query](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` / `504` |
+| Rows of a result for MCP | `mcp.maxRows` | cut, with a hint ([MCP](Mcp.md#results-and-errors)); since 8.2.0 `orm_execute` doesn't read the rest |
+| Rows and time of a [named query](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Errors
 
@@ -448,7 +452,7 @@ A failed request answers a status a client can map and a JSON body:
 | `code` | the database's error code when there is one (Postgres SQLSTATE such as `23505`, MySQL `ER_DUP_ENTRY`) |
 | `message` | the message |
 | `suggestions` | for a name of the query that doesn't exist, the closest ones: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | what is needed to go on: what the role of λORM can't do (`AuthorizationError`); in the administration, the issues of an invalid schema, what there is now after a conflict |
+| `details` | what is needed to go on: what the role of λORM can't do (`AuthorizationError`); the limit of rows that was passed (`TooManyRowsError`: `entity` or `query`, `maxRows`); in the administration, the issues of an invalid schema, what there is now after a conflict. Since 8.2.0 also when the request ran in a worker of the schema |
 
 | Status | Cause |
 | --- | --- |
@@ -459,7 +463,7 @@ A failed request answers a status a client can map and a JSON body:
 | `409` | a unique or foreign key violation (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); in the administration, a workspace busy, a command running or without its preview, a `push` that can lose data without `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | administration: someone changed it since it was read; a write without the version it changes |
 | `413` | a body, an answer or a script too large |
-| `422` | administration: the schema would not be valid (`details.issues`, each at its line), a function or a script of a [project](Admin.md#projects) failed its tests (`FunctionTestsError`, `details.tests`) or the schema doesn't start with a change (`SchemaStartError`); a query across sources with more rows than it can bring to memory (`CrossSourceError`); a named query over its `maxRows` (`TooManyRowsError`) |
+| `422` | administration: the schema would not be valid (`details.issues`, each at its line), a function or a script of a [project](Admin.md#projects) failed its tests (`FunctionTestsError`, `details.tests`) or the schema doesn't start with a change (`SchemaStartError`); a query across sources with more rows than it can bring to memory (`CrossSourceError`); a read over the `maxRows` of its role or of a named query (`TooManyRowsError`); a [read in streaming](Rest.md#streaming) of a write or of a query λORM solves in memory (`StreamNotSupportedError`) |
 | `429` | rate limit, or too many simultaneous operations on the schema |
 | `503` | the schema is not `ready` (`SchemaUnavailableError`: starting, in error, restarting); a source the gateway can't reach, or whose connection variable is not set (`ConnectionError`); the issuer of the tokens can't be reached |
 | `504` | the operation took longer than `server.timeout` (`TimeoutError`) |
