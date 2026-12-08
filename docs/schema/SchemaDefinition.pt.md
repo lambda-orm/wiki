@@ -804,6 +804,11 @@ mapeamentos de entidade com o nome das entidades do domínio que sua entidade es
 mapeamento de entidade `Audited` com as colunas de suas propriedades as dá a cada entidade do mapeamento que estende
 `Audited` no domínio. A tabela (`mapping`) é herdada apenas quando o mapeamento de entidade diz `extends`.
 
+Desde `@lambdaorm/base` 6.2.0 a cadeia do domínio é seguida até o fim: se `Brands` estende `Catalog`, que estende
+`Audited`, e o mapeamento tem `Audited` mas não `Catalog`, `Brands` ainda recebe as colunas de `Audited`. Uma abstrata
+intermediária não precisa de mapeamento de entidade, nem mesmo vazio. As colunas vêm apenas do mapeamento da própria
+entidade e dos mapeamentos que ele estende: um mapeamento sem `Audited` mantém os nomes das propriedades.
+
 ##### Filtro no mapeamento de entidade {#filter-in-entity-mapping}
 
 O filtro de um mapeamento de entidade é adicionado a cada select, update e delete da entidade, aos joins por uma relação e aos includes.

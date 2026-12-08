@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/cli
 
+### 5.0.4
+
+#### Patch Changes
+
+- Updated dependencies [05761f9]
+- Updated dependencies [ad4bd1f]
+  - @lambdaorm/base@6.2.0
+  - @lambdaorm/lib@7.1.2
+
 ### 5.0.3
 
 #### Patch Changes

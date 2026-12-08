@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/lib
 
+### 7.1.2
+
+#### Patch Changes
+
+- ad4bd1f: A second `push` (or `pull`) of a model whose entities have `constraints` failed with `key not found in constraints`:
+  the comparison with the state looked for a key (`id`, `code`, `name`, `key`) in each list of objects, and a constraint
+  has `message` and `condition`. Constraints make no DDL: push now leaves them out of the comparison.
+- Updated dependencies [05761f9]
+  - @lambdaorm/base@6.2.0
+
 ### 7.1.1
 
 #### Patch Changes

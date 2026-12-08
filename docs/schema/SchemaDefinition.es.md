@@ -804,6 +804,11 @@ entidad que se llaman como las entidades del dominio que extiende su entidad, cu
 entidad `Audited` con las columnas de sus propiedades se las da a cada entidad del mapping que extiende `Audited` en el
 dominio. La tabla (`mapping`) se hereda solo cuando el mapping de entidad dice `extends`.
 
+Desde `@lambdaorm/base` 6.2.0 la cadena del dominio se sigue hasta el final: si `Brands` extiende `Catalog`, que
+extiende `Audited`, y el mapping tiene `Audited` pero no `Catalog`, `Brands` igual toma las columnas de `Audited`. Una
+abstracta intermedia no necesita mapping de entidad, ni siquiera vacío. Las columnas salen solo del mapping de la propia
+entidad y de los mappings que extiende: un mapping sin `Audited` conserva los nombres de las propiedades.
+
 ##### Filtro en el mapping de entidad {#filter-in-entity-mapping}
 
 El filtro de un mapping de entidad se añade a cada select, update y delete de la entidad, a los joins por una relación y a los includes.

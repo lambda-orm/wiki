@@ -176,6 +176,42 @@ Die Tabelle `customers` des Mappings `crm` hat die Spalten `addr_street`, `addr_
 Was die Entität eines Mappings über eine geerbte Eigenschaft angibt (`{ name: street, mapping: cust_street }`), hat
 Vorrang; der Rest des Mappings des Abstracts bleibt erhalten.
 
+### Ein Mapping mit den Abstracts {#a-mapping-with-the-abstracts}
+
+Die Spalten der Abstracts lassen sich einmal schreiben, in einem Mapping, das die anderen erweitern. Das Mapping
+`postgres` hat nur `Audited`, daher nutzt es keine Quelle; `catalog` erweitert es. In `catalog` erhält `Brands`
+`created_at` und `created_by`, obwohl `Catalog`, das Abstract zwischen `Brands` und `Audited`, keine Entität im Mapping
+hat (seit `@lambdaorm/base` 6.2.0). Das Mapping `documents` (zum Beispiel eine MongoDB) erweitert `postgres` nicht:
+`Quotes` behält `createdAt` und `createdBy`, die Namen der Eigenschaften.
+
+```yaml
+domain:
+  abstracts:
+    - name: Audited
+      properties: [{ name: createdAt, type: dateTime }, { name: createdBy, length: 128 }]
+    - name: Catalog
+      extends: Audited
+      properties: [{ name: code, length: 64 }]
+  entities:
+    - name: Brands
+      extends: Catalog
+      primaryKey: [code]
+      properties: [{ name: title, length: 80 }]
+    - name: Quotes
+      extends: Audited
+      primaryKey: [id]
+      properties: [{ name: id, length: 36 }]
+infrastructure:
+  mappings:
+    - name: postgres
+      entities: [{ name: Audited, properties: [{ name: createdAt, mapping: created_at }, { name: createdBy, mapping: created_by }] }]
+    - name: catalog
+      extends: postgres
+      entities: [{ name: Brands, mapping: cat_brands }]
+    - name: documents
+      entities: [{ name: Quotes, mapping: quotes, properties: [{ name: id, mapping: _id }] }]
+```
+
 ## Labs {#labs}
 
 - [CLI – extend model](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)

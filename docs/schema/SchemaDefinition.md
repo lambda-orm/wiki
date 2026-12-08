@@ -803,6 +803,11 @@ like the domain entities its entity extends, when the mapping has them: an entit
 its properties gives them to every entity of the mapping that extends `Audited` in the domain. The table (`mapping`)
 is inherited only when the entity mapping says `extends`.
 
+Since `@lambdaorm/base` 6.2.0 the chain of the domain is followed to the end: if `Brands` extends `Catalog`, which
+extends `Audited`, and the mapping has `Audited` but not `Catalog`, `Brands` still gets the columns of `Audited`. An
+abstract in between needs no entity mapping, not even an empty one. The columns come only from the entity's own mapping
+and the mappings it extends: a mapping without `Audited` keeps the names of the properties.
+
 ##### Filter in Entity Mapping
 
 The filter of an entity mapping is added to every select, update and delete of the entity, to the joins by a relation and to the includes.
