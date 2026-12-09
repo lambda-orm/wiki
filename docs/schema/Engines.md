@@ -46,6 +46,9 @@ A REST API can also be a source, with the dialect `Http`: see [A REST API as a s
   decimals. `exactNumbers: true` in the `connection` of the source gives them as the exact text Postgres writes
   (`"12345678901234567890"`, `"1234.56"`), for money or ids of 64 bits. A `MONEY` is read with its currency and its
   separators (`$1,234.56`, `1.234,56 €`); before `@lambdaorm/lib` 7.1.0 it was `NaN`.
+- **DATE on PostgreSQL**: it comes as a `Date` of its day in UTC. `textDates: true` in the `connection` of the source
+  gives it as the text Postgres writes (`"1996-03-13"`), cheaper to give as JSON; a `TIMESTAMP` is still a `Date`, and
+  writing or filtering with the text works with and without it (since `@lambdaorm/lib` 7.2.0).
 - **Empty string**: `''`, `0` and `false` are values, never NULL. Oracle is the exception: it has no empty string and stores `''` as NULL, so a value written as `''` comes back as `null` and a filter `p.email == ""` finds nothing.
 
 See [Property types](SchemaDefinition.md#property-types) and [JSON, vectors and points](../queries/JsonVectorsPoints.md).
@@ -89,7 +92,7 @@ the source, next to those of the driver:
 
 | Engine | Pool | Options (default) |
 | --- | --- | --- |
-| PostgreSQL | a `pg.Pool` per source | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` no limit), `preparedStatements` (`true`), `exactNumbers` (`false`) and the other options of `pg.Pool` |
+| PostgreSQL | a `pg.Pool` per source | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` no limit), `preparedStatements` (`true`), `exactNumbers` (`false`), `textDates` (`false`) and the other options of `pg.Pool` |
 | MySQL, MariaDB | the pool of mysql2 | `connectionLimit` (10) and the other options of `createPool` |
 | SQL Server | a pool of λORM (tedious has none) | `max` (10), `idleTimeoutMillis` (30 s) |
 | Oracle | the pool of oracledb, with a queue in order of arrival | `poolMax` (10), `queueTimeout` (60 s; `0` no limit) and the other options of `createPool` |

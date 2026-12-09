@@ -107,6 +107,9 @@ ungleich verteilt sind, dass ein generischer Plan schlechter wäre.
   Verwendung von `pg` im selben Prozess behält ihre eigenen.
 - `exactNumbers: true` liefert ein `BIGINT`, ein `NUMERIC` und ein `MONEY` als ihren exakten Text, für alle, die mehr
   als die 53 Bit einer JavaScript-Zahl brauchen (siehe [Engines](schema/Engines.md#types)).
+- `textDates: true` (seit `@lambdaorm/lib` 7.2.0) liefert ein `DATE` als seinen Text, `"1996-03-13"`, ohne es zu
+  parsen: Ein Datum hat weder Uhrzeit noch Zone, und als JSON ist es etwa siebenmal günstiger als ein `Date` (eine
+  Million Zeilen mit drei Datumswerten: 2,7 → 0,4 s).
 
 ### Ergebnisse für die JavaScript-Engine gebaut {#results-built-for-the-javascript-engine}
 
@@ -143,6 +146,9 @@ PostgreSQL und SQL Server `VALUES` wie die anderen Engines.
   Speicher ist der eines Batches, und der erste Batch kommt an, bevor das ganze Ergebnis gelesen ist. Ein Lesevorgang
   von 2,8 Millionen Gehältern über das Data Gateway lieferte sein erstes Byte nach 55 ms und hielt den Prozess bei
   ~850 MB, wo ein vollständiger Lesevorgang einen Spitzenwert von 2,4 GB erreichte.
+  Seit `@lambdaorm/lib` 7.1.3 blockieren mehrere Streams mit Includes gleichzeitig den Pool nicht mehr: Auf PostgreSQL
+  und MongoDB laufen die Includes jedes Batches auf der Verbindung des Cursors, und auf MySQL, MariaDB, SQL Server und
+  Oracle nimmt ein Stream eine zweite Verbindung nur, wenn der Pool eine freie hat.
 
 Siehe [Große Lesevorgänge](queries/Select.md#large-reads).
 
@@ -219,6 +225,7 @@ Worker), mit demselben Gateway auf beiden Seiten, wobei sich nur λORM ändert:
 | `max`, `idleTimeoutMillis`, `connectionTimeoutMillis` | die `connection` einer PostgreSQL-Quelle | 10, 10 s (pg), 10 s | die Größe des Pools, wann ein untätiger Client schließt, wie lange ein Verbindungsaufbau dauern darf |
 | `preparedStatements` | die `connection` einer PostgreSQL-Quelle | `true` | Prepared Statements |
 | `exactNumbers` | die `connection` einer PostgreSQL-Quelle | `false` | `BIGINT`, `NUMERIC` und `MONEY` als exakter Text |
+| `textDates` | die `connection` einer PostgreSQL-Quelle | `false` | `DATE` als sein Text `YYYY-MM-DD` |
 | `max`, `idleTimeoutMillis` | die `connection` einer SQL-Server-Quelle | 10, 30 s | die Größe des Pools, wann eine untätige Verbindung schließt |
 | `poolMax`, `queueTimeout` | die `connection` einer Oracle-Quelle | 10, 60 s | die Größe des Pools, wie lange eine Anfrage auf eine Verbindung wartet |
 | `connectionLimit` | die `connection` einer MySQL- oder MariaDB-Quelle | 10 (mysql2) | die Größe des Pools |

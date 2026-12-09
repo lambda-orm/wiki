@@ -100,6 +100,9 @@ connection turns it off, for a column whose values are so uneven that a generic 
   in the same process keeps its own.
 - `exactNumbers: true` gives a `BIGINT`, a `NUMERIC` and a `MONEY` as their exact text, for whoever needs more than the
   53 bits of a JavaScript number (see [Engines](schema/Engines.md#types)).
+- `textDates: true` (since `@lambdaorm/lib` 7.2.0) gives a `DATE` as its text, `"1996-03-13"`, without parsing it: a
+  date has no time nor zone, and as JSON it is about seven times cheaper than a `Date` (a million rows with three dates:
+  2.7 → 0.4 s).
 
 ### Results built for the JavaScript engine
 
@@ -134,6 +137,9 @@ use `VALUES` as the other engines.
 - **`orm.executeStream`** gives the rows of a read in batches, with a cursor of the database: the memory is that of one
   batch, and the first batch arrives before the whole result is read. A read of 2.8 million salaries through the Data
   Gateway gave its first byte in 55 ms and kept the process at ~850 MB, where a whole read peaked at 2.4 GB.
+  Since `@lambdaorm/lib` 7.1.3 several streams with includes at once no longer block the pool: on PostgreSQL and
+  MongoDB the includes of each batch run on the connection of the cursor, and on MySQL, MariaDB, SQL Server and Oracle
+  a stream takes a second connection only when the pool has one free.
 
 See [Large reads](queries/Select.md#large-reads).
 
@@ -210,6 +216,7 @@ worker), with the same gateway on both sides and only λORM changing:
 | `max`, `idleTimeoutMillis`, `connectionTimeoutMillis` | the `connection` of a PostgreSQL source | 10, 10 s (pg), 10 s | the size of the pool, when an idle client closes, how long a connect may take |
 | `preparedStatements` | the `connection` of a PostgreSQL source | `true` | prepared statements |
 | `exactNumbers` | the `connection` of a PostgreSQL source | `false` | `BIGINT`, `NUMERIC` and `MONEY` as exact text |
+| `textDates` | the `connection` of a PostgreSQL source | `false` | `DATE` as its text `YYYY-MM-DD` |
 | `max`, `idleTimeoutMillis` | the `connection` of a SQL Server source | 10, 30 s | the size of the pool, when an idle connection closes |
 | `poolMax`, `queueTimeout` | the `connection` of an Oracle source | 10, 60 s | the size of the pool, how long a request waits for a connection |
 | `connectionLimit` | the `connection` of a MySQL or MariaDB source | 10 (mysql2) | the size of the pool |
