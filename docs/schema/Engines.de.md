@@ -47,6 +47,9 @@ Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine RE
   exakten Text, den Postgres schreibt (`"12345678901234567890"`, `"1234.56"`), für Geldbeträge oder IDs mit 64 Bit. Ein
   `MONEY` wird mit seiner Währung und seinen Trennzeichen gelesen (`$1,234.56`, `1.234,56 €`); vor `@lambdaorm/lib` 7.1.0
   war es `NaN`.
+- **DATE auf PostgreSQL**: kommt als `Date` seines Tages in UTC. `textDates: true` in der `connection` der Quelle
+  liefert es als den Text, den Postgres schreibt (`"1996-03-13"`), günstiger als JSON; ein `TIMESTAMP` bleibt ein
+  `Date`, und Schreiben oder Filtern mit dem Text funktioniert mit und ohne die Option (seit `@lambdaorm/lib` 7.2.0).
 - **Leerer String**: `''`, `0` und `false` sind Werte, niemals NULL. Oracle ist die Ausnahme: Es kennt keinen leeren String und speichert `''` als NULL, sodass ein als `''` geschriebener Wert als `null` zurückkommt und ein Filter `p.email == ""` nichts findet.
 
 Siehe [Eigenschaftstypen](SchemaDefinition.md#property-types) und [JSON, Vektoren und Punkte](../queries/JsonVectorsPoints.md).
@@ -90,7 +93,7 @@ zurückzukehren. Die Optionen stehen in der `connection` der Quelle, neben denen
 
 | Engine | Pool | Optionen (Standard) |
 | --- | --- | --- |
-| PostgreSQL | ein `pg.Pool` pro Quelle | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` ohne Grenze), `preparedStatements` (`true`), `exactNumbers` (`false`) und die übrigen Optionen von `pg.Pool` |
+| PostgreSQL | ein `pg.Pool` pro Quelle | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` ohne Grenze), `preparedStatements` (`true`), `exactNumbers` (`false`), `textDates` (`false`) und die übrigen Optionen von `pg.Pool` |
 | MySQL, MariaDB | der Pool von mysql2 | `connectionLimit` (10) und die übrigen Optionen von `createPool` |
 | SQL Server | ein Pool von λORM (tedious hat keinen) | `max` (10), `idleTimeoutMillis` (30 s) |
 | Oracle | der Pool von oracledb, mit einer Warteschlange in Reihenfolge der Ankunft | `poolMax` (10), `queueTimeout` (60 s; `0` ohne Grenze) und die übrigen Optionen von `createPool` |

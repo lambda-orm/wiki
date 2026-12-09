@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ## @lambdaorm/lib
 
+### 7.2.0
+
+#### Minor Changes
+
+- cc9792d: PostgreSQL: `textDates: true` in the `connection` of a source gives a `DATE` as the text Postgres writes, `"1996-03-13"`,
+  instead of a `Date` of its day in UTC (PF20 of docs/roadmap/PERFORMANCE.md). A date has no time nor zone, and as JSON it
+  is ~7 times cheaper (1 M rows of 3 dates: 2.7 → 0.4 s), also in `executeStream`. A `TIMESTAMP` is still a `Date`; without
+  the option nothing changes. It goes with `exactNumbers`.
+
+### 7.1.3
+
+#### Patch Changes
+
+- 1acac92: `executeStream` with includes no longer blocks the pool (PF19 of docs/roadmap/PERFORMANCE.md). Each stream held the
+  connection of its cursor while it waited for another one for its includes: with as many streams as connections in the
+  pool (10 by default), none moved until the connection timeout. Now, in PostgreSQL, MongoDB and the adapters without a
+  cursor, the includes of a stream run on the connection of its cursor (one connection less per stream); in MySQL,
+  MariaDB, SQL Server and Oracle the stream takes its second connection only when the pool gives it without waiting. The
+  pool of MySQL now says when it has a free connection, so its includes also run in parallel (PF6).
+
 ### 7.1.2
 
 #### Patch Changes

@@ -46,6 +46,9 @@ Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API
   decimales. `exactNumbers: true` en la `connection` de la fuente los da como el texto exacto que escribe Postgres
   (`"12345678901234567890"`, `"1234.56"`), para dinero o ids de 64 bits. Un `MONEY` se lee con su moneda y sus
   separadores (`$1,234.56`, `1.234,56 €`); antes de `@lambdaorm/lib` 7.1.0 era `NaN`.
+- **DATE en PostgreSQL**: llega como un `Date` de su día en UTC. `textDates: true` en la `connection` de la fuente lo
+  da como el texto que escribe Postgres (`"1996-03-13"`), más barato de dar como JSON; un `TIMESTAMP` sigue siendo un
+  `Date`, y escribir o filtrar con el texto funciona con y sin la opción (desde `@lambdaorm/lib` 7.2.0).
 - **Cadena vacía**: `''`, `0` y `false` son valores, nunca NULL. Oracle es la excepción: no tiene cadena vacía y guarda `''` como NULL, por lo que un valor escrito como `''` se lee como `null` y un filtro `p.email == ""` no encuentra nada.
 
 Ver [Tipos de propiedad](SchemaDefinition.md#property-types) y [JSON, vectores y puntos](../queries/JsonVectorsPoints.md).
@@ -89,7 +92,7 @@ junto a las del driver:
 
 | Motor | Pool | Opciones (por defecto) |
 | --- | --- | --- |
-| PostgreSQL | un `pg.Pool` por fuente | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` sin límite), `preparedStatements` (`true`), `exactNumbers` (`false`) y las demás opciones de `pg.Pool` |
+| PostgreSQL | un `pg.Pool` por fuente | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` sin límite), `preparedStatements` (`true`), `exactNumbers` (`false`), `textDates` (`false`) y las demás opciones de `pg.Pool` |
 | MySQL, MariaDB | el pool de mysql2 | `connectionLimit` (10) y las demás opciones de `createPool` |
 | SQL Server | un pool de λORM (tedious no tiene) | `max` (10), `idleTimeoutMillis` (30 s) |
 | Oracle | el pool de oracledb, con una cola por orden de llegada | `poolMax` (10), `queueTimeout` (60 s; `0` sin límite) y las demás opciones de `createPool` |

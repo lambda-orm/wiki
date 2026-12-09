@@ -102,6 +102,9 @@ genérico sería peor.
   el mismo proceso conserva los suyos.
 - `exactNumbers: true` da un `BIGINT`, un `NUMERIC` y un `MONEY` como su texto exacto, para quien necesita más que los
   53 bits de un número de JavaScript (ver [Motores](schema/Engines.md#types)).
+- `textDates: true` (desde `@lambdaorm/lib` 7.2.0) da un `DATE` como su texto, `"1996-03-13"`, sin parsearlo: una
+  fecha no tiene hora ni zona, y como JSON es unas siete veces más barata que un `Date` (un millón de filas con tres
+  fechas: 2,7 → 0,4 s).
 
 ### Resultados armados para el motor de JavaScript {#results-built-for-the-javascript-engine}
 
@@ -137,6 +140,9 @@ Server usan `VALUES` como los demás motores.
   lote, y el primer lote llega antes de que se lea el resultado entero. Una lectura de 2.8 millones de salarios a través
   del Data Gateway dio su primer byte en 55 ms y mantuvo el proceso en ~850 MB, donde una lectura entera llegaba a un
   pico de 2.4 GB.
+  Desde `@lambdaorm/lib` 7.1.3 varios streams con includes a la vez ya no bloquean el pool: en PostgreSQL y MongoDB las
+  includes de cada lote corren en la conexión del cursor, y en MySQL, MariaDB, SQL Server y Oracle un stream toma una
+  segunda conexión solo cuando el pool tiene una libre.
 
 Ver [Lecturas grandes](queries/Select.md#large-reads).
 
@@ -212,6 +218,7 @@ worker), con el mismo gateway en ambos lados y cambiando solo λORM:
 | `max`, `idleTimeoutMillis`, `connectionTimeoutMillis` | la `connection` de una fuente PostgreSQL | 10, 10 s (pg), 10 s | el tamaño del pool, cuándo se cierra un cliente inactivo, cuánto puede tardar una conexión |
 | `preparedStatements` | la `connection` de una fuente PostgreSQL | `true` | las sentencias preparadas |
 | `exactNumbers` | la `connection` de una fuente PostgreSQL | `false` | `BIGINT`, `NUMERIC` y `MONEY` como texto exacto |
+| `textDates` | la `connection` de una fuente PostgreSQL | `false` | `DATE` como su texto `YYYY-MM-DD` |
 | `max`, `idleTimeoutMillis` | la `connection` de una fuente SQL Server | 10, 30 s | el tamaño del pool, cuándo se cierra una conexión inactiva |
 | `poolMax`, `queueTimeout` | la `connection` de una fuente Oracle | 10, 60 s | el tamaño del pool, cuánto espera una petición por una conexión |
 | `connectionLimit` | la `connection` de una fuente MySQL o MariaDB | 10 (mysql2) | el tamaño del pool |

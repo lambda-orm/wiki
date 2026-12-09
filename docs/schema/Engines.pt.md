@@ -46,6 +46,9 @@ Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API RES
   decimais. `exactNumbers: true` na `connection` da fonte os dá como o texto exato que o Postgres escreve
   (`"12345678901234567890"`, `"1234.56"`), para dinheiro ou ids de 64 bits. Um `MONEY` é lido com a sua moeda e os
   seus separadores (`$1,234.56`, `1.234,56 €`); antes de `@lambdaorm/lib` 7.1.0 era `NaN`.
+- **DATE no PostgreSQL**: chega como um `Date` do seu dia em UTC. `textDates: true` na `connection` da fonte o dá
+  como o texto que o Postgres escreve (`"1996-03-13"`), mais barato de dar como JSON; um `TIMESTAMP` continua sendo um
+  `Date`, e escrever ou filtrar com o texto funciona com e sem a opção (desde `@lambdaorm/lib` 7.2.0).
 - **String vazia**: `''`, `0` e `false` são valores, nunca NULL. O Oracle é a exceção: ele não tem string vazia e armazena `''` como NULL, então um valor gravado como `''` volta como `null` e um filtro `p.email == ""` não encontra nada.
 
 Veja [Tipos de propriedade](SchemaDefinition.md#property-types) e [JSON, vetores e pontos](../queries/JsonVectorsPoints.md).
@@ -88,7 +91,7 @@ em uma transação, é fechada em vez de voltar ao pool. As opções vão na `co
 
 | Mecanismo | Pool | Opções (padrão) |
 | --- | --- | --- |
-| PostgreSQL | um `pg.Pool` por fonte | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` sem limite), `preparedStatements` (`true`), `exactNumbers` (`false`) e as demais opções de `pg.Pool` |
+| PostgreSQL | um `pg.Pool` por fonte | `max` (10), `idleTimeoutMillis` (10 s), `connectionTimeoutMillis` (10 s; `0` sem limite), `preparedStatements` (`true`), `exactNumbers` (`false`), `textDates` (`false`) e as demais opções de `pg.Pool` |
 | MySQL, MariaDB | o pool do mysql2 | `connectionLimit` (10) e as demais opções de `createPool` |
 | SQL Server | um pool do λORM (o tedious não tem) | `max` (10), `idleTimeoutMillis` (30 s) |
 | Oracle | o pool do oracledb, com uma fila por ordem de chegada | `poolMax` (10), `queueTimeout` (60 s; `0` sem limite) e as demais opções de `createPool` |
