@@ -104,4 +104,5 @@ und wird erneut versucht, während die anderen weiterarbeiten.
 - [UI](../ide/index.md): die IDE: Verbindungen, Explorer, Entitätsformulare, Abfragen, gespeicherte Abfragen und Diagramme.
 - [Clients](Clients.md): Node, Go, Rust, C# und Java, [`dgw`](Cli.md) (die Kommandozeile) sowie das OpenAPI-Dokument.
 - [Betrieb](Operations.md): Docker, Kubernetes, Health, Metriken und Logs.
+- [Gateway auf Rust](Rust.md): dasselbe Gateway auf dem in Rust geschriebenen λORM (experimentell): was es bedient und was noch nicht.
 - [Änderungsprotokoll](CHANGELOG.md)

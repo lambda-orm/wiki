@@ -5,10 +5,11 @@ erledigt alle Arbeit, die sie kann, Beziehungen werden mit einer Abfrage pro Ebe
 und das Ergebnis wird in einem Durchgang aufgebaut. Diese Seite erklärt, was λORM schnell macht, zeigt, was gemessen
 wurde, und listet die Optionen auf, die daran etwas ändern.
 
-Die Zahlen stammen aus zwei Labs, die jeder ausführen kann (siehe [Selbst messen](#measure-it-yourself)), und sind die
-von `@lambdaorm/lib` 7.1. Es sind Mediane aus drei Läufen auf einer Maschine (Node 24, die Datenbanken in Docker auf
-demselben Host): Sie vergleichen λORM mit sich selbst, vor und nach einer Änderung, und die Engines unter demselben
-λORM. Sie sind kein Versprechen dessen, was jede Engine in der Produktion liefert.
+Die Zahlen stammen aus Labs, die jeder ausführen kann (siehe [Selbst messen](#measure-it-yourself)), und sind die von
+`@lambdaorm/lib` 7.1 bis 7.2. Es sind Mediane aus mehreren Läufen auf einer Maschine (ein Intel i7-14700HX, Node 24, die
+Datenbanken in Docker auf demselben Host): Sie vergleichen λORM mit sich selbst, vor und nach einer Änderung, die
+Engines unter demselben λORM und das Data Gateway auf Node mit dem auf Rust. Sie sind kein Versprechen dessen, was jede
+Engine in der Produktion liefert.
 
 ## Auf einen Blick {#at-a-glance}
 
@@ -22,6 +23,9 @@ demselben Host): Sie vergleichen λORM mit sich selbst, vor und nach einer Ände
 | Bulk Insert von 10.000 Zeilen (SQL Server) | **0,17 s** |
 | Die ersten 1.000 Zeilen eines Lesevorgangs von 10.000 mit `executeStream` | **7–14 ms**, der Speicher eines Batches |
 | Ein Lesevorgang von mehr als `maxRows` Zeilen | ein Fehler in 2–12 ms, bevor die Zeilen aufgebaut werden |
+| 60 Millionen Zeilen von TPC-H mit `executeStream`, als JSON Lines | **8 min**, ~124.000 Zeilen pro Sekunde, der Heap flach bei ~140 MB |
+| 5 Millionen Bestellungen mit ihrem Kunden, ihren Positionen und Teilen, im Streaming | 5,6 min, ~14.700 Bestellungen pro Sekunde, der Heap flach bei ~240 MB |
+| 10.000 Kunden mit Bestellungen, Positionen, Teilen und Lieferanten (2,7 Millionen Zeilen, 690 MB) über das Data Gateway | Node **12 s**, [Rust](data-gateway/Rust.md) **5,3 s** |
 
 ## Was λORM schnell macht {#what-makes-it-fast}
 
@@ -218,6 +222,81 @@ Worker), mit demselben Gateway auf beiden Seiten, wobei sich nur λORM ändert:
 | Eine Seite mit 10.000 Mitarbeitern und vier Includes (15 MB) | 616 ms | **485 ms** |
 | Dasselbe, 50.000 Mitarbeiter (77 MB) | 3,0 s | **2,3 s** |
 
+### TPC-H: Millionen Zeilen {#tpc-h-millions-of-rows}
+
+Das TPC-H-Lab des Repositorys des Data Gateway: TPC-H mit Skalierungsfaktor 10 in PostgreSQL 17 (15 Millionen
+Bestellungen, 60 Millionen Positionen, 16 GB), Postgres mit 8 CPU und 8 GB, λORM (`@lambdaorm/lib` 7.1.3) mit
+`executeStream` in Batches zu 1.000, jede Messung in einem eigenen Prozess.
+
+**Ein flacher Lesevorgang**, `LineItems.page(1, n)`:
+
+| Zeilen | Nach | Gesamt | Erste Zeilen | Zeilen pro Sekunde | RSS-Spitze | Trend des Heaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| 500.000 | JSON Lines | 4,3 s | 13 ms | 117.509 | 310 MB | — |
+| 5.000.000 | JSON Lines | 37,3 s | 12 ms | 134.210 | 307 MB | flach |
+| 15.000.000 | JSON Lines | 107 s | 12 ms | 139.618 | 308 MB | flach |
+| 60.000.000 | JSON Lines | 486 s | 11 ms | 123.526 | 317 MB | flach |
+| 60.000.000 | `.jsonl.gz` (gzip 1) | 610 s | 18 ms | 98.339 | 320 MB | flach |
+
+Der Speicher wächst nicht mit den Zeilen: Es ist der eines Batches. Batches zu 10.000 sind 8 % schneller und belegen
+115 MB mehr. Seit `@lambdaorm/lib` 7.2.0 liefert `textDates: true` die drei Datumswerte jeder Position als Text statt als
+`Date` ([Werte schnell lesen](#reading-values-fast)).
+
+**Ein Graph im Streaming**, `Orders.include(p => [p.customer.include(c => c.nation), p.lineItems.include(l => l.part)])` nach `.jsonl.gz`:
+
+| Bestellungen | Gesamt | Erste Zeilen | Bestellungen pro Sekunde | JSON | RSS-Spitze |
+| --- | --- | --- | --- | --- | --- |
+| 100.000 | 9,6 s | 638 ms | 10.448 | 292 MB | 372 MB |
+| 1.500.000 | 105 s | 82 ms | 14.251 | 4,4 GB | 436 MB |
+| 5.000.000 | 339 s | 84 ms | 14.755 | 14,6 GB | 432 MB |
+
+**Streams gleichzeitig**: N Streams zu 300.000 Bestellungen mit ihren Includes, in einem Prozess. Mit 7.1.3 belegt ein
+Stream 2 Verbindungen (sein Cursor führt sein erstes Include aus). Bis zur Größe des Pools schlägt keiner fehl; darüber
+scheitern die, die auf eine Verbindung warten, an deren Verbindungs-Timeout (10 s), was das Data Gateway mit
+[`server.maxStreams`](data-gateway/Configuration.md#reference) vermeidet: sofort ein `429` mit `Retry-After`.
+
+| Streams | Pool | Fehlgeschlagen | Erste Zeilen p50 | Bestellungen pro Sekunde (alle) | RSS-Spitze | Verbindungen |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10 | 0 | 254 ms | 12.522 | 411 MB | 2 |
+| 4 | 10 | 0 | 247 ms | 15.650 | 541 MB | 8 |
+| 8 | 10 | 0 | 565 ms | 15.378 | 594 MB | 10 |
+| 16 | 10 | 6 | 742 ms | 17.868 | 638 MB | 10 |
+| 16 | 48 | 0 | 1,3 s | 17.230 | 737 MB | 29 |
+
+Mit 7.1.1 blockierten sich die Streams mit Includes gegenseitig: 8 Streams auf einem Pool von 10 scheiterten zu 6.
+
+### Das Data Gateway auf Node und auf Rust {#the-data-gateway-on-node-and-on-rust}
+
+[data-gateway-rust](data-gateway/Rust.md) ist dasselbe Data Gateway auf dem in Rust geschriebenen λORM
+([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust)). Dieselbe TPC-H-Datenbank mit Skalierungsfaktor 1,
+dieselbe Konfiguration, ein Pool von 10:
+
+| Abfrage | Zeilen | `@lambdaorm/lib` 7.2.0 | λORM in Rust |
+| --- | --- | --- | --- |
+| `Customers.include(p => [p.orders.include(q => q.lineItems.include(r => [r.part.include(s => s.partSupps), r.supplier])), p.nation]).page(1, 1000)` | 1.000 Kunden, 274.242 gelesen | ~800 ms | **410 ms** |
+| `LineItems.include(r => r.part.include(s => s.partSupps)).page(1, 40000)` | 40.000 | 658 ms | **310 ms** |
+| `Orders.include(q => q.lineItems).page(1, 10000)` | 10.000 | 160 ms | **88 ms** |
+| `PartSupps.page(1, 150000)` | 150.000 | 177 ms | **116 ms** |
+| `LineItems.page(1, 40000)` | 40.000 | 116 ms | **75 ms** |
+
+Über jedes Gateway, die erste Abfrage mit `.page(1, 10000)` (2,7 Millionen gelesene Zeilen, 690 MB NDJSON), von Ende
+zu Ende: **12 s** auf Node, **5,3 s** auf Rust. Was auf Rust den Unterschied macht:
+
+- **Das Kompilieren** einer Abfrage ist kalt 7- bis 11-mal schneller, und ein Treffer im Cache kostet 0,25 µs statt
+  50 µs.
+- **Verschachtelte Includes ohne Kopien**: Jede Ebene entfernt die Felder, die sie verbunden haben, solange ihre Zeilen
+  einen einzigen Besitzer haben; ein Teil oder ein Lieferant, den Tausende Positionen teilen, wird nicht kopiert, um
+  ihm ein Feld zu entfernen.
+- **Die Lesevorgänge einer Ebene parallel**: Außerhalb einer Transaktion läuft jeder Block von IDs jedes Includes auf
+  seiner Verbindung und auf bis zu zwei weiteren, die der Pool in dem Moment frei hat (PostgreSQL; ohne je zu warten,
+  immer eine frei lassend), ab 1.000 Elternzeilen.
+- **Getrennt dekodieren**: Ein Lesevorgang von 2.000 Zeilen oder mehr aus PostgreSQL wird in einem anderen Thread
+  dekodiert, so nutzen die Lesevorgänge einer Ebene andere Kerne; das Gateway serialisiert jeden Batch eines Streams in
+  einer eigenen Task, während λORM den nächsten liest.
+- **Der Allocator**: mimalloc gibt ein großes Ergebnis in 62 ms statt 149 ms frei.
+
+Ein Lesevorgang über seinen Schlüssel ist auf beiden gleich (128 µs und 130 µs): Es ist der Weg zur Datenbank.
+
 ## Abstimmung {#tuning}
 
 | Option | Wo | Standard | Was sie ändert |
@@ -249,6 +328,8 @@ Einige Ratschläge:
 - **Indizieren Sie, wonach Sie filtern.** λORM schreibt den Filter, wie er ist; die Indizes des Schemas (`indexes`
   jeder Entität) werden von `push` erstellt.
 - **Sehen Sie sich den Plan an.** `orm.plan(query)` zeigt die Anweisungen, bevor sie laufen.
+- **Begrenzen Sie die Streams des Data Gateway.** Jeder Lesevorgang im Streaming belegt eine Verbindung des Pools,
+  solange er läuft: `server.maxStreams` unter dem `max` des Pools beantwortet die überzähligen sofort mit einem `429`.
 
 ## Grenzen {#limits}
 
@@ -283,4 +364,17 @@ npm run lab:engines:down
 ```
 
 Jeder Lauf schreibt seine Zahlen in eine `results/<date>.json` seines Labs. Jede Version von `@lambdaorm/lib` wird dort
-gemessen, bevor sie veröffentlicht wird. Siehe [Labs](labs/index.md).
+gemessen, bevor sie veröffentlicht wird.
+
+Das TPC-H-Lab und die beiden Gateways sind im [Repository des Data Gateway](https://github.com/lambda-orm/data-gateway),
+unter `lab/tpch`:
+
+```bash
+cd lab/tpch
+npm run up && npm run setup:tpch -- --sf 10   # Postgres 17 und TPC-H (beim ersten Mal ~10 min, ~25 GB)
+npm run stress && npm run report              # die Szenarien, dann reports/summary.md
+npm run ide                                   # das Gateway auf Node, das auf Rust, die IDE und Grafana
+```
+
+Die Benchmarks von λORM in Rust gegen Node sind in [lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust)
+(`docs/BENCHMARKS.md`, `cargo bench`). Siehe [Labs](labs/index.md).

@@ -135,6 +135,8 @@ vistas:
 - **json** y **yaml** se arman solo cuando se eligen. Un resultado de más de 10 MB no se muestra como texto (`El
   resultado tiene 24.3 MB: demasiado grande para mostrarlo como texto acá. Usá el árbol o la tabla, o exportalo.`): se
   exporta.
+- Desde la próxima versión del IDE (`@lambdaorm/ui` después de 0.10.0) el árbol dibuja los hijos de un nodo solo mientras está abierto, de a 100 (**mostrar N más**): un resultado de includes anidados ya no pone cientos de miles de elementos en la página.
+- **liberar**, junto al tamaño (no mientras lee), suelta los resultados de la pestaña que guarda el navegador: una lectura grande ocupa cientos de MB hasta que otra la reemplaza. Una nueva ejecución suelta el resultado anterior al empezar.
 - **copiar** copia lo que se muestra; la tabla, como texto separado por tabulaciones, listo para pegar en una hoja de
   cálculo.
 - **exportar** descarga el resultado completo como **JSON**, **YAML** o **TXT (separado por tabulaciones)**.

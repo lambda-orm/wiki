@@ -25,7 +25,7 @@ the logs, metrics and traces of a query over PostgreSQL and MySQL to an OpenTele
 
 ## Performance labs
 
-Two labs measure the speed of λORM, and every version of `@lambdaorm/lib` is measured there before it is published
+Two labs of the core repository measure the speed of λORM, and every version of `@lambdaorm/lib` is measured there before it is published
 (see [Performance](../Performance.md#measure-it-yourself)):
 
 - The [neondatabase lab](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/neondatabase):
@@ -34,6 +34,15 @@ Two labs measure the speed of λORM, and every version of `@lambdaorm/lib` is me
   (`npm run lab:neondatabase:up` and `npm run lab:neondatabase:test` in `packages/lib`).
 - The benchmark of the engines lab: the same reads, writes and bulk inserts on the six engines
   (`npm run lab:engines:bench`).
+
+Two more are in the [Data Gateway repository](https://github.com/lambda-orm/data-gateway), under `lab/`:
+
+- The [TPC-H lab](https://github.com/lambda-orm/data-gateway/tree/main/lab/tpch): TPC-H at scale factor 10 in
+  PostgreSQL 17 (60 million lines): λORM in streaming up to 60 million rows, a graph of 5 million orders, streams at
+  once and a slow consumer, with the memory and the pool watched; and the [Data Gateway on Node and on
+  Rust](../data-gateway/Rust.md) side by side, with the IDE and Grafana (`npm run stress`, `npm run ide` in `lab/tpch`).
+- The [two-gateways lab](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways): Northwind in
+  PostgreSQL, the gateway on Node and the one on Rust from one configuration, and one IDE connected to both.
 
 ## Data Gateway
 

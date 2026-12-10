@@ -101,4 +101,5 @@ slow down another; a schema whose database is down answers `503` and is retried,
 - [UI](../ide/index.md): the IDE: connections, explorer, entity forms, queries, saved queries and diagrams.
 - [Clients](Clients.md): Node, Go, Rust, C# and Java, [`dgw`](Cli.md) (the command line), and the OpenAPI document.
 - [Operations](Operations.md): Docker, Kubernetes, health, metrics and logs.
+- [Gateway on Rust](Rust.md): the same gateway on λORM written in Rust (experimental): what it serves and what not yet.
 - [Change log](CHANGELOG.md)

@@ -72,7 +72,7 @@ orm:
 | `env` | Variablen, die sein Worker erhält (siehe unten) | seine `.env` und die Basisvariablen |
 | `scripts` | `enabled` und die Limits für Skripte | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | Zeilenlimit und Tools seines MCP-Servers | `mcp` |
-| `server.timeout`, `server.maxConcurrent`, `server.maxResponseBytes` | Timeout, gleichzeitige Operationen und Antwortgröße | `server` |
+| `server.timeout`, `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes` | Timeout, gleichzeitige Operationen, gleichzeitige Lesevorgänge im Streaming und Antwortgröße | `server` |
 | `cache`, `outbox` (4.2.0) | der [Cache](#cache) seiner Lesevorgänge; wohin seine [Outbox](Changes.md#the-outbox) geht | `cache`, `outbox` |
 | `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, Speicher seines Workers, ob seine Verbindungen beim Start geprüft werden, wie viele Worker es hat | `runtime` |
 
@@ -431,6 +431,7 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | |
 | `server.timeout` | `120000` | pro HTTP-Anfrage, WebSocket-Nachricht und MCP-Tool-Aufruf; darüber `504` |
 | `server.maxConcurrent` | `64` | gleichzeitige Operationen pro Schema; darüber `429`; `0` = kein Limit |
+| `server.maxStreams` | `0` | (nächste Version, nach 8.2.1) gleichzeitig offene Lesevorgänge im Streaming in jedem Worker eines Schemas; darüber sofort `429 TooManyRequestsError` mit `Retry-After`, gezählt in `data_gateway_throttled_total`; `0` = kein Limit. Jeder Stream belegt eine Verbindung des Pools, solange er läuft: unter das `max` des Pools setzen. Auch pro Schema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | darüber `413`; `0` = kein Limit. Seit 8.2.0 während der Serialisierung des Ergebnisses geprüft, Zeile für Zeile |
 | `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) die Antworten von `http` und `management` ab dieser Größe gehen komprimiert, wenn der Client `Accept-Encoding` sendet: `br`, sonst `gzip`, auf der schnellsten Stufe |

@@ -101,4 +101,5 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 - [UI](../ide/index.md): a IDE: conexões, explorador, formulários de entidades, consultas, consultas salvas e diagramas.
 - [Clientes](Clients.md): Node, Go, Rust, C# e Java, [`dgw`](Cli.md) (a linha de comando), e o documento OpenAPI.
 - [Operações](Operations.md): Docker, Kubernetes, saúde, métricas e logs.
+- [Gateway em Rust](Rust.md): o mesmo gateway sobre o λORM escrito em Rust (experimental): o que ele serve e o que ainda não.
 - [Registro de alterações](CHANGELOG.md)

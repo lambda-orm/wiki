@@ -101,4 +101,5 @@ ralentiza a otro; un esquema cuya base de datos está caída responde `503` y se
 - [UI](../ide/index.md): el IDE: conexiones, explorador, formularios de entidades, consultas, consultas guardadas y diagramas.
 - [Clientes](Clients.md): Node, Go, Rust, C# y Java, [`dgw`](Cli.md) (la línea de comandos), y el documento OpenAPI.
 - [Operaciones](Operations.md): Docker, Kubernetes, salud, métricas y logs.
+- [Gateway en Rust](Rust.md): el mismo gateway sobre λORM escrito en Rust (experimental): qué sirve y qué todavía no.
 - [Registro de cambios](CHANGELOG.md)

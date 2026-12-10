@@ -69,7 +69,7 @@ Lo que un esquema puede ajustar:
 | `env` | las variables que recibe su worker (véase abajo) | su `.env` y las variables base |
 | `scripts` | `enabled` y los límites de los scripts | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | límite de filas y herramientas de su servidor MCP | `mcp` |
-| `server.timeout`, `server.maxConcurrent`, `server.maxResponseBytes` | timeout, operaciones simultáneas y tamaño de respuesta | `server` |
+| `server.timeout`, `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes` | timeout, operaciones simultáneas, lecturas en streaming a la vez y tamaño de respuesta | `server` |
 | `cache`, `outbox` (4.2.0) | el [caché](#cache) de sus lecturas; a dónde va su [outbox](Changes.md#the-outbox) | `cache`, `outbox` |
 | `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memoria de su worker, si sus conexiones se comprueban al arrancar, cuántos workers tiene | `runtime` |
 
@@ -422,6 +422,7 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | |
 | `server.timeout` | `120000` | por petición HTTP, mensaje WebSocket y llamada a herramienta MCP; por encima, `504` |
 | `server.maxConcurrent` | `64` | operaciones simultáneas por esquema; por encima, `429`; `0` = sin límite |
+| `server.maxStreams` | `0` | (próxima versión, después de 8.2.1) lecturas en streaming abiertas a la vez en cada worker de un esquema; por encima, `429 TooManyRequestsError` con `Retry-After` enseguida, contadas en `data_gateway_throttled_total`; `0` = sin límite. Cada stream ocupa una conexión del pool mientras dura: conviene que quede por debajo del `max` del pool. También por esquema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | por encima, `413`; `0` = sin límite. Desde 8.2.0 se comprueba mientras se serializa el resultado, fila a fila |
 | `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) las respuestas de `http` y `management` desde ese tamaño van comprimidas cuando el cliente envía `Accept-Encoding`: `br`, si no `gzip`, en su nivel más rápido |

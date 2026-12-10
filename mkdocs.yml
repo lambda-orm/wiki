@@ -65,6 +65,7 @@ plugins:
             Security: Sicherheit
             Clients: Clients
             Operations: Betrieb
+            Gateway on Rust: Gateway auf Rust
             Change log: Änderungsprotokoll
             Guide: Anleitung
             Download: Herunterladen
@@ -151,6 +152,7 @@ plugins:
             Security: Seguridad
             Clients: Clientes
             Operations: Operación
+            Gateway on Rust: Gateway en Rust
             Change log: Cambios
             Guide: Guía
             Download: Descargar
@@ -240,6 +242,7 @@ plugins:
             Security: Segurança
             Clients: Clientes
             Operations: Operação
+            Gateway on Rust: Gateway em Rust
             Change log: Alterações
             Guide: Guia
             Download: Baixar
@@ -346,6 +349,7 @@ nav:
           - Java: data-gateway/ClientJava.md
           - Command line (dgw): data-gateway/Cli.md
       - Operations: data-gateway/Operations.md
+      - Gateway on Rust: data-gateway/Rust.md
       - Change log: data-gateway/CHANGELOG.md
   - Data Gateway IDE:
       - Overview: ide/index.md

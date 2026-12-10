@@ -136,6 +136,8 @@ Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Ze
 - **json** und **yaml** werden erst gebaut, wenn sie gewählt werden. Ein Ergebnis über 10 MB wird nicht als Text
   gezeigt (`Das Ergebnis hat 24.3 MB: zu groß, um es hier als Text anzuzeigen. Baum oder Tabelle verwenden oder
   exportieren.`): es wird exportiert.
+- Seit der nächsten Version der IDE (`@lambdaorm/ui` nach 0.10.0) zeichnet der Baum die Kinder eines Knotens nur, solange er offen ist, jeweils 100 (**N weitere anzeigen**): ein Ergebnis verschachtelter Includes legt nicht mehr Hunderttausende Elemente in die Seite.
+- **freigeben**, neben der Größe (nicht während des Lesens), gibt die im Browser gehaltenen Ergebnisse des Tabs frei: ein großer Abruf belegt Hunderte MB, bis ein anderer ihn ersetzt. Eine neue Ausführung gibt beim Start das vorige Ergebnis frei.
 - **kopieren** kopiert, was angezeigt wird; die Tabelle als tabulatorgetrennter Text, bereit zum Einfügen in eine
   Tabellenkalkulation.
 - **exportieren** lädt das ganze Ergebnis als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter.

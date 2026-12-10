@@ -131,6 +131,8 @@ the time until the first rows, `first rows 120 ms`), the rows and the size; then
   dates follow the regional format of the [preferences](index.md#the-window) (the value as it came, in its tooltip).
 - **json** and **yaml** are built only when they are chosen. A result over 10 MB is not shown as text (`The result is
   24.3 MB: too large to show as text here. Use the tree or the table, or export it.`): export it instead.
+- Since the next version of the IDE (`@lambdaorm/ui` after 0.10.0) the tree draws the children of a node only while it is open, 100 at a time (**show N more**): a result of nested includes no longer puts hundreds of thousands of elements in the page.
+- **clear**, next to the size (not while it reads), lets go of the results of the tab kept in the browser: a large read takes hundreds of MB until another replaces it. A new run lets go of the previous result when it starts.
 - **copy** copies what is shown; the table, as tab-separated text, ready to paste in a spreadsheet.
 - **export** downloads the whole result as **JSON**, **YAML** or **TXT (tab-separated)**.
 - **An error** shows its name, code and message. When the gateway suggests a name (`entity Area not found; did you

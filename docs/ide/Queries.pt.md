@@ -133,6 +133,8 @@ também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas 
 - **json** e **yaml** são montados só quando escolhidos. Um resultado de mais de 10 MB não é mostrado como texto (`O
   resultado tem 24.3 MB: grande demais para mostrar como texto aqui. Use a árvore ou a tabela, ou exporte-o.`): é
   exportado.
+- Desde a próxima versão da IDE (`@lambdaorm/ui` depois da 0.10.0) a árvore desenha os filhos de um nó só enquanto ele está aberto, de 100 em 100 (**mostrar mais N**): um resultado de includes aninhados já não põe centenas de milhares de elementos na página.
+- **liberar**, ao lado do tamanho (não enquanto lê), solta os resultados da aba guardados no navegador: uma leitura grande ocupa centenas de MB até outra a substituir. Uma nova execução solta o resultado anterior ao começar.
 - **copiar** copia o que está sendo mostrado; a tabela, como texto separado por tabulações, pronto para colar em uma
   planilha.
 - **exportar** baixa o resultado inteiro como **JSON**, **YAML** ou **TXT (separado por tabulações)**.

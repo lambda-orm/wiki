@@ -26,7 +26,7 @@ die Logs, Metriken und Traces einer Abfrage über PostgreSQL und MySQL an einen 
 
 ## Performance-Labs {#performance-labs}
 
-Zwei Labs messen die Geschwindigkeit von λORM, und jede Version von `@lambdaorm/lib` wird dort gemessen, bevor sie
+Zwei Labs des Core-Repositorys messen die Geschwindigkeit von λORM, und jede Version von `@lambdaorm/lib` wird dort gemessen, bevor sie
 veröffentlicht wird (siehe [Performance](../Performance.md#measure-it-yourself)):
 
 - Das [neondatabase-Lab](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/neondatabase):
@@ -35,6 +35,16 @@ veröffentlicht wird (siehe [Performance](../Performance.md#measure-it-yourself)
   von 100.000 Zeilen (`npm run lab:neondatabase:up` und `npm run lab:neondatabase:test` in `packages/lib`).
 - Der Benchmark des Engines-Labs: dieselben Lese- und Schreibvorgänge und Bulk Inserts auf den sechs Engines
   (`npm run lab:engines:bench`).
+
+Zwei weitere sind im [Repository des Data Gateway](https://github.com/lambda-orm/data-gateway), unter `lab/`:
+
+- Das [TPC-H-Lab](https://github.com/lambda-orm/data-gateway/tree/main/lab/tpch): TPC-H mit Skalierungsfaktor 10 in
+  PostgreSQL 17 (60 Millionen Positionen): λORM im Streaming bis 60 Millionen Zeilen, ein Graph von 5 Millionen
+  Bestellungen, gleichzeitige Streams und ein langsamer Verbraucher, mit Blick auf Speicher und Pool; und das [Data
+  Gateway auf Node und auf Rust](../data-gateway/Rust.md) nebeneinander, mit der IDE und Grafana (`npm run stress`,
+  `npm run ide` in `lab/tpch`).
+- Das [Lab two-gateways](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways): Northwind in
+  PostgreSQL, das Gateway auf Node und das auf Rust aus einer Konfiguration, und eine IDE, die mit beiden verbunden ist.
 
 ## Data Gateway {#data-gateway}
 
