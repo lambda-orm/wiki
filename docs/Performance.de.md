@@ -267,7 +267,7 @@ Mit 7.1.1 blockierten sich die Streams mit Includes gegenseitig: 8 Streams auf e
 
 ### Das Data Gateway auf Node und auf Rust {#the-data-gateway-on-node-and-on-rust}
 
-[data-gateway-rust](data-gateway/Rust.md) ist dasselbe Data Gateway auf dem in Rust geschriebenen λORM
+[data-gateway](data-gateway/Rust.md) ist dasselbe Data Gateway auf dem in Rust geschriebenen λORM
 ([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust)). Dieselbe TPC-H-Datenbank mit Skalierungsfaktor 1,
 dieselbe Konfiguration, ein Pool von 10:
 

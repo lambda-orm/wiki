@@ -221,7 +221,7 @@ Um stage de escrita e um de leitura sobre bancos de dados diferentes é
 
 ## Acesso governado: o Data Gateway {#governed-access-the-data-gateway}
 
-O [Data Gateway](data-gateway/index.md) (Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway))
+O [Data Gateway](data-gateway/index.md) (Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node))
 publica um ou vários esquemas via REST, WebSocket e MCP, com uma UI web, sem escrever um backend:
 
 ```yaml
@@ -283,7 +283,7 @@ Veja todas as [funcionalidades](Features.md).
 | --- | --- | --- |
 | [Biblioteca](usage/Usage.md) | [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib) | o ORM: executa as consultas nos bancos de dados |
 | [CLI](cli/index.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | o comando `lambdaorm`: projetos, sincronização, importação / exportação, consultas, scripts |
-| [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | os esquemas via REST, MCP e WebSocket |
+| [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) | os esquemas via REST, MCP e WebSocket |
 | [IDE do Data Gateway](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [desktop: Linux, Windows, macOS](ide/Download.md) | a IDE dos gateways: conexões, explorador, consultas, diagramas, administração |
 | [Cliente Node.js](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | o cliente de um Data Gateway: REST, WebSocket e MCP com uma só API |
 | [Clientes Go, Rust, C#, Java](data-gateway/Clients.md) | o proxy do Go, crates.io, NuGet, Maven Central ([Downloads](Downloads.md#clients)) | o mesmo cliente em cada linguagem |

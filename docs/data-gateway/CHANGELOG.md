@@ -1,6 +1,18 @@
 # Change log
 
-The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway).
+The versions of the Docker image [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node),
+the gateway on Node: up to 8.2.1 it was `flaviorita/data-gateway`, which from 9.0.0 is the
+[gateway on Rust](Rust.md).
+
+### 8.3.0 (2026-12-10)
+
+- **Renamed**: the image is `flaviorita/data-gateway-node` (and its tags `data-gateway-node-v<version>`).
+- **`server.maxStreams`**: the reads in streaming open at once in each worker of a schema (global or per schema; `0`,
+  the default, is no limit). Over it, `429 TooManyRequestsError` with `Retry-After` at once, counted in
+  `data_gateway_throttled_total`. Set it below the `max` of the pool ([Configuration](Configuration.md)).
+- **A few reads in streaming with includes no longer block the pool of their schema** (`@lambdaorm/lib` 7.1.3).
+- **`textDates: true`** in the `connection` of a PostgreSQL source (`@lambdaorm/lib` 7.2.0): a `DATE` comes as the text
+  Postgres writes, `"1996-03-13"`, ~7 times cheaper as JSON, also in streaming.
 
 ### 8.2.1 (2026-12-07)
 

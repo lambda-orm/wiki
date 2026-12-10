@@ -422,7 +422,7 @@ to upload and read.
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | |
 | `server.timeout` | `120000` | per HTTP request, WebSocket message and MCP tool call; above it, `504` |
 | `server.maxConcurrent` | `64` | simultaneous operations per schema; above it `429`; `0` = no limit |
-| `server.maxStreams` | `0` | (next version, after 8.2.1) reads in streaming open at once in each worker of a schema; above it `429 TooManyRequestsError` with `Retry-After` at once, counted in `data_gateway_throttled_total`; `0` = no limit. Each stream holds a connection of the pool while it lasts: set it below the `max` of the pool. Also per schema |
+| `server.maxStreams` | `0` | (8.3.0) reads in streaming open at once in each worker of a schema; above it `429 TooManyRequestsError` with `Retry-After` at once, counted in `data_gateway_throttled_total`; `0` = no limit. Each stream holds a connection of the pool while it lasts: set it below the `max` of the pool. Also per schema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | above it, `413`; `0` = no limit. Since 8.2.0 checked while the result is serialized, row by row |
 | `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) the answers of `http` and `management` from that size go compressed when the client sends `Accept-Encoding`: `br`, else `gzip`, at their fastest level |

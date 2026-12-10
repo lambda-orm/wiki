@@ -1,14 +1,16 @@
 # O Data Gateway em Rust
 
-O **data-gateway-rust** é o Data Gateway sobre o **λORM escrito em Rust**
+O **data-gateway** é o Data Gateway sobre o **λORM escrito em Rust**
 ([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust): as crates `lambdaorm`, `lambdaorm-base`, `expr3`,
 `h3lp`) em vez do `@lambdaorm/lib` em Node. Lê a mesma [configuração](Configuration.md), escuta nas mesmas portas e
 serve os mesmos transportes, de modo que a [IDE](../ide/index.md) e todos os [clientes](Clients.md) (Node, Go, Rust,
 C#, Java, `dgw`) se conectam a qualquer um dos dois sem mudar nada.
 
-**É experimental.** É construído a partir do código do [repositório do Data Gateway](https://github.com/lambda-orm/data-gateway)
-(`packages/data-gateway-rust`); a sua imagem `flaviorita/data-gateway-rust` ainda não está publicada, e as crates do
-λORM em Rust ainda não estão no crates.io. Já serve o suficiente para a IDE se conectar, percorrer e consultar um
+**É experimental.** A sua imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), desde a
+9.0.0 (`docker pull flaviorita/data-gateway:9.0.1`; até a 8.2.1 essa imagem era o gateway sobre Node, agora
+[`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node)), construída a partir de
+`packages/data-gateway` do [repositório do Data Gateway](https://github.com/lambda-orm/data-gateway); as crates do λORM
+em Rust ainda não estão no crates.io. Já serve o suficiente para a IDE se conectar, percorrer e consultar um
 esquema e editar o seu `lambdaORM.yaml`, e para os clientes e o MCP; o que ainda não faz está [mais abaixo](#not-yet).
 
 ## Por quê {#why}
@@ -56,11 +58,11 @@ A partir de uma cópia do repositório do Data Gateway, com uma cópia do
 [lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust) ao lado:
 
 ```bash
-cd packages/data-gateway-rust
+cd packages/data-gateway
 cargo build --release
-DATA_GATEWAY_CONFIG_PATH=../data-gateway/dev/data-gateway.config.yaml cargo run --release
+DATA_GATEWAY_CONFIG_PATH=../data-gateway-node/dev/data-gateway.config.yaml cargo run --release
 
-scripts/docker-build.sh       # a imagem flaviorita/data-gateway-rust:local
+scripts/docker-build.sh       # a imagem flaviorita/data-gateway:local
 ```
 
 A configuração é montada em `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`), como na imagem de Node.

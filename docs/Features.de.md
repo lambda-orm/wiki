@@ -110,7 +110,7 @@ Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jed
 
 - Die [CLI](cli/index.md) (`npm i -g @lambdaorm/cli`, Befehl `lambdaorm`): Projekte, Codegenerierung, Synchronisation,
   Import und Export, Abfragen und Skripte.
-- Das [Data Gateway](data-gateway/index.md) (Docker-Image `flaviorita/data-gateway`):
+- Das [Data Gateway](data-gateway/index.md) (Docker-Image `flaviorita/data-gateway-node`):
     - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) und [MCP](data-gateway/Mcp.md) für
       KI-Agenten, mit mehreren Schemas pro Instanz;
     - [Benutzer und ihre Rollen](data-gateway/Security.md), Audit der Schreibvorgänge, Metriken und Health

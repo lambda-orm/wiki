@@ -56,7 +56,7 @@ alteração é auditada.
 ## Descrição {#description}
 
 O Data Gateway é uma aplicação Node publicada como a imagem Docker
-[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway). Ele lê **um arquivo de configuração**
+[`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node). Ele lê **um arquivo de configuração**
 (`data-gateway.config.yaml`) que diz onde estão os esquemas, como são expostos e quem pode usá-los; os esquemas
 em si permanecem em seus workspaces do λORM (`lambdaORM.yaml`).
 

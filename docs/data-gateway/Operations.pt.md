@@ -4,7 +4,7 @@ Como executar o gateway em produção: sua imagem, Kubernetes, sua saúde, suas 
 
 ## Docker {#docker}
 
-A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): Node 24, a CLI `lambdaorm`
+A imagem é [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node): Node 24, a CLI `lambdaorm`
 (`@lambdaorm/cli`) e o Oracle Instant Client. Ela executa `node index.js` como o usuário 1000, lê a configuração de
 `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`) e os workspaces de onde a configuração indicar
 (`/workspace` por convenção). Ela não tem `EXPOSE`: as portas ficam apenas na configuração.
@@ -13,7 +13,7 @@ A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.2.1
+    image: flaviorita/data-gateway-node:8.3.0
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -44,10 +44,10 @@ ela, e ela alcança a porta `management`, que não é publicada para mais ningu�
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.2.1
+    image: flaviorita/data-gateway-node:8.3.0
     # … como acima, com transports.management.port: 9090 na sua configuração, e sem publicar a porta 9090
   ide:
-    image: flaviorita/data-gateway-ide:1.13.0
+    image: flaviorita/data-gateway-ide:1.13.1
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]

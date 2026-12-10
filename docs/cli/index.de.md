@@ -15,7 +15,7 @@ lambdaorm --version
 ```
 
 Es erfordert Node.js 20 oder höher. Das Docker-Image des Data Gateway
-([flaviorita/data-gateway](https://hub.docker.com/r/flaviorita/data-gateway)) enthält die CLI bereits.
+([flaviorita/data-gateway-node](https://hub.docker.com/r/flaviorita/data-gateway-node)) enthält die CLI bereits.
 
 !!! note "Hinweis"
     Das Paket `lambdaorm-cli` ohne Scope ist das alte Paket und wird nicht mehr gepflegt.

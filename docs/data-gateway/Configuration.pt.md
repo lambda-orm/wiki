@@ -422,7 +422,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | |
 | `server.timeout` | `120000` | por requisição HTTP, mensagem WebSocket e chamada de ferramenta MCP; acima dele, `504` |
 | `server.maxConcurrent` | `64` | operações simultâneas por esquema; acima disso, `429`; `0` = sem limite |
-| `server.maxStreams` | `0` | (próxima versão, depois da 8.2.1) leituras em streaming abertas ao mesmo tempo em cada worker de um esquema; acima disso, `429 TooManyRequestsError` com `Retry-After` na hora, contadas em `data_gateway_throttled_total`; `0` = sem limite. Cada stream ocupa uma conexão do pool enquanto dura: deixe-o abaixo do `max` do pool. Também por esquema |
+| `server.maxStreams` | `0` | (8.3.0) leituras em streaming abertas ao mesmo tempo em cada worker de um esquema; acima disso, `429 TooManyRequestsError` com `Retry-After` na hora, contadas em `data_gateway_throttled_total`; `0` = sem limite. Cada stream ocupa uma conexão do pool enquanto dura: deixe-o abaixo do `max` do pool. Também por esquema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | acima disso, `413`; `0` = sem limite. Desde a 8.2.0 verificado enquanto o resultado é serializado, linha a linha |
 | `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) as respostas de `http` e `management` a partir desse tamanho vão comprimidas quando o cliente envia `Accept-Encoding`: `br`, senão `gzip`, no seu nível mais rápido |

@@ -1,14 +1,16 @@
 # The Data Gateway on Rust
 
-**data-gateway-rust** is the Data Gateway on **λORM written in Rust**
+**data-gateway** is the Data Gateway on **λORM written in Rust**
 ([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust): the crates `lambdaorm`, `lambdaorm-base`, `expr3`,
 `h3lp`) instead of `@lambdaorm/lib` on Node. It reads the same [configuration](Configuration.md), listens on the same
 ports and serves the same transports, so the [IDE](../ide/index.md) and every [client](Clients.md) (Node, Go, Rust, C#,
 Java, `dgw`) connect to either one without a change.
 
-**It is experimental.** It is built from the source of the [Data Gateway repository](https://github.com/lambda-orm/data-gateway)
-(`packages/data-gateway-rust`); its image `flaviorita/data-gateway-rust` is not published yet, and the crates of λORM in
-Rust are not on crates.io yet. It already serves enough for the IDE to connect, browse and query a schema and edit its
+**It is experimental.** Its image is [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), from
+9.0.0 (`docker pull flaviorita/data-gateway:9.0.1`; up to 8.2.1 that image was the gateway on Node, now
+[`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node)), built from
+`packages/data-gateway` of the [Data Gateway repository](https://github.com/lambda-orm/data-gateway); the crates of λORM
+in Rust are not on crates.io yet. It already serves enough for the IDE to connect, browse and query a schema and edit its
 `lambdaORM.yaml`, and for the clients and MCP; what it doesn't do yet is listed [below](#not-yet).
 
 ## Why
@@ -57,11 +59,11 @@ From a checkout of the Data Gateway repository, with a checkout of
 [lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust) next to it:
 
 ```bash
-cd packages/data-gateway-rust
+cd packages/data-gateway
 cargo build --release
-DATA_GATEWAY_CONFIG_PATH=../data-gateway/dev/data-gateway.config.yaml cargo run --release
+DATA_GATEWAY_CONFIG_PATH=../data-gateway-node/dev/data-gateway.config.yaml cargo run --release
 
-scripts/docker-build.sh       # the image flaviorita/data-gateway-rust:local
+scripts/docker-build.sh       # the image flaviorita/data-gateway:local
 ```
 
 The configuration is mounted at `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`), as in the image on

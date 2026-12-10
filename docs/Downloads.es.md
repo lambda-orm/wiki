@@ -5,7 +5,7 @@ y la web), `dgw` (la línea de comandos del gateway), los clientes de cada lengu
 
 | Qué | Dónde | Instalar |
 | --- | --- | --- |
-| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway` |
+| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) | `docker pull flaviorita/data-gateway-node` |
 | [IDE del Data Gateway, escritorio](#ide-desktop) | los releases de GitHub `ide-v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
 | [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide` |
 | [dgw, la línea de comandos](#dgw) | los releases de GitHub de [`lambda-orm/data-gateway-cli`](https://github.com/lambda-orm/data-gateway-cli/releases) | un binario, o `go install github.com/lambda-orm/data-gateway-cli/cmd/dgw@latest` |
@@ -14,12 +14,14 @@ y la web), `dgw` (la línea de comandos del gateway), los clientes de cada lengu
 
 ## Data Gateway {#data-gateway}
 
-El gateway es la imagen de Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), para
-`linux/amd64`, con la [CLI de λORM](cli/index.md) adentro. Cada versión es un tag (`flaviorita/data-gateway:8.2.1`) y
+El gateway es la imagen de Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node), para
+`linux/amd64`, con la [CLI de λORM](cli/index.md) adentro. Cada versión es un tag (`flaviorita/data-gateway-node:8.3.0`) y
 `latest` es la última; fija una versión en un despliegue. Su [registro de cambios](data-gateway/CHANGELOG.md) las lista.
+Hasta la 8.2.1 esta imagen era `flaviorita/data-gateway`; desde la 9.0.0 ese nombre es el
+[gateway sobre Rust](data-gateway/Rust.md), experimental (`docker pull flaviorita/data-gateway:9.0.1`).
 
 ```sh
-docker pull flaviorita/data-gateway:8.2.1
+docker pull flaviorita/data-gateway-node:8.3.0
 ```
 
 [Primeros pasos](data-gateway/GettingStarted.md) lo ejecuta con Docker Compose sobre una base de datos, paso a paso;
@@ -45,7 +47,7 @@ La imagen [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), con las mismas versiones que la app de escritorio:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.13.0
+docker pull flaviorita/data-gateway-ide:1.13.1
 ```
 
 Sirve el IDE y llega a los gateways listados en `DATA_GATEWAY_IDE_TARGETS`: [Despliegue](ide/Deploying.md#the-web-ide).
