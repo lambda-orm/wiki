@@ -1,12 +1,16 @@
 # Diagrams
 
-A diagram of the domain draws the chosen entities as boxes, with their properties, types, **PK** and **FK** (the
-required ones in bold, an abstract entity in italics), and their relations as lines with their cardinality
+A diagram of the domain draws the chosen entities as boxes, with their properties (the required ones in bold, an
+abstract entity in italics), and their relations as lines with their cardinality
 (**1 — N**, **1 — 1**); an inheritance is a dashed line with a hollow triangle. Use one to explain a part of the
 domain, to see what an entity reaches before writing a query, or to export it for a document. Diagrams are saved in
 the [workbench](Projects.md), like the queries.
 
 ![A diagram](images/ide-diagram.png)
+
+Since the IDE 1.15.0 each property of a box shows, in this order, **PK** or **FK** when it is a key, the icon of its
+type and its name. The icon says the kind of the type (text, number, boolean, date, json, enum, key); the whole type
+(`string(80)`, `decimal`) is its tooltip. The [explorer](Explorer.md) shows the properties of an entity the same way.
 
 ## A new diagram {#a-new-diagram}
 
@@ -20,6 +24,25 @@ the [workbench](Projects.md), like the queries.
 
 ## In a diagram
 
+Since the IDE 1.14.0 the bar of a saved diagram is made of icons, each one with its tooltip:
+
+| Icon | What it does |
+| --- | --- |
+| **Save** (Ctrl+S) | keeps the diagram; next to it, **saved** when it has no changes |
+| **Entities…** | the entities of the diagram, to tick or untick, as when it was created |
+| **Find an entity** | the box that goes to an entity (not an icon) |
+| **Filter** | a form with **Filter entities** and **Filter properties**, applied by its **Apply**; the icon is marked while a filter is applied |
+| **Options** | **show** (all properties, keys, primary key, or the table name only) and **relation names** |
+| **select** / **move** | what dragging the background does |
+| **zoom out** / **zoom in** | the zoom, with the zoom between them (5 % to 300 %); **fit** shows it all |
+| **outline** | the whole drawing small on the right |
+| **query of the diagram** | a query tab that reads what it shows |
+| **Arrange** / **export** | lay it out again / save it as PDF, PNG or SVG |
+
+![The filter of a diagram](images/ide-diagram-filter.png)
+
+![The options of a diagram](images/ide-diagram-options.png)
+
 | To | Do |
 | --- | --- |
 | lay it out | it is laid out when it opens ([ELK](https://eclipse.dev/elk/)); **Arrange** lays it out again in one of six ways: **Layers, left to right**, **Layers, top to bottom**, **Forces**, **Spread out**, **Tree** or **Grid** (the same one again lays it out anew; the one in use is ticked) |
@@ -27,20 +50,34 @@ the [workbench](Projects.md), like the queries.
 | select several | Shift or Ctrl and click, or Shift and drag the background (with the **select** tool, dragging the background selects); Ctrl+A all, Esc none; dragging one moves them all |
 | add entities | the **+** of a box: its related tables not in the diagram, to tick, then **add**; or **Entities…** |
 | remove an entity | its **×**, or select it and Delete; **remove the selected (n)** |
-| zoom and move | the wheel; drag the background (the **move** tool); **zoom out** and **zoom in**, with the zoom between them (5 % to 300 %); **fit** shows it all. Choosing a box or a field keeps the zoom: the diagram is fitted again only when the boxes drawn change |
+| zoom and move | the wheel; drag the background (the **move** tool); **zoom out** and **zoom in**; **fit** shows it all. Choosing a box or a field keeps the zoom: the diagram is fitted again only when the boxes drawn change |
 | find an entity | **Find an entity**: typing lists the names that start with it, then those that contain it; ↑ ↓ and Enter, or a click, choose one, and the view goes to its box |
-| filter the entities | the same box with `*`: `case*` draws only the entities that start with case, `*case*` those that contain it; `+` adds cases (`case*+order*`). Enter keeps it as the filter, Esc clears it |
-| filter the properties | **Filter properties** (also with `*` and `+`) leaves in each box only the properties whose name it finds |
+| filter the entities | **Filter** → **Filter entities**, with `*`: `case*` draws only the entities that start with case, `*case*` those that contain it; `+` adds cases (`case*+order*`); **Apply** applies it, empty clears it |
+| filter the properties | **Filter** → **Filter properties** (also with `*` and `+`, `*key+name`) leaves in each box only the properties whose name it finds |
+| choose the fields of a box | select the box (one): a panel on its right, **Fields of Orders**, ticks the fields the box shows ([below](#the-fields-of-a-box)) |
 | see where you are | **outline**: the whole drawing small on the right, with a frame on what the view shows; a click or a drag on it moves the view there |
 | open an entity | double click its box: its [view](Entities.md) |
 | query its data | **query of the diagram**: a query tab that reads what it shows, from the box selected or the most related one |
-| see less | **show**: all properties, keys (PK and FK), primary key, or the table name only; **relation names** on the lines |
+| see less | **Options** → **show**: all properties, keys (PK and FK), primary key, or the table name only; **relation names** on the lines |
 | export it | **export**: **PDF**, **PNG** or **SVG**, the whole diagram, with the colours of the theme |
 
 The bar ends with how many entities and relations it shows (`entities: 6 · relations: 5`).
 
-**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows and the names of the relations
-(after **Arrange**, the places it left); **saved** says it has no changes. A diagram not saved yet stays in its tab after a reload.
+A filter that no entity matches says so (`no entity with that name`), with `entities: 0` in the bar: change the filter
+or empty it.
+
+**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows, the names of the relations and
+the fields chosen of each box (after **Arrange**, the places it left); **saved** says it has no changes. A diagram not
+saved yet stays in its tab after a reload.
+
+### The fields of a box {#the-fields-of-a-box}
+
+Since the IDE 1.14.0 a box selected (one) in a saved diagram opens a panel on its right, **Fields of Orders** (the ones
+its box shows): a check for each field, with the icon of its type, and **all / none**. A field unticked leaves the box;
+**Save** keeps that choice with the diagram, by entity. A diagram saved before shows every field. × closes the panel
+(as does selecting nothing).
+
+![The fields of a box](images/ide-diagram-fields.png)
 
 ## The diagram of an entity
 
@@ -77,4 +114,5 @@ tables of each one ([Administration](Administration.md#the-diagram-of-a-stage)).
 
 ## The diagram of the wizard
 
-The [query wizard](QueryWizard.md) uses the same diagram, with a check on each field of its tables.
+The [query wizard](QueryWizard.md) uses the same diagram: each box shows what its table reads, its filter and its
+order; a click on a box opens the form of that table.

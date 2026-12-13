@@ -1,12 +1,17 @@
 # Diagramme
 
-Ein Diagramm der Domäne zeichnet die gewählten Entitäten als Boxen, mit ihren Eigenschaften, Typen, **PK** und **FK**
+Ein Diagramm der Domäne zeichnet die gewählten Entitäten als Boxen, mit ihren Eigenschaften
 (die erforderlichen fett, eine abstrakte Entität kursiv), und ihre Beziehungen als Linien mit ihrer Kardinalität
 (**1 — N**, **1 — 1**); eine Vererbung ist eine gestrichelte Linie mit einem hohlen Dreieck. Nutze eines, um einen Teil
 der Domäne zu erklären, um zu sehen, was eine Entität erreicht, bevor du eine Abfrage schreibst, oder um es für ein
 Dokument zu exportieren. Diagramme werden wie die Abfragen in der [Workbench](Projects.md) gespeichert.
 
 ![Ein Diagramm](images/ide-diagram.png)
+
+Seit der IDE 1.15.0 zeigt jede Eigenschaft einer Box in dieser Reihenfolge **PK** oder **FK**, wenn sie ein Schlüssel
+ist, das Symbol ihres Typs und ihren Namen. Das Symbol nennt die Art des Typs (Text, Zahl, Boolean, Datum, JSON, Enum,
+Schlüssel); der ganze Typ (`string(80)`, `decimal`) ist sein Tooltip. Der [Explorer](Explorer.md) zeigt die
+Eigenschaften einer Entität ebenso.
 
 ## Ein neues Diagramm {#a-new-diagram}
 
@@ -20,6 +25,25 @@ Dokument zu exportieren. Diagramme werden wie die Abfragen in der [Workbench](Pr
 
 ## In einem Diagramm {#in-a-diagram}
 
+Seit der IDE 1.14.0 besteht die Leiste eines gespeicherten Diagramms aus Symbolen, jedes mit seinem Tooltip:
+
+| Symbol | Was es tut |
+| --- | --- |
+| **Speichern** (Strg+S) | bewahrt das Diagramm; daneben **gespeichert**, wenn es keine Änderungen hat |
+| **Entitäten…** | die Entitäten des Diagramms, zum An- oder Abhaken, wie beim Erstellen |
+| **Entität suchen** | das Feld, das zu einer Entität geht (kein Symbol) |
+| **Filtern** | ein Formular mit **Entitäten filtern** und **Eigenschaften filtern**, angewendet mit seinem **Anwenden**; das Symbol ist markiert, solange ein Filter angewendet ist |
+| **Optionen** | **anzeigen** (alle Eigenschaften, Schlüssel, Primärschlüssel oder nur der Tabellenname) und **Beziehungsnamen** |
+| **auswählen** / **verschieben** | was das Ziehen des Hintergrunds tut |
+| **verkleinern** / **vergrößern** | der Zoom; **einpassen** zeigt es ganz |
+| **Übersicht** | die ganze Zeichnung klein rechts |
+| **Abfrage des Diagramms** | ein Abfrage-Tab, der liest, was es zeigt |
+| **Anordnen** / **exportieren** | es neu anordnen / es als PDF, PNG oder SVG speichern |
+
+![Der Filter eines Diagramms](images/ide-diagram-filter.png)
+
+![Die Optionen eines Diagramms](images/ide-diagram-options.png)
+
 | Um | Tu |
 | --- | --- |
 | es anzuordnen | es wird beim Öffnen angeordnet ([ELK](https://eclipse.dev/elk/)); **Anordnen** ordnet es auf eine von sechs Arten neu an: **Ebenen, von links nach rechts**, **Ebenen, von oben nach unten**, **Kräfte**, **Verteilt**, **Baum** oder **Raster** (dieselbe noch einmal ordnet es neu an; die verwendete ist abgehakt) |
@@ -27,21 +51,34 @@ Dokument zu exportieren. Diagramme werden wie die Abfragen in der [Workbench](Pr
 | mehrere auszuwählen | Umschalt oder Strg und Klick, oder Umschalt und den Hintergrund ziehen (mit dem Werkzeug **auswählen** wählt das Ziehen des Hintergrunds aus); Strg+A alle, Esc keine; eine zu ziehen verschiebt sie alle |
 | Entitäten hinzuzufügen | das **+** einer Box: ihre verwandten Tabellen, die nicht im Diagramm sind, zum Anhaken, dann **hinzufügen**; oder **Entitäten…** |
 | eine Entität zu entfernen | ihr **×**, oder sie auswählen und Entf; **ausgewählte entfernen (n)** |
-| zu zoomen und zu verschieben | das Mausrad; den Hintergrund ziehen (das Werkzeug **verschieben**); **verkleinern** und **vergrößern**, mit dem Zoom dazwischen (5 % bis 300 %); **einpassen** zeigt es ganz. Eine Box oder ein Feld zu wählen behält den Zoom: Das Diagramm wird nur neu eingepasst, wenn sich die gezeichneten Boxen ändern |
+| zu zoomen und zu verschieben | das Mausrad; den Hintergrund ziehen (das Werkzeug **verschieben**); **verkleinern** und **vergrößern**; **einpassen** zeigt es ganz. Eine Box oder ein Feld zu wählen behält den Zoom: Das Diagramm wird nur neu eingepasst, wenn sich die gezeichneten Boxen ändern |
 | eine Entität zu finden | **Entität suchen**: Tippen listet die Namen, die damit beginnen, dann die, die es enthalten; ↑ ↓ und Enter, oder ein Klick, wählen eine, und die Ansicht geht zu ihrer Box |
-| die Entitäten zu filtern | dasselbe Feld mit `*`: `case*` zeichnet nur die Entitäten, die mit case beginnen, `*case*` die, die es enthalten; `+` fügt Fälle hinzu (`case*+order*`). Enter behält es als Filter, Esc löscht es |
-| die Eigenschaften zu filtern | **Eigenschaften filtern** (auch mit `*` und `+`) lässt in jeder Box nur die Eigenschaften, deren Namen es findet |
+| die Entitäten zu filtern | **Filtern** → **Entitäten filtern**, mit `*`: `case*` zeichnet nur die Entitäten, die mit case beginnen, `*case*` die, die es enthalten; `+` fügt Fälle hinzu (`case*+order*`); **Anwenden** wendet es an, leer löscht es |
+| die Eigenschaften zu filtern | **Filtern** → **Eigenschaften filtern** (auch mit `*` und `+`, `*key+name`) lässt in jeder Box nur die Eigenschaften, deren Namen es findet |
+| die Felder einer Box zu wählen | die Box auswählen (eine): ein Panel rechts davon, **Felder von Orders**, hakt die Felder an, die die Box zeigt ([unten](#the-fields-of-a-box)) |
 | zu sehen, wo du bist | **Übersicht**: die ganze Zeichnung klein auf der rechten Seite, mit einem Rahmen um das, was die Ansicht zeigt; ein Klick oder Ziehen darauf verschiebt die Ansicht dorthin |
 | eine Entität zu öffnen | Doppelklick auf ihre Box: ihre [Ansicht](Entities.md) |
 | seine Daten abzufragen | **Abfrage des Diagramms**: ein Abfrage-Tab, der liest, was es zeigt, ausgehend von der ausgewählten Box oder der mit den meisten Beziehungen |
-| weniger zu sehen | **anzeigen**: alle Eigenschaften, Schlüssel (PK und FK), Primärschlüssel oder nur der Tabellenname; **Beziehungsnamen** auf den Linien |
+| weniger zu sehen | **Optionen** → **anzeigen**: alle Eigenschaften, Schlüssel (PK und FK), Primärschlüssel oder nur der Tabellenname; **Beziehungsnamen** auf den Linien |
 | es zu exportieren | **exportieren**: **PDF**, **PNG** oder **SVG**, das ganze Diagramm, mit den Farben des Designs |
 
 Die Leiste endet damit, wie viele Entitäten und Beziehungen es zeigt (`Entitäten: 6 · Beziehungen: 5`).
 
-**Speichern** (Strg+S) bewahrt die Entitäten auf, den Platz jeder Box und Linie, was es zeigt und die Namen der
-Beziehungen (nach **Anordnen** die Plätze, die es hinterließ); **gespeichert** sagt, dass es keine Änderungen hat. Ein noch nicht gespeichertes Diagramm bleibt nach einem
-Neuladen in seinem Tab.
+Ein Filter, den keine Entität erfüllt, sagt es (`keine Entität mit diesem Namen`), mit `Entitäten: 0` in der Leiste:
+Ändere den Filter oder leere ihn.
+
+**Speichern** (Strg+S) bewahrt die Entitäten auf, den Platz jeder Box und Linie, was es zeigt, die Namen der Beziehungen
+und die gewählten Felder jeder Box (nach **Anordnen** die Plätze, die es hinterließ); **gespeichert** sagt, dass es keine
+Änderungen hat. Ein noch nicht gespeichertes Diagramm bleibt nach einem Neuladen in seinem Tab.
+
+### Die Felder einer Box {#the-fields-of-a-box}
+
+Seit der IDE 1.14.0 öffnet eine ausgewählte Box (eine) in einem gespeicherten Diagramm rechts ein Panel, **Felder von
+Orders** (die, die sein Kasten zeigt): ein Häkchen pro Feld, mit dem Symbol seines Typs, und **alle / keine**. Ein
+abgehaktes Feld verlässt die Box; **Speichern** bewahrt diese Wahl mit dem Diagramm, pro Entität. Ein vorher
+gespeichertes Diagramm zeigt alle Felder. × schließt das Panel (wie nichts auszuwählen).
+
+![Die Felder einer Box](images/ide-diagram-fields.png)
 
 ## Das Diagramm einer Entität {#the-diagram-of-an-entity}
 
@@ -83,4 +120,5 @@ gespeichert.
 
 ## Das Diagramm des Assistenten {#the-diagram-of-the-wizard}
 
-Der [Abfrage-Assistent](QueryWizard.md) verwendet dasselbe Diagramm, mit einem Häkchen an jedem Feld seiner Tabellen.
+Der [Abfrage-Assistent](QueryWizard.md) verwendet dasselbe Diagramm: Jede Box zeigt, was ihre Tabelle liest, ihren
+Filter und ihre Reihenfolge; ein Klick auf eine Box öffnet das Formular dieser Tabelle.

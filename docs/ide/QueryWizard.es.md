@@ -249,7 +249,7 @@ columnas y orden; la página de la raíz. Para lo demás, escribe la consulta a 
 El diagrama del asistente es el de [Diagramas](Diagrams.md), con lo que lee cada tabla en su caja:
 
 - la rueda hace zoom, arrastrar el fondo lo mueve, **ajustar** lo muestra entero, la vista general muestra dónde estás,
-  **Ordenar** vuelve a distribuir las cajas, **Buscar una entidad** va a una caja;
+  **Acomodar** vuelve a acomodar las cajas, **Buscar una entidad** va a una caja;
 - una caja o una línea se arrastra para ubicarla, y el lugar se guarda con el asistente;
 - **Opciones** muestra los nombres de las relaciones en sus líneas;
 - **exportar** guarda el diagrama como PDF, PNG o SVG.
