@@ -6,7 +6,7 @@ processo atende vários usuários, tenants ou regiões e as regras do esquema (q
 grava) dependem de quem chama.
 
 ```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+await gateway.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
 ```
 
 - Os dados de uma consulta **não podem substituí-lo**: uma chave `context` nos dados não é o contexto.

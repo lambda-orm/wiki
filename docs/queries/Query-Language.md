@@ -70,6 +70,10 @@ const result = await gateway.execute(() => Orders
   .map(p => ({ id: p.id, customer: p.customer.name, date: p.orderDate })), { country: 'Germany' })
 ```
 
+The examples of these pages call `gateway.execute(query, data, options)` of the Node client. The same query, data and
+options go in the body of [`POST /execute`](../data-gateway/Rest.md#execute), in the `execute` of the other clients
+and in [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`, `--view`).
+
 - **IntelliSense:** the editor completes the entities, their properties and their relations, as it does with any
   typed object; a wrong name is a compile error, not a runtime surprise.
 - **Refactoring and review:** a query is read like the rest of the code, by anyone who knows JavaScript.

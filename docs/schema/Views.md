@@ -26,8 +26,8 @@ infrastructure:
 ```
 
 ```ts
-await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
-await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
+await gateway.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
+await gateway.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
 ## The view `default` and its role `owner`
@@ -171,8 +171,8 @@ views:
 ```
 
 ```ts
-await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
-await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+await gateway.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
 ```
 
 ## The whole API

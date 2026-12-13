@@ -6,7 +6,7 @@ Verwenden Sie ihn, wenn derselbe Prozess mehrere Benutzer, Tenants oder Regionen
 (welche Zeilen jeder sieht, was ein Insert schreibt) davon abhängen, wer aufruft.
 
 ```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+await gateway.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
 ```
 
 - Die Daten einer Abfrage **können ihn nicht ersetzen**: Ein Schlüssel `context` in den Daten ist nicht der Kontext.

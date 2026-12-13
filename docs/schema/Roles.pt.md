@@ -51,9 +51,9 @@ infrastructure:
 Uma consulta nomeia os dois, `options.view: 'visão.papel'`:
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
 // SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
-await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
 // AuthorizationError: the role company of the view crm can't write Customers
 ```
 

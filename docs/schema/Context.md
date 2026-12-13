@@ -6,7 +6,7 @@ process serves several users, tenants or regions and the rules of the schema (wh
 writes) depend on who calls.
 
 ```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+await gateway.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
 ```
 
 - The data of a query **can't replace it**: a `context` key in the data is not the context.

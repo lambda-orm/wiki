@@ -27,15 +27,16 @@ Orders.map(p => ({ country: p.customer.country.name, orders: count(p.id) })).sor
 ## Grenzen {#limits}
 
 - **Sortieren und Paginieren wenn möglich in der Datenbank.** Liest das `sort` nur Felder der Wurzel und wird nichts gruppiert, gehen `sort` und `page` an die Datenbank der Wurzel (`ORDER BY … LIMIT`) und im Speicher läuft nur das `map`, sodass eine paginierte Abfrage nicht die ganze Tabelle lädt.
-- **Höchstens `maxRows` Zeilen im Speicher.** Zum Sortieren, Gruppieren oder Paginieren im Speicher lädt λORM höchstens `maxRows` Zeilen (standardmäßig 10.000; einstellbar in `infrastructure.crossSource.maxRows` des Schemas oder in `options.maxRows` von `orm.execute`). Sind es mehr, schlägt die Abfrage mit `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows` fehl. Es wird nie stillschweigend abgeschnitten, denn ein über einen Teil der Zeilen sortiertes Ergebnis wäre falsch. Seit `@lambdaorm/lib` 7.1.0 begrenzt `options.maxRows` jeden Lesevorgang, nicht nur diese ([Große Lesevorgänge](Select.md#large-reads)).
+- **Höchstens `maxRows` Zeilen im Speicher.** Zum Sortieren, Gruppieren oder Paginieren im Speicher lädt λORM höchstens `maxRows` Zeilen (standardmäßig 10.000; einstellbar in `infrastructure.crossSource.maxRows` des Schemas oder in `options.maxRows` der Abfrage). Sind es mehr, schlägt die Abfrage mit `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows` fehl. Es wird nie stillschweigend abgeschnitten, denn ein über einen Teil der Zeilen sortiertes Ergebnis wäre falsch. `options.maxRows` begrenzt jeden Lesevorgang, nicht nur diese ([Große Lesevorgänge](Select.md#large-reads)).
 - **Nicht unterstützt:** `include`, `distinct` oder `first` in derselben Abfrage lösen einen `CrossSourceError` aus.
 
 ## Den Plan ansehen {#see-the-plan}
 
-[`orm.plan`](Metadata.md) zeigt die Anweisung jeder Quelle und in `inMemory`, was im Speicher läuft:
+Der [Plan](Metadata.md) zeigt die Anweisung jeder Quelle und in `inMemory`, was im Speicher läuft:
 
 ```ts
-orm.plan('Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)')
+await gateway.plan('Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)')
+// dgw plan 'Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)'
 ```
 
 ```json

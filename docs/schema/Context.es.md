@@ -6,7 +6,7 @@ mismo proceso sirve a varios usuarios, tenants o regiones y las reglas del esque
 un insert) dependen de quién llama.
 
 ```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+await gateway.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
 ```
 
 - Los datos de una consulta **no pueden reemplazarlo**: una clave `context` en los datos no es el contexto.
