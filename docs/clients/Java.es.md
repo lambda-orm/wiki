@@ -1,75 +1,38 @@
 # Cliente de Java {#java}
 
 [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client)
-(paquete `io.github.lambdaorm.gateway`) es el mismo cliente en Java: las mismas cadenas de conexión, los mismos cinco
-transportes, las mismas operaciones y los mismos códigos de error, y pasa la misma suite de conformidad. Necesita Java
-17 o posterior; el HTTP y el WebSocket son los de `java.net.http`, y su única dependencia es
-[Jackson](https://github.com/FasterXML/jackson-databind) para el JSON.
-
-## Antes de empezar {#before-you-start}
-
-Estos pasos usan el gateway de [Primeros pasos](../data-gateway/GettingStarted.md) (Northwind,
-sus pasos 1 a 3: `docker compose up -d` y los datos importados):
-
-| Transporte | Cadena de conexión | |
-| --- | --- | --- |
-| REST | `http://localhost:8080/` | la opción por defecto |
-| WebSocket | `ws://localhost:8083/` | una conexión para todas las operaciones; suscripciones y notificaciones |
-| MCP | `mcp+http://localhost:8081/` | cuando solo está abierto el puerto del MCP |
-
-El camino después del puerto es la **ruta del esquema**: `/` ahí, porque ese ejemplo sirve un solo esquema en la raíz;
-en un gateway con varios, `http://gateway:8080/iot/v1`. Las credenciales son sus claves `reader-demo-key` (lee) y
-`backend-demo-key` (también escribe).
-
-## 1. Crear el proyecto {#java-in-a-project}
-
-Un proyecto de Maven, `pom.xml`:
+(0.8.0, paquete `io.github.lambdaorm.gateway`) es el cliente de Java del Data Gateway: la misma API que los otros
+clientes, sobre todos los transportes, para Java 17 o posterior y para Kotlin. HTTP y WebSocket son los de
+`java.net.http`; su única dependencia es [Jackson](https://github.com/FasterXML/jackson-databind). Sobre él, los
+[proveedores de JPA](#jpa) permiten que una aplicación de Jakarta Persistence o Spring Data JPA use el gateway en lugar
+de Hibernate y JDBC.
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>example</groupId>
-  <artifactId>shop</artifactId>
-  <version>1.0.0</version>
-
-  <properties>
-    <maven.compiler.release>17</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <exec.mainClass>shop.Main</exec.mainClass>
-  </properties>
-</project>
+<dependency>
+  <groupId>io.github.lambda-orm</groupId>
+  <artifactId>data-gateway-client</artifactId>
+  <version>0.8.0</version>
+</dependency>
 ```
 
-## 2. Agregar el cliente
+Con Gradle: `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")`.
 
-En el `pom.xml`, antes de `</project>`:
+## Paso a paso {#step-by-step}
 
-```xml
-  <dependencies>
-    <dependency>
-      <groupId>io.github.lambda-orm</groupId>
-      <artifactId>data-gateway-client</artifactId>
-      <version>0.2.0</version>
-    </dependency>
-  </dependencies>
-```
+Estos pasos usan el gateway de [Primeros pasos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+y los datos importados). Sus claves son `reader-demo-key` (lee) y `backend-demo-key` (también escribe).
 
-(con Gradle, `implementation("io.github.lambda-orm:data-gateway-client:0.2.0")`).
+**1. El proyecto.** Un `pom.xml` con la dependencia de arriba, `<maven.compiler.release>17</maven.compiler.release>` y
+`<exec.mainClass>shop.Main</exec.mainClass>` en sus propiedades.
 
-## 3. Decir dónde está el gateway
-
-Las mismas variables que en Node y Go:
+**2. Dónde está el gateway**, en el entorno:
 
 ```sh
 export DATA_GATEWAY_URL=http://localhost:8080/
 export DATA_GATEWAY_API_KEY=reader-demo-key
 ```
 
-## 4. Conectar, consultar, manejar los errores
-
-`src/main/java/shop/Main.java`:
+**3. Conectar, consultar, manejar los errores.** `src/main/java/shop/Main.java`:
 
 ```java
 package shop;
@@ -79,176 +42,293 @@ import io.github.lambdaorm.gateway.ErrorCode;
 import io.github.lambdaorm.gateway.GatewayClient;
 import io.github.lambdaorm.gateway.GatewayException;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class Main {
-	record Product(String name, double price) {
-	}
+	record Product(String name, double price) {}
 
 	public static void main(String[] args) {
-		// null toma DATA_GATEWAY_URL; la clave, DATA_GATEWAY_API_KEY (o GatewayOptions.builder().apiKey(…))
+		// null takes DATA_GATEWAY_URL; the key, DATA_GATEWAY_API_KEY
 		try (GatewayClient gw = GatewayClient.connect(null)) {
 			List<Product> products = gw.execute(
 				"Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, price: p.price })).sort(p => desc(p.price)).page(1, 3)",
 				Map.of("minPrice", 50), null, new TypeReference<List<Product>>() {});
-			for (Product p : products) {
-				System.out.printf(Locale.ROOT, "%s %.2f%n", p.name(), p.price());
-			}
-
+			products.forEach(p -> System.out.println(p.name() + " " + p.price()));
 			try {
 				gw.execute("Categories.insert()", Map.of("name", "Beverages"), null);
-				System.out.println("added");
 			} catch (GatewayException e) {
-				if (e.is(ErrorCode.UNIQUE)) {
-					System.out.println("it already exists");
-				} else {
-					System.out.println(e.code() + ": " + e.getMessage());
-				}
+				System.out.println(e.is(ErrorCode.UNIQUE) ? "it already exists" : e.code() + ": " + e.getMessage());
 			}
 		}
 	}
 }
 ```
 
-## 5. Ejecutarlo
+**4. Ejecutarlo.**
 
 ```sh
 mvn -q compile exec:java
 ```
 
 ```text
-Côte de Blaye 263.50
+Côte de Blaye 263.5
 Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
+Mishi Kobe Niku 97.0
 forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
-y con la clave que escribe, la base rechaza la categoría repetida, con el mismo código en todas las bases:
+Con `DATA_GATEWAY_API_KEY=backend-demo-key` la escritura llega a la base de datos, que rechaza la categoría repetida:
+`it already exists`, el código `UNIQUE` en cualquier base de datos. Con `DATA_GATEWAY_URL=ws://localhost:8083/` o
+`mcp+http://localhost:8081/` el mismo código va por WebSocket o MCP.
+
+## Conectar {#connect}
+
+`GatewayClient.connect(url, options)` da un cliente que se puede usar desde varios hilos; ciérralo (`try (…)`). Las
+operaciones bloquean hasta que el gateway responde: con hilos virtuales, tantos como necesites.
+
+| `GatewayOptions.builder()` | Entorno | |
+| --- | --- | --- |
+| — | `DATA_GATEWAY_URL` | la cadena de conexión cuando `connect` recibe `null` |
+| `.apiKey(key)` | `DATA_GATEWAY_API_KEY` | enviada como `X-Api-Key` |
+| `.token(token)`, `.tokenSupplier(() -> …)` | `DATA_GATEWAY_TOKEN` | enviado como `Authorization: Bearer`; el supplier se consulta en cada petición |
+| `.basic(user, password)` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | un usuario del gateway y su contraseña, como `Authorization: Basic` |
+| `.header(name, value)`, `.timeout(duration)`, `.stage(stage)` | | otra cabecera, el tiempo de cada operación (30 s), el stage de cada consulta |
+| `.traceparent(supplier)` | | el contexto W3C de la traza de cada petición |
+| `.truncatedRows()` | | MCP: una lista cortada en `mcp.maxRows` da sus filas en lugar del error `TRUNCATED` |
+
+## Consultas {#queries}
+
+`data` es un `Map`, un record, un POJO o un `JsonNode`; un resultado es un `JsonNode`, o un tipo tuyo con una `Class` o
+un `TypeReference`.
+
+| | |
+| --- | --- |
+| `execute(query, data, options)`, `execute(…, Product.class)`, `execute(…, typeReference)` | ejecuta una consulta: sus filas, o lo que responde una escritura |
+| `executeScript(script, data, options)` | un script de λORM en una transacción (`scripts.enabled`) |
+| `queries()`, `query(name, data, options)` | las consultas con nombre, y una por su nombre |
+| `callProcedure(name, parameters, options)` | un procedimiento o función de una base de datos que declara el schema: `{ out, rows, value }` |
+| `plan`, `metadata`, `model`, `parameters`, `constraints` | lo que una consulta ejecutaría, leería, devolvería, necesitaría y comprobaría |
+| `schema().entities()`, `.entity(name)`, `.search(text)`, `.describe(List.of(…))`, … | el schema tal como lo cargó el gateway |
+| `stage().exists(s)`, `.export(s)`, `.importData(s, data)` | los datos de un stage |
+| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [el gateway](index.md#gateway-files) |
+
+## Repositorios {#repositories}
+
+[`dgw build -l java`](Cli.md#build) escribe el modelo de un schema (una clase por entidad) y un repositorio por
+entidad, sobre `Repository<T>` del cliente: `insert`, `bulkInsert`, `update`, `merge`, `upsert`, `delete`,
+`bulkDelete`, `bulkMerge`, `list`, y `query()`, una consulta por sus cláusulas (`filter`, `include`, `having`, `map`,
+`sort`, `page`) que se ejecuta con `execute`, `list`, `first`, `deleteAll`, `updateAll`.
 
 ```sh
-DATA_GATEWAY_API_KEY=backend-demo-key mvn -q exec:java
+dgw build -l java --out src/main/java/countries/domain    # Country.java, CountryRepository.java, State.java…
 ```
-
-```text
-Côte de Blaye 263.50
-Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
-it already exists
-```
-
-Un resultado es un `JsonNode` de Jackson, o un tipo propio: una `Class` (`Product.class`) o un `TypeReference` para
-uno genérico (`new TypeReference<List<Product>>() {}`); los records sirven. `data` es un `Map`, un record, un POJO o un
-`JsonNode`. Las operaciones esperan hasta que el gateway responde o se cumple el timeout de la conexión; los errores
-son `GatewayException`, no chequeadas.
-
-## 6. Otro transporte
-
-```sh
-DATA_GATEWAY_URL=ws://localhost:8083/ mvn -q exec:java          # WebSocket
-DATA_GATEWAY_URL=mcp+http://localhost:8081/ mvn -q exec:java    # MCP
-```
-
-## 7. En un servidor
-
-Un `GatewayClient` sirve a toda la aplicación (se puede usar desde varios hilos a la vez). Con el `HttpServer` del
-JDK, `src/main/java/shop/Server.java` (`mvn -q exec:java -Dexec.mainClass=shop.Server`):
 
 ```java
-package shop;
+CountryRepository countries = new CountryRepository(client);
+countries.insert(country, "p => p.states");
+Country arg = countries.query().filter("p => p.iso3 == iso3").include("p => p.states").first(Map.of("iso3", "ARG"));
+arg.setName("Argentine Republic");
+countries.update(arg);
+```
 
-import com.sun.net.httpserver.HttpServer;
-import io.github.lambdaorm.gateway.ErrorCode;
-import io.github.lambdaorm.gateway.GatewayClient;
-import io.github.lambdaorm.gateway.GatewayException;
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.Executors;
+## Consultas tipadas {#typed}
 
-public class Server {
-	public static void main(String[] args) throws IOException {
-		GatewayClient gw = GatewayClient.connect(null);
-		HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 3000), 0);
-		server.setExecutor(Executors.newCachedThreadPool());
-		server.createContext("/products", exchange -> {
-			int status = 200;
-			String body;
-			try {
-				body = gw.execute("Products.map(p => ({ name: p.name, price: p.price })).page(1, 20)").toString();
-			} catch (GatewayException e) {
-				status = e.is(ErrorCode.FORBIDDEN) ? 403 : 502;
-				body = e.getMessage();
-			}
-			byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-			exchange.getResponseHeaders().add("Content-Type", "application/json");
-			exchange.sendResponseHeaders(status, bytes.length);
-			exchange.getResponseBody().write(bytes);
-			exchange.close();
-		});
-		server.start();
-	}
+`repository.query(QCountry::new)` construye una consulta con el metamodelo de la entidad, que `dgw build -l java`
+escribe junto a su clase (`QCountry.java`): comprobada por el compilador, solo con las expresiones de λORM
+(comparaciones, `and`, `or`, `not`, `in`, `between`, `isNull`, `like`, `startsWith`, las funciones de textos, números
+y fechas, agregados). Cada valor va a los datos de la consulta como variable (`_v1`, `_v2`…), nunca a su texto.
+
+```java
+record Row(String country, String code) {}
+
+var query = countries.query(QCountry::new)
+	.filter(p -> p.name.startsWith("A"))
+	.map(p -> Projection.of("country", p.name).and("code", p.iso3))
+	.sort(p -> p.name);
+System.out.println(query.text());     // Countries.filter(p => startsWith(p.name, _v1)).map(…)
+List<Row> rows = query.list(Row.class);
+
+var argentina = countries.query(QCountry::new)
+	.filter(p -> p.iso3.eq("ARG"))
+	.include(c -> c.states().filter(s -> s.name.startsWith("B")).sort(s -> s.name))
+	.first();
+```
+
+## Transacciones {#transactions}
+
+`executeScript` ejecuta un script de λORM en una transacción. Una transacción interactiva (gateway ≥ 9.6,
+`transactions.enabled` y la acción `transaction`) es `begin(options)`: una `Transaction` cuyas consultas ven lo que
+escribió, por REST, WebSocket y MCP. `close()` revierte una que no se confirmó.
+
+```java
+try (Transaction tx = client.begin(null)) {
+	JsonNode category = tx.execute("Categories.insert()", Map.of("name", "Drinks"));
+	tx.execute("Products.insert()", Map.of("name", "Mate", "categoryId", category.get("id").asLong(), "price", 10));
+	tx.commit();
 }
 ```
 
-En Spring, el mismo `GatewayClient` como un `@Bean` (con `destroyMethod = "close"`).
+## Streams {#stream}
 
-## Qué más hace {#java-more}
-
-Las opciones de una consulta, `QueryOptions`, tienen desde 0.2.0 `includeNull(…)` e `includeEmpty(…)`: desde el gateway
-6.0.0 una lectura omite las propiedades cuyo valor es `null`, `""` o `[]`, y ellas las conservan
-(`new QueryOptions().includeNull(true)`; [las opciones](index.md#options)).
-
-Las opciones de `connect`, como un builder: `GatewayOptions.builder().apiKey(…)`, `.apiKeyHeader(…)`, `.token(…)`,
-`.tokenSupplier(() -> …)` (el token de un proveedor de identidad, pedido en cada petición), `.header(…)`,
-`.timeout(…)` (30 s por defecto), `.stage(…)`, `.truncatedRows()` (MCP: las filas cortadas en `mcp.maxRows` en lugar
-del error `TRUNCATED`) y `.httpClient(…)`. El resto de la API es la de Node con los nombres de Java: `executeScript`,
-`executeQueued`, `plan`, `metadata`, `queries`, `query`, `approval`, `whoami`, `gw.schema().search(…)`,
-`gw.stage().export(…)`, `gw.general().health()`, … Un error es una `GatewayException` con su `code()`, `name()`,
-`status()`, `dbCode()` y `suggestions()`. Con una conexión `ws://`, `subscribe` se entera de los
-[cambios de los datos](../data-gateway/Changes.md) y `on` recibe las [notificaciones](../data-gateway/WebSocket.md#notifications):
+`stream(query, data, options)` da un `RowStream` (REST y WebSocket): `nextBatch(type)` da sus filas de a un lote a
+medida que el gateway las lee, `QueryOptions.batchSize(n)` filas cada uno, hasta `null`; cerrarlo antes del final
+detiene la lectura en el gateway ([streaming](index.md#stream)).
 
 ```java
-try (Subscription subscription = gw.subscribe(SubscribeTarget.entity("Orders"),
-		e -> System.out.println(e.type() + " " + e.params().get("action")))) { // en el hilo que lee el socket: no bloquearlo
-	// …
+try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
+	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) process(batch);
 }
 ```
 
-### El gateway, sus tipos y sus archivos {#gateway-files}
+## Cliente de administración {#admin}
 
-Desde 0.4.0, lo que el gateway 8 sirve además de las consultas: `gw.general().ping()`, `gw.general().schemas()` (en una conexión a la raíz del gateway, `http://localhost:8080`), `gw.schema().typings()` y `gw.files()` (`list()`, `upload(entity, property, new FileUploadRequest(name, type, size))`, `url(entity, property, key)`). Typings, schemas y los archivos están en REST y
-WebSocket; en MCP fallan con el código `unsupported` ([las operaciones](index.md#gateway-files)).
+`AdminClient` es el cliente del puerto `management`: sesiones, workspaces, el `lambdaORM.yaml`, los comandos de λORM
+como jobs, `build`, `structure`. Por REST por defecto, o por el MCP de management con `AdminTransport.MCP`
+([el cliente de administración](index.md#admin)); `tools()` y `callTool(name, arguments)` en ambos. Las herramientas
+que escriben necesitan `mcp.adminWrites: true` en el gateway: sin él, `FORBIDDEN`.
 
 ```java
-var pong = gw.general().ping();            // pong.message() == "pong"
-var typings = gw.schema().typings();       // las declaraciones TypeScript del dominio
-var files = gw.files().list();             // las propiedades que guardan archivos
+AdminClient admin = new AdminClient("http://localhost:9292", AdminTransport.MCP);
+admin.login(AdminClient.apiKey(System.getenv("LAB_API_KEY")));     // the session: always REST
+JsonNode workspaces = admin.workspaces();                           // admin_workspaces
+AdminClient.Job job = admin.command("lab", "push", Map.of("stage", "default"));
 ```
 
-### Leer en streaming {#stream}
+## Errores {#errors}
 
-Desde 0.5.0, `gw.stream(query, data, options)` da un `RowStream`: las filas de una consulta de a un lote a medida
-que el gateway las lee (`nextBatch()`, un `ArrayNode`, o `nextBatch(type)` decodificadas en una clase; `null` al
-final), nunca el resultado entero en memoria, `QueryOptions.batchSize(n)` filas cada uno (de 1 a 10 000). `close()`
-antes de su fin (try-with-resources) detiene la lectura en el gateway.
+Toda operación que falla lanza una `GatewayException` (no comprobada), con un `code()` que es el mismo en todos los
+transportes ([los códigos](index.md#errors)); `name()`, `status()`, `dbCode()`, `category()`, `entity()`, `action()` y
+`suggestions()` dicen más.
 
 ```java
-try (RowStream stream = gw.stream("Products.map(p => ({ name: p.name, price: p.price }))", null,
-		new QueryOptions().batchSize(500))) {
-	for (List<Product> products = stream.nextBatch(Product.class); products != null; products = stream.nextBatch(Product.class)) {
-		for (Product p : products) {
-			System.out.printf(Locale.ROOT, "%s %.2f%n", p.name(), p.price());
-		}
-	}
+try {
+	gw.execute("Categories.insert()", Map.of("name", "Beverages"), null);
+} catch (GatewayException e) {
+	if (e.is(ErrorCode.UNIQUE)) { /* already exists */ }
 }
 ```
 
-Necesita un gateway 8.2 o posterior, en REST (`POST /execute` con `Accept: application/x-ndjson`) y WebSocket
-(`query.stream`); en MCP falla con el código `unsupported`. Solo lecturas: una escritura, o una consulta entre varias
-fuentes, falla con el código `invalid` (`StreamNotSupportedError`). Un error después de las primeras filas llega en el
-bucle, con el mismo código que el de una consulta; un stream cortado antes de su fin es el código `transport`
-([todos los clientes](index.md#stream)).
+## Kotlin {#kotlin}
 
-Desde 0.5.0, REST pide sus respuestas comprimidas (`Accept-Encoding: gzip`; el JDK no tiene brotli) y las descomprime: un resultado grande de un gateway con
-`server.compression` (8.2) viaja varias veces más pequeño.
+Kotlin usa el mismo cliente. [`dgw build -l kotlin`](Cli.md#build) escribe el modelo como data classes (`Model.kt`),
+sus repositorios y metamodelos:
+
+```kotlin
+GatewayClient.connect("http://localhost:9291/lab", options).use { client ->
+    val countries = CountryRepository(client)
+    countries.insert(country, "p => p.states")
+    val argentina = countries.query(::QCountry)
+        .filter { it.iso3.eq("ARG") }
+        .include { c -> c.states().filter { it.name.startsWith("B") }.sort { it.name } }
+        .first()
+}
+```
+
+## JPA {#jpa}
+
+Los proveedores de JPA (0.2.1, en [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
+son proveedores de Jakarta Persistence sobre el cliente de Java: el `EntityManager` de una aplicación ejecuta consultas
+y scripts de λORM a través del gateway, sin Hibernate, JDBC ni un `DataSource`. El gateway no sabe nada de JPA: el
+schema, sus sources, views y permisos son los de su `lambdaORM.yaml`.
+
+| Artefacto | Jakarta Persistence | Para |
+| --- | --- | --- |
+| `io.github.lambda-orm:data-gateway-jpa-3.1` | 3.1 | Jakarta EE 10, Spring Boot 3, las aplicaciones de Hibernate 6 |
+| `io.github.lambda-orm:data-gateway-jpa-3.2` | 3.2 | Jakarta EE 11, Spring Boot 4, las aplicaciones de Hibernate 7 |
+| `io.github.lambda-orm:data-gateway-jpa-spring-boot-3-starter` | 3.1 | Spring Boot 3 y Spring Data JPA |
+| `io.github.lambda-orm:data-gateway-jpa-spring-boot-4-starter` | 3.2 | Spring Boot 4 y Spring Data JPA |
+
+Funcionan en Java 17, 21 y 25, y necesitan un gateway con `scripts: { enabled: true }`.
+
+**La unidad de persistencia**, `META-INF/persistence.xml`:
+
+```xml
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+  <persistence-unit name="lab">
+    <provider>io.github.lambdaorm.gateway.jpa.GatewayPersistenceProvider</provider>
+    <class>countries.domain.Country</class>
+    <class>countries.domain.State</class>
+    <properties>
+      <property name="lambdaorm.gateway.url" value="http://localhost:9291/lab"/>
+      <property name="lambdaorm.gateway.apiKey" value="${env.LAB_API_KEY}"/>
+    </properties>
+  </persistence-unit>
+</persistence>
+```
+
+Sus otras propiedades: `lambdaorm.gateway.token`, `view`, `stage`, `validation` (`strict` o `lenient`) y
+`transactions`: `auto` (por defecto: un script hasta que un `flush()`, una consulta con cambios pendientes o el
+`persist` de un id `IDENTITY` necesitan una transacción interactiva), `script` (las escrituras en un script en el
+commit) o `interactive` (`auto` e `interactive` necesitan un gateway ≥ 9.6 con `transactions.enabled`).
+
+**Las entidades** tienen los nombres del dominio de λORM (`@Entity(name = "Countries")`); `@Table` y `@Column` no hacen
+falta, λORM mapea el dominio a sus sources. [`dgw build -l java --jpa`](Cli.md#build) (o `-l kotlin --jpa`) las escribe
+a partir del schema. La factory las comprueba contra el dominio al arrancar.
+
+```java
+EntityManagerFactory emf = Persistence.createEntityManagerFactory("lab");
+EntityManager em = emf.createEntityManager();
+em.getTransaction().begin();
+em.persist(argentina);              // with its states, by the cascade
+em.getTransaction().commit();       // one script of λORM: all of it is written, or none
+List<Country> countries = em.createQuery("SELECT c FROM Countries c WHERE c.region = :region", Country.class)
+	.setParameter("region", "Americas").getResultList();
+```
+
+`find`, `persist`, `merge`, `remove`, `refresh`, cascadas, JPQL y Criteria (traducidos a consultas de λORM), entity
+graphs, colecciones `LAZY` leídas por lotes, y consultas nativas, que son consultas de λORM (el gateway no ejecuta SQL
+de un cliente). Lo que aún no está (subconsultas, `CASE`, locks) falla con un error que lo dice.
+
+**Spring Boot.** El starter de cada versión trae el proveedor y Spring Data JPA, en lugar de
+`spring-boot-starter-data-jpa`:
+
+```xml
+<dependency>
+  <groupId>io.github.lambda-orm</groupId>
+  <artifactId>data-gateway-jpa-spring-boot-4-starter</artifactId>
+  <version>0.2.1</version>
+</dependency>
+```
+
+```yaml
+spring:
+  lambdaorm:
+    gateway:
+      url: http://localhost:9291/shop   # the gateway, with its schema
+      api-key: ${SHOP_API_KEY}          # or token
+```
+
+Con `@EnableJpaRepositories` en la aplicación, Spring Data JPA funciona como sobre Hibernate: `JpaRepository`,
+consultas derivadas, `@Query` de JPQL (o `nativeQuery = true` de λORM), `Pageable` y `Sort`, specifications,
+proyecciones, `@EntityGraph`, auditoría. Un `@Transactional` es una transacción en el gateway.
+
+## Labs {#labs}
+
+Los [labs de Java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java):
+
+| Lab | |
+| --- | --- |
+| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/01-basic) | `dgw build`, insertar y consultar en el modelo |
+| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/02-queries) | include, sort, page, map, agregados, variables |
+| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/03-repository) | los repositorios que escribe `dgw build` |
+| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/04-repository-query) | las consultas de un repositorio por sus cláusulas |
+| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/05-transaction) | varias escrituras en un script |
+| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/06-typed-query) | el metamodelo `QCountry` |
+| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/10-fetch) | las bases de datos frente al schema |
+| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/11-pull) | el schema desde las bases de datos |
+| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/12-introspect) | el schema desde un archivo de datos |
+| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/13-incorporate) | el schema, las tablas y los datos desde un archivo de datos |
+| [JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa) | Jakarta Persistence 3.2 con el proveedor del gateway |
+| [Spring Data JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa) | Spring Boot y Spring Data JPA sobre el gateway |
+
+Los [labs de Kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin), con el cliente de Java:
+[Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/01-basic),
+[Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/02-queries),
+[Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/03-repository),
+[Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/04-repository-query),
+[Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/05-transaction),
+[Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/06-typed-query),
+[Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/10-fetch),
+[Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/11-pull),
+[Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/12-introspect),
+[Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/13-incorporate).
