@@ -1,10 +1,60 @@
 # Features
 
-An overview of what λORM does today, with links to the pages that describe each feature.
+An overview of what the Data Gateway does today (gateway 9.7.0, on λORM in Rust), with links to the pages that
+describe each feature. What the gateway on Node did and the one on Rust doesn't do yet is at the
+[end](#not-yet).
+
+## Transports and APIs
+
+- [REST](data-gateway/Rest.md) with its OpenAPI document (`/openapi.json`) and Swagger UI (`/doc`): queries, scripts,
+  named queries, the schema and its elements, the stages; a read as JSON with an `ETag`, or
+  [in streaming as NDJSON](data-gateway/Rest.md#streaming).
+- [WebSocket](data-gateway/WebSocket.md): JSON-RPC 2.0, the same methods, `query.stream` with cancellation, and the
+  notifications of the gateway (`schema.statusChanged`, `workspace.changed`).
+- [MCP](data-gateway/Mcp.md) for AI agents (Streamable HTTP): every operation of a schema is a tool, with the domain in
+  their descriptions; the [administration](data-gateway/Admin.md) has an MCP of its own, whose tools that write are
+  off by default.
+- [Several schemas per instance](data-gateway/Configuration.md), each at its own route, with its own variables and
+  connections; a single schema can be at the root.
+- Each [transport](data-gateway/Transports.md) on its own port, which can come from a variable: a transport without a
+  port is not exposed.
+
+## Security
+
+- [Authentication](data-gateway/Security.md#authentication): API keys, Bearer, Basic (passwords as scrypt hashes), and
+  the [tokens of an identity provider](data-gateway/Security.md#jwt) (JWT, OIDC discovery, JWKS); globally, per
+  transport or per schema.
+- [Users and their roles](data-gateway/Security.md#roles): in each schema, a role of a view of λORM (entities,
+  properties, rows); the gateway adds its [actions](data-gateway/Security.md#permissions) (`script`, `transaction`,
+  `call`, `stage.export`, `stage.import`, `ddl`, the sections of the schema).
+- [Sessions](data-gateway/Transports.md#sessions) of `management` kept in the state of the gateway (SQLite by default,
+  or a database shared by its replicas), so they survive a restart.
+- Errors of the databases with a `category` that is the same on every engine (`unique`, `foreign_key`, `not_null`,
+  `deadlock`, `query_timeout`…), and the entity and action that failed.
+
+## Administration
+
+- [Workspaces](data-gateway/Admin.md) created, edited and removed from the [IDE](ide/Administration.md) or `dgw`: the
+  `lambdaORM.yaml` as YAML or element by element (its comments, order and style kept), the variables of its `.env`;
+  the schema reloads without a restart.
+- The commands of λORM (`push`, `pull`, `fetch`, `drop`, `import`, `export`, `introspect`, `incorporate`, `migrate`,
+  `seed`, `test`) as jobs, each running only what its preview showed.
+- The code of a domain for the clients: Node, Java (also with the annotations of JPA), Kotlin, C#, Python, Go and Rust
+  (`dgw build -l <language>`).
+- The connections of the sources tested before they are saved, and the structure of the databases as λORM reads it.
+
+## Operations
+
+- One binary in the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with
+  the client of Oracle inside; the configuration mounted, never baked in.
+- [Health probes](data-gateway/Operations.md) for Kubernetes, and the context of a W3C trace (`traceparent`) continued
+  in each request and written in its log lines.
+- A section of the configuration that it doesn't support yet is warned about when it starts, never silently ignored.
 
 ## Sources
 
-- Databases: MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB and SQLite (through sql.js, dialect `SQLjs`).
+- Databases: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB and SQLite (dialect `SQLjs`), with the
+  [dialects of λORM](data-gateway/LambdaOrm.md#dialects).
 - [A REST API as a source](schema/HttpSource.md): the dialect `Http`, with OAuth2 client credentials and headers
   forwarded from the context of the caller.
 - [A gRPC API as a source](schema/GrpcSource.md): the dialect `Grpc`, with the `.proto` of the API and the methods of
@@ -15,8 +65,8 @@ An overview of what λORM does today, with links to the pages that describe each
 
 ## Query language
 
-- A [query language](queries/Query-Language.md) based on JavaScript lambda expressions, written as TypeScript code or
-  as a string.
+- A [query language](queries/Query-Language.md) based on JavaScript lambda expressions, the same text on every
+  channel.
 - [Select](queries/Select.md), [insert](queries/Insert.md), [bulk insert](queries/BulkInsert.md),
   [update](queries/Update.md) and [delete](queries/Delete.md).
 - Implicit [joins](queries/Join.md) and [grouping](queries/Grouping.md).
@@ -25,94 +75,79 @@ An overview of what λORM does today, with links to the pages that describe each
 - [Queries across sources](queries/CrossSource.md): filter, map, group and sort by fields of relations stored in other
   sources.
 - [JSON paths, vectors and points](queries/JsonVectorsPoints.md): `p.meta.address.zip` and `jsonSet`;
-  `cosineDistance`, `l2Distance` and `innerProduct` for similarity search (RAG), also on MongoDB Atlas (`$vectorSearch`); `distance` in meters, `within` and
-  `inside` (a polygon) for geography.
+  `cosineDistance`, `l2Distance` and `innerProduct` for similarity search (RAG); `distance`, `within` and `inside` for
+  geography.
 - [Operators and functions](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
 - [Query metadata](queries/Metadata.md): the parameters, model, constraints and execution plan of a query, without
   running it.
 
-## Writes
+## Writes and transactions
 
 - Inserts with their children (`Orders.insert().include(p => p.details)`), [bulk insert](queries/BulkInsert.md),
   `upsert`, `bulkMerge` and `bulkDelete`.
 - `update` and `delete` answer the number of affected rows: 0 means not found, or a conflict with optimistic locking.
 - `update().include()` of a composite relation saves the whole aggregate.
-
-## Usage
-
-- [Usage examples](usage/Usage.md): a single source, several sources, CQRS and the Node.js client.
-- [Repositories](usage/Repository.md), generated by `lambdaorm build` and extended with your own methods.
-- [Transactions](usage/Transaction.md) across sources and stages.
-- [Scripts](usage/Script.md): a whole use case (variables, conditions, loops and several queries) in one transaction,
-  also over the Data Gateway.
-- [Changes of the data and outbox](usage/DataEvents.md): `orm.onDataChange` after each commit, and an outbox written
-  in the same transaction.
-- [Checking the connections](usage/Usage.md#checking-the-connections): `orm.checkConnections()` says at start which
-  source doesn't open and why.
-- [Typed queries](usage/TypedQueries.md): queries with a name in the schema and the types of their results.
+- [Scripts](usage/Script.md): a whole use case (variables, conditions, loops and several queries) in one transaction
+  and one call.
+- [Interactive transactions](usage/Transaction.md): begin, several requests, commit or rollback, with limits of time
+  and number.
+- The procedures and functions of the databases that the schema declares, called by their name.
 
 ## Schema
 
 - A [schema](schema/Schema.md) in YAML or JSON that decouples the domain from the infrastructure.
 - [Mappings](schema/SchemaDefinition.md) between the domain and the databases, and
-  [entity inheritance](schema/SchemaExample-Extend.md) (`extends`, of one or several
-  entities; the abstract ones in `domain.abstracts`).
+  [entity inheritance](schema/SchemaExample-Extend.md) (`extends`, of one or several entities; the abstract ones in
+  `domain.abstracts`).
 - [Environment variables](schema/SchemaDefinition-EnvironmentVariables.md) for connections and secrets.
 - Indexes, unique keys, constraints, default values and computed properties, written as
-  [expressions](schema/SchemaDefinition-Expressions.md) of [3xpr](https://www.npmjs.com/package/3xpr).
+  [expressions](schema/SchemaDefinition-Expressions.md).
 - [Stages](schema/SchemaExample-MultiplesStages.md): several infrastructures for the same domain (development,
   production, CQRS).
-- [Listeners and subscribers](schema/SchemaExample-Listener.md): awaited, and run in the transaction of the sentence
-  that triggers them.
+- [Listeners](schema/SchemaExample-Listener.md), run in the transaction of the sentence that triggers them.
+- [Application](schema/SchemaDefinition-Application.md): projects with named queries, scripts and functions.
 
 ## Access control
 
 - [Views](schema/Views.md): restrict entities and properties, mask them, add computed ones, mark personal data (PII).
-- [Roles](schema/Roles.md): what each role of a view reads and writes, which rows and which properties; checked
-  when the sentence is built, and visible in `orm.plan`.
+- [Roles](schema/Roles.md): what each role of a view reads and writes, which rows and which properties; checked when
+  the sentence is built, and visible in its plan.
 - [Context and row filters](schema/Context.md): who runs a query, and the rows each view sees.
-- The [Data Gateway](data-gateway/Security.md): users with the roles of the views of λORM, and an audit of every write.
 
 ## Synchronization and migrations
 
 - [Synchronization](schema/SchemaSynchronization.md) between the schema and the databases:
   [push](schema/SchemaSynchronization-Push.md), [pull](schema/SchemaSynchronization-Pull.md),
-  [fetch](schema/SchemaSynchronization-Fetch.md) (the drift, with exit code 1 for CI),
-  [introspect](schema/SchemaSynchronization-Introspect.md) and
-  [incorporate](schema/SchemaSynchronization-Incorporate.md).
-- Stage commands on [some sources or entities](schema/SchemaSynchronization.md#some-sources-or-entities) (`sources`,
-  `entities`); [read](schema/SchemaSynchronization-Fetch.md#read) (`lambdaorm read`): the databases as they are, with
-  the native type, length and precision of each column; fetch compares keys and indexes, and answers each difference as
-  data; previews of [pull](schema/SchemaSynchronization-Pull.md#preview) and
-  [introspect](schema/SchemaSynchronization-Introspect.md) (`dryRun`).
+  [fetch](schema/SchemaSynchronization-Fetch.md) (the drift), [introspect](schema/SchemaSynchronization-Introspect.md)
+  and [incorporate](schema/SchemaSynchronization-Incorporate.md), from the IDE or `dgw`, each with its preview.
+- Stage commands on [some sources or entities](schema/SchemaSynchronization.md#some-sources-or-entities).
 - [Migrations](schema/SchemaSynchronization-Migrations.md): the changes that can lose data stop `push` unless they are
   allowed, each change is written with its undo, and `migrate` goes back to a version.
 - [Seed](schema/SchemaSynchronization-Seed.md): the data a stage starts with, inserted only where it is missing.
 
-## Performance and operations
+## Performance
 
-- [Performance](Performance.md): what makes λORM fast and what was measured on each engine.
-- Queries compiled once and cached (at most 10 000 each, the least recently used dropped), with their values as
-  parameters.
-- Includes that read the keys of each level with `IN`, merged in linear time, and run in parallel on free connections.
-- [Pools of connections](schema/Engines.md#connections-and-pools) on every engine, and prepared statements on
-  PostgreSQL.
-- [Bulk insert](queries/BulkInsert.md): `unnest` on PostgreSQL, `OPENJSON` on SQL Server.
-- [Large reads](queries/Select.md#large-reads): `maxRows` on every read, and `orm.executeStream` in batches with a
-  cursor of the database.
-- [Observability](schema/Observability.md): logs, metrics and traces with OpenTelemetry.
+- [Performance](Performance.md): what makes it fast and what was measured.
+- Queries compiled once and cached, with their values as parameters.
+- Includes that read the keys of each level with `IN`; the reads of a level spread over several connections, and
+  decoded on other cores.
+- Pools of connections on every engine; reads in streaming, with the memory of a batch.
 
 ## Tools and clients
 
-- The [CLI](clients/Cli.md) (`npm i -g @lambdaorm/cli`, command `lambdaorm`): projects, code generation,
-  synchronization, import and export, queries and scripts.
-- The [Data Gateway](data-gateway/index.md) (Docker image `flaviorita/data-gateway-node`):
-    - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) and [MCP](data-gateway/Mcp.md) for AI
-      agents, with several schemas per instance;
-    - [users and their roles](data-gateway/Security.md), audit of writes, metrics and health checks.
-- The [IDE](ide/index.md) of the Data Gateway (Docker or desktop): connections, explorer, entity forms, queries with
-  autocompletion, diagrams and administration; its React components are [`@lambdaorm/ui`](ide/Embedding.md).
-- [Clients](clients/index.md):
-    - the clients of the gateway in Node, Go, Rust, C# and Java: one API over REST, WebSocket and MCP;
-    - the Node.js client of the Data Gateway, `@lambdaorm/data-gateway-client-node` (`@lambdaorm/client` was removed);
-    - other languages: generate a client from the Data Gateway's OpenAPI 3 document.
+- The [IDE](ide/index.md) of the Data Gateway, in a browser (Docker) or as a [desktop app](ide/Download.md):
+  connections, explorer, entity forms, queries with autocompletion, the query wizard, diagrams and administration; its
+  React components are [`@lambdaorm/ui`](ide/Embedding.md).
+- [`dgw`](clients/Cli.md), the command line: queries, scripts, the schema, the commands of a stage and the code of a
+  domain, for terminals and pipelines.
+- [Clients](clients/index.md) in Node.js, Java, C#, Python, Go and Rust: one API over REST, WebSocket and MCP,
+  repositories, typed queries and transactions; in Java also two providers of JPA (3.1 and 3.2) and the starters of
+  Spring Boot.
+- Any other language: the OpenAPI document of the gateway.
+
+## Not in the gateway on Rust yet {#not-yet}
+
+The gateway on Node did these, and the one on Rust doesn't yet ([Node and Rust](data-gateway/Rust.md#not-yet)):
+queued executions (Kafka) and the dispatcher of the outbox, subscriptions to the changes of the data, the Prometheus
+metrics and exporting the traces, the audit lines of the writes, writes that wait for a person, files of properties,
+the cache of results, rate limits, and `mcpWebSocket`.

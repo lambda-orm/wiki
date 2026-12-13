@@ -1,16 +1,60 @@
 # Performance
 
-λORM is meant to cost little over the driver of each database: a query is compiled once, the database does all the work
-it can, relations are read with one query per level, never one per row, and the result is built in one pass. This page
-explains what makes it fast, shows what was measured, and lists the options that change it.
+The Data Gateway runs on λORM written in Rust, and is meant to cost little over the driver of each database: a query
+is compiled once, the database does all the work it can, relations are read with one query per level, never one per
+row, and the reads of a level are spread over several connections. This page shows what was measured with the gateway
+on Rust and, as history, what was measured and tuned with λORM on Node.
 
-The figures come from labs that anyone can run (see [Measure it yourself](#measure-it-yourself)) and are those of
-`@lambdaorm/lib` 7.1 to 7.2. They are medians of several runs on one machine (an Intel i7-14700HX, Node 24, the
-databases in Docker on the same host): they compare λORM with itself, before and after a change, the engines under the
-same λORM, and the Data Gateway on Node with the one on Rust. They are not a promise of what each engine gives in
+The figures come from labs that anyone can run. They are medians of several runs on one machine (an Intel i7-14700HX,
+the databases in Docker on the same host): they compare versions and engines, not what each engine gives in
 production.
 
-## At a glance
+## The Data Gateway on Rust {#the-data-gateway-on-node-and-on-rust}
+
+The gateway on λORM in Rust against the archived one on Node (`@lambdaorm/lib` 7.2.0), on the same TPC-H base at scale
+factor 1, the same configuration, a pool of 10:
+
+| Query | Rows | `@lambdaorm/lib` 7.2.0 | λORM in Rust |
+| --- | --- | --- | --- |
+| `Customers.include(p => [p.orders.include(q => q.lineItems.include(r => [r.part.include(s => s.partSupps), r.supplier])), p.nation]).page(1, 1000)` | 1 000 customers, 274 242 read | ~800 ms | **410 ms** |
+| `LineItems.include(r => r.part.include(s => s.partSupps)).page(1, 40000)` | 40 000 | 658 ms | **310 ms** |
+| `Orders.include(q => q.lineItems).page(1, 10000)` | 10 000 | 160 ms | **88 ms** |
+| `PartSupps.page(1, 150000)` | 150 000 | 177 ms | **116 ms** |
+| `LineItems.page(1, 40000)` | 40 000 | 116 ms | **75 ms** |
+
+Through each gateway, the first query with `.page(1, 10000)` (2.7 million rows read, 690 MB of NDJSON), end to end:
+**12 s** on Node, **5.3 s** on Rust. What makes the difference on Rust:
+
+- **Compiling** a query is 7 to 11 times faster cold, and a hit of the cache costs 0.25 µs instead of 50 µs.
+- **Nested includes without copies**: each level drops the fields that joined it while its rows have one owner; a part
+  or a supplier shared by thousands of lines is not copied to remove a field.
+- **The reads of a level in parallel**: out of a transaction, each chunk of ids of each include runs on its connection
+  and on up to two more the pool has free at that moment (PostgreSQL; never waiting, always leaving one free), from
+  1 000 parent rows on.
+- **Decoding apart**: a read of 2 000 rows or more of PostgreSQL is decoded on another thread, so the reads of a level
+  use other cores; the gateway serializes each batch of a stream in a task of its own while λORM reads the next one.
+- **The allocator**: mimalloc frees a large result in 62 ms instead of 149 ms.
+
+A read by its key is the same on both (128 µs and 130 µs): it is the trip to the database.
+
+Measure it yourself with the TPC-H lab of the [Data Gateway repository](https://github.com/lambda-orm/data-gateway),
+which runs both gateways, the IDE and Grafana:
+
+```bash
+cd lab/tpch
+npm run up && npm run setup:tpch -- --sf 1    # Postgres 17 and TPC-H
+npm run ide                                   # the gateway on Node, the one on Rust, the IDE and Grafana
+```
+
+## History: λORM on Node {#history-lambdaorm-on-node}
+
+!!! note
+    The rest of this page is of **λORM on Node**, `@lambdaorm/lib` 7.1 to 7.2 (Node 24), now deprecated, and of the
+    gateway built on it, now archived. It is kept as history: the principles (a query compiled once, the database does
+    the work, one query per relation, pools) are those of λORM in Rust too, but the figures, the options of the
+    connections and the limits are of Node.
+
+### At a glance
 
 | What | Measured |
 | --- | --- |
@@ -26,9 +70,9 @@ production.
 | 5 million orders with their customer, lines and parts, in streaming | 5.6 min, ~14 700 orders per second, the heap flat at ~240 MB |
 | 10 000 customers with orders, lines, parts and suppliers (2.7 million rows, 690 MB) through the Data Gateway | Node **12 s**, [Rust](data-gateway/Rust.md) **5.3 s** |
 
-## What makes it fast
+### What makes it fast
 
-### A query is compiled once
+#### A query is compiled once
 
 A query (a lambda or its text) is parsed, checked against the domain and turned into the sentences of each source
 once. The compiled query is kept in a cache keyed by its text, its stage, its view and the version of the functions,
@@ -44,7 +88,7 @@ so the next execution only binds its values: a hit costs about **1 µs**.
 Write the values as variables (`p.id == id` with `{ id: 10 }`), not as literals (`p.id == 10`), so that every
 execution hits the cache.
 
-### The database does the work
+#### The database does the work
 
 Filters, joins, grouping, aggregates, sorting and pages go into the SQL of each engine, or into the aggregation pipeline
 of MongoDB: λORM doesn't bring rows to filter or sort them in memory. Only a query that sorts or groups by fields of
@@ -52,7 +96,7 @@ of MongoDB: λORM doesn't bring rows to filter or sort them in memory. Only a qu
 pushes the sort and the page down to the database whenever it can. [`orm.plan`](queries/Metadata.md) shows the
 sentence of each source and what runs in memory, without running the query.
 
-### One query per relation, never one per row
+#### One query per relation, never one per row
 
 An [include](queries/Include.md) reads the keys of the level above with an `IN`: a page of 10 000 orders with their
 customer and their lines is three queries, not 20 001 (the "N+1" problem of many ORMs). Many keys are split into
@@ -61,7 +105,7 @@ chunks (at most 999 on Oracle, 7 000 on the others).
 The rows of each include are put under their parents in **linear time**, with an index of the children by the keys of
 their parent (also keys of several fields): merging 10 000 parents with 100 000 children takes 18 ms.
 
-### Includes in parallel, one sentence at a time per connection
+#### Includes in parallel, one sentence at a time per connection
 
 Out of a transaction, the includes of a query run at the same time, each on a connection of its own when the pool has
 one free at that moment, so the latency of several includes is about that of the slowest one. λORM never waits for a
@@ -70,7 +114,7 @@ connection of the execution. A connection never gets a second sentence while one
 PostgreSQL, the only driver that says whether its pool has a free connection; on the other engines the includes run one
 after the other.
 
-### Pools of connections
+#### Pools of connections
 
 An execution takes a connection from the pool of its source and gives it back when it ends: no TCP handshake, login
 nor session start per query. A transaction keeps its connection until the commit or the rollback; a connection that
@@ -90,14 +134,14 @@ SQL Server it went from 421 to 1 780 queries per second. The Oracle queue gives 
 first (oracledb let a request that arrived just then take it): with 50 queries at a time, the p99 went from 45 to 9 ms.
 See [Connections and pools](schema/Engines.md#connections-and-pools) for the options.
 
-### Prepared statements on PostgreSQL
+#### Prepared statements on PostgreSQL
 
 Each sentence goes with a name, so each client of the pool prepares it once and then only sends its values: Postgres
 doesn't parse nor plan it again (about 20 µs less per sentence). At most 200 per client. If a table changes after a
 client prepared a sentence on it (a migration), λORM runs it again without a name. `preparedStatements: false` in the
 connection turns it off, for a column whose values are so uneven that a generic plan would be worse.
 
-### Reading values fast
+#### Reading values fast
 
 - On PostgreSQL a `DATE` and a `TIMESTAMP` are read by their digits instead of parsing an ISO text (about three times
   faster), and the parsers of the types belong to the pools of λORM, not to the global `pg.types`: another use of `pg`
@@ -108,7 +152,7 @@ connection turns it off, for a column whose values are so uneven that a generic 
   date has no time nor zone, and as JSON it is about seven times cheaper than a `Date` (a million rows with three dates:
   2.7 → 0.4 s).
 
-### Results built for the JavaScript engine
+#### Results built for the JavaScript engine
 
 The result is built in one pass, by copying each row without the fields λORM uses to join the includes and without
 the properties `null`, `""` and `[]` ([Null and empty values](queries/Select.md#null-and-empty-values)). It never uses
@@ -116,7 +160,7 @@ the properties `null`, `""` and `[]` ([Null and empty values](queries/Select.md#
 17 % faster and takes 30 % less memory, and its `JSON.stringify` 13 % less time. Leaving out the empty properties also
 makes the JSON smaller.
 
-### Bulk writes
+#### Bulk writes
 
 [`bulkInsert`](queries/BulkInsert.md) compiles the defaults, the constraints and the checks of the view once and
 evaluates them on each row, and sends the rows in few sentences, always as parameters:
@@ -132,7 +176,7 @@ evaluates them on each row, and sends the rows in few sentences, always as param
 the formats of each dialect, without a date library. With a point, a vector or an array column, PostgreSQL and SQL Server
 use `VALUES` as the other engines.
 
-### Memory bounded by design
+#### Memory bounded by design
 
 - **`maxRows`** (an option of `orm.execute`): a read without a page asks the database for `maxRows + 1` rows at most,
   and more than `maxRows` is a `TooManyRowsError`, raised before the rows are built and never a silent cut. The
@@ -147,15 +191,15 @@ use `VALUES` as the other engines.
 
 See [Large reads](queries/Select.md#large-reads).
 
-### Observability that costs what you ask for
+#### Observability that costs what you ask for
 
 [Traces](schema/Observability.md) are a span per expression and per sentence, and trace rules decide which ones are
 recorded (`write || durationMs > 500`). Without the `observability` section of the schema there are no traces nor
 metrics.
 
-## Measurements
+### Measurements
 
-### PostgreSQL: λORM alone
+#### PostgreSQL: λORM alone
 
 The neondatabase lab: Postgres 17 with the `employees` database of Neon (300 024 employees, 2.8 million salaries,
 443 308 titles). λORM from its source, without the Data Gateway. Before: `@lambdaorm/lib` 7.0.1; after: the changes of
@@ -175,7 +219,7 @@ The neondatabase lab: Postgres 17 with the `employees` database of Neon (300 024
 The page of 10 000 employees with four includes took **12 s** in 7.0.0: the merge of the includes was quadratic. With
 the linear merge of 7.0.1 it took 0.64 s.
 
-### Six engines
+#### Six engines
 
 The engines lab: the same model (customers, orders and their lines) and the same queries on the six engines, in Docker
 on one machine, with `@lambdaorm/lib` 7.1.
@@ -201,9 +245,9 @@ What the 7.1 changes gave on each engine:
 | Oracle | a queue in order of arrival, `poolMax` 10 | p99 of 50 at a time: 45 ms | 9 ms |
 | PostgreSQL | a pool, prepared statements, faster dates, results without `delete`, `unnest` | see the table above | |
 
-### Through the Data Gateway
+#### Through the Data Gateway
 
-The same PostgreSQL queries through the [Data Gateway](data-gateway/index.md) (HTTP, its authentication and its
+The same PostgreSQL queries through the [Data Gateway](index.md) (HTTP, its authentication and its
 worker), with the same gateway on both sides and only λORM changing:
 
 | Query | λORM 7.0.1 | λORM 7.1 |
@@ -213,7 +257,7 @@ worker), with the same gateway on both sides and only λORM changing:
 | A page of 10 000 employees with four includes (15 MB) | 616 ms | **485 ms** |
 | The same, 50 000 employees (77 MB) | 3.0 s | **2.3 s** |
 
-### TPC-H: millions of rows
+#### TPC-H: millions of rows
 
 The TPC-H lab of the Data Gateway repository: TPC-H at scale factor 10 in PostgreSQL 17 (15 million orders, 60 million
 lines, 16 GB), Postgres with 8 CPU and 8 GB, λORM (`@lambdaorm/lib` 7.1.3) with `executeStream` in batches of 1 000,
@@ -257,36 +301,7 @@ a connection fail at its connect timeout (10 s), which the Data Gateway avoids w
 
 With 7.1.1 the streams with includes blocked each other: 8 streams on a pool of 10 failed 6.
 
-### The Data Gateway on Node and on Rust
-
-[data-gateway](data-gateway/Rust.md) is the same Data Gateway on λORM written in Rust
-([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust)). The same TPC-H base at scale factor 1, the same
-configuration, a pool of 10:
-
-| Query | Rows | `@lambdaorm/lib` 7.2.0 | λORM in Rust |
-| --- | --- | --- | --- |
-| `Customers.include(p => [p.orders.include(q => q.lineItems.include(r => [r.part.include(s => s.partSupps), r.supplier])), p.nation]).page(1, 1000)` | 1 000 customers, 274 242 read | ~800 ms | **410 ms** |
-| `LineItems.include(r => r.part.include(s => s.partSupps)).page(1, 40000)` | 40 000 | 658 ms | **310 ms** |
-| `Orders.include(q => q.lineItems).page(1, 10000)` | 10 000 | 160 ms | **88 ms** |
-| `PartSupps.page(1, 150000)` | 150 000 | 177 ms | **116 ms** |
-| `LineItems.page(1, 40000)` | 40 000 | 116 ms | **75 ms** |
-
-Through each gateway, the first query with `.page(1, 10000)` (2.7 million rows read, 690 MB of NDJSON), end to end:
-**12 s** on Node, **5.3 s** on Rust. What makes the difference on Rust:
-
-- **Compiling** a query is 7 to 11 times faster cold, and a hit of the cache costs 0.25 µs instead of 50 µs.
-- **Nested includes without copies**: each level drops the fields that joined it while its rows have one owner; a part
-  or a supplier shared by thousands of lines is not copied to remove a field.
-- **The reads of a level in parallel**: out of a transaction, each chunk of ids of each include runs on its connection
-  and on up to two more the pool has free at that moment (PostgreSQL; never waiting, always leaving one free), from
-  1 000 parent rows on.
-- **Decoding apart**: a read of 2 000 rows or more of PostgreSQL is decoded on another thread, so the reads of a level
-  use other cores; the gateway serializes each batch of a stream in a task of its own while λORM reads the next one.
-- **The allocator**: mimalloc frees a large result in 62 ms instead of 149 ms.
-
-A read by its key is the same on both (128 µs and 130 µs): it is the trip to the database.
-
-## Tuning
+### Tuning
 
 | Option | Where | Default | What it changes |
 | --- | --- | --- | --- |
@@ -318,7 +333,7 @@ Some advice:
 - **Limit the streams of the Data Gateway.** Each read in streaming holds a connection of the pool while it lasts:
   `server.maxStreams` below the `max` of the pool answers the ones over it with a `429` at once.
 
-## Limits
+### Limits
 
 - **A Node process runs JavaScript in one thread.** While it builds and serializes a very large result, it doesn't
   answer other queries: a page of 50 000 employees with four includes holds the process for about a second. Read big
@@ -329,7 +344,7 @@ Some advice:
 - **SQLite runs inside the process** (sql.js): no network, but its file is read and written whole.
 - **A REST or gRPC source** has the speed of its API, and `executeStream` reads it whole and gives it in batches.
 
-## Measure it yourself
+### Measure it yourself
 
 Both labs are in the [core repository](https://github.com/lambda-orm/core), under `packages/lib/src/dev/labs`, and need
 Docker:
@@ -360,5 +375,4 @@ npm run stress && npm run report              # the scenarios, then reports/summ
 npm run ide                                   # the gateway on Node, the one on Rust, the IDE and Grafana
 ```
 
-The benchmarks of λORM in Rust against Node are in [lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust)
-(`docs/BENCHMARKS.md`, `cargo bench`). See [Labs](labs/index.md).
+See [Labs](labs/index.md).

@@ -1,79 +1,79 @@
-# Das Data Gateway auf Rust
+# Node und Rust {#node-and-rust}
 
-**data-gateway** ist das Data Gateway auf dem **in Rust geschriebenen λORM**
-([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust): die Crates `lambdaorm`, `lambdaorm-base`, `expr3`,
-`h3lp`) statt auf `@lambdaorm/lib` unter Node. Es liest dieselbe [Konfiguration](Configuration.md), lauscht auf denselben
-Ports und bedient dieselben Transporte, sodass sich die [IDE](../ide/index.md) und alle [Clients](../clients/index.md) (Node, Go,
-Rust, C#, Java, `dgw`) ohne Änderung mit jedem der beiden verbinden.
+Das Data Gateway ist das Gateway auf dem **in Rust geschriebenen λORM**: das Image
+[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) (ab 9.0.0; 9.7.0 ist die letzte Version),
+gebaut aus `packages/data-gateway` des [Repositorys des Data Gateway](https://github.com/lambda-orm/data-gateway). Es
+ist das Gateway, das dieses Wiki beschreibt.
 
-**Es ist experimentell.** Sein Image ist [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), ab
-9.0.0 (`docker pull flaviorita/data-gateway:9.0.1`; bis 8.2.1 war dieses Image das Gateway auf Node, jetzt
-[`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node)), gebaut aus
-`packages/data-gateway` des [Repositorys des Data Gateway](https://github.com/lambda-orm/data-gateway); die Crates von
-λORM in Rust sind noch nicht auf crates.io. Es bedient bereits genug, damit sich die IDE verbindet, ein Schema
-durchsucht und abfragt und seine `lambdaORM.yaml` bearbeitet, und für die Clients und MCP; was es noch nicht kann, steht
-[weiter unten](#not-yet).
+Das Gateway auf **Node**, auf [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib), ist **archiviert**: sein
+Image ist [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) (seine letzte Version
+ist 8.3.0; bis 8.2.1 wurde es als `flaviorita/data-gateway` veröffentlicht). Es bekommt keine neuen Versionen.
+`@lambdaorm/lib` und seine Kommandozeile `@lambdaorm/cli` sind ebenfalls veraltet ([λORM](LambdaOrm.md#deprecated)).
 
-## Warum {#why}
+## Warum Rust {#why-rust}
 
-Dieselben Abfragen in einem Bruchteil der Zeit: λORM in Rust kompiliert eine Abfrage 7- bis 11-mal schneller, liest
+Dieselben Abfragen, in einem Bruchteil der Zeit: λORM in Rust kompiliert eine Abfrage 7- bis 11-mal schneller, liest
 verschachtelte Includes, ohne geteilte Zeilen zu kopieren, verteilt die Lesevorgänge einer Ebene auf mehrere
-Verbindungen und dekodiert sie auf anderen Kernen. Eine Seite mit 10.000 Kunden samt Bestellungen, Positionen, Teilen
-und Lieferanten (2,7 Millionen gelesene Zeilen, 690 MB NDJSON) dauert über das Gateway auf Node **12 s** und über das auf
-Rust **5,3 s**. Siehe [Performance](../Performance.md#the-data-gateway-on-node-and-on-rust).
+Verbindungen und dekodiert sie auf anderen Kernen. Eine Seite mit 10 000 Kunden mit ihren Bestellungen, Positionen,
+Teilen und Lieferanten (2,7 Millionen gelesene Zeilen, 690 MB NDJSON) braucht **12 s** über das Gateway auf Node und
+**5,3 s** über das auf Rust. Siehe [Performance](../Performance.md#the-data-gateway-on-node-and-on-rust).
 
-## Was es bedient {#what-it-serves}
+## Umstieg vom Gateway auf Node {#migration}
 
-| Transport | Was |
-| --- | --- |
-| `http` | `/schemas`, `/transports`, `/openapi.json`, `/doc`; pro Schema: `version`, `health`, `ping`, `whoami`, `typings`, `execute` (JSON mit ETag oder [NDJSON](Rest.md#streaming) mit `Accept: application/x-ndjson`), `plan`, `metadata`, `model`, `parameters`, `constraints`, `queries` und die [benannten Abfragen](Rest.md#named-queries), `script`, das Schema und seine Elemente, `search`, `describe` und die Stages (`exists`, `export`, `import`) |
-| `webSocket` | JSON-RPC 2.0 pro Schema, mit den Methoden des Gateways auf Node (`query.stream` mit `query.rows` und `query.cancel`); die Wurzel beantwortet `general.*` und `gateway.schemas`; die Benachrichtigungen `schema.statusChanged` und `workspace.changed`; der Berechtigungsnachweis auch in den Subprotokollen |
-| `mcpHttp` | MCP Streamable HTTP, zustandslos, unter `/{schema}/mcp`: die Tools, Ressourcen und Prompts des Gateways auf Node |
-| `management` | die Routen von `http` hinter einer [Sitzung](Transports.md#sessions), `/sessions`, was die IDE von `/admin` braucht (wer Sie sind, die Workspaces, die `lambdaORM.yaml` gelesen, validiert und mit ihrer Version geschrieben, Dateien von `data/` und `src/`, Variablen, der Zustand der UI), `/observability` und der WebSocket der Ereignisse |
+Das Gateway auf Rust liest dieselbe [Konfiguration](Configuration.md), lauscht auf denselben Ports und stellt dieselben
+Transporte bereit, sodass sich die [IDE](../ide/index.md), [`dgw`](../clients/Cli.md) und jeder
+[Client](../clients/index.md) ohne Änderung damit verbinden. Die Schemas (`lambdaORM.yaml`) und die Abfragen ändern sich
+nicht.
 
-Authentifizierung `none` und `local` (ein API-Key in einem Header, Bearer, Basic mit Klartext-Passwörtern) und die
-[Autorisierung](Security.md) von `authorization.roles` und `users` und von `orm.schemas[].authorization.roles` mit den
-Views und Rollen von λORM, wie sie das Gateway auf Node macht. Jeder Port kommt aus seiner Variable (`port:
-$DATA_GATEWAY_HTTP_PORT`), und ein Transport, dessen Variable nicht definiert ist, wird nicht bereitgestellt, wie auf
-Node.
+1. Ändern Sie das Image: `flaviorita/data-gateway-node:8.3.0` → `flaviorita/data-gateway:9.7.0`. Die Konfiguration wird
+   an derselben Stelle eingebunden, `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`), und die Workspaces
+   unter `/workspace`; es läuft als Benutzer `1000`.
+2. Starten Sie es und lesen Sie sein Log: ein Abschnitt der Konfiguration, den es noch nicht unterstützt, wird gemeldet
+   (`"queue" is not supported by data-gateway yet: ignored`), nie stillschweigend ignoriert. Jede Warnung ist eine
+   Funktion der [Liste unten](#not-yet).
+3. Das Image hat keinen Befehl `lambdaorm`: die Befehle einer Stage (`push`, `pull`, `import`, `migrate`…) laufen aus
+   der IDE ([Administration](../ide/Administration.md)) oder mit `dgw` (`dgw push`), über `management`; eine Rolle
+   braucht die Aktion `ddl` für `push`, `drop` und `migrate`.
+4. Der Zustand des Gateways (die Sitzungen von `management`) wird standardmäßig in SQLite gehalten, unter
+   `<orm.workspacePath>/.data-gateway/state.sqlite`; `state.source` legt ihn in PostgreSQL, MySQL, MariaDB, SQL Server
+   oder Oracle ab, sodass mehrere Replikate ihn teilen.
+5. Der für eine Anwendung generierte Code: `dgw build -l node` schreibt ihn für `@lambdaorm/data-gateway-client-node`,
+   nicht für `@lambdaorm/lib` (und `-l java|kotlin|csharp|python|go|rust` für die anderen Clients).
 
-## Unterschiede zum Gateway auf Node {#differences-with-the-gateway-on-node}
+## Unterschiede {#differences}
 
-- **Ein Prozess.** Alle Schemas laufen im selben Prozess (je ein λORM), nicht in Workern: Die Variablen ihrer `.env` und
-  von `orm.schemas[].env` teilen sich eine Umgebung (eine Variable mit verschiedenen Werten in zwei Schemas wird
-  gemeldet).
-- **Keine Zustandsdatenbank.** Sitzungen, der Zustand der UI und die Workbench liegen im Speicher: Sie gehen beim
-  Neustart verloren.
-- **Was es nicht unterstützt, wird beim Start gemeldet**: Ein Abschnitt der Konfiguration, den es ignoriert, sagt es im
-  Log.
+- **Ein Prozess.** Alle Schemas laufen im selben Prozess (je ein λORM), nicht in Workern: die Variablen ihrer `.env` und
+  von `orm.schemas[].env` teilen sich eine Umgebung (eine Variable mit unterschiedlichen Werten in zwei Schemas wird
+  gemeldet). `runtime` (Worker, Threads oder Prozesse) wird ignoriert.
+- **Der Zustand.** Nur die Sitzungen von `management` liegen in der Datenbank des Zustands; der Zustand der UI, die
+  Workbench und der Verlauf leben im Speicher und gehen bei einem Neustart verloren.
+- **Überwachen der Workspaces.** Eine Änderung der `lambdaORM.yaml` auf der Festplatte wird nicht erkannt: ein
+  Schreibvorgang über die Administration (die IDE, `dgw`) lädt das Schema neu.
+- **Neu in Rust:** interaktive Transaktionen, Prozeduren und Funktionen der Datenbanken (`/call`), die Kategorien der
+  Datenbankfehler, das MCP der Administration, der Test der Verbindungen und der Code einer Domäne für jede
+  Client-Sprache.
 
 ## Noch nicht {#not-yet}
 
+Was das Gateway auf Node konnte und das auf Rust (9.7.0) noch nicht kann:
+
 | Bereich | Noch nicht |
 | --- | --- |
-| Transporte | `mcpWebSocket`, das veraltete SSE von MCP und zustandsbehaftetes MCP; `subscribe` (501); `/metrics` und die Traces (OTLP); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` und die Kompression |
-| Authentifizierung | `jwt`; mit scrypt gehashte Passwörter; das Ablaufen der Keys; die Verwaltung von Rollen und Benutzern |
-| Administration | Workspaces anlegen und entfernen; die Formulare der Projekte; die Befehle (`push`, `pull`, `migrate`…) mit ihrer Vorschau; `build`; die Historie; die Workbench speichern; Dateien schreiben |
-| Laufzeit | `state` und `cluster` (alles im Speicher); `queue`, `outbox`, Freigaben, `files`, `cache`; das Beobachten der Workspaces (nur ein Schreiben über `/admin` lädt ein Schema neu) |
+| Transporte | `mcpWebSocket`, das alte SSE von MCP und zustandsbehaftetes MCP; `subscribe` (antwortet 501): die Abonnements auf Datenänderungen; `/metrics` (antwortet mit leerem Text) und der Export der Traces (der Kontext eines Traces wird fortgeführt, nicht exportiert); `trustedProxies`, `rateLimit`, `server.maxStreams` und Kompression |
+| Sicherheit | die Audit-Zeilen der Schreiboperationen; der Ablauf von Schlüsseln (`expiresAt`); die Administration von Rollen und Benutzern (`/admin/roles`) |
+| Administration | die Formulare der Projekte der Anwendung; der Verlauf; das Speichern der Workbench; das Schreiben von Dateien in `data/` und `src/` |
+| Laufzeit | `queue` (Ausführungen in einer Warteschlange, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Ereignisse trotzdem, und Listener funktionieren), Freigaben von Schreiboperationen, `files`, `cache`, `cluster`, `observability`, `metrics` |
 
-## Ausführen {#run-it}
+CQRS mit einem [Listener](../schema/SchemaExample-Listener.md) funktioniert auf Rust; [CQRS mit Kafka](../usage/CqrsKafka.md)
+und die [Abonnements](Changes.md) gehören zum Gateway auf Node und sind noch nicht in Rust: die Clients haben
+`subscribe`, und das Gateway auf Rust lehnt es ab.
 
-Aus einem Checkout des Repositorys des Data Gateway, mit einem Checkout von
-[lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust) daneben:
+## Labs {#labs}
 
-```bash
-cd packages/data-gateway
-cargo build --release
-DATA_GATEWAY_CONFIG_PATH=../data-gateway-node/dev/data-gateway.config.yaml cargo run --release
-
-scripts/docker-build.sh       # das Image flaviorita/data-gateway:local
-```
-
-Die Konfiguration wird unter `/config/data-gateway.config.yaml` eingehängt (`DATA_GATEWAY_CONFIG_PATH`), wie im Image
-auf Node. Zwei Labs führen beide Gateways nebeneinander aus, jedes auf seinen Ports, mit einer IDE, die mit beiden
-verbunden ist:
+Zwei Labs des [Repositorys des Data Gateway](https://github.com/lambda-orm/data-gateway) betreiben beide Gateways
+nebeneinander, jedes auf eigenen Ports, mit einer IDE, die mit beiden verbunden ist:
 
 | Lab | Was |
 | --- | --- |
-| `lab/two-gateways` | Northwind in PostgreSQL, die beiden Gateways aus einer Konfiguration und die IDE mit einer Verbindung zu jedem |
+| `lab/two-gateways` | Northwind in PostgreSQL, die beiden Gateways aus einer Konfiguration, und die IDE mit einer Verbindung zu jedem |
 | `lab/tpch` | TPC-H (Skalierungsfaktor 1 oder 10) in PostgreSQL 17, die beiden Gateways, die IDE und Grafana (`npm run ide`) |

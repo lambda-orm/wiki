@@ -1,160 +1,59 @@
-# λORM
+# λORM Data Gateway: the wiki
 
-[![CLI](https://img.shields.io/badge/Api-CLI-blue.svg)](https://lambda-orm.github.io/wiki/cli/)
-[![Data Gateway](https://img.shields.io/badge/Api-REST%20%7C%20MCP%20%7C%20WebSocket-blue.svg)](https://lambda-orm.github.io/wiki/data-gateway/)
+[![Wiki](https://img.shields.io/badge/wiki-lambda--orm.github.io%2Fwiki-blue.svg)](https://lambda-orm.github.io/wiki/)
+[![Data Gateway](https://img.shields.io/badge/Api-REST%20%7C%20MCP%20%7C%20WebSocket-blue.svg)](https://lambda-orm.github.io/wiki/data-gateway/GettingStarted/)
+[![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
 [![Join the community on GitHub Discussions](https://img.shields.io/badge/Join%20the%20community-on%20GitHub%20Discussions-blue.svg)](https://github.com/lambda-orm/wiki/discussions)
-[![Slack](https://img.shields.io/badge/chat-on%20slack-orange)](https://join.slack.com/t/nuevoespaciod-xo58767/shared_invite/zt-29ix7pc2r-Wd_ZBWnWRDv_5DM4NPtVhQ)
-[![Gitter](https://badges.gitter.im/lambdaorm/community.svg)](https://app.gitter.im/#/room/#lambdaorm-how-to-contribute:gitter.im)
 [![Discord](https://img.shields.io/badge/chat-on%20discord-orange)](https://discord.com/invite/yXT6XBX2)
-[![language typescript](https://img.shields.io/badge/language-typescript-blue)](https://www.npmjs.com/package/@lambdaorm/lib)
-[![npm version](https://img.shields.io/npm/v/@lambdaorm/lib.svg)](https://www.npmjs.com/package/@lambdaorm/lib)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/core/blob/main/LICENSE)
-[![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
+The source of the wiki of the **λORM Data Gateway**, published at
+[lambda-orm.github.io/wiki](https://lambda-orm.github.io/wiki/) in English, German, Spanish and Portuguese.
 
-λORM is an ORM that allows us to perform distributed queries on different database engines.
+The Data Gateway publishes the schemas of [λORM](https://lambda-orm.github.io/wiki/data-gateway/LambdaOrm/), its
+engine, over REST, MCP (for AI agents) and WebSocket, by configuration: one model of your domain over one or several
+databases (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB, SQLite, REST and gRPC APIs), with users and roles.
+It is written in Rust and runs as the Docker image `flaviorita/data-gateway`; its IDE runs in a browser or on the
+desktop, and its clients are `dgw` (the command line) and libraries for Node.js, Java, C#, Python, Go and Rust.
 
-In λORM, queries are defined using lambda expressions based on a domain model which abstracts us from the infrastructure. For example, in a query you can obtain or modify records from different entities, where some persist in MySQL, others in Postgres, and others in Mongo.
+A query is a lambda expression over the domain, the same from every channel:
 
-λORM allows you to define different scenarios for the same domain. For example, in one scenario, the infrastructure may consist of distributed instances across SQL Server, MongoDB, and Oracle, while in another scenario it may be a single Postgres instance. This allows the [CQRS](https://microservices.io/patterns/data/cqrs.html) pattern to be implemented through configuration, without needing to write a single line of code. [view example](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/svc/04-northwind-cqrs-with-kafka)
-
-In addition to being used as a Node.js library, it can be consumed from a command line interface (CLI) and, through the [Data Gateway](https://lambda-orm.github.io/wiki/data-gateway/), over REST, WebSocket or MCP (for AI agents) from any language.
-
-## Query Language
-
-Example of a query where orders and their details associated with a customer are obtained:
-
-```Typescript
-const query = (country: string) => Products
-    .map(p => ({ category: p.category.name, largestPrice: max(p.price) }))    
-    .filter(p => (p.price > 5 && p.supplier.country == country) || (p.inStock < 3))    
-    .having(p => max(p.price) > 50)
-    .sort(p => desc(p.largestPrice));
-// Run the query passing the value of the country parameter
-const result = await orm.execute(query, { country: 'ARG' });
+```typescript
+Orders
+  .filter(p => p.customerId == customerId)
+  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(p => p.name))])
 ```
 
-In this example:
-
-- Define a query that returns a list of product categories along with the maximum price of each category.
-- Filter products based on price and supplier's country or stock availability
-- Group products by category and calculate the maximum price
-- Map each product to an object with category name and maximum price
-- Sort the products by largest price in descending order
-
-**view:** [queries](https://lambda-orm.github.io/wiki/queries/Query-Language/) |
-[select](https://lambda-orm.github.io/wiki/queries/Select/) |
-[join](https://lambda-orm.github.io/wiki/queries/Join/) |
-[grouping](https://lambda-orm.github.io/wiki/queries/Grouping/) |
-[include](https://lambda-orm.github.io/wiki/queries/Include/) |
-[insert](https://lambda-orm.github.io/wiki/queries/Insert/) |
-[bulkInsert](https://lambda-orm.github.io/wiki/queries/BulkInsert/) |
-[update](https://lambda-orm.github.io/wiki/queries/Update/) |
-[delete](https://lambda-orm.github.io/wiki/queries/Delete/) |
-[repository](https://lambda-orm.github.io/wiki/usage/Repository/) |
-[usage](https://lambda-orm.github.io/wiki/usage/Usage/) |
-[metadata](https://lambda-orm.github.io/wiki/queries/Metadata/)
-
-### Include
-
-The include allows us to obtain the entity data and its relationships in the same query. These data may be in different databases. \
-In this example the query is expressed as a text string. (Which is another alternative to the lambda expression)
-
-```Typescript
-import { orm } from '../../lib'
-(async () => {
-  try {
-    await orm.init('./config/northwind.yaml')
-    const query = `Orders
-	.filter(p => p.id === id)
-	.include(p => 
-	  [ p.customer.map(p => p.name), 
-	    p.details
-             .include(p => 
-                 p.product
-  	          .include(p => p.category.map(p => p.name))
-		  .map(p => p.name))
-	     .map(p => [p.quantity, p.unitPrice])
-	   ]
-         )`
-	const params = { id: 102 }
-	const result = await orm.execute(query, params, { stage: 'PostgreSQL' })
-	console.log(JSON.stringify(result, null, 2))
-   } catch (error:any) {
-	console.error(error.message)
-   } finally {
-       await orm.end()
-   }
-})()
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"query": "Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])", "data": {"minPrice": 50}}'
 ```
 
-**Result:**
+## Where to start
 
-```json
-[
-  {
-    "id": 102,
-    "customerId": "SPLIR",
-    "employeeId": 7,
-    "orderDate": "1996-11-07T23:00:00.000Z",
-    "requiredDate": "1996-12-05T23:00:00.000Z",
-    "shippedDate": "1996-11-14T23:00:00.000Z",
-    "shipViaId": 1,
-    "freight": 8.63,
-    "name": "Split Rail Beer & Ale",
-    "address": "P.O. Box 555",
-    "city": "Lander",
-    "region": "WY",
-    "postalCode": "82520",
-    "country": "USA",
-    "customer": {
-      "name": "Split Rail Beer & Ale"
-    },
-    "details": [
-      {
-        "quantity": 24,
-        "unitPrice": 5.9,
-        "product": {
-          "name": "Tourtire",
-          "category": {
-            "name": "Meat/Poultry"
-          }
-        }
-      }
-    ]
-  }
-]
+- [Overview](https://lambda-orm.github.io/wiki/) and [getting started](https://lambda-orm.github.io/wiki/data-gateway/GettingStarted/)
+- [The IDE](https://lambda-orm.github.io/wiki/ide/) and [the clients](https://lambda-orm.github.io/wiki/clients/)
+- [Queries](https://lambda-orm.github.io/wiki/queries/Query-Language/) and [the schema](https://lambda-orm.github.io/wiki/schema/Schema/)
+- [Usage and labs](https://lambda-orm.github.io/wiki/usage/Usage/), and the labs of each client in
+  [lambda-orm/data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs)
+- [Downloads](https://lambda-orm.github.io/wiki/Downloads/)
+
+The Node library `@lambdaorm/lib` and its CLI `@lambdaorm/cli` are deprecated: use the Data Gateway, its clients and
+`dgw` ([Node and Rust](https://lambda-orm.github.io/wiki/data-gateway/Rust/)).
+
+## Editing the wiki
+
+The site is built with [MkDocs](https://www.mkdocs.org/) from `docs/` (see `CLAUDE.md`):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt
+.venv/bin/mkdocs serve            # http://127.0.0.1:8000
+.venv/bin/mkdocs build --strict   # as CI does
 ```
 
-**more info:** [include](https://lambda-orm.github.io/wiki/queries/Include/)
-
-## Schema Configuration
-
-Through the schema, you can define entities, enumerations, indexes, unique keys, default values, constraints, mapping, sources, stages, listeners, etc. The schema can be defined in a JSON or YAML format. Conditions or actions are performed using the same [expression language](https://www.npmjs.com/package/3xpr) that is used to define queries.
-
-**view:**  [schema](https://lambda-orm.github.io/wiki/schema/Schema/) |
-[definition](https://lambda-orm.github.io/wiki/schema/SchemaDefinition/) |
-[use](https://lambda-orm.github.io/wiki/schema/Schema-Use/) |
-[expressions](https://lambda-orm.github.io/wiki/schema/SchemaDefinition-Expressions/) |
-[environment Variables](https://lambda-orm.github.io/wiki/schema/SchemaDefinition-EnvironmentVariables/) |
-[composite](https://lambda-orm.github.io/wiki/schema/SchemaDefinition-Composite/) |
-[listener](https://lambda-orm.github.io/wiki/schema/SchemaExample-Listener/) |
-[multiple stages](https://lambda-orm.github.io/wiki/schema/SchemaExample-MultiplesStages/) |
-[multiple sources](https://lambda-orm.github.io/wiki/schema/SchemaExample-StageMultiplesSources/) |
-[push](https://lambda-orm.github.io/wiki/schema/SchemaSynchronization-Push/) |
-[pull](https://lambda-orm.github.io/wiki/schema/SchemaSynchronization-Pull/) |
-[fetch](https://lambda-orm.github.io/wiki/schema/SchemaSynchronization-Fetch/) |
-[introspect](https://lambda-orm.github.io/wiki/schema/SchemaSynchronization-Introspect/) |
-[incorporate](https://lambda-orm.github.io/wiki/schema/SchemaSynchronization-Incorporate/)
-
-## All Labs
-
-You can access various labs at [lambdaorm labs](https://github.com/lambda-orm/lambdaorm-labs)
+English pages (`Page.md`) are the source; each change is carried to `Page.de.md`, `Page.es.md` and `Page.pt.md`.
 
 ## Related projects
 
-- [@lambdaorm/lib](https://www.npmjs.com/package/@lambdaorm/lib): the library
-- [@lambdaorm/cli](https://www.npmjs.com/package/@lambdaorm/cli): command line interface for λORM
-- [Data Gateway](https://lambda-orm.github.io/wiki/data-gateway/): your databases as a governed data API (REST, WebSocket, MCP for AI agents and a web UI), as the Docker image `flaviorita/data-gateway`
-- [@lambdaorm/client](https://www.npmjs.com/package/@lambdaorm/client): Node.js client of the Data Gateway
-- [3xpr](https://www.npmjs.com/package/3xpr): Extensible expression engine, which allows evaluating mathematical and logical expressions.
+- [lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway): the gateway, its IDE, its clients and `dgw`
+- [lambda-orm/data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs): the labs of each client

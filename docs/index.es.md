@@ -1,12 +1,22 @@
-# λORM {#orm}
+# λORM Data Gateway {#orm-data-gateway}
 
-[![npm version](https://img.shields.io/npm/v/@lambdaorm/lib.svg)](https://www.npmjs.com/package/@lambdaorm/lib)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/core/blob/main/LICENSE)
+[![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
-**Escribe una consulta una vez. Ejecútala en cualquier base de datos, desde tu código, una terminal, una API o un agente de IA.**
+**Tus datos, un modelo, todos los canales: REST, MCP y WebSocket, por configuración.**
 
-λORM es un lenguaje de consultas y un motor de ejecución para tus datos. Describes tu **dominio** una sola vez
-(entidades, relaciones, reglas) en un esquema y escribes las consultas como **expresiones lambda** sobre él:
+El Data Gateway publica los esquemas de [λORM](data-gateway/LambdaOrm.md) en la red. Describes tu **dominio** una
+sola vez (entidades, relaciones, reglas) y dónde viven sus datos (una o varias bases de datos de motores distintos);
+el gateway lo sirve a aplicaciones, agentes de IA y personas, con usuarios y roles, y sin un backend que escribir:
+
+- una **aplicación**, en cualquier lenguaje, lo consulta y lo escribe por una API REST o una conexión WebSocket, con
+  los [clientes](clients/index.md) del gateway (Node.js, Java, C#, Python, Go, Rust) o con HTTP a secas;
+- un **agente de IA** explora el dominio y lo consulta por [MCP](data-gateway/Mcp.md), con el rol de su usuario,
+  nunca más;
+- una **persona** explora los esquemas, lee cada entidad como un formulario, escribe consultas y dibuja diagramas en
+  el [IDE](ide/index.md), y las ejecuta desde una terminal o un pipeline con [`dgw`](clients/Cli.md).
+
+Una consulta es una expresión lambda sobre el dominio, la misma en todos los canales:
 
 ```typescript
 Orders
@@ -14,68 +24,150 @@ Orders
   .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(p => p.name))])
 ```
 
-λORM convierte esa consulta en SQL para **MySQL, MariaDB, PostgreSQL, SQL Server, Oracle y SQLite** (sql.js), en un
-pipeline de agregación para **MongoDB** o en llamadas a una **API REST**, incluso cuando las entidades de una misma
-consulta están en **fuentes distintas**. Y la misma consulta se ejecuta desde una librería de Node.js, la línea de
-comandos, una API REST o WebSocket, o un agente de IA a través de MCP.
+λORM, el motor dentro del gateway, la convierte en SQL para **PostgreSQL, MySQL, MariaDB, SQL Server, Oracle y
+SQLite**, en un pipeline de agregación para **MongoDB**, o en llamadas a una API **REST** o **gRPC**, incluso cuando
+las entidades de una consulta están en **fuentes distintas**.
 
-## Por qué λORM {#why-orm}
+El gateway está escrito en **Rust**: un binario en la imagen de Docker
+[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), con λORM en Rust adentro.
 
-- **JavaScript puro sobre tu dominio.** Una consulta es el código que escribirías sobre un array de objetos:
-  `filter`, `map`, `sort`, `p.customer.name`. Sin SQL en strings, sin query builder, sin un lenguaje nuevo; en TypeScript
-  el editor la completa, y el IDE del Data Gateway hace lo mismo ([por qué importa](queries/Query-Language.md#javascript-over-your-domain)).
-- **Un dominio, cualquier base de datos.** Las consultas hablan de `Orders` y `Customers`, no de tablas, dialectos ni
-  de dónde se guarda cada entidad.
-- **Una consulta sobre varias bases de datos.** Los pedidos en MongoDB, los clientes en PostgreSQL, los productos en
-  MySQL: una consulta, un resultado. λORM la divide por fuente y une los resultados.
-- **Stages.** El mismo dominio en un SQLite en desarrollo y distribuido en tres motores en producción, o un lado de
-  escritura y uno de lectura ([CQRS](https://microservices.io/patterns/data/cqrs.html)), por configuración, no por
-  código.
-- **Todos los canales.** TypeScript (tipado), un texto, la CLI, REST, WebSocket, MCP: el mismo lenguaje en todas partes.
-- **Acceso gobernado.** El [Data Gateway](data-gateway/index.md) publica tus esquemas con usuarios, los roles
-  de las vistas de λORM (lo que cada uno lee y escribe) y una auditoría de cada cambio, tanto para aplicaciones como para personas y agentes de IA.
-- **Rápido.** Una consulta se compila una vez y se guarda en caché, la base de datos hace el filtrado, la agrupación y
-  la paginación, las relaciones se leen con una consulta por nivel (nunca una por fila), las conexiones están en pools,
-  y las lecturas grandes se limitan o se recorren en lotes: una lectura por su clave tarda 0.2 ms sobre PostgreSQL
-  ([rendimiento](Performance.md)).
-- **Schema-first, en ambos sentidos.** De un YAML a las tablas (`push`), de las bases de datos al YAML (`pull`), o de
-  un archivo JSON con datos a un esquema, sus tablas y sus filas (`incorporate`).
+![Data Gateway](data-gateway/images/overview.svg)
 
-Consulta las [características](Features.md) para ver la lista completa.
+## Por qué el Data Gateway {#why-the-data-gateway}
 
-## La misma consulta, desde cualquier lugar {#the-same-query-from-everywhere}
+- **Un modelo, cualquier base de datos.** Las consultas hablan de `Orders` y `Customers`, no de tablas, dialectos ni
+  de dónde está guardada cada entidad. El mismo dominio en un SQLite en desarrollo y repartido en tres motores en
+  producción es cuestión de [stages](schema/SchemaExample-MultiplesStages.md), no de código.
+- **Una consulta sobre varias bases de datos.** Pedidos en MongoDB, clientes en PostgreSQL, productos en MySQL: una
+  consulta, un resultado. λORM la divide por fuente y une los resultados, con una consulta por relación, nunca una por
+  fila.
+- **JavaScript puro sobre tu dominio.** `filter`, `map`, `sort`, `p.customer.name`: nada de SQL en cadenas, ningún
+  lenguaje nuevo; el IDE y los clientes tipados la autocompletan ([por qué importa](queries/Query-Language.md#javascript-over-your-domain)).
+- **Todos los canales, un solo juego de roles.** REST (con OpenAPI), WebSocket (JSON-RPC) y MCP sirven los mismos
+  esquemas con los mismos [roles de las views de λORM](data-gateway/Security.md#roles): un agente cuyo rol solo lee
+  puede consultar, nunca escribir, por ningún transporte.
+- **Varios esquemas por instancia**, cada uno en su propia ruta (`/crm`, `/iot/v2`), con sus propias variables y
+  conexiones.
+- **Administración sin reiniciar.** Los esquemas se editan desde el IDE o `dgw` (como YAML o elemento por elemento), y
+  los comandos de λORM (`push`, `pull`, `import`, `migrate`…) se ejecutan después de una vista previa de lo que van a
+  hacer.
+- **Rápido.** El gateway sobre λORM en Rust lee 10 000 clientes con sus pedidos, líneas, partes y proveedores (2,7
+  millones de filas) en 5,3 s, donde el de Node tardaba 12 s ([Rendimiento](Performance.md)).
+
+Ver las [características](Features.md) para una lista completa.
+
+## Arquitectura {#architecture}
+
+```text
+ clientes (Node, Java, C#, Python, Go, Rust), dgw, curl     agentes de IA     el IDE (web o escritorio)
+          │ REST · WebSocket                                   │ MCP                │
+          ▼                                                    ▼                    ▼
+ ┌──────────────────────────── data-gateway (un proceso, Rust) ──────────────────────────────┐
+ │  http :8080      webSocket :8083      mcpHttp :8081      management :9090 (interno)       │
+ │  1 · autentica la credencial (API key, Bearer, Basic, JWT)                                │
+ │  2 · encuentra el esquema por la ruta    3 · revisa su rol: entidades, filas, acciones    │
+ │  ┌ esquema northwind ┐  ┌ esquema iot/v2 ┐  ┌ esquema accounts ┐                         │
+ │  │ λORM + sus pools  │  │ λORM + pools   │  │ λORM + pools     │                         │
+ │  └───────────────────┘  └────────────────┘  └──────────────────┘                         │
+ └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
+           ▼                      ▼                       ▼
+   PostgreSQL · MySQL       SQL Server · Oracle    MongoDB · SQLite · APIs REST y gRPC
+```
+
+El gateway lee **un archivo de configuración** (`data-gateway.config.yaml`) que dice dónde están los esquemas, cómo se
+exponen y quién puede usarlos; cada esquema queda en su workspace de λORM (una carpeta con su `lambdaORM.yaml`). Cada
+transporte escucha solo cuando tiene un puerto. Una petición entra por un transporte, se autentica, llega al esquema de
+su ruta y se revisa contra el rol de su usuario ahí; después λORM traduce la consulta para cada fuente del stage, la
+ejecuta y une los resultados.
+
+### Conceptos {#concepts}
+
+| Concepto | Qué es |
+| --- | --- |
+| **Esquema** | un workspace de λORM (una carpeta con `lambdaORM.yaml`): dominio, fuentes, mappings, stages, views; servido en una ruta |
+| **Ruta** | dónde se llega a un esquema: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; un esquema único puede estar en la raíz |
+| **Transporte** | una entrada, en su propio puerto: `http`, `mcpHttp`, `webSocket`, y `management` (la administración, para el IDE y `dgw`) |
+| **Usuario** | un nombre con sus **roles** y sus claves o contraseña (o los claims de un token); el cliente envía su credencial en cada petición |
+| **Rol** | en un esquema, un rol de una view de λORM (`shop.reader`): qué lee y qué escribe; el gateway le agrega sus acciones (`script`, `transaction`, `stage.import`, `ddl`, …) |
+| **Stage** | un escenario de λORM de un esquema (qué fuentes guardan qué entidades); se elige con `options.stage` |
+
+### Una petición, paso a paso {#a-request-step-by-step}
+
+1. Un cliente envía `POST /iot/v1/execute` con `X-Api-Key: …` y `{ "query": "Orders.filter(…)", "data": {…} }`.
+2. El transporte `http` encuentra al usuario (`agent`, cuyo rol en `iot/v1` es `iot.reader`) y el esquema `iot/v1`.
+3. La consulta solo selecciona `Orders`, que su rol lee.
+4. λORM la traduce para cada fuente del stage, la ejecuta y une los resultados.
+5. La respuesta vuelve como JSON (o NDJSON, en streaming). Si hubiera escrito datos, su rol habría tenido que escribir
+   `Orders`.
+
+Lo que no hace: no acepta SQL, solo consultas de λORM, traducidas para cada fuente; y no reemplaza a tu proveedor de
+identidad: un usuario es una clave o una contraseña de su configuración, o un token de tu proveedor
+([JWT / OIDC](data-gateway/Security.md#jwt)).
+
+## Inicio rápido {#quick-start}
+
+Con Docker (y Docker Compose), el ejemplo northwind de [Primeros pasos](data-gateway/GettingStarted.md): PostgreSQL,
+el gateway y su IDE.
+
+```sh
+mkdir -p northwind/workspace && cd northwind
+W=https://lambda-orm.github.io/wiki/data-gateway/northwind
+curl -sO $W/docker-compose.yml
+curl -sO $W/data-gateway.config.yaml
+curl -sO $W/data.json
+curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
+docker compose up -d
+```
+
+Crea las tablas con [`dgw`](clients/Cli.md#install) e importa los datos:
+
+```sh
+export BACKEND_KEY=backend-demo-key
+dgw profile set northwind --url http://localhost:8080 --admin-url http://localhost:9090 --api-key-env BACKEND_KEY
+dgw profile use northwind && dgw login
+dgw push --schema /
+curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND_KEY" \
+  -H "Content-Type: application/json" -d @data.json
+```
+
+Y consúltalo, desde donde sea:
+
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "Content-Type: application/json" \
+  -d '{"query": "Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])", "data": {"minPrice": 50}}'
+```
+
+El IDE está en `http://localhost:8090`. La guía explica cada paso, MCP y WebSocket:
+[Primeros pasos](data-gateway/GettingStarted.md).
+
+## La misma consulta, desde todas partes {#the-same-query-from-everywhere}
 
 La expresión `Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])` es la misma en todos los canales.
 
-### Node.js / TypeScript {#nodejs-typescript}
+### Un cliente del gateway {#a-client-of-the-gateway}
 
-La librería, [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib). Véase [Uso](usage/Usage.md).
+Una API sobre REST, WebSocket y MCP, el transporte elegido por el esquema de la URL, en [Node.js](clients/Node.md),
+[Java](clients/Java.md), [C#](clients/CSharp.md), [Python](clients/Python.md), [Go](clients/Go.md) y
+[Rust](clients/Rust.md). En Node.js:
 
 ```typescript
-import { orm } from '@lambdaorm/lib'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 
-await orm.init('./lambdaORM.yaml')
-const products = await orm.execute(
-  (minPrice: number) => Products.filter(p => p.price > minPrice).map(p => [p.name, p.price]),
-  { minPrice: 50 })
+const gateway = await connect('ws://gateway:8083/northwind', { apiKey: key })
+const products = await gateway.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
 ```
 
-### Línea de comandos {#command-line}
+### La línea de comandos {#the-command-line}
 
-El comando `lambdaorm`, [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli). Véase [CLI](clients/Cli.md).
+[`dgw`](clients/Cli.md), para terminales, scripts y pipelines:
 
 ```sh
-lambdaorm execute -q "Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])" -d '{"minPrice": 50}'
+dgw execute 'Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])' --var minPrice=50 -o table
 ```
 
-### API REST, desde cualquier lenguaje {#rest-api-from-any-language}
+### REST, desde cualquier lenguaje {#rest-from-any-language}
 
-El [Data Gateway](data-gateway/index.md) publica el esquema por HTTP. Véase [API REST](data-gateway/Rest.md).
-
-```sh
-curl -X POST http://gateway:8080/northwind/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
-  -d '{"query": "Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])", "data": {"minPrice": 50}}'
-```
+Ver [API REST](data-gateway/Rest.md); el documento OpenAPI está en `/openapi.json`.
 
 ```python
 import requests
@@ -86,44 +178,29 @@ products = requests.post("http://gateway:8080/northwind/execute", headers={"X-Ap
 }).json()
 ```
 
-### Cliente de Node.js {#nodejs-client}
-
-[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node): una sola API sobre los transportes
-REST, WebSocket y MCP de un Data Gateway, elegido por el esquema de la URL. Véase
-[el cliente de Node](clients/Node.md) y [Clientes](clients/index.md).
-
-```typescript
-import { connect } from '@lambdaorm/data-gateway-client-node'
-
-const gateway = await connect('ws://gateway:8083/northwind', { apiKey: key })
-const products = await gateway.execute('Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])', { minPrice: 50 })
-gateway.on('schema.statusChanged', ({ status }) => console.log(status))
-```
-
 ### Agentes de IA {#ai-agents}
 
-El Data Gateway habla [MCP](data-gateway/Mcp.md): un agente explora el dominio y lo consulta con el rol de su
-usuario, nunca más.
+El gateway habla [MCP](data-gateway/Mcp.md): un agente explora el dominio y lo consulta con el rol de su usuario.
 
 ```sh
 claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --header "X-Api-Key: $KEY"
 ```
 
 > *"¿Qué productos cuestan más de 50?"*: el agente lee el dominio del esquema desde las herramientas y llama a
-> `orm_execute` con `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Con una credencial `read`, no
-> puede modificar nada.
+> `orm_execute` con `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Con un rol que solo lee, no
+> puede cambiar nada.
 
-### El navegador {#the-browser}
+### El IDE {#the-ide}
 
-El [IDE](ide/index.md) del Data Gateway, hecho con [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui):
-se conecta a gateways, recorre los esquemas, muestra cada entidad como un formulario, escribe consultas con autocompletado y dibuja diagramas.
+El [IDE](ide/index.md), en el navegador o como [aplicación de escritorio](ide/Download.md): conectarse a gateways,
+recorrer los esquemas, leer cada entidad como un formulario, escribir consultas con autocompletado, dibujar diagramas
+y administrar los esquemas.
 
-![La UI del Data Gateway](ide/images/ide-query.png)
+![El IDE del Data Gateway](ide/images/ide-query.png)
 
 ## Una consulta, tres bases de datos {#one-query-three-databases}
 
-Un stage del [lab de northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-guarda el catálogo en MySQL, los clientes en PostgreSQL y los pedidos en MongoDB:
+Un stage que guarda el catálogo en MySQL, los clientes en PostgreSQL y los pedidos en MongoDB:
 
 ```yaml
 stages:
@@ -151,7 +228,7 @@ Orders
   ])
 ```
 
-y `orm.plan` muestra lo que λORM va a ejecutar (abreviado):
+y `plan` muestra lo que λORM va a ejecutar, sin ejecutarlo (abreviado):
 
 ```text
 Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … } }, { $project: … }]
@@ -161,68 +238,11 @@ Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … 
       └─ Categories MySQL     Catalog    SELECT c1.CategoryName AS name, … FROM Categories c1 WHERE c1.CategoryID IN (?)
 ```
 
-**Una consulta por relación, nunca una por fila:** cada nivel lee las claves del nivel anterior con un `IN`. Cuando
-son muchas, las claves se dividen en bloques (como máximo 999 en Oracle, 7000 en los demás), y los includes de una
-consulta se ejecutan en paralelo. El resultado es un único árbol JSON, como si todo estuviera en una sola base de datos. Véase
-[include](queries/Include.md).
+**Una consulta por relación, nunca una por fila:** cada nivel lee las claves del nivel de arriba con un `IN`. El
+resultado es un único árbol JSON, como si todo estuviera en una sola base de datos. Ver [include](queries/Include.md)
+y el [laboratorio de varias fuentes](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources).
 
-## Una consulta, el dialecto de cada motor {#one-query-each-engines-dialect}
-
-```typescript
-Products
-  .filter(p => p.price > minPrice && p.category.name == category)
-  .map(p => ({ name: p.name, price: p.price }))
-  .sort(p => desc(p.price))
-  .page(1, 10)
-```
-
-```sql
--- MySQL
-SELECT p.ProductName AS name, p.UnitPrice AS price FROM Products p INNER JOIN Categories c ON c.CategoryID = p.CategoryID
-WHERE (p.UnitPrice > ? AND c.CategoryName = ?) ORDER BY p.UnitPrice desc LIMIT 0,10
-
--- PostgreSQL
-SELECT p.ProductName AS "name", p.UnitPrice AS "price" FROM Products p INNER JOIN Categories c ON c.CategoryID = p.CategoryID
-WHERE (p.UnitPrice > $1 AND c.CategoryName = $2) ORDER BY p.UnitPrice desc OFFSET 0 LIMIT 10
-
--- SQL Server
-SELECT p.ProductName AS name, p.UnitPrice AS price FROM Products p INNER JOIN Categories c ON c.CategoryID = p.CategoryID
-WHERE (p.UnitPrice > @minPrice AND c.CategoryName = @category) ORDER BY p.UnitPrice desc OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY
-
--- Oracle
-SELECT p.ProductName AS "name", p.UnitPrice AS "price" FROM Products p INNER JOIN Categories c ON c.CategoryID = p.CategoryID
-WHERE (p.UnitPrice > :minPrice AND c.CategoryName = :category) ORDER BY p.UnitPrice desc OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY
-```
-
-El join es implícito (`p.category.name`), los parámetros siempre van ligados y los nombres de las propiedades son los
-del dominio (`price`), no los de las columnas (`UnitPrice`): el [mapeo](schema/SchemaDefinition.md) está en el esquema.
-Véanse los [motores](schema/Engines.md) y el [lenguaje de consultas](queries/Query-Language.md).
-
-## Stages: el mismo código, otra infraestructura {#stages-the-same-code-another-infrastructure}
-
-```yaml
-infrastructure:
-  stages:
-    - name: dev                  # everything in one database
-      sources: [ { name: Local } ]
-    - name: prod                 # the same domain, spread over three engines
-      sources:
-        - { name: Catalog,  condition: 'entity.in(["Categories","Products"])' }
-        - { name: Crm,      condition: 'entity.in(["Address","Customers"])' }
-        - { name: Ordering, condition: 'entity.in(["Orders","Orders.details"])' }
-```
-
-```typescript
-await orm.execute(query, data, { stage: 'prod' })
-```
-
-Un stage de escritura y otro de lectura sobre bases de datos distintas es
-[CQRS por configuración](schema/SchemaExample-MultiplesStages.md).
-
-## Acceso gobernado: el Data Gateway {#governed-access-the-data-gateway}
-
-El [Data Gateway](data-gateway/index.md) (Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node))
-publica uno o varios esquemas por REST, WebSocket y MCP, con una UI web, sin escribir un backend:
+## Acceso gobernado {#governed-access}
 
 ```yaml
 authorization:
@@ -235,114 +255,62 @@ authentication:
 transports:
   http:       { port: 8080 }    # REST, OpenAPI
   mcpHttp:    { port: 8081 }    # agentes de IA
-  management: { port: 9090 }    # el IDE (solo en la red interna; se omite en producción)
+  management: { port: 9090 }    # la administración, para el IDE y dgw (solo red interna)
 ```
 
-- Los mismos roles en todos los transportes: un agente cuyo rol solo lee puede consultar, nunca escribir.
-- Cada escritura deja una línea de auditoría: quién, qué, qué entidades, cuántas filas.
-- Cada esquema en su propio worker; métricas de Prometheus, sondas de salud para Kubernetes, límites de tasa y de
-  tamaño.
-
-**Pruébalo en diez minutos:** [Primeros pasos](data-gateway/GettingStarted.md), desde una carpeta vacía hasta la API
-REST, el IDE, MCP y WebSocket.
-
-## Y más {#and-more}
-
-- **Escrituras con sus hijos:** `Orders.insert().include(p => p.details)`, `bulkInsert`, `upsert` y actualizaciones de
-  relaciones compuestas; `update` y `delete` responden las filas afectadas, para el bloqueo optimista. Ver
-  [insert](queries/Insert.md) y [update](queries/Update.md).
-- **[Transacciones](usage/Transaction.md)** entre fuentes y stages, y **[scripts](usage/Script.md)**: un caso de uso
-  completo (variables, condiciones, bucles y varias consultas) en una transacción y una sola llamada, desde Node.js, la
-  CLI o el gateway.
-- **[Consultas entre fuentes](queries/CrossSource.md):** filtrar, proyectar, agrupar y ordenar por campos de
-  relaciones guardadas en otras bases de datos.
-- **[JSON, vectores y puntos](queries/JsonVectorsPoints.md):** rutas dentro de propiedades JSON
-  (`p.meta.address.zip`, `jsonSet`), búsqueda por similitud con `cosineDistance` (RAG), y `distance` e `inside` para
-  geografía.
-- **[Vistas](schema/Views.md), [roles](schema/Roles.md) y [contexto](schema/Context.md):** cada llamador ve solo sus
-  entidades, propiedades y filas, con máscaras para los datos personales, y cada rol lee y escribe solo lo que se le
-  permite.
-- **[Cambios de los datos](usage/DataEvents.md):** `orm.onDataChange` después de cada commit, y un outbox escrito en
-  la misma transacción.
-- **[Consultas tipadas](usage/TypedQueries.md):** consultas con nombre en el esquema, y los tipos de sus resultados
-  generados por `lambdaorm build`.
-- **[Sincronización](schema/SchemaSynchronization.md):** `push`, `pull`, `fetch` (las diferencias, para CI),
-  `introspect` e `incorporate`, con [migraciones](schema/SchemaSynchronization-Migrations.md) que se pueden deshacer y
-  [datos iniciales](schema/SchemaSynchronization-Seed.md).
-- **[Repositorios](usage/Repository.md)** y un modelo tipado generado desde el esquema
-  ([`lambdaorm build`](clients/Cli.md)).
-- **[Listeners](schema/SchemaExample-Listener.md), restricciones, valores por defecto y propiedades calculadas**,
-  escritos en el mismo lenguaje de expresiones.
-- **[Observabilidad](schema/Observability.md):** logs, métricas y trazas con OpenTelemetry.
-
-Ver todas las [características](Features.md).
+- Los mismos roles en todos los transportes: lo que cada uno lee y escribe es el [rol de λORM](schema/Roles.md) de su
+  view, que además puede filtrar filas y enmascarar propiedades; el gateway agrega las acciones (`script`,
+  `transaction`, `stage.import`, `ddl`…).
+- Cada puerto sale de la configuración (o de una variable): un transporte sin puerto no se expone.
+- Sondas de salud para Kubernetes, y el contexto de una traza W3C continuado en cada petición
+  ([Operación](data-gateway/Operations.md)).
 
 ## El ecosistema {#the-ecosystem}
 
 | Proyecto | Publicado como | Qué es |
 | --- | --- | --- |
-| [Librería](usage/Usage.md) | [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib) | el ORM: ejecuta las consultas contra las bases de datos |
-| [CLI](clients/Cli.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | el comando `lambdaorm`: proyectos, sincronización, importar / exportar, consultas, scripts |
-| [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) | los esquemas por REST, MCP y WebSocket |
-| [IDE del Data Gateway](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [escritorio: Linux, Windows, macOS](ide/Download.md) | el IDE de los gateways: conexiones, explorador, consultas, diagramas, administración |
-| [Cliente de Node.js](clients/Node.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | el cliente de un Data Gateway: REST, WebSocket y MCP con una sola API |
-| [Clientes de Go, Rust, C#, Java](clients/index.md) | el proxy de Go, crates.io, NuGet, Maven Central ([Descargas](Downloads.md#clients)) | el mismo cliente en cada lenguaje |
+| [Data Gateway](data-gateway/GettingStarted.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | el gateway en Rust, con [λORM](data-gateway/LambdaOrm.md) adentro: los esquemas por REST, MCP y WebSocket |
+| [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [escritorio: Linux, Windows, macOS](ide/Download.md) | el IDE de los gateways: conexiones, explorador, consultas, diagramas, administración |
 | [dgw](clients/Cli.md) | [binarios para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | la línea de comandos de un Data Gateway: terminales, scripts y pipelines |
+| [Clientes](clients/index.md) | npm, Maven Central, NuGet, PyPI, el proxy de Go, crates.io ([Descargas](Downloads.md#clients)) | el cliente de un Data Gateway en Node.js, Java (y JPA), C#, Python, Go y Rust: una API sobre REST, WebSocket y MCP |
 | [Componentes de UI](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | componentes de React: el editor de consultas, los resultados, el explorador y los diagramas |
-| [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | los contratos que comparten la librería, la CLI y el cliente de Node |
-| [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | el motor de expresiones sobre el que se construyen las consultas, los scripts y las reglas del esquema |
 
-Todo lo que se instala o descarga, en una página: [Descargas](Downloads.md). El código fuente de la librería y la CLI
-está en [github.com/lambda-orm/core](https://github.com/lambda-orm/core); el Data Gateway, sus clientes, `dgw`, su IDE y
-`@lambdaorm/ui` están en
-[github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
+Todo lo que se instala o se descarga, en una página: [Descargas](Downloads.md). El código del gateway, su IDE, sus
+clientes y `dgw` está en [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
 !!! note "Nota"
-    Los paquetes sin scope `lambdaorm`, `lambdaorm-cli` y `lambdaorm-client-node` ya no se mantienen: usa los paquetes
-    `@lambdaorm/*`. `@lambdaorm/client` también está obsoleto (su última versión es la 1.0.4): lo reemplaza
-    `@lambdaorm/data-gateway-client-node`.
+    La librería de Node `@lambdaorm/lib` y su línea de comandos `@lambdaorm/cli` (el comando `lambdaorm`) están
+    deprecadas, y el gateway sobre Node (`flaviorita/data-gateway-node`) está archivado: usa el Data Gateway, sus
+    clientes y `dgw`. Ver [Node y Rust](data-gateway/Rust.md).
 
-## Primeros pasos {#get-started}
+## Por dónde seguir {#where-to-go-next}
 
 | Quiero… | Empieza aquí |
 | --- | --- |
-| consultar mis bases de datos desde Node.js / TypeScript | [Uso](usage/Usage.md) |
-| crear un proyecto, sincronizar las bases de datos, importar datos | [CLI](clients/Cli.md) |
-| dar acceso a mis datos a aplicaciones en cualquier lenguaje, o a agentes de IA | [Data Gateway: primeros pasos](data-gateway/GettingStarted.md) |
-| aprender el lenguaje de consultas | [Lenguaje de consultas](queries/Query-Language.md) |
+| levantar un gateway sobre una base de datos, paso a paso | [Primeros pasos](data-gateway/GettingStarted.md) |
+| explorar y administrar los esquemas desde un navegador o el escritorio | [IDE](ide/index.md) |
+| usar el gateway desde mi código o una terminal | [Clientes](clients/index.md) |
+| aprender el lenguaje de consultas | [Consultas](queries/Query-Language.md) |
 | definir el dominio, las fuentes y los stages | [Esquema](schema/Schema.md) |
-| ver ejemplos completos | [Labs](labs/index.md) |
+| ver ejemplos completos, para cada cliente | [Uso](usage/Usage.md) y los [laboratorios](labs/index.md) |
+| configurar, asegurar y desplegar el gateway | [Configuración](data-gateway/Configuration.md), [Seguridad](data-gateway/Security.md), [Operación](data-gateway/Operations.md) |
 
-## Más información {#learn-more}
+## En esta sección {#in-this-section}
 
-- **Consultas:** [lenguaje de consultas](queries/Query-Language.md) | [select](queries/Select.md) |
-  [join](queries/Join.md) | [agrupación](queries/Grouping.md) | [include](queries/Include.md) |
-  [insert](queries/Insert.md) | [bulk insert](queries/BulkInsert.md) | [update](queries/Update.md) |
-  [delete](queries/Delete.md) | [metadatos](queries/Metadata.md) | [entre fuentes](queries/CrossSource.md) |
-  [JSON, vectores y puntos](queries/JsonVectorsPoints.md) |
-  [operadores y funciones](queries/operatorsAndFunctions/OperatorsAndFunctions.md)
-- **Esquema:** [esquema](schema/Schema.md) | [definición](schema/SchemaDefinition.md) |
-  [expresiones](schema/SchemaDefinition-Expressions.md) |
-  [variables de entorno](schema/SchemaDefinition-EnvironmentVariables.md) |
-  [composición](schema/SchemaDefinition-Composite.md) | [listeners](schema/SchemaExample-Listener.md) |
-  [varios stages](schema/SchemaExample-MultiplesStages.md) |
-  [varias fuentes](schema/SchemaExample-StageMultiplesSources.md) | [motores](schema/Engines.md) |
-  [vistas](schema/Views.md) | [roles](schema/Roles.md) | [contexto](schema/Context.md) | [API REST como fuente](schema/HttpSource.md) |
-  [observabilidad](schema/Observability.md)
-- **Sincronización:** [visión general](schema/SchemaSynchronization.md) | [push](schema/SchemaSynchronization-Push.md) |
-  [pull](schema/SchemaSynchronization-Pull.md) | [fetch](schema/SchemaSynchronization-Fetch.md) |
-  [introspect](schema/SchemaSynchronization-Introspect.md) | [incorporate](schema/SchemaSynchronization-Incorporate.md) |
-  [migraciones](schema/SchemaSynchronization-Migrations.md) | [seed](schema/SchemaSynchronization-Seed.md)
-- **Uso:** [uso](usage/Usage.md) | [repositorio](usage/Repository.md) | [transacciones](usage/Transaction.md) |
-  [scripts](usage/Script.md) | [cambios de los datos](usage/DataEvents.md) | [consultas tipadas](usage/TypedQueries.md)
-- **CLI:** [comandos](clients/Cli.md) | [init](clients/Cli.md) | [build](clients/Cli.md) |
-  [push](clients/Cli.md) | [execute](clients/Cli.md) | [script](clients/Cli.md)
-- **Data Gateway:** [visión general](data-gateway/index.md) | [primeros pasos](data-gateway/GettingStarted.md) |
-  [REST](data-gateway/Rest.md) | [WebSocket](data-gateway/WebSocket.md) | [MCP](data-gateway/Mcp.md) |
-  [seguridad](data-gateway/Security.md) | [clientes](clients/index.md) | [IDE](ide/index.md)
+- [Primeros pasos](data-gateway/GettingStarted.md): de una carpeta vacía a la API REST, el IDE, MCP y WebSocket.
+- [Características](Features.md): todo lo que hacen el gateway y λORM, con enlaces.
+- [λORM](data-gateway/LambdaOrm.md): el motor dentro del gateway: el lenguaje de consultas, el esquema, los dialectos.
+- [Configuración](data-gateway/Configuration.md): el archivo de configuración, los esquemas, el entorno y cada clave.
+- [Transportes](data-gateway/Transports.md): los transportes, sus rutas y opciones.
+- [API REST](data-gateway/Rest.md), [MCP](data-gateway/Mcp.md), [API WebSocket](data-gateway/WebSocket.md).
+- [Seguridad](data-gateway/Security.md): autenticación, usuarios, roles y acciones, límites y errores.
+- [Administración](data-gateway/Admin.md): los workspaces editados desde el IDE y `dgw`, los comandos.
+- [Operación](data-gateway/Operations.md): Docker, Kubernetes, salud y logs.
+- [Rendimiento](Performance.md), [Node y Rust](data-gateway/Rust.md), [Descargas](Downloads.md),
+  [Registro de cambios](data-gateway/CHANGELOG.md).
 
 ## Comunidad {#community}
 
 Las preguntas, ideas y comentarios son bienvenidos en [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions)
 y en [Discord](https://discord.com/invite/yXT6XBX2); los issues y pull requests, en
-[github.com/lambda-orm/core](https://github.com/lambda-orm/core).
+[github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
