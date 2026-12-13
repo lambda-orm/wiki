@@ -51,7 +51,7 @@ ellos en el esquema.
   `error`); sin reglas se traza cada sentencia, y con reglas decide la primera que se cumple (`record: false` la
   descarta). Una entidad puede decidir por sí misma, en lugar de las reglas:
   `entities[].observability.trace: 'write || durationMs > 500'` en el [dominio](SchemaDefinition.md#entity). Un
-  [`orm.executeStream`](../queries/Select.md#in-batches-executestream) es un solo span, `lambdaorm.executeStream` (con
+  [stream](../queries/Select.md#in-batches-executestream) (`dgw stream`) es un solo span, `lambdaorm.executeStream` (con
   `lambdaorm.rows`), desde su inicio hasta su fin, con las sentencias de sus lotes dentro de él.
 - **Métricas:** la duración de las operaciones y consultas, filas devueltas, conexiones, violaciones de restricciones,
   transacciones, comandos de stage y cargas del esquema; por OTLP o Prometheus.
@@ -60,8 +60,9 @@ ellos en el esquema.
   evento `schema.change` con el DDL que escribieron y quién los ejecutó; el adaptador `file` de arriba los guarda en
   `logs/changes.jsonl`.
 
-## El SDK {#the-sdk}
+## En el gateway {#the-sdk}
 
-Los paquetes de OpenTelemetry son dependencias peer opcionales de `@lambdaorm/lib`, que se cargan solo cuando la
-configuración los pide. Si la aplicación ya registró un SDK de OpenTelemetry, λORM lo usa (regístralo antes de
-`orm.init`); si no, λORM inicia uno por proceso y lo cierra con el último `orm.end()`.
+λORM se ejecuta dentro del [Data Gateway](../index.md), que trae OpenTelemetry incorporado: no hay nada que instalar.
+Sus spans son hijos del span de la petición (`POST /{schema}/execute`, un mensaje de WebSocket, una llamada de MCP),
+sus métricas están en el `/metrics` del gateway y van por OTLP, y valen las variables `OTEL_*` del proceso del
+gateway. Ver [Operaciones](../data-gateway/Operations.md#opentelemetry).

@@ -34,7 +34,7 @@ infrastructure:
 | --- | --- |
 | `serviceName`, `resource` | The name of the service (`lambdaorm` by default) and the resource attributes of OpenTelemetry. |
 | `exporter` | The default exporter of the three signals: `type` (`otlp`, `console`, `none`), `protocol` (`http/protobuf`, `http/json`, `grpc`) and `endpoint`. |
-| `logs` | The `level` and the `adapters`: `console` (`format: text` or `json`), `file` (`path`, `events`, `maxBytes`), `opentelemetry` and `winston`. Each adapter can have its own `level`. |
+| `logs` | The `level` and the `adapters`: `console` (`format: text` or `json`), `file` (`path`, `events`, `maxBytes`), `opentelemetry` and `winston` (in Rust, the same files as the winston of before). Each adapter can have its own `level`. |
 | `metrics` | `enabled`, `exporters` (`opentelemetry` with `exportIntervalMs`, `prometheus`), `entityAttribute` (the entity as an attribute, `true` by default) and `histogramBuckets`. |
 | `traces` | `enabled`, `sampler` (`ratio` from 0 to 1, `parentBased`), `rules` and `queryText`. |
 
@@ -50,7 +50,7 @@ is no key for them in the schema.
   conditions on the sentence (`entity`, `action`, `write`…) and on its result (`durationMs`, `rows`, `error`); without
   rules every sentence is traced, and with rules the first one met decides (`record: false` drops it). An entity can
   decide for itself, instead of the rules: `entities[].observability.trace: 'write || durationMs > 500'` in the
-  [domain](SchemaDefinition.md#entity). An [`orm.executeStream`](../queries/Select.md#in-batches-executestream) is one
+  [domain](SchemaDefinition.md#entity). A [stream](../queries/Select.md#in-batches-executestream) (`dgw stream`) is one
   span, `lambdaorm.executeStream` (with `lambdaorm.rows`), from its start to its end, with the sentences of its batches
   inside it.
 - **Metrics:** the duration of operations and queries, rows returned, connections, constraint violations,
@@ -60,8 +60,9 @@ is no key for them in the schema.
   `schema.change` event with the DDL they wrote and who ran them; the `file` adapter above keeps them in
   `logs/changes.jsonl`.
 
-## The SDK
+## In the gateway {#the-sdk}
 
-The OpenTelemetry packages are optional peer dependencies of `@lambdaorm/lib`, loaded only when the configuration asks
-for them. If the application has already registered an OpenTelemetry SDK, λORM uses it (register it before
-`orm.init`); if not, λORM starts one per process and shuts it down with the last `orm.end()`.
+λORM runs inside the [Data Gateway](../index.md), which has OpenTelemetry built in: there is nothing to install. Its
+spans are children of the span of the request (`POST /{schema}/execute`, a WebSocket message, an MCP call), its
+metrics are in the `/metrics` of the gateway and go by OTLP, and the `OTEL_*` variables of the gateway's process
+apply. See [Operations](../data-gateway/Operations.md#opentelemetry).

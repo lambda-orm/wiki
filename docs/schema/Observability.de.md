@@ -51,8 +51,8 @@ Schema gibt es keinen Schlüssel dafür.
   **Trace-Regeln** sind Bedingungen auf die Anweisung (`entity`, `action`, `write`…) und auf ihr Ergebnis
   (`durationMs`, `rows`, `error`); ohne Regeln wird jede Anweisung als Trace aufgezeichnet, und mit Regeln entscheidet die erste
   zutreffende (`record: false` verwirft sie). Eine Entität kann statt der Regeln selbst entscheiden:
-  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition.md#entity). Ein
-  [`orm.executeStream`](../queries/Select.md#in-batches-executestream) ist ein Span, `lambdaorm.executeStream` (mit
+  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition.md#entity). Eine
+  [Leseoperation in Batches](../queries/Select.md#in-batches-executestream) (`dgw stream`) ist ein Span, `lambdaorm.executeStream` (mit
   `lambdaorm.rows`), von seinem Beginn bis zu seinem Ende, mit den Anweisungen seiner Batches darin.
 - **Metriken:** die Dauer von Operationen und Abfragen, zurückgegebene Zeilen, Verbindungen, Constraint-Verletzungen,
   Transaktionen, Stage-Befehle und Ladevorgänge des Schemas; per OTLP oder Prometheus.
@@ -61,9 +61,9 @@ Schema gibt es keinen Schlüssel dafür.
   hinterlassen ein Ereignis `schema.change` mit der DDL, die sie geschrieben haben, und wer sie ausgeführt hat; der
   obige `file`-Adapter speichert sie in `logs/changes.jsonl`.
 
-## Das SDK {#the-sdk}
+## Im Gateway {#the-sdk}
 
-Die OpenTelemetry-Pakete sind optionale Peer-Dependencies von `@lambdaorm/lib` und werden nur geladen, wenn die
-Konfiguration sie anfordert. Hat die Anwendung bereits ein OpenTelemetry-SDK registriert, verwendet λORM dieses
-(registrieren Sie es vor `orm.init`); andernfalls startet λORM eines pro Prozess und fährt es mit dem letzten
-`orm.end()` herunter.
+λORM läuft im [Data Gateway](../index.md), das OpenTelemetry eingebaut hat: Es muss nichts installiert werden. Seine
+Spans sind Kinder des Spans der Anfrage (`POST /{schema}/execute`, eine WebSocket-Nachricht, ein MCP-Aufruf), seine
+Metriken stehen im `/metrics` des Gateways und gehen per OTLP, und es gelten die `OTEL_*`-Variablen des Prozesses des
+Gateways. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).
