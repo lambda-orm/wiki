@@ -1,9 +1,11 @@
-# CQRS
+# CQRS {#cqrs}
 
 [CQRS (Command Query Responsibility Segregation)](https://microservices.io/patterns/data/cqrs.html) separates the
-model used to write data from the model used to read it. With λORM it is a matter of configuration.
+model used to write data from the model used to read it. With λORM it is a matter of configuration: a stage whose
+sources say which actions they take. The Data Gateway serves it as any other schema; the application only chooses the
+stage of its queries.
 
-## Schema
+## Schema {#schema}
 
 This schema defines three stages for the same domain:
 
@@ -12,11 +14,11 @@ This schema defines three stages for the same domain:
 - `cqrs`: data is read from the `Insights` source but written to the `Catalog`, `Crm` and `Ordering` sources.
 
 To keep `Insights` in step with `Catalog`, `Crm` and `Ordering`, a [listener](../schema/SchemaExample-Listener.md) runs
-after each insert, bulk insert, update or delete on the `default` and `cqrs` stages, and applies the same operation on
-the `insights` stage.
+after each insert, upsert, update or delete on the `default` and `cqrs` stages, and applies the same operation on the
+`insights` stage. The gateway runs the listener inside the write that fires it.
 
 ```yaml
-domain:  
+domain:
   entities:
   - name: Categories
   - name: Customers
@@ -29,22 +31,22 @@ infrastructure:
   - name: mongoDb
     extends: default
   sources:
-  - name: Catalog      
-    dialect: MySQL
+  - name: Catalog
+    dialect: MariaDB
     mapping: default
-    connection: ${CNN_MYSQL}      
-  - name: Crm    
+    connection: ${CNN_MARIADB}
+  - name: Crm
     dialect: PostgreSQL
     mapping: default
     connection: ${CNN_POSTGRES}
   - name: Ordering
     dialect: MongoDB
-    mapping: mongoDb      
+    mapping: mongoDb
     connection: ${CNN_MONGODB}
-  - name: Insights    
+  - name: Insights
     dialect: PostgreSQL
     mapping: default
-    connection: ${CNN_INSIGHTS}         
+    connection: ${CNN_INSIGHTS}
   stages:
   - name: default
     sources:
@@ -73,127 +75,64 @@ application:
       content:
         - name: syncInsights
           type: listener
-          on: [insert, update, delete]
-          condition: options.stage.in("default","cqrs")
-          after: orm.execute(query,data,{stage:"insights"})        
+          on: [insert, upsert, update, delete]
+          condition: options.stage.in(["default", "cqrs"])
+          after: 'orm.execute(query, data, { stage: "insights" })'
 ```
 
-## Query
+## Query {#query}
 
-This time the query is run on a [Data Gateway](../data-gateway/index.md) that serves this schema, through its
-[REST API](../data-gateway/Rest.md#execute):
+The stage is an option of the query: `--stage` in `dgw`, `options.stage` in REST and in the clients. Without it, the
+query runs on the first stage, `default`.
 
 ```sh
-curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "data": {"customerId": "CENTC"}, "options": {"stage": "default"}}'
+dgw execute "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)" --var customerId=HANAR --stage cqrs
 ```
-
-## Result
-
-```json
-[
-  {
-    "id": 12,
-    "customerId": "CENTC",
-    "orderDate": "1996-07-18T00:00:00.000+02:00",
-    "details": [
-      {
-        "subTotal": 80,
-        "product": {
-          "name": "Sir Rodney's Scones"
-        }
-      },
-      {
-        "subTotal": 20.8,
-        "product": {
-          "name": "Gravad lax"
-        }
-      }
-    ],
-    "customer": {
-      "name": "Centro comercial Moctezuma"
-    }
-  }
-]
-```
-
-## Query plan on the default stage
-
-On the `default` stage, the data comes from different sources, according to the configuration of the stage:
 
 ```sh
-curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "options": {"stage": "default"}}'
+curl -s -X POST http://localhost:9291/lab/execute -H "Content-Type: application/json" -H "X-Api-Key: $LAB_API_KEY" \
+  -d '{"query": "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)", "data": {"customerId": "HANAR"}, "options": {"stage": "cqrs"}}'
 ```
 
-Result:
+In Node.js, the stage of one query, or of every query of the connection:
 
-```json
-{
-  "entity": "Orders",
-  "dialect": "MongoDB",
-  "source": "Ordering",
-  "sentence": "[{ \"$match\" : { \"CustomerID\":{{customerId}} } }, { \"$project\" :{ \"_id\": 0 , \"id\":\"$_id\", \"customerId\":\"$CustomerID\", \"orderDate\":\"$OrderDate\", \"__id\":\"$_id\", \"__customerId\":\"$CustomerID\" ,\"details\": { \"$map\":{ \"input\": \"$\\\"Order Details\\\"\", \"in\": { \"subTotal\":{ \"$multiply\" :[\"$$this.Quantity\",\"$$this.UnitPrice\"] }, \"__productId\":\"$$this.ProductID\", \"LambdaOrmParentId\":\"$$this.OrderID\" } }} }} , { \"$sort\" :{ \"OrderDate\":1 } } , { \"$skip\" : 0 }, { \"$limit\" : 1 } , { \"$project\": { \"_id\": 0 } }]",
-  "children": [
-    {
-      "entity": "Orders.details",
-      "dialect": "MongoDB",
-      "source": "Ordering",
-      "children": [
-        {
-          "entity": "Products",
-          "dialect": "MySQL",
-          "source": "Catalog",
-          "sentence": "SELECT p.ProductName AS name, p.ProductID AS LambdaOrmParentId FROM Products p  WHERE  p.ProductID IN (?) "
-        }
-      ]
-    },
-    {
-      "entity": "Customers",
-      "dialect": "PostgreSQL",
-      "source": "Crm",
-      "sentence": "SELECT c.CompanyName AS \"name\", c.CustomerID AS \"LambdaOrmParentId\" FROM Customers c  WHERE  c.CustomerID IN ($1) "
-    }
-  ]
-}
+```typescript
+const orders = await gateway.execute(query, { customerId: 'HANAR' }, { stage: 'cqrs' })
+const cqrs = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY, stage: 'cqrs' })
 ```
 
-## Query plan on the cqrs stage
+In Java:
 
-On the `cqrs` stage, a select reads all the data from a single source, `Insights`, according to the configuration of
-the stage. An insert, update or delete is executed on the corresponding source (`Catalog`, `Crm` or `Ordering`).
+```java
+JsonNode orders = gateway.execute(query, Map.of("customerId", "HANAR"), new QueryOptions().stage("cqrs"));
+```
+
+The other clients have the same option: see [Clients](../clients/index.md#options).
+
+## Where reads and writes go {#plan}
+
+`dgw plan` shows it without running the query:
 
 ```sh
-curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "options": {"stage": "cqrs"}}'
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)"
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)" --stage cqrs
+dgw plan "Orders.bulkInsert().include(p => p.details)" --stage cqrs
 ```
 
-Result:
+- On `default`, the read goes to three databases: the orders to MongoDB (`Ordering`), the customers to PostgreSQL (`Crm`).
+- On `cqrs`, the same read goes to a single database, `Insights`.
+- On `cqrs`, a write goes to the source of its entity (`Ordering` for the orders), and the listener writes it on
+  `insights` too.
 
-```json
-{
-  "entity": "Orders",
-  "dialect": "PostgreSQL",
-  "source": "Insights",
-  "sentence": "SELECT o.OrderID AS \"id\", o.CustomerID AS \"customerId\", o.OrderDate AS \"orderDate\", o.OrderID AS \"__id\", o.CustomerID AS \"__customerId\" FROM Orders o  WHERE o.CustomerID = $1 ORDER BY o.OrderDate asc  OFFSET 0 LIMIT 1 ",
-  "children": [
-    {
-      "entity": "Orders.details",
-      "dialect": "PostgreSQL",
-      "source": "Insights",
-      "sentence": "SELECT (o1.Quantity * o1.UnitPrice) AS \"subTotal\", o1.ProductID AS \"__productId\", o1.OrderID AS \"LambdaOrmParentId\" FROM \"Order Details\" o1  WHERE  o1.OrderID IN ($1) ",
-      "children": [
-        {
-          "entity": "Products",
-          "dialect": "PostgreSQL",
-          "source": "Insights",
-          "sentence": "SELECT p.ProductName AS \"name\", p.ProductID AS \"LambdaOrmParentId\" FROM Products p  WHERE  p.ProductID IN ($1) "
-        }
-      ]
-    },
-    {
-      "entity": "Customers",
-      "dialect": "PostgreSQL",
-      "source": "Insights",
-      "sentence": "SELECT c.CompanyName AS \"name\", c.CustomerID AS \"LambdaOrmParentId\" FROM Customers c  WHERE  c.CustomerID IN ($1) "
-    }
-  ]
-}
+Both stages give the same result.
+
+```sh
+dgw execute "Categories.insert()" -d '{"name": "Lab"}' --stage cqrs           # written in Catalog, and by the listener in Insights
+dgw execute "Categories.filter(p => p.name == name)" --var name=Lab --stage cqrs   # read from Insights
 ```
+
+## Labs {#labs}
+
+- [cli/08-northwind-cqrs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs): this
+  schema on MariaDB, PostgreSQL, MongoDB and a PostgreSQL for `insights`, with `dgw`.
+- [CQRS with Kafka](CqrsKafka.md): the synchronization through a queue.
