@@ -51,11 +51,12 @@ domain:
 
 ## Orm functions
 
-These functions call the methods of the `Orm` class, so an expression can run or inspect another query.
+With these functions an expression of the schema (a script, a listener, a task) runs or inspects another query, in the gateway and in its transaction.
 
 | Function                                             | Description                              |
 |------------------------------------------------------|------------------------------------------|
 | orm.execute(query:string,data:any,options:any):any   | Executes a query and returns the result. |
+| orm.executeQuery(name:string,data:any,options:any):any | Executes a query or a script of the application by its name. |
 | orm.plan(query:string,options:any):any               | Returns the execution plan of a query.   |
 | orm.metadata(query:string,options:any):any           | Returns the metadata of a query.         |
 | orm.model(query:string,options:any):any              | Returns the model of a query.            |

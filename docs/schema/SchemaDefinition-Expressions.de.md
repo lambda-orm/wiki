@@ -51,11 +51,12 @@ domain:
 
 ## Orm-Funktionen {#orm-functions}
 
-Diese Funktionen rufen die Methoden der Klasse `Orm` auf, sodass ein Ausdruck eine andere Abfrage ausführen oder untersuchen kann.
+Mit diesen Funktionen führt ein Ausdruck des Schemas (ein Skript, ein Listener, eine Task) eine andere Abfrage aus oder untersucht sie, im Gateway und in seiner Transaktion.
 
 | Funktion                                             | Beschreibung                             |
 |------------------------------------------------------|------------------------------------------|
 | orm.execute(query:string,data:any,options:any):any   | Führt eine Abfrage aus und gibt das Ergebnis zurück. |
+| orm.executeQuery(name:string,data:any,options:any):any | Führt eine Abfrage oder ein Skript der Anwendung über seinen Namen aus. |
 | orm.plan(query:string,options:any):any               | Gibt den Ausführungsplan einer Abfrage zurück. |
 | orm.metadata(query:string,options:any):any           | Gibt die Metadaten einer Abfrage zurück. |
 | orm.model(query:string,options:any):any              | Gibt das Modell einer Abfrage zurück.    |

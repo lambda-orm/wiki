@@ -51,11 +51,12 @@ domain:
 
 ## Funções do Orm {#orm-functions}
 
-Essas funções chamam os métodos da classe `Orm`, de modo que uma expressão pode executar ou inspecionar outra consulta.
+Com essas funções uma expressão do esquema (um script, um listener, uma tarefa) executa ou inspeciona outra consulta, no gateway e na sua transação.
 
 | Função                                               | Descrição                                |
 |------------------------------------------------------|------------------------------------------|
 | orm.execute(query:string,data:any,options:any):any   | Executa uma consulta e retorna o resultado. |
+| orm.executeQuery(name:string,data:any,options:any):any | Executa uma consulta ou um script da aplicação pelo seu nome. |
 | orm.plan(query:string,options:any):any               | Retorna o plano de execução de uma consulta. |
 | orm.metadata(query:string,options:any):any           | Retorna os metadados de uma consulta.    |
 | orm.model(query:string,options:any):any              | Retorna o modelo de uma consulta.        |
