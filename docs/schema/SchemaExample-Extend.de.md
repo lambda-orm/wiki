@@ -102,7 +102,7 @@ domain:
         - { name: location, target: areas }
 ```
 
-Im vervollständigten Schema (`orm.state.getSchemaDomain()`) behält `Areas` sein `extends`, die geerbten Eigenschaften
+Im vervollständigten Schema (`dgw schema domain`) behält `Areas` sein `extends`, die geerbten Eigenschaften
 kommen zuerst, jede geerbte Eigenschaft und Beziehung sagt, woher sie kommt, und die Beziehung `location` behält das
 `weak` von `Located`. Die abstrakten Entitäten bleiben in `domain.abstracts` (gekürzt):
 

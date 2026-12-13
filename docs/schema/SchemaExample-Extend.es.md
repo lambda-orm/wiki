@@ -102,7 +102,7 @@ domain:
         - { name: location, target: areas }
 ```
 
-En el schema completado (`orm.state.getSchemaDomain()`), `Areas` conserva su `extends`, las propiedades heredadas van
+En el schema completado (`dgw schema domain`), `Areas` conserva su `extends`, las propiedades heredadas van
 primero, cada propiedad y relación heredada dice de dónde viene, y la relación `location` conserva el `weak` de
 `Located`. Las entidades abstractas quedan en `domain.abstracts` (resumido):
 

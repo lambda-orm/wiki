@@ -39,8 +39,8 @@ infrastructure:
         - { name: db }
 ```
 
-Los paquetes `@grpc/grpc-js` y `@grpc/proto-loader` los instala quien usa una fuente `Grpc`, como el driver de una base
-de datos (`npm install @grpc/grpc-js @grpc/proto-loader`); sin ellos, el error lo indica.
+El cliente de gRPC viene incorporado en el gateway: los archivos `.proto` se compilan cuando la fuente se conecta, y no
+hay nada que instalar.
 
 ## Los métodos de una entidad {#the-methods-of-an-entity}
 
