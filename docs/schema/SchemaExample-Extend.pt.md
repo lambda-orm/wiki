@@ -213,4 +213,4 @@ infrastructure:
 
 ## Laboratórios {#labs}
 
-- [CLI - estender o modelo](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)
+- [CLI - estender o modelo](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/02-extend-model)

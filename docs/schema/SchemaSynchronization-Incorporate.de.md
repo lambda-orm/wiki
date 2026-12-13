@@ -52,7 +52,7 @@ ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (country
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
 
-Siehe das [CLI-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/13-incorporate).
+Siehe das [CLI-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/13-incorporate).
 
 ## Node {#node}
 
@@ -81,4 +81,4 @@ Als Ergebnis:
 - Die Datenbanken des Stages werden mit dem neuen Schema aktualisiert.
 - Die Daten werden in die Datenbanken importiert.
 
-Siehe das [Node-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/13-incorporate).
+Siehe das [Node-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate).

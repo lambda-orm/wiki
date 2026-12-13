@@ -100,4 +100,4 @@ CNN_POSTGRES={"host":"0.0.0.0","port":5433,"user":"test","password":"test","data
 
 ## Labs
 
-- [CLI - two stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/03-two-stages)
+- [CLI - two stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/03-two-stages)

@@ -321,4 +321,4 @@ application:
 
 ## Labs {#labs}
 
-- [CLI – northwind cqrs](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs)
+- [CLI – northwind cqrs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs)

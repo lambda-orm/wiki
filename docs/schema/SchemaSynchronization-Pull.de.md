@@ -127,7 +127,7 @@ CREATE INDEX Suppliers_postalCode ON Suppliers (PostalCode);
 ALTER TABLE Territories ADD CONSTRAINT Territories_region_FK FOREIGN KEY (RegionID) REFERENCES Region (RegionID);
 ```
 
-Siehe das [CLI-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/11-pull).
+Siehe das [CLI-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/11-pull).
 
 ## Node {#node}
 
@@ -148,4 +148,4 @@ import { Orm } from '@lambdaorm/lib'
 })()
 ```
 
-Siehe das [Node-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/11-pull).
+Siehe das [Node-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/11-pull).

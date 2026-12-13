@@ -79,7 +79,7 @@ application:
           after: orm.execute(query,data,{stage:"insights"})
 ```
 
-Siehe das [CLI-Lab „northwind CQRS“](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs).
+Siehe das [CLI-Lab „northwind CQRS“](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs).
 
 ## Maskierungsfunktionen {#mask-functions}
 

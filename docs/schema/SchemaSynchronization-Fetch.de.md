@@ -73,7 +73,7 @@ lambdaorm fetch -s default -o yaml
 lambdaorm fetch -s default || echo "the database differs from the model"
 ```
 
-Siehe das [CLI-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/10-fetch).
+Siehe das [CLI-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/10-fetch).
 
 ## Read {#read}
 
@@ -143,4 +143,4 @@ import { Orm } from '@lambdaorm/lib'
 })()
 ```
 
-Siehe das [Node-Lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/10-fetch).
+Siehe das [Node-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/10-fetch).

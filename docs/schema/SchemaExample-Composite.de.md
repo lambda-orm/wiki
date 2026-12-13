@@ -273,7 +273,7 @@ CNN_MONGODB={"url":"mongodb://test:test@localhost:27017","database":"test"}
 
 **Lab:**
 
-- [CLI – northwind multiples datasources](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [CLI – northwind multiples datasources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
 
 ## Komposit-Entität in verschiedenen Quellen {#composite-entity-in-different-sources}
 
@@ -666,6 +666,6 @@ Ergebnis:
 
 ## Labs {#labs}
 
-- [CLI – northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/05-northwind)
-- [CLI – northwind multiples datasources](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-- [CLI – northwind multiples stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/07-northwind-multiples-stages)
+- [CLI – northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind)
+- [CLI – northwind multiples datasources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [CLI – northwind multiples stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/07-northwind-multiples-stages)

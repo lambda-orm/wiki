@@ -57,7 +57,7 @@ ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (country
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
 
-See the [CLI lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/12-introspect).
+See the [CLI lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/12-introspect).
 
 ## Node
 
@@ -94,4 +94,4 @@ const preview = await orm.stage.introspect(data, 'countries', { stage: 'default'
 console.log(preview.queries.map(p => p.sentence))
 ```
 
-See the [Node lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/12-introspect).
+See the [Node lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect).

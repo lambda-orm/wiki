@@ -1,6 +1,6 @@
 # Push {#push}
 
-Esta página explica o push, que atualiza as fontes (bancos de dados) de um stage com o esquema: como ele funciona, o comando da CLI `lambdaorm push` e o método `orm.stage.push()`.
+Esta página explica o push, que atualiza as fontes (bancos de dados) de um stage com o esquema: como ele funciona, e como rodá-lo com `dgw push`, a partir da IDE ou de uma aplicação.
 Execute-o depois de alterar o domínio ou os mapeamentos, para que os bancos de dados recebam as novas tabelas e colunas.
 
 ## Como o push funciona {#how-push-works}
@@ -13,7 +13,7 @@ O push lê os bancos de dados do stage (como faz o [fetch](SchemaSynchronization
 - **O push nunca remove** nada que exista apenas no banco de dados (tabelas, colunas). O `fetch` o informa, para que possa ser removido à mão se necessário.
 - Os tipos das colunas seguem os tipos das propriedades e o `dbType` do mapeamento da propriedade. Veja [Tipos de propriedade](SchemaDefinition.md#property-types).
 - Cada entidade vai para a fonte escolhida pelas regras do stage; uma fonte sem condição recebe apenas as entidades que nenhuma outra fonte recebeu.
-- Com `sources` ou `entities` (nas opções de Node), o push altera só essa parte do stage, e grava em `orm_state` só as
+- Com `--source` ou `--entities`, o push altera só essa parte do stage, e grava em `orm_state` só as
   suas entidades; a migração é registrada com a sua fonte. As chaves estrangeiras de uma entidade para uma tabela fora
   do escopo só são criadas quando o banco de dados tem essa tabela. Veja [Algumas fontes ou entidades](SchemaSynchronization.md#some-sources-or-entities).
 - **Uma alteração que pode perder dados interrompe o push**: alterar uma coluna para um tipo que não é mais amplo (`decimal` para `integer`, texto para data) ou para um texto mais curto (`string(50)` para `string(20)`). O push lista essas alterações e falha com um `DestructiveChangeError`; `--allow-destructive` as aplica. Tornar um tipo ou um comprimento mais amplo não é destrutivo. Veja [Migrações](SchemaSynchronization-Migrations.md).
@@ -24,23 +24,28 @@ A pasta `orm_state` continua sendo gravada, como registro do que foi aplicado.
 
 Renomear uma tabela não é suportado.
 
-## CLI {#cli}
+## dgw {#dgw}
 
-Aplicar as alterações:
+O gateway roda o push no workspace do esquema, como um job da sua porta de
+[management](../data-gateway/Admin.md#the-commands), e mostra antes as suas sentenças (a prévia). Aplicar as
+mudanças:
 
 ```sh
-lambdaorm push
+dgw push
 ```
 
 | Opção | Descrição |
 |--------|-------------|
-| `-w`, `--workspace` | Pasta do projeto (padrão: a pasta atual). |
-| `-s`, `--stage` | Nome do stage (padrão: o primeiro stage). |
-| `-e`, `--envfile` | Arquivo de variáveis de ambiente a ser lido. |
-| `-o`, `--output` | Gera o DDL sem aplicá-lo (veja abaixo). |
-| `-f`, `--force` | Quando uma sentença falha, continua com as seguintes. |
-| `--allow-destructive` | Aplica também as alterações que podem perder dados. |
-| `--seed` | Depois do push, insere os dados com os quais o stage começa (veja [Seed](SchemaSynchronization-Seed.md)). |
+| `--stage` | Nome do stage (padrão: o stage padrão do papel). |
+| `--source` | Só esta fonte do stage. |
+| `--entities` | Só estas entidades (ou tabelas do banco de dados), separadas por vírgulas. |
+| `--allow-destructive` | Aplica também as mudanças que podem perder dados (a ação `destructive`). |
+| `--dry-run` | Mostra as sentenças e não aplica nada (veja abaixo). |
+| `--yes`, `-y` | Aplica-as sem perguntar (um pipeline). |
+| `--wait` | Se o esquema estiver rodando outro comando, espera que ele termine. |
+
+Para inserir os dados com que o stage começa, rode `dgw seed` depois do push (veja
+[Seed](SchemaSynchronization-Seed.md)). Na [IDE](../ide/Sources.md#push), **push…** mostra a mesma prévia.
 
 Exemplo do DDL gerado em um banco de dados vazio:
 
@@ -61,22 +66,16 @@ ALTER TABLE categories RENAME COLUMN icon TO icon_name;
 
 ### Gerar o DDL sem aplicá-lo {#generate-the-ddl-without-applying-it}
 
-Com `-o`, o push gera o DDL, mas não o aplica.
-
-- `-o` sozinho imprime as sentenças de cada fonte.
-- `-o <dir>` grava um script por fonte que muda, chamado `<stage>.<source>.sql`. Fontes sem alterações não geram arquivo, e um banco de dados sincronizado com o modelo não gera nenhum arquivo.
+Com `--dry-run`, o push mostra o DDL de cada fonte, mas não o aplica. Um banco de dados em sincronia com o modelo não
+dá sentenças.
 
 ```sh
-lambdaorm push -s default -o migrations
+dgw push --stage default --dry-run            # the preview: the sentences of each source
+dgw push --stage default --dry-run -o json    # the same, as JSON
 ```
 
-```sh
-migrations
-├── default.catalog.sql
-└── default.accounts.sql
-```
-
-Os nomes são determinísticos, então os scripts podem ser renomeados como migrações versionadas e aplicados pelo seu próprio processo de deploy.
+O dgw não grava as sentenças em arquivos: para aplicá-las com o seu próprio processo de deploy, pegue-as do JSON. O
+próprio gateway registra o que cada push aplicou, em `orm_state`.
 
 ### Arquivos em orm_state {#files-in-orm_state}
 
@@ -96,32 +95,35 @@ Quando o push aplica as alterações, ele as registra na pasta `orm_state`:
 
 Laboratórios:
 
-- [Simples](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/01-simple)
-- [Dois stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/03-two-stages)
-- [Northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/05-northwind)
-- [Northwind com múltiplas fontes](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-- [Northwind CQRS](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs)
+- [Simples](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/01-simple)
+- [Dois stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/03-two-stages)
+- [Northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind)
+- [Northwind com múltiplas fontes](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [Northwind CQRS](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs)
 
-## Node {#node}
+## A partir de uma aplicação {#from-an-application}
 
-`orm.stage.push()` retorna uma ação que pode fornecer as sentenças sem aplicá-las, ou aplicá-las:
+O [cliente de Node](../clients/Node.md) tem também o management do gateway (`createAdmin`): uma prévia dá as
+sentenças sem aplicá-las, e `command` as aplica:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+
 (async () => {
-	const orm = new Orm()
+	// the management port of the gateway, with a session opened with the API key
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		// the sentences, without applying them
-		const sentences = await orm.stage.push({ stage: 'default' }).sentence()
-		// the sentences grouped by source: [{ source: 'accounts', sentences: ['ALTER TABLE accounts ADD phone VARCHAR(32)'] }]
-		const bySource = await orm.stage.push({ stage: 'default' }).sentencesBySource()
+		// the sentences, by source, without applying them
+		const preview = await admin.preview('lab', 'push', { stage: 'default' })
+		console.log(JSON.stringify(preview.sentences, null, 2))
 		// apply them ({ stage: 'default', allowDestructive: true } also applies the changes that can lose data)
-		await orm.stage.push({ stage: 'default' }).execute()
-		// only part of the stage: some sources or some entities
-		await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+		const job = await admin.command('lab', 'push', { stage: 'default' })
+		console.log(job.status)
+		// only part of the stage: one source or some entities
+		await admin.command('lab', 'push', { stage: 'default', source: 'sales' })
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
