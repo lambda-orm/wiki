@@ -30,7 +30,7 @@ que deben ser los de la consulta y toman sus tipos. Sin namespace, o sin signatu
 
 ## Generar los tipos {#generating-the-types}
 
-[`lambdaorm build`](../cli/Commands/Build.md) escribe `queries.ts` en la ruta del dominio (por defecto `src/domain`),
+[`lambdaorm build`](../clients/Cli.md) escribe `queries.ts` en la ruta del dominio (por defecto `src/domain`),
 junto a `model.ts`. λORM gestiona el archivo y lo reescribe en cada build; con `--view`, los tipos son los que ve la
 [vista](../schema/Views.md) (o su [rol](../schema/Roles.md)).
 
@@ -80,12 +80,12 @@ Cómo se construyen los tipos:
 
 `lambdaorm build` escribe `queries.ts` solo para la librería: `-l client-node`, que lo escribía para `@lambdaorm/client`,
 se eliminó en @lambdaorm/cli 3.0.0. Con un [Data Gateway](../data-gateway/index.md), el
-[cliente de Node](../data-gateway/ClientNode.md) da el modelo del resultado de una consulta con `model(query)`, compilada
+[cliente de Node](../clients/Node.md) da el modelo del resultado de una consulta con `model(query)`, compilada
 por el gateway con la vista de quien llama, y `execute<T>(query, data)` da el resultado con el tipo que se declara.
 
 ## De dónde vienen los tipos {#where-the-types-come-from}
 
-Los tipos vienen de `orm.model(query)` (también [`lambdaorm model`](../cli/Commands/Model.md)), que describe el
+Los tipos vienen de `orm.model(query)` (también [`lambdaorm model`](../clients/Cli.md)), que describe el
 resultado de una consulta: de cada campo su `name` y su `type`, si siempre tiene valor (`required`), su `enum`, y los
 campos de los includes en `children` (el tipo de una lista termina en `[]`). Los parámetros vienen de
 `orm.parameters(query)`. Ver [Metadatos de consultas](../queries/Metadata.md).

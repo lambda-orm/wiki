@@ -13,7 +13,7 @@ Esses métodos não acessam o banco de dados, por isso as conexões não são ne
 | `orm.plan(query, options?)` | Como a consulta é executada: o dialeto, a fonte e a sentença de cada parte. `options.stage` seleciona o stage. |
 | `orm.normalize(query)` | A consulta em sua forma completa, por exemplo com as propriedades de `map` explicitadas. |
 
-A consulta pode ser uma função lambda ou uma string. As mesmas informações estão disponíveis na [CLI](../cli/index.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) e no [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
+A consulta pode ser uma função lambda ou uma string. As mesmas informações estão disponíveis na [CLI](../clients/Cli.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) e no [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
 
 ## Exemplo {#example}
 

@@ -51,4 +51,4 @@ funciona no MongoDB; as versões que ele desfaz são marcadas como `undone`. Sem
 o informa; o `push` continua gravando os arquivos `V` e `U` e interrompendo as mudanças destrutivas.
 
 No Node, `orm.stage.migrate(version, { stage })` volta a uma versão, e `orm.stage.migrations` lê o histórico.
-Veja também o [comando migrate](../cli/Commands/Migrate.md).
+Veja também o [comando migrate](../clients/Cli.md).

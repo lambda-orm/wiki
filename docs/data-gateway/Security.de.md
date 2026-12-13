@@ -158,7 +158,7 @@ authentication:
   geschrieben.
 - **Nichts überdauert das Token:** Eine Sitzung von `management` endet bei seinem `exp`; eine WebSocket- oder
   MCP-WebSocket-Verbindung wird mit dem Code `4401` geschlossen.
-- Der [Node-Client](Clients.md) nimmt das Token als Funktion, um es zu erneuern; die [IDE](../ide/Connections.md) nimmt
+- Der [Node-Client](../clients/index.md) nimmt das Token als Funktion, um es zu erneuern; die [IDE](../ide/Connections.md) nimmt
   es als Bearer-Token.
 
 ## Die Rollen eines Schemas {#roles}
@@ -295,7 +295,7 @@ orm:
             ttl: 60          # Sekunden, die seine Antwort aufbewahrt wird (standardmäßig 60; 0, nicht aufbewahrt)
 ```
 
-- Der Client sendet ihn in `options.context.locationId`, gleich auf jedem Transport und in den [Clients](Clients.md).
+- Der Client sendet ihn in `options.context.locationId`, gleich auf jedem Transport und in den [Clients](../clients/index.md).
 - Alles andere von `options.context` wird verworfen, und ein deklarierter Schlüssel, den die Identität schon mitbringt,
   behält den der Identität.
 - `query` ist ein Ausdruck von λORM mit `value` (was der Client gesendet hat) und `context` (dem der Identität),

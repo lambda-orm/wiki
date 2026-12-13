@@ -62,7 +62,7 @@ const products = await orm.execute(
 
 ### Linha de comando {#command-line}
 
-O comando `lambdaorm`, [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli). Veja [CLI](cli/index.md).
+O comando `lambdaorm`, [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli). Veja [CLI](clients/Cli.md).
 
 ```sh
 lambdaorm execute -q "Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])" -d '{"minPrice": 50}'
@@ -89,8 +89,8 @@ products = requests.post("http://gateway:8080/northwind/execute", headers={"X-Ap
 ### Cliente Node.js {#nodejs-client}
 
 [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node): uma só API sobre os transportes
-REST, WebSocket e MCP de um Data Gateway, escolhido pelo esquema da URL. Veja [o cliente Node](data-gateway/ClientNode.md)
-e [Clientes](data-gateway/Clients.md).
+REST, WebSocket e MCP de um Data Gateway, escolhido pelo esquema da URL. Veja [o cliente Node](clients/Node.md)
+e [Clientes](clients/index.md).
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -270,7 +270,7 @@ a IDE, MCP e WebSocket.
   `introspect` e `incorporate`, com [migrações](schema/SchemaSynchronization-Migrations.md) que podem ser desfeitas e
   [dados iniciais](schema/SchemaSynchronization-Seed.md).
 - **[Repositórios](usage/Repository.md)** e um modelo tipado gerado a partir do esquema
-  ([`lambdaorm build`](cli/Commands/Build.md)).
+  ([`lambdaorm build`](clients/Cli.md)).
 - **[Listeners](schema/SchemaExample-Listener.md), restrições, valores padrão e propriedades calculadas**, escritos na
   mesma linguagem de expressões.
 - **[Observabilidade](schema/Observability.md):** logs, métricas e traces com OpenTelemetry.
@@ -282,12 +282,12 @@ Veja todas as [funcionalidades](Features.md).
 | Projeto | Publicado como | O que é |
 | --- | --- | --- |
 | [Biblioteca](usage/Usage.md) | [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib) | o ORM: executa as consultas nos bancos de dados |
-| [CLI](cli/index.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | o comando `lambdaorm`: projetos, sincronização, importação / exportação, consultas, scripts |
+| [CLI](clients/Cli.md) | [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | o comando `lambdaorm`: projetos, sincronização, importação / exportação, consultas, scripts |
 | [Data Gateway](data-gateway/index.md) | Docker [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) | os esquemas via REST, MCP e WebSocket |
 | [IDE do Data Gateway](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [desktop: Linux, Windows, macOS](ide/Download.md) | a IDE dos gateways: conexões, explorador, consultas, diagramas, administração |
-| [Cliente Node.js](data-gateway/ClientNode.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | o cliente de um Data Gateway: REST, WebSocket e MCP com uma só API |
-| [Clientes Go, Rust, C#, Java](data-gateway/Clients.md) | o proxy do Go, crates.io, NuGet, Maven Central ([Downloads](Downloads.md#clients)) | o mesmo cliente em cada linguagem |
-| [dgw](data-gateway/Cli.md) | [binários para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | a linha de comando de um Data Gateway: terminais, scripts e pipelines |
+| [Cliente Node.js](clients/Node.md) | [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | o cliente de um Data Gateway: REST, WebSocket e MCP com uma só API |
+| [Clientes Go, Rust, C#, Java](clients/index.md) | o proxy do Go, crates.io, NuGet, Maven Central ([Downloads](Downloads.md#clients)) | o mesmo cliente em cada linguagem |
+| [dgw](clients/Cli.md) | [binários para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | a linha de comando de um Data Gateway: terminais, scripts e pipelines |
 | [Componentes de UI](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | componentes React: o editor de consultas, os resultados, o explorador e os diagramas |
 | [Base](https://www.npmjs.com/package/@lambdaorm/base) | [`@lambdaorm/base`](https://www.npmjs.com/package/@lambdaorm/base) | os contratos compartilhados pela biblioteca, a CLI e o cliente Node |
 | [3xpr](https://www.npmjs.com/package/3xpr) | [`3xpr`](https://www.npmjs.com/package/3xpr) | o mecanismo de expressões sobre o qual as consultas, os scripts e as regras do esquema são construídos |
@@ -307,7 +307,7 @@ Tudo o que se instala ou se baixa, numa só página: [Downloads](Downloads.md). 
 | Eu quero… | Comece aqui |
 | --- | --- |
 | consultar os meus bancos de dados a partir de Node.js / TypeScript | [Uso](usage/Usage.md) |
-| criar um projeto, sincronizar os bancos de dados, importar dados | [CLI](cli/index.md) |
+| criar um projeto, sincronizar os bancos de dados, importar dados | [CLI](clients/Cli.md) |
 | dar acesso aos meus dados a aplicações em qualquer linguagem, ou a agentes de IA | [Data Gateway: primeiros passos](data-gateway/GettingStarted.md) |
 | aprender a linguagem de consulta | [Linguagem de consulta](queries/Query-Language.md) |
 | definir o domínio, as fontes e os stages | [Esquema](schema/Schema.md) |
@@ -335,11 +335,11 @@ Tudo o que se instala ou se baixa, numa só página: [Downloads](Downloads.md). 
   [migrações](schema/SchemaSynchronization-Migrations.md) | [seed](schema/SchemaSynchronization-Seed.md)
 - **Uso:** [uso](usage/Usage.md) | [repositório](usage/Repository.md) | [transações](usage/Transaction.md) |
   [scripts](usage/Script.md) | [mudanças dos dados](usage/DataEvents.md) | [consultas tipadas](usage/TypedQueries.md)
-- **CLI:** [comandos](cli/index.md) | [init](cli/Commands/Init.md) | [build](cli/Commands/Build.md) |
-  [push](cli/Commands/Push.md) | [execute](cli/Commands/Execute.md) | [script](cli/Commands/Script.md)
+- **CLI:** [comandos](clients/Cli.md) | [init](clients/Cli.md) | [build](clients/Cli.md) |
+  [push](clients/Cli.md) | [execute](clients/Cli.md) | [script](clients/Cli.md)
 - **Data Gateway:** [visão geral](data-gateway/index.md) | [primeiros passos](data-gateway/GettingStarted.md) |
   [REST](data-gateway/Rest.md) | [WebSocket](data-gateway/WebSocket.md) | [MCP](data-gateway/Mcp.md) |
-  [segurança](data-gateway/Security.md) | [clientes](data-gateway/Clients.md) | [IDE](ide/index.md)
+  [segurança](data-gateway/Security.md) | [clientes](clients/index.md) | [IDE](ide/index.md)
 
 ## Comunidade {#community}
 

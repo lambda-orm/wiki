@@ -11,7 +11,7 @@ los mappings. Los esquemas completos están en los [labs](../labs/index.md).
 - [Varias fuentes](MultipleSources.md)
 - [CQRS](Cqrs.md)
 - [CQRS con Kafka](CqrsKafka.md)
-- [Cliente de Node.js](NodeClient.md)
+- [Cliente de Node.js](../clients/Node.md)
 
 ## Comprobar las conexiones {#checking-the-connections}
 

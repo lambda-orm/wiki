@@ -12,8 +12,8 @@ ohne ihre Positionen oder ein Saldo, der für eine nicht gespeicherte Bestellung
 
 [`orm.transaction(options, callback)`](Transaction.md) löst das in Node.js-Code. Ein Skript löst es **in einem einzigen
 Aufruf, der den gesamten Anwendungsfall enthält**, unabhängig davon, woher der Aufruf kommt: Node.js (`orm.executeScript`), das
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), der [Node-Client](../data-gateway/ClientNode.md) des Gateways (`@lambdaorm/data-gateway-client-node`) oder die
-[CLI](../cli/Commands/Script.md) (`lambdaorm script`). Ein Client in jeder beliebigen Sprache kann einen Anwendungsfall mit mehreren Lese-
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), der [Node-Client](../clients/Node.md) des Gateways (`@lambdaorm/data-gateway-client-node`) oder die
+[CLI](../clients/Cli.md) (`lambdaorm script`). Ein Client in jeder beliebigen Sprache kann einen Anwendungsfall mit mehreren Lese-
 und Schreibvorgängen in einer Transaktion ausführen, was ihm nicht möglich wäre, wenn er eine Abfrage pro Anfrage sendet.
 
 ## Funktionsumfang {#features}
@@ -64,7 +64,7 @@ denselben Verbindungen:
 
 Genau dafür ist ein Skript da: ein Anwendungsfall mit mehreren Lese- und Schreibvorgängen (eine Bestellung mit ihren Positionen, eine Bestandsbewegung, eine
 Überweisung), der **vollständig oder gar nicht** erfolgen muss, in einem einzigen Aufruf — auch über das
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), den Client oder die [CLI](../cli/Commands/Script.md),
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), den Client oder die [CLI](../clients/Cli.md),
 wo ein Client sonst nur eine Abfrage pro Anfrage senden und die vorherigen nicht rückgängig machen könnte.
 
 | Wenn das Skript … | Ergebnis |
@@ -498,7 +498,7 @@ const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name
   Transaktion, die immer zurückgerollt wird, sodass er die Daten nicht ändert (hier auf einem Stage, in dem der Kunde
   `c1` existiert). Die Ergebnisse werden in `<paths.state>/scripts-tests.json` gespeichert; ändert sich das Skript, ist
   es wieder gesperrt.
-- [`lambdaorm build`](../cli/Commands/Build.md) schreibt dafür eine typisierte Methode:
+- [`lambdaorm build`](../clients/Cli.md) schreibt dafür eine typisierte Methode:
   `new ShopQueries(orm).renameCustomer({ code, name })` liefert ein `Promise<number>`
   ([Typisierte Abfragen](TypedQueries.md)).
 

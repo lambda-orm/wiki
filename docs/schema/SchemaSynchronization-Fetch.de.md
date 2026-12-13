@@ -113,7 +113,7 @@ MySQL 0).
 lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
 ```
 
-Siehe den [Befehl read](../cli/Commands/Read.md).
+Siehe den [Befehl read](../clients/Cli.md).
 
 ## Node {#node}
 

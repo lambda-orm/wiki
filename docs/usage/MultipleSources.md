@@ -49,7 +49,7 @@ infrastructure:
 
 ## Query
 
-This time the query is run from the [CLI](../cli/Commands/Execute.md). The code does not change with the
+This time the query is run from the [CLI](../clients/Cli.md). The code does not change with the
 infrastructure, and the result is the same as in the previous case, although the data now comes from three databases.
 
 ```sh

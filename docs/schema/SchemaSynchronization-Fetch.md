@@ -110,7 +110,7 @@ fraction of a second: `timestamptz(3)` gives 3, PostgreSQL's `timestamp` 6, MySQ
 lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
 ```
 
-See the [read command](../cli/Commands/Read.md).
+See the [read command](../clients/Cli.md).
 
 ## Node
 

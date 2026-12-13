@@ -3,7 +3,7 @@
 **data-gateway** is the Data Gateway on **λORM written in Rust**
 ([lambdaorm-rust](https://github.com/lambda-orm/lambdaorm-rust): the crates `lambdaorm`, `lambdaorm-base`, `expr3`,
 `h3lp`) instead of `@lambdaorm/lib` on Node. It reads the same [configuration](Configuration.md), listens on the same
-ports and serves the same transports, so the [IDE](../ide/index.md) and every [client](Clients.md) (Node, Go, Rust, C#,
+ports and serves the same transports, so the [IDE](../ide/index.md) and every [client](../clients/index.md) (Node, Go, Rust, C#,
 Java, `dgw`) connect to either one without a change.
 
 **It is experimental.** Its image is [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), from

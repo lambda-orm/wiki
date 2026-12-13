@@ -4,7 +4,7 @@ A repository is associated with an entity and has methods to query and modify it
 
 ## Generating repositories
 
-The [`lambdaorm build`](../cli/Commands/Build.md) command generates the model (`model.ts`) and one repository per
+The [`lambdaorm build`](../clients/Cli.md) command generates the model (`model.ts`) and one repository per
 entity (`repository<Entity>.ts`) in the domain path of the project:
 
 ```sh

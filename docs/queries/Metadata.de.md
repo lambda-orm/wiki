@@ -13,7 +13,7 @@ Diese Methoden greifen nicht auf die Datenbank zu, daher werden keine Verbindung
 | `orm.plan(query, options?)` | Wie die Abfrage ausgeführt wird: Dialekt, Quelle und Anweisung jedes Teils. `options.stage` wählt den Stage aus. |
 | `orm.normalize(query)` | Die Abfrage in ihrer vollständigen Form, zum Beispiel mit explizit ausgeschriebenen Eigenschaften von `map`. |
 
-Die Abfrage kann eine Lambda-Funktion oder eine Zeichenkette sein. Dieselben Informationen stehen über die [CLI](../cli/index.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) und über das [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`) zur Verfügung.
+Die Abfrage kann eine Lambda-Funktion oder eine Zeichenkette sein. Dieselben Informationen stehen über die [CLI](../clients/Cli.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) und über das [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`) zur Verfügung.
 
 ## Beispiel {#example}
 

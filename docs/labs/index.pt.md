@@ -6,7 +6,7 @@ Os labs são exemplos completos e executáveis do λORM. A maioria deles está n
 ## Labs da CLI {#cli-labs}
 
 [Uso do λORM pela linha de comando](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli) com a
-[CLI](../cli/index.md).
+[CLI](../clients/Cli.md).
 
 ## Labs de Node.js {#nodejs-labs}
 

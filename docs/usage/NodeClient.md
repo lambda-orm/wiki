@@ -2,7 +2,7 @@
 
 ## Schema
 
-With the [Node client](../data-gateway/ClientNode.md) of the Data Gateway (`@lambdaorm/data-gateway-client-node`),
+With the [Node client](../clients/Node.md) of the Data Gateway (`@lambdaorm/data-gateway-client-node`),
 the application has no schema of its own: the domain, the sources and their connections belong to the schema served by
 the [Data Gateway](../data-gateway/index.md). There is no client project to create or build (`lambdaorm init -u <url>`
 and `lambdaorm build -l client-node` were removed in @lambdaorm/cli 3.0.0, with `@lambdaorm/client`); the client is

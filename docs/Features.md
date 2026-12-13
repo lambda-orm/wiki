@@ -104,7 +104,7 @@ An overview of what λORM does today, with links to the pages that describe each
 
 ## Tools and clients
 
-- The [CLI](cli/index.md) (`npm i -g @lambdaorm/cli`, command `lambdaorm`): projects, code generation,
+- The [CLI](clients/Cli.md) (`npm i -g @lambdaorm/cli`, command `lambdaorm`): projects, code generation,
   synchronization, import and export, queries and scripts.
 - The [Data Gateway](data-gateway/index.md) (Docker image `flaviorita/data-gateway-node`):
     - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) and [MCP](data-gateway/Mcp.md) for AI
@@ -112,7 +112,7 @@ An overview of what λORM does today, with links to the pages that describe each
     - [users and their roles](data-gateway/Security.md), audit of writes, metrics and health checks.
 - The [IDE](ide/index.md) of the Data Gateway (Docker or desktop): connections, explorer, entity forms, queries with
   autocompletion, diagrams and administration; its React components are [`@lambdaorm/ui`](ide/Embedding.md).
-- [Clients](data-gateway/Clients.md):
+- [Clients](clients/index.md):
     - the clients of the gateway in Node, Go, Rust, C# and Java: one API over REST, WebSocket and MCP;
     - the Node.js client of the Data Gateway, `@lambdaorm/data-gateway-client-node` (`@lambdaorm/client` was removed);
     - other languages: generate a client from the Data Gateway's OpenAPI 3 document.

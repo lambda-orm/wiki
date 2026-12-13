@@ -11,7 +11,7 @@ omitted. The complete schemas are in the [labs](../labs/index.md).
 - [Multiple sources](MultipleSources.md)
 - [CQRS](Cqrs.md)
 - [CQRS with Kafka](CqrsKafka.md)
-- [Node.js client](NodeClient.md)
+- [Node.js client](../clients/Node.md)
 
 ## Checking the connections
 

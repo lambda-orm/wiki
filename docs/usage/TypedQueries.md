@@ -30,7 +30,7 @@ must be the ones of the query and get its types. Without a namespace, or without
 
 ## Generating the types
 
-[`lambdaorm build`](../cli/Commands/Build.md) writes `queries.ts` in the domain path (by default `src/domain`), next to
+[`lambdaorm build`](../clients/Cli.md) writes `queries.ts` in the domain path (by default `src/domain`), next to
 `model.ts`. λORM manages the file and rewrites it on every build; with `--view`, the types are the ones the
 [view](../schema/Views.md) (or its [role](../schema/Roles.md)) sees.
 
@@ -80,12 +80,12 @@ How the types are built:
 
 `lambdaorm build` writes `queries.ts` only for the library: `-l client-node`, which wrote it for `@lambdaorm/client`,
 was removed in @lambdaorm/cli 3.0.0. With a [Data Gateway](../data-gateway/index.md), the
-[Node client](../data-gateway/ClientNode.md) gives the model of the result of a query with `model(query)`, compiled by
+[Node client](../clients/Node.md) gives the model of the result of a query with `model(query)`, compiled by
 the gateway with the view of the caller, and `execute<T>(query, data)` gives the result with the type you declare.
 
 ## Where the types come from
 
-The types come from `orm.model(query)` (also [`lambdaorm model`](../cli/Commands/Model.md)), which describes the result
+The types come from `orm.model(query)` (also [`lambdaorm model`](../clients/Cli.md)), which describes the result
 of a query: for each field its `name` and `type`, whether it always has a value (`required`), its `enum`, and the
 fields of the includes in `children` (the type of a list ends in `[]`). The parameters come from
 `orm.parameters(query)`. See [Query metadata](../queries/Metadata.md).

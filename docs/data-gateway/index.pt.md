@@ -46,7 +46,7 @@ alteração é auditada.
 **O que ele não faz:**
 
 - Não define o domínio nem migra os bancos de dados: isso é papel do [esquema](../schema/SchemaDefinition.md) e da
-  [CLI](../cli/index.md) (`push`, `pull`, …).
+  [CLI](../clients/Cli.md) (`push`, `pull`, …).
 - Não aceita SQL: apenas consultas do λORM, traduzidas para cada fonte.
 - Não substitui o seu provedor de identidade: quem entra é um [usuário](Security.md#users) da sua configuração (uma
   chave, uma senha) ou um token do seu provedor de identidade ([JWT / OIDC](Security.md#jwt)), e o que cada um pode
@@ -99,7 +99,7 @@ deixa outro mais lento; um esquema cujo banco de dados está fora do ar responde
 - [Segurança](Security.md): autenticação, usuários, papéis e ações, auditoria, limites e erros.
 - [Administração](Admin.md): os workspaces editados a partir do IDE, os comandos, a concorrência.
 - [UI](../ide/index.md): a IDE: conexões, explorador, formulários de entidades, consultas, consultas salvas e diagramas.
-- [Clientes](Clients.md): Node, Go, Rust, C# e Java, [`dgw`](Cli.md) (a linha de comando), e o documento OpenAPI.
+- [Clientes](../clients/index.md): Node, Go, Rust, C# e Java, [`dgw`](../clients/Cli.md) (a linha de comando), e o documento OpenAPI.
 - [Operações](Operations.md): Docker, Kubernetes, saúde, métricas e logs.
 - [Gateway em Rust](Rust.md): o mesmo gateway sobre o λORM escrito em Rust (experimental): o que ele serve e o que ainda não.
 - [Registro de alterações](CHANGELOG.md)

@@ -2,7 +2,7 @@
 
 ## Esquema {#schema}
 
-Com o [cliente Node](../data-gateway/ClientNode.md) do Data Gateway (`@lambdaorm/data-gateway-client-node`), a
+Com o [cliente Node](../clients/Node.md) do Data Gateway (`@lambdaorm/data-gateway-client-node`), a
 aplicação não tem um esquema próprio: o domínio, as fontes e as suas conexões pertencem ao esquema servido pelo
 [Data Gateway](../data-gateway/index.md). Não há um projeto cliente para criar nem para construir
 (`lambdaorm init -u <url>` e `lambdaorm build -l client-node` foram removidos no @lambdaorm/cli 3.0.0, junto com

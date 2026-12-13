@@ -49,7 +49,7 @@ infrastructure:
 
 ## Consulta {#query}
 
-Desta vez, a consulta é executada a partir da [CLI](../cli/Commands/Execute.md). O código não muda com a
+Desta vez, a consulta é executada a partir da [CLI](../clients/Cli.md). O código não muda com a
 infraestrutura, e o resultado é o mesmo do caso anterior, embora os dados agora venham de três bancos de dados.
 
 ```sh

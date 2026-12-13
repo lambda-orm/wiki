@@ -30,7 +30,7 @@ Abfrage global: `deviceWithType`. Vor @lambdaorm/lib 7.0.0 war es immer `<projec
 
 ## Die Typen erzeugen {#generating-the-types}
 
-[`lambdaorm build`](../cli/Commands/Build.md) schreibt `queries.ts` in den Domänenpfad (standardmäßig `src/domain`),
+[`lambdaorm build`](../clients/Cli.md) schreibt `queries.ts` in den Domänenpfad (standardmäßig `src/domain`),
 neben `model.ts`. λORM verwaltet die Datei und schreibt sie bei jedem Build neu; mit `--view` sind die Typen die, die
 die [View](../schema/Views.md) (oder ihre [Rolle](../schema/Roles.md)) sieht.
 
@@ -81,12 +81,12 @@ Wie die Typen entstehen:
 
 `lambdaorm build` schreibt `queries.ts` nur für die Bibliothek: `-l client-node`, das sie für `@lambdaorm/client`
 schrieb, wurde in @lambdaorm/cli 3.0.0 entfernt. Mit einem [Data Gateway](../data-gateway/index.md) liefert der
-[Node-Client](../data-gateway/ClientNode.md) mit `model(query)` das Modell des Ergebnisses einer Abfrage, vom Gateway mit
+[Node-Client](../clients/Node.md) mit `model(query)` das Modell des Ergebnisses einer Abfrage, vom Gateway mit
 der View des Aufrufers kompiliert, und `execute<T>(query, data)` liefert das Ergebnis mit dem Typ, den Sie angeben.
 
 ## Woher die Typen kommen {#where-the-types-come-from}
 
-Die Typen kommen von `orm.model(query)` (auch [`lambdaorm model`](../cli/Commands/Model.md)), das das Ergebnis einer
+Die Typen kommen von `orm.model(query)` (auch [`lambdaorm model`](../clients/Cli.md)), das das Ergebnis einer
 Abfrage beschreibt: für jedes Feld `name` und `type`, ob es immer einen Wert hat (`required`), sein `enum` und die
 Felder der Includes in `children` (der Typ einer Liste endet auf `[]`). Die Parameter kommen von
 `orm.parameters(query)`. Siehe [Abfrage-Metadaten](../queries/Metadata.md).

@@ -30,4 +30,4 @@ await orm.stage.seed({ stage: 'dev' }).execute()
 - **What it answers:** per file and entity, the rows inserted and the ones that were already there. With
   [observability](Observability.md), it leaves a `schema.change` event of type `stage.seed`.
 
-See also the [seed command](../cli/Commands/Seed.md).
+See also the [seed command](../clients/Cli.md).

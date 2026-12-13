@@ -2,7 +2,7 @@
 
 ## Schema {#schema}
 
-Mit dem [Node-Client](../data-gateway/ClientNode.md) des Data Gateway (`@lambdaorm/data-gateway-client-node`) hat
+Mit dem [Node-Client](../clients/Node.md) des Data Gateway (`@lambdaorm/data-gateway-client-node`) hat
 die Anwendung kein eigenes Schema: Die Domäne, die Quellen und ihre Verbindungen gehören zum Schema, das das
 [Data Gateway](../data-gateway/index.md) bereitstellt. Es gibt kein Client-Projekt zu erstellen oder zu bauen
 (`lambdaorm init -u <url>` und `lambdaorm build -l client-node` wurden in @lambdaorm/cli 3.0.0 zusammen mit

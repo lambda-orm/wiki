@@ -12,8 +12,8 @@ without its lines, or a balance discounted for an order that was not saved, is a
 
 [`orm.transaction(options, callback)`](Transaction.md) solves it in Node.js code. A script solves it **in a single
 call that carries the whole use case**, wherever the call comes from: Node.js (`orm.executeScript`), the
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the [Node client](../data-gateway/ClientNode.md) of the gateway (`@lambdaorm/data-gateway-client-node`) or the
-[CLI](../cli/Commands/Script.md) (`lambdaorm script`). A client in any language can run a use case with several reads
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the [Node client](../clients/Node.md) of the gateway (`@lambdaorm/data-gateway-client-node`) or the
+[CLI](../clients/Cli.md) (`lambdaorm script`). A client in any language can run a use case with several reads
 and writes in one transaction, which it could not do by sending one query per request.
 
 ## Features
@@ -64,7 +64,7 @@ the same connections:
 
 That is what a script is for: a use case with several reads and writes (an order with its lines, a stock movement, a
 transfer) that must happen **completely or not at all**, in a single call — also from the
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the client or the [CLI](../cli/Commands/Script.md),
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), the client or the [CLI](../clients/Cli.md),
 where a client could otherwise only send one query per request and could not undo the previous ones.
 
 | When the script… | Result |
@@ -496,7 +496,7 @@ const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name
 - **It is blocked until its tests pass**: each test runs with its `data` on the stage, in a transaction that always
   rolls back, so it doesn't change the data (here, on a stage where the customer `c1` exists). The results are kept in
   `<paths.state>/scripts-tests.json`; when the script changes, it is blocked again.
-- [`lambdaorm build`](../cli/Commands/Build.md) writes a typed method for it:
+- [`lambdaorm build`](../clients/Cli.md) writes a typed method for it:
   `new ShopQueries(orm).renameCustomer({ code, name })` gives a `Promise<number>` ([Typed queries](TypedQueries.md)).
 
 ## The same script from a client

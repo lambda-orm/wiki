@@ -152,7 +152,7 @@ authentication:
   pode ser alcançado é `503`, não `401`. O token nunca é escrito nos logs, na auditoria ou nos traces.
 - **Nada sobrevive ao token:** uma sessão de `management` termina no seu `exp`; uma conexão WebSocket ou MCP WebSocket
   é fechada com o código `4401`.
-- O [cliente Node](Clients.md) recebe o token como uma função, para renová-lo; a [IDE](../ide/Connections.md) o recebe
+- O [cliente Node](../clients/index.md) recebe o token como uma função, para renová-lo; a [IDE](../ide/Connections.md) o recebe
   como um Bearer token.
 
 ## Os papéis de um esquema {#roles}
@@ -287,7 +287,7 @@ orm:
             ttl: 60          # segundos que sua resposta é guardada (por padrão 60; 0, não é guardada)
 ```
 
-- O cliente a envia em `options.context.locationId`, igual em todos os transportes e nos [clientes](Clients.md).
+- O cliente a envia em `options.context.locationId`, igual em todos os transportes e nos [clientes](../clients/index.md).
 - Todo o resto de `options.context` é descartado, e uma chave declarada que a identidade já traz mantém a da identidade.
 - `query` é uma expressão do λORM com `value` (o que o cliente enviou) e `context` (o da identidade), executada como
   `default.owner` no stage da requisição: com alguma linha o valor é do usuário; sem linhas, `403`

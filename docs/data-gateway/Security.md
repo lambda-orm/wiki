@@ -150,7 +150,7 @@ authentication:
   can't be reached is `503`, not `401`. The token is never written in the logs, the audit or the traces.
 - **Nothing outlives the token:** a session of `management` ends at its `exp`; a WebSocket or MCP WebSocket connection
   is closed with the code `4401`.
-- The [Node client](Clients.md) takes the token as a function, to refresh it; the [IDE](../ide/Connections.md) takes it
+- The [Node client](../clients/index.md) takes the token as a function, to refresh it; the [IDE](../ide/Connections.md) takes it
   as a Bearer token.
 
 ## The roles of a schema {#roles}
@@ -283,7 +283,7 @@ orm:
             ttl: 60          # seconds its answer is kept (by default 60; 0, not kept)
 ```
 
-- The client sends it in `options.context.locationId`, the same on every transport and in the [clients](Clients.md).
+- The client sends it in `options.context.locationId`, the same on every transport and in the [clients](../clients/index.md).
 - Everything else of `options.context` is dropped, and a declared key the identity already brings keeps the identity's.
 - `query` is a λORM expression with `value` (what the client sent) and `context` (the identity's), run as
   `default.owner` in the stage of the request: with some row the value is the user's; without rows, `403`

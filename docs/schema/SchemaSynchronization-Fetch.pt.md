@@ -111,7 +111,7 @@ segundo: `timestamptz(3)` dá 3, o `timestamp` do PostgreSQL 6, o `datetime` do 
 lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
 ```
 
-Veja o [comando read](../cli/Commands/Read.md).
+Veja o [comando read](../clients/Cli.md).
 
 ## Node {#node}
 

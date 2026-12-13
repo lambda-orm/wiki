@@ -11,7 +11,7 @@ foram omitidos. Os esquemas completos estão nos [labs](../labs/index.md).
 - [Várias fontes](MultipleSources.md)
 - [CQRS](Cqrs.md)
 - [CQRS com Kafka](CqrsKafka.md)
-- [Cliente Node.js](NodeClient.md)
+- [Cliente Node.js](../clients/Node.md)
 
 ## Verificar as conexões {#checking-the-connections}
 

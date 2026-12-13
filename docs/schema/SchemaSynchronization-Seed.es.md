@@ -31,4 +31,4 @@ await orm.stage.seed({ stage: 'dev' }).execute()
 - **Qué responde:** por archivo y entidad, las filas insertadas y las que ya estaban. Con
   [observabilidad](Observability.md), deja un evento `schema.change` de tipo `stage.seed`.
 
-Ver también el [comando seed](../cli/Commands/Seed.md).
+Ver también el [comando seed](../clients/Cli.md).

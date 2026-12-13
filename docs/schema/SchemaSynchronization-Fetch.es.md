@@ -111,7 +111,7 @@ dígitos de la fracción de segundo: `timestamptz(3)` da 3, el `timestamp` de Po
 lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
 ```
 
-Ver el [comando read](../cli/Commands/Read.md).
+Ver el [comando read](../clients/Cli.md).
 
 ## Node {#node}
 

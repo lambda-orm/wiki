@@ -13,7 +13,7 @@ Estos métodos no acceden a la base de datos, por lo que no se necesitan las con
 | `orm.plan(query, options?)` | Cómo se ejecuta la consulta: el dialecto, la fuente y la sentencia de cada parte. `options.stage` selecciona el stage. |
 | `orm.normalize(query)` | La consulta en su forma completa, por ejemplo con las propiedades de `map` explícitas. |
 
-La consulta puede ser una función lambda o un string. La misma información está disponible desde la [CLI](../cli/index.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) y desde el [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
+La consulta puede ser una función lambda o un string. La misma información está disponible desde la [CLI](../clients/Cli.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) y desde el [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
 
 ## Ejemplo {#example}
 

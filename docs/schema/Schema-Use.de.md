@@ -92,7 +92,7 @@ lambdaorm build -l node
 ```
 
 `-m` generiert nur das Modell und `-r` nur die Repositories; standardmäßig wird beides generiert.
-Die Dateien werden in den Ordner `domain` innerhalb des Ordners `src` geschrieben (siehe [Pfade](SchemaDefinition.md#paths)). Siehe auch [Build](../cli/Commands/Build.md).
+Die Dateien werden in den Ordner `domain` innerhalb des Ordners `src` geschrieben (siehe [Pfade](SchemaDefinition.md#paths)). Siehe auch [Build](../clients/Cli.md).
 
 Die Modelldatei `model.ts` enthält für jede Entität eine Klasse, eine Abfrage-Schnittstelle und ein Queryable:
 

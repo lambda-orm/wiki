@@ -184,7 +184,7 @@ erneut.
 
 ## 3. Die Tabellen erstellen {#3-create-the-tables}
 
-Das Image enthält die [λORM-CLI](../cli/index.md). `push` erstellt die Tabellen des Stages aus dem Schema:
+Das Image enthält die [λORM-CLI](../clients/Cli.md). `push` erstellt die Tabellen des Stages aus dem Schema:
 
 ```sh
 docker compose exec data-gateway lambdaorm push -w /workspace -s default
@@ -370,7 +370,7 @@ Mit `reader` kann der Agent nichts ändern, egal worum er gebeten wird. Siehe [M
 
 ## 11. Aus deinem Code: Node und Go {#11-websocket}
 
-Die [Clients](Clients.md) des Gateways bieten dieselbe API über REST, WebSocket und MCP: das Schema der URL wählt den
+Die [Clients](../clients/index.md) des Gateways bieten dieselbe API über REST, WebSocket und MCP: das Schema der URL wählt den
 Transport. In Node:
 
 ```ts
@@ -400,8 +400,8 @@ customers, err := gw.Execute(ctx, "Customers.filter(p => p.country == country).m
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
-[C#](ClientCSharp.md) und [Java](ClientJava.md). Die Nachrichten:
+Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](../clients/Node.md), [Go](../clients/Go.md), [Rust](../clients/Rust.md),
+[C#](../clients/CSharp.md) und [Java](../clients/Java.md). Die Nachrichten:
 [WebSocket API](WebSocket.md).
 
 ## 12. Beenden {#12-stop-it}

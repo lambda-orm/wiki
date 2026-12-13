@@ -49,7 +49,7 @@ infrastructure:
 
 ## Abfrage {#query}
 
-Diesmal wird die Abfrage über die [CLI](../cli/Commands/Execute.md) ausgeführt. Der Code ändert sich mit der
+Diesmal wird die Abfrage über die [CLI](../clients/Cli.md) ausgeführt. Der Code ändert sich mit der
 Infrastruktur nicht, und das Ergebnis ist dasselbe wie im vorherigen Fall, obwohl die Daten nun aus drei Datenbanken stammen.
 
 ```sh

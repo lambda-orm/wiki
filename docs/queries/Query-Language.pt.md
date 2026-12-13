@@ -2,7 +2,7 @@
 
 Esta página apresenta a linguagem de consulta do λORM: como é uma consulta, quais tipos de consulta existem e onde cada um está documentado.
 
-As consultas λORM são escritas como [expressões lambda do JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre as entidades do domínio. É possível escrevê-las como código TypeScript/JavaScript, navegando pelas entidades do modelo, ou enviá-las como string (por exemplo, a partir da [CLI](../cli/index.md) ou para o [Data Gateway](../data-gateway/index.md)).
+As consultas λORM são escritas como [expressões lambda do JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre as entidades do domínio. É possível escrevê-las como código TypeScript/JavaScript, navegando pelas entidades do modelo, ou enviá-las como string (por exemplo, a partir da [CLI](../clients/Cli.md) ou para o [Data Gateway](../data-gateway/index.md)).
 
 O λORM traduz cada consulta para a linguagem do mecanismo de banco de dados de cada fonte (SQL para MySQL, MariaDB, PostgreSQL, SQL Server, Oracle e SQLite, pipelines de agregação do MongoDB, ou requisições HTTP a uma API REST para uma [fonte Http](../schema/HttpSource.md)). Uma consulta também pode combinar entidades de fontes diferentes: veja [Consultas entre fontes](CrossSource.md).
 
@@ -77,7 +77,7 @@ const result = await orm.execute(ordersOf, { country: 'Germany' })
 
 ### O mesmo texto em todo lugar {#the-same-text-everywhere}
 
-A mesma expressão trafega como string onde não há TypeScript: a [CLI](../cli/index.md), as APIs REST, WebSocket e MCP
+A mesma expressão trafega como string onde não há TypeScript: a [CLI](../clients/Cli.md), as APIs REST, WebSocket e MCP
 do [Data Gateway](../data-gateway/index.md), ou um agente de IA. Na [IDE do Data Gateway](../ide/Queries.md), o editor
 de consultas a completa enquanto você digita, a partir do esquema: entidades, propriedades e relações (`p.customer.`
 lista as propriedades de `Customers`), e o [assistente de consultas](../ide/QueryWizard.md) a monta para você.

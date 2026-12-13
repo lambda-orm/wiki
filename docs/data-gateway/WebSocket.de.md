@@ -104,7 +104,7 @@ Ist das Schema nicht mehr `ready`, beantworten die Anfragen dies mit einem Fehle
 bleibt offen und funktioniert wieder, sobald sich das Schema erholt.
 
 Das AsyncAPI-Dokument des Transports befindet sich unter `GET /asyncapi` (und `/asyncapi.json`). Aus Node verwendet der
-[Client](Clients.md) diesen Transport mit einer `ws://`-URL.
+[Client](../clients/index.md) diesen Transport mit einer `ws://`-URL.
 
 ## Streaming {#streaming}
 

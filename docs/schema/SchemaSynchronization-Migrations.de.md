@@ -54,4 +54,4 @@ und funktioniert auch auf MongoDB; die Versionen, die es rückgängig macht, wer
 destruktiven Änderungen.
 
 In Node kehrt `orm.stage.migrate(version, { stage })` zu einer Version zurück, und `orm.stage.migrations` liest die
-Historie. Siehe auch den [Befehl migrate](../cli/Commands/Migrate.md).
+Historie. Siehe auch den [Befehl migrate](../clients/Cli.md).

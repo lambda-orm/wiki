@@ -107,7 +107,7 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 
 ## Herramientas y clientes {#tools-and-clients}
 
-- La [CLI](cli/index.md) (`npm i -g @lambdaorm/cli`, comando `lambdaorm`): proyectos, generación de código,
+- La [CLI](clients/Cli.md) (`npm i -g @lambdaorm/cli`, comando `lambdaorm`): proyectos, generación de código,
   sincronización, importación y exportación, consultas y scripts.
 - El [Data Gateway](data-gateway/index.md) (imagen Docker `flaviorita/data-gateway-node`):
     - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) y [MCP](data-gateway/Mcp.md) para agentes
@@ -116,7 +116,7 @@ Un resumen de lo que λORM hace hoy, con enlaces a las páginas que describen ca
 - El [IDE](ide/index.md) del Data Gateway (Docker o escritorio): conexiones, explorador, formularios de entidades,
   consultas con autocompletado, diagramas y administración; sus componentes de React son
   [`@lambdaorm/ui`](ide/Embedding.md).
-- [Clientes](data-gateway/Clients.md):
+- [Clientes](clients/index.md):
     - los clientes del gateway en Node, Go, Rust, C# y Java: una API por REST, WebSocket y MCP;
     - el cliente de Node.js del Data Gateway, `@lambdaorm/data-gateway-client-node` (`@lambdaorm/client` fue eliminado);
     - otros lenguajes: generar un cliente a partir del documento OpenAPI 3 del Data Gateway.

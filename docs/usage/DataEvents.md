@@ -58,7 +58,7 @@ infrastructure:
     maxAttempts: 10                                          # default: 10
 ```
 
-`LambdaOrmOutbox` is added to the domain and created by [push](../cli/Commands/Push.md); it is routed by the stage like
+`LambdaOrmOutbox` is added to the domain and created by [push](../clients/Cli.md); it is routed by the stage like
 any other entity. An event has the content of a change (without the values written) plus its delivery: `status`
 (`pending`, `done` or `dead`), `attempts`, `nextAttempt` and `error`.
 

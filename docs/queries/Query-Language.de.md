@@ -2,7 +2,7 @@
 
 Diese Seite stellt die Abfragesprache von λORM vor: wie eine Abfrage aussieht, welche Arten von Abfragen es gibt und wo jede davon dokumentiert ist.
 
-λORM-Abfragen werden als [JavaScript-Lambda-Ausdrücke](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) über die Entitäten der Domäne geschrieben. Sie können sie als TypeScript-/JavaScript-Code schreiben und dabei durch die Entitäten des Modells navigieren, oder sie als Zeichenkette senden (zum Beispiel aus der [CLI](../cli/index.md) oder an das [Data Gateway](../data-gateway/index.md)).
+λORM-Abfragen werden als [JavaScript-Lambda-Ausdrücke](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) über die Entitäten der Domäne geschrieben. Sie können sie als TypeScript-/JavaScript-Code schreiben und dabei durch die Entitäten des Modells navigieren, oder sie als Zeichenkette senden (zum Beispiel aus der [CLI](../clients/Cli.md) oder an das [Data Gateway](../data-gateway/index.md)).
 
 λORM übersetzt jede Abfrage in die Sprache der Datenbank-Engine jeder Quelle (SQL für MySQL, MariaDB, PostgreSQL, SQL Server, Oracle und SQLite MongoDB-Aggregations-Pipelines oder HTTP-Anfragen an eine REST-API für eine [Http-Quelle](../schema/HttpSource.md)). Eine Abfrage kann auch Entitäten verschiedener Quellen kombinieren: siehe [Abfragen über Quellen hinweg](CrossSource.md).
 
@@ -79,7 +79,7 @@ const result = await orm.execute(ordersOf, { country: 'Germany' })
 
 ### Überall derselbe Text {#the-same-text-everywhere}
 
-Derselbe Ausdruck reist als Zeichenkette dorthin, wo es kein TypeScript gibt: in die [CLI](../cli/index.md), die REST-,
+Derselbe Ausdruck reist als Zeichenkette dorthin, wo es kein TypeScript gibt: in die [CLI](../clients/Cli.md), die REST-,
 WebSocket- und MCP-APIs des [Data Gateway](../data-gateway/index.md) oder zu einem KI-Agenten. In der
 [Data Gateway IDE](../ide/Queries.md) vervollständigt der Abfrageeditor ihn beim Tippen anhand des Schemas: Entitäten,
 Eigenschaften und Beziehungen (`p.customer.` listet die Eigenschaften von `Customers` auf), und der

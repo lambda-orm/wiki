@@ -6,7 +6,7 @@ The labs are complete, runnable examples of λORM. Most of them are in the
 ## CLI labs
 
 [Using λORM from the command line](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli) with the
-[CLI](../cli/index.md).
+[CLI](../clients/Cli.md).
 
 ## Node.js labs
 

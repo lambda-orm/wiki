@@ -15,7 +15,7 @@ app and the web one), `dgw` (the command line of the gateway), the clients of ea
 ## Data Gateway {#data-gateway}
 
 The gateway is the Docker image [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node), for
-`linux/amd64`, with the [λORM CLI](cli/index.md) inside. Each version is a tag (`flaviorita/data-gateway-node:8.3.0`) and `latest` is the last one;
+`linux/amd64`, with the [λORM CLI](clients/Cli.md) inside. Each version is a tag (`flaviorita/data-gateway-node:8.3.0`) and `latest` is the last one;
 pin a version in a deployment. Its [change log](data-gateway/CHANGELOG.md) lists them. Up to 8.2.1 this image was
 `flaviorita/data-gateway`; from 9.0.0 that name is the [gateway on Rust](data-gateway/Rust.md), experimental
 (`docker pull flaviorita/data-gateway:9.0.1`).
@@ -54,7 +54,7 @@ It serves the IDE and reaches the gateways listed in `DATA_GATEWAY_IDE_TARGETS`:
 
 ## dgw, the command line {#dgw}
 
-[`dgw`](data-gateway/Cli.md) runs the queries and the operations of a gateway from a terminal, a script or a pipeline:
+[`dgw`](clients/Cli.md) runs the queries and the operations of a gateway from a terminal, a script or a pipeline:
 one static binary for Linux, macOS and Windows (amd64 and arm64), each in a `.tar.gz` (a `.zip` for Windows) with its
 `README.md` and `LICENSE`, and `checksums.txt` with the SHA-256 of each one.
 
@@ -69,20 +69,20 @@ With Go 1.22 or later, instead:
 go install github.com/lambda-orm/data-gateway-cli/cmd/dgw@latest
 ```
 
-How to put it in the `PATH` and check it: [Install](data-gateway/Cli.md#install).
+How to put it in the `PATH` and check it: [Install](clients/Cli.md#install).
 
 ## The clients {#clients}
 
 The clients of the gateway, one for each language, with the same API, the same five transports (REST, WebSocket and
-MCP) and the same error codes ([Clients](data-gateway/Clients.md)):
+MCP) and the same error codes ([Clients](clients/index.md)):
 
 | Language | Package | Install | Needs |
 | --- | --- | --- | --- |
-| [Node](data-gateway/ClientNode.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
-| [Go](data-gateway/ClientGo.md) | [`github.com/lambda-orm/data-gateway-client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway-client-go) | `go get github.com/lambda-orm/data-gateway-client-go` | Go 1.22 |
-| [Rust](data-gateway/ClientRust.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
-| [C#](data-gateway/ClientCSharp.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
-| [Java](data-gateway/ClientJava.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | below | Java 17 |
+| [Node](clients/Node.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
+| [Go](clients/Go.md) | [`github.com/lambda-orm/data-gateway-client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway-client-go) | `go get github.com/lambda-orm/data-gateway-client-go` | Go 1.22 |
+| [Rust](clients/Rust.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
+| [C#](clients/CSharp.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
+| [Java](clients/Java.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | below | Java 17 |
 
 ```xml
 <!-- Maven -->
@@ -108,4 +108,4 @@ The library and its command line, on npm:
 | Package | Install | |
 | --- | --- | --- |
 | [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib) | `npm install @lambdaorm/lib` | the ORM in a Node application ([Usage](usage/Usage.md)) |
-| [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | `npm install -g @lambdaorm/cli` | `lambdaorm`: init, push, pull, migrate, seed, test… on a project ([CLI](cli/index.md)) |
+| [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) | `npm install -g @lambdaorm/cli` | `lambdaorm`: init, push, pull, migrate, seed, test… on a project ([CLI](clients/Cli.md)) |

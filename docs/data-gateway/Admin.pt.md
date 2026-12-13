@@ -2,7 +2,7 @@
 
 Com sua porta `management`, a gateway e sua [UI](../ide/index.md) deixam de ser somente leitura: os esquemas são **criados, editados e
 removidos** a partir delas, como YAML ou elemento por elemento, o que é salvo (consultas, scripts, diagramas) é
-compartilhado nos workspaces, e os **comandos da [CLI](../cli/index.md)** rodam pela UI. Tudo fica no volume da
+compartilhado nos workspaces, e os **comandos da [CLI](../clients/Cli.md)** rodam pela UI. Tudo fica no volume da
 gateway, um workspace por esquema; a gateway percebe o que muda e serve sem reiniciar.
 
 Ative-a onde as pessoas modelam os esquemas (desenvolvimento, um ambiente de modelagem compartilhado). Em produção,
@@ -124,7 +124,7 @@ mostrado** depois de definido. Alterá-las recarrega o esquema. Uma variável ta
 
 ## Os comandos {#the-commands}
 
-Os comandos da [CLI](../cli/index.md) rodam no worker do esquema, com suas conexões, como **jobs** (um de cada vez por
+Os comandos da [CLI](../clients/Cli.md) rodam no worker do esquema, com suas conexões, como **jobs** (um de cada vez por
 esquema), pelo painel **Comandos** da UI:
 
 | Comando | Antes de executá-lo, a UI mostra | Permissão |

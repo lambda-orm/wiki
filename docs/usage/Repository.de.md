@@ -4,7 +4,7 @@ Ein Repository ist einer Entität zugeordnet und bietet Methoden, um sie abzufra
 
 ## Repositories erzeugen {#generating-repositories}
 
-Der Befehl [`lambdaorm build`](../cli/Commands/Build.md) erzeugt das Modell (`model.ts`) und ein Repository pro
+Der Befehl [`lambdaorm build`](../clients/Cli.md) erzeugt das Modell (`model.ts`) und ein Repository pro
 Entität (`repository<Entity>.ts`) im Domänenpfad des Projekts:
 
 ```sh

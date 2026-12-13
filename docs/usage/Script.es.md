@@ -12,8 +12,8 @@ absoluto**: un pedido sin sus líneas, o un saldo descontado por un pedido que n
 
 [`orm.transaction(options, callback)`](Transaction.md) lo resuelve en código Node.js. Un script lo resuelve **en una sola
 llamada que contiene todo el caso de uso**, venga de donde venga la llamada: Node.js (`orm.executeScript`), el
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el [cliente de Node](../data-gateway/ClientNode.md) del gateway (`@lambdaorm/data-gateway-client-node`) o la
-[CLI](../cli/Commands/Script.md) (`lambdaorm script`). Un cliente en cualquier lenguaje puede ejecutar un caso de uso con
+[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el [cliente de Node](../clients/Node.md) del gateway (`@lambdaorm/data-gateway-client-node`) o la
+[CLI](../clients/Cli.md) (`lambdaorm script`). Un cliente en cualquier lenguaje puede ejecutar un caso de uso con
 varias lecturas y escrituras en una sola transacción, algo que no podría hacer enviando una consulta por petición.
 
 ## Características {#features}
@@ -65,7 +65,7 @@ sobre las mismas conexiones:
 
 Para eso sirve un script: un caso de uso con varias lecturas y escrituras (un pedido con sus líneas, un movimiento de
 stock, una transferencia) que debe ocurrir **por completo o no ocurrir en absoluto**, en una sola llamada; también desde
-el [Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el cliente o la [CLI](../cli/Commands/Script.md),
+el [Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), el cliente o la [CLI](../clients/Cli.md),
 donde un cliente, de otro modo, solo podría enviar una consulta por petición y no podría deshacer las anteriores.
 
 | Cuando el script… | Resultado |
@@ -498,7 +498,7 @@ const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name
 - **Está bloqueado hasta que pasan sus tests**: cada test se ejecuta con su `data` en el stage, en una transacción que
   siempre vuelve atrás, así que no cambia los datos (aquí, en un stage donde existe el cliente `c1`). Los resultados se
   guardan en `<paths.state>/scripts-tests.json`; cuando el script cambia, vuelve a quedar bloqueado.
-- [`lambdaorm build`](../cli/Commands/Build.md) escribe un método tipado para él:
+- [`lambdaorm build`](../clients/Cli.md) escribe un método tipado para él:
   `new ShopQueries(orm).renameCustomer({ code, name })` da un `Promise<number>` ([Consultas tipadas](TypedQueries.md)).
 
 ## El mismo script desde un cliente {#the-same-script-from-a-client}

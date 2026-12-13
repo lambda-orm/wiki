@@ -222,7 +222,7 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 
 ## Código gerado {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) gera o `model.ts` e os repositórios **do papel**:
+[`lambdaorm build --view crm.customer`](../clients/Cli.md) gera o `model.ts` e os repositórios **do papel**:
 apenas suas entidades, propriedades e relações, com as propriedades somente leitura como `readonly`. Cada repositório
 usa a visão e o papel (`constructor (stage?, orm?, view = 'crm.customer')`) e tem os métodos que o papel permite:
 

@@ -307,7 +307,7 @@ tests** (ver [Tests](#tests)).
 
 ## Tests {#tests}
 
-- `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, o [lambdaorm test](../cli/Commands/Test.md),
+- `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, o [lambdaorm test](../clients/Cli.md),
   ejecuta los tests de las funciones y los scripts (todos, o los indicados por nombre, namespace o proyecto): cada
   función después de las funciones que llama: en 3xpr (`dialect: '3xpr'`) las
   funciones de expresión, el `base` de las funciones de dialecto y las transformaciones, y las funciones de dialecto en

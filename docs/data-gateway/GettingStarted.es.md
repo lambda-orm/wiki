@@ -181,7 +181,7 @@ base de datos inaccesible, una variable no proporcionada); el gateway sigue rein
 
 ## 3. Crear las tablas {#3-create-the-tables}
 
-La imagen incluye la [CLI de λORM](../cli/index.md). `push` crea las tablas del stage a partir del esquema:
+La imagen incluye la [CLI de λORM](../clients/Cli.md). `push` crea las tablas del stage a partir del esquema:
 
 ```sh
 docker compose exec data-gateway lambdaorm push -w /workspace -s default
@@ -362,7 +362,7 @@ Con `reader`, el agente no puede modificar nada, se le pida lo que se le pida. V
 
 ## 11. Desde tu código: Node y Go {#11-websocket}
 
-Los [clientes](Clients.md) del gateway dan la misma API por REST, WebSocket y MCP: el esquema de la URL elige el
+Los [clientes](../clients/index.md) del gateway dan la misma API por REST, WebSocket y MCP: el esquema de la URL elige el
 transporte. En Node:
 
 ```ts
@@ -392,8 +392,8 @@ Por WebSocket son mensajes JSON-RPC:
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Los clientes, paso a paso en un proyecto propio: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
-[C#](ClientCSharp.md) y [Java](ClientJava.md). Los mensajes:
+Los clientes, paso a paso en un proyecto propio: [Node](../clients/Node.md), [Go](../clients/Go.md), [Rust](../clients/Rust.md),
+[C#](../clients/CSharp.md) y [Java](../clients/Java.md). Los mensajes:
 [API WebSocket](WebSocket.md).
 
 ## 12. Detenerlo {#12-stop-it}

@@ -11,7 +11,7 @@ weggelassen. Die vollständigen Schemas finden Sie in den [Labs](../labs/index.m
 - [Mehrere Quellen](MultipleSources.md)
 - [CQRS](Cqrs.md)
 - [CQRS mit Kafka](CqrsKafka.md)
-- [Node.js-Client](NodeClient.md)
+- [Node.js-Client](../clients/Node.md)
 
 ## Verbindungen prüfen {#checking-the-connections}
 

@@ -66,7 +66,7 @@ alle 25 Sekunden hält den Stream über Proxys offen.
 
 ### Aus Node {#from-node}
 
-Mit einer `ws://`-Verbindung hat der [Client](Clients.md) `gateway.subscribe`:
+Mit einer `ws://`-Verbindung hat der [Client](../clients/index.md) `gateway.subscribe`:
 
 ```ts
 const gateway = await connect('ws://gateway:8083/', { apiKey: process.env.KEY })

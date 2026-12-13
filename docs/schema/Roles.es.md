@@ -222,7 +222,7 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 
 ## Código generado {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) genera el `model.ts` y los repositorios **del rol**:
+[`lambdaorm build --view crm.customer`](../clients/Cli.md) genera el `model.ts` y los repositorios **del rol**:
 solo sus entidades, propiedades y relaciones, con las propiedades de solo lectura como `readonly`. Cada repositorio usa
 la vista y el rol (`constructor (stage?, orm?, view = 'crm.customer')`) y tiene los métodos que el rol permite:
 

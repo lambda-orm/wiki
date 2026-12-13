@@ -51,4 +51,4 @@ on MongoDB too; the versions it undoes are marked `undone`. Without `infrastruct
 `push` still writes the `V` and `U` files and stops the destructive changes.
 
 In Node, `orm.stage.migrate(version, { stage })` goes back to a version, and `orm.stage.migrations` reads the history.
-See also the [migrate command](../cli/Commands/Migrate.md).
+See also the [migrate command](../clients/Cli.md).

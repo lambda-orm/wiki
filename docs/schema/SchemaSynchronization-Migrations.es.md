@@ -52,4 +52,4 @@ funciona también en MongoDB; las versiones que deshace se marcan como `undone`.
 `migrate` lo indica; `push` sigue escribiendo los archivos `V` y `U` y deteniendo los cambios destructivos.
 
 En Node, `orm.stage.migrate(version, { stage })` vuelve a una versión, y `orm.stage.migrations` lee el historial.
-Ver también el [comando migrate](../cli/Commands/Migrate.md).
+Ver también el [comando migrate](../clients/Cli.md).

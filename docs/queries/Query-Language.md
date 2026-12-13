@@ -2,7 +2,7 @@
 
 This page introduces the λORM query language: what a query looks like, the kinds of queries there are and where each one is documented.
 
-λORM queries are written as [JavaScript lambda expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) over the entities of the domain. You can write them as TypeScript/JavaScript code, navigating the entities of the model, or send them as a string (for example from the [CLI](../cli/index.md) or to the [Data Gateway](../data-gateway/index.md)).
+λORM queries are written as [JavaScript lambda expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) over the entities of the domain. You can write them as TypeScript/JavaScript code, navigating the entities of the model, or send them as a string (for example from the [CLI](../clients/Cli.md) or to the [Data Gateway](../data-gateway/index.md)).
 
 λORM translates each query into the language of the database engine of each source (SQL for MySQL, MariaDB, PostgreSQL, SQL Server, Oracle and SQLite, MongoDB aggregation pipelines, or HTTP requests to a REST API for an [Http source](../schema/HttpSource.md)). A query can also combine entities of different sources: see [Queries across sources](CrossSource.md).
 
@@ -77,7 +77,7 @@ const result = await orm.execute(ordersOf, { country: 'Germany' })
 
 ### The same text everywhere
 
-The same expression travels as a string where there is no TypeScript: the [CLI](../cli/index.md), the REST, WebSocket
+The same expression travels as a string where there is no TypeScript: the [CLI](../clients/Cli.md), the REST, WebSocket
 and MCP APIs of the [Data Gateway](../data-gateway/index.md), or an AI agent. In the
 [Data Gateway IDE](../ide/Queries.md) the query editor completes it as you type, from the schema: entities,
 properties and relations (`p.customer.` lists the properties of `Customers`), and the

@@ -122,7 +122,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
   reaching the database, with everything that is missing (`"reader" may not write Orders (shop.reader, stage default)`);
   a row out of its `writeExp` is a `403 AuthorizationError` of λORM.
 - **Since 6.0.0 (λORM 5) a read doesn't answer the properties whose value is `null`, `""` or `[]`** (in the rows of
-  its includes neither). The options keep them, on every transport and in the [clients](Clients.md):
+  its includes neither). The options keep them, on every transport and in the [clients](../clients/index.md):
 
 | Option | Keeps |
 | --- | --- |

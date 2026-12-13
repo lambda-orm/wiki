@@ -48,7 +48,7 @@ Aktionen hinzu, und jede Änderung wird protokolliert.
 **Was es nicht tut:**
 
 - Es definiert weder die Domäne noch migriert es die Datenbanken: Das übernehmen das [Schema](../schema/SchemaDefinition.md)
-  und die [CLI](../cli/index.md) (`push`, `pull`, …).
+  und die [CLI](../clients/Cli.md) (`push`, `pull`, …).
 - Es akzeptiert kein SQL: nur λORM-Abfragen, die für jede Quelle übersetzt werden.
 - Es ersetzt deinen Identitätsanbieter nicht: wer hereinkommt, ist ein [Benutzer](Security.md#users) seiner
   Konfiguration (ein Schlüssel, ein Passwort) oder ein Token deines Identitätsanbieters ([JWT / OIDC](Security.md#jwt)),
@@ -102,7 +102,7 @@ und wird erneut versucht, während die anderen weiterarbeiten.
 - [Sicherheit](Security.md): Authentifizierung, Benutzer, Rollen und Aktionen, Audit, Limits und Fehler.
 - [Administration](Admin.md): die Workspaces, aus der IDE bearbeitet, die Befehle, die Nebenläufigkeit.
 - [UI](../ide/index.md): die IDE: Verbindungen, Explorer, Entitätsformulare, Abfragen, gespeicherte Abfragen und Diagramme.
-- [Clients](Clients.md): Node, Go, Rust, C# und Java, [`dgw`](Cli.md) (die Kommandozeile) sowie das OpenAPI-Dokument.
+- [Clients](../clients/index.md): Node, Go, Rust, C# und Java, [`dgw`](../clients/Cli.md) (die Kommandozeile) sowie das OpenAPI-Dokument.
 - [Betrieb](Operations.md): Docker, Kubernetes, Health, Metriken und Logs.
 - [Gateway auf Rust](Rust.md): dasselbe Gateway auf dem in Rust geschriebenen λORM (experimentell): was es bedient und was noch nicht.
 - [Änderungsprotokoll](CHANGELOG.md)

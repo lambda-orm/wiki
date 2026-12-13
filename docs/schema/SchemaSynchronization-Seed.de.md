@@ -33,4 +33,4 @@ await orm.stage.seed({ stage: 'dev' }).execute()
 - **Was es zurückgibt:** pro Datei und Entität die eingefügten Zeilen und diejenigen, die bereits vorhanden waren. Mit
   [Observability](Observability.md) hinterlässt es ein Ereignis `schema.change` vom Typ `stage.seed`.
 
-Siehe auch den [Befehl seed](../cli/Commands/Seed.md).
+Siehe auch den [Befehl seed](../clients/Cli.md).

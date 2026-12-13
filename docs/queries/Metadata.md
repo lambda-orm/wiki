@@ -13,7 +13,7 @@ These methods do not access the database, so the connections are not needed: you
 | `orm.plan(query, options?)` | How the query is executed: the dialect, the source and the statement of each part. `options.stage` selects the stage. |
 | `orm.normalize(query)` | The query in its complete form, for example with the properties of `map` made explicit. |
 
-The query can be a lambda function or a string. The same information is available from the [CLI](../cli/index.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) and from the [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
+The query can be a lambda function or a string. The same information is available from the [CLI](../clients/Cli.md) (`lambdaorm parameters`, `model`, `constraints`, `metadata`, `plan`) and from the [Data Gateway](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`, `/plan`).
 
 ## Example
 

@@ -220,7 +220,7 @@ context (`context.x`). They are validated when the schema loads, and they use on
 
 ## Generated code
 
-[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) generates the `model.ts` and the repositories **of
+[`lambdaorm build --view crm.customer`](../clients/Cli.md) generates the `model.ts` and the repositories **of
 the role**: only its entities, properties and relations, with the read-only properties as `readonly`. Each repository
 uses the view and the role (`constructor (stage?, orm?, view = 'crm.customer')`) and has the methods the role allows:
 

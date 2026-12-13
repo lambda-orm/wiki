@@ -2,7 +2,7 @@
 
 Con su puerto `management`, la gateway y su [UI](../ide/index.md) dejan de ser solo de lectura: los esquemas se **crean, editan y
 eliminan** desde ellas, como YAML o elemento por elemento, lo guardado (consultas, scripts, diagramas) se comparte en
-los workspaces, y los **comandos de la [CLI](../cli/index.md)** corren desde la UI. Todo está en el volumen de la
+los workspaces, y los **comandos de la [CLI](../clients/Cli.md)** corren desde la UI. Todo está en el volumen de la
 gateway, un workspace por esquema; la gateway ve lo que cambia y lo sirve sin reiniciar.
 
 Actívala donde las personas modelan los esquemas (desarrollo, un entorno compartido de modelado). En producción, cuando
@@ -125,7 +125,7 @@ la gateway (`orm.schemas[].env`) o de su entorno.
 
 ## Los comandos {#the-commands}
 
-Los comandos de la [CLI](../cli/index.md) corren en el worker del esquema, con sus conexiones, como **jobs** (de a uno
+Los comandos de la [CLI](../clients/Cli.md) corren en el worker del esquema, con sus conexiones, como **jobs** (de a uno
 por esquema), desde el panel **Comandos** de la UI:
 
 | Comando | Antes de ejecutarlo, la UI muestra | Permiso |

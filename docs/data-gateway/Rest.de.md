@@ -125,7 +125,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
   bevor es die Datenbank erreicht, mit allem, was fehlt (`"reader" may not write Orders (shop.reader, stage default)`);
   eine Zeile außerhalb ihres `writeExp` ist ein `403 AuthorizationError` von λORM.
 - **Seit 6.0.0 (λORM 5) liefert ein Lesen die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist** (auch nicht
-  in den Zeilen seiner Includes). Die Optionen behalten sie, auf jedem Transport und in den [Clients](Clients.md):
+  in den Zeilen seiner Includes). Die Optionen behalten sie, auf jedem Transport und in den [Clients](../clients/index.md):
 
 | Option | Behält |
 | --- | --- |

@@ -58,7 +58,7 @@ infrastructure:
     maxAttempts: 10                                          # por defecto: 10
 ```
 
-`LambdaOrmOutbox` se agrega al dominio y la crea [push](../cli/Commands/Push.md); el stage la enruta como a cualquier
+`LambdaOrmOutbox` se agrega al dominio y la crea [push](../clients/Cli.md); el stage la enruta como a cualquier
 otra entidad. Un evento tiene el contenido de un cambio (sin los valores escritos) más su entrega: `status`
 (`pending`, `done` o `dead`), `attempts`, `nextAttempt` y `error`.
 

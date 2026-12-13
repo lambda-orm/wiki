@@ -62,7 +62,7 @@ seconds keeps the stream open through proxies.
 
 ### From Node
 
-With a `ws://` connection, the [client](Clients.md) has `gateway.subscribe`:
+With a `ws://` connection, the [client](../clients/index.md) has `gateway.subscribe`:
 
 ```ts
 const gateway = await connect('ws://gateway:8083/', { apiKey: process.env.KEY })

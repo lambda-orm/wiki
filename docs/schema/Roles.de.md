@@ -230,7 +230,7 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 
 ## Erzeugter Code {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) erzeugt das `model.ts` und die Repositories **der
+[`lambdaorm build --view crm.customer`](../clients/Cli.md) erzeugt das `model.ts` und die Repositories **der
 Rolle**: nur ihre Entitäten, Eigenschaften und Beziehungen, mit den nur lesbaren Eigenschaften als `readonly`. Jedes
 Repository verwendet die Sicht und die Rolle (`constructor (stage?, orm?, view = 'crm.customer')`) und hat die
 Methoden, die die Rolle erlaubt:

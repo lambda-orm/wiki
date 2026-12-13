@@ -2,7 +2,7 @@
 
 Esta página presenta el lenguaje de consultas de λORM: cómo es una consulta, qué tipos de consultas hay y dónde se documenta cada uno.
 
-Las consultas de λORM se escriben como [expresiones lambda de JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre las entidades del dominio. Se pueden escribir como código TypeScript/JavaScript, navegando por las entidades del modelo, o enviar como un string (por ejemplo desde la [CLI](../cli/index.md) o al [Data Gateway](../data-gateway/index.md)).
+Las consultas de λORM se escriben como [expresiones lambda de JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre las entidades del dominio. Se pueden escribir como código TypeScript/JavaScript, navegando por las entidades del modelo, o enviar como un string (por ejemplo desde la [CLI](../clients/Cli.md) o al [Data Gateway](../data-gateway/index.md)).
 
 λORM traduce cada consulta al lenguaje del motor de base de datos de cada fuente (SQL para MySQL, MariaDB, PostgreSQL, SQL Server, Oracle y SQLite, pipelines de agregación de MongoDB, o peticiones HTTP a una API REST para una [fuente Http](../schema/HttpSource.md)). Una consulta también puede combinar entidades de distintas fuentes: ver [Consultas entre fuentes](CrossSource.md).
 
@@ -79,7 +79,7 @@ const result = await orm.execute(ordersOf, { country: 'Germany' })
 
 ### El mismo texto en todas partes {#the-same-text-everywhere}
 
-La misma expresión viaja como string donde no hay TypeScript: la [CLI](../cli/index.md), las APIs REST, WebSocket y
+La misma expresión viaja como string donde no hay TypeScript: la [CLI](../clients/Cli.md), las APIs REST, WebSocket y
 MCP del [Data Gateway](../data-gateway/index.md), o un agente de IA. En el [IDE del Data Gateway](../ide/Queries.md),
 el editor de consultas la completa mientras escribes, a partir del esquema: entidades, propiedades y relaciones
 (`p.customer.` lista las propiedades de `Customers`), y el [asistente de consultas](../ide/QueryWizard.md) la construye

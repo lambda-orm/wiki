@@ -4,7 +4,7 @@ Um repositório está associado a uma entidade e tem métodos para consultá-la 
 
 ## Gerar repositórios {#generating-repositories}
 
-O comando [`lambdaorm build`](../cli/Commands/Build.md) gera o modelo (`model.ts`) e um repositório por
+O comando [`lambdaorm build`](../clients/Cli.md) gera o modelo (`model.ts`) e um repositório por
 entidade (`repository<Entity>.ts`) no caminho do domínio do projeto:
 
 ```sh
