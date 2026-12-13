@@ -278,6 +278,10 @@ Claims seines [Tokens](#jwt). Ein `default: context.username` des Schemas (etwa 
 `createdBy`) wird damit gefüllt, und ein Client kann ihn nicht ersetzen: sein `options.context` wird verworfen, außer
 für die Schlüssel, die das Schema ihn wählen lässt.
 
+!!! warning "Nur das Node-Gateway"
+    Das Data Gateway auf Rust (9.x) übernimmt noch keine Schlüssel aus `options.context`: der Kontext ist immer der
+    der Identität. Das Folgende gilt für das archivierte Node-Gateway.
+
 **Die Schlüssel, die der Client wählt** (seit 6.0.0): manche Schlüssel gehören zu jeder Anfrage, nicht zur Identität.
 In `iot` von Ilusor arbeitet ein Benutzer an **einem** Standort zur Zeit, den er wählt. Das Gateway nimmt ihn aus
 `options.context` **nur, wenn das Schema ihn deklariert**, und **nur, wenn er die Prüfung besteht**:
@@ -375,6 +379,9 @@ Administration.
 
 ## Schreibvorgänge, die auf eine Person warten {#approvals}
 
+!!! warning "Nur das Node-Gateway"
+    Das Data Gateway auf Rust (9.x) hat noch keine Freigaben: `approvals` antwortet mit `501`.
+
 **Seit data-gateway 4.3.0.** Ein Agent kann Änderungen vorschlagen, ohne sie allein auszuführen: Sein Schreibvorgang
 wartet, bis eine Person ihn genehmigt.
 
@@ -410,6 +417,9 @@ authentication:
   Replikas.
 
 ## Audit {#audit}
+
+!!! warning "Nur das Node-Gateway"
+    Das Data Gateway auf Rust (9.x) schreibt noch keine Audit-Zeilen.
 
 Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Eintrag: eine JSON-Zeile mit
 `"type": "audit"` auf der Standardausgabe, damit der Log-Collector (Loki, ELK, CloudWatch, …) sie getrennt ablegen kann.

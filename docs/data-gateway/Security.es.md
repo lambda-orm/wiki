@@ -271,6 +271,10 @@ su [token](#jwt). Un `default: context.username` del esquema (un abstracto `Audi
 llena con él, y un cliente no puede reemplazarlo: su `options.context` se descarta, salvo las claves que el esquema le
 deja elegir.
 
+!!! warning "Solo el gateway de Node"
+    El data gateway en Rust (9.x) todavía no toma claves de `options.context`: el contexto es siempre el de la
+    identidad. Lo que sigue es del gateway de Node, archivado.
+
 **Las claves que elige el cliente** (desde 6.0.0): algunas claves son de cada petición, no de la identidad. En `iot`
 de Ilusor un usuario trabaja sobre **una** ubicación a la vez, que elige él. El gateway la toma de `options.context`
 **solo si el esquema la declara** y **solo si se verifica**:
@@ -367,6 +371,9 @@ entidad, y cada consulta se verifica entidad por entidad ([arriba](#views)). Las
 
 ## Escrituras que esperan a una persona {#approvals}
 
+!!! warning "Solo el gateway de Node"
+    El data gateway en Rust (9.x) todavía no tiene aprobaciones: `approvals` responde `501`.
+
 **Desde data-gateway 4.3.0.** Un agente puede proponer cambios sin hacerlos solo: su escritura espera hasta que una
 persona la apruebe.
 
@@ -401,6 +408,9 @@ authentication:
   réplicas.
 
 ## Auditoría {#audit}
+
+!!! warning "Solo el gateway de Node"
+    El data gateway en Rust (9.x) todavía no escribe líneas de auditoría.
 
 Cada operación que modifica datos, o puede hacerlo, deja una entrada de auditoría: una línea JSON con `"type": "audit"` en la salida
 estándar, para que el recolector de logs (Loki, ELK, CloudWatch, …) pueda separarla.

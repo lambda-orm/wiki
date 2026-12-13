@@ -266,6 +266,10 @@ defaults and `writeValue` read) is the one of **who calls**: the `context` of it
 [token](#jwt). A `default: context.username` of the schema (an abstract `Audited` with `createdBy`, say) is filled with
 it, and a client can't replace it: its `options.context` is dropped, but for the keys the schema lets it choose.
 
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't take keys from `options.context` yet: the context is always the one of the
+    identity. What follows is of the archived Node gateway.
+
 **The keys the client chooses** (since 6.0.0): some keys are of each request, not of the identity. In `iot` of Ilusor
 a user works on **one** location at a time, which it chooses. The gateway takes it from `options.context` **only if the
 schema declares it** and **only if it checks**:
@@ -361,6 +365,9 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 
 ## Writes that wait for a person {#approvals}
 
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't have approvals yet: `approvals` answers `501`.
+
 **Since data-gateway 4.3.0.** An agent can propose changes without making them alone: its write waits until a person
 approves it.
 
@@ -395,6 +402,9 @@ authentication:
   replicas.
 
 ## Audit
+
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't write audit lines yet.
 
 Every operation that changes data, or may, leaves an audit entry: a JSON line with `"type": "audit"` on the standard
 output, so the log collector (Loki, ELK, CloudWatch, …) can keep it apart.
