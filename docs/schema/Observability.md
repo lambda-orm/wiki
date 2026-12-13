@@ -34,7 +34,7 @@ infrastructure:
 | --- | --- |
 | `serviceName`, `resource` | The name of the service (`lambdaorm` by default) and the resource attributes of OpenTelemetry. |
 | `exporter` | The default exporter of the three signals: `type` (`otlp`, `console`, `none`), `protocol` (`http/protobuf`, `http/json`, `grpc`) and `endpoint`. |
-| `logs` | The `level` and the `adapters`: `console` (`format: text` or `json`), `file` (`path`, `events`, `maxBytes`), `opentelemetry` and `winston` (in Rust, the same files as the winston of before). Each adapter can have its own `level`. |
+| `logs` | The `level` and the `adapters`: `console` (`format: text` or `json`), `file` (`path`, `events`, `maxBytes`), `opentelemetry` and `winston`. Each adapter can have its own `level`. |
 | `metrics` | `enabled`, `exporters` (`opentelemetry` with `exportIntervalMs`, `prometheus`), `entityAttribute` (the entity as an attribute, `true` by default) and `histogramBuckets`. |
 | `traces` | `enabled`, `sampler` (`ratio` from 0 to 1, `parentBased`), `rules` and `queryText`. |
 
