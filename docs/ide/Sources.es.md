@@ -14,6 +14,29 @@ Su [formulario](Administration.md#forms), con **Ayuda**, **Renombrar**, **Quitar
 (`infrastructure.write`), y **Dónde está**: cada stage que tiene el source, la condición de su regla allí (vacía: toma
 el resto) y cuántas entidades recibe. Un source en ningún stage lo dice: ninguna regla le envía entidades.
 
+### La conexión {#the-connection}
+
+Desde el IDE 1.14.0, crear o editar un source (**Editar**, o el **+** de **sources**) edita su conexión como lo hace un
+IDE de bases de datos, de una de tres formas:
+
+| Modo | Qué tiene |
+| --- | --- |
+| **Formulario** | los campos de su dialecto: host, puerto (el de omisión del dialecto: 5432, 3306, 1433, 1521, 27017), base de datos, usuario, contraseña y sus opciones; en MongoDB sus partes arman la url (también `mongodb+srv`); en SQLjs el archivo; en Http y Grpc la url, el proto y el servicio. Lo que el formulario no conoce queda en **Parámetros extra (JSON)** |
+| **Variable** | una variable del `.env` del workspace (`${ORM_TPCH_CNX}`): su nombre, si está definida, y **Darle un valor** con el formulario del dialecto (**Guardar en el .env**) |
+| **JSON** | la conexión tal cual: un objeto, o `${VARIABLE}` |
+
+![La conexión de un source](images/ide-source-connection.png)
+
+- **Una contraseña escrita en el formulario** se advierte: iría tal cual a `lambdaORM.yaml`. **Guardar en una variable**
+  escribe la conexión en el `.env` (se sugiere un nombre como `ORM_MAIN_CNX`) y deja `${NOMBRE}` en el source.
+- **Probar** pide al gateway que abra la conexión y dice en cuántos ms (`Conectó en 12 ms`), o por qué no
+  (`Falló tras 30 ms: …`). En un source guardado abre el que sirve el esquema; en una conexión que se está
+  editando, la abre una vez sin guardarla. Necesita data-gateway ≥ 9.7 e `infrastructure.write`; con un gateway anterior
+  está deshabilitado y lo dice.
+- **Una variable que no está en el `.env`** es una advertencia (`no definida en el .env`), salvo que Probar conecte:
+  entonces el gateway la tiene de su entorno, como en un contenedor, y el IDE lo dice (`ORM_TPCH_CNX no está en el .env:
+  el gateway la tiene de su entorno`) (IDE 1.15.0).
+
 ## Diagrama
 
 Las entidades que el stage elegido envía al source (**Stage**, cuando está en varios), dibujadas como en los

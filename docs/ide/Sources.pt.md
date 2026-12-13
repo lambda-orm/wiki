@@ -14,6 +14,28 @@ Seu [formulário](Administration.md#forms), com **Ajuda**, **Renomear**, **Remov
 (`infrastructure.write`), e **Onde está**: cada stage que tem o source, a condição da sua regra ali (vazia: toma o
 resto) e quantas entidades recebe. Um source em nenhum stage o diz: nenhuma regra lhe envia entidades.
 
+### A conexão {#the-connection}
+
+Desde a IDE 1.14.0, criar ou editar um source (**Editar**, ou o **+** de **sources**) edita a sua conexão como uma IDE
+de bancos de dados faz, de uma de três formas:
+
+| Modo | O que tem |
+| --- | --- |
+| **Formulário** | os campos do seu dialeto: host, porta (a padrão do dialeto: 5432, 3306, 1433, 1521, 27017), banco de dados, usuário, senha e as suas opções; no MongoDB as suas partes montam a url (também `mongodb+srv`); no SQLjs o arquivo; no Http e no Grpc a url, o proto e o serviço. O que o formulário não conhece fica em **Parâmetros extras (JSON)** |
+| **Variável** | uma variável do `.env` do workspace (`${ORM_TPCH_CNX}`): o seu nome, se está definida, e **Definir seu valor** com o formulário do dialeto (**Salvar no .env**) |
+| **JSON** | a conexão como está: um objeto, ou `${VARIAVEL}` |
+
+![A conexão de um source](images/ide-source-connection.png)
+
+- **Uma senha escrita no formulário** é avisada: iria como está para o `lambdaORM.yaml`. **Guardar em uma variável**
+  escreve a conexão no `.env` (um nome como `ORM_MAIN_CNX` é sugerido) e deixa `${NOME}` no source.
+- **Testar** pede ao gateway que abra a conexão e diz em quantos ms (`Conectou em 12 ms`), ou por que não
+  (`Falhou após 30 ms: …`). Num source salvo abre o que o esquema serve; numa conexão sendo editada, a abre uma vez sem
+  salvá-la. Precisa de data-gateway ≥ 9.7 e `infrastructure.write`; com um gateway anterior fica desabilitado e o diz.
+- **Uma variável que não está no `.env`** é um aviso (`não definida no .env`), a menos que Testar conecte: então o
+  gateway a tem do seu ambiente, como num contêiner, e a IDE o diz (`ORM_TPCH_CNX não está no .env: o gateway a tem do
+  seu ambiente`) (IDE 1.15.0).
+
 ## Diagrama
 
 As entidades que o stage escolhido envia ao source (**Stage**, quando está em vários), desenhadas como nos

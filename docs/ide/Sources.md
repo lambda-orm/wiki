@@ -14,6 +14,29 @@ Its [form](Administration.md#forms), with **Help**, **Rename**, **Remove** and *
 **Where it is**: each stage that has the source, the condition of its rule there (empty: it takes the rest) and how
 many entities it receives. A source in no stage says so: no rule sends it entities.
 
+### The connection {#the-connection}
+
+Since the IDE 1.14.0, creating or editing a source (**Edit**, or the **+** of **sources**) edits its connection as a
+database IDE does, in one of three ways:
+
+| Mode | What it has |
+| --- | --- |
+| **Form** | the fields of its dialect: host, port (the default of the dialect: 5432, 3306, 1433, 1521, 27017), database, user, password and its options; for MongoDB its parts make the url (also `mongodb+srv`); for SQLjs the file; for Http and Grpc the url, the proto and the service. What the form doesn't know stays in **Extra parameters (JSON)** |
+| **Variable** | a variable of the `.env` of the workspace (`${ORM_TPCH_CNX}`): its name, whether it is defined, and **Set its value** with the form of the dialect (**Save in the .env**) |
+| **JSON** | the connection as it is: an object, or `${VARIABLE}` |
+
+![The connection of a source](images/ide-source-connection.png)
+
+- **A password written in the form** is noticed: it would go to `lambdaORM.yaml` as it is. **Keep in a variable**
+  writes the connection in the `.env` (a name like `ORM_MAIN_CNX` is suggested) and leaves `${NAME}` in the source.
+- **Test** asks the gateway to open the connection and says in how many ms (`Connected in 12 ms`), or why not
+  (`Failed after 30 ms: …`). On a source saved as the schema serves it, it opens that one; on a connection being edited,
+  it opens it once without saving it. It needs data-gateway ≥ 9.7 and `infrastructure.write`; with an older gateway it
+  is disabled and says so.
+- **A variable that is not in the `.env`** is a warning (`not defined in the .env`), unless Test connects: then the
+  gateway has it from its environment, as in a container, and the IDE says so (`ORM_TPCH_CNX not in the .env: the
+  gateway has it from its environment`) (IDE 1.15.0).
+
 ## Diagram
 
 The entities the chosen stage sends to the source (**Stage**, when it is in several), drawn as in the
