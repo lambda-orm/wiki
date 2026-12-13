@@ -86,7 +86,7 @@ pode ser escrita com o metamodelo da entidade, verificada pelo compilador: veja 
 | `bulkInsert(entities, include?)` | Insere vários registros. |
 | `update(entity, include?)` | Atualiza um registro. |
 | `updateAll(data, map, filter?, include?)` | Atualiza todos os registros que atendem ao filtro (ou todos os da entidade). |
-| `merge(entity, include?)` | Atualiza um registro, ou o insere se ele não existir. |
+| `merge(entity, include?)` | Insere ou atualiza um registro. |
 | `upsert(entity, include?)` | Insere um registro, ou o atualiza se existir um com a mesma chave primária ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Insere ou atualiza vários registros. |
 | `delete(entity, include?)` | Apaga um registro. |

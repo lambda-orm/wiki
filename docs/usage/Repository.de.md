@@ -87,7 +87,7 @@ auch mit dem Metamodell der Entität geschrieben werden, vom Compiler geprüft: 
 | `bulkInsert(entities, include?)` | Fügt mehrere Datensätze ein. |
 | `update(entity, include?)` | Aktualisiert einen Datensatz. |
 | `updateAll(data, map, filter?, include?)` | Aktualisiert alle Datensätze, die den Filter erfüllen (oder alle der Entität). |
-| `merge(entity, include?)` | Aktualisiert einen Datensatz oder fügt ihn ein, wenn er nicht existiert. |
+| `merge(entity, include?)` | Fügt einen Datensatz ein oder aktualisiert ihn. |
 | `upsert(entity, include?)` | Fügt einen Datensatz ein oder aktualisiert ihn, wenn einer mit demselben Primärschlüssel existiert ([Upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Fügt mehrere Datensätze ein oder aktualisiert sie. |
 | `delete(entity, include?)` | Löscht einen Datensatz. |

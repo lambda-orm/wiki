@@ -87,7 +87,7 @@ también se puede escribir con el metamodelo de la entidad, comprobada por el co
 | `bulkInsert(entities, include?)` | Inserta varios registros. |
 | `update(entity, include?)` | Actualiza un registro. |
 | `updateAll(data, map, filter?, include?)` | Actualiza todos los registros que cumplen el filtro (o todos los de la entidad). |
-| `merge(entity, include?)` | Actualiza un registro, o lo inserta si no existe. |
+| `merge(entity, include?)` | Inserta o actualiza un registro. |
 | `upsert(entity, include?)` | Inserta un registro, o lo actualiza si existe uno con la misma clave primaria ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Inserta o actualiza varios registros. |
 | `delete(entity, include?)` | Borra un registro. |

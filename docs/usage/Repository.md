@@ -85,7 +85,7 @@ written with the metamodel of the entity, checked by the compiler: see [Typed qu
 | `bulkInsert(entities, include?)` | Inserts several records. |
 | `update(entity, include?)` | Updates a record. |
 | `updateAll(data, map, filter?, include?)` | Updates all the records that match the filter (or all the records of the entity). |
-| `merge(entity, include?)` | Updates a record, or inserts it if it doesn't exist. |
+| `merge(entity, include?)` | Inserts or updates a record. |
 | `upsert(entity, include?)` | Inserts a record, or updates it if one with the same primary key exists ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Inserts or updates several records. |
 | `delete(entity, include?)` | Deletes a record. |
