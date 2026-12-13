@@ -1,52 +1,36 @@
 # Cliente Rust {#rust}
 
-[`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) (crate
-`lambdaorm_gateway`) é o mesmo cliente em Rust: as mesmas strings de conexão, os mesmos cinco transportes, as mesmas
-operações e os mesmos códigos de erro, e passa na mesma suíte de conformidade. É `async`, sobre
-[tokio](https://tokio.rs), e precisa de Rust 1.80 ou posterior; usa `reqwest` e `tokio-tungstenite` (com rustls) e
-`serde_json`.
+[`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) (0.8.0, crate
+`lambdaorm_gateway`) é o cliente Rust do Data Gateway: a mesma API dos outros clientes, sobre todos os transportes,
+`async` sobre o [tokio](https://tokio.rs). Precisa do Rust 1.80 ou posterior; suas dependências são `reqwest` e
+`tokio-tungstenite` (com rustls), `serde`, `serde_json` e `url`.
 
-## Antes de começar {#before-you-start}
+```sh
+cargo add lambdaorm-data-gateway-client serde_json tokio --features tokio/full
+cargo add serde --features derive
+```
 
-Estes passos usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md)
-(Northwind, seus passos 1 a 3: `docker compose up -d` e os dados importados):
+## Passo a passo {#step-by-step}
 
-| Transporte | String de conexão | |
-| --- | --- | --- |
-| REST | `http://localhost:8080/` | a escolha padrão |
-| WebSocket | `ws://localhost:8083/` | uma conexão para todas as operações; assinaturas e notificações |
-| MCP | `mcp+http://localhost:8081/` | quando só a porta do MCP está aberta |
+Estes passos usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+e os dados importados). Suas chaves são `reader-demo-key` (lê) e `backend-demo-key` (também escreve).
 
-O caminho depois da porta é a **rota do esquema**: `/` ali, porque esse exemplo serve um só esquema na raiz; num gateway
-com vários, `http://gateway:8080/iot/v1`. As credenciais são suas chaves `reader-demo-key` (lê) e `backend-demo-key`
-(também grava).
-
-## 1. Criar o projeto {#rust-in-a-project}
+**1. O projeto.**
 
 ```sh
 cargo new shop && cd shop
-```
-
-## 2. Adicionar o cliente
-
-```sh
-cargo add lambdaorm-data-gateway-client serde_json
+cargo add lambdaorm-data-gateway-client serde_json tokio --features tokio/full
 cargo add serde --features derive
-cargo add tokio --features macros,rt-multi-thread
 ```
 
-## 3. Dizer onde está o gateway
-
-As mesmas variáveis que em Node e Go:
+**2. Onde está o gateway**, no ambiente:
 
 ```sh
 export DATA_GATEWAY_URL=http://localhost:8080/
 export DATA_GATEWAY_API_KEY=reader-demo-key
 ```
 
-## 4. Conectar, consultar, tratar os erros
-
-`src/main.rs`:
+**3. Conectar, consultar, tratar os erros.** `src/main.rs`:
 
 ```rust
 use lambdaorm_gateway::{Client, ErrorCode, Options};
@@ -60,10 +44,9 @@ struct Product {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), lambdaorm_gateway::Error> {
-    // "" usa DATA_GATEWAY_URL; a chave, DATA_GATEWAY_API_KEY (ou Options::new().api_key(…))
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // "" takes DATA_GATEWAY_URL; the key, DATA_GATEWAY_API_KEY
     let gw = Client::connect("", Options::new()).await?;
-
     let products: Vec<Product> = gw
         .execute_as(
             "Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, price: p.price })).sort(p => desc(p.price)).page(1, 3)",
@@ -72,146 +55,168 @@ async fn main() -> Result<(), lambdaorm_gateway::Error> {
         )
         .await?;
     for p in &products {
-        println!("{} {:.2}", p.name, p.price);
+        println!("{} {}", p.name, p.price);
     }
-
     match gw.execute("Categories.insert()", json!({ "name": "Beverages" }), None).await {
-        Ok(_) => println!("added"),
         Err(e) if e.is(ErrorCode::Unique) => println!("it already exists"),
-        Err(e) => println!("{}: {}", e.code, e.message),
+        Err(e) => println!("{}: {}", e.code.as_str(), e),
+        Ok(_) => {}
     }
     gw.close().await;
     Ok(())
 }
 ```
 
-## 5. Executar
+**4. Executar.**
 
 ```sh
 cargo run
 ```
 
 ```text
-Côte de Blaye 263.50
+Côte de Blaye 263.5
 Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
+Mishi Kobe Niku 97
 forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
-e com a chave que grava, o banco recusa a categoria repetida, com o mesmo código em todos os bancos:
+Com `DATA_GATEWAY_API_KEY=backend-demo-key` a escrita chega ao banco de dados, que recusa a categoria repetida: `it
+already exists`. Com `DATA_GATEWAY_URL=ws://localhost:8083/` ou `mcp+http://localhost:8081/` o mesmo código vai por
+WebSocket ou MCP.
+
+## Conectar {#connect}
+
+`Client::connect(url, options)` dá um `Client` que pode ser clonado e usado por várias tarefas (os clones compartilham
+a conexão); `close()` o fecha. `data` é qualquer coisa `Serialize` (`json!({ … })`, um struct, `()` para nada).
+
+| `Options` | Ambiente | |
+| --- | --- | --- |
+| — | `DATA_GATEWAY_URL` | a string de conexão quando `connect` recebe `""` |
+| `.api_key(key)` | `DATA_GATEWAY_API_KEY` | enviada como `X-Api-Key` |
+| `.token(token)`, `.token_fn(…)` | `DATA_GATEWAY_TOKEN` | enviado como `Authorization: Bearer`; a função é consultada a cada requisição |
+| `.basic(user, password)` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | um usuário do gateway e sua senha, como `Authorization: Basic` |
+| `.header(name, value)`, `.timeout(duration)`, `.stage(stage)` | | outro cabeçalho, o tempo de cada operação (30 s), o stage de cada consulta |
+| `.traceparent(…)` | | o contexto W3C do trace de cada requisição |
+| `.truncated_rows()` | | MCP: uma lista cortada em `mcp.maxRows` dá suas linhas em vez do erro `Truncated` |
+
+## Consultas {#queries}
+
+| | |
+| --- | --- |
+| `execute(query, data, options)` → `Value`, `execute_as::<T>(…)` | executa uma consulta: suas linhas, ou o que uma escrita responde |
+| `execute_script(script, data, options)`, `execute_script_as::<T>` | um script de λORM em uma transação (`scripts.enabled`) |
+| `queries()`, `query(name, data, options)`, `query_as::<T>` | as consultas nomeadas, e uma pelo seu nome |
+| `plan`, `metadata`, `model`, `parameters`, `constraints` | o que uma consulta executaria, leria, retornaria, precisaria e verificaria |
+| `schema().entities()`, `.entity(name)`, `.search(text)`, `.describe(&[…])`, … | o schema como o gateway o carregou |
+| `stage().exists(s)`, `.export(s)`, `.import(s, data)` | os dados de um stage |
+| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [o gateway](index.md#gateway-files) |
+
+## Repositórios {#repositories}
+
+O [`dgw build -l rust`](Cli.md#build) escreve `model.rs` (um struct por entidade, com serde, e o metamodelo de cada
+entidade para as consultas tipadas), um repositório por entidade e `mod.rs`. Um repositório é um `Repository::<T>`:
+`insert`, `bulk_insert`, `update`, `merge`, `upsert`, `delete`, `bulk_delete`, `bulk_merge`, `list`, e `query()`, uma
+consulta pelas suas cláusulas (`filter`, `include`, `having`, `map`, `sort`, `page`) que roda com `execute`,
+`execute_as::<R>`, `list`, `first`, `delete_all`, `update_all`.
 
 ```sh
-DATA_GATEWAY_API_KEY=backend-demo-key cargo run
+dgw build -l rust --out src/domain    # model.rs, country_repository.rs, state_repository.rs, mod.rs
 ```
-
-```text
-Côte de Blaye 263.50
-Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
-it already exists
-```
-
-`execute_as::<T>` decodifica o resultado num tipo (um struct que deriva `Deserialize`, um `Vec` deles); `execute` o
-dá como um `serde_json::Value`. `data` é qualquer coisa `Serialize`: `json!({ … })`, um struct seu, ou `()` para
-nada.
-
-## 6. Outro transporte
-
-```sh
-DATA_GATEWAY_URL=ws://localhost:8083/ cargo run          # WebSocket
-DATA_GATEWAY_URL=mcp+http://localhost:8081/ cargo run    # MCP
-```
-
-## 7. Num servidor
-
-Um `Client` pode ser clonado: os clones compartilham uma conexão, então ele vai no estado da aplicação. Com
-[axum](https://github.com/tokio-rs/axum) (`cargo add axum`):
 
 ```rust
-use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
-use lambdaorm_gateway::{Client, ErrorCode, Options};
-use serde_json::Value;
+let countries = CountryRepository::new(&client);
+countries.insert(&country, &["p => p.states"]).await?;
+let argentina = countries.query().filter("p => p.iso3 == iso3").include("p => p.states").first(json!({ "iso3": "ARG" })).await?;
+let page = countries.query().sort("p => p.name").page(1, 20).list(json!({})).await?;
+```
 
-async fn products(State(gw): State<Client>) -> Result<Json<Value>, (StatusCode, String)> {
-    gw.execute("Products.map(p => ({ name: p.name, price: p.price })).page(1, 20)", (), None)
-        .await
-        .map(Json)
-        .map_err(|e| match e.code {
-            ErrorCode::Forbidden => (StatusCode::FORBIDDEN, "forbidden".into()),
-            _ => (StatusCode::BAD_GATEWAY, e.to_string()),
-        })
-}
+## Consultas tipadas {#typed}
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let gw = Client::connect("", Options::new()).await?;
-    let app = Router::new().route("/products", get(products)).with_state(gw);
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, app).await?;
+O módulo `typed` monta as consultas com o metamodelo que o `dgw build -l rust` escreve: as propriedades e relações de
+cada entidade são constantes, e uma comparação entre tipos diferentes, ou um campo de outra entidade em um filtro, não
+compila. Os valores que uma consulta encontra vão para seus dados como variáveis (`_v1`, `_v2`…), nunca para o seu
+texto; `var("name")` é uma variável dos seus dados. Um repositório as executa: `fetch` (suas linhas no modelo),
+`fetch_as::<R>` (em um tipo próprio) e `count` (as linhas de uma escrita).
+
+```rust
+use lambdaorm_gateway::typed::{count, select, var, Entity};
+
+let by_letter = Countries::filter(Countries::NAME.starts_with("A"))
+    .map(select().named("country", Countries::NAME).named("code", Countries::ISO3))
+    .sort([Countries::NAME.asc()]);
+let rows: Vec<Row> = countries.fetch_as(&by_letter, ()).await?;
+
+let query = Countries::filter(Countries::ISO3.eq("ARG"))
+    .include([Countries::STATES.with(|s| s.filter(States::NAME.starts_with("B")).sort([States::NAME.asc()]))]);
+let argentina = countries.fetch(&query, ()).await?.remove(0);
+```
+
+## Transações {#transactions}
+
+`execute_script` executa um script de λORM em uma transação. Uma transação interativa (gateway ≥ 9.6,
+`transactions.enabled` e a ação `transaction`) fica aberta entre chamadas, por REST, WebSocket e MCP: `transaction`
+confirma quando o trabalho retorna `Ok` e desfaz diante de um erro; `begin` dá a `Transaction` para você fazer
+`commit` ou `rollback`.
+
+```rust
+gw.transaction(None, |tx| async move {
+    let category = tx.execute("Categories.insert()", json!({ "name": "Drinks" }), None).await?;
+    tx.execute("Products.insert()", json!({ "name": "Mate", "categoryId": category["id"], "price": 10 }), None).await?;
     Ok(())
-}
+})
+.await?;
 ```
 
-## O que mais faz {#rust-more}
+## Streams {#stream}
 
-As opções de uma consulta, `QueryOptions`, têm desde a 0.2.0 `include_null` e `include_empty`: desde o gateway 6.0.0
-uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`, e elas as mantêm
-(`Some(&QueryOptions { include_null: Some(true), ..Default::default() })`; [as opções](index.md#options)).
-
-As opções de `connect`, como um builder: `Options::new().api_key(…)`, `.api_key_header(…)`, `.token(…)`,
-`.token_fn(|| async { … })` (o token de um provedor de identidade, pedido a cada requisição), `.header(…)`,
-`.timeout(…)` (30 s por padrão), `.stage(…)` e `.truncated_rows()` (MCP: as linhas cortadas em `mcp.maxRows` em vez do
-erro `Truncated`). O resto da API é o do Node com os nomes de Rust: `execute_script`, `execute_queued`, `plan`,
-`metadata`, `queries`, `query`, `approval`, `whoami`, `gw.schema().search(…)`, `gw.stage().export(…)`,
-`gw.general().health()`, … Um erro é um `lambdaorm_gateway::Error` com seu `code`, `name`, `status`, `db_code` e
-`suggestions`. Com uma conexão `ws://`, `subscribe` fica sabendo das [mudanças dos dados](../data-gateway/Changes.md) e `on` recebe as
-[notificações](../data-gateway/WebSocket.md#notifications):
-
-```rust
-let sub = gw
-    .subscribe(SubscribeTarget::Entity("Orders".into()), |e| {
-        println!("{} {:?}", e.kind, e.params.get("action")) // na tarefa que lê o socket: não bloqueá-la
-    })
-    .await?;
-// …
-sub.unsubscribe().await?;
-```
-
-### O gateway, seus tipos e seus arquivos {#gateway-files}
-
-Desde a 0.4.0, o que o gateway 8 serve além das consultas: `gw.general().ping()`, `gw.general().schemas()` (numa conexão à raiz do gateway, `http://localhost:8080`), `gw.schema().typings()` e `gw.files()` (`list()`, `upload(entity, property, &FileUploadRequest { name, kind, size })`, `url(entity, property, key)`; `kind` é o tipo MIME, enviado como `type`). Os tipos, os esquemas e os arquivos estão em REST e
-WebSocket; em MCP falham com o código `unsupported` ([as operações](index.md#gateway-files)).
-
-```rust
-let pong = gw.general().ping().await?;          // pong.message == "pong"
-let typings = gw.schema().typings().await?;     // as declarações TypeScript do domínio
-let files = gw.files().list().await?;           // as propriedades que guardam arquivos
-```
-
-### Ler em streaming {#stream}
-
-Desde a 0.5.0, `gw.stream(query, data, options)` dá um `RowStream`: as linhas de uma consulta um lote de cada vez,
-à medida que o gateway as lê (`next_batch()`, ou `next_batch_as::<T>()` decodificadas num tipo; `None` no fim),
-nunca o resultado inteiro em memória, `QueryOptions::batch_size` linhas cada um (de 1 a 10 000). Descartá-lo (drop),
-ou `close()`, antes do fim interrompe a leitura no gateway.
+`stream(query, data, options)` dá um `RowStream` (REST e WebSocket): `next_batch()` ou `next_batch_as::<T>()` dão suas
+linhas um lote por vez conforme o gateway as lê, `batch_size` linhas cada; descartá-lo ou `close()` antes do fim para a
+leitura no gateway ([streaming](index.md#stream)).
 
 ```rust
 let options = QueryOptions { batch_size: Some(500), ..Default::default() };
-let mut stream = gw
-    .stream("Products.map(p => ({ name: p.name, price: p.price }))", json!({}), Some(&options))
-    .await?;
-while let Some(products) = stream.next_batch_as::<Product>().await? {
-    for p in &products {
-        println!("{} {:.2}", p.name, p.price);
-    }
+let mut s = gw.stream("Orders.include(p => p.details)", (), Some(&options)).await?;
+while let Some(orders) = s.next_batch_as::<Order>().await? {
+    process(orders);
 }
 ```
 
-Precisa de um gateway 8.2 ou posterior, em REST (`POST /execute` com `Accept: application/x-ndjson`) e WebSocket
-(`query.stream`); em MCP falha com o código `unsupported`. Só leituras: uma escrita, ou uma consulta entre várias
-fontes, falha com o código `invalid` (`StreamNotSupportedError`). Um erro depois das primeiras linhas chega no laço,
-com o mesmo código que o de uma consulta; um stream cortado antes do fim é o código `transport`
-([todos os clientes](index.md#stream)).
+## Cliente de administração {#admin}
 
-Desde a 0.5.0, o REST pede as respostas comprimidas (`Accept-Encoding: gzip, br`, as features `gzip` e `brotli` do `reqwest`) e as descomprime: um resultado grande de um gateway com
-`server.compression` (8.2) viaja várias vezes menor.
+`lambdaorm_gateway::admin::AdminClient` é o cliente da porta `management`: sessões, workspaces, o `lambdaORM.yaml`, os
+comandos de λORM como jobs (`command`, da sua prévia ao seu resultado), `build`, `structure`. Por REST por padrão, ou
+pelo MCP de management com `with_transport(AdminTransport::Mcp)` ([o cliente de administração](index.md#admin));
+`tools()` e `call_tool(name, args)` nos dois. As ferramentas que escrevem precisam de `mcp.adminWrites: true` no
+gateway: sem ele, `ErrorCode::Forbidden`.
+
+```rust
+let mut admin = AdminClient::new("http://localhost:9292")?.with_transport(AdminTransport::Mcp);
+admin.login(Credential::api_key(&std::env::var("LAB_API_KEY")?, None), ClientInfo::default()).await?;   // always REST
+let file = admin.read_schema("lab").await?;                                                             // admin_schema_get
+let request = CommandRequest { stage: Some("default".into()), ..Default::default() };
+let job = admin.command("lab", "push", &request, RunRequest::default()).await?;
+admin.logout().await?;
+```
+
+## Erros {#errors}
+
+Toda operação que falha retorna um `lambdaorm_gateway::Error`, com um `code` que é o mesmo em todos os transportes
+([os códigos](index.md#errors)): `e.is(ErrorCode::Unique)`; `name`, `status`, `db_code`, `category`, `entity`,
+`action` e `suggestions` dizem mais. `code.as_str()` é o código como os outros clientes o escrevem.
+
+## Labs {#labs}
+
+Os [labs de Rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust):
+
+| Lab | |
+| --- | --- |
+| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/01-basic) | `dgw build`, inserir e consultar no modelo |
+| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/02-queries) | include, sort, page, map, agregados, variáveis |
+| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/03-repository) | os repositórios que o `dgw build` escreve |
+| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/04-repository-query) | as consultas de um repositório pelas suas cláusulas |
+| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/05-transaction) | várias escritas em um script |
+| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/06-typed-query) | o metamodelo `Countries`, verificado pelo compilador |
+| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/10-fetch) | os bancos de dados frente ao schema |
+| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/11-pull) | o schema a partir dos bancos de dados |
+| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/12-introspect) | o schema a partir de um arquivo de dados |
+| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/13-incorporate) | o schema, as tabelas e os dados a partir de um arquivo de dados |
