@@ -1,15 +1,14 @@
 # Pull {#pull}
 
-Esta página explica pull, que actualiza el archivo del esquema con la estructura de las fuentes (bases de datos) de un stage: qué conserva, el comando de la CLI `lambdaorm pull` y el método `orm.stage.pull()`.
+Esta página explica pull, que actualiza el archivo del esquema con la estructura de las fuentes (bases de datos) de un stage: qué conserva, y cómo correrlo con `dgw pull`, desde el IDE o desde una aplicación.
 Úsalo para empezar un esquema a partir de una base de datos que ya existe, o para traer al esquema los cambios que alguien hizo en la base de datos.
 
 ## Qué conserva pull {#what-pull-keeps}
 
 Pull lee las tablas y columnas de las bases de datos y las fusiona en el esquema: las tablas nuevas pasan a ser entidades, las columnas nuevas pasan a ser propiedades y los mappings se actualizan. Pull no modifica las bases de datos.
 Por defecto también elimina del esquema las entidades, propiedades y relaciones que ya no están en la base de datos,
-también con un mapping disperso (una entidad o propiedad sin entrada propia, nombrada como su tabla o columna). Cada
-eliminación se desactiva por separado con `removeEntities: false`, `removeProperties: false` o `removeRelations: false`,
-y `lambdaorm pull --keep` no elimina nada.
+también con un mapping disperso (una entidad o propiedad sin entrada propia, nombrada como su tabla o columna).
+`dgw pull --keep` no elimina nada (por el gateway las tres eliminaciones van juntas).
 Se puede ejecutar sobre un esquema existente: lo que se escribió a mano se conserva, por ejemplo
 
 - los nombres de relación elegidos a mano y las relaciones `weak` entre fuentes (que no tienen clave foránea en la base de datos),
@@ -34,21 +33,23 @@ Lo que pull escribe:
 
 ## Vista previa {#preview}
 
-Con `dryRun: true`, pull responde el esquema que escribiría en `lambdaORM.yaml`, y no escribe nada (ni el archivo, ni
-el modelo en memoria, ni `orm_state`):
+El gateway muestra la vista previa de un pull antes de correrlo: cómo cambiaría `lambdaORM.yaml` (su diff). La
+vista previa no escribe nada (ni el archivo, ni el modelo en memoria, ni `orm_state`):
 
-```typescript
-const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```sh
+dgw pull --dry-run              # the diff of the lambdaORM.yaml, nothing written
+dgw pull --dry-run -o json      # the preview as JSON: its diff
 ```
 
 ## Algunas tablas y columnas {#some-tables-and-columns}
 
-Con `entities` (o `sources`), pull lee solo esas tablas. `columns` lo limita a algunas columnas de una tabla, `names`
-da el nombre de una entidad nueva o de una propiedad nueva, y `tablePrefix` se quita del nombre de una entidad nueva;
-todos por los nombres que tiene la base de datos:
+Con `--entities` (o `--source`), pull lee solo esas tablas. Por la API de management (y `createAdmin` del cliente de
+Node), `columns` lo limita a algunas columnas de una tabla, `names` da el nombre de una entidad nueva o de una
+propiedad nueva, y `tablePrefix` se quita del nombre de una entidad nueva; todos por los nombres que tiene la base de
+datos:
 
 ```typescript
-await orm.stage.pull({
+await admin.command('lab', 'pull', {
 	stage: 'default',
 	entities: ['customers', 'legacy_notes', 'cmn_regions'],
 	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
@@ -57,19 +58,26 @@ await orm.stage.pull({
 })
 ```
 
-## CLI {#cli}
+## dgw {#dgw}
 
-El comando `pull` actualiza el archivo del esquema (`lambdaORM.yaml` en este ejemplo) con la estructura de las bases de datos del stage:
+`dgw pull` actualiza el archivo del esquema (`lambdaORM.yaml`) del workspace con la estructura de las bases de datos del
+stage. El gateway conserva lo que tenía el archivo (también sus comentarios) y escribe solo lo que cambió; luego vuelve
+a servir el esquema:
 
 ```sh
-lambdaorm pull
+dgw pull
 ```
 
 | Opción | Descripción |
 |--------|-------------|
-| `-w`, `--workspace` | Carpeta del proyecto (por defecto: la carpeta actual). |
-| `-s`, `--stage` | Nombre del stage (por defecto: el primer stage). |
-| `-e`, `--envfile` | Archivo de variables de entorno que se lee. |
+| `--stage` | Nombre del stage (por defecto: el stage por defecto del rol). |
+| `--source` | Solo esta fuente del stage. |
+| `--entities` | Solo estas tablas, separadas por comas. |
+| `--keep` | No elimina nada del modelo (por defecto pull elimina las entidades, propiedades y relaciones que la base de datos ya no tiene). |
+| `--dry-run` | Muestra el diff y no escribe nada. |
+| `--yes`, `-y` | Lo escribe sin preguntar (un pipeline). |
+
+En el [IDE](../ide/Sources.md#pull), **pull…** muestra la misma vista previa.
 | `--keep` | No elimina nada del modelo (por defecto pull elimina las entidades, propiedades y relaciones que la base de datos ya no tiene). |
 
 Pull también escribe, en la carpeta `orm_state`, el modelo del stage y el DDL de la estructura obtenida, en una carpeta por fuente.
@@ -129,21 +137,27 @@ ALTER TABLE Territories ADD CONSTRAINT Territories_region_FK FOREIGN KEY (Region
 
 Ver el [laboratorio de la CLI](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/11-pull).
 
-## Node {#node}
+## Desde una aplicación {#from-an-application}
 
-`orm.stage.pull()` actualiza el archivo del esquema con la estructura de las bases de datos del stage:
+`createAdmin` del [cliente de Node](../clients/Node.md) corre pull en el management del gateway:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+
 (async () => {
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		await orm.stage.pull({ stage: 'default' })
+		// what pull would write in the lambdaORM.yaml: its diff
+		const preview = await admin.preview('lab', 'pull', { stage: 'default' })
+		console.log(preview.diff)
+		// pull: the gateway writes the lambdaORM.yaml of the workspace
+		const job = await admin.command('lab', 'pull', { stage: 'default' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```

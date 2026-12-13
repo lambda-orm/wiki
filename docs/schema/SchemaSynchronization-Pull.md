@@ -1,15 +1,14 @@
 # Pull
 
-This page explains pull, which updates the schema file with the structure of the sources (databases) of a stage: what it keeps, the CLI command `lambdaorm pull` and the `orm.stage.pull()` method.
+This page explains pull, which updates the schema file with the structure of the sources (databases) of a stage: what it keeps, and how to run it with `dgw pull`, from the IDE or from an application.
 Use it to start a schema from a database that already exists, or to bring into the schema the changes someone made in the database.
 
 ## What pull keeps
 
 Pull reads the tables and columns of the databases and merges them into the schema: new tables become entities, new columns become properties, and the mappings are updated. Pull does not change the databases.
 By default it also removes from the schema the entities, properties and relations that are no longer in the database,
-also with a sparse mapping (an entity or property without its own entry, named as its table or column). Each removal
-is turned off on its own with `removeEntities: false`, `removeProperties: false` or `removeRelations: false`, and
-`lambdaorm pull --keep` removes nothing.
+also with a sparse mapping (an entity or property without its own entry, named as its table or column).
+`dgw pull --keep` removes nothing (the three removals go together through the gateway).
 It can be run on an existing schema: what was written by hand is kept, for example
 
 - relation names chosen by hand and `weak` relations between sources (which have no foreign key in the database),
@@ -34,21 +33,22 @@ What pull writes:
 
 ## Preview
 
-With `dryRun: true`, pull answers the schema it would write in `lambdaORM.yaml`, and writes nothing (neither the file,
-nor the model in memory, nor `orm_state`):
+The gateway shows the preview of a pull before running it: how the `lambdaORM.yaml` would change (its diff). The
+preview writes nothing (neither the file, nor the model in memory, nor `orm_state`):
 
-```typescript
-const schema = await orm.stage.pull({ stage: 'default', dryRun: true })
+```sh
+dgw pull --dry-run              # the diff of the lambdaORM.yaml, nothing written
+dgw pull --dry-run -o json      # the preview as JSON: its diff
 ```
 
 ## Some tables and columns
 
-With `entities` (or `sources`), pull reads only those tables. `columns` limits it to some columns of a table, `names`
-gives the name of a new entity or of a new property, and `tablePrefix` is left out of the name of a new entity; all of
-them by the names the database has:
+With `--entities` (or `--source`), pull reads only those tables. Over the API of management (and `createAdmin` of the
+Node client), `columns` limits it to some columns of a table, `names` gives the name of a new entity or of a new
+property, and `tablePrefix` is left out of the name of a new entity; all of them by the names the database has:
 
 ```typescript
-await orm.stage.pull({
+await admin.command('lab', 'pull', {
 	stage: 'default',
 	entities: ['customers', 'legacy_notes', 'cmn_regions'],
 	columns: { customers: ['tax_id'] },                         // only these: the others are neither added nor removed
@@ -57,19 +57,25 @@ await orm.stage.pull({
 })
 ```
 
-## CLI
+## dgw
 
-The `pull` command updates the schema file (`lambdaORM.yaml` in this example) with the structure of the databases of the stage:
+`dgw pull` updates the schema file (`lambdaORM.yaml`) of the workspace with the structure of the databases of the stage.
+The gateway keeps what the file had (its comments too) and writes only what changed; then it serves the schema again:
 
 ```sh
-lambdaorm pull
+dgw pull
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-w`, `--workspace` | Folder of the project (default: the current folder). |
-| `-s`, `--stage` | Name of the stage (default: the first stage). |
-| `-e`, `--envfile` | File of environment variables to read. |
+| `--stage` | Name of the stage (default: the default stage of the role). |
+| `--source` | Only this source of the stage. |
+| `--entities` | Only these tables, separated by commas. |
+| `--keep` | Remove nothing from the model (by default pull removes the entities, properties and relations the database no longer has). |
+| `--dry-run` | Show the diff and write nothing. |
+| `--yes`, `-y` | Write it without asking (a pipeline). |
+
+In the [IDE](../ide/Sources.md#pull), **pull…** shows the same preview.
 | `--keep` | Remove nothing from the model (by default pull removes the entities, properties and relations the database no longer has). |
 
 Pull also writes, in the `orm_state` folder, the model of the stage and the DDL of the pulled structure, in one folder per source.
@@ -129,21 +135,27 @@ ALTER TABLE Territories ADD CONSTRAINT Territories_region_FK FOREIGN KEY (Region
 
 See the [CLI lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/11-pull).
 
-## Node
+## From an application
 
-`orm.stage.pull()` updates the schema file with the structure of the databases of the stage:
+`createAdmin` of the [Node client](../clients/Node.md) runs pull on the management of the gateway:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+
 (async () => {
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		await orm.stage.pull({ stage: 'default' })
+		// what pull would write in the lambdaORM.yaml: its diff
+		const preview = await admin.preview('lab', 'pull', { stage: 'default' })
+		console.log(preview.diff)
+		// pull: the gateway writes the lambdaORM.yaml of the workspace
+		const job = await admin.command('lab', 'pull', { stage: 'default' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
