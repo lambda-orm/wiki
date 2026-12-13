@@ -16,6 +16,9 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 - **A IDE web**, a imagem [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   implantada junto aos gateways e usada pelo navegador ([Em um contêiner](#in-a-container)).
 
+A versão atual é a **1.15.0** ([Download](Download.md), [o que há de novo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona com o Data Gateway em
+Rust (imagem `flaviorita/data-gateway`); **Testar** de um source precisa de data-gateway ≥ 9.7.
+
 ![O assistente de consultas](images/ide-wizard.png)
 
 ## As páginas desta seção {#the-pages-of-this-section}
@@ -27,10 +30,10 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 | [Conexões](Connections.md) | uma conexão a um gateway, sua credencial, sua sessão, seus papéis, seu REST, WebSocket e MCP |
 | [Explorador](Explorer.md) | a árvore das conexões e seus esquemas, seu filtro, as abas |
 | [Entidades](Entities.md) | a vista de uma entidade: propriedades, relações, chaves, restrições, suas linhas, seu diagrama e seu histórico |
-| [Sources](Sources.md) | a vista de um source: os stages que lhe enviam entidades, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
-| [Consultas](Queries.md) | o editor de consultas, suas sugestões, dados e opções, suas ações, o resultado, resultados grandes, gravar em arquivo, o histórico |
-| [Assistente de consultas](QueryWizard.md) | uma consulta escrita a partir de um diagrama: tabelas, campos, filtro, ordem e página |
-| [Diagramas](Diagrams.md) | os diagramas do domínio: salvos, editados, exportados |
+| [Sources](Sources.md) | a vista de um source: a sua conexão (um formulário por dialeto, uma variável ou JSON) e **Testar**, os stages que lhe enviam entidades, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
+| [Consultas](Queries.md) | o editor de consultas, suas sugestões, dados e opções, suas ações, o resultado e quantas linhas mostra, resultados grandes, gravar em arquivo(s), o histórico |
+| [Assistente de consultas](QueryWizard.md) | uma consulta escrita a partir de um diagrama, tabela por tabela: campos e rótulos, colunas, filtro e ordem de cada tabela, a página |
+| [Diagramas](Diagrams.md) | os diagramas do domínio: salvos, editados, filtrados, os campos de cada caixa, exportados |
 | [Aplicação](Application.md) | os projetos da application: as suas consultas, scripts, listeners, tarefas e funções, os seus formulários, testes e nomes, a ajuda dos editores |
 | [Workbench](Projects.md) | projetos, pastas, consultas e diagramas salvos; onde ficam guardados, exportação e importação |
 | [Administração](Administration.md) | os esquemas editados a partir da IDE: YAML e formulários, variáveis, comandos, stages, código, histórico, novos esquemas |

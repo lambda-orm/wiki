@@ -138,7 +138,7 @@ tiene ahora.
 | --- | --- |
 | **Entidad** | extends, abstract, view, primaryKey, uniqueKey; luego las pestañas **Propiedades** (name, type, length, required, autoIncrement, default, enum, expressions), **Relaciones** (name, type, from, entity, to, target, weak), **Índices** (name, fields) y **Restricciones** (message, condition), cada una con cuántos tiene |
 | **Enum** | sus valores (name, value) |
-| **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
+| **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs, Http, Grpc), mapping, connection: un formulario por dialecto, una variable (`${NORTHWIND_DB}`) o su JSON, y **Probar** ([Sources](Sources.md#the-connection)) |
 | **Mapping** | extends (un mapping, o varios separados por comas); el nombre de cada entidad en la base de datos |
 | **Stage** | sus sources en orden, cada uno con una condición: el primero cuya condición es verdadera toma la sentencia; uno último sin condición toma el resto |
 | **View** | pii (mask, hash, exclude); sus entidades y propiedades ([abajo](#views-and-roles)) |

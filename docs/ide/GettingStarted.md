@@ -68,15 +68,15 @@ A new tab (**+**), then **wizard**:
 
 1. **start from** `Orders`;
 2. the **+** of `Orders`: tick `Customers` and `Orders.details`, **add (2)**; the **+** of `Orders.details`: `Products`;
-3. the fields: every field of a table starts ticked. Untick the check in the title of `Orders` (only its key, `id`,
-   stays) and tick `orderDate`; do the same in `Customers` and tick `name` and `country`, and in `Products` and tick
+3. a click on the box of `Orders` opens its form: untick **all the fields** (only its key, `id`, stays) and tick
+   `orderDate`; **filter:** `p.customer.country == 'Germany'`; **+ add an order:** `orderDate`, **descending**;
+   **page** `1`, **rows per page** `20`;
+4. a click on `Customers`: untick **all the fields** and tick `name` and `country`; on `Products`: the same, and tick
    `name`. Leave the lines (`Orders.details`) with all their fields;
-4. **filter:** `p.customer.country == 'Germany'`;
-5. **+ add an order:** `orderDate`, **descending**; **rows per page:** `20`;
-6. **create the query**, then **run**.
+5. **create the query**, then **run**.
 
 Each order comes with its customer and its lines, each line with its product. The [Query wizard](QueryWizard.md) page
-explains every step.
+explains every step (its pictures are of the same steps on the TPC-H lab).
 
 ![The wizard](images/ide-wizard.png)
 

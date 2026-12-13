@@ -67,17 +67,17 @@ Der Editor macht beim Tippen Vorschläge: nach `Customers.` die Klauseln, nach `
 Ein neuer Tab (**+**), dann **Assistent**:
 
 1. **ausgehend von** `Orders`;
-2. das **+** von `Orders`: hake `Customers` und `Orders.details` an, **hinzufügen (2)**; das **+** von
-   `Orders.details`: `Products`;
-3. die Felder: Jedes Feld einer Tabelle beginnt angehakt. Entferne das Häkchen im Titel von `Orders` (nur sein
-   Schlüssel, `id`, bleibt) und hake `orderDate` an; mach dasselbe bei `Customers` und hake `name` und `country` an,
-   und bei `Products` und hake `name` an. Lass die Positionen (`Orders.details`) mit all ihren Feldern;
-4. **Filter:** `p.customer.country == 'Germany'`;
-5. **+ Reihenfolge hinzufügen:** `orderDate`, **absteigend**; **Zeilen pro Seite:** `20`;
-6. **Abfrage erstellen**, dann **run**.
+2. das **+** von `Orders`: `Customers` und `Orders.details` anhaken, **hinzufügen (2)**; das **+** von `Orders.details`:
+   `Products`;
+3. ein Klick auf den Kasten von `Orders` öffnet sein Formular: **alle Felder** abhaken (nur sein Schlüssel, `id`,
+   bleibt) und `orderDate` anhaken; **Filter:** `p.customer.country == 'Germany'`; **+ Reihenfolge hinzufügen:**
+   `orderDate`, **absteigend**; **Seite** `1`, **Zeilen pro Seite** `20`;
+4. ein Klick auf `Customers`: **alle Felder** abhaken und `name` und `country` anhaken; bei `Products` dasselbe, und
+   `name` anhaken. Die Positionen (`Orders.details`) mit allen Feldern lassen;
+5. **Abfrage erstellen**, dann **run**.
 
 Jede Bestellung kommt mit ihrem Kunden und ihren Positionen, jede Position mit ihrem Produkt. Die Seite
-[Abfrage-Assistent](QueryWizard.md) erklärt jeden Schritt.
+[Abfrage-Assistent](QueryWizard.md) erklärt jeden Schritt (ihre Bilder zeigen dieselben Schritte im TPC-H-Labor).
 
 ![Der Assistent](images/ide-wizard.png)
 

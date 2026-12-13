@@ -137,7 +137,7 @@ do arquivo. Se outra pessoa alterou o elemento enquanto isso, o formulário diz 
 | --- | --- |
 | **Entidade** | extends, abstract, view, primaryKey, uniqueKey; depois as abas **Propriedades** (name, type, length, required, autoIncrement, default, enum, expressions), **Relações** (name, type, from, entity, to, target, weak), **Índices** (name, fields) e **Restrições** (message, condition), cada uma com quantos tem |
 | **Enum** | os seus valores (name, value) |
-| **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs), mapping, connection (`${NORTHWIND_DB}`) |
+| **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs, Http, Grpc), mapping, connection: um formulário por dialeto, uma variável (`${NORTHWIND_DB}`) ou o seu JSON, e **Testar** ([Sources](Sources.md#the-connection)) |
 | **Mapping** | extends (um mapping, ou vários separados por vírgulas); o nome de cada entidade no banco de dados |
 | **Stage** | as suas sources em ordem, cada uma com uma condição: a primeira cuja condição é verdadeira fica com a sentença; uma última sem condição fica com o resto |
 | **View** | pii (mask, hash, exclude); as suas entidades e propriedades ([abaixo](#views-and-roles)) |
