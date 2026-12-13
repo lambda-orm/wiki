@@ -1,6 +1,6 @@
 # Fetch
 
-This page explains fetch, which shows the differences between the sources (databases) of a stage and the schema without applying any change: what it compares, the CLI command `lambdaorm fetch` and the `orm.stage.fetch()` method.
+This page explains fetch, which shows the differences between the sources (databases) of a stage and the schema without applying any change: what it compares, and how to run it with `dgw fetch` or from an application.
 Use it before a push, to see what it would change, or in CI, to detect a database that drifted from the model.
 
 ## What fetch compares
@@ -51,32 +51,33 @@ Result when the database is in step with the model:
   entities: []
 ```
 
-## CLI
+## dgw
+
+The gateway runs fetch on the databases of the stage, as a job of its
+[management](../data-gateway/Admin.md#the-commands) port; it changes nothing, so it has no preview:
 
 ```sh
-lambdaorm fetch -s default -o yaml
+dgw fetch --stage default -o yaml
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-w`, `--workspace` | Folder of the project (default: the current folder). |
-| `-s`, `--stage` | Name of the stage (default: the first stage). |
-| `-e`, `--envfile` | File of environment variables to read. |
-| `-o`, `--output` | Output format: `json`, `beautiful`, `light` or `yaml`. |
-| `--sources` | Only these sources of the stage, separated by commas. |
+| `--stage` | Name of the stage (default: the default stage of the role). |
+| `-o`, `--output` | Output format: `json`, `yaml`, `table`, `ndjson` or `raw` (without it, a summary in words). |
+| `--source` | Only this source of the stage. |
 | `--entities` | Only these entities, separated by commas. |
 
 **The command exits with code 1 when there are differences** (and 0 when the databases are in step), so it can be used in CI to detect drift:
 
 ```sh
-lambdaorm fetch -s default || echo "the database differs from the model"
+dgw fetch --stage default || echo "the database differs from the model"
 ```
 
-See the [CLI lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/10-fetch).
+In the [IDE](../ide/Sources.md), **Compare** runs it on one source. See the [CLI lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/10-fetch).
 
 ## Read
 
-`orm.stage.read()`, and `lambdaorm read` in the CLI, give the mappings of the databases as they are, without comparing
+`dgw read` (`GET …/structure` of management) gives the mappings of the databases as they are, without comparing
 them with the model: tables, columns, keys, indexes and relations. Each property has its native type in `dbType` (in
 lower case, as the database names it: `varchar`, `int4`, `timestamptz`, `nvarchar`), its real `length`, and, when the
 type has them, `precision` and `scale` (`numeric(10,2)` gives 10 and 2; the precision of a time is the digits of the
@@ -107,37 +108,40 @@ fraction of a second: `timestamptz(3)` gives 3, PostgreSQL's `timestamp` 6, MySQ
 ```
 
 ```sh
-lambdaorm read -o yaml --entities Orders,Customers > mapping.yaml
+dgw read --stage default --source main -o yaml > mapping.yaml
 ```
 
-See the [read command](../cli/Commands/Read.md).
+`--source` reads one source; without it, every source of the stage.
 
-## Node
+## From an application
 
-`orm.stage.fetch()` returns the differences, and takes `sources` and `entities` to compare only part of the stage. To read the mappings of the databases as they are (every table and column), use `orm.stage.read()`.
+`createAdmin` of the [Node client](../clients/Node.md) runs fetch on the management of the gateway, and `structure`
+reads the mappings of the databases as they are:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+import fs from 'fs'
+
 (async () => {
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		const mappings = await orm.stage.fetch({ stage: 'default' })
-		const differing: any[] = mappings.flatMap(p => p.entities || [])
+		const fetch = await admin.command('lab', 'fetch', { stage: 'default' })
+		const differing: any[] = (fetch.result as any[]).flatMap(p => p.entities || [])
 		for (const entity of differing) {
 			console.log(entity.name, entity.differences)
 			// each difference as data: kind, name, property, state, database, model, text
 			for (const difference of entity.diff) console.log(difference.kind, difference.state)
 		}
-		// only some entities (or sources: ['sales'])
-		const orders = await orm.stage.fetch({ stage: 'default', entities: ['Orders'] })
+		// only some entities (or one source: source: 'sales')
+		const orders = await admin.command('lab', 'fetch', { stage: 'default', entities: ['Orders'] })
 		// the databases' own mappings
-		const database = await orm.stage.read({ stage: 'default' })
-		await orm.helper.fs.write('./mappings.yaml', orm.helper.yaml.dump(database))
+		const database = await admin.structure('lab')
+		fs.writeFileSync('./mappings.json', JSON.stringify(database, null, 2))
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
 
-See the [Node lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/10-fetch).
+See the [Node lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/10-fetch).

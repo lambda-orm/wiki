@@ -1,44 +1,42 @@
 # Script {#script}
 
 Um **script** é um pequeno programa, escrito em [3xpr](https://www.npmjs.com/package/3xpr) (uma linguagem de expressões
-semelhante a JavaScript), que o λORM executa com `orm.executeScript(script, data, options)`. Dentro dele,
-`orm.execute(query, data, options)` executa consultas λORM, e variáveis, condições e laços decidem quais e com quais
-dados.
+parecida com JavaScript), que o Data Gateway executa em uma transação. Dentro dele, `orm.execute(query, data, options)`
+executa consultas do λORM, e variáveis, condições e laços decidem quais e com que dados. Um cliente o envia com seu
+`executeScript(script, data, options)`, a [API REST](../data-gateway/Rest.md#script) com `POST /script` e o
+[dgw](../clients/Cli.md) com `dgw script`.
 
 ## Para que serve {#what-it-is-for}
 
-Muitos casos de uso envolvem mais de uma consulta: registrar um pedido (o pedido, suas linhas, o saldo do cliente),
-movimentar estoque entre depósitos, registrar um pagamento e sua auditoria. Suas escritas devem acontecer **por
-completo ou não acontecer**: um pedido sem suas linhas, ou um saldo descontado por um pedido que não foi salvo, é um
-estado corrompido.
+Muitos casos de uso são mais de uma consulta: registrar um pedido (o pedido, suas linhas, o saldo do cliente), mover
+estoque entre armazéns, registrar um pagamento e sua auditoria. Suas escritas precisam acontecer **por completo ou não
+acontecer**: um pedido sem suas linhas, ou um saldo descontado por um pedido que não foi salvo, é um estado corrompido.
 
-[`orm.transaction(options, callback)`](Transaction.md) resolve isso em código Node.js. Um script resolve **em uma única
-chamada que carrega o caso de uso inteiro**, venha a chamada de onde vier: Node.js (`orm.executeScript`), o
-[Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), o [cliente Node](../data-gateway/ClientNode.md) do gateway (`@lambdaorm/data-gateway-client-node`) ou a
-[CLI](../cli/Commands/Script.md) (`lambdaorm script`). Um cliente em qualquer linguagem pode executar um caso de uso com
-várias leituras e escritas em uma transação, o que não conseguiria fazer enviando uma consulta por requisição.
+Um script leva **todo o caso de uso em uma única chamada**, e o gateway o executa em uma transação: um cliente em
+qualquer linguagem pode executar várias leituras e escritas em tudo ou nada, o que não conseguiria enviando uma
+consulta por requisição. Uma [transação interativa](Transaction.md) é a outra forma, quando a lógica precisa ficar na
+aplicação.
 
 ## Características {#features}
 
-- **Tudo ou nada**: tudo o que o script executa é uma única transação — confirmada quando ele termina, revertida se
-  algo falhar (uma consulta, um `throw`, o timeout). Veja [abaixo](#the-main-feature-all-or-nothing).
-- **Entre fontes e stages**: as consultas em vários bancos de dados, e em outro stage com
+- **Tudo ou nada**: tudo o que o script executa é uma transação — confirmada quando ele termina, desfeita se algo
+  falhar (uma consulta, um `throw`, um limite). Veja [abaixo](#the-main-feature-all-or-nothing).
+- **Entre fontes e stages**: consultas em vários bancos de dados, e em outro stage com
   `orm.execute(query, data, { stage: "insights" })`, fazem parte da mesma transação.
-- **Listeners incluídos**: o que os [listeners](../schema/SchemaExample-Listener.md) do esquema escrevem é confirmado
-  ou desfeito junto com o script.
-- **Uma linguagem, não apenas consultas**: variáveis, `if`, `for`, `while`, `switch`, `try/catch`, `throw`, `return`,
-  funções de listas (`filter`, `map`, `sum`, …) e todas as funções do 3xpr e do λORM.
-- **Leia o que você escreveu**: uma instrução vê o que as anteriores escreveram, antes do commit.
-- **Um resultado**: o valor da última instrução (ou de `return`) — um valor, uma linha, um objeto montado pelo script.
-- **Seguro para scripts enviados por clientes**: sem acesso a variáveis de ambiente, trabalha sobre uma cópia de
-  `data`, e `timeout` e `maxIterations` o interrompem (inclusive um laço que nunca termina); além disso, o
-  [Data Gateway](../data-gateway/index.md) só executa scripts quando sua configuração os habilita (`scripts.enabled`)
-  e a credencial tem a permissão `script`.
+- **Listeners incluídos**: o que os [listeners](../schema/SchemaExample-Listener.md) do schema escrevem é confirmado ou
+  desfeito junto com o script.
+- **Uma linguagem, não só consultas**: variáveis, `if`, `for`, `while`, `switch`, `try/catch`, `throw`, `return`,
+  funções de listas (`filter`, `map`, `sum`, …) e as funções do 3xpr e do λORM.
+- **Ler o que escreveu**: uma sentença vê o que as anteriores escreveram, antes do commit.
+- **Um resultado**: o valor da última sentença (ou do `return`) — um valor, uma linha, um objeto montado pelo script.
+- **Seguro para scripts enviados por clientes**: sem acesso a variáveis de ambiente, trabalha sobre uma cópia de `data`,
+  os limites do gateway o param (também um laço que nunca termina), e o gateway só executa scripts quando sua
+  configuração os habilita (`scripts.enabled`) e a credencial tem a permissão `script`.
 
-Uma primeira olhada — os [exemplos](#examples) vão passo a passo, de uma única consulta até um caso de uso completo:
+Uma primeira olhada — os [exemplos](#examples) vão passo a passo, de uma única consulta a um caso de uso completo:
 
 ```typescript
-const total = await orm.executeScript(`
+const total = await gateway.executeScript(`
   orm.execute("Orders.insert()", { id: orderId, status: "new", version: 1 });
   for (l in lines) {
     orm.execute("OrderLines.insert()", {
@@ -55,50 +53,48 @@ const total = await orm.executeScript(`
 )
 ```
 
-## A principal característica: tudo ou nada {#the-main-feature-all-or-nothing}
+## A característica principal: tudo ou nada {#the-main-feature-all-or-nothing}
 
-**Tudo o que um script executa é uma única transação.** Cada `orm.execute` do script — em uma fonte ou em várias, no
-stage do script ou em outro, e o que os [listeners](../schema/SchemaExample-Listener.md) escrevem — é executado nas
-mesmas conexões:
+**Tudo o que um script executa é uma transação.** Cada `orm.execute` do script — em uma fonte ou em várias, no stage do
+script ou em outro, e o que os [listeners](../schema/SchemaExample-Listener.md) escrevem — roda sobre as mesmas
+conexões:
 
-- quando o script termina, **tudo é confirmado (commit)**;
-- se **algo falhar** — uma consulta, uma função, uma regra que faz `throw`, o `timeout` — **tudo o que o script fez é
-  revertido (rollback)**, em todas as fontes e stages, e a promise é rejeitada com esse erro.
-
-É para isso que serve um script: um caso de uso com várias leituras e escritas (um pedido com suas linhas, uma
-movimentação de estoque, uma transferência) que deve acontecer **por completo ou não acontecer**, em uma única
-chamada — também a partir do [Data Gateway](../data-gateway/Rest.md#script) (`POST /script`), do cliente ou da
-[CLI](../cli/Commands/Script.md), onde, de outro modo, um cliente só poderia enviar uma consulta por requisição e não
-poderia desfazer as anteriores.
+- quando o script termina, **tudo é confirmado**;
+- se **algo falhar** — uma consulta, uma função, uma regra que faz `throw`, um limite — **tudo o que o script fez é
+  desfeito**, em cada fonte e stage, e a chamada falha com esse erro.
 
 | Quando o script… | Resultado |
 | --- | --- |
-| termina normalmente | commit de tudo; resolve com o último valor (ou `return`) |
-| lança um erro (`throw`) | rollback de tudo; rejeita com esse erro |
-| executa uma consulta que falha (p. ex., uma chave duplicada) | rollback de tudo; rejeita com o erro do banco de dados |
-| captura um erro com `try/catch` | continua; o erro não desfaz nada por si só |
-| ultrapassa `timeout` ou `maxIterations` | é interrompido, rollback de tudo; rejeita |
+| termina normalmente | commit de tudo; responde o último valor (ou `return`) |
+| lança um erro (`throw`) | rollback de tudo; falha com esse erro |
+| executa uma consulta que falha (p. ex. uma chave duplicada) | rollback de tudo; falha com o erro do banco |
+| captura um erro com `try/catch` | continua; o erro não desfaz nada sozinho |
+| passa de `scripts.timeoutMs` ou `scripts.maxIterations` | para, rollback de tudo; falha |
 
-## Argumentos {#arguments}
+## Argumentos e limites {#arguments}
 
-| Argumento | Descrição                                                                                |
-| -------- | ---------------------------------------------------------------------------------------- |
-| script   | O script 3xpr                                                                            |
-| data     | As variáveis do script. O script trabalha sobre uma cópia: `data` nunca é alterado       |
-| options  | As opções da consulta mais os limites do script (`ScriptOptions`), veja abaixo           |
+| Argumento | Descrição |
+| --------- | --------- |
+| script    | O script de 3xpr |
+| data      | As variáveis do script. O script trabalha sobre uma cópia: `data` nunca muda |
+| options   | As opções da consulta: `stage`, o stage da transação e de cada `orm.execute` sem stage, e `view` |
 
-| Opção         | Descrição                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| stage         | O stage da transação e de cada `orm.execute` sem stage                                              |
-| timeout       | Tempo máximo em ms: quando é ultrapassado, os laços param, a transação é revertida e o script rejeita |
-| maxIterations | Máximo de iterações de laço do script, somando todos os laços; ao ultrapassá-lo, o script falha e é revertido |
+Os limites são do gateway, na sua configuração; um `timeout` ou `maxIterations` enviado por um cliente é ignorado:
 
-Até @lambdaorm/lib 3.3.0, os limites eram um quarto argumento (`executeScript(script, data, options, { timeout,
-maxIterations })`); desde a 3.4.0, tudo vai em `options`.
+```yaml
+# data-gateway.config.yaml
+scripts:
+  enabled: true          # off by default
+  maxLength: 20000       # characters of a script
+  timeoutMs: 30000       # then it stops and rolls back
+  maxIterations: 100000  # the loop iterations of the whole script
+```
 
 ## Exemplos {#examples}
 
-Cada exemplo diz o que faz e o que acontece quando falha.
+Cada exemplo diz o que faz e o que acontece quando falha. Eles usam o [cliente de Node.js](../clients/Node.md),
+conectado como `const gateway = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })`; o
+script e seus dados são os mesmos com qualquer cliente ([abaixo](#the-same-script-from-a-client)).
 
 ### O modelo dos exemplos {#the-model-of-the-examples}
 
@@ -138,9 +134,7 @@ domain:
         - { name: refId, length: 36 }
 ```
 
-Os exemplos são executados no stage `default`; os exemplos 11 e 13 também escrevem em um stage `insights`. Eles usam o
-modelo do [lab de mecanismos](https://github.com/lambda-orm/core/tree/main/packages/lib/src/dev/labs/engines), onde os
-mesmos scripts são testados em PostgreSQL, MySQL, MariaDB, SQL Server, Oracle e MongoDB.
+Os exemplos rodam no stage `default`; os exemplos 11 e 13 também escrevem em um stage `insights`.
 
 ### 1. Uma única consulta {#1-a-single-query}
 
@@ -148,7 +142,7 @@ O script mais simples é um único `orm.execute`. O script retorna o valor da su
 da consulta. Até isso é executado em uma transação (ela é aberta, a consulta é executada, é feito o commit).
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Customers.filter(p => p.code == code)", { code: code })
 `,
   { code },
@@ -162,7 +156,7 @@ As instruções são executadas uma após a outra, e cada `orm.execute` é aguar
 que as anteriores escreveram, antes do commit (elas compartilham a conexão).
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Customers.insert()", { code: code, name: name });
   orm.execute("Customers.filter(p => p.code == code).map(p => p.name)", { code: code })
 `,
@@ -179,7 +173,7 @@ Atribua um resultado a uma variável e use-o em seguida. Um insert responde `{ d
 incluindo os gerados: `customer.data.id` é o id que o banco de dados gerou.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   customer = orm.execute("Customers.insert()", { code: code, name: name });
   orm.execute("Orders.insert()", { id: orderId, customerId: customer.data.id, status: "new", version: 1 });
   customer.data.id
@@ -197,7 +191,7 @@ const result = await orm.executeScript(`
 um `status` é respondido pelo Data Gateway com esse status HTTP.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   updated = orm.execute("Customers.update(p => ({ name: name })).filter(p => p.code == code)", { code: code, name: name });
   if (updated == 0) {
     throw { status: 404, message: "customer " + code + " not found" };
@@ -216,7 +210,7 @@ const result = await orm.executeScript(`
 `if` com uma consulta na condição. Execute-o duas vezes com os mesmos dados: na segunda vez, não cria nada.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   created = 0;
   for (c in customers) {
     if (orm.execute("Customers.filter(p => p.code == code)", { code: c.code }).length() == 0) {
@@ -239,7 +233,7 @@ const result = await orm.executeScript(`
 ou nenhuma. As listas também têm `filter`, `map`, `sum`, `count`…
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Orders.insert()", { id: orderId, status: "new", version: 1 });
   for (l in lines) {
     orm.execute("OrderLines.insert()", { orderId: orderId, line: l.line, product: l.product, quantity: l.qty });
@@ -259,7 +253,7 @@ Uma relação composta pode ser escrita com `include`, como em `orm.execute` for
 linhas em uma única sentença, e depois lidos de volta com suas linhas.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Orders.insert().include(p => p.lines)", {
     id: orderId, status: "new", version: 1,
     lines: lines.map(l => ({ orderId: orderId, line: l.line, product: l.product, quantity: l.qty }))
@@ -280,7 +274,7 @@ A regra é verificada depois de escrever: o pedido e suas linhas já estão no b
 `throw` interrompe o script e **reverte tudo o que ele escreveu**: não sobra nenhum pedido nem nenhuma linha.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Orders.insert()", { id: orderId, status: "new", version: 1 });
   for (l in lines) {
     orm.execute("OrderLines.insert()", { orderId: orderId, line: l.line, product: l.product, quantity: l.qty });
@@ -304,7 +298,7 @@ Um erro capturado com `try/catch` não aborta o script: ele continua e faz o com
 qualquer erro não capturado reverte tudo.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   try {
     if (vip) { throw "vip customers are reviewed by hand"; }
     note = "ok";
@@ -339,7 +333,7 @@ application:
 ```
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Orders.insert()", { id: orderId, status: "new", version: 1 });
   throw "cancel";
 `,
@@ -356,7 +350,7 @@ const result = await orm.executeScript(`
 banco de dados — **na mesma transação**: se algo falhar depois, a escrita no outro stage também é desfeita.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Orders.insert()", { id: orderId, status: "new", version: 1 });
   orm.execute("AuditLogs.insert()", { entityName: "new order", refId: orderId }, { stage: insights });
   if (fail) { throw "something failed after both writes"; }
@@ -371,21 +365,20 @@ const result = await orm.executeScript(`
 
 ### 12. Limites: timeout e maxIterations {#12-limits-timeout-and-maxiterations}
 
-Opções do script, junto com o stage: `timeout` (ms) o interrompe — inclusive um laço que nunca termina — e faz o
-rollback; `maxIterations` limita as iterações de laço do script inteiro. Vale a pena definir ambos quando os scripts
-vêm de clientes.
+Os limites do gateway, `scripts.timeoutMs` e `scripts.maxIterations`, param um script — também um laço que nunca
+termina — e o desfazem. São da configuração do gateway, não da chamada.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   orm.execute("Customers.insert()", { code: code, name: "never kept" });
   while (true) { x = 1; }
 `,
   { code },
-  { stage: 'default', timeout: 2000, maxIterations: 10000 }
+  { stage: 'default' }
 )
 ```
 
-**Resultado:** rejeita (por maxIterations, ou antes pelo timeout); o cliente não é escrito.
+**Resultado:** falha (`maxIterations`, ou antes o timeout); o cliente não é escrito.
 
 ### 13. Um caso de uso completo: registrar um pedido {#13-a-complete-use-case-place-an-order}
 
@@ -393,7 +386,7 @@ Tudo junto: validar, escrever um agregado, aplicar uma regra, escrever em outro 
 Uma chamada, uma transação — **se qualquer passo falhar, nada do pedido existe em lugar nenhum**.
 
 ```typescript
-const result = await orm.executeScript(`
+const result = await gateway.executeScript(`
   customers = orm.execute("Customers.filter(p => p.code == customerCode)", { customerCode: customerCode });
   if (customers.length() == 0) {
     throw { status: 404, message: "customer " + customerCode + " not found" };
@@ -425,7 +418,7 @@ const result = await orm.executeScript(`
   { orderId: orderId, total: total, balance: customer.balance - total }
 `,
   { customerCode: 'c1', orderId, insights: 'insights', lines: [{ line: 1, product: 'camera', qty: 2, price: 10 }, { line: 2, product: 'hub', qty: 1, price: 5 }] },
-  { stage: 'default', timeout: 10000, maxIterations: 10000 }
+  { stage: 'default' }
 )
 ```
 
@@ -438,7 +431,7 @@ banco de dados), em uma transação. A conta deve existir; se qualquer passo fal
 orçamento, nem suas linhas, nem o total. (Um modelo com `Accounts`, `Quotes`, `QuoteLines` e `QuoteTotals`.)
 
 ```typescript
-const quoteId = await orm.executeScript(`
+const quoteId = await gateway.executeScript(`
   account = orm.execute("Accounts.filter(p => p.id == accountId)", { accountId: accountId });
   if (account.length() == 0) {
     throw { status: 404, message: "account not found" };
@@ -461,15 +454,14 @@ const quoteId = await orm.executeScript(`
   quoteId
 `,
   { quoteId, accountId, lines },
-  { stage: 'default', timeout: 10000, maxIterations: 10000 }
+  { stage: 'default' }
 )
 ```
 
 ## Um script com nome, em um projeto {#a-script-with-a-name-in-a-project}
 
-Desde @lambdaorm/lib 7.0.0 um script pode ser um elemento de um
-[projeto](../schema/SchemaDefinition-Application.md#scripts) (`type: script`): a sua signature dá o seu nome e os seus
-parâmetros, e o λORM o executa por esse nome, como uma consulta.
+Um script pode ser um elemento de um [projeto](../schema/SchemaDefinition-Application.md#scripts) (`type: script`): sua
+signature dá seu nome e seus parâmetros.
 
 ```yaml
 # projects/shop.yaml
@@ -491,40 +483,56 @@ content:
         expected: 1
 ```
 
-```typescript
-await orm.executeTests({ functions: ['Shop.renameCustomer'], stage: 'default' })   // os seus testes fazem rollback
-const updated = await orm.executeQuery('Shop.renameCustomer', { code: 'c1', name: 'Ana' }, { stage: 'default' })
+- **Ele fica bloqueado até seus testes passarem.** O `dgw test` os executa, cada um com seu `data` no stage, em uma
+  transação que sempre é desfeita, então não muda os dados (aqui, em um stage onde o cliente `c1` existe). Quando o
+  script muda, ele é bloqueado de novo.
+- Um script o chama pelo nome com `orm.executeQuery(name, data, options)`, na sua própria transação.
+- `POST /queries/{name}` e o `query(name)` dos clientes executam os elementos `type: query` dos projetos
+  ([consultas com nome](../data-gateway/Rest.md#named-queries)), não os scripts.
+
+```sh
+dgw test -f Shop.renameCustomer --stage default
 ```
 
-- As suas chamadas a `orm.execute` são executadas em uma transação, como com `orm.executeScript`, e `orm.executeQuery`
-  recebe as opções de um script (`stage`, `timeout`, `maxIterations`).
-- **Fica bloqueado até que os seus testes passem**: cada teste é executado com o seu `data` no stage, em uma transação
-  que sempre faz rollback, então não muda os dados (aqui, em um stage onde o cliente `c1` existe). Os resultados são
-  guardados em `<paths.state>/scripts-tests.json`; quando o script muda, ele fica bloqueado de novo.
-- [`lambdaorm build`](../cli/Commands/Build.md) grava um método tipado para ele:
-  `new ShopQueries(orm).renameCustomer({ code, name })` dá um `Promise<number>` ([Consultas tipadas](TypedQueries.md)).
+```typescript
+const updated = await gateway.executeScript(
+  'orm.executeQuery("Shop.renameCustomer", { code: code, name: name })',
+  { code: 'c1', name: 'Ana' },
+  { stage: 'default' }
+)
+```
 
 ## O mesmo script a partir de um cliente {#the-same-script-from-a-client}
 
-O script e seus dados são os mesmos em todos os lugares; só a chamada muda. A URL do Data Gateway inclui a rota do
-esquema, a menos que o gateway sirva um único esquema na raiz, como nestes exemplos.
+O script e seus dados são os mesmos em todo lugar; só muda a chamada.
 
 ```typescript
-// @lambdaorm/data-gateway-client-node, against a Data Gateway
+// Node.js
 import { connect } from '@lambdaorm/data-gateway-client-node'
-const gateway = await connect('http://localhost:8080/', { apiKey: process.env.BACKEND_KEY })
-const result = await gateway.executeScript(script, data, { stage: 'default', timeout: 10000 })
+const gateway = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
+const result = await gateway.executeScript(script, data, { stage: 'default' })
 await gateway.close()
+```
+
+```java
+// Java
+try (GatewayClient client = GatewayClient.connect("http://localhost:9291/lab", options)) {
+	JsonNode result = client.executeScript(script, data, null);
+}
 ```
 
 ```sh
 # REST: a Data Gateway with scripts.enabled and a credential with the script permission
-curl -X POST http://localhost:8080/script -H 'Content-Type: application/json' -H "X-Api-Key: $BACKEND_KEY" \
+curl -s -X POST http://localhost:9291/lab/script -H 'Content-Type: application/json' -H "X-Api-Key: $LAB_API_KEY" \
   -d '{ "script": "orm.execute(\"Customers.filter(p => p.code == code)\", { code: code })", "data": { "code": "c1" }, "options": { "stage": "default" } }'
 
-# CLI: a script file, data as JSON
-lambdaorm script -f place-order.3xpr -d '{ "customerCode": "c1", "orderId": "o-1", "lines": [] }' -s default
+# dgw: the script from a file, its data as JSON
+dgw script @place-order.3xpr -d '{ "customerCode": "c1", "orderId": "o-1", "lines": [] }' --stage default
 ```
+
+Os outros clientes: `ExecuteScriptAsync` em [C#](../clients/CSharp.md), `execute_script` em
+[Python](../clients/Python.md) e [Rust](../clients/Rust.md), `ExecuteScript` em [Go](../clients/Go.md). Um
+`throw { status, message }` do script é respondido com esse status, e cada cliente lança seu erro com ele.
 
 ## A linguagem {#the-language}
 
@@ -534,7 +542,7 @@ Tudo o que o 3xpr tem:
 - `if` / `else if` / `else`, `while`, `for (i = 0; i < n; i += 1)`, `for (item in items)`, `switch`/`case`, `break`,
   `continue`, `return`.
 - `throw "message"`; `try { … } catch (e) { e.message }`. `throw { status: 404, message: "…" }` faz o Data Gateway
-  responder com esse status; no Node, a `message` do erro é esse objeto como JSON.
+  responder com esse status e essa mensagem.
 - Arrow functions como argumentos: `items.filter(p => p.qty > 1).map(p => p.name)`, `items.sum(p => p.qty)`,
   `items.each(p => …)`.
 - As funções do 3xpr: strings (`upper`, `concat`, …), números, datas (`now()`, …), listas, `nvl`, `iif`, … (veja
@@ -549,40 +557,41 @@ Além das funções que o λORM acrescenta:
 | Função                                  | Descrição                                                                     |
 | --------------------------------------- | ----------------------------------------------------------------------------- |
 | `orm.execute(query, data, options)`     | Executa uma consulta na transação do script; `options.stage` pode indicar outro stage (mesma transação) |
-| `orm.plan(query, options)`              | O plano de uma consulta (`.sentence`, …)                                      |
-| `orm.parameters(query)`                 | Os parâmetros de uma consulta                                                 |
-| `orm.metadata(query)`                   | Os metadados de uma consulta                                                  |
-| `orm.model(query)`                      | O modelo (campos) que uma consulta retorna                                    |
-| `orm.constraints(query)`                | As restrições (constraints) que uma consulta verifica                         |
-| `toBase64(value)` / `getBase64(value)`  | `"abc"` → `"YWJj"` e de volta                                                 |
-| `encrypt(value, key)` / `decrypt(value, key)` | AES                                                                     |
+| `orm.executeQuery(name, data, options)` | Executa uma consulta ou um [script de um projeto](#a-script-with-a-name-in-a-project) pelo nome |
 
 ### Escrever scripts: algumas regras {#writing-scripts-a-few-rules}
 
-- As instruções terminam com `;`; a última (sem `;`) é o resultado. `return value;` encerra o script antes.
-- As variáveis não precisam de declaração: `total = 0;`. `data` é copiado: o script nunca altera o objeto de quem o
-  chama.
-- Conte com `i += 1` (não há `++`); use `iif(condition, a, b)` (não há `? :`).
+- As sentenças terminam com `;`; a última (sem `;`) é o resultado. `return value;` termina o script antes.
+- As variáveis não precisam de declaração: `total = 0;`. `data` é copiado: o script nunca muda o objeto de quem o chama.
+- Conte com `i += 1` (não existe `++`); use `iif(condition, a, b)` (não existe `? :`).
 - O resultado de uma consulta pode ser indexado diretamente: `orm.execute("Customers.filter(p => p.code == code)", { code: code })[0].name`;
-  uma lista vazia é `[]` (ambos exigem 3xpr 5.3.1, a partir de @lambdaorm/lib 3.4.1).
+  uma lista vazia é `[]`.
 - Um script não pode ler variáveis de ambiente (`$VAR`).
 
 ## Transação e stages {#transaction-and-stages}
 
-- Uma transação para o script inteiro, inclusive entre fontes e stages: commit no final; rollback e rejeição em
-  qualquer erro.
-- `orm.execute(query, data)` sem stage é executado no stage de `options`; com `{ stage: "insights" }`, é executado
-  nesse stage, na mesma transação (desde @lambdaorm/lib 3.3.0).
-- Uma instrução vê o que as anteriores escreveram (mesma conexão), antes do commit.
+- Uma só transação para o script inteiro, também entre fontes e stages: commit no final; rollback e erro em qualquer
+  falha.
+- `orm.execute(query, data)` sem stage roda no stage de `options`; com `{ stage: "insights" }` roda nesse stage, na
+  mesma transação.
+- Uma sentença vê o que as anteriores escreveram (mesma conexão), antes do commit.
 - Não há commit em duas fases: com vários bancos de dados, o commit é feito fonte por fonte.
 
 ## Segurança e limites {#security-and-limits}
 
-- O script **não pode ler variáveis de ambiente** (`$VAR` falha), portanto não pode ler strings de conexão.
-- `timeout`: quando é ultrapassado, os laços do script param, a transação é revertida e o script rejeita; o que ele
-  ainda executar depois falha sem chegar ao banco de dados.
-- `maxIterations`: as iterações de laço do script, somando todos os laços; ao ultrapassá-lo, o script falha e é
-  revertido. O Data Gateway usa `scripts.maxIterations` (padrão 100000).
-- Desde @lambdaorm/lib 3.3.0 (3xpr 5.3.0), um `while (true) {}` não bloqueia mais o processo: o timeout e
-  `maxIterations` o interrompem. No Data Gateway, os scripts vêm desabilitados por padrão (`scripts.enabled`) e exigem a
-  permissão `script`.
+- O script **não pode ler variáveis de ambiente** (`$VAR` falha), então não pode ler as strings de conexão.
+- `scripts.timeoutMs` (padrão 30000): quando passa, os laços do script param, a transação é desfeita e a chamada falha;
+  o que o script ainda executar depois falha sem chegar ao banco de dados.
+- `scripts.maxIterations` (padrão 100000): as iterações de laço do script, somando todos os laços; ao passar disso o
+  script falha e é desfeito.
+- `scripts.maxLength` (padrão 20000): um script mais longo é recusado.
+- Os scripts vêm desligados (`scripts.enabled`) e precisam da permissão `script`.
+
+## Labs {#labs}
+
+- `05-transaction` de cada cliente: um script que escreve em uma transação, e um que falha e não deixa nada escrito;
+  por exemplo [node/05-transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/05-transaction)
+  e [java/05-transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/05-transaction).
+- [java/20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): o provedor de JPA escreve
+  cada transação de um `EntityManager` como um script no gateway.
+

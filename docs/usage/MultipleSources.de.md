@@ -1,17 +1,18 @@
 # Mehrere Quellen {#multiple-sources}
 
+Dieselbe Domäne, ihre Entitäten in drei Datenbanken verschiedener Engines. Die Abfragen und der Code der Anwendung
+ändern sich nicht: Das Gateway schickt jeden Teil einer Abfrage an die Quelle, die seine Entität hat.
+
 ## Schema {#schema}
 
-In diesem Fall werden die Entitäten der Domäne in verschiedenen Quellen gespeichert:
+- `Categories` und `Products` liegen in der Quelle `Catalog`, einer MariaDB-Datenbank mit dem Standard-Mapping.
+- `Customers` liegt in der Quelle `Crm`, einer PostgreSQL-Datenbank mit dem Standard-Mapping.
+- `Orders` liegt in der Quelle `Ordering`, einer MongoDB-Datenbank mit dem Mapping `mongoDb`.
 
-- `Categories` und `Products` werden in der Quelle `Catalog` gespeichert, einer MySQL-Datenbank, die das Standard-Mapping verwendet.
-- `Customers` wird in der Quelle `Crm` gespeichert, einer PostgreSQL-Datenbank, die das Standard-Mapping verwendet.
-- `Orders` wird in der Quelle `Ordering` gespeichert, einer MongoDB-Datenbank, die das Mapping `mongoDb` verwendet.
-
-Die `condition` jeder Quelle im Stage legt fest, welche Entitäten sie speichert.
+Die `condition` jeder Quelle in der Stage entscheidet, welche Entitäten sie speichert.
 
 ```yaml
-domain:  
+domain:
   entities:
   - name: Categories
   - name: Customers
@@ -24,18 +25,18 @@ infrastructure:
   - name: mongoDb
     extends: default
   sources:
-  - name: Catalog      
-    dialect: MySQL
+  - name: Catalog
+    dialect: MariaDB
     mapping: default
-    connection: ${CNN_MYSQL}      
-  - name: Crm    
+    connection: ${CNN_MARIADB}
+  - name: Crm
     dialect: PostgreSQL
     mapping: default
     connection: ${CNN_POSTGRES}
   - name: Ordering
     dialect: MongoDB
-    mapping: mongoDb      
-    connection: ${CNN_MONGODB}    
+    mapping: mongoDb
+    connection: ${CNN_MONGODB}
   stages:
   - name: default
     sources:
@@ -49,48 +50,35 @@ infrastructure:
 
 ## Abfrage {#query}
 
-Diesmal wird die Abfrage über die [CLI](../cli/Commands/Execute.md) ausgeführt. Der Code ändert sich mit der
-Infrastruktur nicht, und das Ergebnis ist dasselbe wie im vorherigen Fall, obwohl die Daten nun aus drei Datenbanken stammen.
+Die Abfrage aus [Einzelne Quelle](SingleSource.md#query), unverändert: derselbe `curl`, dasselbe `dgw execute`, derselbe
+Code jedes Clients. Auch das Ergebnis ist dasselbe, obwohl die Daten jetzt aus drei Datenbanken kommen.
 
 ```sh
-lambdaorm execute -e ".env" -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)" -d "{\"customerId\": \"CENTC\"}"
+dgw execute "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)" --var customerId=CENTC
 ```
+
+## Wo jeder Teil läuft {#plan}
+
+Der Plan einer Abfrage sagt, ohne sie auszuführen, welche Quelle und welcher Dialekt jeden Teil ausführen, und die
+Anweisung jedes Teils:
+
+```sh
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)"
+```
+
+Hier werden die Bestellungen und ihre Positionen aus MongoDB (`Ordering`) gelesen, ihre Produkte und Kategorien aus
+MariaDB (`Catalog`) und ihre Kunden aus PostgreSQL (`Crm`). Dasselbe über REST ist `POST /lab/plan` mit demselben Body
+wie `/execute` ([plan](../data-gateway/Rest.md#plan)), und mit einem Client sein `plan(query)`.
 
 ## Ergebnis {#result}
 
-```json
-[
-  {
-    "id": 12,
-    "customerId": "CENTC",
-    "orderDate": "1996-07-18T00:00:00.000Z",
-    "customer": {
-      "name": "Centro comercial Moctezuma"
-    },
-    "details": [
-      {
-        "quantity": 10,
-        "unitPrice": 8,
-        "product": {
-          "name": "Sir Rodney's Scones",
-          "category": {
-            "name": "Confections"
-          }
-        }
-      },
-      {
-        "quantity": 1,
-        "unitPrice": 20.8,
-        "product": {
-          "name": "Gravad lax",
-          "category": {
-            "name": "Seafood"
-          }
-        }
-      }
-    ]
-  }
-]
-```
+Dasselbe wie mit [einer einzelnen Quelle](SingleSource.md#result).
 
-[Das vollständige Lab ansehen](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+## Labs {#labs}
+
+- [cli/04-two-datasource-same-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/04-two-datasource-same-query):
+  eine Stage, deren Entitäten in zwei Datenbanken liegen.
+- [cli/06-northwind-multiples-datasources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources):
+  dieses Schema auf MariaDB, PostgreSQL und MongoDB.
+- [cli/07-northwind-multiples-stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/07-northwind-multiples-stages):
+  mehrere Quellen und mehrere Stages, dasselbe Ergebnis.

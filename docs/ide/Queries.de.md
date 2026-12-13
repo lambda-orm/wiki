@@ -103,8 +103,8 @@ ausführt; rechts davon die Ansichten des Tabs, jede das, was λORM über die Ab
 | Schaltfläche | Was sie tut | Braucht |
 | --- | --- | --- |
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen in **result** (sie war **execute**) | `read`, oder `write` für eine Abfrage, die schreibt |
-| **in Datei speichern…** (**gzip**) | führt die Abfrage in eine JSON-Lines-Datei aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
-| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen | `queue` |
+| **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
+| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (das Node-Gateway; das Rust-Gateway 9.x antwortet 501) | `queue` |
 | **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
 | **result** | die Zeilen der letzten Ausführung erneut, ohne sie auszuführen | |
 | **plan** | die Anweisungen, die sie auf jeder Quelle ausführen würde, ohne sie auszuführen | `read` |
@@ -129,13 +129,29 @@ Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Ze
 | **Tabelle** | die Zeilen als Tabelle, wenn das Ergebnis eine Liste von Zeilen ist; ein Objekt in einer Zelle als JSON |
 | **json** / **yaml** | der Text, schreibgeschützt, mit Farben, Einklappen und Suche |
 
-- Der Baum zeigt bis zu 200 Zeilen (`200 von N Zeilen angezeigt: die Downloads enthalten alle.`). Seit der IDE 1.11.0
-  hat die Tabelle alle und zeichnet nur die sichtbaren Zeilen, sodass sie durch 100 000 Zeilen scrollt wie durch 50.
-  Zahlen und Daten folgen dem regionalen Format der [Einstellungen](index.md#the-window) (der Wert, wie er kam, in
-  seinem Tooltip).
-- **json** und **yaml** werden erst gebaut, wenn sie gewählt werden. Ein Ergebnis über 10 MB wird nicht als Text
-  gezeigt (`Das Ergebnis hat 24.3 MB: zu groß, um es hier als Text anzuzeigen. Baum oder Tabelle verwenden oder
-  exportieren.`): es wird exportiert.
+### Wie viele Zeilen es zeigt {#rows-to-show}
+
+Seit der IDE 1.15.0 zeigen die Ansichten **die ersten 20 Zeilen** einer längeren Liste. Die Auswahl in der Leiste des
+Ergebnisses, neben Kopieren und Exportieren, zeigt mehr: **20**, **50**, **100**, **500**, **1.000**, **5.000** oder
+**alle**. Das Ergebnis behält alle gelesenen Zeilen: Die Auswahl ändert nur, was die Ansichten zeichnen.
+
+Zeigen die Ansichten weniger Zeilen, als das Ergebnis hat, sagt es ein Hinweis darüber, mit dem, was dir alle gibt:
+
+| Im Hinweis | Was es tut |
+| --- | --- |
+| `Erste 20 Zeilen von 5.000` | wie viele Zeilen die Ansichten zeigen, von wie vielen im Ergebnis |
+| **alles herunterladen** | lädt alle Zeilen des Ergebnisses als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter |
+| **in Datei(en) speichern…** | führt die Abfrage erneut in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)), nicht während des Lesens |
+
+- Die Tabelle zeichnet nur die sichtbaren Zeilen, sodass sie durch 100 000 Zeilen scrollt wie durch 50. Zahlen und
+  Daten folgen dem regionalen Format der [Einstellungen](index.md#the-window) (der Wert, wie er kam, in seinem Tooltip).
+- Der Baum zeichnet die Kinder eines Knotens nur, solange er offen ist, jeweils 100 (**N weitere anzeigen**).
+- **json** und **yaml** werden erst gebaut, wenn sie gewählt werden. Ein Text, der zu groß zum Anzeigen ist, nennt
+  seine Größe und bittet um weniger Zeilen (`Der Text hat 24.3 MB: zu groß, um ihn hier zu zeigen. Zeige weniger
+  Zeilen, nutze den Baum oder die Tabelle, oder exportiere ihn.`).
+- **freigeben**, neben der Größe (nicht während des Lesens), gibt die im Browser gehaltenen Ergebnisse des Tabs frei:
+  ein großer Abruf belegt Hunderte MB, bis ein anderer ihn ersetzt. Eine neue Ausführung gibt beim Start das vorige
+  Ergebnis frei.
 - **kopieren** kopiert, was angezeigt wird; die Tabelle als tabulatorgetrennter Text, bereit zum Einfügen in eine
   Tabellenkalkulation.
 - **exportieren** lädt das ganze Ergebnis als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter.
@@ -144,48 +160,56 @@ Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Ze
 
 ## Große Ergebnisse {#large-results}
 
-Seit der IDE 1.11.0 liest **run** mit einem data-gateway ≥ 8.2 eine Abfrage im Streaming
-([NDJSON](../data-gateway/Rest.md#streaming)): Die Zeilen erscheinen, sobald sie kommen (`lese… 35000 Zeilen`), und das Ergebnis
-wartet nicht auf die letzte.
+**run** liest eine Abfrage im Streaming ([NDJSON](../data-gateway/Rest.md#streaming)): Die Zeilen erscheinen, sobald sie
+kommen (`lese… 35000 Zeilen`), und das Ergebnis wartet nicht auf die letzte.
 
 - **stoppen**, neben der Anzahl, beendet das Lesen: Die bis dahin gelesenen Zeilen bleiben (`Gestoppt: die 35000 bis
   dahin gelesenen Zeilen.`).
 - Der Arbeitsbereich behält höchstens **100 000 Zeilen**. Dort hält er an und sagt es (`Bei 100000 Zeilen gestoppt,
   dem Maximum des Arbeitsbereichs: die Abfrage seitenweise lesen (.page(1, n)) oder stärker filtern.`). Für mehr Zeilen
   [in eine Datei speichern](#save-to-file).
-- Mit einem älteren Gateway, einer Abfrage, die schreibt, oder einer, die nicht im Streaming gelesen werden kann, läuft
-  **run** wie bisher: Das Ergebnis kommt ganz, am Ende.
+- Eine Abfrage, die schreibt, oder eine, die nicht im Streaming gelesen werden kann, kommt ganz, am Ende.
 
 ## In Datei speichern {#save-to-file}
 
-Seit der IDE 1.12.0 führt **in Datei speichern…**, neben **run**, die Abfrage im Streaming in eine
-[JSON-Lines](https://jsonlines.org/)-Datei aus: eine Zeile pro Datensatz, so wie das Gateway sie sendet, ohne sie in
-der IDE zu behalten. Mit **gzip** angehakt wird sie beim Schreiben komprimiert (`.jsonl.gz`). Der vorgeschlagene Name
-ist das Schema und die Uhrzeit (`northwind-20261207-003801.jsonl`).
+**in Datei speichern…**, neben **run** (oder **in Datei(en) speichern…** im Hinweis eines Ergebnisses), führt die
+Abfrage im Streaming in [JSON-Lines](https://jsonlines.org/)-Dateien aus: eine Zeile pro Datensatz, so wie das Gateway
+sie sendet, ohne sie in der IDE zu behalten. Seit der IDE 1.14.0 öffnet es zuerst einen Dialog:
 
-| Wo | Wie die Datei geschrieben wird | Grenze |
+![In Datei speichern](images/ide-save-to-file.png)
+
+| Option | Was sie tut |
+| --- | --- |
+| **komprimieren (gzip)** | komprimiert jede Datei beim Schreiben (`.jsonl.gz`) |
+| **auf mehrere Dateien aufteilen** | eine neue Datei alle **Zeilen pro Datei** (anfangs 100 000) oder alle **MB pro Datei** (anfangs 100; die Größe vor gzip) |
+| **Dateinamen** | die Namen, die die Dateien haben werden |
+
+Die Dateien heißen nach der Entität, von der die Abfrage ausgeht, und der Uhrzeit: `Orders_20261213-093005.jsonl`, oder
+`Orders_20261213-093005_1.jsonl`, `_2`… beim Aufteilen (eine Abfrage, die von keiner Entität ausgeht: der Name des
+Schemas).
+
+| Wo | Wie die Dateien geschrieben werden | Grenze |
 | --- | --- | --- |
-| Chrome, Edge, die Desktop-IDE | ein Dialog fragt wohin, und die Zeilen gehen auf die Festplatte, sobald sie kommen | keine |
-| Firefox, Safari | bis zum Ende im Speicher, dann heruntergeladen | 100 000 Zeilen: dort hält es an und sagt es |
+| Chrome, Edge, die Desktop-IDE | ein Dialog fragt wohin (bei mehreren Dateien einmal nach einem Ordner), und die Zeilen gehen auf die Festplatte, sobald sie kommen | keine |
+| Firefox, Safari | jede Datei bleibt bis zu ihrem Ende im Speicher, dann wird sie heruntergeladen | eine Datei: 100 000 Zeilen, dort hält es an und sagt es; mehrere Dateien: keine Gesamtgrenze, höchstens 100 000 Zeilen pro Datei |
 
 100 000 Mitarbeiter mit 4 Includes ergeben eine Datei von 146 MB (15 MB mit gzip), in etwa 5 s.
 
 - Während des Speicherns zählt das Ergebnis die Zeilen (`speichere… 35000 Zeilen`), und **stoppen** beendet es: Die
-  Datei behält die geschriebenen Zeilen.
-- Am Ende: `100000 Zeilen gespeichert in` der Datei.
+  Dateien behalten die geschriebenen Zeilen.
+- Am Ende: `100000 Zeilen gespeichert in` der Datei, oder `100000 Zeilen in 4 Dateien gespeichert in` dem Ordner.
 - Eine Abfrage, die mittendrin fehlschlägt, lässt ihre Datei mit den bis dahin geschriebenen Zeilen, und das Ergebnis
   sagt, dass sie unvollständig ist (`Unvollständig: 35000 Zeilen vor dem Fehler gespeichert in` der Datei). Eine, die
   vor ihrer ersten Zeile fehlschlägt, hinterlässt keine Datei.
-- Mit einem Gateway vor 8.2 wird die Datei geschrieben, wenn die ganze Antwort kommt.
 
 ### Der Pfad der Datei {#the-path-of-the-file}
 
-Seit der IDE 1.13.0 zeigen das Ergebnis und der [Verlauf](#history) die Datei mit einer Schaltfläche, die sie kopiert:
+Das Ergebnis und der [Verlauf](#history) zeigen die Datei mit einer Schaltfläche, die sie kopiert:
 
 - **Die Desktop-IDE** speichert mit dem nativen Dialog und schreibt die Datei selbst: Sie zeigt den ganzen Pfad
-  (`/data/exports/northwind-20261207-003801.jsonl`) und **Pfad kopieren**.
+  (`/data/exports/Orders_20261213-093005.jsonl`) und **Pfad kopieren**.
 - **Ein Browser** gibt der Seite nur den Namen der Datei, nicht ihren Ordner: Die IDE zeigt den Namen, **Namen
-  kopieren**, und ihr Tooltip sagt, dass die Datei dort liegt, wo Sie sie gespeichert haben.
+  kopieren**, und ihr Tooltip sagt, dass die Datei dort ist, wo du sie gespeichert hast.
 
 ## Verlauf {#history}
 

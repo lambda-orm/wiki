@@ -150,7 +150,7 @@ authentication:
   can't be reached is `503`, not `401`. The token is never written in the logs, the audit or the traces.
 - **Nothing outlives the token:** a session of `management` ends at its `exp`; a WebSocket or MCP WebSocket connection
   is closed with the code `4401`.
-- The [Node client](Clients.md) takes the token as a function, to refresh it; the [IDE](../ide/Connections.md) takes it
+- The [Node client](../clients/index.md) takes the token as a function, to refresh it; the [IDE](../ide/Connections.md) takes it
   as a Bearer token.
 
 ## The roles of a schema {#roles}
@@ -266,6 +266,10 @@ defaults and `writeValue` read) is the one of **who calls**: the `context` of it
 [token](#jwt). A `default: context.username` of the schema (an abstract `Audited` with `createdBy`, say) is filled with
 it, and a client can't replace it: its `options.context` is dropped, but for the keys the schema lets it choose.
 
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't take keys from `options.context` yet: the context is always the one of the
+    identity. What follows is of the archived Node gateway.
+
 **The keys the client chooses** (since 6.0.0): some keys are of each request, not of the identity. In `iot` of Ilusor
 a user works on **one** location at a time, which it chooses. The gateway takes it from `options.context` **only if the
 schema declares it** and **only if it checks**:
@@ -283,7 +287,7 @@ orm:
             ttl: 60          # seconds its answer is kept (by default 60; 0, not kept)
 ```
 
-- The client sends it in `options.context.locationId`, the same on every transport and in the [clients](Clients.md).
+- The client sends it in `options.context.locationId`, the same on every transport and in the [clients](../clients/index.md).
 - Everything else of `options.context` is dropped, and a declared key the identity already brings keeps the identity's.
 - `query` is a λORM expression with `value` (what the client sent) and `context` (the identity's), run as
   `default.owner` in the stage of the request: with some row the value is the user's; without rows, `403`
@@ -361,6 +365,9 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 
 ## Writes that wait for a person {#approvals}
 
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't have approvals yet: `approvals` answers `501`.
+
 **Since data-gateway 4.3.0.** An agent can propose changes without making them alone: its write waits until a person
 approves it.
 
@@ -395,6 +402,9 @@ authentication:
   replicas.
 
 ## Audit
+
+!!! warning "Node gateway only"
+    The data gateway on Rust (9.x) doesn't write audit lines yet.
 
 Every operation that changes data, or may, leaves an audit entry: a JSON line with `"type": "audit"` on the standard
 output, so the log collector (Loki, ELK, CloudWatch, …) can keep it apart.

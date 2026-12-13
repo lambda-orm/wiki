@@ -73,7 +73,7 @@ too.
 | **domain** | opens the domain in two tabs, **Config** (its YAML, read only: never the sources, the connections or the rest of the configuration) and **Diagram** ([Diagrams](Diagrams.md#the-diagram-of-the-domain)); its chevron unfolds it | |
 | an entity | opens its [view](Entities.md); its chevron unfolds it | |
 | an abstract entity (**Abstracts**) | opens its view, as an entity's ([Entities](Entities.md#abstract)); its chevron unfolds it (its properties and relations) | |
-| a property of an entity | nothing: its name, in bold for the primary key, and its type | |
+| a property of an entity | nothing: **PK** or **FK** when it is a key, the icon of its type (the whole type as its tooltip) and its name, in bold for the primary key (IDE 1.15.0) | |
 | a relation of an entity | opens the entity it reaches (`customer → Customers · N — 1`) | ↗ open it |
 | a view | opens its form ([Administration](Administration.md#views-and-roles)); its chevron unfolds its **Entities** and **Roles** | |
 | an entity of a view | opens the entity (a name of the domain); a pattern (`Case*`) only says what it includes | |

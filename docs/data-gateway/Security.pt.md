@@ -152,7 +152,7 @@ authentication:
   pode ser alcançado é `503`, não `401`. O token nunca é escrito nos logs, na auditoria ou nos traces.
 - **Nada sobrevive ao token:** uma sessão de `management` termina no seu `exp`; uma conexão WebSocket ou MCP WebSocket
   é fechada com o código `4401`.
-- O [cliente Node](Clients.md) recebe o token como uma função, para renová-lo; a [IDE](../ide/Connections.md) o recebe
+- O [cliente Node](../clients/index.md) recebe o token como uma função, para renová-lo; a [IDE](../ide/Connections.md) o recebe
   como um Bearer token.
 
 ## Os papéis de um esquema {#roles}
@@ -270,6 +270,10 @@ padrão e `writeValue`) é o de **quem chama**: o `context` do seu [usuário](#u
 preenchido com ele, e um cliente não pode substituí-lo: seu `options.context` é descartado, salvo as chaves que o
 esquema o deixa escolher.
 
+!!! warning "Só o gateway de Node"
+    O data gateway em Rust (9.x) ainda não aceita chaves de `options.context`: o contexto é sempre o da
+    identidade. O que segue é do gateway de Node, arquivado.
+
 **As chaves que o cliente escolhe** (desde a 6.0.0): algumas chaves são de cada requisição, não da identidade. Em `iot`
 do Ilusor um usuário trabalha em **uma** localização de cada vez, que ele escolhe. O gateway a toma de
 `options.context` **só se o esquema a declara** e **só se ela é verificada**:
@@ -287,7 +291,7 @@ orm:
             ttl: 60          # segundos que sua resposta é guardada (por padrão 60; 0, não é guardada)
 ```
 
-- O cliente a envia em `options.context.locationId`, igual em todos os transportes e nos [clientes](Clients.md).
+- O cliente a envia em `options.context.locationId`, igual em todos os transportes e nos [clientes](../clients/index.md).
 - Todo o resto de `options.context` é descartado, e uma chave declarada que a identidade já traz mantém a da identidade.
 - `query` é uma expressão do λORM com `value` (o que o cliente enviou) e `context` (o da identidade), executada como
   `default.owner` no stage da requisição: com alguma linha o valor é do usuário; sem linhas, `403`
@@ -365,6 +369,9 @@ entidade, e cada consulta é verificada entidade por entidade ([acima](#views)).
 
 ## Escritas que aguardam uma pessoa {#approvals}
 
+!!! warning "Só o gateway de Node"
+    O data gateway em Rust (9.x) ainda não tem aprovações: `approvals` responde `501`.
+
 **Desde o data-gateway 4.3.0.** Um agente pode propor mudanças sem fazê-las sozinho: sua escrita aguarda até uma pessoa
 aprová-la.
 
@@ -399,6 +406,9 @@ authentication:
   réplicas.
 
 ## Auditoria {#audit}
+
+!!! warning "Só o gateway de Node"
+    O data gateway em Rust (9.x) ainda não escreve linhas de auditoria.
 
 Toda operação que altera dados, ou pode alterar, deixa um registro de auditoria: uma linha JSON com `"type": "audit"` na saída
 padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-la.

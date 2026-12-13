@@ -3,7 +3,7 @@
 As funções de agregação (de grupo) calculam um único valor a partir de um conjunto de linhas. Quando o `map` de uma consulta mistura funções de agregação com outros campos, o λORM agrupa as linhas por esses outros campos (`GROUP BY` em SQL). Veja [Agrupamento](../Grouping.md) para mais exemplos, incluindo `having`.
 
 !!! note "Sobre os exemplos"
-    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use [`orm.plan`](../Metadata.md).
+    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use o [plano](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Resumo {#summary}
 

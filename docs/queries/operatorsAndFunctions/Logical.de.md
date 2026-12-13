@@ -3,7 +3,7 @@
 Logische Operatoren verknüpfen oder negieren boolesche Ausdrücke, zum Beispiel um mehrere Bedingungen im Prädikat von `filter` zu verbinden.
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Übersicht {#summary}
 

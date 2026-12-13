@@ -1,12 +1,17 @@
 # Context and row filters
 
-The **context** is who runs an expression: user, tenant, region, roles, claims. The application (or the Data Gateway,
-from the identity of who calls) gives it, and the expressions of the schema read it as `context`. Use it when the same
-process serves several users, tenants or regions and the rules of the schema (which rows each one sees, what an insert
-writes) depend on who calls.
+The **context** is who runs an expression: user, tenant, region, roles, claims. The [Data Gateway](../index.md) gives
+it, from the identity of who calls (the `context` of its user, or the claims of its token), and the expressions of the
+schema read it as `context`. Use it when the same schema serves several users, tenants or regions and its rules (which
+rows each one sees, what an insert writes) depend on who calls.
 
-```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+```yaml
+# data-gateway.config.yaml: the context of a user
+authorization:
+  users:
+    ana:
+      roles: [ shop.seller ]
+      context: { region: north, tenant: t1 }
 ```
 
 - The data of a query **can't replace it**: a `context` key in the data is not the context.
@@ -29,7 +34,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 
 `context` is a reserved name in the expressions of the schema (`context.region`, `context.roles.includes("admin")`).
 
-A property of an entity named `context` is not the context: `context` alone, without a dot, is a value of the data, so an `insert` or an `update` writes it with its value (since `@lambdaorm/base` 5.1.0). `context.<name>` is still the context of who runs the query.
+A property of an entity named `context` is not the context: `context` alone, without a dot, is a value of the data, so an `insert` or an `update` writes it with its value. `context.<name>` is still the context of who runs the query.
 
 ## The filter of the rows of a view
 
@@ -69,6 +74,7 @@ mappings:
 
 ## Security
 
-Like the view, the context is chosen by whoever calls the library; λORM guarantees that a query can't change it or
-skip it. In the [Data Gateway](../data-gateway/index.md), the gateway builds it from the identity of the caller and
-discards any `context` a client sends: there it is a security boundary. See [Views](Views.md) and [Roles](Roles.md).
+Like the view, the context is chosen by the [Data Gateway](../index.md), never by the query: it builds it from the
+identity of the caller and drops the `context` a client sends in its options, and λORM guarantees that a query can't
+change it or skip it. There it is a security boundary. See [Security](../data-gateway/Security.md#context),
+[Views](Views.md) and [Roles](Roles.md).

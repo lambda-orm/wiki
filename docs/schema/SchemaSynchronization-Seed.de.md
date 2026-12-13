@@ -22,15 +22,16 @@ infrastructure:
   anwendet):
 
 ```sh
-lambdaorm seed -s dev             # the rows that are not there yet
-lambdaorm push -s dev --seed      # after creating or updating the tables
+dgw seed --stage dev                        # the rows that are not there yet
+dgw push --stage dev --yes && dgw seed --stage dev --yes   # after creating or updating the tables
 ```
 
 ```typescript
-await orm.stage.seed({ stage: 'dev' }).execute()
+await admin.command('lab', 'seed', { stage: 'dev' })   // createAdmin of the Node client
 ```
 
 - **Was es zurückgibt:** pro Datei und Entität die eingefügten Zeilen und diejenigen, die bereits vorhanden waren. Mit
   [Observability](Observability.md) hinterlässt es ein Ereignis `schema.change` vom Typ `stage.seed`.
 
-Siehe auch den [Befehl seed](../cli/Commands/Seed.md).
+Das Gateway führt seed als Job seines [Management](../data-gateway/Admin.md#the-commands)-Ports aus, mit einer
+Vorschau der Dateien, die es importiert (`stage.import`).

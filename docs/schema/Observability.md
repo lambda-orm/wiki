@@ -50,7 +50,7 @@ is no key for them in the schema.
   conditions on the sentence (`entity`, `action`, `write`…) and on its result (`durationMs`, `rows`, `error`); without
   rules every sentence is traced, and with rules the first one met decides (`record: false` drops it). An entity can
   decide for itself, instead of the rules: `entities[].observability.trace: 'write || durationMs > 500'` in the
-  [domain](SchemaDefinition.md#entity). An [`orm.executeStream`](../queries/Select.md#in-batches-executestream) is one
+  [domain](SchemaDefinition.md#entity). A [stream](../queries/Select.md#in-batches-executestream) (`dgw stream`) is one
   span, `lambdaorm.executeStream` (with `lambdaorm.rows`), from its start to its end, with the sentences of its batches
   inside it.
 - **Metrics:** the duration of operations and queries, rows returned, connections, constraint violations,
@@ -60,8 +60,10 @@ is no key for them in the schema.
   `schema.change` event with the DDL they wrote and who ran them; the `file` adapter above keeps them in
   `logs/changes.jsonl`.
 
-## The SDK
+## In the gateway {#the-sdk}
 
-The OpenTelemetry packages are optional peer dependencies of `@lambdaorm/lib`, loaded only when the configuration asks
-for them. If the application has already registered an OpenTelemetry SDK, λORM uses it (register it before
-`orm.init`); if not, λORM starts one per process and shuts it down with the last `orm.end()`.
+λORM runs inside the [Data Gateway](../index.md), with OpenTelemetry built in: there is nothing to install. What the
+`observability` of the schema configures is exported by the process of the gateway (OTLP by `http/protobuf`,
+`http/json` or `grpc`), and the `OTEL_*` variables of that process apply. The gateway's own signals are still pending
+in the Rust gateway: its `/metrics` doesn't serve the metrics of Prometheus yet, and its requests have no spans of
+their own. See [Operations](../data-gateway/Operations.md#opentelemetry).

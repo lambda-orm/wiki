@@ -1,13 +1,68 @@
 # Consultas tipadas {#typed-queries}
 
-Declare as consultas de uma aplicação em um projeto do esquema, com um nome, e o λORM dá a cada uma o tipo TypeScript
-do seu resultado e uma função tipada que a executa. Use-as quando o código precisa saber em tempo de compilação o que
-uma consulta retorna, incluindo os includes e os enums.
+Uma consulta é um texto do λORM, mas não precisa ser escrita como texto. Por meio de um Data Gateway há duas formas de
+o compilador verificar as consultas de uma aplicação:
 
-## Declarar as consultas {#declaring-the-queries}
+- as **consultas tipadas de um repositório**: construídas com o modelo ou o metamodelo de uma entidade, que o
+  [`dgw build`](../clients/Cli.md) escreve para cada linguagem;
+- as **consultas com nome** de um projeto do schema: o gateway as executa pelo nome, e o `dgw build` escreve, para
+  Node.js, o tipo do seu resultado e uma função tipada para cada uma.
 
-Uma consulta é um elemento de um [projeto](../schema/SchemaDefinition-Application.md#queries) (até o λORM 6 elas ficavam
-em `application.queries`):
+## Consultas tipadas de um repositório {#typed-queries-of-a-repository}
+
+Em Node.js, as lambdas do `query()` de um repositório são tipadas pelo modelo do `dgw build` (`QryCountry`,
+`QryState`): o compilador verifica cada propriedade. Uma lambda é enviada como seu texto, então os nomes que não são da
+entidade (`letter`, `minimum`) são variáveis do λORM: seus valores vão nos dados do `execute`, nunca no texto.
+
+```typescript
+import { connect, count, desc } from '@lambdaorm/data-gateway-client-node'
+import { CountryRepository } from './countries/domain/repositoryCountry'
+import { StateRepository } from './countries/domain/repositoryState'
+
+declare const letter: string
+declare const minimum: number
+
+const client = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
+const countries = new CountryRepository(client)
+const states = new StateRepository(client)
+
+const byLetter = countries.query()
+	.filter(p => p.name.startsWith(letter))
+	.map(p => ({ country: p.name, code: p.iso3 }))
+	.sort(p => p.country)
+console.log(byLetter.normalize())            // its text of λORM, as the gateway receives it
+const rows: { country: string, code: string }[] = await byLetter.execute({ letter: 'A' })
+
+const totals = await states.query()
+	.having(p => count(p.id) > minimum)
+	.map(p => ({ country: p.country.name, states: count(p.id) }))
+	.sort(p => desc(p.states))
+	.execute({ minimum: 30 })
+```
+
+Em Java, o `dgw build -l java` escreve o metamodelo de cada entidade ao lado da sua classe (`QProduct.java`), e
+`repository.query(QProduct::new)` constrói a consulta com ele. Cada valor que encontra vai para os dados como variável:
+
+```java
+var expensive = products.query(QProduct::new)
+	.filter(p -> p.price.gt(minPrice).and(p.category().name.eq("Beverages")))
+	.include(p -> p.category())
+	.sort(p -> Many.of(p.category().name, p.price.desc()))
+	.page(1, 20)
+	.list();
+// Products.filter(p => p.price > _v1 && p.category.name == _v2).include(p => p.category)…
+```
+
+Os outros clientes têm o mesmo, com o metamodelo que o `dgw build` escreve para eles:
+`products.Query(p => new QProduct(p))` em [C#](../clients/CSharp.md), `gateway.Typed(repository, domain.NewQProduct)`
+em [Go](../clients/Go.md), o metamodelo com os operadores da linguagem em [Python](../clients/Python.md), e o módulo
+`typed` em [Rust](../clients/Rust.md). As expressões são só as do λORM: comparações, `and`, `or`, `not`, `in`,
+`between`, as funções de textos, números e datas, e os agregados. Os metamodelos precisam do gateway 9.6 ou posterior.
+
+## Consultas com nome {#named-queries}
+
+Uma consulta pode ser um elemento de um [projeto](../schema/SchemaDefinition-Application.md#queries) do schema, com um
+nome. Um cliente (ou um agente de IA) usa então uma consulta preparada em vez de escrever a sua, e nunca vê seu texto:
 
 ```yaml
 # projects/iot.yaml
@@ -20,27 +75,35 @@ content:
     body: 'Devices.filter(p => p.code == code).include(p => p.deviceType.include(t => t.category))'
 ```
 
-Elas são validadas quando o esquema é carregado: o nome deve ser um identificador, uma única vez na aplicação, e a
-consulta deve compilar. Um erro nomeia a consulta: `Invalid queries: Iot.deviceWithType: …`. A `signature` dá o
-[nome](../schema/SchemaDefinition-Application.md#names) pelo qual ela é chamada (`Iot.deviceWithType`) e os seus
-parâmetros, que devem ser os da consulta e recebem os seus tipos. Sem namespace, ou sem signature, a consulta é global:
-`deviceWithType`. Antes do @lambdaorm/lib 7.0.0 era sempre `<project>.<name>`.
+Elas são verificadas quando o schema carrega: o nome precisa ser um identificador, único na aplicação, e a consulta
+precisa compilar. A `signature` dá o [nome](../schema/SchemaDefinition-Application.md#names) pelo qual ela é chamada
+(`Iot.deviceWithType`) e seus parâmetros, que precisam ser os da consulta e recebem seus tipos. Sem namespace, ou sem
+signature, a consulta é global: `deviceWithType`.
 
-`orm.executeQuery('Iot.deviceWithType', { code: 'd1' })` executa uma consulta pelo seu nome.
+O gateway as serve pelo nome ([consultas com nome](../data-gateway/Rest.md#named-queries)):
 
-## Gerar os tipos {#generating-the-types}
+```sh
+dgw queries                                  # the ones the credential can use, with their parameters and model
+dgw query Iot.deviceWithType -v code=d1
+curl -s -X POST http://localhost:9291/lab/queries/Iot.deviceWithType -H "Content-Type: application/json" \
+  -H "X-Api-Key: $LAB_API_KEY" -d '{ "data": { "code": "d1" } }'
+```
 
-[`lambdaorm build`](../cli/Commands/Build.md) escreve `queries.ts` no caminho do domínio (por padrão `src/domain`), ao
-lado de `model.ts`. O λORM gerencia o arquivo e o reescreve a cada build; com `--view`, os tipos são os que a
-[view](../schema/Views.md) (ou seu [papel](../schema/Roles.md)) vê.
+Nos clientes, `queries()` e `query(name, data, options)`.
+
+### Seus tipos em Node.js {#their-types-in-nodejs}
+
+O `dgw build` (a linguagem `node`) escreve `queries.ts` ao lado de `model.ts`: o tipo do resultado de cada consulta e
+uma classe por namespace cujos métodos as executam sobre a conexão com o gateway. O arquivo é reescrito a cada build;
+com `--view`, os tipos são os que a [view](../schema/Views.md) (ou seu [papel](../schema/Roles.md)) vê.
 
 ```ts
 /** a device with its type and category */
 export interface IotDeviceWithType {
   code: string
-  brand: string | null          // sem required: pode não ter valor
-  status: Status                // o enum de model.ts
-  deviceType: {                 // um include de uma linha: pode faltar
+  brand: string | null          // not required: it may have no value
+  status: Status                // the enum of model.ts
+  deviceType: {                 // an include of one row: it may be missing
     code: string
     category: { code: string; name: string } | null
   } | null
@@ -48,44 +111,40 @@ export interface IotDeviceWithType {
 export interface IotDeviceWithTypeParams { code?: string }
 /** The queries of the namespace Iot, with the type of their result */
 export class IotQueries {
-  constructor (orm?: IOrm, options?: QueryOptions)
-  deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // orm.executeQuery("Iot.deviceWithType", …)
+  constructor (client: DataGatewayClient, options?: QueryOptions)
+  deviceWithType (params?: IotDeviceWithTypeParams): Promise<IotDeviceWithType[]>   // client.query("Iot.deviceWithType", …)
 }
 ```
 
-Uso:
-
 ```ts
-import { orm } from '@lambdaorm/lib'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 import { IotQueries } from './domain/queries'
 
-await orm.init()
-const queries = new IotQueries(orm, { stage: 'default' })
+const client = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
+const queries = new IotQueries(client, { stage: 'default' })
 const devices = await queries.deviceWithType({ code: 'd1' })   // IotDeviceWithType[]
 ```
 
-Há uma classe por namespace (`IotQueries`); as consultas globais ficam em `Queries`, e os seus tipos não têm prefixo
-(`DeviceWithType`). Um [script](Script.md#a-script-with-a-name-in-a-project) de um projeto tem um método na classe do
-seu namespace, com os seus parâmetros e o tipo do seu resultado (`any` quando a sua signature não o dá).
+Há uma classe por namespace (`IotQueries`); as consultas globais estão em `Queries`, e seus tipos não têm prefixo
+(`DeviceWithType`). Como os tipos são construídos:
 
-Como os tipos são construídos:
-
-- Uma propriedade `required` ou que faz parte da chave primária nunca é `null`; qualquer outro campo, incluindo os
-  calculados, pode ser `null`.
-- Uma propriedade com um enum do domínio tem o tipo do enum de `model.ts`.
+- Uma propriedade `required` ou parte da chave primária nunca é `null`; qualquer outro campo, inclusive os calculados,
+  pode ser `null`.
+- Uma propriedade com uma enumeração do domínio tem o tipo enum de `model.ts`.
 - Um include de uma linha pode ser `null`; um include de uma lista é um array, nunca `null`.
 - `json` é `any` e `vector` é `number[]`.
 
-## Com o cliente Node.js {#with-the-nodejs-client}
-
-`lambdaorm build` escreve `queries.ts` só para a biblioteca: `-l client-node`, que o escrevia para `@lambdaorm/client`,
-foi removido no @lambdaorm/cli 3.0.0. Com um [Data Gateway](../data-gateway/index.md), o
-[cliente Node](../data-gateway/ClientNode.md) dá o modelo do resultado de uma consulta com `model(query)`, compilada pelo
-gateway com a view de quem chama, e `execute<T>(query, data)` dá o resultado com o tipo que você declara.
-
 ## De onde vêm os tipos {#where-the-types-come-from}
 
-Os tipos vêm de `orm.model(query)` (também [`lambdaorm model`](../cli/Commands/Model.md)), que descreve o resultado de
-uma consulta: de cada campo seu `name` e seu `type`, se sempre tem valor (`required`), seu `enum`, e os campos dos
-includes em `children` (o tipo de uma lista termina em `[]`). Os parâmetros vêm de `orm.parameters(query)`. Veja
+Os tipos vêm do modelo de uma consulta: para cada campo seu `name` e seu `type`, se sempre tem valor (`required`), seu
+`enum`, e os campos dos includes em `children` (o tipo de uma lista termina em `[]`). Cada cliente o dá com
+`model(query)` e seus parâmetros com `parameters(query)`, e `dgw model` e `dgw parameters` os imprimem. Veja
 [Metadados de consultas](../queries/Metadata.md).
+
+## Labs {#labs}
+
+`06-typed-query` de cada cliente: as consultas de um repositório escritas com o modelo ou o metamodelo, verificadas pelo
+compilador, com includes com suas próprias cláusulas, agregados com having, e exclusões. Por exemplo
+[node/06-typed-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/06-typed-query),
+[java/06-typed-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/06-typed-query) e
+[python/06-typed-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/06-typed-query).

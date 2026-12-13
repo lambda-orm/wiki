@@ -51,9 +51,9 @@ infrastructure:
 Uma consulta nomeia os dois, `options.view: 'visão.papel'`:
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
 // SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
-await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
 // AuthorizationError: the role company of the view crm can't write Customers
 ```
 
@@ -68,12 +68,12 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - Uma visão com papéis **exige** um papel (exceto `default`, que é `default.owner`): não há um acesso "sem papel" que
   pule a autorização. Quem precisa de tudo usa um papel como `admin` com `"*"`.
 - Os nomes de visões e papéis não podem ter `.`.
-- `orm.state.getSchemaViewRoles()` dá as visões com seus papéis, `[{ view, roles }]`: o nome completo de cada papel
-  (`crm.company`), o nome da visão para uma visão sem papéis, e a visão `default` sempre com `default.owner`.
+- `dgw schema views` (`GET /views`) dá as visões e papéis que a credencial pode usar: o nome completo de cada papel
+  (`crm.company`), o nome da visão para uma visão sem papéis.
 - As transações e os scripts herdam a visão e o papel; os listeners rodam com `default.owner`
   ([Visões](Views.md#the-whole-api)).
-- Na biblioteca, `visão.papel` é escolhido por quem a chama; no [Data Gateway](../data-gateway/index.md), pelo
-  gateway, a partir da credencial ou dos claims, nunca pelo cliente.
+- O [Data Gateway](../index.md) escolhe `visão.papel` a partir da credencial ou dos claims; um cliente só pode pedir,
+  em `options.view`, um dos que a sua credencial tem.
 
 ## O domínio de um papel {#the-domain-of-a-role}
 
@@ -123,7 +123,7 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
   não pode escrever as de outros por esquecer o `writeExp`. Para escrever sem filtro: `writeExp: 'true'`.
 - Somam-se ao `filter` da visão e do mapeamento ([Contexto](Context.md)).
 - Um valor do contexto que o filtro precisa e a execução não traz é um `ContextError`, não zero linhas.
-- Viajam como **parâmetros**: a sentença compilada serve a todos que usam o papel, e `orm.plan` a mostra com os filtros
+- Viajam como **parâmetros**: a sentença compilada serve a todos que usam o papel, e o plano (`dgw plan`) a mostra com os filtros
   já adicionados. O que se vê no plano é exatamente o que é enviado.
 - Com um papel, um `update` **por chave** que não toca nenhuma linha é um `AuthorizationError` (`can't write that row
   of Orders (or it doesn't exist)`), não um sucesso silencioso. **Por chave** é um filtro que compara cada propriedade da chave primária com `==`, com
@@ -218,13 +218,13 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 | Um valor do contexto que um filtro precisa | `ContextError: context.companyId is required by ...` |
 | Um papel mal escrito (uma entidade, padrão ou propriedade que não encontra nada, uma expressão que não compila ou usa uma relação, um `extends` que não existe ou um ciclo, um `.` em um nome) | `SchemaError` ao carregar o esquema |
 
-`ViewError` e `AuthorizationError` são exportados por `@lambdaorm/base`; no Data Gateway os dois são um 403.
+O gateway responde `ViewError` e `AuthorizationError` com um 403.
 
 ## Código gerado {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../cli/Commands/Build.md) gera o `model.ts` e os repositórios **do papel**:
+[`dgw build --view crm.customer`](../clients/Cli.md) gera o `model.ts` e os repositórios **do papel**:
 apenas suas entidades, propriedades e relações, com as propriedades somente leitura como `readonly`. Cada repositório
-usa a visão e o papel (`constructor (stage?, orm?, view = 'crm.customer')`) e tem os métodos que o papel permite:
+usa a visão e o papel (`constructor (client, options = { view: 'crm.customer' })`) e tem os métodos que o papel permite:
 
 | O papel com a entidade | O repositório estende | Métodos |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ usa a visão e o papel (`constructor (stage?, orm?, view = 'crm.customer')`) e t
 | só lê | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | só escreve | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (por sua chave) |
 
-`lambdaorm build --view crm --all-roles` gera o modelo e os repositórios de cada papel da visão, cada um em sua pasta
+`dgw build --view crm --all-roles` gera o modelo e os repositórios de cada papel da visão, cada um em sua pasta
 (`domain/admin/`, `domain/customer/`…). Sem `--view`, ou com `--view default`, é `default.owner`: o domínio.
 `--view crm` em uma visão com papéis é um erro, como `options.view`.
 

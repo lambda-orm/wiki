@@ -4,8 +4,8 @@ How to run the gateway in production: its image, Kubernetes, its health, its met
 
 ## Docker
 
-The image is [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): Node 24, the `lambdaorm`
-CLI (`@lambdaorm/cli`) and the Oracle Instant Client. It runs `node index.js` as the user 1000, reads the configuration from
+The image is [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): one binary, `data-gateway`
+([λORM](LambdaOrm.md) inside), and the Oracle Instant Client. It runs as the user 1000, reads the configuration from
 `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`) and the workspaces from where the configuration says
 (`/workspace` by convention). It has no `EXPOSE`: the ports are only in the configuration.
 
@@ -13,7 +13,7 @@ CLI (`@lambdaorm/cli`) and the Oracle Instant Client. It runs `node index.js` as
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.2.1
+    image: flaviorita/data-gateway:9.7.0
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -24,11 +24,10 @@ services:
       - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
       - ./workspace:/workspace:ro
     ports: [ "8080:8080", "8081:8081" ]
-    healthcheck:
-      test: [ "CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ]
-      interval: 10s
-      retries: 6
 ```
+
+The image has no tool for a healthcheck of Docker (no `curl`, no `node`): check `GET /health` from outside, as the
+probes of Kubernetes do.
 
 The workspace is mounted read only: without `management`, the gateway doesn't write in it. With `management` (the
 IDE, the administration) it must be writable by the user 1000 (or the one given in `user:`): it keeps there the
@@ -44,10 +43,10 @@ it, and it reaches the `management` port, which is published to nobody else.
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:8.2.1
+    image: flaviorita/data-gateway:9.7.0
     # … as above, with transports.management.port: 9090 in its configuration, and no port 9090 published
   ide:
-    image: flaviorita/data-gateway-ide:1.13.0
+    image: flaviorita/data-gateway-ide:1.15.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -92,6 +91,10 @@ does, without restarting anything else.
 
 ## Metrics
 
+!!! note
+    The gateway on Rust doesn't serve the metrics yet (`/metrics` answers an empty text): this section is of the
+    gateway on Node ([Node and Rust](Rust.md#not-yet)).
+
 `GET /metrics` answers the metrics of every worker in Prometheus format (`GET /{schema}/metrics`, those of one schema),
 each with the label `worker` (`edge`, `schema:iot/v1`):
 
@@ -127,6 +130,10 @@ The [audit](Security.md#audit) of writes goes to the standard output as JSON lin
 apart by the log collector.
 
 ## OpenTelemetry {#opentelemetry}
+
+!!! note
+    The gateway on Rust continues the context of a W3C trace (`traceparent`, `traceresponse`, `trace=<id>` in its log
+    lines) but doesn't export the spans yet: this section is of the gateway on Node.
 
 **Since data-gateway 4.1.0.** With the section [`observability`](Configuration.md#observability)
 (or the `OTEL_*` variables):

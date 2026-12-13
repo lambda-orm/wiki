@@ -1,6 +1,6 @@
 # Schema Use
 
-This page shows how to write a simple schema in YAML or JSON, how to generate the model and repositories from it with the CLI, and how to load it in an application.
+This page shows how to write a simple schema in YAML or JSON, how to generate the model and repositories from it with dgw, and how the gateway loads it so an application can use it.
 
 ## Simple configuration example
 
@@ -85,16 +85,18 @@ infrastructure:
 
 ## Build source code
 
-When the schema is created or changed, the model and the repositories are generated with the `build` command of the CLI ([@lambdaorm/cli](https://www.npmjs.com/package/@lambdaorm/cli)):
+When the schema is created or changed, the model and the repositories are generated with `dgw build`: the gateway
+generates the code of the schema it serves, and dgw writes it in the folder of `--out` (see [dgw](../clients/Cli.md)).
 
 ```sh
-lambdaorm build -l node
+dgw build --out src/domain              # Node: model.ts and a repository per entity
+dgw build -l java --out src/main/java   # or go, csharp, kotlin, python, rust
 ```
 
-`-m` generates only the model and `-r` only the repositories; by default both are generated.
-The files are written in the `domain` folder inside the `src` folder (see [Paths](SchemaDefinition.md#paths)). See also [Build](../cli/Commands/Build.md).
+`-m` generates only the model and `-r` only the repositories; by default both are generated. `--write` also leaves
+them in the `src` folder of the workspace (see [Paths](SchemaDefinition.md#paths)).
 
-The model file, `model.ts`, has a class, a query interface and a queryable for each entity:
+For Node, the model file, `model.ts`, has a class, a query interface and a queryable for each entity:
 
 ```typescript
 export class Country {
@@ -108,45 +110,52 @@ export interface QryCountry {
 export let Countries: Queryable<QryCountry>
 ```
 
-A repository file is generated for each entity, for example `repositoryCountry.ts`. It is created only once, so you can add your own code to it:
+A repository file is generated for each entity, for example `repositoryCountry.ts`, for the [Node client](../clients/Node.md). Add your own code to it:
 
 ```typescript
-import { Repository, IOrm } from '@lambdaorm/lib'
+import { Repository, DataGatewayClient, RepositoryOptions } from '@lambdaorm/data-gateway-client-node'
 import { Country, QryCountry } from './model'
 export class CountryRepository extends Repository<Country, QryCountry> {
-	constructor (stage?: string, orm?:IOrm, view?: string) {
-		super('Countries', stage, orm, view)
+	constructor (client: DataGatewayClient, options: RepositoryOptions = {}) {
+		super('Countries', client, options)
 	}
 	// Add your code here
 }
 ```
 
 With `--view <name>`, `build` generates the model and the repositories of that [view](Views.md), or of a [role](Roles.md) with `--view <view>.<role>`: only its entities and properties, and repositories that use it.
-When the projects of the schema have [queries](SchemaDefinition-Application.md#queries), `build` also writes `queries.ts`, with a class per project, the type of the result of each query and a method that runs it (see [Typed queries](../usage/TypedQueries.md)).
+When the projects of the schema have [queries](SchemaDefinition-Application.md#queries), `build` also writes `queries.ts`, with a class per namespace, the type of the result of each query and a method that runs it (see [Typed queries](../usage/TypedQueries.md)).
 
 ## Set schema
 
-`orm.init()` initializes the ORM with the schema. The schema can be given in three ways:
+The [Data Gateway](../index.md) loads the schema from a workspace: a folder with its `lambdaORM.yaml` (and its `.env`,
+`orm_state`, projects and data), named in its [configuration](../data-gateway/Configuration.md) and published at a
+route:
 
-- Without arguments: the schema file is looked for in the current folder. A `.yaml`, `.yml` or `.json` file whose name contains `lambdaorm` (for example `lambdaORM.yaml`) is used; if there is none, one whose name contains `orm`, `schema` or `lambda`.
-- With the path of the schema file, including its extension (`.yaml`, `.yml` or `.json`), which tells how to read it. A folder can also be given.
-- With the schema as an object.
+```yaml
+# data-gateway.config.yaml
+orm:
+  schemas:
+    - path: countries                 # the route of the schema: http://localhost:8080/countries
+      workspace: /workspace/countries # the folder of its lambdaORM.yaml
+```
 
-In this example the path of the schema file is given, and a query is executed:
+An application doesn't load the schema: it connects to the route of the schema with a [client](../clients/index.md) and
+runs its queries there. In this example a query is executed with the Node client:
 
 ```typescript
-import { orm } from '@lambdaorm/lib'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 (async () => {
-	await orm.init('/home/my/app1/lambdaORM.yaml')
+	const gateway = await connect('http://localhost:8080/countries', { apiKey: process.env.GATEWAY_KEY })
 	try {
-		const countries = await orm.execute(`Countries.map(p=>{name:p.name,code:p.iso3})
+		const countries = await gateway.execute(`Countries.map(p=>{name:p.name,code:p.iso3})
                                                   .sort(p=> desc(p.name))
                                                   .page(1,10)`)
 		console.log(countries)
 	} catch (error) {
 		console.log(error)
 	} finally {
-		await orm.end()
+		await gateway.close()
 	}
 })()
 ```

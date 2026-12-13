@@ -25,4 +25,4 @@ Jede Seite beschreibt die Operatoren und Funktionen einer Kategorie mit ihrer Si
 | [Sortierung](Sort.md) | `asc` und `desc`, verwendet in `sort` |
 
 !!! tip "Tipp"
-    Um zu prüfen, wie eine Abfrage für eine bestimmte Datenquelle übersetzt wird, ohne sie auszuführen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Um zu prüfen, wie eine Abfrage für eine bestimmte Datenquelle übersetzt wird, ohne sie auszuführen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).

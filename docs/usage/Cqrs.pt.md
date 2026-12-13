@@ -1,22 +1,24 @@
 # CQRS {#cqrs}
 
-O [CQRS (Command Query Responsibility Segregation)](https://microservices.io/patterns/data/cqrs.html) separa o
-modelo usado para escrever os dados do modelo usado para lê-los. Com o λORM, é uma questão de configuração.
+O [CQRS (Command Query Responsibility Segregation)](https://microservices.io/patterns/data/cqrs.html) separa o modelo
+usado para escrever os dados do modelo usado para lê-los. Com o λORM é uma questão de configuração: um stage cujas
+fontes dizem quais ações elas tomam. O Data Gateway o serve como qualquer outro schema; a aplicação só escolhe o stage
+das suas consultas.
 
 ## Esquema {#schema}
 
-Este esquema define três stages para o mesmo domínio:
+Este schema define três stages para o mesmo domínio:
 
 - `default`: os dados são lidos das fontes `Catalog`, `Crm` e `Ordering` e escritos nelas.
 - `insights`: os dados são lidos da fonte `Insights` e escritos nela.
 - `cqrs`: os dados são lidos da fonte `Insights`, mas escritos nas fontes `Catalog`, `Crm` e `Ordering`.
 
-Para manter `Insights` em sincronia com `Catalog`, `Crm` e `Ordering`, um [listener](../schema/SchemaExample-Listener.md)
-é executado após cada insert, bulk insert, update ou delete nos stages `default` e `cqrs`, e aplica a mesma operação no
-stage `insights`.
+Para manter `Insights` em dia com `Catalog`, `Crm` e `Ordering`, um [listener](../schema/SchemaExample-Listener.md) roda
+depois de cada insert, upsert, update ou delete nos stages `default` e `cqrs`, e aplica a mesma operação no stage
+`insights`. O gateway roda o listener dentro da escrita que o dispara.
 
 ```yaml
-domain:  
+domain:
   entities:
   - name: Categories
   - name: Customers
@@ -29,22 +31,22 @@ infrastructure:
   - name: mongoDb
     extends: default
   sources:
-  - name: Catalog      
-    dialect: MySQL
+  - name: Catalog
+    dialect: MariaDB
     mapping: default
-    connection: ${CNN_MYSQL}      
-  - name: Crm    
+    connection: ${CNN_MARIADB}
+  - name: Crm
     dialect: PostgreSQL
     mapping: default
     connection: ${CNN_POSTGRES}
   - name: Ordering
     dialect: MongoDB
-    mapping: mongoDb      
+    mapping: mongoDb
     connection: ${CNN_MONGODB}
-  - name: Insights    
+  - name: Insights
     dialect: PostgreSQL
     mapping: default
-    connection: ${CNN_INSIGHTS}         
+    connection: ${CNN_INSIGHTS}
   stages:
   - name: default
     sources:
@@ -73,127 +75,64 @@ application:
       content:
         - name: syncInsights
           type: listener
-          on: [insert, update, delete]
-          condition: options.stage.in("default","cqrs")
-          after: orm.execute(query,data,{stage:"insights"})        
+          on: [insert, upsert, update, delete]
+          condition: options.stage.in(["default", "cqrs"])
+          after: 'orm.execute(query, data, { stage: "insights" })'
 ```
 
 ## Consulta {#query}
 
-Desta vez, a consulta é executada em um [Data Gateway](../data-gateway/index.md) que serve este esquema, por meio da
-sua [API REST](../data-gateway/Rest.md#execute):
+O stage é uma opção da consulta: `--stage` no `dgw`, `options.stage` no REST e nos clientes. Sem ela, a consulta roda no
+primeiro stage, `default`.
 
 ```sh
-curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "data": {"customerId": "CENTC"}, "options": {"stage": "default"}}'
+dgw execute "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)" --var customerId=HANAR --stage cqrs
 ```
-
-## Resultado {#result}
-
-```json
-[
-  {
-    "id": 12,
-    "customerId": "CENTC",
-    "orderDate": "1996-07-18T00:00:00.000+02:00",
-    "details": [
-      {
-        "subTotal": 80,
-        "product": {
-          "name": "Sir Rodney's Scones"
-        }
-      },
-      {
-        "subTotal": 20.8,
-        "product": {
-          "name": "Gravad lax"
-        }
-      }
-    ],
-    "customer": {
-      "name": "Centro comercial Moctezuma"
-    }
-  }
-]
-```
-
-## Plano da consulta no stage default {#query-plan-on-the-default-stage}
-
-No stage `default`, os dados vêm de fontes diferentes, de acordo com a configuração do stage:
 
 ```sh
-curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "options": {"stage": "default"}}'
+curl -s -X POST http://localhost:9291/lab/execute -H "Content-Type: application/json" -H "X-Api-Key: $LAB_API_KEY" \
+  -d '{"query": "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)", "data": {"customerId": "HANAR"}, "options": {"stage": "cqrs"}}'
 ```
 
-Resultado:
+Em Node.js, o stage de uma consulta, ou de todas as consultas da conexão:
 
-```json
-{
-  "entity": "Orders",
-  "dialect": "MongoDB",
-  "source": "Ordering",
-  "sentence": "[{ \"$match\" : { \"CustomerID\":{{customerId}} } }, { \"$project\" :{ \"_id\": 0 , \"id\":\"$_id\", \"customerId\":\"$CustomerID\", \"orderDate\":\"$OrderDate\", \"__id\":\"$_id\", \"__customerId\":\"$CustomerID\" ,\"details\": { \"$map\":{ \"input\": \"$\\\"Order Details\\\"\", \"in\": { \"subTotal\":{ \"$multiply\" :[\"$$this.Quantity\",\"$$this.UnitPrice\"] }, \"__productId\":\"$$this.ProductID\", \"LambdaOrmParentId\":\"$$this.OrderID\" } }} }} , { \"$sort\" :{ \"OrderDate\":1 } } , { \"$skip\" : 0 }, { \"$limit\" : 1 } , { \"$project\": { \"_id\": 0 } }]",
-  "children": [
-    {
-      "entity": "Orders.details",
-      "dialect": "MongoDB",
-      "source": "Ordering",
-      "children": [
-        {
-          "entity": "Products",
-          "dialect": "MySQL",
-          "source": "Catalog",
-          "sentence": "SELECT p.ProductName AS name, p.ProductID AS LambdaOrmParentId FROM Products p  WHERE  p.ProductID IN (?) "
-        }
-      ]
-    },
-    {
-      "entity": "Customers",
-      "dialect": "PostgreSQL",
-      "source": "Crm",
-      "sentence": "SELECT c.CompanyName AS \"name\", c.CustomerID AS \"LambdaOrmParentId\" FROM Customers c  WHERE  c.CustomerID IN ($1) "
-    }
-  ]
-}
+```typescript
+const orders = await gateway.execute(query, { customerId: 'HANAR' }, { stage: 'cqrs' })
+const cqrs = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY, stage: 'cqrs' })
 ```
 
-## Plano da consulta no stage cqrs {#query-plan-on-the-cqrs-stage}
+Em Java:
 
-No stage `cqrs`, um select lê todos os dados de uma única fonte, `Insights`, de acordo com a configuração do stage.
-Um insert, update ou delete é executado na fonte correspondente (`Catalog`, `Crm` ou `Ordering`).
+```java
+JsonNode orders = gateway.execute(query, Map.of("customerId", "HANAR"), new QueryOptions().stage("cqrs"));
+```
+
+Os outros clientes têm a mesma opção: veja [Clientes](../clients/index.md#options).
+
+## Para onde vão as leituras e as escritas {#plan}
+
+O `dgw plan` mostra isso sem executar a consulta:
 
 ```sh
-curl -X POST "http://localhost:8080/plan?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"query": "Orders.filter(p=>p.customerId==customerId).include(p=>[p.details.include(p=>p.product.map(p=>p.name)).map(p=>{subTotal:p.quantity*p.unitPrice}),p.customer.map(p=>p.name)]).sort(p=>p.orderDate).page(1,1)", "options": {"stage": "cqrs"}}'
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)"
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => p.customer.map(p => p.name)).sort(p => p.id).page(1,1)" --stage cqrs
+dgw plan "Orders.bulkInsert().include(p => p.details)" --stage cqrs
 ```
 
-Resultado:
+- Em `default`, a leitura vai para três bancos: os pedidos para o MongoDB (`Ordering`), os clientes para o PostgreSQL (`Crm`).
+- Em `cqrs`, a mesma leitura vai para um só banco, `Insights`.
+- Em `cqrs`, uma escrita vai para a fonte da sua entidade (`Ordering` para os pedidos), e o listener a escreve também em
+  `insights`.
 
-```json
-{
-  "entity": "Orders",
-  "dialect": "PostgreSQL",
-  "source": "Insights",
-  "sentence": "SELECT o.OrderID AS \"id\", o.CustomerID AS \"customerId\", o.OrderDate AS \"orderDate\", o.OrderID AS \"__id\", o.CustomerID AS \"__customerId\" FROM Orders o  WHERE o.CustomerID = $1 ORDER BY o.OrderDate asc  OFFSET 0 LIMIT 1 ",
-  "children": [
-    {
-      "entity": "Orders.details",
-      "dialect": "PostgreSQL",
-      "source": "Insights",
-      "sentence": "SELECT (o1.Quantity * o1.UnitPrice) AS \"subTotal\", o1.ProductID AS \"__productId\", o1.OrderID AS \"LambdaOrmParentId\" FROM \"Order Details\" o1  WHERE  o1.OrderID IN ($1) ",
-      "children": [
-        {
-          "entity": "Products",
-          "dialect": "PostgreSQL",
-          "source": "Insights",
-          "sentence": "SELECT p.ProductName AS \"name\", p.ProductID AS \"LambdaOrmParentId\" FROM Products p  WHERE  p.ProductID IN ($1) "
-        }
-      ]
-    },
-    {
-      "entity": "Customers",
-      "dialect": "PostgreSQL",
-      "source": "Insights",
-      "sentence": "SELECT c.CompanyName AS \"name\", c.CustomerID AS \"LambdaOrmParentId\" FROM Customers c  WHERE  c.CustomerID IN ($1) "
-    }
-  ]
-}
+Os dois stages dão o mesmo resultado.
+
+```sh
+dgw execute "Categories.insert()" -d '{"name": "Lab"}' --stage cqrs           # written in Catalog, and by the listener in Insights
+dgw execute "Categories.filter(p => p.name == name)" --var name=Lab --stage cqrs   # read from Insights
 ```
+
+## Labs {#labs}
+
+- [cli/08-northwind-cqrs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs): este
+  schema sobre MariaDB, PostgreSQL, MongoDB e um PostgreSQL para `insights`, com o `dgw`.
+- [CQRS com Kafka](CqrsKafka.md): a sincronização por meio de uma fila.

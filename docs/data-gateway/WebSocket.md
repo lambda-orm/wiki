@@ -103,7 +103,7 @@ If the schema stops being `ready`, the requests answer an error with `status: 50
 again when the schema recovers.
 
 The AsyncAPI document of the transport is at `GET /asyncapi` (and `/asyncapi.json`). From Node, the
-[client](Clients.md) uses this transport with a `ws://` URL.
+[client](../clients/index.md) uses this transport with a `ws://` URL.
 
 ## Streaming {#streaming}
 

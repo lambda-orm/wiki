@@ -1,6 +1,6 @@
 # Push {#push}
 
-Esta página explica push, que actualiza las fuentes (bases de datos) de un stage con el esquema: cómo funciona, el comando de la CLI `lambdaorm push` y el método `orm.stage.push()`.
+Esta página explica push, que actualiza las fuentes (bases de datos) de un stage con el esquema: cómo funciona, y cómo correrlo con `dgw push`, desde el IDE o desde una aplicación.
 Ejecútalo después de cambiar el dominio o los mappings, para que las bases de datos reciban las nuevas tablas y columnas.
 
 ## Cómo funciona push {#how-push-works}
@@ -13,7 +13,7 @@ Push lee las bases de datos del stage (como hace [fetch](SchemaSynchronization-F
 - **Push nunca elimina** nada que solo exista en la base de datos (tablas, columnas). `fetch` lo informa, para poder eliminarlo a mano si hace falta.
 - Los tipos de columna siguen los tipos de propiedad y el `dbType` del mapping de la propiedad. Ver [Tipos de propiedad](SchemaDefinition.md#property-types).
 - Cada entidad va a la fuente que eligen las reglas del stage; una fuente sin condición solo recibe las entidades que no tomó ninguna otra fuente.
-- Con `sources` o `entities` (en las opciones de Node), push cambia solo esa parte del stage, y escribe en `orm_state`
+- Con `--source` o `--entities`, push cambia solo esa parte del stage, y escribe en `orm_state`
   solo sus entidades; la migración se registra con su fuente. Las claves foráneas de una entidad hacia una tabla fuera
   del alcance se crean solo cuando la base de datos tiene esa tabla. Ver [Algunas fuentes o entidades](SchemaSynchronization.md#some-sources-or-entities).
 - **Un cambio que puede perder datos detiene el push**: modificar una columna a un tipo que no es más amplio (`decimal` a `integer`, texto a fecha) o a un texto más corto (`string(50)` a `string(20)`). Push lista esos cambios y falla con un `DestructiveChangeError`; `--allow-destructive` los aplica. Ampliar un tipo o una longitud no es destructivo. Ver [Migraciones](SchemaSynchronization-Migrations.md).
@@ -24,23 +24,28 @@ La carpeta `orm_state` se sigue escribiendo, como registro de lo que se aplicó.
 
 No se admite renombrar una tabla.
 
-## CLI {#cli}
+## dgw {#dgw}
 
-Aplicar los cambios:
+El gateway corre push en el workspace del esquema, como un job de su puerto de
+[management](../data-gateway/Admin.md#the-commands), y muestra antes sus sentencias (la vista previa). Aplicar los
+cambios:
 
 ```sh
-lambdaorm push
+dgw push
 ```
 
 | Opción | Descripción |
 |--------|-------------|
-| `-w`, `--workspace` | Carpeta del proyecto (por defecto: la carpeta actual). |
-| `-s`, `--stage` | Nombre del stage (por defecto: el primer stage). |
-| `-e`, `--envfile` | Archivo de variables de entorno que se lee. |
-| `-o`, `--output` | Genera el DDL sin aplicarlo (ver más abajo). |
-| `-f`, `--force` | Cuando una sentencia falla, continúa con las siguientes. |
-| `--allow-destructive` | Aplica también los cambios que pueden perder datos. |
-| `--seed` | Tras el push, inserta los datos con los que empieza el stage (ver [Seed](SchemaSynchronization-Seed.md)). |
+| `--stage` | Nombre del stage (por defecto: el stage por defecto del rol). |
+| `--source` | Solo esta fuente del stage. |
+| `--entities` | Solo estas entidades (o tablas de la base de datos), separadas por comas. |
+| `--allow-destructive` | Aplica también los cambios que pueden perder datos (la acción `destructive`). |
+| `--dry-run` | Muestra las sentencias y no aplica nada (ver abajo). |
+| `--yes`, `-y` | Las aplica sin preguntar (un pipeline). |
+| `--wait` | Si el esquema está corriendo otro comando, espera a que termine. |
+
+Para insertar los datos con los que empieza el stage, corra `dgw seed` después del push (ver
+[Seed](SchemaSynchronization-Seed.md)). En el [IDE](../ide/Sources.md#push), **push…** muestra la misma vista previa.
 
 Ejemplo del DDL generado sobre una base de datos vacía:
 
@@ -61,22 +66,16 @@ ALTER TABLE categories RENAME COLUMN icon TO icon_name;
 
 ### Generar el DDL sin aplicarlo {#generate-the-ddl-without-applying-it}
 
-Con `-o`, push genera el DDL pero no lo aplica.
-
-- `-o` solo imprime las sentencias de cada fuente.
-- `-o <dir>` escribe un script por cada fuente que cambia, con el nombre `<stage>.<source>.sql`. Las fuentes sin cambios no generan archivo, y una base de datos sincronizada con el modelo no genera ningún archivo.
+Con `--dry-run`, push muestra el DDL de cada fuente pero no lo aplica. Una base de datos al día con el modelo no da
+sentencias.
 
 ```sh
-lambdaorm push -s default -o migrations
+dgw push --stage default --dry-run            # the preview: the sentences of each source
+dgw push --stage default --dry-run -o json    # the same, as JSON
 ```
 
-```sh
-migrations
-├── default.catalog.sql
-└── default.accounts.sql
-```
-
-Los nombres son deterministas, así que los scripts se pueden renombrar como migraciones versionadas y aplicarse con un proceso de despliegue propio.
+dgw no escribe las sentencias en archivos: para aplicarlas con su propio proceso de despliegue, tómelas del JSON. El
+propio gateway registra lo que aplicó cada push, en `orm_state`.
 
 ### Archivos en orm_state {#files-in-orm_state}
 
@@ -96,32 +95,35 @@ Cuando push aplica los cambios, los registra en la carpeta `orm_state`:
 
 Laboratorios:
 
-- [Simple](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/01-simple)
-- [Dos stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/03-two-stages)
-- [Northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/05-northwind)
-- [Northwind con varias fuentes de datos](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-- [Northwind CQRS](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs)
+- [Simple](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/01-simple)
+- [Dos stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/03-two-stages)
+- [Northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind)
+- [Northwind con varias fuentes de datos](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [Northwind CQRS](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs)
 
-## Node {#node}
+## Desde una aplicación {#from-an-application}
 
-`orm.stage.push()` devuelve una acción que puede dar las sentencias sin aplicarlas, o aplicarlas:
+El [cliente de Node](../clients/Node.md) tiene también el management del gateway (`createAdmin`): una vista previa da
+las sentencias sin aplicarlas, y `command` las aplica:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+
 (async () => {
-	const orm = new Orm()
+	// the management port of the gateway, with a session opened with the API key
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		// the sentences, without applying them
-		const sentences = await orm.stage.push({ stage: 'default' }).sentence()
-		// the sentences grouped by source: [{ source: 'accounts', sentences: ['ALTER TABLE accounts ADD phone VARCHAR(32)'] }]
-		const bySource = await orm.stage.push({ stage: 'default' }).sentencesBySource()
+		// the sentences, by source, without applying them
+		const preview = await admin.preview('lab', 'push', { stage: 'default' })
+		console.log(JSON.stringify(preview.sentences, null, 2))
 		// apply them ({ stage: 'default', allowDestructive: true } also applies the changes that can lose data)
-		await orm.stage.push({ stage: 'default' }).execute()
-		// only part of the stage: some sources or some entities
-		await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+		const job = await admin.command('lab', 'push', { stage: 'default' })
+		console.log(job.status)
+		// only part of the stage: one source or some entities
+		await admin.command('lab', 'push', { stage: 'default', source: 'sales' })
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```

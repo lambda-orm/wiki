@@ -1,89 +1,94 @@
 # Datenänderungen und Outbox {#changes-of-the-data-and-outbox}
 
-Jeder Schreibvorgang, der über λORM läuft, kann als **Datenänderung** gemeldet werden: welche Entität sich geändert
-hat, wie, und die Schlüssel der Zeilen. Damit lässt sich ein Cache invalidieren, andere Dienste benachrichtigen oder
-ein Suchindex füllen, ohne für jede Entität einen [Listener](../schema/SchemaExample-Listener.md) zu schreiben. Wenn
-die Änderungen auch dann zugestellt werden müssen, wenn der Prozess anhält, wird eine **Outbox** deklariert: Dann
-werden sie in derselben Transaktion wie die Daten geschrieben.
+Jeder Schreibvorgang über λORM kann als **Datenänderung** angekündigt werden: welche Entität sich geändert hat, wie,
+und die Schlüssel der Zeilen. Damit lässt sich ein Cache invalidieren, andere Dienste benachrichtigen oder ein
+Suchindex füttern. Es gibt drei Wege, und noch nicht alle sind im Data Gateway auf Rust:
 
-## Auf die Änderungen hören {#listening-to-the-changes}
+| Weg | Data Gateway auf Rust (9.x) | Data Gateway auf Node (archiviert) |
+| --- | --- | --- |
+| [Listener](#listeners) des Schemas | ja | ja |
+| [Outbox](#outbox): die in `LambdaOrmOutbox` geschriebenen Ereignisse | ja, geschrieben | ja, geschrieben |
+| Die Zustellung der Outbox (Webhook, Kafka) | noch nicht: Der Abschnitt `outbox` der Konfiguration wird mit einer Warnung ignoriert | ja |
+| [Abonnements](#subscriptions) (WebSocket, SSE) | noch nicht: mit `501` abgelehnt | ja |
 
-```ts
-const off = orm.onDataChange(async changes => {
-  for (const change of changes) {
-    console.log(change.entity, change.action, change.keys)   // Orders update [ { id: 7 } ]
-  }
-})
-// später: nicht mehr zuhören
-off()
+Siehe [Datenänderungen](../data-gateway/Changes.md) für die Abonnements und die Zustellung der Outbox, wie das
+Node-Gateway sie umsetzt, und [Node und Rust](../data-gateway/Rust.md) für die übrigen Unterschiede.
+
+## Listener {#listeners}
+
+Ein [Listener](../schema/SchemaExample-Listener.md) des Schemas läuft vor oder nach den Schreibvorgängen, die er nennt,
+innerhalb ihrer Transaktion. Er hält bei [CQRS](Cqrs.md) die Stage `insights` aktuell und funktioniert auf jedem
+Gateway:
+
+```yaml
+application:
+  projects:
+    - name: Shop
+      content:
+        - name: auditOrders
+          type: listener
+          on: [insert, update, delete]
+          condition: entity == "Orders"
+          after: orm.execute("AuditLogs.insert()", { entityName: "Orders", refId: data.id })
 ```
 
-Der Listener erhält eine Liste von Änderungen:
+## Outbox {#outbox}
+
+Wenn die Änderungen zugestellt werden müssen, auch wenn der Prozess stoppt, deklarieren Sie im Schema eine **Outbox**:
+Jede Änderung wird **vor dem Commit und in derselben Transaktion** in die Entität `LambdaOrmOutbox` geschrieben.
+
+```yaml
+infrastructure:
+  outbox:
+    entities: [Orders, Customers]                            # without entities: all of them
+    actions: [insert, update, delete]                        # without actions: all of them
+    condition: 'action != "delete" || entity == "Orders"'    # an expression over the change
+    maxAttempts: 10                                          # default: 10
+```
+
+`LambdaOrmOutbox` wird der Domäne hinzugefügt und von `dgw push` angelegt; sie wird wie jede andere Entität über die
+Stage geroutet. Ein Ereignis hat den Inhalt einer Änderung (ohne die geschriebenen Werte) plus seine Zustellung:
+`status` (`pending`, `done` oder `dead`), `attempts`, `nextAttempt` und `error`.
 
 | Feld | Beschreibung |
 | :-- | :-- |
-| `id` | Id der Änderung (eine ULID). |
+| `id` | ID der Änderung (eine ULID). |
 | `entity` | Die geschriebene Entität, zum Beispiel `Orders`. |
 | `action` | `insert`, `update`, `delete`, `upsert`, `bulkInsert`, `bulkMerge` oder `bulkDelete`. |
 | `keys` | Die Primärschlüssel der Zeilen, wenn sie bekannt sind. |
 | `count` | Die betroffenen Zeilen, wenn die Engine sie meldet. |
 | `source`, `stage`, `view` | Wo geschrieben wurde, und mit welcher [View](../schema/Views.md). |
-| `actor` | Wer es getan hat (`actor` der Abfrageoptionen, siehe [Kontext](../schema/Context.md)). |
-| `transaction` | Die Id der Transaktion: Die Änderungen eines Commits teilen sie. |
+| `actor` | Wer es getan hat (siehe [Kontext](../schema/Context.md)). |
+| `transaction` | Die ID der Transaktion: Die Änderungen eines Commits teilen sie. |
 | `time` | Wann, in ISO 8601. |
 
-- **Eine Änderung pro schreibender Anweisung**: Das Einfügen einer Bestellung mit ihren Positionen ergibt eine
-  Änderung von `Orders` und eine von `Orders.details`.
-- **Nach dem Commit.** Die Änderungen einer [Transaktion](Transaction.md) oder eines [Skripts](Script.md) kommen
-  zusammen und in Reihenfolge an, wenn der Commit abgeschlossen ist; ein Rollback meldet nichts. Außerhalb einer
-  Transaktion kommt jede an, sobald ihre Anweisung erfolgreich endet.
-- **Die Schlüssel, nie die geschriebenen Werte** (es können personenbezogene Daten sein; wer sie braucht, liest sie
-  mit seiner View). Ein Insert, ein Upsert oder ein Schreibvorgang per Schlüssel (`update(entity)`,
-  `filter(p => p.id == id)`) liefert die Schlüssel; ein Update oder Delete mit einem anderen Filter liefert nur die
-  Entität und ihren `count`.
-- **Die Listener werden nicht abgewartet**: Sie bremsen keinen Schreibvorgang und lassen ihn nicht fehlschlagen; ihre
-  Fehler gehen ins Log.
-- **Pro Prozess**: Jede λORM-Instanz meldet, was sie geschrieben hat. Mehrere Instanzen (zum Beispiel mehrere
-  Gateways) müssen die Änderungen über etwas Externes teilen, etwa Redis oder Kafka.
+- **Eine Änderung pro schreibender Anweisung**: Ein Insert einer Bestellung mit ihren Positionen ist eine Änderung von
+  `Orders` und eine von `Orders.details`.
+- **Die Schlüssel, nie die geschriebenen Werte** (sie können personenbezogene Daten sein; wer sie braucht, liest sie
+  mit seiner View).
+- Ein Rollback schreibt nichts: Die Ereignisse sind in derselben Transaktion wie die Daten.
 
-## Outbox {#outbox}
+Das Node-Gateway stellt die Ereignisse an Webhooks oder Kafka zu (`outbox` in seiner Konfiguration, siehe
+[Datenänderungen](../data-gateway/Changes.md#the-outbox)). Das Rust-Gateway schreibt sie, stellt sie aber noch nicht zu.
 
-`onDataChange` geht verloren, wenn der Prozess zwischen Commit und Zustellung anhält. Um die Änderungen garantiert
-zuzustellen, wird eine Outbox deklariert: Jede Änderung wird **vor dem Commit und in derselben Transaktion** in die
-Entität `LambdaOrmOutbox` geschrieben, und ein Dispatcher stellt sie danach zu.
-
-```yaml
-infrastructure:
-  outbox:
-    entities: [Orders, Customers]                            # ohne entities: alle
-    actions: [insert, update, delete]                        # ohne actions: alle
-    condition: 'action != "delete" || entity == "Orders"'    # ein Ausdruck über die Änderung
-    maxAttempts: 10                                          # Standard: 10
-```
-
-`LambdaOrmOutbox` wird der Domäne hinzugefügt und von [push](../cli/Commands/Push.md) angelegt; die Stage routet sie
-wie jede andere Entität. Ein Ereignis hat den Inhalt einer Änderung (ohne die geschriebenen Werte) plus seine
-Zustellung: `status` (`pending`, `done` oder `dead`), `attempts`, `nextAttempt` und `error`.
-
-Die Ereignisse mit einer Funktion zustellen:
-
-```ts
-const dispatcher = orm.outbox.dispatch(async event => { await webhook(event) }, { interval: 1000 })
-// ...
-await dispatcher.stop()
-```
-
-Jedes Ereignis, das die Funktion auflöst, gilt als erledigt; eines, das sie ablehnt, wird später erneut versucht, mit
-einer wachsenden Wartezeit (1, 2, 4… Sekunden, höchstens eine Stunde), und ist nach `maxAttempts` `dead`. Um sie
-selbst zuzustellen:
-
-```ts
-const events = await orm.outbox.pending({ limit: 100 })   // ausstehend, und deren nächster Versuch fällig ist
-await orm.outbox.done(events.map(p => p.id))
-await orm.outbox.failed(id, error)                         // später erneut versucht, oder tot
-```
-
-!!! note "Hinweis"
+!!! note
     Mit einer einzigen Datenbank sind die Änderung und ihr Ereignis atomar. Mit mehreren Quellen werden sie wie jede
-    λORM-Transaktion über Quellen hinweg bestätigt: eine nach der anderen. Pro Outbox darf nur ein Dispatcher laufen:
-    Zwei könnten dasselbe Ereignis nehmen.
+    λORM-Transaktion über Quellen hinweg bestätigt: eine nach der anderen.
+
+## Abonnements {#subscriptions}
+
+Ein per WebSocket verbundener Client kann die Schreibvorgänge einer Entität oder das Ergebnis einer Abfrage abonnieren
+und wird benachrichtigt, wenn sie sich ändern: `subscribe` in den Clients für [Node.js](../clients/Node.md),
+[Java](../clients/Java.md), [Python](../clients/Python.md) und [Rust](../clients/Rust.md), und `dgw subscribe`:
+
+```typescript
+const gateway = await connect('ws://localhost:8083/northwind', { apiKey: process.env.GATEWAY_KEY })   // transports.webSocket
+const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => console.log(event.action, event.keys))
+```
+
+```sh
+dgw subscribe --entity Orders
+```
+
+Die Abonnements gehören zum **Node-Gateway**: Das Rust-Gateway beantwortet sie mit `501` (nicht implementiert).
+Solange es sie nicht hat, verwenden Sie einen Listener oder die Outbox, oder lesen Sie das Geänderte erneut.

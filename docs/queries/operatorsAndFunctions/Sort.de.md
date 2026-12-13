@@ -3,7 +3,7 @@
 Die Methode `sort` sortiert die Zeilen einer Abfrage (`ORDER BY` in SQL). Ihr Prädikat gibt das Feld zurück, nach dem sortiert wird, optional umschlossen von `asc` oder `desc`, um die Richtung festzulegen. Ohne `asc` oder `desc` werden die Zeilen aufsteigend sortiert. Um nach mehreren Feldern oder nach einem Ausdruck zu sortieren, siehe [Mehrere Felder und Ausdrücke](#several-fields-and-expressions).
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Übersicht {#summary}
 
@@ -142,7 +142,7 @@ ORDER BY c.Country asc, CHAR_LENGTH(c.CompanyName) desc
 ## Datenbankunterstützung {#database-support}
 
 !!! note "MongoDB"
-    MongoDB sortiert nur nach Feldern, daher schreibt λORM jeden Ausdruck der Sortierung als Feld einer `$addFields`-Stufe vor dem `$sort` (ab `@lambdaorm/lib` 3.15.0). Die obige Abfrage wird zu:
+    MongoDB sortiert nur nach Feldern, daher schreibt λORM jeden Ausdruck der Sortierung als Feld einer `$addFields`-Stufe vor dem `$sort`. Die obige Abfrage wird zu:
 
     ```json
     [

@@ -3,7 +3,7 @@
 Aggregat- (Gruppen-)Funktionen berechnen einen einzelnen Wert aus einer Menge von Zeilen. Wenn das `map` einer Abfrage Aggregatfunktionen mit anderen Feldern mischt, gruppiert λORM die Zeilen nach diesen anderen Feldern (`GROUP BY` in SQL). Weitere Beispiele, auch mit `having`, finden Sie unter [Gruppierung](../Grouping.md).
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Übersicht {#summary}
 

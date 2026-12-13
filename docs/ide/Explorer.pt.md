@@ -73,7 +73,7 @@ clique também o abre.
 | **domain** | abre o domínio em duas abas, **Config** (seu YAML, somente leitura: nunca as sources, as conexões ou o resto da configuração) e **Diagrama** ([Diagramas](Diagrams.md#the-diagram-of-the-domain)); sua seta o expande | |
 | uma entidade | abre a sua [vista](Entities.md); sua seta a expande | |
 | uma entidade abstrata (**Abstratas**) | abre sua vista, como a de uma entidade ([Entidades](Entities.md#abstract)); sua seta a expande (suas propriedades e relações) | |
-| uma propriedade de uma entidade | nada: o seu nome, em negrito para a chave primária, e o seu tipo | |
+| uma propriedade de uma entidade | nada: **PK** ou **FK** quando é uma chave, o ícone do seu tipo (o tipo inteiro na sua dica) e o seu nome, em negrito para a chave primária (IDE 1.15.0) | |
 | uma relação de uma entidade | abre a entidade que ela alcança (`customer → Customers · N — 1`) | ↗ abri-la |
 | uma view | abre o seu formulário ([Administração](Administration.md#views-and-roles)); sua seta expande suas **Entidades** e **Roles** | |
 | uma entidade de uma view | abre a entidade (um nome do domínio); um padrão (`Case*`) só diz o que inclui | |

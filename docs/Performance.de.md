@@ -1,16 +1,64 @@
 # Performance {#performance}
 
-λORM soll wenig mehr kosten als der Treiber jeder Datenbank: Eine Abfrage wird einmal kompiliert, die Datenbank
-erledigt alle Arbeit, die sie kann, Beziehungen werden mit einer Abfrage pro Ebene gelesen, nie mit einer pro Zeile,
-und das Ergebnis wird in einem Durchgang aufgebaut. Diese Seite erklärt, was λORM schnell macht, zeigt, was gemessen
-wurde, und listet die Optionen auf, die daran etwas ändern.
+Das Data Gateway läuft auf dem in Rust geschriebenen λORM und soll wenig über dem Treiber jeder Datenbank kosten: eine
+Abfrage wird einmal kompiliert, die Datenbank erledigt alle Arbeit, die sie kann, Beziehungen werden mit einer Abfrage
+pro Ebene gelesen, nie einer pro Zeile, und die Lesevorgänge einer Ebene werden auf mehrere Verbindungen verteilt.
+Diese Seite zeigt, was mit dem Gateway auf Rust gemessen wurde, und, als Geschichte, was mit λORM auf Node gemessen und
+abgestimmt wurde.
 
-Die Zahlen stammen aus zwei Labs, die jeder ausführen kann (siehe [Selbst messen](#measure-it-yourself)), und sind die
-von `@lambdaorm/lib` 7.1. Es sind Mediane aus drei Läufen auf einer Maschine (Node 24, die Datenbanken in Docker auf
-demselben Host): Sie vergleichen λORM mit sich selbst, vor und nach einer Änderung, und die Engines unter demselben
-λORM. Sie sind kein Versprechen dessen, was jede Engine in der Produktion liefert.
+Die Zahlen stammen aus Labs, die jeder ausführen kann. Es sind Mediane mehrerer Läufe auf einer Maschine (ein Intel
+i7-14700HX, die Datenbanken in Docker auf demselben Host): sie vergleichen Versionen und Engines, nicht das, was jede
+Engine in der Produktion leistet.
 
-## Auf einen Blick {#at-a-glance}
+## Das Data Gateway auf Rust {#the-data-gateway-on-node-and-on-rust}
+
+Das Gateway auf λORM in Rust gegen das archivierte auf Node (`@lambdaorm/lib` 7.2.0), auf derselben TPC-H-Datenbank mit
+Skalierungsfaktor 1, derselben Konfiguration, einem Pool von 10:
+
+| Abfrage | Zeilen | `@lambdaorm/lib` 7.2.0 | λORM in Rust |
+| --- | --- | --- | --- |
+| `Customers.include(p => [p.orders.include(q => q.lineItems.include(r => [r.part.include(s => s.partSupps), r.supplier])), p.nation]).page(1, 1000)` | 1.000 Kunden, 274.242 gelesen | ~800 ms | **410 ms** |
+| `LineItems.include(r => r.part.include(s => s.partSupps)).page(1, 40000)` | 40.000 | 658 ms | **310 ms** |
+| `Orders.include(q => q.lineItems).page(1, 10000)` | 10.000 | 160 ms | **88 ms** |
+| `PartSupps.page(1, 150000)` | 150.000 | 177 ms | **116 ms** |
+| `LineItems.page(1, 40000)` | 40.000 | 116 ms | **75 ms** |
+
+Über jedes Gateway, die erste Abfrage mit `.page(1, 10000)` (2,7 Millionen gelesene Zeilen, 690 MB NDJSON), von Ende
+zu Ende: **12 s** auf Node, **5,3 s** auf Rust. Was auf Rust den Unterschied macht:
+
+- **Das Kompilieren** einer Abfrage ist kalt 7- bis 11-mal schneller, und ein Treffer im Cache kostet 0,25 µs statt
+  50 µs.
+- **Verschachtelte Includes ohne Kopien**: Jede Ebene entfernt die Felder, die sie verbunden haben, solange ihre Zeilen
+  einen einzigen Besitzer haben; ein Teil oder ein Lieferant, den Tausende Positionen teilen, wird nicht kopiert, um
+  ihm ein Feld zu entfernen.
+- **Die Lesevorgänge einer Ebene parallel**: Außerhalb einer Transaktion läuft jeder Block von IDs jedes Includes auf
+  seiner Verbindung und auf bis zu zwei weiteren, die der Pool in dem Moment frei hat (PostgreSQL; ohne je zu warten,
+  immer eine frei lassend), ab 1.000 Elternzeilen.
+- **Getrennt dekodieren**: Ein Lesevorgang von 2.000 Zeilen oder mehr aus PostgreSQL wird in einem anderen Thread
+  dekodiert, so nutzen die Lesevorgänge einer Ebene andere Kerne; das Gateway serialisiert jeden Batch eines Streams in
+  einer eigenen Task, während λORM den nächsten liest.
+- **Der Allocator**: mimalloc gibt ein großes Ergebnis in 62 ms statt 149 ms frei.
+
+Ein Lesevorgang über seinen Schlüssel ist auf beiden gleich (128 µs und 130 µs): Es ist der Weg zur Datenbank.
+
+Messen Sie es selbst mit dem TPC-H-Lab des [Repositorys des Data Gateway](https://github.com/lambda-orm/data-gateway),
+das beide Gateways, die IDE und Grafana startet:
+
+```bash
+cd lab/tpch
+npm run up && npm run setup:tpch -- --sf 1    # Postgres 17 und TPC-H
+npm run ide                                   # das Gateway auf Node, das auf Rust, die IDE und Grafana
+```
+
+## Geschichte: λORM auf Node {#history-lambdaorm-on-node}
+
+!!! note "Hinweis"
+    Der Rest dieser Seite betrifft **λORM auf Node**, `@lambdaorm/lib` 7.1 bis 7.2 (Node 24), inzwischen veraltet, und
+    das darauf gebaute Gateway, inzwischen archiviert. Er bleibt als Geschichte erhalten: die Prinzipien (eine Abfrage
+    wird einmal kompiliert, die Datenbank erledigt die Arbeit, eine Abfrage pro Beziehung, Pools) gelten auch für λORM
+    in Rust, aber die Zahlen, die Optionen der Verbindungen und die Grenzen sind die von Node.
+
+### Auf einen Blick {#at-a-glance}
 
 | Was | Gemessen |
 | --- | --- |
@@ -22,10 +70,13 @@ demselben Host): Sie vergleichen λORM mit sich selbst, vor und nach einer Ände
 | Bulk Insert von 10.000 Zeilen (SQL Server) | **0,17 s** |
 | Die ersten 1.000 Zeilen eines Lesevorgangs von 10.000 mit `executeStream` | **7–14 ms**, der Speicher eines Batches |
 | Ein Lesevorgang von mehr als `maxRows` Zeilen | ein Fehler in 2–12 ms, bevor die Zeilen aufgebaut werden |
+| 60 Millionen Zeilen von TPC-H mit `executeStream`, als JSON Lines | **8 min**, ~124.000 Zeilen pro Sekunde, der Heap flach bei ~140 MB |
+| 5 Millionen Bestellungen mit ihrem Kunden, ihren Positionen und Teilen, im Streaming | 5,6 min, ~14.700 Bestellungen pro Sekunde, der Heap flach bei ~240 MB |
+| 10.000 Kunden mit Bestellungen, Positionen, Teilen und Lieferanten (2,7 Millionen Zeilen, 690 MB) über das Data Gateway | Node **12 s**, [Rust](data-gateway/Rust.md) **5,3 s** |
 
-## Was λORM schnell macht {#what-makes-it-fast}
+### Was λORM schnell macht {#what-makes-it-fast}
 
-### Eine Abfrage wird einmal kompiliert {#a-query-is-compiled-once}
+#### Eine Abfrage wird einmal kompiliert {#a-query-is-compiled-once}
 
 Eine Abfrage (ein Lambda oder ihr Text) wird einmal geparst, gegen die Domäne geprüft und in die Anweisungen jeder
 Quelle übersetzt. Die kompilierte Abfrage wird in einem Cache gehalten, dessen Schlüssel ihr Text, ihre Stage, ihre View
@@ -42,7 +93,7 @@ und die Version der Funktionen sind, sodass die nächste Ausführung nur ihre We
 Schreiben Sie die Werte als Variablen (`p.id == id` mit `{ id: 10 }`), nicht als Literale (`p.id == 10`), damit jede
 Ausführung den Cache trifft.
 
-### Die Datenbank erledigt die Arbeit {#the-database-does-the-work}
+#### Die Datenbank erledigt die Arbeit {#the-database-does-the-work}
 
 Filter, Joins, Gruppierung, Aggregate, Sortierung und Seiten gehen in das SQL jeder Engine oder in die
 Aggregation-Pipeline von MongoDB: λORM holt keine Zeilen, um sie im Speicher zu filtern oder zu sortieren. Nur eine
@@ -51,7 +102,7 @@ Speicher gelöst; dann holt sie höchstens `maxRows` Zeilen und verlagert Sortie
 immer es geht. [`orm.plan`](queries/Metadata.md) zeigt die Anweisung jeder Quelle und was im Speicher läuft, ohne die
 Abfrage auszuführen.
 
-### Eine Abfrage pro Beziehung, nie eine pro Zeile {#one-query-per-relation-never-one-per-row}
+#### Eine Abfrage pro Beziehung, nie eine pro Zeile {#one-query-per-relation-never-one-per-row}
 
 Ein [Include](queries/Include.md) liest die Schlüssel der Ebene darüber mit einem `IN`: Eine Seite mit 10.000
 Bestellungen samt ihrem Kunden und ihren Positionen sind drei Abfragen, nicht 20.001 (das „N+1“-Problem vieler ORMs).
@@ -61,7 +112,7 @@ Die Zeilen jedes Includes werden in **linearer Zeit** unter ihre Eltern gehängt
 Schlüsseln ihres Elternobjekts (auch Schlüsseln aus mehreren Feldern): 10.000 Eltern mit 100.000 Kindern
 zusammenzuführen dauert 18 ms.
 
-### Includes parallel, eine Anweisung pro Verbindung zur selben Zeit {#includes-in-parallel-one-sentence-at-a-time-per-connection}
+#### Includes parallel, eine Anweisung pro Verbindung zur selben Zeit {#includes-in-parallel-one-sentence-at-a-time-per-connection}
 
 Außerhalb einer Transaktion laufen die Includes einer Abfrage gleichzeitig, jedes auf einer eigenen Verbindung, wenn
 der Pool in diesem Moment eine freie hat, sodass die Latenz mehrerer Includes etwa der des langsamsten entspricht. λORM
@@ -70,7 +121,7 @@ auf der Verbindung der Ausführung. Eine Verbindung erhält nie eine zweite Anwe
 PostgreSQL, den einzigen Treiber, der sagt, ob sein Pool eine freie Verbindung hat; auf den anderen Engines laufen die
 Includes nacheinander.
 
-### Verbindungspools {#pools-of-connections}
+#### Verbindungspools {#pools-of-connections}
 
 Eine Ausführung nimmt eine Verbindung aus dem Pool ihrer Quelle und gibt sie zurück, wenn sie endet: kein
 TCP-Handshake, kein Login und kein Sitzungsstart pro Abfrage. Eine Transaktion behält ihre Verbindung bis zum Commit
@@ -92,7 +143,7 @@ Oracle gibt eine Verbindung dem, der zuerst gewartet hat (oracledb ließ sie ein
 Bei 50 Abfragen gleichzeitig sank das p99 von 45 auf 9 ms. Siehe
 [Verbindungen und Pools](schema/Engines.md#connections-and-pools) für die Optionen.
 
-### Prepared Statements auf PostgreSQL {#prepared-statements-on-postgresql}
+#### Prepared Statements auf PostgreSQL {#prepared-statements-on-postgresql}
 
 Jede Anweisung wird mit einem Namen gesendet, sodass jeder Client des Pools sie einmal vorbereitet und danach nur ihre
 Werte sendet: Postgres parst und plant sie nicht erneut (etwa 20 µs weniger pro Anweisung). Höchstens 200 pro Client.
@@ -100,7 +151,7 @@ Werte sendet: Postgres parst und plant sie nicht erneut (etwa 20 µs weniger pro
 erneut ohne Namen aus. `preparedStatements: false` in der Verbindung schaltet es ab, für eine Spalte, deren Werte so
 ungleich verteilt sind, dass ein generischer Plan schlechter wäre.
 
-### Werte schnell lesen {#reading-values-fast}
+#### Werte schnell lesen {#reading-values-fast}
 
 - Auf PostgreSQL werden ein `DATE` und ein `TIMESTAMP` über ihre Ziffern gelesen, statt einen ISO-Text zu parsen (etwa
   dreimal schneller), und die Parser der Typen gehören zu den Pools von λORM, nicht zum globalen `pg.types`: Eine andere
@@ -111,7 +162,7 @@ ungleich verteilt sind, dass ein generischer Plan schlechter wäre.
   parsen: Ein Datum hat weder Uhrzeit noch Zone, und als JSON ist es etwa siebenmal günstiger als ein `Date` (eine
   Million Zeilen mit drei Datumswerten: 2,7 → 0,4 s).
 
-### Ergebnisse für die JavaScript-Engine gebaut {#results-built-for-the-javascript-engine}
+#### Ergebnisse für die JavaScript-Engine gebaut {#results-built-for-the-javascript-engine}
 
 Das Ergebnis wird in einem Durchgang aufgebaut, indem jede Zeile ohne die Felder kopiert wird, mit denen λORM die
 Includes verbindet, und ohne die Eigenschaften `null`, `""` und `[]`
@@ -120,7 +171,7 @@ ein langsames Wörterbuch verwandelt: Die Seite mit 50.000 Mitarbeitern und vier
 braucht 30 % weniger Speicher, und ihr `JSON.stringify` 13 % weniger Zeit. Das Weglassen der leeren Eigenschaften macht
 außerdem das JSON kleiner.
 
-### Massenschreibvorgänge {#bulk-writes}
+#### Massenschreibvorgänge {#bulk-writes}
 
 [`bulkInsert`](queries/BulkInsert.md) kompiliert die Standardwerte, die Constraints und die Prüfungen der View einmal,
 wertet sie auf jeder Zeile aus und sendet die Zeilen in wenigen Anweisungen, immer als Parameter:
@@ -136,7 +187,7 @@ wertet sie auf jeder Zeile aus und sendet die Zeilen in wenigen Anweisungen, imm
 den Formaten jedes Dialekts geschrieben, ohne Datumsbibliothek. Mit einer Punkt-, Vektor- oder Array-Spalte verwenden
 PostgreSQL und SQL Server `VALUES` wie die anderen Engines.
 
-### Speicher begrenzt durch Design {#memory-bounded-by-design}
+#### Speicher begrenzt durch Design {#memory-bounded-by-design}
 
 - **`maxRows`** (eine Option von `orm.execute`): Ein Lesevorgang ohne Seite fordert von der Datenbank höchstens
   `maxRows + 1` Zeilen an, und mehr als `maxRows` ist ein `TooManyRowsError`, ausgelöst, bevor die Zeilen aufgebaut
@@ -152,15 +203,15 @@ PostgreSQL und SQL Server `VALUES` wie die anderen Engines.
 
 Siehe [Große Lesevorgänge](queries/Select.md#large-reads).
 
-### Observability, die kostet, was Sie verlangen {#observability-that-costs-what-you-ask-for}
+#### Observability, die kostet, was Sie verlangen {#observability-that-costs-what-you-ask-for}
 
 [Traces](schema/Observability.md) sind ein Span pro Ausdruck und pro Anweisung, und Trace-Regeln entscheiden, welche
 aufgezeichnet werden (`write || durationMs > 500`). Ohne den Abschnitt `observability` des Schemas gibt es weder Traces
 noch Metriken.
 
-## Messungen {#measurements}
+### Messungen {#measurements}
 
-### PostgreSQL: λORM allein {#postgresql-orm-alone}
+#### PostgreSQL: λORM allein {#postgresql-orm-alone}
 
 Das neondatabase-Lab: Postgres 17 mit der Datenbank `employees` von Neon (300.024 Mitarbeiter, 2,8 Millionen
 Gehälter, 443.308 Titel). λORM aus seinem Quellcode, ohne das Data Gateway. Vorher: `@lambdaorm/lib` 7.0.1; nachher:
@@ -180,7 +231,7 @@ die Änderungen von 7.1.
 Die Seite mit 10.000 Mitarbeitern und vier Includes dauerte in 7.0.0 **12 s**: Das Zusammenführen der Includes war
 quadratisch. Mit dem linearen Zusammenführen von 7.0.1 dauerte sie 0,64 s.
 
-### Sechs Engines {#six-engines}
+#### Sechs Engines {#six-engines}
 
 Das Engines-Lab: dasselbe Modell (Kunden, Bestellungen und ihre Positionen) und dieselben Abfragen auf den sechs
 Engines, in Docker auf einer Maschine, mit `@lambdaorm/lib` 7.1.
@@ -206,9 +257,9 @@ Was die Änderungen von 7.1 auf jeder Engine brachten:
 | Oracle | eine Warteschlange in Reihenfolge der Ankunft, `poolMax` 10 | p99 bei 50 gleichzeitig: 45 ms | 9 ms |
 | PostgreSQL | ein Pool, Prepared Statements, schnellere Datumswerte, Ergebnisse ohne `delete`, `unnest` | siehe die Tabelle oben | |
 
-### Über das Data Gateway {#through-the-data-gateway}
+#### Über das Data Gateway {#through-the-data-gateway}
 
-Dieselben PostgreSQL-Abfragen über das [Data Gateway](data-gateway/index.md) (HTTP, seine Authentifizierung und sein
+Dieselben PostgreSQL-Abfragen über das [Data Gateway](index.md) (HTTP, seine Authentifizierung und sein
 Worker), mit demselben Gateway auf beiden Seiten, wobei sich nur λORM ändert:
 
 | Abfrage | λORM 7.0.1 | λORM 7.1 |
@@ -218,7 +269,50 @@ Worker), mit demselben Gateway auf beiden Seiten, wobei sich nur λORM ändert:
 | Eine Seite mit 10.000 Mitarbeitern und vier Includes (15 MB) | 616 ms | **485 ms** |
 | Dasselbe, 50.000 Mitarbeiter (77 MB) | 3,0 s | **2,3 s** |
 
-## Abstimmung {#tuning}
+#### TPC-H: Millionen Zeilen {#tpc-h-millions-of-rows}
+
+Das TPC-H-Lab des Repositorys des Data Gateway: TPC-H mit Skalierungsfaktor 10 in PostgreSQL 17 (15 Millionen
+Bestellungen, 60 Millionen Positionen, 16 GB), Postgres mit 8 CPU und 8 GB, λORM (`@lambdaorm/lib` 7.1.3) mit
+`executeStream` in Batches zu 1.000, jede Messung in einem eigenen Prozess.
+
+**Ein flacher Lesevorgang**, `LineItems.page(1, n)`:
+
+| Zeilen | Nach | Gesamt | Erste Zeilen | Zeilen pro Sekunde | RSS-Spitze | Trend des Heaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| 500.000 | JSON Lines | 4,3 s | 13 ms | 117.509 | 310 MB | — |
+| 5.000.000 | JSON Lines | 37,3 s | 12 ms | 134.210 | 307 MB | flach |
+| 15.000.000 | JSON Lines | 107 s | 12 ms | 139.618 | 308 MB | flach |
+| 60.000.000 | JSON Lines | 486 s | 11 ms | 123.526 | 317 MB | flach |
+| 60.000.000 | `.jsonl.gz` (gzip 1) | 610 s | 18 ms | 98.339 | 320 MB | flach |
+
+Der Speicher wächst nicht mit den Zeilen: Es ist der eines Batches. Batches zu 10.000 sind 8 % schneller und belegen
+115 MB mehr. Seit `@lambdaorm/lib` 7.2.0 liefert `textDates: true` die drei Datumswerte jeder Position als Text statt als
+`Date` ([Werte schnell lesen](#reading-values-fast)).
+
+**Ein Graph im Streaming**, `Orders.include(p => [p.customer.include(c => c.nation), p.lineItems.include(l => l.part)])` nach `.jsonl.gz`:
+
+| Bestellungen | Gesamt | Erste Zeilen | Bestellungen pro Sekunde | JSON | RSS-Spitze |
+| --- | --- | --- | --- | --- | --- |
+| 100.000 | 9,6 s | 638 ms | 10.448 | 292 MB | 372 MB |
+| 1.500.000 | 105 s | 82 ms | 14.251 | 4,4 GB | 436 MB |
+| 5.000.000 | 339 s | 84 ms | 14.755 | 14,6 GB | 432 MB |
+
+**Streams gleichzeitig**: N Streams zu 300.000 Bestellungen mit ihren Includes, in einem Prozess. Mit 7.1.3 belegt ein
+Stream 2 Verbindungen (sein Cursor führt sein erstes Include aus). Bis zur Größe des Pools schlägt keiner fehl; darüber
+scheitern die, die auf eine Verbindung warten, an deren Verbindungs-Timeout (10 s), was das Data Gateway mit
+[`server.maxStreams`](data-gateway/Configuration.md#reference) vermeidet: sofort ein `429` mit `Retry-After`.
+
+| Streams | Pool | Fehlgeschlagen | Erste Zeilen p50 | Bestellungen pro Sekunde (alle) | RSS-Spitze | Verbindungen |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10 | 0 | 254 ms | 12.522 | 411 MB | 2 |
+| 4 | 10 | 0 | 247 ms | 15.650 | 541 MB | 8 |
+| 8 | 10 | 0 | 565 ms | 15.378 | 594 MB | 10 |
+| 16 | 10 | 6 | 742 ms | 17.868 | 638 MB | 10 |
+| 16 | 48 | 0 | 1,3 s | 17.230 | 737 MB | 29 |
+
+Mit 7.1.1 blockierten sich die Streams mit Includes gegenseitig: 8 Streams auf einem Pool von 10 scheiterten zu 6.
+
+### Abstimmung {#tuning}
 
 | Option | Wo | Standard | Was sie ändert |
 | --- | --- | --- | --- |
@@ -249,8 +343,10 @@ Einige Ratschläge:
 - **Indizieren Sie, wonach Sie filtern.** λORM schreibt den Filter, wie er ist; die Indizes des Schemas (`indexes`
   jeder Entität) werden von `push` erstellt.
 - **Sehen Sie sich den Plan an.** `orm.plan(query)` zeigt die Anweisungen, bevor sie laufen.
+- **Begrenzen Sie die Streams des Data Gateway.** Jeder Lesevorgang im Streaming belegt eine Verbindung des Pools,
+  solange er läuft: `server.maxStreams` unter dem `max` des Pools beantwortet die überzähligen sofort mit einem `429`.
 
-## Grenzen {#limits}
+### Grenzen {#limits}
 
 - **Ein Node-Prozess führt JavaScript in einem Thread aus.** Während er ein sehr großes Ergebnis aufbaut und
   serialisiert, beantwortet er keine anderen Abfragen: Eine Seite mit 50.000 Mitarbeitern und vier Includes hält den
@@ -264,7 +360,7 @@ Einige Ratschläge:
 - **Eine REST- oder gRPC-Quelle** hat die Geschwindigkeit ihrer API, und `executeStream` liest sie vollständig und
   liefert sie in Batches.
 
-## Selbst messen {#measure-it-yourself}
+### Selbst messen {#measure-it-yourself}
 
 Beide Labs befinden sich im [Core-Repository](https://github.com/lambda-orm/core) unter `packages/lib/src/dev/labs` und
 benötigen Docker:
@@ -283,4 +379,16 @@ npm run lab:engines:down
 ```
 
 Jeder Lauf schreibt seine Zahlen in eine `results/<date>.json` seines Labs. Jede Version von `@lambdaorm/lib` wird dort
-gemessen, bevor sie veröffentlicht wird. Siehe [Labs](labs/index.md).
+gemessen, bevor sie veröffentlicht wird.
+
+Das TPC-H-Lab und die beiden Gateways sind im [Repository des Data Gateway](https://github.com/lambda-orm/data-gateway),
+unter `lab/tpch`:
+
+```bash
+cd lab/tpch
+npm run up && npm run setup:tpch -- --sf 10   # Postgres 17 und TPC-H (beim ersten Mal ~10 min, ~25 GB)
+npm run stress && npm run report              # die Szenarien, dann reports/summary.md
+npm run ide                                   # das Gateway auf Node, das auf Rust, die IDE und Grafana
+```
+
+Siehe [Labs](labs/index.md).

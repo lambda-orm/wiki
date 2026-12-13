@@ -1,124 +1,159 @@
 # Funktionen {#features}
 
-Ein Überblick über das, was λORM heute kann, mit Links zu den Seiten, die jede Funktion beschreiben.
+Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.7.0, auf λORM in Rust), mit Links zu den Seiten, die
+jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch nicht kann, steht am
+[Ende](#not-yet).
+
+## Transporte und APIs {#transports-and-apis}
+
+- [REST](data-gateway/Rest.md) mit seinem OpenAPI-Dokument (`/openapi.json`) und Swagger UI (`/doc`): Abfragen,
+  Skripte, benannte Abfragen, das Schema und seine Elemente, die Stages; ein Lesevorgang als JSON mit einem `ETag` oder
+  [im Streaming als NDJSON](data-gateway/Rest.md#streaming).
+- [WebSocket](data-gateway/WebSocket.md): JSON-RPC 2.0, dieselben Methoden, `query.stream` mit Abbruch, und die
+  Benachrichtigungen des Gateways (`schema.statusChanged`, `workspace.changed`).
+- [MCP](data-gateway/Mcp.md) für KI-Agenten (Streamable HTTP): jede Operation eines Schemas ist ein Tool, mit der Domäne
+  in ihren Beschreibungen; die [Administration](data-gateway/Admin.md) hat ein eigenes MCP, dessen schreibende Tools
+  standardmäßig aus sind.
+- [Mehrere Schemas pro Instanz](data-gateway/Configuration.md), jedes unter seiner eigenen Route, mit eigenen Variablen
+  und Verbindungen; ein einzelnes Schema kann an der Wurzel liegen.
+- Jeder [Transport](data-gateway/Transports.md) auf seinem eigenen Port, der aus einer Variable kommen kann: ein
+  Transport ohne Port wird nicht bereitgestellt.
+
+## Sicherheit {#security}
+
+- [Authentifizierung](data-gateway/Security.md#authentication): API-Keys, Bearer, Basic (Passwörter als scrypt-Hashes)
+  und die [Tokens eines Identitätsanbieters](data-gateway/Security.md#jwt) (JWT, OIDC-Discovery, JWKS); global, pro
+  Transport oder pro Schema.
+- [Benutzer und ihre Rollen](data-gateway/Security.md#roles): in jedem Schema eine Rolle einer View von λORM
+  (Entitäten, Eigenschaften, Zeilen); das Gateway fügt seine [Aktionen](data-gateway/Security.md#permissions) hinzu
+  (`script`, `transaction`, `call`, `stage.export`, `stage.import`, `ddl`, die Abschnitte des Schemas).
+- [Sitzungen](data-gateway/Transports.md#sessions) von `management`, im Zustand des Gateways gespeichert (standardmäßig
+  SQLite, oder eine von seinen Replikaten geteilte Datenbank), sodass sie einen Neustart überstehen.
+- Fehler der Datenbanken mit einer `category`, die auf jeder Engine gleich ist (`unique`, `foreign_key`, `not_null`,
+  `deadlock`, `query_timeout`…), und die Entität und Aktion, die fehlschlug.
+
+## Administration {#administration}
+
+- [Workspaces](data-gateway/Admin.md), in der [IDE](ide/Administration.md) oder mit `dgw` angelegt, bearbeitet und
+  entfernt: die `lambdaORM.yaml` als YAML oder Element für Element (Kommentare, Reihenfolge und Stil bleiben erhalten),
+  die Variablen ihrer `.env`; das Schema wird ohne Neustart neu geladen.
+- Die Befehle von λORM (`push`, `pull`, `fetch`, `drop`, `import`, `export`, `introspect`, `incorporate`, `migrate`,
+  `seed`, `test`) als Jobs, die jeweils nur das ausführen, was ihre Vorschau gezeigt hat.
+- Der Code einer Domäne für die Clients: Node, Java (auch mit den Annotationen von JPA), Kotlin, C#, Python, Go und Rust
+  (`dgw build -l <Sprache>`).
+- Die Verbindungen der Quellen, getestet bevor sie gespeichert werden, und die Struktur der Datenbanken, wie λORM sie
+  liest.
+
+## Betrieb {#operations}
+
+- Ein Binary im Docker-Image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit dem
+  Oracle-Client darin; die Konfiguration wird eingebunden, nie ins Image gebacken.
+- [Health-Probes](data-gateway/Operations.md) für Kubernetes und der Kontext eines W3C-Traces (`traceparent`), in jeder
+  Anfrage fortgeführt und in ihre Logzeilen geschrieben.
+- Ein Abschnitt der Konfiguration, den es noch nicht unterstützt, wird beim Start gemeldet, nie stillschweigend
+  ignoriert.
 
 ## Quellen {#sources}
 
-- Datenbanken: MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB und SQLite (über sql.js, Dialekt `SQLjs`).
-- [Eine REST-API als Quelle](schema/HttpSource.md): der Dialekt `Http`, mit OAuth2 Client Credentials und Headern, die
-  aus dem Kontext des Aufrufers weitergereicht werden.
-- [Eine gRPC-API als Quelle](schema/GrpcSource.md): der Dialekt `Grpc`, mit der `.proto` der API und den Methoden von
-  Googles AIP.
-- Eine Abfrage kann mehrere Quellen einbeziehen, auch unterschiedlicher Engines; die
+- Datenbanken: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB und SQLite (Dialekt `SQLjs`), mit den
+  [Dialekten von λORM](data-gateway/LambdaOrm.md#dialects).
+- [Eine REST-API als Quelle](schema/HttpSource.md): der Dialekt `Http`, mit OAuth2 Client Credentials und aus dem
+  Kontext des Aufrufers weitergereichten Headern.
+- [Eine gRPC-API als Quelle](schema/GrpcSource.md): der Dialekt `Grpc`, mit der `.proto` der API und den Methoden der
+  AIP von Google.
+- Eine Abfrage kann mehrere Quellen umfassen, auch verschiedener Engines; die
   [Stages](schema/SchemaExample-MultiplesStages.md) entscheiden, wo jede Entität gespeichert wird.
-- [Datenbank-Engines](schema/Engines.md): worin sie sich unterscheiden (Typen, leere Strings, `upsert`, …).
+- [Engines](schema/Engines.md): was zwischen ihnen verschieden ist (Typen, leere Strings, `upsert`, …).
 
 ## Abfragesprache {#query-language}
 
-- Eine [Abfragesprache](queries/Query-Language.md) auf Basis von JavaScript-Lambda-Ausdrücken, geschrieben als
-  TypeScript-Code oder als String.
-- [Select](queries/Select.md), [Insert](queries/Insert.md), [Bulk Insert](queries/BulkInsert.md),
-  [Update](queries/Update.md) und [Delete](queries/Delete.md).
+- Eine [Abfragesprache](queries/Query-Language.md) auf Basis von JavaScript-Lambda-Ausdrücken, derselbe Text auf jedem
+  Kanal.
+- [Select](queries/Select.md), [insert](queries/Insert.md), [bulk insert](queries/BulkInsert.md),
+  [update](queries/Update.md) und [delete](queries/Delete.md).
 - Implizite [Joins](queries/Join.md) und [Gruppierung](queries/Grouping.md).
 - Eager Loading von Beziehungen mit [include](queries/Include.md), auch über Datenbanken hinweg: eine Abfrage pro
   Beziehung, nie eine pro Zeile.
 - [Abfragen über Quellen hinweg](queries/CrossSource.md): filtern, abbilden, gruppieren und sortieren nach Feldern von
   Beziehungen, die in anderen Quellen gespeichert sind.
 - [JSON-Pfade, Vektoren und Punkte](queries/JsonVectorsPoints.md): `p.meta.address.zip` und `jsonSet`;
-  `cosineDistance`, `l2Distance` und `innerProduct` für die Ähnlichkeitssuche (RAG), auch auf MongoDB Atlas (`$vectorSearch`); `distance` in Metern, `within`
-  und `inside` (ein Polygon) für Geodaten.
+  `cosineDistance`, `l2Distance` und `innerProduct` für die Ähnlichkeitssuche (RAG); `distance`, `within` und `inside`
+  für Geografie.
 - [Operatoren und Funktionen](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
-- [Abfrage-Metadaten](queries/Metadata.md): die Parameter, das Modell, die Constraints und der Ausführungsplan einer
-  Abfrage, ohne sie auszuführen.
+- [Metadaten einer Abfrage](queries/Metadata.md): die Parameter, das Modell, die Constraints und der Ausführungsplan
+  einer Abfrage, ohne sie auszuführen.
 
-## Schreiben {#writes}
+## Schreiboperationen und Transaktionen {#writes-and-transactions}
 
-- Inserts mit ihren Kindern (`Orders.insert().include(p => p.details)`), [Bulk Insert](queries/BulkInsert.md),
+- Inserts mit ihren Kindern (`Orders.insert().include(p => p.details)`), [bulk insert](queries/BulkInsert.md),
   `upsert`, `bulkMerge` und `bulkDelete`.
-- `update` und `delete` liefern die Anzahl der betroffenen Zeilen: 0 bedeutet nicht gefunden oder einen Konflikt beim
-  optimistischen Sperren.
-- `update().include()` einer zusammengesetzten Beziehung speichert das ganze Aggregat.
-
-## Verwendung {#usage}
-
-- [Anwendungsbeispiele](usage/Usage.md): eine einzelne Quelle, mehrere Quellen, CQRS und der Node.js-Client.
-- [Repositories](usage/Repository.md), von `lambdaorm build` erzeugt und mit eigenen Methoden erweitert.
-- [Transaktionen](usage/Transaction.md) über Quellen und Stages hinweg.
+- `update` und `delete` antworten mit der Zahl der betroffenen Zeilen: 0 bedeutet nicht gefunden oder einen Konflikt
+  beim optimistischen Sperren.
+- `update().include()` einer Composite-Beziehung speichert das ganze Aggregat.
 - [Skripte](usage/Script.md): ein ganzer Anwendungsfall (Variablen, Bedingungen, Schleifen und mehrere Abfragen) in
-  einer Transaktion, auch über das Data Gateway.
-- [Datenänderungen und Outbox](usage/DataEvents.md): `orm.onDataChange` nach jedem Commit und eine Outbox, die in
-  derselben Transaktion geschrieben wird.
-- [Verbindungen prüfen](usage/Usage.md#checking-the-connections): `orm.checkConnections()` sagt beim Start, welche
-  Quelle sich nicht öffnet und warum.
-- [Typisierte Abfragen](usage/TypedQueries.md): benannte Abfragen im Schema und die Typen ihrer Ergebnisse.
+  einer Transaktion und einem Aufruf.
+- [Interaktive Transaktionen](usage/Transaction.md): begin, mehrere Anfragen, commit oder rollback, mit Grenzen für
+  Zeit und Anzahl.
+- Die Prozeduren und Funktionen der Datenbanken, die das Schema deklariert, über ihren Namen aufgerufen.
 
 ## Schema {#schema}
 
 - Ein [Schema](schema/Schema.md) in YAML oder JSON, das die Domäne von der Infrastruktur entkoppelt.
 - [Mappings](schema/SchemaDefinition.md) zwischen der Domäne und den Datenbanken, und
-  [Entitätsvererbung](schema/SchemaExample-Extend.md) (`extends`, von einer oder mehreren
-  Entitäten; die abstrakten in `domain.abstracts`).
+  [Vererbung von Entitäten](schema/SchemaExample-Extend.md) (`extends`, von einer oder mehreren Entitäten; die
+  abstrakten in `domain.abstracts`).
 - [Umgebungsvariablen](schema/SchemaDefinition-EnvironmentVariables.md) für Verbindungen und Geheimnisse.
 - Indizes, eindeutige Schlüssel, Constraints, Standardwerte und berechnete Eigenschaften, geschrieben als
-  [Ausdrücke](schema/SchemaDefinition-Expressions.md) von [3xpr](https://www.npmjs.com/package/3xpr).
+  [Ausdrücke](schema/SchemaDefinition-Expressions.md).
 - [Stages](schema/SchemaExample-MultiplesStages.md): mehrere Infrastrukturen für dieselbe Domäne (Entwicklung,
   Produktion, CQRS).
-- [Listener und Subscriber](schema/SchemaExample-Listener.md): werden abgewartet (await) und laufen in der Transaktion
-  der Anweisung, die sie auslöst.
+- [Listener](schema/SchemaExample-Listener.md), ausgeführt in der Transaktion des Statements, das sie auslöst.
+- [Anwendung](schema/SchemaDefinition-Application.md): Projekte mit benannten Abfragen, Skripten und Funktionen.
 
 ## Zugriffskontrolle {#access-control}
 
-- [Views](schema/Views.md): schränken Entitäten und Eigenschaften ein, maskieren sie, fügen berechnete hinzu und
-  kennzeichnen personenbezogene Daten (PII).
+- [Views](schema/Views.md): Entitäten und Eigenschaften einschränken, maskieren, berechnete hinzufügen, personenbezogene
+  Daten (PII) kennzeichnen.
 - [Rollen](schema/Roles.md): was jede Rolle einer View liest und schreibt, welche Zeilen und welche Eigenschaften;
-  geprüft beim Aufbau des Satzes und sichtbar in `orm.plan`.
-- [Kontext und Zeilenfilter](schema/Context.md): wer eine Abfrage ausführt und welche Zeilen jede View sieht.
-- Das [Data Gateway](data-gateway/Security.md): Benutzer mit den Rollen der Views von λORM und ein Audit jedes Schreibvorgangs.
+  geprüft, wenn das Statement gebaut wird, und sichtbar in seinem Plan.
+- [Kontext und Zeilenfilter](schema/Context.md): wer eine Abfrage ausführt, und die Zeilen, die jede View sieht.
 
 ## Synchronisation und Migrationen {#synchronization-and-migrations}
 
 - [Synchronisation](schema/SchemaSynchronization.md) zwischen dem Schema und den Datenbanken:
   [push](schema/SchemaSynchronization-Push.md), [pull](schema/SchemaSynchronization-Pull.md),
-  [fetch](schema/SchemaSynchronization-Fetch.md) (die Abweichungen, mit Exit-Code 1 für CI),
-  [introspect](schema/SchemaSynchronization-Introspect.md) und
-  [incorporate](schema/SchemaSynchronization-Incorporate.md).
-- Stage-Befehle auf [einigen Quellen oder Entitäten](schema/SchemaSynchronization.md#some-sources-or-entities)
-  (`sources`, `entities`); [read](schema/SchemaSynchronization-Fetch.md#read) (`lambdaorm read`): die Datenbanken, wie
-  sie sind, mit nativem Typ, Länge und Präzision jeder Spalte; fetch vergleicht Schlüssel und Indizes und liefert jeden
-  Unterschied als Daten; Vorschauen von [pull](schema/SchemaSynchronization-Pull.md#preview) und
-  [introspect](schema/SchemaSynchronization-Introspect.md) (`dryRun`).
+  [fetch](schema/SchemaSynchronization-Fetch.md) (die Abweichung), [introspect](schema/SchemaSynchronization-Introspect.md)
+  und [incorporate](schema/SchemaSynchronization-Incorporate.md), aus der IDE oder mit `dgw`, jeweils mit Vorschau.
+- Stage-Befehle auf [einigen Quellen oder Entitäten](schema/SchemaSynchronization.md#some-sources-or-entities).
 - [Migrationen](schema/SchemaSynchronization-Migrations.md): Änderungen, die Daten verlieren können, stoppen `push`,
-  sofern sie nicht erlaubt werden; jede Änderung wird mit ihrem Undo geschrieben, und `migrate` kehrt zu einer Version
-  zurück.
+  sofern sie nicht erlaubt sind; jede Änderung wird mit ihrem Rückgängigmachen geschrieben, und `migrate` kehrt zu
+  einer Version zurück.
 - [Seed](schema/SchemaSynchronization-Seed.md): die Daten, mit denen eine Stage beginnt, nur dort eingefügt, wo sie
   fehlen.
 
-## Performance und Betrieb {#performance-and-operations}
+## Performance {#performance}
 
-- [Performance](Performance.md): was λORM schnell macht und was auf jeder Engine gemessen wurde.
-- Einmal kompilierte und gecachte Abfragen (jeweils höchstens 10.000, die am längsten nicht verwendeten werden
-  verworfen), mit ihren Werten als Parameter.
-- Includes, die die Schlüssel jeder Ebene mit `IN` lesen, in linearer Zeit zusammengeführt und parallel auf freien
-  Verbindungen ausgeführt.
-- [Verbindungspools](schema/Engines.md#connections-and-pools) auf jeder Engine und Prepared Statements auf PostgreSQL.
-- [Bulk Insert](queries/BulkInsert.md): `unnest` auf PostgreSQL, `OPENJSON` auf SQL Server.
-- [Große Lesevorgänge](queries/Select.md#large-reads): `maxRows` bei jedem Lesevorgang und `orm.executeStream` in
-  Batches mit einem Cursor der Datenbank.
-- [Observability](schema/Observability.md): Logs, Metriken und Traces mit OpenTelemetry.
+- [Performance](Performance.md): was es schnell macht und was gemessen wurde.
+- Abfragen werden einmal kompiliert und gecacht, mit ihren Werten als Parameter.
+- Includes, die die Schlüssel jeder Ebene mit `IN` lesen; die Lesevorgänge einer Ebene auf mehrere Verbindungen
+  verteilt und auf anderen Kernen dekodiert.
+- Verbindungspools auf jeder Engine; Lesen im Streaming, mit dem Speicher eines Batches.
 
 ## Werkzeuge und Clients {#tools-and-clients}
 
-- Die [CLI](cli/index.md) (`npm i -g @lambdaorm/cli`, Befehl `lambdaorm`): Projekte, Codegenerierung, Synchronisation,
-  Import und Export, Abfragen und Skripte.
-- Das [Data Gateway](data-gateway/index.md) (Docker-Image `flaviorita/data-gateway`):
-    - [REST](data-gateway/Rest.md), [WebSocket](data-gateway/WebSocket.md) und [MCP](data-gateway/Mcp.md) für
-      KI-Agenten, mit mehreren Schemas pro Instanz;
-    - [Benutzer und ihre Rollen](data-gateway/Security.md), Audit der Schreibvorgänge, Metriken und Health
-      Checks.
-- Die [IDE](ide/index.md) des Data Gateway (Docker oder Desktop): Verbindungen, Explorer, Entitätsformulare, Abfragen
-  mit Autovervollständigung, Diagramme und Administration; ihre React-Komponenten sind
-  [`@lambdaorm/ui`](ide/Embedding.md).
-- [Clients](data-gateway/Clients.md):
-    - die Clients des Gateways in Node, Go, Rust, C# und Java: eine API über REST, WebSocket und MCP;
-    - der Node.js-Client des Data Gateway, `@lambdaorm/data-gateway-client-node` (`@lambdaorm/client` wurde entfernt);
-    - andere Sprachen: einen Client aus dem OpenAPI-3-Dokument des Data Gateway generieren.
+- Die [IDE](ide/index.md) des Data Gateway, im Browser (Docker) oder als [Desktop-App](ide/Download.md): Verbindungen,
+  Explorer, Entitätsformulare, Abfragen mit Autovervollständigung, der Abfrage-Assistent, Diagramme und Administration;
+  ihre React-Komponenten sind [`@lambdaorm/ui`](ide/Embedding.md).
+- [`dgw`](clients/Cli.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
+  Domäne, für Terminals und Pipelines.
+- [Clients](clients/index.md) in Node.js, Java, C#, Python, Go und Rust: eine API über REST, WebSocket und MCP,
+  Repositories, typisierte Abfragen und Transaktionen; in Java außerdem zwei JPA-Provider (3.1 und 3.2) und die
+  Starter für Spring Boot.
+- Jede andere Sprache: das OpenAPI-Dokument des Gateways.
+
+## Noch nicht im Gateway auf Rust {#not-yet}
+
+Das Gateway auf Node konnte das, das auf Rust noch nicht ([Node und Rust](data-gateway/Rust.md#not-yet)):
+Ausführungen in einer Warteschlange (Kafka) und der Dispatcher der Outbox, Abonnements auf Datenänderungen, die
+Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der Schreiboperationen, Schreiboperationen, die auf
+eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache, Ratenlimits und `mcpWebSocket`.

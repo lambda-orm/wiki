@@ -2,7 +2,7 @@
 
 Mit seinem `management`-Port sind das Gateway und seine [UI](../ide/index.md) nicht mehr nur lesend: Schemas werden dort **angelegt,
 bearbeitet und entfernt**, als YAML oder Element für Element, Gespeichertes (Abfragen, Skripte, Diagramme) wird in den
-Workspaces geteilt, und die **Befehle der [CLI](../cli/index.md)** laufen aus der UI. Alles liegt im Volume des
+Workspaces geteilt, und die **Befehle der [CLI](../clients/Cli.md)** laufen aus der UI. Alles liegt im Volume des
 Gateways, ein Workspace pro Schema; das Gateway bemerkt Änderungen und stellt sie ohne Neustart bereit.
 
 Aktivieren Sie sie dort, wo Menschen die Schemas modellieren (Entwicklung, eine gemeinsame Modellierungsumgebung). In der
@@ -127,7 +127,7 @@ kann auch aus der Konfiguration des Gateways (`orm.schemas[].env`) oder seiner U
 
 ## Die Befehle {#the-commands}
 
-Die Befehle der [CLI](../cli/index.md) laufen im Worker des Schemas, mit seinen Verbindungen, als **Jobs** (einer
+Die Befehle der [CLI](../clients/Cli.md) laufen im Worker des Schemas, mit seinen Verbindungen, als **Jobs** (einer
 nach dem anderen pro Schema), aus dem Bereich **Befehle** der UI:
 
 | Befehl | Vor dem Ausführen zeigt die UI | Berechtigung |

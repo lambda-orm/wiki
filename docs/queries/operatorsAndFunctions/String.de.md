@@ -3,7 +3,7 @@
 Zeichenkettenfunktionen wandeln Textwerte um: Sie ändern die Groß-/Kleinschreibung, füllen auf, entfernen Leerzeichen, ersetzen oder extrahieren einen Teil einer Zeichenkette und konvertieren Werte in Zeichenketten.
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Übersicht {#summary}
 
@@ -522,7 +522,7 @@ WHERE c.iso3 = 'BRA'
 
 ## Textkonstanten {#text-constants}
 
-Eine in der Abfrage geschriebene Textkonstante (`"O'Brien"`) gelangt so maskiert in die Anweisung, wie es jeder Dialekt verlangt (ab `@lambdaorm/lib` 3.15.0): Standard-SQL verdoppelt das Anführungszeichen, MySQL und MariaDB maskieren es mit einem Backslash. Dasselbe gilt für die Listen eines `in`. Als Parameter übergebene Werte sind nicht betroffen: sie werden als Parameter der Anweisung übertragen.
+Eine in der Abfrage geschriebene Textkonstante (`"O'Brien"`) gelangt so maskiert in die Anweisung, wie es jeder Dialekt verlangt: Standard-SQL verdoppelt das Anführungszeichen, MySQL und MariaDB maskieren es mit einem Backslash. Dasselbe gilt für die Listen eines `in`. Als Parameter übergebene Werte sind nicht betroffen: sie werden als Parameter der Anweisung übertragen.
 
 ```typescript
 Customers.filter(p => p.name == "O'Brien")

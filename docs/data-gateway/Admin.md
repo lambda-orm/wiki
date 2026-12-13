@@ -2,7 +2,7 @@
 
 With its `management` port, the gateway and its [UI](../ide/index.md) stop being read only: the schemas are **created, edited and
 removed** from them, as YAML or element by element, what is saved (queries, scripts, diagrams) is shared in the
-workspaces, and the **commands of the [CLI](../cli/index.md)** run from the UI. Everything is in the volume of the
+workspaces, and the **commands of the [CLI](../clients/Cli.md)** run from the UI. Everything is in the volume of the
 gateway, one workspace per schema; the gateway notices what changes and serves it without restarting.
 
 Turn it on where people model the schemas (development, a shared modelling environment). In production, when the
@@ -125,7 +125,7 @@ the gateway (`orm.schemas[].env`) or its environment.
 
 ## The commands
 
-The commands of the [CLI](../cli/index.md) run in the worker of the schema, with its connections, as **jobs** (one at
+The commands of the [CLI](../clients/Cli.md) run in the worker of the schema, with its connections, as **jobs** (one at
 a time per schema), from the **Commands** panel of the UI:
 
 | Command | Before running it, the UI shows | Permission |

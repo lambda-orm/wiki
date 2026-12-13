@@ -3,7 +3,7 @@
 Bitwise operators work on the binary representation of integer values.
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 !!! note "Results on MySQL"
     MySQL evaluates bitwise operations as unsigned 64-bit integers. The longitude of Brazil is -55, so several of the results below are very large numbers.

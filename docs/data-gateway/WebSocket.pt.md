@@ -103,7 +103,7 @@ Se o esquema deixar de estar `ready`, as requisições respondem com um erro com
 funcionar quando o esquema se recupera.
 
 O documento AsyncAPI do transporte está em `GET /asyncapi` (e `/asyncapi.json`). A partir do Node, o
-[cliente](Clients.md) usa este transporte com uma URL `ws://`.
+[cliente](../clients/index.md) usa este transporte com uma URL `ws://`.
 
 ## Streaming {#streaming}
 

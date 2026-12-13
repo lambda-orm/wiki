@@ -9,13 +9,12 @@ Diese Seite erklärt Listener: Ausdrücke, die λORM vor oder nach einer Abfrage
 
 ## Wie Listener ausgeführt werden {#how-listeners-run}
 
-- `before`, `after` und `error` werden nacheinander ausgeführt und **es wird auf sie gewartet**: `orm.execute` kehrt zurück, wenn sie
+- `before`, `after` und `error` werden nacheinander ausgeführt und **es wird auf sie gewartet**: die Ausführung der Abfrage kehrt zurück, wenn sie
   abgeschlossen sind. Ein Fehler in `before` verhindert die Anweisung; ein Fehler in `after` lässt sie fehlschlagen (zuvor werden die `error`-Listener ausgeführt).
 - Sie laufen **in der Transaktion der Anweisung**: Die `orm.execute`-Aufrufe eines Listeners verwenden dieselben Verbindungen, und ein
   Rollback macht rückgängig, was sie geschrieben haben. Eine Anweisung mit Listenern, die für sich allein ausgeführt wird, öffnet eine Transaktion für die Anweisung
   und ihre Listener, sodass beide nach dem Alles-oder-nichts-Prinzip ausgeführt werden.
-- Das `orm.execute` eines Listeners kann **einen anderen Stage** angeben (`{ stage: "insights" }`): Es tritt derselben Transaktion bei
-  (ab @lambdaorm/lib 3.3.0).
+- Das `orm.execute` eines Listeners kann **einen anderen Stage** angeben (`{ stage: "insights" }`): Es tritt derselben Transaktion bei.
 - `transactional: false` führt einen Listener außerhalb der Transaktion aus: Was er schreibt, bleibt erhalten, auch wenn die Transaktion
   zurückgerollt wird (zum Beispiel ein Audit-Log).
 
@@ -321,4 +320,4 @@ application:
 
 ## Labs {#labs}
 
-- [CLI – northwind cqrs](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs)
+- [CLI – northwind cqrs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs)

@@ -1,47 +1,138 @@
 # Uso {#usage}
 
-Estas páginas muestran distintas formas de usar λORM con el mismo dominio de ejemplo (Northwind) sobre distintas
-infraestructuras: una sola fuente, varias fuentes, CQRS con varios stages y un cliente de Node.js conectado a un
-[Data Gateway](../data-gateway/index.md).
+Una aplicación usa un schema de λORM a través de una Data Gateway: la gateway sirve el schema (su dominio, sus
+fuentes, sus stages) por REST, WebSocket y MCP, y la aplicación la llama con un cliente o con `dgw`. Las consultas se
+escriben contra el dominio, así que el mismo código funciona tanto si los datos están en una base como en varias.
 
-Para que los esquemas sean breves, se omiten las propiedades, claves, índices y relaciones de las entidades, así como
-los mappings. Los esquemas completos están en los [labs](../labs/index.md).
+Esta página muestra los tres pasos: levantar la gateway con un schema, elegir un cliente y los patrones. Al final, los
+[labs de cada cliente](#labs-by-client).
 
-- [Una sola fuente](SingleSource.md)
-- [Varias fuentes](MultipleSources.md)
-- [CQRS](Cqrs.md)
-- [CQRS con Kafka](CqrsKafka.md)
-- [Cliente de Node.js](NodeClient.md)
+## 1. Levantar la gateway con un schema {#run-the-gateway}
 
-## Comprobar las conexiones {#checking-the-connections}
+Los labs usan la misma preparación: una carpeta con el schema (`lambdaORM.yaml`), sus variables (`.env`), la
+configuración de la gateway y un `docker-compose.yaml`. La gateway es la imagen `flaviorita/data-gateway`.
 
-`orm.checkConnections()` abre y libera una conexión de cada fuente, así una base de datos caída, credenciales erróneas o una variable de entorno sin definir aparecen al arrancar, y no en la primera consulta. No lanza errores: responde, por cada fuente, si la conexión se abrió, en cuántos milisegundos y por qué no.
-
-```typescript
-await orm.init('./lambdaORM.yaml')
-const checks = await orm.checkConnections({ timeout: 5000 })
-// [ { source: 'Catalog', ok: true, ms: 12 }, { source: 'Crm', ok: false, ms: 5001, error: 'no answer in 5000 ms' } ]
-for (const check of checks.filter(p => !p.ok)) console.error(check.source, check.error)
+```text
+lab/
+├── docker-compose.yaml          ← la base de datos y la Data Gateway
+├── data-gateway.config.yaml     ← el schema que sirve, sus usuarios, sus puertos
+├── lambdaORM.yaml               ← el schema de λORM: dominio, fuentes, stages
+├── .env                         ← la conexión de la fuente, la API key
+└── orm_state/                   ← lo que λORM sabe de las bases (lo mantiene la gateway)
 ```
 
-| Opción | Descripción | Por defecto |
-| --- | --- | --- |
-| `stage` | Las fuentes de este stage. |  |
-| `sources` | Estas fuentes. |  |
-| `timeout` | Milisegundos que espera cada conexión. | 10000 |
+La configuración sirve el schema `lab` desde `/workspace/lab`, con un usuario que tiene el rol `lab.default.owner`
+(todas las acciones sobre el schema, en todos los stages) y una API key, en dos puertos: los datos (`http`) y la
+administración (`management`):
 
-Sin `stage` ni `sources`, comprueba todas las fuentes que tienen conexión. Desde `@lambdaorm/lib` 6.1.0; `checkConnections`, `onDataChange` y `outbox` forman parte de la interfaz `IOrm`.
+```yaml
+# data-gateway.config.yaml
+orm:
+  schemas:
+    - path: lab
+      workspace: /workspace/lab
+authorization:
+  users:
+    lab: { roles: [lab.default.owner], keys: [{ name: lab, value: $LAB_API_KEY }] }
+authentication:
+  adapter: local
+  type: apikey
+transports:
+  http: { port: 9291 }
+  management: { port: 9292 }
+```
+
+```yaml
+# docker-compose.yaml (el servicio de la gateway)
+  data-gateway:
+    image: flaviorita/data-gateway:latest
+    env_file: .env
+    volumes:
+      - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
+      - ./lambdaORM.yaml:/workspace/lab/lambdaORM.yaml
+      - ./.env:/workspace/lab/.env:ro
+      - ./orm_state:/workspace/lab/orm_state
+    ports:
+      - 9291:9291
+      - 9292:9292
+```
+
+Después `dgw` crea las tablas del schema:
+
+```sh
+docker compose up -d
+set -a; . ./.env; set +a
+dgw profile set lab --url http://localhost:9291/lab --admin-url http://localhost:9292 --api-key-env LAB_API_KEY
+dgw profile use lab
+dgw login        # la sesión de la administración: push, export, import, drop
+dgw push         # crea las tablas del schema
+dgw execute "Countries.map(p => count(1))"
+```
+
+`dgw build -l <lenguaje> --out <carpeta>` escribe el código del schema para un cliente: el modelo, los repositorios y
+los metamodelos de las [consultas tipadas](TypedQueries.md) (`node` por defecto; `java`, `kotlin`, `csharp`, `python`,
+`go`, `rust`). La guía [Primeros pasos](../data-gateway/GettingStarted.md) hace lo mismo con Northwind y el IDE, y
+[Configuración](../data-gateway/Configuration.md) tiene cada opción.
+
+## 2. Elegir un cliente {#choose-a-client}
+
+Todos los clientes tienen la misma API: consultas, scripts, transacciones, repositorios, consultas tipadas, el schema y
+la administración. Ver [Clientes](../clients/index.md) y la página de cada uno:
+
+| Cliente | Paquete | Página |
+| --- | --- | --- |
+| Línea de comandos | `dgw` | [dgw](../clients/Cli.md) |
+| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/Node.md) |
+| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/Java.md) |
+| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/CSharp.md) |
+| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/Python.md) |
+| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/Go.md) |
+| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/Rust.md) |
+
+Cualquier otro lenguaje puede llamar a la [API REST](../data-gateway/Rest.md), y un agente de IA al
+[servidor MCP](../data-gateway/Mcp.md).
+
+## 3. Los patrones {#patterns}
+
+El mismo dominio de ejemplo (Northwind) sobre distintas infraestructuras y formas de trabajar. Para que los schemas sean
+breves se omiten las propiedades, claves, índices y relaciones de las entidades, y los mappings; los schemas completos
+están en los labs.
+
+| Patrón | Qué muestra |
+| --- | --- |
+| [Una sola fuente](SingleSource.md) | el dominio en una base de datos |
+| [Varias fuentes](MultipleSources.md) | el dominio en tres bases de datos, la misma consulta |
+| [CQRS](Cqrs.md) | lee de una fuente, escribe en otras, sincronizadas por un listener |
+| [CQRS con Kafka](CqrsKafka.md) | lo mismo, a través de una cola (solo la gateway de Node) |
+| [Repositorio](Repository.md) | los repositorios que escribe `dgw build` |
+| [Transacción](Transaction.md) | varias consultas que se confirman o se deshacen juntas |
+| [Script](Script.md) | un caso de uso en una llamada y una transacción |
+| [Cambios de los datos](DataEvents.md) | las escrituras anunciadas: listeners, outbox, suscripciones |
+| [Consultas tipadas](TypedQueries.md) | consultas que comprueba el compilador, y consultas con nombre |
+
+## Labs por cliente {#labs-by-client}
+
+Los [labs de la Data Gateway](https://github.com/lambda-orm/data-gateway-labs) están completos y se pueden ejecutar:
+cada uno tiene su schema, su configuración, su `docker-compose.yaml` y el código de su aplicación, paso a paso. Ver
+[Labs](../labs/index.md) para lo que muestra cada uno.
+
+| Cliente | Labs | Qué tienen |
+| --- | --- | --- |
+| dgw | [labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli) | simple, extender el modelo, dos stages, dos fuentes con la misma consulta, Northwind, varias fuentes, varios stages, CQRS, cliente (REST con `curl`), fetch, pull, introspect, incorporate |
+| Node.js | [labs/node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node) | básico, consultas, repositorio, consultas de repositorio, transacción, consulta tipada, fetch, pull, introspect, incorporate |
+| Java | [labs/java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java) | los mismos que Node.js, más JPA y Spring Data JPA |
+| Kotlin | [labs/kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin) | los mismos que Node.js, con el cliente de Java |
+| C# | [labs/csharp](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp) | los mismos que Node.js |
+| Python | [labs/python](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python) | los mismos que Node.js |
+| Go | [labs/go](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go) | los mismos que Node.js |
+| Rust | [labs/rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust) | los mismos que Node.js |
 
 ## Consideraciones {#considerations}
 
-- Tanto con `@lambdaorm/lib` como con `@lambdaorm/data-gateway-client-node`, las consultas se pueden escribir como
-  expresiones lambda o como cadenas.
 - Las consultas se escriben contra el modelo del dominio y no dependen de la infraestructura. Un proyecto puede empezar
-  con una infraestructura sencilla y cambiarla más adelante sin tocar el código.
-- Los entornos de desarrollo, pruebas y producción pueden tener infraestructuras (stages) distintas con el mismo código.
-- Desde `@lambdaorm/lib` 5.0.0, una lectura omite las propiedades cuyo valor es `null`, `""` o `[]`: una fila de los
-  resultados de arriba tiene solo las propiedades con valor. `includeNull` e `includeEmpty` las conservan (ver
-  [Valores nulos y vacíos](../queries/Select.md#null-and-empty-values)).
-
-Muchos otros casos de uso se pueden resolver configurando el esquema y escribiendo consultas. Se pueden explorar los
-[labs](../labs/index.md) y el resto de esta documentación.
+  con una infraestructura simple y cambiarla después sin tocar su código.
+- Desarrollo, pruebas y producción pueden tener infraestructuras distintas (stages) con el mismo código.
+- Una lectura omite las propiedades cuyo valor es `null`, `""` o `[]`; `includeNull` e `includeEmpty` en las opciones
+  de la consulta las conservan (ver [Valores nulos y vacíos](../queries/Select.md#null-and-empty-values)).
+- `@lambdaorm/lib`, la librería de λORM para Node, y su línea de comandos `lambdaorm` están deprecadas: use la Data
+  Gateway, sus clientes y `dgw`.

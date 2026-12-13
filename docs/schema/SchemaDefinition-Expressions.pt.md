@@ -4,11 +4,11 @@ Esta página lista as funções que o λORM adiciona às expressões usadas no e
 
 Todas essas expressões são escritas na linguagem do mecanismo de expressões [3xpr](https://www.npmjs.com/package/3xpr), a mesma das consultas. Onde elas são executadas depende da chave:
 
-| Avaliadas pelo λORM, no Node | Traduzidas para a fonte (SQL, agregação do MongoDB) |
+| Avaliadas pelo λORM, no gateway | Traduzidas para a fonte (SQL, agregação do MongoDB) |
 | --- | --- |
 | `default`, `readValue`, `writeValue`, `constraints`, condições dos stages, tarefas e listeners | `readExp`, `readMappingExp`, o `filter` dos mapeamentos e das visões |
 
-Uma expressão executada no Node pode usar todas as funções do 3xpr e as listadas abaixo. Uma expressão traduzida para a fonte só pode usar as funções que o λORM traduz para esse mecanismo (veja [Operadores e funções](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); ela é validada quando o esquema é carregado.
+Uma expressão executada no gateway pode usar todas as funções do 3xpr e as listadas abaixo. Uma expressão traduzida para a fonte só pode usar as funções que o λORM traduz para esse mecanismo (veja [Operadores e funções](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); ela é validada quando o esquema é carregado.
 
 Além dos operadores e funções do 3xpr, o λORM adiciona as seguintes funções e variáveis.
 
@@ -51,11 +51,12 @@ domain:
 
 ## Funções do Orm {#orm-functions}
 
-Essas funções chamam os métodos da classe `Orm`, de modo que uma expressão pode executar ou inspecionar outra consulta.
+Com essas funções uma expressão do esquema (um script, um listener, uma tarefa) executa ou inspeciona outra consulta, no gateway e na sua transação.
 
 | Função                                               | Descrição                                |
 |------------------------------------------------------|------------------------------------------|
 | orm.execute(query:string,data:any,options:any):any   | Executa uma consulta e retorna o resultado. |
+| orm.executeQuery(name:string,data:any,options:any):any | Executa uma consulta ou um script da aplicação pelo seu nome. |
 | orm.plan(query:string,options:any):any               | Retorna o plano de execução de uma consulta. |
 | orm.metadata(query:string,options:any):any           | Retorna os metadados de uma consulta.    |
 | orm.model(query:string,options:any):any              | Retorna o modelo de uma consulta.        |
@@ -79,7 +80,7 @@ application:
           after: orm.execute(query,data,{stage:"insights"})
 ```
 
-Veja o [CLI - laboratório northwind CQRS](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs).
+Veja o [CLI - laboratório northwind CQRS](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs).
 
 ## Funções de máscara {#mask-functions}
 

@@ -73,7 +73,7 @@ doble clic también lo abre.
 | **domain** | abre el dominio en dos pestañas, **Config** (su YAML, solo lectura: nunca los sources, las conexiones ni el resto de la configuración) y **Diagrama** ([Diagramas](Diagrams.md#the-diagram-of-the-domain)); su chevron lo despliega | |
 | una entidad | abre su [vista](Entities.md); su chevron la despliega | |
 | una entidad abstracta (**Abstractas**) | abre su vista, como la de una entidad ([Entidades](Entities.md#abstract)); su chevron la despliega (sus propiedades y relaciones) | |
-| una propiedad de una entidad | nada: su nombre, en negrita para la clave primaria, y su tipo | |
+| una propiedad de una entidad | nada: **PK** o **FK** cuando es una clave, el ícono de su tipo (el tipo entero en su tooltip) y su nombre, en negrita para la clave primaria (IDE 1.15.0) | |
 | una relación de una entidad | abre la entidad a la que llega (`customer → Customers · N — 1`) | ↗ abrirla |
 | una view | abre su formulario ([Administración](Administration.md#views-and-roles)); su chevron despliega sus **Entidades** y **Roles** | |
 | una entidad de una view | abre la entidad (un nombre del dominio); un patrón (`Case*`) solo dice lo que incluye | |

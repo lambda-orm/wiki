@@ -1,12 +1,17 @@
 # Diagramas {#diagrams}
 
-Um diagrama do domínio desenha as entidades escolhidas como caixas, com as suas propriedades, tipos, **PK** e **FK**
+Um diagrama do domínio desenha as entidades escolhidas como caixas, com as suas propriedades
 (as obrigatórias em negrito, uma entidade abstrata em itálico), e as suas relações como linhas com a sua cardinalidade
 (**1 — N**, **1 — 1**); uma herança é uma linha tracejada com um triângulo vazado. Use um para explicar uma parte do
 domínio, para ver o que uma entidade alcança antes de escrever uma consulta, ou para exportá-lo para um documento. Os
 diagramas são salvos no [workbench](Projects.md), como as consultas.
 
 ![Um diagrama](images/ide-diagram.png)
+
+Desde a IDE 1.15.0 cada propriedade de uma caixa mostra, nesta ordem, **PK** ou **FK** quando é uma chave, o ícone do
+seu tipo e o seu nome. O ícone diz o tipo de valor (texto, número, booleano, data, json, enum, chave); o tipo inteiro
+(`string(80)`, `decimal`) é a sua dica. O [explorador](Explorer.md) mostra as propriedades de uma entidade do mesmo
+jeito.
 
 ## Um novo diagrama {#a-new-diagram}
 
@@ -20,6 +25,25 @@ diagramas são salvos no [workbench](Projects.md), como as consultas.
 
 ## Em um diagrama {#in-a-diagram}
 
+Desde a IDE 1.14.0 a barra de um diagrama salvo é feita de ícones, cada um com a sua dica:
+
+| Ícone | O que faz |
+| --- | --- |
+| **Salvar** (Ctrl+S) | guarda o diagrama; ao lado, **salvo** quando não tem alterações |
+| **Entidades…** | as entidades do diagrama, para marcar ou desmarcar, como ao criá-lo |
+| **Buscar uma entidade** | a caixa que vai até uma entidade (não é um ícone) |
+| **Filtrar** | um formulário com **Filtrar entidades** e **Filtrar propriedades**, aplicado pelo seu **Aplicar**; o ícone fica marcado enquanto um filtro está aplicado |
+| **Opções** | **mostrar** (todas as propriedades, chaves, chave primária, ou só o nome da tabela) e **nomes das relações** |
+| **selecionar** / **mover** | o que arrastar o fundo faz |
+| **afastar** / **aproximar** | o zoom; **ajustar** mostra tudo |
+| **outline** | o desenho inteiro em pequeno à direita |
+| **consulta do diagrama** | uma aba de consulta que lê o que ele mostra |
+| **Organizar** / **exportar** | organizá-lo de novo / salvá-lo como PDF, PNG ou SVG |
+
+![O filtro de um diagrama](images/ide-diagram-filter.png)
+
+![As opções de um diagrama](images/ide-diagram-options.png)
+
 | Para | Faça |
 | --- | --- |
 | organizá-lo | ele é organizado quando abre ([ELK](https://eclipse.dev/elk/)); **Organizar** o organiza de novo de seis formas: **Camadas, da esquerda para a direita**, **Camadas, de cima para baixo**, **Forças**, **Distribuído**, **Árvore** ou **Grade** (a mesma de novo o organiza outra vez; a que está em uso aparece marcada) |
@@ -27,20 +51,34 @@ diagramas são salvos no [workbench](Projects.md), como as consultas.
 | selecionar várias | Shift ou Ctrl e clique, ou Shift e arrastar o fundo (com a ferramenta **selecionar**, arrastar o fundo seleciona); Ctrl+A todas, Esc nenhuma; arrastar uma move todas |
 | adicionar entidades | o **+** de uma caixa: as suas tabelas relacionadas que não estão no diagrama, para marcar, depois **adicionar**; ou **Entidades…** |
 | remover uma entidade | o seu **×**, ou selecioná-la e Delete; **remover as selecionadas (n)** |
-| dar zoom e mover | a roda; arrastar o fundo (a ferramenta **mover**); **afastar** e **aproximar**, com o zoom entre eles (5 % a 300 %); **ajustar** mostra tudo. Escolher uma caixa ou um campo mantém o zoom: o diagrama só é ajustado de novo quando mudam as caixas desenhadas |
+| dar zoom e mover | a roda; arrastar o fundo (a ferramenta **mover**); **afastar** e **aproximar**; **ajustar** mostra tudo. Escolher uma caixa ou um campo mantém o zoom: o diagrama só é ajustado de novo quando mudam as caixas desenhadas |
 | procurar uma entidade | **Procurar uma entidade**: ao digitar, lista os nomes que começam com o texto, depois os que o contêm; ↑ ↓ e Enter, ou um clique, escolhem uma, e a vista vai até a sua caixa |
-| filtrar as entidades | a mesma caixa com `*`: `case*` desenha só as entidades que começam com case, `*case*` as que o contêm; `+` adiciona casos (`case*+order*`). Enter o mantém como filtro, Esc o limpa |
-| filtrar as propriedades | **Filtrar propriedades** (também com `*` e `+`) deixa em cada caixa só as propriedades cujo nome encontra |
+| filtrar as entidades | **Filtrar** → **Filtrar entidades**, com `*`: `case*` desenha só as entidades que começam com case, `*case*` as que o contêm; `+` adiciona casos (`case*+order*`); **Aplicar** o aplica, vazio o limpa |
+| filtrar as propriedades | **Filtrar** → **Filtrar propriedades** (também com `*` e `+`, `*key+name`) deixa em cada caixa só as propriedades cujo nome encontra |
+| escolher os campos de uma caixa | selecione a caixa (uma): um painel à sua direita, **Campos de Orders**, marca os campos que a caixa mostra ([abaixo](#the-fields-of-a-box)) |
 | ver onde você está | **outline**: o desenho inteiro em pequeno à direita, com um quadro sobre o que a vista mostra; um clique ou um arraste nele move a vista para lá |
 | abrir uma entidade | duplo clique na sua caixa: a sua [vista](Entities.md) |
 | consultar os seus dados | **consulta do diagrama**: uma aba de consulta que lê o que ele mostra, a partir da caixa selecionada ou da mais relacionada |
-| ver menos | **mostrar**: todas as propriedades, chaves (PK e FK), chave primária, ou só o nome da tabela; **nomes das relações** nas linhas |
+| ver menos | **Opções** → **mostrar**: todas as propriedades, chaves (PK e FK), chave primária, ou só o nome da tabela; **nomes das relações** nas linhas |
 | exportá-lo | **exportar**: **PDF**, **PNG** ou **SVG**, o diagrama inteiro, com as cores do tema |
 
 A barra termina com quantas entidades e relações ele mostra (`entidades: 6 · relações: 5`).
 
-**Salvar** (Ctrl+S) guarda as entidades, a posição de cada caixa e linha, o que ele mostra e os nomes das relações
-(depois de **Organizar**, as posições que deixou); **salvo** diz que ele não tem alterações. Um diagrama ainda não salvo fica na sua aba depois de um recarregamento.
+Um filtro que não encontra nenhuma entidade o diz (`nenhuma entidade com esse nome`), com `entidades: 0` na barra: mude
+o filtro ou esvazie-o.
+
+**Salvar** (Ctrl+S) guarda as entidades, a posição de cada caixa e linha, o que ele mostra, os nomes das relações e os
+campos escolhidos de cada caixa (depois de **Organizar**, as posições que deixou); **salvo** diz que ele não tem
+alterações. Um diagrama ainda não salvo fica na sua aba depois de um recarregamento.
+
+### Os campos de uma caixa {#the-fields-of-a-box}
+
+Desde a IDE 1.14.0 uma caixa selecionada (uma) num diagrama salvo abre um painel à sua direita, **Campos de Orders** (os
+que a sua caixa mostra): uma marca por campo, com o ícone do seu tipo, e **todos / nenhum**. Um campo desmarcado sai da
+caixa; **Salvar** guarda essa escolha com o diagrama, por entidade. Um diagrama salvo antes mostra todos os campos. ×
+fecha o painel (como não selecionar nada).
+
+![Os campos de uma caixa](images/ide-diagram-fields.png)
 
 ## O diagrama de uma entidade {#the-diagram-of-an-entity}
 
@@ -80,4 +118,5 @@ encontradas com **Procurar uma entidade**, também com `*` e `+`. Ele é salvo n
 
 ## O diagrama do assistente {#the-diagram-of-the-wizard}
 
-O [assistente de consultas](QueryWizard.md) usa o mesmo diagrama, com uma marca em cada campo das suas tabelas.
+O [assistente de consultas](QueryWizard.md) usa o mesmo diagrama: cada caixa mostra o que a sua tabela lê, o seu
+filtro e a sua ordem; um clique numa caixa abre o formulário dessa tabela.

@@ -8,7 +8,7 @@ The schema holds all the configuration the ORM needs. It separates the business 
 - All queries are written against the business model, so they are decoupled from the physical model of the data.
 - In the infrastructure, everything needed to store and read the data in the different sources (databases) is defined.
 
-The schema can be written in a YAML or JSON file (usually `lambdaORM.yaml`), or passed as an object when the ORM is initialized.
+The schema can be written in a YAML or JSON file (usually `lambdaORM.yaml`); the gateway loads it from its workspace.
 
 Its sources can be databases (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) and REST APIs, mixed in the same stage.
 
@@ -39,4 +39,4 @@ For the `States` entity, the names of the table and its columns are different, s
 - [Synchronization](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migrations](SchemaSynchronization-Migrations.md) and [seed](SchemaSynchronization-Seed.md).
 - [Engines](Engines.md): differences between database engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB).
 
-The [Data Gateway](../data-gateway/index.md) publishes a schema over the network; its own settings are in a separate [configuration file](../data-gateway/Configuration.md).
+The [Data Gateway](../index.md) publishes a schema over the network; its own settings are in a separate [configuration file](../data-gateway/Configuration.md).

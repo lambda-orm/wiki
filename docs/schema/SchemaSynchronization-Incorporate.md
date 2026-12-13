@@ -1,6 +1,6 @@
 # Incorporate
 
-This page explains incorporate, which updates the schema from a JSON data file, pushes the changes to the sources (databases) and imports the data: the CLI command `lambdaorm incorporate` and the `orm.stage.incorporate()` method.
+This page explains incorporate, which updates the schema from a JSON data file, pushes the changes to the sources (databases) and imports the data, and how to run it with `dgw incorporate` or from an application.
 Use it to load a data file into a database in one step, with the model deduced from the data.
 
 Incorporate:
@@ -9,19 +9,24 @@ Incorporate:
 2. Runs a [push](SchemaSynchronization-Push.md) of the entities it creates or changes, so the databases of the stage get the new tables and columns.
 3. Imports the data into the databases.
 
-## CLI
+## dgw
+
+The gateway runs incorporate on the workspace of the schema, as a job of its
+[management](../data-gateway/Admin.md#the-commands) port: it shows the preview (how the `lambdaORM.yaml` changes, the
+rows of the data and the sentences of the push) and asks before running it.
 
 ```sh
-lambdaorm incorporate -d countries.json -n countries
+dgw incorporate -d @countries.json -n Countries
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-d`, `--data` | JSON data file (or the data as inline JSON). Required. |
-| `-n`, `--name` | Name of the root entity (default: the name of the file). |
-| `-w`, `--workspace` | Folder of the project (default: the current folder). |
-| `-s`, `--stage` | Name of the stage (default: the first stage). |
-| `-e`, `--envfile` | File of environment variables to read. |
+| `-d`, `--data` | The data: a JSON, `@file` or `-` (stdin). Required. |
+| `-n`, `--name` | Name of the root entity. Required. |
+| `--stage` | Name of the stage (default: the default stage of the role). |
+| `--source` | The source of the new entities. |
+| `--dry-run` | Show the preview and change nothing. |
+| `--yes`, `-y` | Run it without asking (a pipeline). |
 
 Files generated in the `orm_state` folder:
 
@@ -52,25 +57,30 @@ ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (country
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
 
-See the [CLI lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/13-incorporate).
+See the [CLI lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/13-incorporate).
 
-## Node
+## From an application
 
-`orm.stage.incorporate(data, name, options)` receives the data, the name of the root entity and, optionally, the query options (for example the stage):
+`createAdmin` of the [Node client](../clients/Node.md) runs incorporate on the management of the gateway, with the data and the name of the root entity:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+import fs from 'fs'
+
 (async () => {
-	const workspace = process.cwd()
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		const data = JSON.parse(await orm.helper.fs.read(workspace + '/countries.json') || '{}')
-		await orm.init(workspace + '/lambdaORM.yaml')
-		await orm.stage.incorporate(data, 'countries', { stage: 'default' })
+		const data = JSON.parse(fs.readFileSync('countries.json', 'utf-8'))
+		// the preview: the diff of the lambdaORM.yaml, the rows and the sentences of its push
+		const preview = await admin.preview('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(preview.diff, preview.sentences)
+		const job = await admin.command('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
@@ -81,4 +91,4 @@ As a result:
 - The databases of the stage are updated with the new schema.
 - The data is imported into the databases.
 
-See the [Node lab](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/13-incorporate).
+See the [Node lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate).

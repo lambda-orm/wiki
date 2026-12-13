@@ -20,15 +20,16 @@ infrastructure:
 - **Cuándo:** solo cuando se pide, nunca por sí solo (así nadie lo aplica en producción por accidente):
 
 ```sh
-lambdaorm seed -s dev             # the rows that are not there yet
-lambdaorm push -s dev --seed      # after creating or updating the tables
+dgw seed --stage dev                        # the rows that are not there yet
+dgw push --stage dev --yes && dgw seed --stage dev --yes   # after creating or updating the tables
 ```
 
 ```typescript
-await orm.stage.seed({ stage: 'dev' }).execute()
+await admin.command('lab', 'seed', { stage: 'dev' })   // createAdmin of the Node client
 ```
 
 - **Qué responde:** por archivo y entidad, las filas insertadas y las que ya estaban. Con
   [observabilidad](Observability.md), deja un evento `schema.change` de tipo `stage.seed`.
 
-Ver también el [comando seed](../cli/Commands/Seed.md).
+El gateway corre seed como un job de su puerto de [management](../data-gateway/Admin.md#the-commands), con una vista
+previa de los archivos que importa (`stage.import`).

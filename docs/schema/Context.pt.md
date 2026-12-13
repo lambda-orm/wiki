@@ -1,12 +1,17 @@
 # Contexto e filtros de linhas {#context-and-row-filters}
 
-O **contexto** é quem executa uma expressão: usuário, tenant, região, papéis, claims. A aplicação (ou o Data Gateway, a
-partir da identidade de quem chama) o fornece, e as expressões do esquema o leem como `context`. Use-o quando o mesmo
-processo atende vários usuários, tenants ou regiões e as regras do esquema (quais linhas cada um vê, o que um insert
-grava) dependem de quem chama.
+O **contexto** é quem executa uma expressão: usuário, tenant, região, papéis, claims. O [Data Gateway](../index.md) o
+fornece, a partir da identidade de quem chama (o `context` do seu usuário, ou os claims do seu token), e as expressões
+do esquema o leem como `context`. Use-o quando o mesmo esquema atende vários usuários, tenants ou regiões e as suas
+regras (quais linhas cada um vê, o que um insert grava) dependem de quem chama.
 
-```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+```yaml
+# data-gateway.config.yaml: the context of a user
+authorization:
+  users:
+    ana:
+      roles: [ shop.seller ]
+      context: { region: north, tenant: t1 }
 ```
 
 - Os dados de uma consulta **não podem substituí-lo**: uma chave `context` nos dados não é o contexto.
@@ -30,7 +35,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 
 `context` é um nome reservado nas expressões do esquema (`context.region`, `context.roles.includes("admin")`).
 
-Uma propriedade de uma entidade chamada `context` não é o contexto: `context` sozinho, sem ponto, é um valor dos dados, então um `insert` ou um `update` a grava com o seu valor (desde `@lambdaorm/base` 5.1.0). `context.<nome>` continua sendo o contexto de quem executa a consulta.
+Uma propriedade de uma entidade chamada `context` não é o contexto: `context` sozinho, sem ponto, é um valor dos dados, então um `insert` ou um `update` a grava com o seu valor. `context.<nome>` continua sendo o contexto de quem executa a consulta.
 
 ## O filtro das linhas de uma visão {#the-filter-of-the-rows-of-a-view}
 
@@ -70,6 +75,7 @@ mappings:
 
 ## Segurança {#security}
 
-Assim como a visão, o contexto é escolhido por quem chama a biblioteca; o λORM garante que uma consulta não pode
-alterá-lo nem ignorá-lo. No [Data Gateway](../data-gateway/index.md), o gateway o constrói a partir da identidade de quem
-chama e descarta qualquer `context` que um cliente envie: ali ele é uma fronteira de segurança. Veja [Visões](Views.md) e [Papéis](Roles.md).
+Assim como a visão, o contexto é escolhido pelo [Data Gateway](../index.md), nunca pela consulta: ele o constrói a
+partir da identidade de quem chama e descarta o `context` que um cliente envia nas suas opções, e o λORM garante que uma
+consulta não pode alterá-lo nem ignorá-lo. Ali ele é uma fronteira de segurança. Veja
+[Segurança](../data-gateway/Security.md#context), [Visões](Views.md) e [Papéis](Roles.md).

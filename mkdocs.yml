@@ -1,5 +1,5 @@
-site_name: λORM Wiki
-site_description: λORM — an ORM of lambda queries over several databases, and the Data Gateway that publishes its schemas
+site_name: Data Gateway Wiki
+site_description: Data Gateway — publishes the schemas of λORM over REST, MCP and WebSocket, with its IDE and clients in seven languages
 docs_dir: docs
 site_dir: wiki
 site_url: https://lambda-orm.github.io/wiki/
@@ -36,6 +36,51 @@ plugins:
         es/ide/Guide.md: https://lambda-orm.github.io/wiki/es/ide/
         pt/ide/Guide.md: https://lambda-orm.github.io/wiki/pt/ide/
         de/ide/Guide.md: https://lambda-orm.github.io/wiki/de/ide/
+        # the clients have a section of their own, and the λORM CLI of Node is replaced by dgw
+        data-gateway/Clients.md: clients/index.md
+        es/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/es/clients/
+        pt/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/pt/clients/
+        de/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/de/clients/
+        data-gateway/ClientNode.md: clients/Node.md
+        es/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/es/clients/Node/
+        pt/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/pt/clients/Node/
+        de/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/de/clients/Node/
+        data-gateway/ClientJava.md: clients/Java.md
+        es/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/es/clients/Java/
+        pt/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/pt/clients/Java/
+        de/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/de/clients/Java/
+        data-gateway/ClientCSharp.md: clients/CSharp.md
+        es/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/es/clients/CSharp/
+        pt/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/pt/clients/CSharp/
+        de/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/de/clients/CSharp/
+        data-gateway/ClientGo.md: clients/Go.md
+        es/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/es/clients/Go/
+        pt/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/pt/clients/Go/
+        de/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/de/clients/Go/
+        data-gateway/ClientRust.md: clients/Rust.md
+        es/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/es/clients/Rust/
+        pt/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/pt/clients/Rust/
+        de/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/de/clients/Rust/
+        data-gateway/Cli.md: clients/Cli.md
+        es/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/es/clients/Cli/
+        pt/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/pt/clients/Cli/
+        de/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/de/clients/Cli/
+        data-gateway/index.md: index.md
+        es/data-gateway/index.md: https://lambda-orm.github.io/wiki/es/
+        pt/data-gateway/index.md: https://lambda-orm.github.io/wiki/pt/
+        de/data-gateway/index.md: https://lambda-orm.github.io/wiki/de/
+        cli/index.md: clients/Cli.md
+        es/cli/index.md: https://lambda-orm.github.io/wiki/es/clients/Cli/
+        pt/cli/index.md: https://lambda-orm.github.io/wiki/pt/clients/Cli/
+        de/cli/index.md: https://lambda-orm.github.io/wiki/de/clients/Cli/
+        usage/NodeClient.md: clients/Node.md
+        usage/CHANGELOG.md: data-gateway/CHANGELOG.md
+        es/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/es/data-gateway/CHANGELOG/
+        pt/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/pt/data-gateway/CHANGELOG/
+        de/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/de/data-gateway/CHANGELOG/
+        es/usage/NodeClient.md: https://lambda-orm.github.io/wiki/es/clients/Node/
+        pt/usage/NodeClient.md: https://lambda-orm.github.io/wiki/pt/clients/Node/
+        de/usage/NodeClient.md: https://lambda-orm.github.io/wiki/de/clients/Node/
   - i18n:
       # a translation is next to its page: GettingStarted.md, GettingStarted.de.md, GettingStarted.es.md, GettingStarted.pt.md
       docs_structure: suffix
@@ -49,8 +94,13 @@ plugins:
         - locale: de
           name: Deutsch
           build: true
-          site_description: λORM — ein ORM für Lambda-Abfragen über mehrere Datenbanken und das Data Gateway, das seine Schemas veröffentlicht
+          site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
+            λORM: λORM
+            Node.js: Node.js
+            Python: Python
+            Labs: Labs
+            Node and Rust: Node und Rust
             Downloads: Downloads
             Command line (dgw): Kommandozeile (dgw)
             Home: Start
@@ -65,6 +115,7 @@ plugins:
             Security: Sicherheit
             Clients: Clients
             Operations: Betrieb
+            Gateway on Rust: Gateway auf Rust
             Change log: Änderungsprotokoll
             Guide: Anleitung
             Download: Herunterladen
@@ -135,8 +186,13 @@ plugins:
         - locale: es
           name: Español
           build: true
-          site_description: λORM — un ORM de consultas lambda sobre varias bases de datos, y el Data Gateway que publica sus esquemas
+          site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
+            λORM: λORM
+            Node.js: Node.js
+            Python: Python
+            Labs: Laboratorios
+            Node and Rust: Node y Rust
             Downloads: Descargas
             Command line (dgw): Línea de comandos (dgw)
             Home: Inicio
@@ -151,6 +207,7 @@ plugins:
             Security: Seguridad
             Clients: Clientes
             Operations: Operación
+            Gateway on Rust: Gateway en Rust
             Change log: Cambios
             Guide: Guía
             Download: Descargar
@@ -224,8 +281,13 @@ plugins:
           # the theme's own words (search, next, previous): it has them in Brazilian Portuguese
           theme:
             locale: pt_BR
-          site_description: λORM — um ORM de consultas lambda sobre vários bancos de dados, e o Data Gateway que publica seus esquemas
+          site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
+            λORM: λORM
+            Node.js: Node.js
+            Python: Python
+            Labs: Laboratórios
+            Node and Rust: Node e Rust
             Downloads: Downloads
             Command line (dgw): Linha de comando (dgw)
             Home: Início
@@ -240,6 +302,7 @@ plugins:
             Security: Segurança
             Clients: Clientes
             Operations: Operação
+            Gateway on Rust: Gateway em Rust
             Change log: Alterações
             Guide: Guia
             Download: Baixar
@@ -320,15 +383,11 @@ markdown_extensions:
   - fenced_code
 
 nav:
-  - Home:
-      - index.md
-      - Features: Features.md
-      - Performance: Performance.md
-      - Downloads: Downloads.md
-      - Labs: labs/index.md
   - Data Gateway:
-      - Overview: data-gateway/index.md
+      - Overview: index.md
       - Getting started: data-gateway/GettingStarted.md
+      - Features: Features.md
+      - λORM: data-gateway/LambdaOrm.md
       - Configuration: data-gateway/Configuration.md
       - Transports: data-gateway/Transports.md
       - REST API: data-gateway/Rest.md
@@ -337,15 +396,10 @@ nav:
       - Data changes: data-gateway/Changes.md
       - Security: data-gateway/Security.md
       - Administration: data-gateway/Admin.md
-      - Clients:
-          - Overview: data-gateway/Clients.md
-          - Node: data-gateway/ClientNode.md
-          - Go: data-gateway/ClientGo.md
-          - Rust: data-gateway/ClientRust.md
-          - 'C#': data-gateway/ClientCSharp.md
-          - Java: data-gateway/ClientJava.md
-          - Command line (dgw): data-gateway/Cli.md
       - Operations: data-gateway/Operations.md
+      - Performance: Performance.md
+      - Node and Rust: data-gateway/Rust.md
+      - Downloads: Downloads.md
       - Change log: data-gateway/CHANGELOG.md
   - Data Gateway IDE:
       - Overview: ide/index.md
@@ -363,6 +417,15 @@ nav:
       - Administration: ide/Administration.md
       - Deploying: ide/Deploying.md
       - In your own application: ide/Embedding.md
+  - Clients:
+      - Overview: clients/index.md
+      - Command line (dgw): clients/Cli.md
+      - Node.js: clients/Node.md
+      - Java: clients/Java.md
+      - 'C#': clients/CSharp.md
+      - Python: clients/Python.md
+      - Go: clients/Go.md
+      - Rust: clients/Rust.md
   - Queries:
       - Query Language: queries/Query-Language.md
       - Expression: queries/Expression.md
@@ -421,38 +484,13 @@ nav:
       - Engines: schema/Engines.md
   - Usage:
       - usage/Usage.md
+      - Labs: labs/index.md
       - Single source: usage/SingleSource.md
       - Multiple sources: usage/MultipleSources.md
       - CQRS: usage/Cqrs.md
       - CQRS with Kafka: usage/CqrsKafka.md
-      - Node.js client: usage/NodeClient.md
       - Repository: usage/Repository.md
       - Transaction: usage/Transaction.md
       - Script: usage/Script.md
       - Changes of the data: usage/DataEvents.md
       - Typed queries: usage/TypedQueries.md
-      - Change log: usage/CHANGELOG.md
-  - CLI:
-      - cli/index.md
-      - Commands:
-          - Init: cli/Commands/Init.md
-          - Build: cli/Commands/Build.md
-          - Push: cli/Commands/Push.md
-          - Seed: cli/Commands/Seed.md
-          - Test: cli/Commands/Test.md
-          - Migrate: cli/Commands/Migrate.md
-          - Schema: cli/Commands/Schema.md
-          - Drop: cli/Commands/Drop.md
-          - Fetch: cli/Commands/Fetch.md
-          - Read: cli/Commands/Read.md
-          - Import: cli/Commands/Import.md
-          - Export: cli/Commands/Export.md
-          - Execute: cli/Commands/Execute.md
-          - Script: cli/Commands/Script.md
-          - Plan: cli/Commands/Plan.md
-          - Metadata: cli/Commands/Metadata.md
-          - Model: cli/Commands/Model.md
-          - Parameters: cli/Commands/Parameters.md
-          - Constraints: cli/Commands/Constraints.md
-      - Version: cli/Version.md
-      - Change log: cli/CHANGELOG.md

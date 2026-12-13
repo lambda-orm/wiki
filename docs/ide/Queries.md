@@ -101,8 +101,8 @@ the query; right of it, the views of the tab, each one what λORM says of the qu
 | Button | What it does | Needs |
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | runs the query and shows its rows in **result** (it was **execute**) | `read`, or `write` for a query that writes |
-| **save to file…** (**gzip**) | runs the query into a JSON Lines file ([below](#save-to-file)); a query, not a script | as **run** |
-| **execute queued** | sends it to the queue of **topic**, to run later | `queue` |
+| **save to file…** | runs the query into one or several JSON Lines files ([below](#save-to-file)); a query, not a script | as **run** |
+| **execute queued** | sends it to the queue of **topic**, to run later (the Node gateway; the Rust gateway 9.x answers 501) | `queue` |
 | **execute script** | runs the script (script mode; the only one there) | `script`, and scripts enabled in the schema |
 | **result** | the rows of the last run again, without running it | |
 | **plan** | the sentences it would run on each source, without running them | `read` |
@@ -126,11 +126,27 @@ the time until the first rows, `first rows 120 ms`), the rows and the size; then
 | **table** | the rows as a table, when the result is a list of rows; an object in a cell, as JSON |
 | **json** / **yaml** | the text, read only, with colours, folding and search |
 
-- The tree shows up to 200 rows (`Showing 200 of N rows: the downloads have all of them.`). Since the IDE 1.11.0 the
-  table has all of them and draws only the rows in sight, so it scrolls through 100 000 rows as through 50. Numbers and
-  dates follow the regional format of the [preferences](index.md#the-window) (the value as it came, in its tooltip).
-- **json** and **yaml** are built only when they are chosen. A result over 10 MB is not shown as text (`The result is
-  24.3 MB: too large to show as text here. Use the tree or the table, or export it.`): export it instead.
+### How many rows it shows {#rows-to-show}
+
+Since the IDE 1.15.0 the views show **the first 20 rows** of a list longer than that. The choice in the bar of the
+result, next to copy and export, shows more: **20**, **50**, **100**, **500**, **1,000**, **5,000** or **all**. The
+result keeps every row it read: the choice changes only what the views draw.
+
+When the views show fewer rows than the result has, a banner above them says so, with what gives you all of them:
+
+| In the banner | What it does |
+| --- | --- |
+| `First 20 rows of 5,000` | how many rows the views show, of how many the result has |
+| **download all** | downloads every row of the result as **JSON**, **YAML** or **TXT (tab-separated)** |
+| **save to file(s)…** | runs the query again into one or several JSON Lines files ([below](#save-to-file)), not while it reads |
+
+- The table draws only the rows in sight, so it scrolls through 100 000 rows as through 50. Numbers and dates follow
+  the regional format of the [preferences](index.md#the-window) (the value as it came, in its tooltip).
+- The tree draws the children of a node only while it is open, 100 at a time (**show N more**).
+- **json** and **yaml** are built only when they are chosen. A text too large to show says its size and asks for fewer
+  rows (`The text is 24.3 MB: too large to show here. Show fewer rows, use the tree or the table, or export it.`).
+- **clear**, next to the size (not while it reads), lets go of the results of the tab kept in the browser: a large read
+  takes hundreds of MB until another replaces it. A new run lets go of the previous result when it starts.
 - **copy** copies what is shown; the table, as tab-separated text, ready to paste in a spreadsheet.
 - **export** downloads the whole result as **JSON**, **YAML** or **TXT (tab-separated)**.
 - **An error** shows its name, code and message. When the gateway suggests a name (`entity Area not found; did you
@@ -138,50 +154,59 @@ the time until the first rows, `first rows 120 ms`), the rows and the size; then
 
 ## Large results {#large-results}
 
-Since the IDE 1.11.0, with a data-gateway ≥ 8.2, **run** reads a query in streaming ([NDJSON](../data-gateway/Rest.md#streaming)):
-the rows show as they come (`reading… 35000 rows`), and the result needn't wait for the last one.
+**run** reads a query in streaming ([NDJSON](../data-gateway/Rest.md#streaming)): the rows show as they come
+(`reading… 35000 rows`), and the result needn't wait for the last one.
 
 - **stop**, next to the count, ends the read: the rows read until then stay (`Stopped: the 35000 rows read until
   then.`).
 - The workbench keeps at most **100 000 rows**. It stops there and says so (`Stopped at 100000 rows, the most the
   workbench keeps: page the query (.page(1, n)) or filter it more.`). For more rows, [save them to a
   file](#save-to-file).
-- With an older gateway, a query that writes, or one that can't be read in streaming, **run** runs as before: the result
-  comes whole, at the end.
+- A query that writes, or one that can't be read in streaming, comes whole, at the end.
 
 ## Save to file {#save-to-file}
 
-Since the IDE 1.12.0, **save to file…**, next to **run**, runs the query in streaming into a
-[JSON Lines](https://jsonlines.org/) file: a row per line, as the gateway sends them, never kept in the IDE. With
-**gzip** checked it is compressed as it is written (`.jsonl.gz`). The suggested name is the schema and the time
-(`northwind-20261207-003801.jsonl`).
+**save to file…**, next to **run** (or **save to file(s)…** in the banner of a result), runs the query in streaming
+into [JSON Lines](https://jsonlines.org/) files: a row per line, as the gateway sends them, never kept in the IDE.
+Since the IDE 1.14.0 it opens a dialog first:
 
-| Where | How the file is written | Limit |
+![Save to file](images/ide-save-to-file.png)
+
+| Option | What it does |
+| --- | --- |
+| **compress (gzip)** | compresses each file as it is written (`.jsonl.gz`) |
+| **split into several files** | a new file every **rows per file** (100 000 to start) or every **MB per file** (100 to start; the size before gzip) |
+| **file names** | the names the files will have |
+
+The files are named after the entity the query starts from and the time: `Orders_20261213-093005.jsonl`, or
+`Orders_20261213-093005_1.jsonl`, `_2`… when it is split (a query that doesn't start from an entity: the name of the
+schema).
+
+| Where | How the files are written | Limit |
 | --- | --- | --- |
-| Chrome, Edge, the desktop IDE | a dialog asks where, and the rows go to the disk as they come | none |
-| Firefox, Safari | kept in memory until the end, then downloaded | 100 000 rows: it stops there and says so |
+| Chrome, Edge, the desktop IDE | a dialog asks where (a folder, once, for several files), and the rows go to the disk as they come | none |
+| Firefox, Safari | each file is kept in memory until it ends, then downloaded | one file: 100 000 rows, it stops there and says so; several files: no total limit, 100 000 rows each at most |
 
 100 000 employees with 4 includes make a file of 146 MB (15 MB with gzip), in about 5 s.
 
-- While it saves, the result counts the rows (`saving… 35000 rows`) and **stop** ends it: the file keeps the rows
+- While it saves, the result counts the rows (`saving… 35000 rows`) and **stop** ends it: the files keep the rows
   written.
-- At the end: `Saved 100000 rows to` the file.
+- At the end: `Saved 100000 rows to` the file, or `Saved 100000 rows in 4 files to` the folder.
 - A query that fails halfway leaves its file with the rows written until then, and the result says it is incomplete
   (`Incomplete: 35000 rows saved before the error to` the file). One that fails before its first row leaves no file.
-- With a gateway older than 8.2 the file is written when the whole answer comes.
 
 ### The path of the file {#the-path-of-the-file}
 
-Since the IDE 1.13.0 the result and the [history](#history) show the file with a button that copies it:
+The result and the [history](#history) show the file with a button that copies it:
 
 - **The desktop IDE** saves with the native dialog and writes the file itself: it shows the whole path
-  (`/data/exports/northwind-20261207-003801.jsonl`), and **copy the path**.
+  (`/data/exports/Orders_20261213-093005.jsonl`), and **copy the path**.
 - **A browser** tells the page only the name of the file, not its folder: the IDE shows the name, **copy the name**,
   and its tooltip says the file is where you chose to save it.
 
 ## History {#history}
 
-Since the IDE 1.12.0, **history (N)** is a tab next to **execute** (it was a list under the result). It has every
+**history (N)** is a tab next to **execute** (it was a list under the result). It has every
 execution of the schema, the last 100, newest first, failed ones too:
 
 | Column | What it has |

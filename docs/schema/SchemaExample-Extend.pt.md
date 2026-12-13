@@ -70,7 +70,7 @@ infrastructure:
 
 ## Várias bases e domain.abstracts {#several-bases-and-domainabstracts}
 
-Desde `@lambdaorm/lib` 5.0.0, as entidades abstratas podem ir em `domain.abstracts`, e uma entidade pode estender
+As entidades abstratas podem ir em `domain.abstracts`, e uma entidade pode estender
 várias. Aqui `Areas` toma a auditoria de `Audited` e a localização de `Located`, e só diz o `target` da relação
 herdada `location`:
 
@@ -102,7 +102,7 @@ domain:
         - { name: location, target: areas }
 ```
 
-No schema completado (`orm.state.getSchemaDomain()`), `Areas` mantém seu `extends`, as propriedades herdadas vêm
+No schema completado (`dgw schema domain`), `Areas` mantém seu `extends`, as propriedades herdadas vêm
 primeiro, cada propriedade e relação herdada diz de onde vem, e a relação `location` mantém o `weak` de `Located`. As
 entidades abstratas ficam em `domain.abstracts` (resumido):
 
@@ -213,4 +213,4 @@ infrastructure:
 
 ## Laboratórios {#labs}
 
-- [CLI - estender o modelo](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)
+- [CLI - estender o modelo](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/02-extend-model)

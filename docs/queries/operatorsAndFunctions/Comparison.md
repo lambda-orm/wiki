@@ -3,7 +3,7 @@
 Comparison operators and functions compare two or more values and return a boolean. They are mostly used in the predicate of `filter` (the `WHERE` clause of the generated SQL), but they can be used in any expression of a query.
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 

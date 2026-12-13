@@ -1,7 +1,7 @@
 # Migrações {#migrations}
 
 Esta página explica como o λORM protege os dados quando o esquema muda e como um banco de dados volta a uma versão
-anterior: as mudanças que podem perder dados, o script de desfazer de cada push e o histórico que o `lambdaorm migrate`
+anterior: as mudanças que podem perder dados, o script de desfazer de cada push e o histórico que o `dgw migrate`
 usa. O [push](SchemaSynchronization-Push.md) compara o modelo com o próprio banco de dados, então não há arquivos de
 migração para escrever à mão: essas ferramentas servem para aplicar uma mudança com segurança e para desfazê-la.
 
@@ -10,7 +10,7 @@ migração para escrever à mão: essas ferramentas servem para aplicar uma muda
 O `push` nunca remove o que existe apenas no banco de dados; o que pode perder dados é alterar uma coluna: um tipo que
 não é mais amplo (`decimal` para `integer`, texto para data) ou um texto mais curto (`string(50)` para `string(20)`, um
 texto sem comprimento para `string(n)`). O `push` para com um `DestructiveChangeError` que as lista, e só as aplica com
-`lambdaorm push --allow-destructive` (`options.allowDestructive` no Node). Tornar um tipo ou um comprimento mais amplo
+`dgw push --allow-destructive` (`allowDestructive` pela API de management). Tornar um tipo ou um comprimento mais amplo
 não é destrutivo.
 
 ## Desfazer {#undo}
@@ -32,23 +32,23 @@ infrastructure:
 ```
 
 ```sh
-lambdaorm migrate -s dev --list                  # the versions, the newest first, applied or undone
-lambdaorm migrate -s dev --to 261125014929       # goes back: the undo of each later version, the newest first
-lambdaorm push -s dev                             # goes forward again
+dgw migrate --stage dev --list                   # the versions, the newest first, applied or undone
+dgw migrate --stage dev --to 261125014929        # goes back: the undo of each later version, the newest first
+dgw push --stage dev                             # goes forward again
 ```
 
 | Opção | Descrição |
 |--------|-------------|
-| `-w`, `--workspace` | Pasta do projeto (padrão: a pasta atual). |
-| `-s`, `--stage` | Nome do stage (padrão: o primeiro stage). |
-| `-e`, `--envfile` | Arquivo de variáveis de ambiente a ser lido. |
+| `--stage` | Nome do stage (padrão: o stage padrão do papel). |
 | `--list` | As migrações do stage, as mais recentes primeiro. |
 | `--to` | A versão para a qual voltar, como `--list` a mostra. |
 | `--allow-destructive` | Aplica também um desfazer que pode perder dados (reduzir o que o push ampliou). |
+| `--dry-run`, `--yes` | Mostra as sentenças do desfazer e não roda nada; roda-as sem perguntar. |
 
 O `migrate` executa o desfazer guardado no histórico, então não precisa da pasta `orm_state` daquele ambiente e também
 funciona no MongoDB; as versões que ele desfaz são marcadas como `undone`. Sem `infrastructure.migrations`, o `migrate`
 o informa; o `push` continua gravando os arquivos `V` e `U` e interrompendo as mudanças destrutivas.
 
-No Node, `orm.stage.migrate(version, { stage })` volta a uma versão, e `orm.stage.migrations` lê o histórico.
-Veja também o [comando migrate](../cli/Commands/Migrate.md).
+O gateway roda `migrations` (a lista) e `migrate` como jobs da sua porta de
+[management](../data-gateway/Admin.md#the-commands); na [IDE](../ide/Administration.md), **migrations** mostra o
+histórico e **go back here** roda **migrate**.

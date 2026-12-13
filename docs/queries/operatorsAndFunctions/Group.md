@@ -3,7 +3,7 @@
 Aggregate (group) functions calculate a single value from a set of rows. When a query's `map` mixes aggregate functions with other fields, λORM groups the rows by those other fields (`GROUP BY` in SQL). See [Grouping](../Grouping.md) for more examples, including `having`.
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 

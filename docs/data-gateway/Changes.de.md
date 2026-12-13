@@ -1,5 +1,11 @@
 # Datenänderungen
 
+!!! note "Hinweis"
+    Die Abonnements (`subscribe`) und der Dispatcher der Outbox gehören zum Gateway auf Node und sind noch nicht in
+    Rust: das Gateway auf Rust antwortet auf ein Abonnement mit `501` und ignoriert den Abschnitt `outbox` mit einer
+    Warnung (λORM schreibt die Ereignisse der Outbox trotzdem, und die [Listener](../schema/SchemaExample-Listener.md)
+    funktionieren). Siehe [Node und Rust](Rust.md#not-yet).
+
 **Seit data-gateway 4.2.0.** Zwei Wege zu erfahren, dass sich die Daten geändert haben, ohne immer wieder zu fragen:
 
 - **[Abonnements](#subscriptions):** Ein mit dem Gateway verbundener Client erfährt, solange er verbunden ist, von den
@@ -66,7 +72,7 @@ alle 25 Sekunden hält den Stream über Proxys offen.
 
 ### Aus Node {#from-node}
 
-Mit einer `ws://`-Verbindung hat der [Client](Clients.md) `gateway.subscribe`:
+Mit einer `ws://`-Verbindung hat der [Client](../clients/index.md) `gateway.subscribe`:
 
 ```ts
 const gateway = await connect('ws://gateway:8083/', { apiKey: process.env.KEY })

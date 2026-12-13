@@ -16,6 +16,9 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 - **Die Web-IDE**, das Image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   neben den Gateways bereitgestellt und im Browser genutzt ([In einem Container](#in-a-container)).
 
+Die aktuelle Version ist **1.15.0** ([Download](Download.md), [was neu ist](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Sie arbeitet mit dem Data Gateway
+in Rust (Image `flaviorita/data-gateway`); **Testen** einer Source braucht data-gateway ≥ 9.7.
+
 ![Der Abfrage-Assistent](images/ide-wizard.png)
 
 ## Die Seiten dieses Abschnitts {#the-pages-of-this-section}
@@ -27,10 +30,10 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 | [Verbindungen](Connections.md) | eine Verbindung zu einem Gateway, ihre Zugangsdaten, ihre Sitzung, ihre Rollen, ihr REST, WebSocket und MCP |
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
-| [Sources](Sources.md) | die Ansicht einer Source: die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
-| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis, große Ergebnisse, in Datei speichern, der Verlauf |
-| [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben: Tabellen, Felder, Filter, Reihenfolge und Seite |
-| [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, exportiert |
+| [Sources](Sources.md) | die Ansicht einer Source: ihre Verbindung (ein Formular je Dialekt, eine Variable oder JSON) und **Testen**, die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
+| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis und wie viele Zeilen es zeigt, große Ergebnisse, in Datei(en) speichern, der Verlauf |
+| [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben, Tabelle für Tabelle: Felder und Bezeichnungen, Spalten, Filter und Reihenfolge jeder Tabelle, die Seite |
+| [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, gefiltert, die Felder jeder Box, exportiert |
 | [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |
 | [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen und Diagramme; wo sie aufbewahrt werden, Export und Import |
 | [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: YAML und Formulare, Variablen, Befehle, Stages, Code, Verlauf, neue Schemas |

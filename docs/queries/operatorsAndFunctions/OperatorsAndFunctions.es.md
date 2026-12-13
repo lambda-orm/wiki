@@ -25,4 +25,4 @@ Cada página describe los operadores y funciones de una categoría, con su firma
 | [Ordenación](Sort.md) | `asc` y `desc`, usadas en `sort` |
 
 !!! tip "Consejo"
-    Para comprobar cómo se traduce una consulta para una fuente de datos determinada sin ejecutarla, se usa [`orm.plan`](../Metadata.md).
+    Para comprobar cómo se traduce una consulta para una fuente de datos determinada sin ejecutarla, se usa el [plan](../Metadata.md) (`dgw plan`, `POST /plan`).

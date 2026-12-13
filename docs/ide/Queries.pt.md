@@ -102,8 +102,8 @@ a consulta; à direita dela, as visões da aba, cada uma o que o λORM diz da co
 | Botão | O que faz | Precisa de |
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas em **result** (antes **execute**) | `read`, ou `write` para uma consulta que escreve |
-| **gravar em arquivo…** (**gzip**) | executa a consulta para um arquivo JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
-| **execute queued** | a envia à fila do **tópico**, para executar depois | `queue` |
+| **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
+| **execute queued** | a envia à fila do **tópico**, para executar depois (o gateway Node; o gateway em Rust 9.x responde 501) | `queue` |
 | **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
 | **result** | as linhas da última execução de novo, sem executá-la | |
 | **plan** | as sentenças que executaria em cada source, sem executá-las | `read` |
@@ -127,12 +127,28 @@ também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas 
 | **tabela** | as linhas como uma tabela, quando o resultado é uma lista de linhas; um objeto em uma célula, como JSON |
 | **json** / **yaml** | o texto, somente leitura, com cores, recolhimento e busca |
 
-- A árvore mostra até 200 linhas (`Mostrando 200 de N linhas: os downloads têm todas.`). Desde a IDE 1.11.0 a tabela
-  tem todas e desenha só as linhas à vista, então percorre 100 000 linhas como 50. Números e datas seguem o formato
+### Quantas linhas mostra {#rows-to-show}
+
+Desde a IDE 1.15.0 as visões mostram **as primeiras 20 linhas** de uma lista mais longa. A escolha na barra do
+resultado, ao lado de copiar e exportar, mostra mais: **20**, **50**, **100**, **500**, **1.000**, **5.000** ou
+**todas**. O resultado guarda todas as linhas que leu: a escolha muda só o que as visões desenham.
+
+Quando as visões mostram menos linhas do que o resultado tem, um aviso acima delas o diz, com o que dá todas:
+
+| No aviso | O que faz |
+| --- | --- |
+| `Primeiras 20 linhas de 5.000` | quantas linhas as visões mostram, de quantas o resultado tem |
+| **baixar tudo** | baixa todas as linhas do resultado como **JSON**, **YAML** ou **TXT (separado por tabulações)** |
+| **gravar em arquivo(s)…** | executa de novo a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)), não enquanto lê |
+
+- A tabela desenha só as linhas à vista, então percorre 100 000 linhas como 50. Números e datas seguem o formato
   regional das [preferências](index.md#the-window) (o valor como veio, na sua dica).
-- **json** e **yaml** são montados só quando escolhidos. Um resultado de mais de 10 MB não é mostrado como texto (`O
-  resultado tem 24.3 MB: grande demais para mostrar como texto aqui. Use a árvore ou a tabela, ou exporte-o.`): é
-  exportado.
+- A árvore desenha os filhos de um nó só enquanto ele está aberto, de 100 em 100 (**mostrar mais N**).
+- **json** e **yaml** são montados só quando escolhidos. Um texto grande demais para mostrar diz o seu tamanho e pede
+  menos linhas (`O texto tem 24.3 MB: grande demais para mostrar aqui. Mostre menos linhas, use a árvore ou a tabela,
+  ou exporte-o.`).
+- **liberar**, ao lado do tamanho (não enquanto lê), solta os resultados da aba guardados no navegador: uma leitura
+  grande ocupa centenas de MB até outra a substituir. Uma nova execução solta o resultado anterior ao começar.
 - **copiar** copia o que está sendo mostrado; a tabela, como texto separado por tabulações, pronto para colar em uma
   planilha.
 - **exportar** baixa o resultado inteiro como **JSON**, **YAML** ou **TXT (separado por tabulações)**.
@@ -141,47 +157,56 @@ também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas 
 
 ## Resultados grandes {#large-results}
 
-Desde a IDE 1.11.0, com um data-gateway ≥ 8.2, **run** lê a consulta em streaming ([NDJSON](../data-gateway/Rest.md#streaming)):
-as linhas aparecem à medida que chegam (`lendo… 35000 linhas`), e o resultado não espera a última.
+**run** lê a consulta em streaming ([NDJSON](../data-gateway/Rest.md#streaming)): as linhas aparecem à medida que
+chegam (`lendo… 35000 linhas`), e o resultado não espera a última.
 
 - **parar**, ao lado da contagem, termina a leitura: as linhas lidas até então ficam (`Parado: as 35000 linhas lidas
   até então.`).
 - A área de trabalho guarda no máximo **100 000 linhas**. Para aí e o diz (`Parou em 100000 linhas, o máximo que a área
   de trabalho guarda: pagine a consulta (.page(1, n)) ou filtre mais.`). Para mais linhas,
   [grave-as num arquivo](#save-to-file).
-- Com um gateway anterior, uma consulta que escreve, ou uma que não pode ser lida em streaming, **run** executa como
-  antes: o resultado chega inteiro, no fim.
+- Uma consulta que escreve, ou uma que não pode ser lida em streaming, chega inteira, no fim.
 
 ## Gravar em arquivo {#save-to-file}
 
-Desde a IDE 1.12.0, **gravar em arquivo…**, ao lado de **run**, executa a consulta em streaming para um arquivo
-[JSON Lines](https://jsonlines.org/): uma linha por registro, como o gateway as envia, sem guardá-las na IDE. Com
-**gzip** marcado ele é comprimido enquanto é escrito (`.jsonl.gz`). O nome sugerido é o esquema e a hora
-(`northwind-20261207-003801.jsonl`).
+**gravar em arquivo…**, ao lado de **run** (ou **gravar em arquivo(s)…** no aviso de um resultado), executa a consulta
+em streaming para arquivos [JSON Lines](https://jsonlines.org/): uma linha por registro, como o gateway as envia, sem
+guardá-las na IDE. Desde a IDE 1.14.0 ele abre antes um diálogo:
 
-| Onde | Como o arquivo é escrito | Limite |
+![Gravar em arquivo](images/ide-save-to-file.png)
+
+| Opção | O que faz |
+| --- | --- |
+| **comprimir (gzip)** | comprime cada arquivo enquanto é escrito (`.jsonl.gz`) |
+| **dividir em vários arquivos** | um arquivo novo a cada **linhas por arquivo** (100 000 de início) ou a cada **MB por arquivo** (100 de início; o tamanho antes do gzip) |
+| **nomes dos arquivos** | os nomes que os arquivos vão ter |
+
+Os arquivos levam o nome da entidade da qual a consulta parte e a hora: `Orders_20261213-093005.jsonl`, ou
+`Orders_20261213-093005_1.jsonl`, `_2`… quando é dividido (uma consulta que não parte de uma entidade: o nome do
+esquema).
+
+| Onde | Como os arquivos são escritos | Limite |
 | --- | --- | --- |
-| Chrome, Edge, a IDE desktop | um diálogo pergunta onde, e as linhas vão para o disco à medida que chegam | nenhum |
-| Firefox, Safari | na memória até o fim, e depois baixado | 100 000 linhas: para aí e o diz |
+| Chrome, Edge, a IDE desktop | um diálogo pergunta onde (uma pasta, uma vez, para vários arquivos), e as linhas vão para o disco à medida que chegam | nenhum |
+| Firefox, Safari | cada arquivo fica na memória até terminar, e depois é baixado | um arquivo: 100 000 linhas, para aí e o diz; vários arquivos: sem limite total, 100 000 linhas cada um no máximo |
 
 100 000 funcionários com 4 includes dão um arquivo de 146 MB (15 MB com gzip), em uns 5 s.
 
-- Enquanto grava, o resultado conta as linhas (`gravando… 35000 linhas`) e **parar** o termina: o arquivo mantém as
+- Enquanto grava, o resultado conta as linhas (`gravando… 35000 linhas`) e **parar** o termina: os arquivos mantêm as
   linhas escritas.
-- No fim: `100000 linhas gravadas em` o arquivo.
+- No fim: `100000 linhas gravadas em` o arquivo, ou `100000 linhas gravadas em 4 arquivos em` a pasta.
 - Uma consulta que falha no meio deixa o seu arquivo com as linhas escritas até então, e o resultado diz que está
   incompleto (`Incompleto: 35000 linhas gravadas antes do erro em` o arquivo). Uma que falha antes da primeira linha
   não deixa arquivo.
-- Com um gateway anterior à 8.2 o arquivo é escrito quando chega a resposta inteira.
 
 ### O caminho do arquivo {#the-path-of-the-file}
 
-Desde a IDE 1.13.0 o resultado e o [histórico](#history) mostram o arquivo com um botão que o copia:
+O resultado e o [histórico](#history) mostram o arquivo com um botão que o copia:
 
 - **A IDE desktop** grava com o diálogo nativo e escreve o arquivo ela mesma: mostra o caminho completo
-  (`/data/exports/northwind-20261207-003801.jsonl`), e **copiar o caminho**.
-- **Um navegador** dá à página só o nome do arquivo, não a pasta: a IDE mostra o nome, **copiar o nome**, e a sua dica
-  diz que o arquivo está onde você escolheu salvá-lo.
+  (`/data/exports/Orders_20261213-093005.jsonl`), e **copiar o caminho**.
+- **Um navegador** dá à página só o nome do arquivo, não a sua pasta: a IDE mostra o nome, **copiar o nome**, e a sua
+  dica diz que o arquivo está onde você escolheu salvá-lo.
 
 ## Histórico {#history}
 

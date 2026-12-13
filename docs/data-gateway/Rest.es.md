@@ -123,7 +123,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
   la base de datos, con todo lo que falta (`"reader" may not write Orders (shop.reader, stage default)`); una fila
   fuera de su `writeExp` es un `403 AuthorizationError` de λORM.
 - **Desde 6.0.0 (λORM 5) una lectura no devuelve las propiedades cuyo valor es `null`, `""` o `[]`** (tampoco en las
-  filas de sus includes). Las opciones las conservan, en todos los transportes y en los [clientes](Clients.md):
+  filas de sus includes). Las opciones las conservan, en todos los transportes y en los [clientes](../clients/index.md):
 
 | Opción | Conserva |
 | --- | --- |
@@ -279,6 +279,10 @@ curl -X POST http://localhost:8080/script -H "X-Api-Key: $KEY" -H "Content-Type:
 Un script puede elegir el status de la respuesta con `throw { status, message }`.
 
 ### execute-queued {#execute-queued}
+
+!!! note "Nota"
+    El gateway sobre Rust responde `501`: las ejecuciones encoladas son del gateway sobre Node, todavía no en Rust
+    ([Node y Rust](Rust.md#not-yet)).
 
 `POST /{schema}/execute-queued` ejecuta una consulta en segundo plano y envía su resultado a un topic de Kafka, en bloques.
 Responde de inmediato el id de la ejecución, como un string JSON (`"…"`); los mensajes llevan las claves `<queueId>-<chunk>`. Cuerpo

@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Documentation wiki for **λORM** (LambdaORM), a distributed TypeScript/Node.js ORM, and its Data Gateway. The site is
+Documentation wiki for the **Data Gateway**: the gateway in Rust that publishes the schemas of λORM (its engine) over
+REST, MCP and WebSocket, its IDE, and its clients (dgw, Node.js, Java, C#, Python, Go, Rust). The Node library
+(`@lambdaorm/lib`) and its CLI are deprecated. The site is
 built with [MkDocs](https://www.mkdocs.org/) and its `readthedocs` theme (the side menu lists the pages, not the
 headings of the current page; `overrides/main.html` adds the language selector), in four languages (English, German, Spanish, Portuguese) with
 [mkdocs-static-i18n](https://ultrabug.github.io/mkdocs-static-i18n/).
@@ -51,5 +53,5 @@ changelogs. Branch names follow Git Flow: `feature/<name>`, `bugfix/<name>`, `re
 
 ## Navigation
 
-The site navigation is defined in `mkdocs.yml` under `nav:` (tabs: Home, Data Gateway, Queries, Schema, Usage, CLI).
+The site navigation is defined in `mkdocs.yml` under `nav:` (tabs: Data Gateway, Data Gateway IDE, Clients, Queries, Schema, Usage).
 When adding a new doc page, register it there and add its title to the `nav_translations` of each language.

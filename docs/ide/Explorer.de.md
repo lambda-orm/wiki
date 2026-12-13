@@ -74,7 +74,7 @@ oder zu. Ein Doppelklick öffnet ihn auch.
 | **domain** | öffnet die Domäne in zwei Tabs, **Config** (ihr YAML, schreibgeschützt: nie die Quellen, die Verbindungen oder den Rest der Konfiguration) und **Diagramm** ([Diagramme](Diagrams.md#the-diagram-of-the-domain)); ihr Chevron klappt sie auf | |
 | eine Entität | öffnet ihre [Ansicht](Entities.md); ihr Chevron klappt sie auf | |
 | eine abstrakte Entität (**Abstrakte**) | öffnet ihre Ansicht, wie die einer Entität ([Entitäten](Entities.md#abstract)); ihr Chevron klappt sie auf (ihre Eigenschaften und Beziehungen) | |
-| eine Eigenschaft einer Entität | nichts: ihr Name, fett für den Primärschlüssel, und ihr Typ | |
+| eine Eigenschaft einer Entität | nichts: **PK** oder **FK**, wenn sie ein Schlüssel ist, das Symbol ihres Typs (der ganze Typ als Tooltip) und ihr Name, fett für den Primärschlüssel (IDE 1.15.0) | |
 | eine Beziehung einer Entität | öffnet die Entität, die sie erreicht (`customer → Customers · N — 1`) | ↗ sie öffnen |
 | eine View | öffnet ihr Formular ([Verwaltung](Administration.md#views-and-roles)); ihr Chevron klappt ihre **Entitäten** und **Roles** auf | |
 | eine Entität einer View | öffnet die Entität (ein Name der Domäne); ein Muster (`Case*`) sagt nur, was es einschließt | |

@@ -2,7 +2,7 @@
 
 Diese Anleitung führt von einem leeren Ordner bis zur Datenbank northwind, die von einem Data Gateway veröffentlicht
 wird: seine REST API, seine IDE, MCP für einen KI-Agenten und seine WebSocket API. Sie dauert etwa zehn Minuten und
-benötigt nur **Docker** (mit Docker Compose).
+benötigt **Docker** (mit Docker Compose) und, für einen Schritt, [`dgw`](../clients/Cli.md#install).
 
 ![Überblick](images/overview.svg)
 
@@ -90,7 +90,7 @@ orm:
       env: { NORTHWIND_DB: $NORTHWIND_DB }
       authorization:                   # was das Gateway den Rollen von λORM der lambdaORM.yaml hinzufügt (View shop)
         roles:
-          shop.backend: { actions: [ script, queue, stage.import ] }
+          shop.backend: { actions: [ script, stage.import, ddl ] }
 authorization:
   users:                               # jeder Benutzer: seine Rolle im Schema (/.<view>.<role>: die Wurzel) und sein Schlüssel
     reader:  { roles: [ /.shop.reader ],  keys: [ { name: reader,  value: $READER_KEY } ] }
@@ -114,10 +114,10 @@ transports:
 
 - **Zwei Benutzer, jeder mit seinem Schlüssel:** `reader` hat die Rolle `shop.reader` des Schemas, die nur liest;
   `backend` die Rolle `shop.backend`, die auch schreibt, und das Gateway fügt ihr die Aktionen hinzu, Skripte
-  auszuführen, Warteschlangen zu nutzen und zu importieren. Was ein Benutzer liest und schreibt, sagt seine
+  auszuführen, Daten zu importieren und die Tabellen zu ändern (`ddl`). Was ein Benutzer liest und schreibt, sagt seine
   [Rolle von λORM](Security.md#roles); das Gateway fügt hinzu, was λORM nicht kennt.
-- **Vier Transporte:** REST auf 8080, MCP auf 8081, WebSocket auf 8083 und `management` auf 9090: die API der IDE,
-  die nur die IDE erreicht (er wird nicht veröffentlicht).
+- **Vier Transporte:** REST auf 8080, MCP auf 8081, WebSocket auf 8083 und `management` auf 9090: die Administration,
+  für die IDE und `dgw`, nur auf diesem Rechner veröffentlicht (`127.0.0.1`).
 - **Die Variablen des Schemas:** Jedes Schema erhält zu seiner Sicherheit nur seine eigenen Variablen; `env` übergibt
   ihm die Verbindung.
 
@@ -137,7 +137,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:8.2.1
+    image: flaviorita/data-gateway:9.7.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -147,13 +147,14 @@ services:
     volumes:
       - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
       - ./workspace:/workspace
-    ports:                                  # management (9090) wird nicht veröffentlicht
+    ports:                                  # management (9090) only on this machine, for dgw
       - "${HTTP_PORT:-8080}:8080"
       - "${MCP_PORT:-8081}:8081"
       - "${WS_PORT:-8083}:8083"
+      - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.13.0
+    image: flaviorita/data-gateway-ide:1.15.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -163,8 +164,8 @@ services:
 Die Keys `reader-demo-key` und `backend-demo-key` sind nur für dieses Beispiel gedacht: Geben Sie `READER_KEY` und
 `BACKEND_KEY` bei jeder echten Verwendung lange Zufallswerte (`openssl rand -hex 24`).
 
-Das Gateway läuft als Benutzer `1000` und schreibt in `workspace/` (den Zustand der Stage, den `push` anlegt, die
-Sitzungen der IDE). Ist Ihr Benutzer ein anderer (`id -u`), ergänzen Sie den Dienst `data-gateway` um
+Das Gateway läuft als Benutzer `1000` und schreibt in `workspace/` (den Zustand der Stage, den `push` anlegt, und die
+Sitzungen von `management` in `.data-gateway/state.sqlite`). Ist Ihr Benutzer ein anderer (`id -u`), ergänzen Sie den Dienst `data-gateway` um
 `user: "<uid>:<gid>"` mit Ihren IDs, oder machen Sie den Ordner für `1000` beschreibbar.
 
 ## 2. Starten {#2-start-it}
@@ -175,7 +176,7 @@ curl http://localhost:8080/schemas
 ```
 
 ```json
-[ { "path": "", "status": "ready", "since": "2026-11-18T14:07:33.561Z", "restarts": 0 } ]
+[ { "path": "", "status": "ready", "since": "2026-12-13T18:39:45.147Z", "restarts": 0 } ]
 ```
 
 Das Schema ist `ready`: Es wird an der Wurzel bereitgestellt (`/execute`, `/mcp`, …). Steht dort `error`, nennt
@@ -184,16 +185,25 @@ erneut.
 
 ## 3. Die Tabellen erstellen {#3-create-the-tables}
 
-Das Image enthält die [λORM-CLI](../cli/index.md). `push` erstellt die Tabellen des Stages aus dem Schema:
+`push` erstellt die Tabellen der Stage aus dem Schema. Es läuft im Gateway, über `management`, und das Image hat keine
+andere Kommandozeile: führen Sie es mit [`dgw`](../clients/Cli.md#install) aus, der Kommandozeile des Gateways (oder in
+der IDE, Schritt 9: **Administration › push**). `backend` darf es, weil seine Rolle die Aktion `ddl` hat:
 
 ```sh
-docker compose exec data-gateway lambdaorm push -w /workspace -s default
+export BACKEND_KEY=backend-demo-key
+dgw profile set northwind --url http://localhost:8080 --admin-url http://localhost:9090 --api-key-env BACKEND_KEY
+dgw profile use northwind
+dgw login
+dgw push --schema /
 ```
 
+`--schema /` ist das Schema an der Wurzel. dgw zeigt, was push ausführen wird, und fragt vor dem Ausführen (`--yes` fragt nicht):
+
 ```text
-create table Categories
+push on the stage default:
+-- source Northwind
+CREATE TABLE IF NOT EXISTS Categories (…);
 …
-add foreign key Order Details_product_FK
 ```
 
 ## 4. Die Daten importieren, über die REST API {#4-import-the-data-through-the-rest-api}
@@ -209,16 +219,11 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: reader-d
 { "error": "ForbiddenError", "message": "the credential \"reader\" does not have the \"stage.import\" permission" }
 ```
 
-`backend` dagegen schon (die Antwort ist `204`, und der Import hinterlässt eine Audit-Zeile im Log):
+`backend` dagegen schon (die Antwort ist `204`):
 
 ```sh
 curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: backend-demo-key" \
   -H "Content-Type: application/json" -d @data.json
-docker compose logs data-gateway | grep '"type":"audit"'
-```
-
-```json
-{"type":"audit","time":"2026-11-18T14:07:39.720Z","schema":"","transport":"http","credential":"backend","operation":"stageImport","stage":"default","durationMs":189,"result":"ok"}
 ```
 
 ## 5. Abfragen {#5-query}
@@ -265,13 +270,13 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "C
 ```
 
 ```json
-{ "error": "ForbiddenError", "message": "\"reader\" may not write Products (shop.reader, stage default)" }
+{ "error": "AuthorizationError", "message": "the role reader of the view shop can't write Products", "details": { "view": "shop", "role": "reader", "entity": "Products", "action": "write" } }
 ```
 
 Das Gateway hat sie **abgelehnt, bevor sie die Datenbank erreichte**, weil die Rolle `shop.reader` `Products` nicht
-schreibt. Mit `backend` liefert sie die Anzahl der aktualisierten Zeilen, `1`, und hinterlässt eine Audit-Zeile.
+schreibt. Mit `backend` liefert sie die Anzahl der aktualisierten Zeilen, `1`.
 
-Ein Lesen liefert die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist (seit 6.0.0, mit λORM 5); `"options":
+Ein Lesen liefert die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist; `"options":
 { "includeNull": true, "includeEmpty": true }` behält sie ([REST](Rest.md#execute)).
 
 ## 7. Ein Skript: mehrere Abfragen in einer Transaktion {#7-a-script-several-queries-in-one-transaction}
@@ -292,7 +297,7 @@ liefert `404`. Siehe [Skript](../usage/Script.md).
 
 ## 8. Die API-Dokumentation {#8-the-api-documentation}
 
-`http://localhost:8080/doc/` (auch `/api-docs`, und `/` leitet dorthin weiter) ist die Swagger UI der REST API: jede
+`http://localhost:8080/doc/` (auch `/api-docs`) ist die Swagger UI der REST API: jede
 Methode des Schemas mit ihrem Body und ihren Antworten. **Authorize** fragt nach dem API-Key im Header `X-Api-Key`;
 danach kann jede Methode mit **Try it out** direkt auf der Seite ausprobiert werden. Das Dokument selbst, um einen
 Client zu generieren, ist `http://localhost:8080/openapi.json`.
@@ -370,7 +375,7 @@ Mit `reader` kann der Agent nichts ändern, egal worum er gebeten wird. Siehe [M
 
 ## 11. Aus deinem Code: Node und Go {#11-websocket}
 
-Die [Clients](Clients.md) des Gateways bieten dieselbe API über REST, WebSocket und MCP: das Schema der URL wählt den
+Die [Clients](../clients/index.md) des Gateways bieten dieselbe API über REST, WebSocket und MCP: das Schema der URL wählt den
 Transport. In Node:
 
 ```ts
@@ -400,8 +405,8 @@ customers, err := gw.Execute(ctx, "Customers.filter(p => p.country == country).m
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](ClientNode.md), [Go](ClientGo.md), [Rust](ClientRust.md),
-[C#](ClientCSharp.md) und [Java](ClientJava.md). Die Nachrichten:
+Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](../clients/Node.md), [Java](../clients/Java.md),
+[C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) und [Rust](../clients/Rust.md). Die Nachrichten:
 [WebSocket API](WebSocket.md).
 
 ## 12. Beenden {#12-stop-it}
@@ -413,5 +418,5 @@ docker compose down            # keeps nothing: the database is in the container
 ## Nächste Schritte {#next-steps}
 
 - Mehrere Schemas, jedes mit eigener Route, und die Umgebung jedes Schemas: [Konfiguration](Configuration.md#schemas).
-- Benutzer und ihre Rollen, das Audit, die Limits: [Sicherheit](Security.md).
+- Benutzer und ihre Rollen, die Limits: [Sicherheit](Security.md).
 - Jede REST-Methode: [REST API](Rest.md). Produktion: [Betrieb](Operations.md).

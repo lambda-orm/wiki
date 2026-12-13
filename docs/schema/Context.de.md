@@ -1,12 +1,17 @@
 # Kontext und Zeilenfilter {#context-and-row-filters}
 
-Der **Kontext** ist, wer einen Ausdruck ausführt: Benutzer, Tenant, Region, Rollen, Claims. Die Anwendung (oder das
-Data Gateway, aus der Identität des Aufrufers) liefert ihn, und die Ausdrücke des Schemas lesen ihn als `context`.
-Verwenden Sie ihn, wenn derselbe Prozess mehrere Benutzer, Tenants oder Regionen bedient und die Regeln des Schemas
-(welche Zeilen jeder sieht, was ein Insert schreibt) davon abhängen, wer aufruft.
+Der **Kontext** ist, wer einen Ausdruck ausführt: Benutzer, Tenant, Region, Rollen, Claims. Das [Data Gateway](../index.md)
+liefert ihn aus der Identität des Aufrufers (dem `context` seines Benutzers oder den Claims seines Tokens), und die
+Ausdrücke des Schemas lesen ihn als `context`. Verwenden Sie ihn, wenn dasselbe Schema mehrere Benutzer, Tenants oder
+Regionen bedient und seine Regeln (welche Zeilen jeder sieht, was ein Insert schreibt) davon abhängen, wer aufruft.
 
-```ts
-await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', tenant: 't1', roles: ['seller'] } })
+```yaml
+# data-gateway.config.yaml: the context of a user
+authorization:
+  users:
+    ana:
+      roles: [ shop.seller ]
+      context: { region: north, tenant: t1 }
 ```
 
 - Die Daten einer Abfrage **können ihn nicht ersetzen**: Ein Schlüssel `context` in den Daten ist nicht der Kontext.
@@ -31,7 +36,7 @@ await orm.execute('Orders', {}, { view: 'seller', context: { region: 'north', te
 
 `context` ist ein reservierter Name in den Ausdrücken des Schemas (`context.region`, `context.roles.includes("admin")`).
 
-Eine Eigenschaft einer Entität namens `context` ist nicht der Kontext: `context` allein, ohne Punkt, ist ein Wert der Daten, daher schreibt ein `insert` oder ein `update` sie mit ihrem Wert (seit `@lambdaorm/base` 5.1.0). `context.<name>` ist weiterhin der Kontext dessen, der die Abfrage ausführt.
+Eine Eigenschaft einer Entität namens `context` ist nicht der Kontext: `context` allein, ohne Punkt, ist ein Wert der Daten, daher schreibt ein `insert` oder ein `update` sie mit ihrem Wert. `context.<name>` ist weiterhin der Kontext dessen, der die Abfrage ausführt.
 
 ## Der Filter der Zeilen einer Sicht {#the-filter-of-the-rows-of-a-view}
 
@@ -72,7 +77,7 @@ mappings:
 
 ## Sicherheit {#security}
 
-Wie die Sicht wird auch der Kontext von dem gewählt, der die Bibliothek aufruft; λORM garantiert, dass eine Abfrage ihn
-weder ändern noch umgehen kann. Im [Data Gateway](../data-gateway/index.md) baut das Gateway ihn aus der Identität des
-Aufrufers auf und verwirft jeden `context`, den ein Client sendet: Dort ist er eine Sicherheitsgrenze. Siehe
-[Sichten](Views.md) und [Rollen](Roles.md).
+Wie die Sicht wird auch der Kontext vom [Data Gateway](../index.md) gewählt, nie von der Abfrage: Es baut ihn aus der
+Identität des Aufrufers auf und verwirft den `context`, den ein Client in seinen Optionen sendet, und λORM garantiert,
+dass eine Abfrage ihn weder ändern noch umgehen kann. Dort ist er eine Sicherheitsgrenze. Siehe
+[Sicherheit](../data-gateway/Security.md#context), [Sichten](Views.md) und [Rollen](Roles.md).

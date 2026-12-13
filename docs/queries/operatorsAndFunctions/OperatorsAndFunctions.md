@@ -25,4 +25,4 @@ Each page describes the operators and functions of one category, with their sign
 | [Sort](Sort.md) | `asc` and `desc`, used in `sort` |
 
 !!! tip
-    To check how a query is translated for a given data source without running it, use [`orm.plan`](../Metadata.md).
+    To check how a query is translated for a given data source without running it, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
