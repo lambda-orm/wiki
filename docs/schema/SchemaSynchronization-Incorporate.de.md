@@ -1,6 +1,6 @@
 # Incorporate {#incorporate}
 
-Diese Seite erklärt incorporate, das das Schema anhand einer JSON-Datendatei aktualisiert, die Änderungen auf die Quellen (Datenbanken) überträgt und die Daten importiert: den CLI-Befehl `lambdaorm incorporate` und die Methode `orm.stage.incorporate()`.
+Diese Seite erklärt incorporate, das das Schema anhand einer JSON-Datendatei aktualisiert, die Änderungen auf die Quellen (Datenbanken) überträgt und die Daten importiert, und wie man es mit `dgw incorporate` oder aus einer Anwendung ausführt.
 Verwenden Sie es, um eine Datendatei in einem Schritt in eine Datenbank zu laden, wobei das Modell aus den Daten abgeleitet wird.
 
 Incorporate:
@@ -9,19 +9,24 @@ Incorporate:
 2. Führt einen [Push](SchemaSynchronization-Push.md) der Entitäten aus, die er anlegt oder ändert, sodass die Datenbanken des Stages die neuen Tabellen und Spalten erhalten.
 3. Importiert die Daten in die Datenbanken.
 
-## CLI {#cli}
+## dgw {#dgw}
+
+Das Gateway führt incorporate im Workspace des Schemas aus, als Job seines
+[Management](../data-gateway/Admin.md#the-commands)-Ports: Es zeigt die Vorschau (wie sich `lambdaORM.yaml` ändert,
+die Zeilen der Daten und die Anweisungen des Push) und fragt, bevor es ihn ausführt.
 
 ```sh
-lambdaorm incorporate -d countries.json -n countries
+dgw incorporate -d @countries.json -n Countries
 ```
 
 | Option | Beschreibung |
 |--------|-------------|
-| `-d`, `--data` | JSON-Datendatei (oder die Daten als Inline-JSON). Erforderlich. |
-| `-n`, `--name` | Name der Wurzelentität (Standard: der Name der Datei). |
-| `-w`, `--workspace` | Ordner des Projekts (Standard: der aktuelle Ordner). |
-| `-s`, `--stage` | Name des Stages (Standard: der erste Stage). |
-| `-e`, `--envfile` | Zu lesende Datei mit Umgebungsvariablen. |
+| `-d`, `--data` | Die Daten: ein JSON, `@Datei` oder `-` (stdin). Pflicht. |
+| `-n`, `--name` | Name der Wurzelentität. Pflicht. |
+| `--stage` | Name des Stages (Standard: der Standard-Stage der Rolle). |
+| `--source` | Die Quelle der neuen Entitäten. |
+| `--dry-run` | Zeigt die Vorschau und ändert nichts. |
+| `--yes`, `-y` | Führt es ohne Nachfrage aus (eine Pipeline). |
 
 Im Ordner `orm_state` erzeugte Dateien:
 
@@ -54,23 +59,28 @@ ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode
 
 Siehe das [CLI-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/13-incorporate).
 
-## Node {#node}
+## Aus einer Anwendung {#from-an-application}
 
-`orm.stage.incorporate(data, name, options)` erhält die Daten, den Namen der Wurzelentität und optional die Abfrageoptionen (zum Beispiel den Stage):
+`createAdmin` des [Node-Clients](../clients/Node.md) führt incorporate über das Management des Gateways aus, mit den Daten und dem Namen der Wurzelentität:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+import fs from 'fs'
+
 (async () => {
-	const workspace = process.cwd()
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		const data = JSON.parse(await orm.helper.fs.read(workspace + '/countries.json') || '{}')
-		await orm.init(workspace + '/lambdaORM.yaml')
-		await orm.stage.incorporate(data, 'countries', { stage: 'default' })
+		const data = JSON.parse(fs.readFileSync('countries.json', 'utf-8'))
+		// the preview: the diff of the lambdaORM.yaml, the rows and the sentences of its push
+		const preview = await admin.preview('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(preview.diff, preview.sentences)
+		const job = await admin.command('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
