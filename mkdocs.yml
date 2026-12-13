@@ -1,5 +1,5 @@
 site_name: Data Gateway Wiki
-site_description: λORM — an ORM of lambda queries over several databases, and the Data Gateway that publishes its schemas
+site_description: Data Gateway — publishes the schemas of λORM over REST, MCP and WebSocket, with its IDE and clients in seven languages
 docs_dir: docs
 site_dir: wiki
 site_url: https://lambda-orm.github.io/wiki/
@@ -90,7 +90,7 @@ plugins:
         - locale: de
           name: Deutsch
           build: true
-          site_description: λORM — ein ORM für Lambda-Abfragen über mehrere Datenbanken und das Data Gateway, das seine Schemas veröffentlicht
+          site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
             λORM: λORM
             Node.js: Node.js
@@ -182,7 +182,7 @@ plugins:
         - locale: es
           name: Español
           build: true
-          site_description: λORM — un ORM de consultas lambda sobre varias bases de datos, y el Data Gateway que publica sus esquemas
+          site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
             λORM: λORM
             Node.js: Node.js
@@ -277,7 +277,7 @@ plugins:
           # the theme's own words (search, next, previous): it has them in Brazilian Portuguese
           theme:
             locale: pt_BR
-          site_description: λORM — um ORM de consultas lambda sobre vários bancos de dados, e o Data Gateway que publica seus esquemas
+          site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
             λORM: λORM
             Node.js: Node.js
