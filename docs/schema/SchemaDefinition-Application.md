@@ -82,8 +82,8 @@ subscribed, in that order.
 
 ## Names
 
-Since @lambdaorm/lib 7.0.0, a query, a script or a function is called by the name its signature says, with a namespace
-or global (until then it was always `<project>.<name>`):
+A query, a script or a function is called by the name its signature says, with a namespace
+or global (in λORM 6 it was always `<project>.<name>`):
 
 | Signature | Called as |
 |-----------|-----------|
@@ -120,7 +120,7 @@ or global (until then it was always `<project>.<name>`):
 
 ### A query inside another query
 
-Since `@lambdaorm/lib` 7.1.0 a query with a signature is called by its name at the start of another query, with its
+A query with a signature is called by its name at the start of another query, with its
 arguments, and the rest of the query is added to its body:
 
 ```ts

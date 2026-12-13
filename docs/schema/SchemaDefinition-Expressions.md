@@ -4,11 +4,11 @@ This page lists the functions that λORM adds to the expressions used in the sch
 
 All these expressions are written in the language of the expression engine [3xpr](https://www.npmjs.com/package/3xpr), the same one of the queries. Where they run depends on the key:
 
-| Evaluated by λORM, in Node | Translated to the source (SQL, MongoDB aggregation) |
+| Evaluated by λORM, in the gateway | Translated to the source (SQL, MongoDB aggregation) |
 | --- | --- |
 | `default`, `readValue`, `writeValue`, `constraints`, conditions of the stages, tasks and listeners | `readExp`, `readMappingExp`, the `filter` of mappings and views |
 
-An expression that runs in Node can use every function of 3xpr and the ones below. An expression translated to the source can only use the functions that λORM translates to that engine (see [Operators and functions](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); it is validated when the schema loads.
+An expression that runs in the gateway can use every function of 3xpr and the ones below. An expression translated to the source can only use the functions that λORM translates to that engine (see [Operators and functions](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); it is validated when the schema loads.
 
 Besides the operators and functions of 3xpr, λORM adds the following functions and variables.
 

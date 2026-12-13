@@ -216,7 +216,7 @@ orm.state.getSchemaViewRoles()
 
 ## Desde las vistas de exclusión {#from-the-views-of-exclusion}
 
-Hasta `@lambdaorm/lib` 3.x, una vista listaba lo que **cambiaba**: una entidad no listada estaba, y `exclude: true` la
+Hasta λORM 3, una vista listaba lo que **cambiaba**: una entidad no listada estaba, y `exclude: true` la
 sacaba. Desde 4.0.0:
 
 | Antes | Ahora |

@@ -240,7 +240,7 @@ Una entidad se define con sus propiedades, relaciones y restricciones.
 | properties    | Propiedades de la entidad.                                                                        | sí       |
 | abstract      | La entidad solo se usa como base para otras entidades (no se crea ninguna tabla para ella). Una entidad de `domain.abstracts` es abstracta sin decirlo. |          |
 | extends       | Nombre de la entidad (abstracta o no) de la que hereda, o una lista de ellas (`[Audited, Located]`). |          |
-| singular      | Nombre en singular, usado para las clases que genera `lambdaorm build` (por defecto se deduce del nombre). |  |
+| singular      | Nombre en singular, usado para las clases que genera `dgw build` (por defecto se deduce del nombre). |  |
 | view          | La entidad es una vista: push no crea ninguna tabla para ella (ver más abajo).                     |          |
 | primaryKey    | Propiedades de la clave primaria.                                                                 |          |
 | uniqueKey     | Propiedades de la clave única.                                                                    |          |
@@ -280,7 +280,7 @@ domain:
 
 No hace falta que una entidad sea abstracta para poder extenderla. Ver [Extend](SchemaExample-Extend.md).
 
-Lo que una entidad hereda de las entidades que extiende (desde `@lambdaorm/lib` 5.0.0):
+Lo que una entidad hereda de las entidades que extiende:
 
 | De la base | En la entidad |
 |------------|---------------|
@@ -348,15 +348,15 @@ domain:
 
 #### Tipos de propiedad {#property-types}
 
-| Tipo      | Valor en Node            | Columna que crea push (por defecto)                                                        |
+| Tipo      | Valor en JSON            | Columna que crea push (por defecto)                                                        |
 |-----------|--------------------------|--------------------------------------------------------------------------------------------|
 | string    | string                   | `VARCHAR(length)`; sin `length`: `TEXT` en PostgreSQL, `VARCHAR(80)` en los demás motores (Oracle `VARCHAR2`) |
 | integer   | number                   | `INTEGER` (Oracle `NUMBER(10)`)                                                            |
 | decimal   | number                   | `DECIMAL(10,4)` (Oracle `NUMBER(19,4)`)                                                    |
 | boolean   | boolean                  | `BOOLEAN` (SqlServer `BIT`, Oracle `CHAR(1)`)                                              |
-| dateTime  | Date                     | `TIMESTAMP` (PostgreSQL), `DATETIME` (MySQL, MariaDB, SqlServer, SQLite), `DATE` (Oracle)  |
-| date      | Date                     | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
-| time      | Date                     | `TIME` (Oracle `DATE`)                                                                     |
+| dateTime  | ISO 8601 text            | `TIMESTAMP` (PostgreSQL), `DATETIME` (MySQL, MariaDB, SqlServer, SQLite), `DATE` (Oracle)  |
+| date      | ISO 8601 text            | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
+| time      | text (`HH:mm:ss`)        | `TIME` (Oracle `DATE`)                                                                     |
 | json      | objeto o lista           | `JSONB` (PostgreSQL), `JSON` (MySQL, MariaDB, SQLite), `NVARCHAR(MAX)` (SqlServer), `CLOB` (Oracle) |
 | text      | string                   | `TEXT` (Oracle `CLOB`)                                                                     |
 | point     | `Point` de GeoJSON       | `geography(Point, 4326)` (PostgreSQL con PostGIS), `POINT SRID 4326` (MySQL), `POINT` (MariaDB), `geography` (SqlServer), `SDO_GEOMETRY` (Oracle con Spatial), `TEXT` (SQLite, sin las funciones geográficas) |
@@ -365,7 +365,7 @@ domain:
 En MongoDB cada valor se guarda como un campo del documento (un `point` como GeoJSON).
 
 - **json**: los objetos y las listas se escriben y se leen como tales (no hace falta llamar a `JSON.stringify` ni a `JSON.parse`). Una consulta puede leer y escribir una ruta dentro de él (`p.meta.address.city`); ver [JSON, vectores y puntos](../queries/JsonVectorsPoints.md).
-- **text**: un texto largo, sin `length`. Es un string en las expresiones: un valor que parece una fecha se escribe y se lee tal como es (desde `@lambdaorm/lib` 6.1.0).
+- **text**: un texto largo, sin `length`. Es un string en las expresiones: un valor que parece una fecha se escribe y se lee tal como es.
 - **point**: un punto GeoJSON, `{ "type": "Point", "coordinates": [longitude, latitude] }`, que se escribe y se lee como tal; se usa con `distance`, `within` e `inside`.
 - **vector**: una lista de números cuyas dimensiones son su `length` (por ejemplo las 1536 de un embedding); se usa con `cosineDistance`, `l2Distance` e `innerProduct`.
 - **dateTime**: en PostgreSQL el valor se escribe con milisegundos y su desplazamiento horario, por lo que una columna `timestamptz` (ver `dbType` en [Mapping de propiedad](#property-mapping)) conserva el instante exacto.
@@ -478,7 +478,7 @@ domain:
 ```
 
 La base de datos guarda lo que da `writeValue`, así que una propiedad con `readValue` no se puede comparar en un
-`filter`, un `having` o un `sort`: desde `@lambdaorm/lib` 7.1.0 eso es un error que explica por qué, en lugar de una
+`filter`, un `having` o un `sort`: eso es un error que explica por qué, en lugar de una
 consulta que no encuentra nada. Si es nula (`isNull(p.email)`) y `count` funcionan como siempre.
 
 #### Valor key en la propiedad {#key-value-in-property}
@@ -732,10 +732,10 @@ y [de transformación](SchemaDefinition-Application.md#transformation-functions)
 | views         | Formas de ver el dominio: solo algunas entidades y propiedades, propiedades enmascaradas o calculadas, filas filtradas, y roles que las leen y escriben. |
 | paths         | Carpetas donde se escriben los archivos generados, el estado del ORM y los logs. |
 | outbox        | Los cambios de los datos, escritos en la misma transacción, para que un dispatcher los entregue. |
-| migrations    | El historial de las migraciones en la base de datos, para `lambdaorm migrate`. |
+| migrations    | El historial de las migraciones en la base de datos, para `dgw migrate`. |
 | crossSource   | El límite de filas de una consulta cuyos campos vienen de varias fuentes.   |
 | observability | Logs, métricas y trazas con OpenTelemetry (ver [Observabilidad](Observability.md)). |
-| queue         | Cola de Kafka, usada por el [Data Gateway](../data-gateway/index.md).       |
+| queue         | Cola de Kafka, del gateway de Node (todavía no en el gateway en Rust). |
 
 Cuando se omiten algunas de ellas, λORM las completa:
 
@@ -947,9 +947,7 @@ La conexión es la del driver de cada motor:
 Cada motor con servidor guarda las conexiones de una fuente en un pool, cuyo tamaño y tiempos de espera también van en
 la conexión (`max`, `connectionTimeoutMillis`, `poolMax`, …): ver [Conexiones y pools](Engines.md#connections-and-pools).
 
-SQLite se ejecuta dentro del proceso con [sql.js](https://www.npmjs.com/package/sql.js), sin servidor: el archivo se lee cuando se abre la primera conexión (un archivo que no existe empieza vacío) y se escribe cuando termina el ORM (`orm.end()`).
-
-Desde `@lambdaorm/lib` 6.1.0 cada escritura fuera de una transacción y cada commit también se escriben en el archivo (en un archivo a su lado, que luego se renombra), así un proceso que se detiene no los pierde.
+SQLite se ejecuta dentro del proceso del gateway, sin servidor: `file` en la conexión es su archivo (un archivo que no existe empieza vacío), y sin él la base de datos vive en memoria. Cada escritura fuera de una transacción y cada commit se escriben en el archivo, así un gateway que se detiene no los pierde.
 
 #### Definir la conexión en la fuente {#set-connection-in-source}
 
@@ -1213,7 +1211,7 @@ Carpetas, relativas a la carpeta del esquema, donde se escriben los archivos gen
 | Clave  | Descripción                                                                         | Por defecto |
 |--------|-------------------------------------------------------------------------------------|:-----------:|
 | src    | Carpeta del código fuente.                                                          | `src`       |
-| domain | Carpeta, dentro de `src`, donde `lambdaorm build` escribe el modelo y los repositorios. | `domain` |
+| domain | Carpeta, dentro de `src`, donde `dgw build` escribe el modelo y los repositorios. | `domain` |
 | state  | Carpeta del estado del ORM (modelo de cada stage, scripts DDL aplicados por push y su deshacer). | `orm_state` |
 | logs   | Carpeta de los logs que se escriben en archivos, como el historial del esquema.     | `logs`      |
 
@@ -1247,11 +1245,11 @@ infrastructure:
     maxAttempts: 10
 ```
 
-Los eventos se leen y se entregan con `orm.outbox` (`pending`, `done`, `failed`, `dispatch`); ver [Cambios de los datos y outbox](../usage/DataEvents.md).
+λORM escribe los eventos en `LambdaOrmOutbox`, en la transacción de la escritura. El gateway en Rust todavía no los entrega: su sección `outbox` se ignora con una advertencia (el dispatcher era del gateway de Node); ver [Cambios de los datos y outbox](../usage/DataEvents.md).
 
 ### Migraciones {#migrations}
 
-Con `migrations: {}`, λORM añade la entidad `LambdaOrmMigrations` al dominio, y cada `push` registra en ella, por fuente, lo que hizo y cómo deshacerlo. Ese historial es lo que usa `lambdaorm migrate` para volver a una versión. Ver [Migraciones](SchemaSynchronization-Migrations.md).
+Con `migrations: {}`, λORM añade la entidad `LambdaOrmMigrations` al dominio, y cada `push` registra en ella, por fuente, lo que hizo y cómo deshacerlo. Ese historial es lo que usa `dgw migrate` para volver a una versión. Ver [Migraciones](SchemaSynchronization-Migrations.md).
 
 ```yaml
 infrastructure:
@@ -1274,7 +1272,7 @@ infrastructure:
 
 ### Queue {#queue}
 
-`infrastructure.queue` configura una cola de Kafka. No la usa `@lambdaorm/lib` en sí: la lee el [Data Gateway](../data-gateway/index.md) para las ejecuciones encoladas, y añade a las expresiones la función `queue.send(topic, messages)`.
+`infrastructure.queue` configura una cola de Kafka, con sus consumidores y la función `queue.send(topic, messages)` de las expresiones. Es del gateway de Node (data-gateway-node, archivado): **el gateway en Rust todavía no la tiene**, y sus ejecuciones encoladas responden `501`.
 
 | Clave     | Descripción                                                                                  |
 |-----------|----------------------------------------------------------------------------------------------|

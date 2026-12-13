@@ -70,7 +70,7 @@ infrastructure:
 
 ## Varias bases y domain.abstracts {#several-bases-and-domainabstracts}
 
-Desde `@lambdaorm/lib` 5.0.0, las entidades abstractas pueden ir en `domain.abstracts`, y una entidad puede extender
+Las entidades abstractas pueden ir en `domain.abstracts`, y una entidad puede extender
 varias. Aquí `Areas` toma la auditoría de `Audited` y la ubicación de `Located`, y solo dice el `target` de la relación
 heredada `location`:
 

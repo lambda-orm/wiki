@@ -73,7 +73,7 @@ await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: 
   `default.owner`.
 - Transaktionen und Skripte erben Sicht und Rolle; Listener laufen mit `default.owner`
   ([Sichten](Views.md#the-whole-api)).
-- In der Bibliothek wählt `view.role`, wer sie aufruft; im [Data Gateway](../data-gateway/index.md) das Gateway, aus
+- In der Bibliothek wählt `view.role`, wer sie aufruft; im [Data Gateway](../index.md) das Gateway, aus
   den Zugangsdaten oder den Claims, nie der Client.
 
 ## Die Domäne einer Rolle {#the-domain-of-a-role}

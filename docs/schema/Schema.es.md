@@ -39,4 +39,4 @@ Para la entidad `States`, los nombres de la tabla y de sus columnas son distinto
 - [Sincronización](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migraciones](SchemaSynchronization-Migrations.md) y [seed](SchemaSynchronization-Seed.md).
 - [Motores de base de datos](Engines.md): diferencias entre los motores de base de datos (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite y MongoDB).
 
-El [Data Gateway](../data-gateway/index.md) publica un esquema en la red; su propia configuración está en un [archivo de configuración](../data-gateway/Configuration.md) aparte.
+El [Data Gateway](../index.md) publica un esquema en la red; su propia configuración está en un [archivo de configuración](../data-gateway/Configuration.md) aparte.

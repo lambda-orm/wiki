@@ -15,7 +15,7 @@ Diese Seite erklärt Listener: Ausdrücke, die λORM vor oder nach einer Abfrage
   Rollback macht rückgängig, was sie geschrieben haben. Eine Anweisung mit Listenern, die für sich allein ausgeführt wird, öffnet eine Transaktion für die Anweisung
   und ihre Listener, sodass beide nach dem Alles-oder-nichts-Prinzip ausgeführt werden.
 - Das `orm.execute` eines Listeners kann **einen anderen Stage** angeben (`{ stage: "insights" }`): Es tritt derselben Transaktion bei
-  (ab @lambdaorm/lib 3.3.0).
+ .
 - `transactional: false` führt einen Listener außerhalb der Transaktion aus: Was er schreibt, bleibt erhalten, auch wenn die Transaktion
   zurückgerollt wird (zum Beispiel ein Audit-Log).
 

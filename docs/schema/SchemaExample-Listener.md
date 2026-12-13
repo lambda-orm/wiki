@@ -15,7 +15,7 @@ This page explains listeners: expressions that λORM runs before or after a quer
   rollback undoes what they wrote. A sentence with listeners that runs on its own opens a transaction for the sentence
   and its listeners, so both are all or nothing.
 - A listener's `orm.execute` can name **another stage** (`{ stage: "insights" }`): it joins the same transaction
-  (since @lambdaorm/lib 3.3.0).
+ .
 - `transactional: false` runs a listener outside the transaction: what it writes is kept even if the transaction
   rolls back (for example, an audit log).
 

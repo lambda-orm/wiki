@@ -83,8 +83,8 @@ ejecutan, y los listeners se suscriben, en ese orden.
 
 ## Nombres {#names}
 
-Desde @lambdaorm/lib 7.0.0, una consulta, un script o una función se llama por el nombre que dice su signature, con un
-namespace o global (hasta entonces era siempre `<project>.<name>`):
+Una consulta, un script o una función se llama por el nombre que dice su signature, con un
+namespace o global (en λORM 6 era siempre `<project>.<name>`):
 
 | Signature | Se llama |
 |-----------|----------|
@@ -121,7 +121,7 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
 
 ### Una consulta dentro de otra {#a-query-inside-another-query}
 
-Desde `@lambdaorm/lib` 7.1.0 una consulta con signature se llama por su nombre al inicio de otra consulta, con sus
+Una consulta con signature se llama por su nombre al inicio de otra consulta, con sus
 argumentos, y el resto de la consulta se agrega a su body:
 
 ```ts

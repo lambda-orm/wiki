@@ -72,7 +72,7 @@ await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: 
   (`crm.company`), el nombre de la vista para una vista sin roles, y la vista `default` siempre con `default.owner`.
 - Las transacciones y los scripts heredan la vista y el rol; los listeners corren con `default.owner`
   ([Vistas](Views.md#the-whole-api)).
-- En la librería, `vista.rol` lo elige quien la llama; en el [Data Gateway](../data-gateway/index.md), el gateway, a
+- En la librería, `vista.rol` lo elige quien la llama; en el [Data Gateway](../index.md), el gateway, a
   partir de la credencial o los claims, nunca el cliente.
 
 ## El dominio de un rol {#the-domain-of-a-role}

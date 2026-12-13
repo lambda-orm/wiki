@@ -214,7 +214,7 @@ orm.state.getSchemaViewRoles()
 
 ## From the views of exclusion
 
-Up to `@lambdaorm/lib` 3.x, a view listed what **changed**: an entity that wasn't listed was there, and
+Up to λORM 3, a view listed what **changed**: an entity that wasn't listed was there, and
 `exclude: true` took it out. From 4.0.0:
 
 | Before | Now |

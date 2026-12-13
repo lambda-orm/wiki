@@ -39,4 +39,4 @@ Bei der Entität `States` unterscheiden sich die Namen der Tabelle und ihrer Spa
 - [Synchronisierung](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [Migrationen](SchemaSynchronization-Migrations.md) und [Seed](SchemaSynchronization-Seed.md).
 - [Datenbank-Engines](Engines.md): Unterschiede zwischen den Datenbank-Engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite und MongoDB).
 
-Das [Data Gateway](../data-gateway/index.md) stellt ein Schema über das Netzwerk bereit; seine eigenen Einstellungen befinden sich in einer separaten [Konfigurationsdatei](../data-gateway/Configuration.md).
+Das [Data Gateway](../index.md) stellt ein Schema über das Netzwerk bereit; seine eigenen Einstellungen befinden sich in einer separaten [Konfigurationsdatei](../data-gateway/Configuration.md).

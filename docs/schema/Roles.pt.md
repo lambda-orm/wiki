@@ -72,7 +72,7 @@ await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: 
   (`crm.company`), o nome da visão para uma visão sem papéis, e a visão `default` sempre com `default.owner`.
 - As transações e os scripts herdam a visão e o papel; os listeners rodam com `default.owner`
   ([Visões](Views.md#the-whole-api)).
-- Na biblioteca, `visão.papel` é escolhido por quem a chama; no [Data Gateway](../data-gateway/index.md), pelo
+- Na biblioteca, `visão.papel` é escolhido por quem a chama; no [Data Gateway](../index.md), pelo
   gateway, a partir da credencial ou dos claims, nunca pelo cliente.
 
 ## O domínio de um papel {#the-domain-of-a-role}

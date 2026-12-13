@@ -71,7 +71,7 @@ await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: 
 - `orm.state.getSchemaViewRoles()` gives the views with their roles, `[{ view, roles }]`: the full name of each role
   (`crm.company`), the name of the view for a view without roles, and the view `default` always with `default.owner`.
 - Transactions and scripts inherit the view and the role; listeners run with `default.owner` ([Views](Views.md#the-whole-api)).
-- In the library, whoever calls it chooses `view.role`; in the [Data Gateway](../data-gateway/index.md), the gateway,
+- In the library, whoever calls it chooses `view.role`; in the [Data Gateway](../index.md), the gateway,
   from the credential or the claims, never the client.
 
 ## The domain of a role

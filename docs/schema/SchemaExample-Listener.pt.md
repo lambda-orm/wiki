@@ -15,7 +15,7 @@ Esta página explica os listeners: expressões que o λORM executa antes ou depo
   rollback desfaz o que eles gravaram. Uma sentença com listeners executada isoladamente abre uma transação para a sentença
   e seus listeners, de modo que ambos são tudo ou nada.
 - O `orm.execute` de um listener pode indicar **outro stage** (`{ stage: "insights" }`): ele participa da mesma transação
-  (desde o @lambdaorm/lib 3.3.0).
+ .
 - `transactional: false` executa um listener fora da transação: o que ele grava é mantido mesmo que a transação
   sofra rollback (por exemplo, um log de auditoria).
 

@@ -39,4 +39,4 @@ For the `States` entity, the names of the table and its columns are different, s
 - [Synchronization](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migrations](SchemaSynchronization-Migrations.md) and [seed](SchemaSynchronization-Seed.md).
 - [Engines](Engines.md): differences between database engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB).
 
-The [Data Gateway](../data-gateway/index.md) publishes a schema over the network; its own settings are in a separate [configuration file](../data-gateway/Configuration.md).
+The [Data Gateway](../index.md) publishes a schema over the network; its own settings are in a separate [configuration file](../data-gateway/Configuration.md).

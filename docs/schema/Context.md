@@ -70,5 +70,5 @@ mappings:
 ## Security
 
 Like the view, the context is chosen by whoever calls the library; λORM guarantees that a query can't change it or
-skip it. In the [Data Gateway](../data-gateway/index.md), the gateway builds it from the identity of the caller and
+skip it. In the [Data Gateway](../index.md), the gateway builds it from the identity of the caller and
 discards any `context` a client sends: there it is a security boundary. See [Views](Views.md) and [Roles](Roles.md).

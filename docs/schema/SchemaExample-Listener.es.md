@@ -15,7 +15,7 @@ Esta página explica los listeners: expresiones que λORM ejecuta antes o despu�
   rollback deshace lo que escribieron. Una sentencia con listeners que se ejecuta por sí sola abre una transacción para la sentencia
   y sus listeners, de modo que ambos se aplican por completo o no se aplican.
 - El `orm.execute` de un listener puede indicar **otro stage** (`{ stage: "insights" }`): se une a la misma transacción
-  (desde @lambdaorm/lib 3.3.0).
+ .
 - `transactional: false` ejecuta un listener fuera de la transacción: lo que escribe se conserva aunque la transacción
   se revierta (por ejemplo, un registro de auditoría).
 

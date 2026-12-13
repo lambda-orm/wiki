@@ -70,7 +70,7 @@ infrastructure:
 
 ## Mehrere Basen und domain.abstracts {#several-bases-and-domainabstracts}
 
-Seit `@lambdaorm/lib` 5.0.0 können die abstrakten Entitäten in `domain.abstracts` stehen, und eine Entität kann mehrere
+Die abstrakten Entitäten können in `domain.abstracts` stehen, und eine Entität kann mehrere
 davon erweitern. Hier übernimmt `Areas` die Auditierung von `Audited` und den Ort von `Located` und gibt nur das
 `target` der geerbten Beziehung `location` an:
 

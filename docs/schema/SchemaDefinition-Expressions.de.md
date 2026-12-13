@@ -4,11 +4,11 @@ Diese Seite listet die Funktionen auf, die λORM den im Schema verwendeten Ausdr
 
 Alle diese Ausdrücke werden in der Sprache der Expression-Engine [3xpr](https://www.npmjs.com/package/3xpr) geschrieben, derselben wie die der Abfragen. Wo sie ausgeführt werden, hängt vom Schlüssel ab:
 
-| Von λORM in Node ausgewertet | In die Quelle übersetzt (SQL, MongoDB-Aggregation) |
+| Von λORM im Gateway ausgewertet | In die Quelle übersetzt (SQL, MongoDB-Aggregation) |
 | --- | --- |
 | `default`, `readValue`, `writeValue`, `constraints`, Bedingungen der Stages, Tasks und Listener | `readExp`, `readMappingExp`, der `filter` von Mappings und Sichten |
 
-Ein Ausdruck, der in Node ausgeführt wird, kann jede Funktion von 3xpr und die unten aufgeführten verwenden. Ein in die Quelle übersetzter Ausdruck kann nur die Funktionen verwenden, die λORM für diese Engine übersetzt (siehe [Operatoren und Funktionen](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); er wird beim Laden des Schemas validiert.
+Ein Ausdruck, der im Gateway ausgeführt wird, kann jede Funktion von 3xpr und die unten aufgeführten verwenden. Ein in die Quelle übersetzter Ausdruck kann nur die Funktionen verwenden, die λORM für diese Engine übersetzt (siehe [Operatoren und Funktionen](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); er wird beim Laden des Schemas validiert.
 
 Zusätzlich zu den Operatoren und Funktionen von 3xpr fügt λORM die folgenden Funktionen und Variablen hinzu.
 

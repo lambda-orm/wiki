@@ -220,7 +220,7 @@ orm.state.getSchemaViewRoles()
 
 ## Von den Ausschluss-Sichten {#from-the-views-of-exclusion}
 
-Bis `@lambdaorm/lib` 3.x listete eine Sicht auf, was sich **änderte**: eine nicht aufgelistete Entität war da, und
+Bis λORM 3 listete eine Sicht auf, was sich **änderte**: eine nicht aufgelistete Entität war da, und
 `exclude: true` nahm sie heraus. Ab 4.0.0:
 
 | Vorher | Jetzt |

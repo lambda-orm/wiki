@@ -70,7 +70,7 @@ infrastructure:
 
 ## Several bases and domain.abstracts
 
-Since `@lambdaorm/lib` 5.0.0, the abstract entities can go in `domain.abstracts`, and an entity can extend several
+The abstract entities can go in `domain.abstracts`, and an entity can extend several
 of them. Here `Areas` takes the audit of `Audited` and the location of `Located`, and only says the `target` of the
 inherited relation `location`:
 

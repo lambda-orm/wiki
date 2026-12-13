@@ -83,8 +83,8 @@ werden die Tasks ausgeführt und die Listener abonniert.
 
 ## Namen {#names}
 
-Seit @lambdaorm/lib 7.0.0 wird eine Abfrage, ein Skript oder eine Funktion über den Namen aufgerufen, den ihre Signatur
-angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name>`):
+Eine Abfrage, ein Skript oder eine Funktion wird über den Namen aufgerufen, den ihre Signatur
+angibt, mit einem Namespace oder global (in λORM 6 war es immer `<project>.<name>`):
 
 | Signatur | Aufruf |
 |----------|--------|
@@ -123,7 +123,7 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 
 ### Eine Abfrage in einer anderen {#a-query-inside-another-query}
 
-Seit `@lambdaorm/lib` 7.1.0 wird eine Abfrage mit einer Signatur über ihren Namen am Anfang einer anderen Abfrage
+Eine Abfrage mit einer Signatur wird über ihren Namen am Anfang einer anderen Abfrage
 aufgerufen, mit ihren Argumenten, und der Rest der Abfrage wird ihrem Body hinzugefügt:
 
 ```ts

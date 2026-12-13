@@ -71,5 +71,5 @@ mappings:
 ## Seguridad {#security}
 
 Como la vista, el contexto lo elige quien llama a la librería; λORM garantiza que una consulta no puede cambiarlo ni
-saltárselo. En el [Data Gateway](../data-gateway/index.md), el gateway lo construye a partir de la identidad de quien
+saltárselo. En el [Data Gateway](../index.md), el gateway lo construye a partir de la identidad de quien
 llama y descarta cualquier `context` que envíe un cliente: allí es una frontera de seguridad. Ver [Vistas](Views.md) y [Roles](Roles.md).

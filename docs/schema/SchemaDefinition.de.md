@@ -240,7 +240,7 @@ Eine Entität wird mit ihren Eigenschaften, Beziehungen und Constraints definier
 | properties  | Eigenschaften der Entität.                                                                        | ja       |
 | abstract    | Die Entität wird nur als Basis für andere Entitäten verwendet (für sie wird keine Tabelle erstellt). Eine Entität aus `domain.abstracts` ist abstrakt, ohne es anzugeben. |       |
 | extends     | Name der Entität (abstrakt oder nicht), von der sie erbt, oder eine Liste davon (`[Audited, Located]`). |          |
-| singular    | Name im Singular, verwendet für die von `lambdaorm build` generierten Klassen (standardmäßig aus dem Namen abgeleitet). |  |
+| singular    | Name im Singular, verwendet für die von `dgw build` generierten Klassen (standardmäßig aus dem Namen abgeleitet). |  |
 | view        | Die Entität ist eine View: push erstellt keine Tabelle für sie (siehe unten).                      |          |
 | primaryKey  | Eigenschaften des Primärschlüssels.                                                               |          |
 | uniqueKey   | Eigenschaften des Unique Keys.                                                                    |          |
@@ -280,7 +280,7 @@ domain:
 
 Eine Entität muss nicht abstrakt sein, um erweitert zu werden. Siehe [Erweitern](SchemaExample-Extend.md).
 
-Was eine Entität von den Entitäten erbt, die sie erweitert (seit `@lambdaorm/lib` 5.0.0):
+Was eine Entität von den Entitäten erbt, die sie erweitert:
 
 | Von der Basis | In der Entität |
 |---------------|----------------|
@@ -349,15 +349,15 @@ domain:
 
 #### Eigenschaftstypen {#property-types}
 
-| Typ       | Wert in Node             | Von push erstellte Spalte (standardmäßig)                                                  |
+| Typ       | Wert in JSON             | Von push erstellte Spalte (standardmäßig)                                                  |
 |-----------|--------------------------|--------------------------------------------------------------------------------------------|
 | string    | string                   | `VARCHAR(length)`; ohne `length`: `TEXT` auf PostgreSQL, `VARCHAR(80)` auf den anderen Datenbank-Engines (Oracle `VARCHAR2`) |
 | integer   | number                   | `INTEGER` (Oracle `NUMBER(10)`)                                                            |
 | decimal   | number                   | `DECIMAL(10,4)` (Oracle `NUMBER(19,4)`)                                                    |
 | boolean   | boolean                  | `BOOLEAN` (SqlServer `BIT`, Oracle `CHAR(1)`)                                              |
-| dateTime  | Date                     | `TIMESTAMP` (PostgreSQL), `DATETIME` (MySQL, MariaDB, SqlServer, SQLite), `DATE` (Oracle)  |
-| date      | Date                     | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
-| time      | Date                     | `TIME` (Oracle `DATE`)                                                                     |
+| dateTime  | ISO 8601 text            | `TIMESTAMP` (PostgreSQL), `DATETIME` (MySQL, MariaDB, SqlServer, SQLite), `DATE` (Oracle)  |
+| date      | ISO 8601 text            | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
+| time      | text (`HH:mm:ss`)        | `TIME` (Oracle `DATE`)                                                                     |
 | json      | Objekt oder Liste        | `JSONB` (PostgreSQL), `JSON` (MySQL, MariaDB, SQLite), `NVARCHAR(MAX)` (SqlServer), `CLOB` (Oracle) |
 | text      | string                   | `TEXT` (Oracle `CLOB`)                                                                     |
 | point     | GeoJSON `Point`          | `geography(Point, 4326)` (PostgreSQL mit PostGIS), `POINT SRID 4326` (MySQL), `POINT` (MariaDB), `geography` (SqlServer), `SDO_GEOMETRY` (Oracle mit Spatial), `TEXT` (SQLite, ohne die Geo-Funktionen) |
@@ -366,7 +366,7 @@ domain:
 Auf MongoDB wird jeder Wert als Feld des Dokuments gespeichert (ein `point` als GeoJSON).
 
 - **json**: Objekte und Listen werden als solche geschrieben und gelesen (`JSON.stringify` oder `JSON.parse` müssen nicht aufgerufen werden). Eine Abfrage kann einen Pfad darin lesen und schreiben (`p.meta.address.city`); siehe [JSON, Vektoren und Punkte](../queries/JsonVectorsPoints.md).
-- **text**: ein langer Text ohne `length`. In den Ausdrücken ist er ein String: Ein Wert, der wie ein Datum aussieht, wird so geschrieben und gelesen, wie er ist (seit `@lambdaorm/lib` 6.1.0).
+- **text**: ein langer Text ohne `length`. In den Ausdrücken ist er ein String: Ein Wert, der wie ein Datum aussieht, wird so geschrieben und gelesen, wie er ist.
 - **point**: ein GeoJSON-Punkt, `{ "type": "Point", "coordinates": [longitude, latitude] }`, der als solcher geschrieben und gelesen wird; er wird mit `distance`, `within` und `inside` verwendet.
 - **vector**: eine Liste von Zahlen, deren Dimensionen ihre `length` sind (zum Beispiel die 1536 eines Embeddings); er wird mit `cosineDistance`, `l2Distance` und `innerProduct` verwendet.
 - **dateTime**: Auf PostgreSQL wird der Wert mit Millisekunden und seinem Offset geschrieben, sodass eine Spalte `timestamptz` (siehe `dbType` im [Eigenschafts-Mapping](#property-mapping)) den exakten Zeitpunkt behält.
@@ -479,7 +479,7 @@ domain:
 ```
 
 Die Datenbank enthält, was `writeValue` liefert, daher kann eine Eigenschaft mit `readValue` nicht in einem `filter`,
-einem `having` oder einem `sort` verglichen werden: Seit `@lambdaorm/lib` 7.1.0 ist das ein Fehler, der den Grund nennt,
+einem `having` oder einem `sort` verglichen werden: Das ist ein Fehler, der den Grund nennt,
 statt einer Abfrage, die nichts findet. Ob sie null ist (`isNull(p.email)`) und `count` funktionieren wie immer.
 
 #### Schlüsselwert einer Eigenschaft {#key-value-in-property}
@@ -733,10 +733,10 @@ und [Transformationsfunktionen](SchemaDefinition-Application.md#transformation-f
 | views         | Arten, die Domäne zu sehen: nur einige Entitäten und Eigenschaften, maskierte oder berechnete Eigenschaften, gefilterte Zeilen und Rollen, die sie lesen und schreiben. |
 | paths         | Ordner, in die generierte Dateien, der Zustand des ORM und die Logs geschrieben werden. |
 | outbox        | Die in derselben Transaktion geschriebenen Änderungen der Daten, damit ein Dispatcher sie zustellt. |
-| migrations    | Die Historie der Migrationen in der Datenbank, für `lambdaorm migrate`.     |
+| migrations    | Die Historie der Migrationen in der Datenbank, für `dgw migrate`.     |
 | crossSource   | Die Zeilengrenze einer Abfrage, deren Felder aus mehreren Quellen stammen.  |
 | observability | Logs, Metriken und Traces mit OpenTelemetry (siehe [Observability](Observability.md)). |
-| queue         | Kafka-Queue, verwendet vom [Data Gateway](../data-gateway/index.md).        |
+| queue         | Kafka-Queue, des Node-Gateways (noch nicht im Rust-Gateway). |
 
 Werden einige davon weggelassen, ergänzt λORM sie:
 
@@ -950,9 +950,7 @@ Jede Engine mit einem Server hält die Verbindungen einer Quelle in einem Pool, 
 der Verbindung stehen (`max`, `connectionTimeoutMillis`, `poolMax`, …): siehe
 [Verbindungen und Pools](Engines.md#connections-and-pools).
 
-SQLite läuft mit [sql.js](https://www.npmjs.com/package/sql.js) innerhalb des Prozesses, ohne Server: Die Datei wird beim Öffnen der ersten Verbindung gelesen (eine fehlende Datei beginnt leer) und beim Beenden des ORM (`orm.end()`) geschrieben.
-
-Seit `@lambdaorm/lib` 6.1.0 werden auch jeder Schreibvorgang außerhalb einer Transaktion und jeder Commit in die Datei geschrieben (in eine Datei daneben, die dann umbenannt wird), sodass ein Prozess, der anhält, sie nicht verliert.
+SQLite läuft im Prozess des Gateways, ohne Server: `file` in der Verbindung ist seine Datei (eine fehlende Datei beginnt leer), und ohne sie lebt die Datenbank im Speicher. Jeder Schreibvorgang außerhalb einer Transaktion und jeder Commit werden in die Datei geschrieben, sodass ein Gateway, das anhält, sie nicht verliert.
 
 #### Verbindung einer Quelle festlegen {#set-connection-in-source}
 
@@ -1217,7 +1215,7 @@ Ordner, relativ zum Ordner des Schemas, in die generierte Dateien, der Zustand d
 | Schlüssel | Beschreibung                                                                        | Standard    |
 |--------|-------------------------------------------------------------------------------------|:-----------:|
 | src    | Ordner des Quellcodes.                                                              | `src`       |
-| domain | Ordner innerhalb von `src`, in den `lambdaorm build` das Modell und die Repositories schreibt. | `domain` |
+| domain | Ordner innerhalb von `src`, in den `dgw build` das Modell und die Repositories schreibt. | `domain` |
 | state  | Ordner des ORM-Zustands (Modell jedes Stages, von push angewendete DDL-Skripte und ihr Undo). | `orm_state` |
 | logs   | Ordner der in Dateien geschriebenen Logs, etwa der Historie des Schemas.            | `logs`      |
 
@@ -1251,11 +1249,11 @@ infrastructure:
     maxAttempts: 10
 ```
 
-Die Ereignisse werden mit `orm.outbox` (`pending`, `done`, `failed`, `dispatch`) gelesen und zugestellt; siehe [Änderungen der Daten und Outbox](../usage/DataEvents.md).
+λORM schreibt die Ereignisse in `LambdaOrmOutbox`, in der Transaktion des Schreibvorgangs. Das Rust-Gateway stellt sie noch nicht zu: Sein Abschnitt `outbox` wird mit einer Warnung ignoriert (der Dispatcher gehörte zum Node-Gateway); siehe [Änderungen der Daten und Outbox](../usage/DataEvents.md).
 
 ### Migrationen {#migrations}
 
-Mit `migrations: {}` fügt λORM der Domäne die Entität `LambdaOrmMigrations` hinzu, und jeder `push` zeichnet darin pro Quelle auf, was er getan hat und wie es rückgängig gemacht wird. Diese Historie verwendet `lambdaorm migrate`, um zu einer Version zurückzukehren. Siehe [Migrationen](SchemaSynchronization-Migrations.md).
+Mit `migrations: {}` fügt λORM der Domäne die Entität `LambdaOrmMigrations` hinzu, und jeder `push` zeichnet darin pro Quelle auf, was er getan hat und wie es rückgängig gemacht wird. Diese Historie verwendet `dgw migrate`, um zu einer Version zurückzukehren. Siehe [Migrationen](SchemaSynchronization-Migrations.md).
 
 ```yaml
 infrastructure:
@@ -1278,7 +1276,7 @@ infrastructure:
 
 ### Queue {#queue}
 
-`infrastructure.queue` konfiguriert eine Kafka-Queue. Sie wird nicht von `@lambdaorm/lib` selbst verwendet: Sie wird vom [Data Gateway](../data-gateway/index.md) für Ausführungen über die Queue gelesen und fügt den Ausdrücken die Funktion `queue.send(topic, messages)` hinzu.
+`infrastructure.queue` konfiguriert eine Kafka-Queue, mit ihren Consumern und der Funktion `queue.send(topic, messages)` der Ausdrücke. Sie gehört zum Node-Gateway (data-gateway-node, archiviert): **Das Rust-Gateway hat sie noch nicht**, und seine Ausführungen über die Queue antworten mit `501`.
 
 | Schlüssel | Beschreibung                                                                                 |
 |-----------|----------------------------------------------------------------------------------------------|

@@ -73,6 +73,6 @@ mappings:
 ## Sicherheit {#security}
 
 Wie die Sicht wird auch der Kontext von dem gewählt, der die Bibliothek aufruft; λORM garantiert, dass eine Abfrage ihn
-weder ändern noch umgehen kann. Im [Data Gateway](../data-gateway/index.md) baut das Gateway ihn aus der Identität des
+weder ändern noch umgehen kann. Im [Data Gateway](../index.md) baut das Gateway ihn aus der Identität des
 Aufrufers auf und verwirft jeden `context`, den ein Client sendet: Dort ist er eine Sicherheitsgrenze. Siehe
 [Sichten](Views.md) und [Rollen](Roles.md).
