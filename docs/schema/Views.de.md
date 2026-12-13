@@ -47,7 +47,7 @@ infrastructure:
             - { name: "*", read: true, write: true }
 ```
 
-- `lambdaorm init` und ein `pull`, der ein neues Schema schreibt, schreiben sie so.
+- Ein `pull`, der ein neues Schema schreibt, schreibt sie so.
 - Hat das Schema sie nicht (oder schreibt `- name: default` ohne Rollen), **nimmt** λORM sie beim Laden des Schemas
   **an** oder vervollständigt sie.
 - Eine Abfrage ohne `options.view` oder mit `view: 'default'` verwendet `default.owner`: die ganze Domäne, ohne
@@ -185,35 +185,31 @@ await gateway.execute('Customers', {}, { view: 'crm' })   // ViewError: the view
 
 | Wo | Sicht |
 | --- | --- |
-| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, oder `default.owner` ohne Sicht |
+| Eine Abfrage (`execute`, `stream`, `plan`…), über REST, einen Client oder dgw | `options.view` (`--view` in dgw), unter denen, die die Anmeldedaten verwenden dürfen; ohne sie die erste, die sie haben |
 | Eine Transaktion | die ihrer `options`; was darin läuft, **erbt sie** (wie den Stage und den Kontext) |
 | Ein Skript | die des Skripts, von seinen Abfragen geerbt |
 | Ein Listener | **`default.owner`**, mit dem Stage, dem Kontext und der Transaktion des Satzes, der ihn auslöst: was er schreibt, gehört dem Schema, nicht der Rolle (ein Audit-Listener schreibt `AuditLogs`, auch wenn die Rolle es nicht kann) |
-| Ein Repository | die, die es beim Erzeugen erhält (`new CustomersRepository(stage, orm, 'crm.company')`) |
+| Ein Repository | die seiner Optionen beim Erstellen (`new CustomersRepository(gateway, { view: 'crm.company' })`) |
 
-`orm.metadata`, `model`, `parameters`, `constraints` und `plan` nehmen `options.view`; `orm.state.getSchemaDomain(view)`
-liefert die Domäne der Sicht oder der Rolle, und `lambdaorm build --view` erzeugt das Modell und die Repositories einer
-Sicht oder einer Rolle (`--view crm.company`, oder `--view crm --all-roles` für alle; siehe
-[Rollen](Roles.md#generated-code)). Alle Sichten und Rollen werden beim Laden des Schemas berechnet, nicht bei der
-ersten Verwendung.
+`metadata`, `model`, `parameters`, `constraints` und `plan` nehmen `options.view` entgegen; `dgw build --view`
+generiert das Modell und die Repositories einer Sicht oder einer Rolle (`--view crm.company`, oder `--view crm
+--all-roles` für alle; siehe [Rollen](Roles.md#generated-code)). Alle Sichten und Rollen werden beim Laden des Schemas
+berechnet, nicht beim ersten Gebrauch.
 
-`orm.state.getSchemaViews()` listet die Namen, die eine Abfrage in `options.view` verwenden kann;
-`orm.state.getSchemaViewRoles()` liefert sie nach Sicht: den vollständigen Namen jeder Rolle, den Namen der Sicht bei
-einer Sicht ohne Rollen und die Sicht `default` immer mit `default.owner`.
+Die Sichten, die Anmeldedaten verwenden dürfen, und die, die sie standardmäßig verwenden, liefert das Gateway:
 
-```ts
-orm.state.getSchemaViewRoles()
-// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
-//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```sh
+dgw schema views     # GET /views: the views the credential can use
+dgw whoami           # GET /whoami: its view, its views, stage and roles
 ```
 
 ## Was eine Sicht nicht einschränkt {#what-a-view-does-not-restrict}
 
-- **Wer die Sicht und die Rolle wählt:** in der Bibliothek, wer sie aufruft (er kann `default.owner` verlangen); im
-  Data Gateway das Gateway, aus den Zugangsdaten oder den Claims.
+- **Wer die Sicht und die Rolle wählt:** das [Data Gateway](../index.md), aus den Anmeldedaten oder den Claims: Ein
+  Client kann in `options.view` nur eine von denen verlangen, die seine Anmeldedaten haben.
 - **Die Aktionen einer Sicht ohne Rollen:** `insert`, `update` und `delete` auf ihren Entitäten sind erlaubt. Um sie
   einzuschränken, geben Sie der Sicht [Rollen](Roles.md).
-- **Die Stage-Befehle** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) arbeiten mit dem ganzen Schema: sie
+- **Die Stage-Befehle** (`push`, `pull`, `import`, `export`, `drop`) arbeiten mit dem ganzen Schema: sie
   sind Administration, nicht für jemanden, der eine Sicht verwendet.
 - **Die Zeilen:** eine Sicht sieht alle, es sei denn, ihr [Filter](Context.md) oder der `readExp` ihrer Rolle schränkt
   sie ein.
