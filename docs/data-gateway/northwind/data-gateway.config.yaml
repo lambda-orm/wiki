@@ -6,7 +6,7 @@ orm:
       env: { NORTHWIND_DB: $NORTHWIND_DB }
       authorization:                   # what the gateway adds to the roles of λORM of lambdaORM.yaml (view shop)
         roles:
-          shop.backend: { actions: [ script, queue, stage.import ] }
+          shop.backend: { actions: [ script, stage.import, ddl ] }
 authorization:
   users:                               # each user: its role in the schema (/.<view>.<role>: the root) and its key
     reader:  { roles: [ /.shop.reader ],  keys: [ { name: reader,  value: $READER_KEY } ] }
@@ -24,5 +24,5 @@ transports:
     port: 8081
   webSocket:
     port: 8083
-  management:                          # the API of the IDE (not published: only the IDE reaches it)
+  management:                          # the administration: the IDE and dgw
     port: 9090
