@@ -8,7 +8,7 @@ The schema holds all the configuration the ORM needs. It separates the business 
 - All queries are written against the business model, so they are decoupled from the physical model of the data.
 - In the infrastructure, everything needed to store and read the data in the different sources (databases) is defined.
 
-The schema can be written in a YAML or JSON file (usually `lambdaORM.yaml`), or passed as an object when the ORM is initialized.
+The schema can be written in a YAML or JSON file (usually `lambdaORM.yaml`); the gateway loads it from its workspace.
 
 Its sources can be databases (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) and REST APIs, mixed in the same stage.
 

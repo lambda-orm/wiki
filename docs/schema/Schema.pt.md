@@ -8,7 +8,7 @@ O esquema contém toda a configuração de que o ORM precisa. Ele separa o model
 - Todas as consultas são escritas sobre o modelo de negócio, de modo que ficam desacopladas do modelo físico dos dados.
 - Na infraestrutura, define-se tudo o que é necessário para armazenar e ler os dados nas diferentes fontes (bancos de dados).
 
-O esquema pode ser escrito em um arquivo YAML ou JSON (normalmente `lambdaORM.yaml`), ou passado como um objeto quando o ORM é inicializado.
+O esquema pode ser escrito em um arquivo YAML ou JSON (normalmente `lambdaORM.yaml`); o gateway o carrega do seu workspace.
 
 Suas fontes podem ser bancos de dados (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) e APIs REST, combinados no mesmo stage.
 

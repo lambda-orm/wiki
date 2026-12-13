@@ -63,7 +63,8 @@ nenhuma chave para eles no esquema.
 
 ## No gateway {#the-sdk}
 
-O λORM é executado dentro do [Data Gateway](../index.md), que traz o OpenTelemetry embutido: não há nada para
-instalar. Os seus spans são filhos do span da requisição (`POST /{schema}/execute`, uma mensagem de WebSocket, uma
-chamada de MCP), as suas métricas estão no `/metrics` do gateway e vão por OTLP, e valem as variáveis `OTEL_*` do
-processo do gateway. Veja [Operações](../data-gateway/Operations.md#opentelemetry).
+O λORM é executado dentro do [Data Gateway](../index.md), com o OpenTelemetry embutido: não há nada para instalar. O
+que a `observability` do esquema configura é exportado pelo processo do gateway (OTLP por `http/protobuf`, `http/json`
+ou `grpc`), e valem as variáveis `OTEL_*` desse processo. Os sinais próprios do gateway ainda estão pendentes no gateway
+em Rust: o seu `/metrics` ainda não serve as métricas do Prometheus, e as suas requisições não têm spans próprios. Veja
+[Operações](../data-gateway/Operations.md#opentelemetry).

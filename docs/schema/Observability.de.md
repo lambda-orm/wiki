@@ -63,7 +63,8 @@ Schema gibt es keinen Schlüssel dafür.
 
 ## Im Gateway {#the-sdk}
 
-λORM läuft im [Data Gateway](../index.md), das OpenTelemetry eingebaut hat: Es muss nichts installiert werden. Seine
-Spans sind Kinder des Spans der Anfrage (`POST /{schema}/execute`, eine WebSocket-Nachricht, ein MCP-Aufruf), seine
-Metriken stehen im `/metrics` des Gateways und gehen per OTLP, und es gelten die `OTEL_*`-Variablen des Prozesses des
-Gateways. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).
+λORM läuft im [Data Gateway](../index.md), mit eingebautem OpenTelemetry: Es muss nichts installiert werden. Was die
+`observability` des Schemas konfiguriert, exportiert der Prozess des Gateways (OTLP über `http/protobuf`, `http/json`
+oder `grpc`), und es gelten die `OTEL_*`-Variablen dieses Prozesses. Die eigenen Signale des Gateways stehen im
+Rust-Gateway noch aus: Sein `/metrics` liefert die Metriken für Prometheus noch nicht, und seine Anfragen haben noch
+keine eigenen Spans. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).

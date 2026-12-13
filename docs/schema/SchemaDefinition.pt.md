@@ -9,7 +9,7 @@ O esquema contém toda a configuração de que o ORM precisa. Ele separa o model
 - Todas as consultas são escritas sobre o modelo de negócio, de modo que ficam desacopladas do modelo físico dos dados.
 - Na infraestrutura, define-se tudo o que é necessário para armazenar e ler os dados nas diferentes fontes.
 
-O esquema pode ser escrito em um arquivo YAML ou JSON, ou passado como um objeto quando o ORM é inicializado (veja [Uso do esquema](Schema-Use.md)).
+O esquema pode ser escrito em um arquivo YAML ou JSON; o gateway o carrega do seu workspace (veja [Uso do esquema](Schema-Use.md)).
 
 Todas as expressões usadas para definir condições e ações são avaliadas pelo mecanismo de expressões [3xpr](https://www.npmjs.com/package/3xpr) (veja [Expressões no esquema](SchemaDefinition-Expressions.md)), e qualquer valor pode vir de uma variável de ambiente (veja [Variáveis de ambiente](SchemaDefinition-EnvironmentVariables.md)).
 

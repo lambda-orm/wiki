@@ -62,7 +62,8 @@ is no key for them in the schema.
 
 ## In the gateway {#the-sdk}
 
-λORM runs inside the [Data Gateway](../index.md), which has OpenTelemetry built in: there is nothing to install. Its
-spans are children of the span of the request (`POST /{schema}/execute`, a WebSocket message, an MCP call), its
-metrics are in the `/metrics` of the gateway and go by OTLP, and the `OTEL_*` variables of the gateway's process
-apply. See [Operations](../data-gateway/Operations.md#opentelemetry).
+λORM runs inside the [Data Gateway](../index.md), with OpenTelemetry built in: there is nothing to install. What the
+`observability` of the schema configures is exported by the process of the gateway (OTLP by `http/protobuf`,
+`http/json` or `grpc`), and the `OTEL_*` variables of that process apply. The gateway's own signals are still pending
+in the Rust gateway: its `/metrics` doesn't serve the metrics of Prometheus yet, and its requests have no spans of
+their own. See [Operations](../data-gateway/Operations.md#opentelemetry).

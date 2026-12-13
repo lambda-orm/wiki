@@ -9,7 +9,7 @@ The schema holds all the configuration the ORM needs. It separates the business 
 - All queries are written against the business model, so they are decoupled from the physical model of the data.
 - In the infrastructure, everything needed to store and read the data in the different sources is defined.
 
-The schema can be written in a YAML or JSON file, or passed as an object when the ORM is initialized (see [Schema Use](Schema-Use.md)).
+The schema can be written in a YAML or JSON file; the gateway loads it from its workspace (see [Schema Use](Schema-Use.md)).
 
 All the expressions used to define conditions and actions are evaluated by the expression engine [3xpr](https://www.npmjs.com/package/3xpr) (see [Expressions on Schema](SchemaDefinition-Expressions.md)), and any value can come from an environment variable (see [Environment Variables](SchemaDefinition-EnvironmentVariables.md)).
 

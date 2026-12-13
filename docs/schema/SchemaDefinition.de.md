@@ -9,7 +9,7 @@ Das Schema enthält die gesamte Konfiguration, die das ORM benötigt. Es trennt 
 - Alle Abfragen werden gegen das Geschäftsmodell geschrieben und sind daher vom physischen Datenmodell entkoppelt.
 - In der Infrastruktur wird alles definiert, was nötig ist, um die Daten in den verschiedenen Quellen zu speichern und zu lesen.
 
-Das Schema kann in einer YAML- oder JSON-Datei geschrieben oder bei der Initialisierung des ORM als Objekt übergeben werden (siehe [Verwendung des Schemas](Schema-Use.md)).
+Das Schema kann in einer YAML- oder JSON-Datei geschrieben werden; das Gateway lädt es aus seinem Workspace (siehe [Verwendung des Schemas](Schema-Use.md)).
 
 Alle Ausdrücke, mit denen Bedingungen und Aktionen definiert werden, werden von der Expression-Engine [3xpr](https://www.npmjs.com/package/3xpr) ausgewertet (siehe [Ausdrücke im Schema](SchemaDefinition-Expressions.md)), und jeder Wert kann aus einer Umgebungsvariablen stammen (siehe [Umgebungsvariablen](SchemaDefinition-EnvironmentVariables.md)).
 
