@@ -1,214 +1,252 @@
 # Clients
 
-A Data Gateway is plain HTTP, WebSocket and MCP: any language can call it. This page lists the clients made for it:
-the Node, Go, Rust, C# and Java clients, [`dgw`](Cli.md) (its command line, for terminals, scripts and pipelines), a
-generated client from its OpenAPI document, and an AI agent through MCP. Where to get each one: [Downloads](../Downloads.md#clients).
+A Data Gateway is plain HTTP, WebSocket and MCP: any language can call it. Its clients give the same API in each
+language: [`dgw`](Cli.md), its command line, and the clients of [Node.js](Node.md), [Java](Java.md) (also for Kotlin,
+and its JPA providers), [C#](CSharp.md), [Python](Python.md), [Go](Go.md) and [Rust](Rust.md). They take the place of
+the Node library `@lambdaorm/lib`, its client `@lambdaorm/client` and its command line `lambdaorm`, which are
+deprecated.
 
-## Step by step {#step-by-step}
+| Client | Package | Install | Version | Page | Labs |
+| --- | --- | --- | --- | --- | --- |
+| dgw | [`packages/cli`](https://github.com/lambda-orm/data-gateway/tree/main/packages/cli) (Go) | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest`, or a [binary](../Downloads.md#dgw) | 0.6.0 | [dgw](Cli.md) | [cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli) |
+| Node.js | npm [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | `npm install @lambdaorm/data-gateway-client-node` | 0.10.0 | [Node.js](Node.md) | [node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node) |
+| Java, Kotlin | Maven [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")` | 0.8.0 | [Java](Java.md) | [java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java), [kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin) |
+| JPA | Maven `io.github.lambda-orm:data-gateway-jpa-3.1`, `-3.2`, `data-gateway-jpa-spring-boot-3-starter`, `-4-starter` | `implementation("io.github.lambda-orm:data-gateway-jpa-3.2:0.2.1")` | 0.2.1 | [Java: JPA](Java.md#jpa) | [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa), [21-spring-data-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa) |
+| C# | NuGet [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | `dotnet add package LambdaOrm.DataGateway.Client` | 0.8.0 | [C#](CSharp.md) | [csharp](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp) |
+| Python | PyPI [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) | `pip install lambdaorm-data-gateway-client` | 0.3.0 | [Python](Python.md) | [python](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python) |
+| Go | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | `go get github.com/lambda-orm/data-gateway/packages/client-go` | 0.11.0 | [Go](Go.md) | [go](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go) |
+| Rust | crates.io [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | `cargo add lambdaorm-data-gateway-client` | 0.8.0 | [Rust](Rust.md) | [rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust) |
 
-The clients (Node, Go, Rust, C# and Java) are used the same way: a **connection string** says where the gateway is and by which
-transport, a **credential** says who calls, and every operation answers what the gateway answers or an error with a
-`code` that is the same on every transport. These steps use the gateway of [Getting started](../data-gateway/GettingStarted.md)
-(Northwind, its steps 1 to 3: `docker compose up -d` and the data imported):
+Where to download each one: [Downloads](../Downloads.md#clients). All the labs: [Labs](../labs/index.md).
 
-| Transport | Connection string | |
-| --- | --- | --- |
-| REST | `http://localhost:8080/` | the default choice |
-| WebSocket | `ws://localhost:8083/` | one connection for every operation; subscriptions and notifications |
-| MCP | `mcp+http://localhost:8081/` | when only the port of MCP is open |
+## What every client offers {#what}
 
-The path after the port is the **route of the schema**: `/` there, because that example serves a single schema at the
-root; in a gateway with several, `http://gateway:8080/iot/v1`. The credentials are the keys of its users: `reader-demo-key`
-(its role reads) and `backend-demo-key` (writes too).
+The same operations, with the names of each language, and the same results:
 
-Each one step by step, in its own page: [Node](Node.md), [Go](Go.md), [Rust](Rust.md),
-[C#](CSharp.md) and [Java](Java.md).
+- **One API, every transport.** The scheme of the connection string chooses the transport; the code doesn't change.
+- **Queries**: `execute` runs a query of λORM, its values apart, as variables of its data; scripts (several writes in
+  one transaction), named queries (the queries of the projects of the schema), and the plan, metadata, model,
+  parameters and constraints of a query.
+- **Repositories**: one per entity, with the methods of λORM (`insert`, `update`, `delete`, `list`, `first`,
+  `query()`…). [`dgw build`](Cli.md#build) writes the model and the repositories of a schema for each language.
+- **Typed queries**: queries written with the metamodel of the entities that `dgw build` writes, checked by the
+  compiler (Java, Kotlin, C#, Go, Rust) or written with the operators of the language (Python); in Node, lambdas typed
+  by the model. Their values go to the data, never into the text.
+- **Interactive transactions** (gateway ≥ 9.6): a transaction open across calls, whose queries see what it wrote.
+- **Streams**: a read whose rows come a batch at a time, never the whole result in memory.
+- **The schema, the stages and the gateway**: entities, enums, sources, mappings, stages, views, search, describe,
+  export and import of a stage, version, health, ping, the schemas of the gateway, `whoami`.
+- **The admin client**: the `management` port (workspaces, the `lambdaORM.yaml`, the commands of λORM as jobs, the
+  code of a schema), over REST or over the MCP of management.
+- **The same errors**: a `code` that is the same on every transport and in every client.
+- **The credential** in the options or in the environment, never in the URL: `DATA_GATEWAY_URL`,
+  `DATA_GATEWAY_API_KEY`, `DATA_GATEWAY_TOKEN`, `DATA_GATEWAY_USER` and `DATA_GATEWAY_PASSWORD`. A token can be a
+  function, asked on every request (one of an identity provider, refreshed).
+
+## The connection string {#connection}
+
+| Connection string | Transport |
+| --- | --- |
+| `http://host:8080/northwind`, `https://…` | REST |
+| `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 over WebSocket |
+| `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP |
+| `mcp+sse://…`, `mcp+ws://…` | MCP HTTP+SSE and MCP over WebSocket: of the Node gateway, not served by the gateway in Rust |
+
+The path after the port is the **route of the schema** (`iot/v1` in a gateway with several, `/` when it serves one at
+its root). The URL can carry `?timeout=<ms>` and `?stage=<stage>`; a credential in it is an error. The examples of
+these pages use the gateway of [Getting started](../data-gateway/GettingStarted.md): REST on 8080, MCP on 8081,
+WebSocket on 8083, and the keys `reader-demo-key` (reads) and `backend-demo-key` (writes too).
+
+What the gateway in Rust (9.x) doesn't do yet answers 501, and the clients give it as an error: the subscriptions to
+the changes of the data (`subscribe`) and the notifications (`on`, `listen`), the queued queries (`executeQueued`), the
+approvals and the files.
 
 ### The options of a query {#options}
 
-Since the clients 0.2.0 (Go, Rust, C# and Java; in Node, the `QueryOptions` of `@lambdaorm/base` 4.1.0) the options
-of a query have `includeNull` and `includeEmpty`: since the gateway 6.0.0 (λORM 5) a read doesn't answer the
-properties whose value is `null`, `""` or `[]`, and they keep them ([REST](../data-gateway/Rest.md#execute)). The other options are
-those of the gateway too: `view` and `stage`, [the role and the stage](../data-gateway/Security.md#choice) the user works with, and
-`context`, only the [keys the schema lets the client choose](../data-gateway/Security.md#context).
+The options of a query are those of the gateway: `stage` and `view` ([the role and the stage](../data-gateway/Security.md#choice)
+the user works with), `context` (only the [keys the schema lets the client choose](../data-gateway/Security.md#context)),
+`batchSize` for a stream, and `includeNull` and `includeEmpty`: a read doesn't answer the properties whose value is
+`null`, `""` or `[]`, and they keep them ([REST](../data-gateway/Rest.md#execute)).
 
 | Client | A read that keeps the `null` |
 | --- | --- |
 | Node | `await gw.execute(query, data, { includeNull: true })` |
+| Java | `gw.execute(query, data, new QueryOptions().includeNull(true))` |
+| C# | `await gw.ExecuteAsync(query, data, new QueryOptions { IncludeNull = true })` |
+| Python | `gw.execute(query, data, QueryOptions(include_null=True))` |
 | Go | `gw.Execute(ctx, query, data, &gateway.QueryOptions{IncludeNull: true})` |
 | Rust | `gw.execute(query, data, Some(&QueryOptions { include_null: Some(true), ..Default::default() })).await?` |
-| C# | `await gw.ExecuteAsync(query, data, new QueryOptions { IncludeNull = true })` |
-| Java | `gw.execute(query, data, new QueryOptions().includeNull(true))` |
+| dgw | `dgw x <query> --include-null` |
 
-### The gateway, its schemas, its types and its files {#gateway-files}
-
-Since the clients 0.4.0 (Node 0.5.0) they also have what the gateway 8 serves besides the queries:
+### The gateway, its schemas and its types {#gateway-files}
 
 | Operation | What it answers | Transports |
 | --- | --- | --- |
 | **ping** | `{ message: "pong", time }`: the gateway answers, without checking the schema | all (on MCP, MCP's own `ping`) |
-| **schemas** | the schemas of the gateway and their state (`path`, `status`, `since`, `restarts`, and why when it is not ready), on a connection to its root (`http://localhost:8080`, without the route of a schema) | REST, WebSocket |
-| **typings** | the TypeScript declarations of the domain of the schema, as text ([REST](../data-gateway/Rest.md)) | REST, WebSocket |
-| **files** | the properties that keep files ([Files](../data-gateway/Rest.md#files)): `list`, `upload` (a URL signed by the gateway to `PUT` the bytes of a file, with its `key`) and `url` (a signed URL to read one by its key) | REST, WebSocket |
+| **schemas** | the schemas of the gateway and their state, on a connection to its root (`http://localhost:8080`, without the route of a schema) | REST, WebSocket |
+| **typings** | the TypeScript declarations of the domain of the schema, as text | all (WebSocket and MCP with a gateway ≥ 9.6) |
+| **whoami** | the credential, its roles and its permissions | all (WebSocket and MCP with a gateway ≥ 9.6) |
+| **files** | the properties that keep files, and signed URLs to upload and read them | REST, WebSocket of the Node gateway (501 in the gateway in Rust) |
 
-On MCP, schemas, typings and files fail with the code `unsupported`; a type of file the property doesn't take
-(`FileTypeError`, 415) is the code `invalid`.
-
-| Client | ping | schemas | typings | files |
-| --- | --- | --- | --- | --- |
-| Node | `gw.general.ping()` | `gw.general.schemas()` | `gw.schema.typings()` | `gw.files.list()`, `.upload(entity, property, { name, type, size })`, `.url(entity, property, key)` |
-| Go | `gw.General.Ping(ctx)` | `gw.General.Schemas(ctx)` | `gw.Schema.Typings(ctx)` | `gw.Files.List(ctx)`, `.Upload(ctx, entity, property, gateway.FileUploadRequest{…})`, `.URL(ctx, entity, property, key)` |
-| Rust | `gw.general().ping().await?` | `gw.general().schemas().await?` | `gw.schema().typings().await?` | `gw.files().list()`, `.upload(entity, property, &FileUploadRequest { name, kind, size })`, `.url(entity, property, key)` |
-| C# | `await gw.General.PingAsync()` | `await gw.General.SchemasAsync()` | `await gw.Schema.TypingsAsync()` | `gw.Files.ListAsync()`, `.UploadAsync(entity, property, new FileUploadRequest { Name, Type, Size })`, `.UrlAsync(entity, property, key)` |
-| Java | `gw.general().ping()` | `gw.general().schemas()` | `gw.schema().typings()` | `gw.files().list()`, `.upload(entity, property, new FileUploadRequest(name, type, size))`, `.url(entity, property, key)` |
-| dgw | `dgw ping` | `dgw schemas` | `dgw schema typings > model.d.ts` | `dgw files list`, `dgw files upload <entity> <property> <file>` (it also sends the bytes), `dgw files url <entity> <property> <key>` |
-
-An upload is two steps: the client asks the gateway for the URL (it checks the type and the size of the file against
-the storage of the property), then sends the bytes to the storage with a `PUT` to that URL, and the `key` it answered
-is what the property keeps:
-
-```ts
-const file = await readFile('chai.png')
-const upload = await gw.files.upload('Products', 'photo', { name: 'chai.png', type: 'image/png', size: file.length })
-await fetch(upload.url, { method: upload.method, body: file, headers: { 'Content-Type': 'image/png', ...upload.headers } })
-await gw.execute('Products.update(p => ({ photo: key })).filter(p => p.id == id)', { key: upload.key, id: 1 })
-```
+| Client | ping | schemas | typings |
+| --- | --- | --- | --- |
+| Node | `gw.general.ping()` | `gw.general.schemas()` | `gw.schema.typings()` |
+| Java | `gw.general().ping()` | `gw.general().schemas()` | `gw.schema().typings()` |
+| C# | `await gw.General.PingAsync()` | `await gw.General.SchemasAsync()` | `await gw.Schema.TypingsAsync()` |
+| Python | `gw.general.ping()` | `gw.general.schemas()` | `gw.schema.typings()` |
+| Go | `gw.General.Ping(ctx)` | `gw.General.Schemas(ctx)` | `gw.Schema.Typings(ctx)` |
+| Rust | `gw.general().ping().await?` | `gw.general().schemas().await?` | `gw.schema().typings().await?` |
+| dgw | `dgw ping` | `dgw schemas` | `dgw schema typings > model.d.ts` |
 
 ### Reading in streaming {#stream}
 
-Since the clients 0.5.0 (Node 0.6.0; `dgw` 0.2.0) a read can come in streaming, from a gateway 8.2 or later: its
-rows a batch at a time as the gateway reads them, never the whole result in memory on either side. It is on REST
-([`POST /execute` with `Accept: application/x-ndjson`](../data-gateway/Rest.md#streaming)) and WebSocket ([`query.stream`](../data-gateway/WebSocket.md#streaming)); on MCP it fails with the code
-`unsupported`. The rows of each batch are an option of the query, `batchSize` (1 to 10 000). Stopping before the end
-(leaving the loop, closing the stream) stops the read in the gateway. Only reads: a write, or a query across
-sources, fails with the code `invalid`; an error after the first rows comes in the loop, with the same code as a
-query's, and a stream cut before its end is the code `transport`.
+A read can come in streaming: its rows a batch at a time as the gateway reads them, never the whole result in memory
+on either side. It is on REST ([`POST /execute` with `Accept: application/x-ndjson`](../data-gateway/Rest.md#streaming))
+and WebSocket ([`query.stream`](../data-gateway/WebSocket.md#streaming)); on MCP it fails with the code `unsupported`.
+The rows of each batch are the option `batchSize` (1 to 10 000). Stopping before the end (leaving the loop, closing the
+stream) stops the read in the gateway. Only reads: a write fails with the code `invalid`; an error after the first rows
+comes in the loop, and a stream cut before its end is the code `transport`.
 
 | Client | A read in streaming |
 | --- | --- |
 | Node | `for await (const row of gw.stream(query, data, { batchSize: 500 }))`; `gw.streamBatches(…)` a batch at a time |
-| Go | `s, err := gw.Stream(ctx, query, data, &gateway.QueryOptions{BatchSize: 500})`, `for s.Next() { s.Decode(&rows) }`, `s.Err()`, `s.Close()` |
-| Rust | `let mut s = gw.stream(query, data, Some(&options)).await?`, `while let Some(rows) = s.next_batch_as::<T>().await? { … }` |
-| C# | `await foreach (var row in gw.StreamAsync<T>(query, data, new QueryOptions { BatchSize = 500 }))`; `StreamBatchesAsync` a batch at a time |
 | Java | `try (RowStream s = gw.stream(query, data, new QueryOptions().batchSize(500)))`, `s.nextBatch(T.class)` until `null` |
+| C# | `await foreach (var row in gw.StreamAsync<T>(query, data, new QueryOptions { BatchSize = 500 }))` |
+| Python | `with gw.stream(query, data, QueryOptions(batch_size=500)) as s:`, `for batch in s:` (or `s.rows()`) |
+| Go | `s, err := gw.Stream(ctx, query, data, &gateway.QueryOptions{BatchSize: 500})`, `for s.Next() { s.Decode(&rows) }` |
+| Rust | `let mut s = gw.stream(query, data, Some(&options)).await?`, `while let Some(rows) = s.next_batch_as::<T>().await? { … }` |
 | dgw | `dgw stream <query> --batch-size 500 > rows.ndjson` ([dgw](Cli.md#stream)) |
 
-Since the clients 0.5.0 the REST of Rust, C# and Java also asks for its answers compressed (`Accept-Encoding`): a
-large result of a gateway with `server.compression` (8.2) travels several times smaller.
+## Transactions {#transactions}
 
-## Node: @lambdaorm/data-gateway-client-node {#node}
+Two ways to write several things, all or nothing:
 
-[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) is the
-Node client: one API over every data transport of the gateway, chosen by the scheme of the connection string
-(`http://` REST, `ws://` WebSocket, `mcp+http://` MCP Streamable HTTP, `mcp+sse://` the older MCP HTTP+SSE, `mcp+ws://`
-MCP over WebSocket), and the same error code on all of them. It passes the conformance suite of the gateway on each
-one. It needs Node 22 or later.
+- **A script** of λORM: the gateway runs it in one transaction (`scripts.enabled` in its configuration). One call.
+- **An interactive transaction** (gateway ≥ 9.6, `transactions.enabled` and the action `transaction` for the role):
+  it stays open across calls, and its queries see what it wrote. Committed when the work ends, rolled back when it
+  fails. Over REST, WebSocket and MCP ([Transaction](../usage/Transaction.md)).
 
-Step by step: [the Node client](Node.md).
+| Client | A script | An interactive transaction |
+| --- | --- | --- |
+| Node | `await gw.executeScript(script, data)` | `await gw.transaction(async tx => { await tx.execute(q, data) })`; `gw.begin()` |
+| Java | `gw.executeScript(script, data, null)` | `try (Transaction tx = gw.begin(null)) { tx.execute(q, data); tx.commit(); }` |
+| C# | `await gw.ExecuteScriptAsync(script, data)` | `await gw.TransactionAsync(async tx => await tx.ExecuteAsync(q, data))`; `BeginAsync()` |
+| Python | `gw.execute_script(script, data)` | `with gw.begin() as tx: tx.execute(q, data)`; `gw.transaction(work)` |
+| Go | `gw.ExecuteScript(ctx, script, data, nil)` | `gw.Transaction(ctx, nil, func(tx *gateway.Transaction) error { … })`; `gw.Begin` |
+| Rust | `gw.execute_script(script, data, None).await?` | `gw.transaction(None, \|tx\| async move { … }).await?`; `gw.begin(None)` |
+| dgw | `dgw script @script.txt` | — |
 
-It replaces `@lambdaorm/client`, the earlier Node client with the interface of the library, which is deprecated (its
-last version is 1.0.4). The [CLI](Cli.md) no longer runs on a gateway: its REST mode (`-u <url>`) was removed
-in @lambdaorm/cli 3.0.0.
+## Typed queries {#typed}
 
-## Go: github.com/lambda-orm/data-gateway-client-go {#go}
+| Client | A typed query | The metamodel |
+| --- | --- | --- |
+| Node | `products.query().filter(p => p.price > minPrice)` (lambdas typed by the model) | `model.ts` of `dgw build` |
+| Java, Kotlin | `products.query(QProduct::new).filter(p -> p.price.gt(minPrice))` | `QProduct.java` of `dgw build -l java` |
+| C# | `products.Query(p => new QProduct(p)).Filter(p => p.Price > minPrice)` | `Metamodel.cs` of `dgw build -l csharp` |
+| Python | `query(Products).filter(Products.price > var("min"))` | `model.py` of `dgw build -l python` |
+| Go | `gateway.Typed(products.Repository, domain.NewQProduct).Filter(…)` | `metamodel.go` of `dgw build -l go` |
+| Rust | `Products::filter(Products::PRICE.gt(var("min")))` | `model.rs` of `dgw build -l rust` |
 
-[`github.com/lambda-orm/data-gateway-client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway-client-go)
-(package `gateway`) is the same client in Go: the same connection strings, the same five transports, the same
-operations and the same error codes, and it passes the same conformance suite. It needs Go 1.22 or later; its only
-dependency is [`github.com/coder/websocket`](https://github.com/coder/websocket).
+They write the same text of λORM as a query written by hand: [Typed queries](../usage/TypedQueries.md).
 
-Step by step: [the Go client](Go.md).
+## The admin client {#admin}
 
-## Rust: lambdaorm-data-gateway-client {#rust}
+Each client has a client of the `management` port of the gateway (`http(s)://host:port[/basePath]`): the API that
+`dgw` and the IDE use ([Administration](../data-gateway/Admin.md)). It opens a session (`login` with a user and its
+password, an API key or a token), and then: the workspaces and their `lambdaORM.yaml` (read, write, patch, validate,
+references, variables), the commands of λORM on a stage as jobs (`push`, `pull`, `fetch`, `import`, `export`,
+`introspect`…, with their preview), the code of a schema (`build`) and the structure of its databases.
 
-[`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) (crate `lambdaorm_gateway`)
-is the same client in Rust, `async` on tokio: the same connection strings, transports, operations and error codes, and
-the same conformance suite. It needs Rust 1.80 or later.
+It goes over the REST API of `/admin` by default, or over the **MCP of management** (`POST {basePath}/admin/mcp`,
+gateway ≥ 9.6): each method calls its tool (`admin_me`, `admin_schema_get`, `admin_command_run`…) and answers the same
+as over REST. The session is always opened over REST. `tools()` lists the tools and `callTool(name, args)` calls any of
+them. The tools that write (`admin_schema_put`, `admin_command_run`, `admin_variables_set`…) exist only when the
+gateway has `mcp.adminWrites: true`, off by default: without it they fail with the code `forbidden`.
 
-Step by step: [the Rust client](Rust.md).
+| Client | Over the MCP of management |
+| --- | --- |
+| Node | `createAdmin(url, { transport: 'mcp' })` |
+| Java | `new AdminClient(url, AdminTransport.MCP)` |
+| C# | `new AdminClient(url, new AdminOptions { Transport = AdminTransport.Mcp })` |
+| Python | `AdminClient(url, transport="mcp")` |
+| Go | `admin.New(url, admin.WithTransport(admin.MCP))` |
+| Rust | `AdminClient::new(url)?.with_transport(AdminTransport::Mcp)` |
 
-## C#: LambdaOrm.DataGateway.Client {#csharp}
+## Errors {#errors}
 
-[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) is the same client in
-C#, `async` with `Task`: the same connection strings, transports, operations and error codes, and the same conformance
-suite. It needs .NET 8 or later and has no dependencies.
+Every operation that fails gives an error with a `code` that is the same on every transport and in every client (in
+upper case in Java and Python, `ErrorCode.UNIQUE`; in Pascal case in C# and Rust, `ErrorCode.Unique`):
 
-Step by step: [the C# client](CSharp.md).
+| Code | When |
+| --- | --- |
+| `invalid` | 400, 415 or 422: the query, the model or a value is wrong |
+| `unauthorized` | 401: no credential, or a wrong one |
+| `forbidden` | 403: the credential lacks the permission |
+| `not_found` | 404: a name the schema doesn't have |
+| `unique`, `foreign_key`, `conflict` | 409: a unique key, a foreign key, any other conflict |
+| `timeout` | 408 or 504, or the timeout of the connection ran out |
+| `too_large`, `rate_limited`, `unavailable`, `internal` | 413, 429, 503 (the schema is not ready), any other status |
+| `truncated` | MCP: the list was cut at `mcp.maxRows` |
+| `unsupported` | the operation is not on that transport |
+| `transport` | the connection failed |
 
-## Java: io.github.lambda-orm:data-gateway-client {#java}
+The error also has the name the gateway gave it, its HTTP status, the code of the database and, for a failure of the
+database, its `category` (`unique`, `foreign_key`, `not_null`, `check`, `lock_timeout`, `deadlock`, `serialization`,
+`query_timeout`, the same for every dialect) and the `entity` and `action` of the sentence that failed. For a name that
+doesn't exist, the closest ones (`suggestions`).
 
-[`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client)
-is the same client in Java, on `java.net.http` and Jackson: the same connection strings, transports, operations and
-error codes, and the same conformance suite. It needs Java 17 or later.
+## The conformance suite {#conformance}
 
-Step by step: [the Java client](Java.md).
-
-## dgw: the command line {#dgw}
-
-[`dgw`](Cli.md) is the command line of the gateway, built on the Go client: one static binary for Linux, macOS and
-Windows ([Downloads](../Downloads.md#dgw)), with the same connection strings and error codes, its credential in the
-environment (`DATA_GATEWAY_URL`, `DATA_GATEWAY_API_KEY`, `DATA_GATEWAY_TOKEN`) or in a profile, and its output as JSON,
-YAML, a table, NDJSON or values for the shell. It passes the same conformance suite, each operation run as its command.
-
-```sh
-dgw x 'Products.filter(p => p.price > min).map(p => [p.name, p.price])' --var min=100 -o raw
-```
-
-Step by step: [the command line](Cli.md).
+Every client passes the same suite,
+[`packages/conformance`](https://github.com/lambda-orm/data-gateway/tree/main/packages/conformance) of the repository
+of the gateway, against a real gateway with Postgres and Northwind: each case (queries, writes, errors, the schema,
+JWT and basic credentials, views and roles, named queries, streams, transactions…) runs on each transport, and the
+same query must give the same result, and the same error the same code, whichever the client and the transport. `dgw`
+runs it too, each operation as its command. It is what keeps the clients one API.
 
 ## Side by side {#side-by-side}
 
-| | Node | Go |
-| --- | --- | --- |
-| Connect | `const gw = await connect(url, { apiKey })` | `gw, err := gateway.Connect(ctx, url, gateway.WithAPIKey(key))` |
-| A query | `await gw.execute<Product[]>(query, data)` | `gateway.ExecuteInto[[]Product](ctx, gw, query, data, nil)` |
-| A script | `await gw.executeScript(script, data)` | `gw.ExecuteScript(ctx, script, data, nil)` |
-| A named query | `await gw.query(name, data)` | `gw.Query(ctx, name, data, nil)` |
-| A read in streaming | `for await (const row of gw.stream(query, data))` | `s, err := gw.Stream(ctx, query, data, nil)`, `for s.Next() { s.Decode(&rows) }` |
-| The schema | `await gw.schema.search(text)` | `gw.Schema.Search(ctx, text)` |
-| An error | `error instanceof GatewayError && error.code === 'unique'` | `gateway.IsCode(err, gateway.CodeUnique)` |
-| Changes of the data (`ws://`) | `await gw.subscribe({ entity }, listener)` | `gw.Subscribe(ctx, gateway.SubscribeTarget{Entity: …}, listener)` |
-| Close | `await gw.close()` | `gw.Close()` |
+| | Node | Python | Go |
+| --- | --- | --- | --- |
+| Connect | `const gw = await connect(url, { apiKey })` | `gw = connect(url, api_key=key)` | `gw, err := gateway.Connect(ctx, url, gateway.WithAPIKey(key))` |
+| A query | `await gw.execute<Product[]>(query, data)` | `gw.execute(query, data, factory=Product.from_json)` | `gateway.ExecuteInto[[]Product](ctx, gw, query, data, nil)` |
+| A named query | `await gw.query(name, data)` | `gw.query(name, data)` | `gw.Query(ctx, name, data, nil)` |
+| The schema | `await gw.schema.search(text)` | `gw.schema.search(text)` | `gw.Schema.Search(ctx, text)` |
+| An error | `error instanceof GatewayError && error.code === 'unique'` | `except GatewayError as e: e.code is ErrorCode.UNIQUE` | `gateway.IsCode(err, gateway.CodeUnique)` |
+| Close | `await gw.close()` | `gw.close()` (`with connect(…)`) | `gw.Close()` |
 
 | | Rust | C# | Java |
 | --- | --- | --- | --- |
 | Connect | `Client::connect(url, Options::new().api_key(key)).await?` | `await GatewayClient.ConnectAsync(url, new() { ApiKey = key })` | `GatewayClient.connect(url, GatewayOptions.builder().apiKey(key).build())` |
 | A query | `gw.execute_as::<Vec<Product>>(query, data, None).await?` | `await gw.ExecuteAsync<List<Product>>(query, data)` | `gw.execute(query, data, null, new TypeReference<List<Product>>() {})` |
-| A script | `gw.execute_script(script, data, None).await?` | `await gw.ExecuteScriptAsync(script, data)` | `gw.executeScript(script, data, null)` |
 | A named query | `gw.query(name, data, None).await?` | `await gw.QueryAsync(name, data)` | `gw.query(name, data, null)` |
-| A read in streaming | `gw.stream(query, data, None).await?`, `next_batch_as::<T>()` | `await foreach (var row in gw.StreamAsync<T>(query, data))` | `gw.stream(query, data, null)`, `nextBatch(type)` |
 | The schema | `gw.schema().search(text).await?` | `await gw.Schema.SearchAsync(text)` | `gw.schema().search(text)` |
 | An error | `e.is(ErrorCode::Unique)` | `catch (GatewayException e) when (e.Code == ErrorCode.Unique)` | `e.is(ErrorCode.UNIQUE)` |
-| Changes of the data (`ws://`) | `gw.subscribe(SubscribeTarget::Entity(…), listener).await?` | `await gw.SubscribeAsync(new SubscribeTarget { Entity = … }, listener)` | `gw.subscribe(SubscribeTarget.entity(…), listener)` |
 | Close | `gw.close().await` | `await gw.DisposeAsync()` (`await using`) | `gw.close()` (`try (…)`) |
 
-The `name` of a named query is the one its signature says, `[namespace.]name` ([named queries](../data-gateway/Rest.md#named-queries),
-8.0.0): `gw.query("Northwind.customersOf", { country: "Germany" })`, the same in every client.
+The name of a named query is `[namespace.]name` ([named queries](../data-gateway/Rest.md#named-queries)):
+`gw.query("Northwind.customersOf", { country: "Germany" })`, the same in every client.
 
-## Other languages
+## Other languages {#other}
 
 The OpenAPI 3 document of the REST API is served by the gateway at `/openapi.json` (Swagger UI at `/doc`): a client
 for any language can be generated from it with [OpenAPI Generator](https://openapi-generator.tech), or the API called
 with any HTTP library:
 
-```python
-import requests
-
-rows = requests.post("http://gateway:8080/iot/v1/execute", headers={"X-Api-Key": key}, json={
-    "query": "Devices.filter(p => p.status == status)",
-    "data": {"status": "active"},
-}).json()
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: reader-demo-key" -H "Content-Type: application/json" \
+  -d '{ "query": "Products.filter(p => p.price > min).map(p => p.name)", "data": { "min": 100 } }'
 ```
 
-## AI agents
+## AI agents {#ai}
 
 Through [MCP](../data-gateway/Mcp.md):
 
 ```sh
-claude mcp add --transport http iot-v1 http://gateway:8081/iot/v1/mcp --header "X-Api-Key: $KEY"
+claude mcp add --transport http northwind http://localhost:8081/mcp --header "X-Api-Key: reader-demo-key"
 ```
 
-## Web
+## Web {#web}
 
 The [IDE](../ide/index.md) of the gateway, and [`@lambdaorm/ui`](../ide/Embedding.md) to put it in an application of
 your own. The gateway answers no CORS: a web application calls it from its backend.

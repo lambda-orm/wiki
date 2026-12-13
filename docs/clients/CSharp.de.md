@@ -1,69 +1,50 @@
 # C#-Client {#csharp}
 
-[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) (Namespace
-`LambdaOrm.DataGateway`) ist derselbe Client in C#: dieselben Verbindungszeichenfolgen, dieselben fünf Transporte,
-dieselben Operationen und dieselben Fehlercodes, und er besteht dieselbe Konformitätssuite. Er braucht .NET 8 oder
-neuer und hat keine Abhängigkeiten: `HttpClient`, `ClientWebSocket` und `System.Text.Json`.
-
-## Vorbereitung {#before-you-start}
-
-Diese Schritte nutzen das Gateway aus
-[Erste Schritte](../data-gateway/GettingStarted.md) (Northwind, seine Schritte 1 bis 3: `docker compose up -d` und die Daten
-importiert):
-
-| Transport | Verbindungszeichenfolge | |
-| --- | --- | --- |
-| REST | `http://localhost:8080/` | die Standardwahl |
-| WebSocket | `ws://localhost:8083/` | eine Verbindung für alle Operationen; Abonnements und Benachrichtigungen |
-| MCP | `mcp+http://localhost:8081/` | wenn nur der Port des MCP offen ist |
-
-Der Pfad nach dem Port ist die **Route des Schemas**: dort `/`, weil das Beispiel ein einziges Schema an der Wurzel
-bereitstellt; in einem Gateway mit mehreren `http://gateway:8080/iot/v1`. Die Zugangsdaten sind seine Schlüssel
-`reader-demo-key` (liest) und `backend-demo-key` (schreibt auch).
-
-## 1. Das Projekt anlegen {#csharp-in-a-project}
-
-```sh
-dotnet new console -o Shop && cd Shop
-```
-
-## 2. Den Client hinzufügen
+[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) (0.8.0, Namespace
+`LambdaOrm.DataGateway`) ist der .NET-Client des Data Gateways: dieselbe API wie die anderen Clients, über jeden
+Transport, `async` mit `Task`. Er braucht .NET 8 oder neuer und hat keine Abhängigkeiten (`HttpClient`,
+`ClientWebSocket`, `System.Text.Json`).
 
 ```sh
 dotnet add package LambdaOrm.DataGateway.Client
 ```
 
-## 3. Sagen, wo das Gateway ist
+## Schritt für Schritt {#step-by-step}
 
-Dieselben Variablen wie in Node und Go:
+Diese Schritte nutzen das Gateway aus [Erste Schritte](../data-gateway/GettingStarted.md) (Northwind:
+`docker compose up -d` und die Daten importiert). Seine Schlüssel sind `reader-demo-key` (liest) und
+`backend-demo-key` (schreibt auch).
+
+**1. Das Projekt.**
+
+```sh
+dotnet new console -o Shop && cd Shop
+dotnet add package LambdaOrm.DataGateway.Client
+```
+
+**2. Wo das Gateway ist**, in der Umgebung (in PowerShell `$env:DATA_GATEWAY_URL = "…"`):
 
 ```sh
 export DATA_GATEWAY_URL=http://localhost:8080/
 export DATA_GATEWAY_API_KEY=reader-demo-key
 ```
 
-(in PowerShell `$env:DATA_GATEWAY_URL = "http://localhost:8080/"`).
-
-## 4. Verbinden, abfragen, die Fehler behandeln
-
-`Program.cs`:
+**3. Verbinden, abfragen, die Fehler behandeln.** `Program.cs`:
 
 ```csharp
 using LambdaOrm.DataGateway;
 
-// null nimmt DATA_GATEWAY_URL; den Schlüssel DATA_GATEWAY_API_KEY (oder new GatewayOptions { ApiKey = … })
+// null takes DATA_GATEWAY_URL; the key, DATA_GATEWAY_API_KEY
 await using var gw = await GatewayClient.ConnectAsync(null);
 
 var products = await gw.ExecuteAsync<List<Product>>(
     "Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, price: p.price })).sort(p => desc(p.price)).page(1, 3)",
     new { minPrice = 50 });
-foreach (var p in products)
-    Console.WriteLine(FormattableString.Invariant($"{p.Name} {p.Price:F2}"));
+foreach (var p in products) Console.WriteLine($"{p.Name} {p.Price}");
 
 try
 {
     await gw.ExecuteAsync("Categories.insert()", new { name = "Beverages" });
-    Console.WriteLine("added");
 }
 catch (GatewayException e) when (e.Code == ErrorCode.Unique)
 {
@@ -77,125 +58,157 @@ catch (GatewayException e)
 record Product(string Name, double Price);
 ```
 
-## 5. Ausführen
+**4. Ausführen.**
 
 ```sh
 dotnet run
 ```
 
 ```text
-Côte de Blaye 263.50
+Côte de Blaye 263.5
 Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
+Mishi Kobe Niku 97
 forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
-und mit dem Schlüssel, der schreibt, lehnt die Datenbank die wiederholte Kategorie ab, mit demselben Code auf jeder
-Datenbank:
+Mit `DATA_GATEWAY_API_KEY=backend-demo-key` erreicht das Schreiben die Datenbank, die die wiederholte Kategorie
+ablehnt: `it already exists`. Mit `DATA_GATEWAY_URL=ws://localhost:8083/` oder `mcp+http://localhost:8081/` geht
+derselbe Code über WebSocket oder MCP.
+
+## Verbinden {#connect}
+
+`GatewayClient.ConnectAsync(url, options)` gibt einen Client, den mehrere Threads nutzen können; `await using`
+schließt ihn. Jede Operation nimmt ein optionales `CancellationToken`.
+
+| `GatewayOptions` | Umgebung | |
+| --- | --- | --- |
+| — | `DATA_GATEWAY_URL` | die Verbindungszeichenfolge, wenn `ConnectAsync` `null` bekommt |
+| `ApiKey` | `DATA_GATEWAY_API_KEY` | gesendet als `X-Api-Key` |
+| `Token`, `TokenProvider` | `DATA_GATEWAY_TOKEN` | gesendet als `Authorization: Bearer`; der Provider wird bei jeder Anfrage gefragt |
+| `User`, `Password` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | ein Benutzer des Gateways und sein Passwort, als `Authorization: Basic` |
+| `Headers`, `Timeout`, `Stage` | | weitere Header, die Zeit jeder Operation (30 s), der Stage jeder Abfrage |
+| `Traceparent` | | der W3C-Kontext des Traces jeder Anfrage |
+| `TruncatedRows` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste gibt ihre Zeilen statt des Fehlers `Truncated` |
+
+## Abfragen {#queries}
+
+`data` ist ein beliebiges Objekt (`new { minPrice = 50 }`, ein Record, ein Dictionary, ein `JsonNode`), in camelCase
+geschrieben.
+
+| | |
+| --- | --- |
+| `ExecuteAsync(query, data, options)`, `ExecuteAsync<T>(…)` | führt eine Abfrage aus: ihre Zeilen, oder was ein Schreibvorgang antwortet |
+| `ExecuteScriptAsync(script, data, options)` | ein Skript von λORM in einer Transaktion (`scripts.enabled`) |
+| `QueriesAsync()`, `QueryAsync(name, data, options)` | die benannten Abfragen, und eine über ihren Namen |
+| `PlanAsync`, `MetadataAsync`, `ModelAsync`, `ParametersAsync`, `ConstraintsAsync` | was eine Abfrage ausführen, lesen, zurückgeben, brauchen und prüfen würde |
+| `Schema.EntitiesAsync()`, `Schema.EntityAsync(name)`, `Schema.SearchAsync(text)`, `Schema.DescribeAsync(entities)`, … | das Schema, wie das Gateway es geladen hat |
+| `Stage.ExistsAsync`, `Stage.ExportAsync`, `Stage.ImportAsync` | die Daten eines Stage |
+| `General.VersionAsync()`, `.HealthAsync()`, `.PingAsync()`, `.SchemasAsync()`, `Schema.TypingsAsync()`, `WhoamiAsync()` | [das Gateway](index.md#gateway-files) |
+
+## Repositories {#repositories}
+
+[`dgw build -l csharp`](Cli.md#build) schreibt das Modell eines Schemas (`Model.cs`, eine Klasse pro Entität) und ein
+Repository pro Entität, auf `Repository<T>` des Clients: `InsertAsync`, `BulkInsertAsync`, `UpdateAsync`,
+`MergeAsync`, `UpsertAsync`, `DeleteAsync`, `BulkDeleteAsync`, `BulkMergeAsync`, `ListAsync`, und `Query()`, eine
+Abfrage über ihre Klauseln (`Filter`, `Include`, `Having`, `Map`, `Sort`, `Page`), die mit `ExecuteAsync`,
+`ListAsync`, `FirstAsync`, `DeleteAllAsync`, `UpdateAllAsync` läuft.
 
 ```sh
-DATA_GATEWAY_API_KEY=backend-demo-key dotnet run
+dgw build -l csharp --out Countries/Domain    # Model.cs, CountryRepository.cs, StateRepository.cs
 ```
-
-```text
-Côte de Blaye 263.50
-Thüringer Rostbratwurst 123.79
-Mishi Kobe Niku 97.00
-it already exists
-```
-
-`ExecuteAsync<T>` dekodiert das Ergebnis in einen Typ (ein Record oder eine Klasse über ihre Eigenschaften, eine Liste
-davon); ohne `<T>` liefert es einen `JsonNode`. `data` ist ein beliebiges Objekt (`new { minPrice = 50 }`, ein Record,
-ein Dictionary), in camelCase geschrieben wie beim Gateway. Jede Operation nimmt ein optionales `CancellationToken`.
-
-## 6. Ein anderer Transport
-
-```sh
-DATA_GATEWAY_URL=ws://localhost:8083/ dotnet run          # WebSocket
-DATA_GATEWAY_URL=mcp+http://localhost:8081/ dotnet run    # MCP
-```
-
-## 7. In einem Server
-
-Ein `GatewayClient` bedient die ganze Anwendung (er ist von mehreren Anfragen gleichzeitig nutzbar): ein Singleton von
-ASP.NET Core (`dotnet new web`):
 
 ```csharp
-using LambdaOrm.DataGateway;
+var countries = new CountryRepository(client);
+await countries.InsertAsync(country, "p => p.states");
+var arg = await countries.Query().Filter("p => p.iso3 == iso3").Include("p => p.states").FirstAsync(new { iso3 = "ARG" });
+```
 
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(await GatewayClient.ConnectAsync(builder.Configuration["DataGateway:Url"]));
-var app = builder.Build();
+## Typisierte Abfragen {#typed}
 
-app.MapGet("/products", async (GatewayClient gw, CancellationToken cancel) =>
+`repository.Query(p => new QProduct(p))` baut eine Abfrage mit dem Metamodell der Entität, das `dgw build -l csharp`
+in `Metamodel.cs` schreibt: vom Compiler geprüft, mit den Operatoren von C# (`>`, `>=`, `<`, `<=`, `&`, `|`, `!`,
+`+ - * /`), `Eq`, `Ne`, `In`, `Between`, `IsNull`, `Like`, `StartsWith`, den Funktionen für Texte, Zahlen und
+Datumswerte und den Aggregaten (`Fn.Count()`, `.Avg()`). Jeder Wert geht als Variable in die Daten der Abfrage, nie
+in ihren Text.
+
+```csharp
+using LambdaOrm.DataGateway.Typed;
+
+var expensive = await products.Query(p => new QProduct(p))
+    .Filter(p => p.Price > minPrice & p.Category.Name.Eq("Beverages"))
+    .Include(p => p.Category)
+    .Sort(p => Many.Of(p.Category.Name, p.Price.Desc()))
+    .Page(1, 20)
+    .ListAsync();
+// Products.filter(p => p.price > _v1 && p.category.name == _v2).include(p => p.category)…
+
+var byCategory = await products.Query(p => new QProduct(p))
+    .Having(p => Fn.Count() > 5)
+    .Map(p => Projection.Of("category", p.Category.Name).And("products", Fn.Count()))
+    .ExecuteAsync<List<Row>>();
+```
+
+## Transaktionen {#transactions}
+
+`ExecuteScriptAsync` führt ein Skript von λORM in einer Transaktion aus. Eine interaktive Transaktion (Gateway ≥ 9.6,
+`transactions.enabled` und die Aktion `transaction`) bleibt über mehrere Aufrufe offen, über REST, WebSocket und MCP:
+
+```csharp
+await gw.TransactionAsync(async tx =>
 {
-    try
-    {
-        return Results.Ok(await gw.ExecuteAsync("Products.map(p => ({ name: p.name, price: p.price })).page(1, 20)", cancel: cancel));
-    }
-    catch (GatewayException e) when (e.Code == ErrorCode.Forbidden)
-    {
-        return Results.StatusCode(StatusCodes.Status403Forbidden);
-    }
-    catch (GatewayException e)
-    {
-        return Results.Problem(e.Message, statusCode: StatusCodes.Status502BadGateway);
-    }
-});
+    var category = await tx.ExecuteAsync("Categories.insert()", new { name = "Drinks" });
+    await tx.ExecuteAsync("Products.insert()", new { name = "Mate", categoryId = (long)category!["id"]!, price = 10 });
+});   // committed when the work ends, rolled back when it throws
 
-app.Run();
+await using var tx = await gw.BeginAsync();   // or by hand: CommitAsync(), RollbackAsync()
 ```
 
-## Was er noch kann {#csharp-more}
+## Streams {#stream}
 
-Die Optionen einer Abfrage, `QueryOptions`, haben seit 0.2.0 `IncludeNull` und `IncludeEmpty`: seit dem Gateway 6.0.0
-lässt ein Lesen die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist, und mit diesen bleiben sie erhalten
-(`new QueryOptions { IncludeNull = true }`; [die Optionen](index.md#options)).
-
-Die Optionen von `ConnectAsync`, in `GatewayOptions`: `ApiKey`, `ApiKeyHeader`, `Token`, `TokenProvider` (das Token
-eines Identitätsanbieters, bei jeder Anfrage abgefragt), `Headers`, `Timeout` (standardmäßig 30 s), `Stage`,
-`TruncatedRows` (MCP: die bei `mcp.maxRows` abgeschnittenen Zeilen statt des Fehlers `Truncated`) und `HttpClient`. Der
-Rest der API ist die von Node mit den Namen von .NET: `ExecuteScriptAsync`, `ExecuteQueuedAsync`, `PlanAsync`,
-`MetadataAsync`, `QueriesAsync`, `QueryAsync`, `ApprovalAsync`, `WhoamiAsync`, `gw.Schema.SearchAsync`,
-`gw.Stage.ExportAsync`, `gw.General.HealthAsync`, … Ein Fehler ist eine `GatewayException` mit ihrem `Code`, `Name`,
-`Status`, `DbCode` und `Suggestions`. Über eine `ws://`-Verbindung erfährt `SubscribeAsync` von den
-[Änderungen der Daten](../data-gateway/Changes.md), und `On` empfängt die [Benachrichtigungen](../data-gateway/WebSocket.md#notifications):
+`StreamAsync<T>(query, data, options)` ist ein `IAsyncEnumerable` der Zeilen eines Lesevorgangs, so wie das Gateway
+sie liest (REST und WebSocket), `QueryOptions.BatchSize` Zeilen pro Stapel; `StreamBatchesAsync` gibt sie
+stapelweise. Das `await foreach` zu verlassen stoppt das Lesen im Gateway ([Streaming](index.md#stream)).
 
 ```csharp
-await using var subscription = await gw.SubscribeAsync(new SubscribeTarget { Entity = "Orders" },
-    e => Console.WriteLine($"{e.Type} {e.Params["action"]}")); // im Thread, der den Socket liest: nicht blockieren
+await foreach (var order in gw.StreamAsync<Order>("Orders.include(p => p.details)", null, new QueryOptions { BatchSize = 500 }))
+    Process(order);
 ```
 
-### Das Gateway, seine Typen und seine Dateien {#gateway-files}
+## Admin-Client {#admin}
 
-Seit 0.4.0 das, was das Gateway 8 neben den Abfragen bereitstellt: `gw.General.PingAsync()`, `gw.General.SchemasAsync()` (über eine Verbindung zur Wurzel des Gateways, `http://localhost:8080`), `gw.Schema.TypingsAsync()` und `gw.Files` (`ListAsync()`, `UploadAsync(entity, property, new FileUploadRequest { Name, Type, Size })`, `UrlAsync(entity, property, key)`). Typings, Schemas und die Dateien gibt es über REST und
-WebSocket; über MCP schlagen sie mit dem Code `unsupported` fehl ([die Operationen](index.md#gateway-files)).
+`AdminClient` ist der Client des Ports `management`: Sitzungen, Workspaces, die `lambdaORM.yaml`, die Befehle von λORM
+als Jobs (`CommandAsync`, von der Vorschau bis zum Ergebnis), `BuildAsync`, `StructureAsync`. Standardmäßig über REST,
+oder über das MCP von management mit `AdminTransport.Mcp` ([der Admin-Client](index.md#admin)); `ToolsAsync()` und
+`CallToolAsync(name, args)` auf beiden. Die Tools, die schreiben, brauchen `mcp.adminWrites: true` im Gateway: ohne
+das `ErrorCode.Forbidden`.
 
 ```csharp
-var pong = await gw.General.PingAsync();           // pong.Message == "pong"
-var typings = await gw.Schema.TypingsAsync();      // die TypeScript-Deklarationen der Domäne
-var files = await gw.Files.ListAsync();            // die Eigenschaften, die Dateien speichern
+using var admin = new AdminClient("http://localhost:9292", new AdminOptions { Transport = AdminTransport.Mcp });
+await admin.LoginAsync(AdminClient.ApiKey(Environment.GetEnvironmentVariable("LAB_API_KEY")!));   // always REST
+var schema = await admin.ReadSchemaAsync("lab");                                                    // admin_schema_get
+var job = await admin.CommandAsync("lab", "push", new CommandRequest { Stage = "default" });
 ```
 
-### Lesen im Streaming {#stream}
+## Fehler {#errors}
 
-Seit 0.5.0 liest `gw.StreamAsync<T>(query, data, options)` eine Abfrage im Streaming: ein `IAsyncEnumerable` ihrer
-Zeilen, in `T` dekodiert, so wie das Gateway sie liest, nie das ganze Ergebnis im Speicher, in Batches von
-`QueryOptions.BatchSize` Zeilen (1 bis 10 000); `StreamBatchesAsync` liefert sie Batch für Batch (je ein
-`JsonArray`). Das `await foreach` vor dem Ende zu verlassen beendet das Lesen im Gateway.
+Jede fehlgeschlagene Operation wirft eine `GatewayException`, mit einem `Code`, der auf jedem Transport gleich ist
+([die Codes](index.md#errors)); `Name`, `Status`, `DbCode`, `Category`, `Entity`, `Action` und `Suggestions` sagen
+mehr. `code.Text()` ist der Code, wie die anderen Clients ihn schreiben (`not_found`, `foreign_key`…). Ein Abbruch
+über dein Token bleibt eine `OperationCanceledException`.
 
-```csharp
-var options = new QueryOptions { BatchSize = 500 };
-await foreach (var p in gw.StreamAsync<Product>("Products.map(p => ({ name: p.name, price: p.price }))", null, options))
-    Console.WriteLine(FormattableString.Invariant($"{p.Name} {p.Price:F2}"));
-```
+## Labs {#labs}
 
-Es braucht ein Gateway 8.2 oder neuer, über REST (`POST /execute` mit `Accept: application/x-ndjson`) und WebSocket
-(`query.stream`); über MCP schlägt es mit dem Code `unsupported` fehl. Nur Lesezugriffe: ein Schreibzugriff oder eine
-Abfrage über mehrere Quellen schlägt mit dem Code `invalid` fehl (`StreamNotSupportedError`). Ein Fehler nach den
-ersten Zeilen kommt in der Schleife, mit demselben Code wie bei einer Abfrage; ein vor seinem Ende abgebrochener
-Stream hat den Code `transport` ([alle Clients](index.md#stream)).
+Die [C#-Labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp):
 
-Seit 0.5.0 fordert REST seine Antworten komprimiert an (`gzip`, `br`: die `AutomaticDecompression` des `HttpClient`, den der Client erstellt; einer aus
-`GatewayOptions.HttpClient` wird so verwendet, wie er ist) und entpackt sie: ein großes Ergebnis eines Gateways
-mit `server.compression` (8.2) wird um ein Mehrfaches kleiner übertragen.
+| Lab | |
+| --- | --- |
+| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/01-basic) | `dgw build`, einfügen und ins Modell abfragen |
+| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/02-queries) | include, sort, page, map, Aggregate, Variablen |
+| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/03-repository) | die Repositories, die `dgw build` schreibt |
+| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/04-repository-query) | die Abfragen eines Repositorys über ihre Klauseln |
+| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/05-transaction) | mehrere Schreibvorgänge in einem Skript |
+| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/06-typed-query) | das Metamodell `QCountry` |
+| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/10-fetch) | die Datenbanken gegenüber dem Schema |
+| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/11-pull) | das Schema aus den Datenbanken |
+| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/12-introspect) | das Schema aus einer Datendatei |
+| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/13-incorporate) | das Schema, die Tabellen und die Daten aus einer Datendatei |
