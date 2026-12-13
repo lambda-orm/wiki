@@ -121,7 +121,7 @@ Sitzungen.
 | `profile list\|show\|set\|use\|remove`, `completion` | die Konfiguration |
 
 `queued`, `approval`, `subscribe`, `listen` und `files` sind Befehle des Node-Gateways: Das Gateway in Rust antwortet
-darauf mit 501 (noch nicht).
+darauf mit 501 (noch nicht): die Warteschlange von `execute`, die Freigaben, die Abonnements (SSE) und die Dateien.
 
 ### Management {#management}
 
@@ -139,7 +139,8 @@ Mit einer Sitzung (`dgw login`) oder Zugangsdaten, auf dem Port `management`:
 Die Befehle, die die Datenbanken ändern, zeigen ihre Vorschau (auf stderr) und fragen; `--yes` führt ohne Nachfrage
 aus, `--dry-run` zeigt sie nur. Ohne Terminal und ohne `--yes` enden sie mit 2. `--source` und `--entities` grenzen
 sie ein, `--wait` wartet auf einen Befehl, den das Schema schon ausführt. Ohne `-o` sagen sie in Worten, was sie
-getan haben; mit `-o json` geben sie das Ergebnis des Gateways.
+getan haben; mit `-o json` geben sie das Ergebnis des Gateways. `--stage` wählt den Stage (standardmäßig den Stage `default` des Schemas). Was jeder tut:
+[Schema-Synchronisation](../schema/SchemaSynchronization.md).
 
 ```sh
 dgw push                                       # the tables of the stage, as the schema says

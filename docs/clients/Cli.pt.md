@@ -119,7 +119,7 @@ fim. `dgw session current|list|revoke` mostram e encerram sessões.
 | `profile list\|show\|set\|use\|remove`, `completion` | a configuração |
 
 `queued`, `approval`, `subscribe`, `listen` e `files` são comandos do gateway Node: o gateway em Rust os responde com
-501 (ainda não).
+501 (ainda não): a fila do `execute`, as aprovações, as assinaturas (SSE) e os arquivos.
 
 ### Management {#management}
 
@@ -137,7 +137,8 @@ Com uma sessão (`dgw login`) ou uma credencial, na porta `management`:
 Os comandos que mudam os bancos de dados mostram sua prévia (no stderr) e perguntam; `--yes` executa sem perguntar,
 `--dry-run` só a mostra. Sem um terminal nem `--yes` saem com 2. `--source` e `--entities` os limitam, `--wait` espera
 um comando que o schema já está executando. Sem `-o` dizem em palavras o que fizeram; com `-o json` dão o resultado do
-gateway.
+gateway. `--stage` escolhe o stage (por padrão, o stage `default` do schema). O que cada um faz:
+[Sincronização do schema](../schema/SchemaSynchronization.md).
 
 ```sh
 dgw push                                       # the tables of the stage, as the schema says
