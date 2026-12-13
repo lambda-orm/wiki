@@ -68,13 +68,12 @@ await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: 
 - Eine Sicht mit Rollen **verlangt** eine Rolle (außer `default`, das `default.owner` ist): es gibt keinen Zugriff
   „ohne Rolle", der die Autorisierung überspringt. Wer alles braucht, verwendet eine Rolle wie `admin` mit `"*"`.
 - Die Namen von Sichten und Rollen dürfen keinen `.` enthalten.
-- `orm.state.getSchemaViewRoles()` liefert die Sichten mit ihren Rollen, `[{ view, roles }]`: den vollständigen Namen
-  jeder Rolle (`crm.company`), den Namen der Sicht bei einer Sicht ohne Rollen und die Sicht `default` immer mit
-  `default.owner`.
+- `dgw schema views` (`GET /views`) liefert die Sichten und Rollen, die die Anmeldedaten verwenden dürfen: den
+  vollständigen Namen jeder Rolle (`crm.company`), den Namen der Sicht bei einer Sicht ohne Rollen.
 - Transaktionen und Skripte erben Sicht und Rolle; Listener laufen mit `default.owner`
   ([Sichten](Views.md#the-whole-api)).
-- In der Bibliothek wählt `view.role`, wer sie aufruft; im [Data Gateway](../index.md) das Gateway, aus
-  den Zugangsdaten oder den Claims, nie der Client.
+- Das [Data Gateway](../index.md) wählt `view.role` aus den Zugangsdaten oder den Claims; ein Client kann in
+  `options.view` nur eine von denen verlangen, die seine Zugangsdaten haben.
 
 ## Die Domäne einer Rolle {#the-domain-of-a-role}
 
@@ -129,8 +128,8 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 - Sie addieren sich zum `filter` der Sicht und des Mappings ([Kontext](Context.md)).
 - Ein Wert des Kontexts, den der Filter braucht und die Ausführung nicht mitbringt, ist ein `ContextError`, nicht null
   Zeilen.
-- Sie werden als **Parameter** übergeben: der kompilierte Satz dient allen, die die Rolle verwenden, und `orm.plan`
-  zeigt ihn mit den bereits hinzugefügten Filtern. Was im Plan zu sehen ist, ist genau das, was gesendet wird.
+- Sie werden als **Parameter** übergeben: der kompilierte Satz dient allen, die die Rolle verwenden, und der Plan
+  (`dgw plan`, `POST /plan`) zeigt ihn mit den bereits hinzugefügten Filtern. Was im Plan zu sehen ist, ist genau das, was gesendet wird.
 - Mit einer Rolle ist ein `update` **per Schlüssel**, das keine Zeile berührt, ein `AuthorizationError` (`can't write
   that row of Orders (or it doesn't exist)`), kein stiller Erfolg. **Per Schlüssel** ist ein Filter, der jede Eigenschaft des Primärschlüssels mit `==`
   vergleicht, mit einem Parameter (`p.id == id`) oder einem Literal (`p.id == 2`, `p.id == "o2"`): beide ergeben
@@ -226,13 +225,13 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 | Ein Wert des Kontexts, den ein Filter braucht | `ContextError: context.companyId is required by ...` |
 | Eine falsch geschriebene Rolle (eine Entität, ein Muster oder eine Eigenschaft, die nichts findet, ein Ausdruck, der nicht kompiliert oder eine Beziehung verwendet, ein `extends`, das nicht existiert, oder ein Zyklus, ein `.` in einem Namen) | `SchemaError` beim Laden des Schemas |
 
-`ViewError` und `AuthorizationError` werden von `@lambdaorm/base` exportiert; im Data Gateway sind beide ein 403.
+Das Gateway beantwortet `ViewError` und `AuthorizationError` mit einem 403.
 
 ## Erzeugter Code {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../clients/Cli.md) erzeugt das `model.ts` und die Repositories **der
+[`dgw build --view crm.customer`](../clients/Cli.md) erzeugt das `model.ts` und die Repositories **der
 Rolle**: nur ihre Entitäten, Eigenschaften und Beziehungen, mit den nur lesbaren Eigenschaften als `readonly`. Jedes
-Repository verwendet die Sicht und die Rolle (`constructor (stage?, orm?, view = 'crm.customer')`) und hat die
+Repository verwendet die Sicht und die Rolle (`constructor (client, options = { view: 'crm.customer' })`) und hat die
 Methoden, die die Rolle erlaubt:
 
 | Die Rolle mit der Entität | Das Repository erweitert | Methoden |
@@ -241,7 +240,7 @@ Methoden, die die Rolle erlaubt:
 | liest nur | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | schreibt nur | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (per Schlüssel) |
 
-`lambdaorm build --view crm --all-roles` erzeugt das Modell und die Repositories jeder Rolle der Sicht, jede in ihrem
+`dgw build --view crm --all-roles` erzeugt das Modell und die Repositories jeder Rolle der Sicht, jede in ihrem
 Ordner (`domain/admin/`, `domain/customer/`…). Ohne `--view` oder mit `--view default` ist es `default.owner`: die
 Domäne. `--view crm` auf einer Sicht mit Rollen ist ein Fehler, wie `options.view`.
 
