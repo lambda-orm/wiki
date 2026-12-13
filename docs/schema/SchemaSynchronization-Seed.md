@@ -19,15 +19,16 @@ infrastructure:
 - **When:** only when it is asked for, never on its own (so no one applies it in production by accident):
 
 ```sh
-lambdaorm seed -s dev             # the rows that are not there yet
-lambdaorm push -s dev --seed      # after creating or updating the tables
+dgw seed --stage dev                        # the rows that are not there yet
+dgw push --stage dev --yes && dgw seed --stage dev --yes   # after creating or updating the tables
 ```
 
 ```typescript
-await orm.stage.seed({ stage: 'dev' }).execute()
+await admin.command('lab', 'seed', { stage: 'dev' })   // createAdmin of the Node client
 ```
 
 - **What it answers:** per file and entity, the rows inserted and the ones that were already there. With
   [observability](Observability.md), it leaves a `schema.change` event of type `stage.seed`.
 
-See also the [seed command](../clients/Cli.md).
+The gateway runs seed as a job of its [management](../data-gateway/Admin.md#the-commands) port, with a preview of the
+files it imports (`stage.import`).

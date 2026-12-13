@@ -1,7 +1,7 @@
 # Migrations
 
 This page explains how λORM protects the data when the schema changes and how a database goes back to an earlier
-version: the changes that can lose data, the undo script of each push, and the history that `lambdaorm migrate` uses.
+version: the changes that can lose data, the undo script of each push, and the history that `dgw migrate` uses.
 [Push](SchemaSynchronization-Push.md) compares the model with the database itself, so there are no migration files
 to write by hand: these tools are for applying a change safely and for undoing it.
 
@@ -10,7 +10,7 @@ to write by hand: these tools are for applying a change safely and for undoing i
 `push` never drops what exists only in the database; what can lose data is altering a column: a type that isn't
 wider (`decimal` to `integer`, text to date) or a shorter text (`string(50)` to `string(20)`, a text without length to
 `string(n)`). `push` stops with a `DestructiveChangeError` that lists them, and applies them only with
-`lambdaorm push --allow-destructive` (`options.allowDestructive` in Node). Making a type or a length wider is not
+`dgw push --allow-destructive` (`allowDestructive` over the API of management). Making a type or a length wider is not
 destructive.
 
 ## Undo
@@ -32,23 +32,23 @@ infrastructure:
 ```
 
 ```sh
-lambdaorm migrate -s dev --list                  # the versions, the newest first, applied or undone
-lambdaorm migrate -s dev --to 261125014929       # goes back: the undo of each later version, the newest first
-lambdaorm push -s dev                             # goes forward again
+dgw migrate --stage dev --list                   # the versions, the newest first, applied or undone
+dgw migrate --stage dev --to 261125014929        # goes back: the undo of each later version, the newest first
+dgw push --stage dev                             # goes forward again
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-w`, `--workspace` | Folder of the project (default: the current folder). |
-| `-s`, `--stage` | Name of the stage (default: the first stage). |
-| `-e`, `--envfile` | File of environment variables to read. |
+| `--stage` | Name of the stage (default: the default stage of the role). |
 | `--list` | The migrations of the stage, the newest first. |
 | `--to` | The version to go back to, as `--list` shows it. |
 | `--allow-destructive` | Apply also an undo that can lose data (shrinking what the push widened). |
+| `--dry-run`, `--yes` | Show the sentences of the undo and run nothing; run them without asking. |
 
 `migrate` runs the undo kept in the history, so it doesn't need the `orm_state` folder of that environment and works
 on MongoDB too; the versions it undoes are marked `undone`. Without `infrastructure.migrations`, `migrate` says so;
 `push` still writes the `V` and `U` files and stops the destructive changes.
 
-In Node, `orm.stage.migrate(version, { stage })` goes back to a version, and `orm.stage.migrations` reads the history.
-See also the [migrate command](../clients/Cli.md).
+The gateway runs `migrations` (the list) and `migrate` as jobs of its
+[management](../data-gateway/Admin.md#the-commands) port; in the [IDE](../ide/Administration.md), **migrations** shows
+the history and **go back here** runs **migrate**.
