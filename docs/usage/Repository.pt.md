@@ -1,59 +1,82 @@
 # Repositórios {#repositories}
 
-Um repositório está associado a uma entidade e tem métodos para consultá-la e modificá-la, sem escrever a consulta inteira.
+Um repositório está associado a uma entidade e tem métodos para consultá-la e modificá-la sem escrever a consulta
+inteira. Cada método é uma consulta do λORM que o gateway executa com as permissões da credencial.
 
-## Gerar repositórios {#generating-repositories}
+## Gerar os repositórios {#generating-repositories}
 
-O comando [`lambdaorm build`](../clients/Cli.md) gera o modelo (`model.ts`) e um repositório por
-entidade (`repository<Entity>.ts`) no caminho do domínio do projeto:
+O [`dgw build`](../clients/Cli.md) pede ao gateway o código do schema na linguagem de um cliente: o modelo (uma classe
+ou um struct por entidade) e um repositório por entidade.
 
 ```sh
-lambdaorm build -w lab/northwind -r
+dgw build --out src/northwind/domain                                   # Node.js: model.ts, repositoryProduct.ts, …
+dgw build -l java --out src/main/java/northwind/domain                 # Java: Product.java, ProductRepository.java, …
+dgw build -l csharp --out Domain                                       # also kotlin, python, go, rust
 ```
 
-Um arquivo de repositório só é gerado se ainda não existir, então é seguro adicionar métodos personalizados a ele.
+O modelo é reescrito a cada build; um repositório é seu depois de escrito (com `--write`, o gateway os guarda também no
+workspace, e escreve um repositório só se ele não existir), então você pode acrescentar seus próprios métodos. Em
+Node.js:
 
 ```typescript
-import { Repository, IOrm } from '@lambdaorm/lib'
+import { Repository, DataGatewayClient, RepositoryOptions } from '@lambdaorm/data-gateway-client-node'
 import { Product, QryProduct } from './model'
-
 export class ProductRepository extends Repository<Product, QryProduct> {
-  constructor (stage?: string, orm?: IOrm, view?: string) {
-    super('Products', stage, orm, view)
-  }
-  // Add your code here
+	constructor (client: DataGatewayClient, options: RepositoryOptions = {}) {
+		super('Products', client, options)
+	}
+	// Add your code here
 }
 ```
 
-O construtor recebe o stage (opcional: quando omitido, é usado o stage padrão) e, opcionalmente, a instância `orm` e a
-[view](../schema/Views.md) que suas consultas usam (`view` ou `view.papel`). Com `lambdaorm build --view <nome>`, a view é
-o valor padrão do construtor gerado.
-
-Com um [papel](../schema/Roles.md) (`lambdaorm build --view crm.customer`), cada repositório tem os métodos que o papel
-permite com a sua entidade: uma que lê e escreve estende `Repository`; uma que só lê, `ReadRepository` (`list`,
-`distinct`, `first`, `last`, `query`); uma que só escreve, `WriteRepository` (`insert`, `bulkInsert`, `update`,
+As opções de um repositório são o `stage` e a [view](../schema/Views.md) das suas consultas. Com
+`dgw build --view <view.papel>`, o código é o desse [papel](../schema/Roles.md): as entidades que ele vê, e a view como
+padrão de cada construtor; o repositório de uma entidade que o papel só lê é um `ReadRepository` (`list`, `distinct`,
+`first`, `last`, `query`), e o de uma que ele só escreve um `WriteRepository` (`insert`, `bulkInsert`, `update`,
 `delete`).
 
 ## Exemplo {#example}
 
+Em Node.js, o repositório sobre a conexão com o gateway; as lambdas são tipadas pelo modelo, e os nomes que não são da
+entidade (`country`) são variáveis cujos valores vão nos dados:
+
 ```typescript
-import { orm } from '@lambdaorm/lib'
+import { connect, max, desc } from '@lambdaorm/data-gateway-client-node'
 import { ProductRepository } from './northwind/domain/repositoryProduct'
 
-(async () => {
-  await orm.init()
-  const productRepository = new ProductRepository('default')
-  const country = 'USA'
-  const result = await productRepository.query()
-    .filter(p => (p.price > 5 && p.supplier.country == country) || (p.inStock < 3))
-    .having(p => max(p.price) > 50)
-    .map(p => ({ category: p.category.name, largestPrice: max(p.price) }))
-    .sort(p => desc(p.largestPrice))
-    .execute({ country })
-  console.log(JSON.stringify(result, null, 2))
-  await orm.end()
-})()
+declare const country: string
+
+const client = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
+try {
+	const products = new ProductRepository(client)
+	const result = await products.query()
+		.filter(p => (p.price > 5 && p.supplier.country == country) || (p.inStock < 3))
+		.having(p => max(p.price) > 50)
+		.map(p => ({ category: p.category.name, largestPrice: max(p.price) }))
+		.sort(p => desc(p.largestPrice))
+		.execute({ country: 'USA' })
+	console.log(JSON.stringify(result, null, 2))
+} finally {
+	await client.close()
+}
 ```
+
+Em Java, os repositórios do `dgw build -l java` leem as linhas nas classes do modelo:
+
+```java
+try (GatewayClient client = GatewayClient.connect("http://localhost:9291/lab", options)) {
+	CountryRepository countries = new CountryRepository(client);
+	countries.insert(new Country().setName("Argentina").setIso3("ARG"), "p => p.states");
+	Country argentina = countries.query().filter("p => p.iso3 == iso3").include("p => p.states").first(Map.of("iso3", "ARG"));
+	argentina.setName("Argentina!");
+	countries.update(argentina);
+	List<Country> all = countries.list();
+}
+```
+
+Os repositórios de [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) e
+[Rust](../clients/Rust.md) têm os mesmos métodos, com os nomes da sua linguagem. Uma consulta de um repositório também
+pode ser escrita com o metamodelo da entidade, verificada pelo compilador: veja [Consultas tipadas](TypedQueries.md).
 
 ## Métodos {#methods}
 
@@ -62,17 +85,29 @@ import { ProductRepository } from './northwind/domain/repositoryProduct'
 | `insert(entity, include?)` | Insere um registro (e, com `include`, seus registros relacionados). |
 | `bulkInsert(entities, include?)` | Insere vários registros. |
 | `update(entity, include?)` | Atualiza um registro. |
-| `updateAll(data, map, filter?, include?)` | Atualiza todos os registros que atendem ao filtro (ou todos os registros da entidade). |
-| `upsert(entity, include?)` | Insere um registro, ou o atualiza se já existir um com a mesma chave primária ([upsert](../queries/Insert.md#upsert)). |
+| `updateAll(data, map, filter?, include?)` | Atualiza todos os registros que atendem ao filtro (ou todos os da entidade). |
+| `merge(entity, include?)` | Atualiza um registro, ou o insere se ele não existir. |
+| `upsert(entity, include?)` | Insere um registro, ou o atualiza se existir um com a mesma chave primária ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Insere ou atualiza vários registros. |
-| `delete(entity, include?)` | Exclui um registro. |
-| `bulkDelete(entities, include?)` | Exclui vários registros. |
-| `deleteAll(data, filter?, include?)` | Exclui todos os registros que atendem ao filtro (ou todos os registros da entidade). |
+| `delete(entity, include?)` | Apaga um registro. |
+| `bulkDelete(entities, include?)` | Apaga vários registros. |
+| `deleteAll(data, filter?, include?)` | Apaga todos os registros que atendem ao filtro (ou todos os da entidade). |
 | `list(data, filter?, include?)` | Retorna os registros que atendem ao filtro. |
 | `distinct(data, filter?, include?)` | Retorna os registros distintos que atendem ao filtro. |
 | `first(data, filter?, include?)` | Retorna o primeiro registro, ou `null`. |
 | `last(data, filter?, include?)` | Retorna o último registro, ou `null`. |
-| `query()` | Inicia uma consulta personalizada sobre a entidade (`filter`, `include`, `having`, `map`, `sort`, `page`, …), executada com `execute(data)`. |
-| `execute(query, data?)` | Executa uma string de consulta anexada à entidade, por exemplo `.filter(p => p.id == id)`. |
+| `query()` | Inicia uma consulta sobre a entidade (`filter`, `include`, `having`, `map`, `sort`, `page`, …), executada com `execute(data)`. |
+| `execute(query, data?)` | Executa um texto de consulta acrescentado à entidade, por exemplo `.filter(p => p.id == id)`. |
 
-`data` contém os valores dos parâmetros usados por `filter` e `map`.
+`data` tem os valores das variáveis usadas por `filter` e `map`. Estes são os nomes do Node.js; em Java um filtro ou um
+include é um texto (`"p => p.iso3 == iso3"`), e cada página de cliente tem os seus.
+
+## Labs {#labs}
+
+- `03-repository`: inserir uma entidade com suas relações, obtê-la, atualizá-la e apagá-la com um repositório.
+- `04-repository-query`: consultas construídas a partir de um repositório por suas cláusulas.
+
+Os dois em cada cliente: por exemplo [node/03-repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/03-repository),
+[java/03-repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/03-repository) e
+[node/04-repository-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/04-repository-query).
+Veja [Labs](../labs/index.md#clients).
