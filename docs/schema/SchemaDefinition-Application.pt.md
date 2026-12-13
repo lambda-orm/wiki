@@ -55,9 +55,8 @@ content:
 | description | Para que serve o projeto.                                                                           |          |
 
 - O arquivo de um projeto tem `name` (o mesmo que no esquema), `description` e `content`.
-- O esquema guarda apenas a referência: `orm.state.originalSchema` (o que está escrito em `lambdaORM.yaml`) tem
-  `{ name, file }` e `orm.state.schema` tem o seu conteúdo. `orm.state.writeProject(project)` grava um projeto no seu
-  arquivo (ou no esquema, quando está escrito ali).
+- O esquema guarda apenas a referência, `{ name, file }`: o gateway lê o conteúdo do arquivo, no workspace do
+  esquema.
 - Um `${…}` dentro de um projeto é o seu texto, não uma variável de ambiente.
 
 ## Elementos {#elements}
@@ -93,7 +92,7 @@ namespace ou global (no λORM 6 era sempre `<project>.<name>`):
 
 - O namespace é um identificador (`a.b.distance` não é uma signature) e livre: não precisa ser o nome do projeto, e os
   elementos de vários projetos podem compartilhá-lo. Não pode ser o nome de uma entidade (também abstrata), de um enum
-  nem `orm`: `Customers.x` seria lido como algo da entidade. Desde `@lambdaorm/base` 6.1.0 pode ser o nome de uma view
+  nem `orm`: `Customers.x` seria lido como algo da entidade. Pode ser o nome de uma view
   (`crm.byName` com uma view `crm`): uma consulta não nomeia uma view antes de um ponto.
 - O nome da signature, sem o namespace, é o do elemento.
 - Um nome aparece uma única vez na aplicação: `the function geo.distance is defined twice (in the projects Crm and
@@ -113,9 +112,9 @@ namespace ou global (no λORM 6 era sempre `<project>.<name>`):
 
 - As consultas são compiladas quando o esquema é carregado (`Invalid queries: Crm.byName: …`); com uma `signature`, os
   seus parâmetros são os do body.
-- `orm.executeQuery('Crm.byName', { name: 'Acme' })` executa uma consulta pelo seu nome: `Crm.byName` com a
+- `dgw query Crm.byName -d '{"name":"Acme"}'` (`POST /queries/Crm.byName`, `gateway.query` dos [clientes](../clients/index.md)) executa uma consulta pelo seu nome: `Crm.byName` com a
   signature `Crm.byName(name:string)`; `byName` sem namespace ou sem signature.
-- `lambdaorm build` grava `queries.ts`: para cada namespace, uma classe (`CrmQueries`, `Queries` para as globais) com um
+- `dgw build` grava `queries.ts`: para cada namespace, uma classe (`CrmQueries`, `Queries` para as globais) com um
   método por consulta, e os tipos dos seus resultados e parâmetros. Veja [Consultas tipadas](../usage/TypedQueries.md).
 
 ### Uma consulta dentro de outra {#a-query-inside-another-query}
@@ -125,7 +124,7 @@ seus argumentos, e o resto da consulta é adicionado ao seu body:
 
 ```ts
 // signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
-await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+await gateway.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
 // runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
 ```
 
@@ -168,13 +167,12 @@ await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p 
   (também entre fontes; commit ao terminar, rollback quando algo falha). O seu valor é o da sua última sentença, ou o de
   `return`.
 - É executado pelo seu nome, como uma consulta:
-  `orm.executeQuery('Crm.rename', { id: 2, username: 'beto' }, options)`, com as opções de um script (`stage`,
-  `timeout`, `maxIterations`). Uma consulta e um script não compartilham um nome.
+  `dgw query Crm.rename -d '{"id":2,"username":"beto"}'` (`POST /queries/Crm.rename`). Uma consulta e um script não compartilham um nome.
 - O seu `body` é compilado quando o esquema é carregado (`Invalid scripts: Crm.rename: …`).
 - **Um script fica bloqueado até que os seus testes passem**: `Crm.rename hasn't passed its tests: run
   orm.executeTests`. Cada teste é executado com o seu `data` no stage, em uma transação que **sempre faz rollback**:
   não muda os dados (veja [Testes](#tests)).
-- `lambdaorm build` grava um método para ele na classe do seu namespace, com o tipo dos seus parâmetros e do seu
+- `dgw build` grava um método para ele na classe do seu namespace, com o tipo dos seus parâmetros e do seu
   resultado (`any` sem `:type`).
 
 ## Listeners {#listeners}
@@ -195,7 +193,7 @@ são executados e os argumentos que recebem.
 
 | Chave      | Descrição                                                            | Obrigatória |
 |------------|----------------------------------------------------------------------|:--------:|
-| on         | `start`: quando o ORM é inicializado (`orm.init()`); `end`: quando é encerrado (`orm.end()`). | sim |
+| on         | `start`: quando o gateway carrega o esquema; `end`: quando o encerra. | sim |
 | expression | Expressão a executar.                                                | sim      |
 | condition  | A tarefa só é executada quando esta expressão é verdadeira.          |          |
 
@@ -302,12 +300,12 @@ passem** (veja [Testes](#tests)).
 - Vai na raiz de uma consulta ou em um include da raiz. As suas linhas não têm um `map` nem um `groupBy` próprios.
 - O seu `body` é a projeção de uma linha (`row => { property: value, … }`) com exatamente as propriedades da entidade que
   ela dá. Pode usar funções de expressão e funções de dialeto com um `base` (são executadas no 3xpr).
-- `orm.plan` dá as sentenças do que os bancos de dados trazem e `inMemory: ['transform by Crm.User2Person']`;
-  `orm.model`, as propriedades da entidade que ela dá.
+- O plano (`dgw plan`, `POST /plan`) dá as sentenças do que os bancos de dados trazem e `inMemory: ['transform by Crm.User2Person']`;
+  o modelo (`dgw model`), as propriedades da entidade que ela dá.
 
 ## Testes {#tests}
 
-- `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, ou [lambdaorm test](../clients/Cli.md),
+- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), o comando `test` do management,
   executa os testes das funções e dos scripts (todos, ou os indicados por nome, namespace ou projeto): cada função
   depois das funções que ela chama: no 3xpr (`dialect: '3xpr'`) as funções de
   expressão, o `base` das funções de dialeto e as transformações, e as funções de dialeto em uma fonte de cada dialeto
@@ -328,12 +326,12 @@ passem** (veja [Testes](#tests)).
 
 ## Migração {#migration}
 
-@lambdaorm/lib 7.0.0 (@lambdaorm/base 6.0.0, @lambdaorm/cli 5.0.0) chama uma consulta ou uma função pelo nome da sua
+λORM 7 chama uma consulta ou uma função pelo nome da sua
 signature: até então era sempre `<project>.<name>`. Para manter os nomes:
 
 - Escreva o projeto como namespace de cada signature: `fullName(person:PersonalName):string` →
   `Crm.fullName(person:PersonalName):string`.
 - Dê a cada consulta chamada como `<project>.<name>` uma signature com ele: `Crm.byName(name:string)`. Uma consulta sem
   namespace é global: `byName`.
-- `lambdaorm build` grava uma classe por namespace (`<Namespace>Queries`, `Queries` para as globais), não por projeto.
+- `dgw build` grava uma classe por namespace (`<Namespace>Queries`, `Queries` para as globais), não por projeto.
 - Os listeners e as tarefas não mudam.
