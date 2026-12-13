@@ -39,8 +39,8 @@ infrastructure:
         - { name: db }
 ```
 
-The packages `@grpc/grpc-js` and `@grpc/proto-loader` are installed by who uses a `Grpc` source, like the driver of a
-database (`npm install @grpc/grpc-js @grpc/proto-loader`); without them, the error says so.
+The client of gRPC is built into the gateway: the `.proto` files are compiled when the source connects, and there is
+nothing to install.
 
 ## The methods of an entity
 

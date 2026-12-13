@@ -1,6 +1,6 @@
 # Introspect {#introspect}
 
-Esta página explica o introspect, que atualiza o esquema a partir da estrutura de um arquivo de dados JSON e depois envia as alterações para as fontes (bancos de dados): o comando da CLI `lambdaorm introspect` e o método `orm.stage.introspect()`.
+Esta página explica o introspect, que atualiza o esquema a partir da estrutura de um arquivo de dados JSON e depois envia as alterações para as fontes (bancos de dados), e como rodá-lo com `dgw introspect` ou a partir de uma aplicação.
 Use-o para começar um modelo a partir de dados que você já tem (uma exportação, a resposta de uma API) em vez de escrever as entidades à mão.
 
 O introspect:
@@ -13,24 +13,29 @@ Os dados não são importados; para importá-los também, use [incorporate](Sche
 Uma chave só é deduzida de um nome que o diz (`id`, `<entity>Id`, `code`, `<entity>Code`, `key`, `uuid`, `name`) ou de
 uma propriedade única em 100 valores ou mais: uma latitude ou um código telefônico que por acaso é único em poucas
 linhas não é uma chave. As linhas sem chave recebem um `id`, e um objeto sem ela (uma posição, um endereço) vira uma
-propriedade `json`. Com `sources: ['S']` nas opções, as novas entidades vão para a fonte `S`; uma que as condições do
+propriedade `json`. Com `--source S`, as novas entidades vão para a fonte `S`; uma que as condições do
 stage levam para outra fonte é um erro.
 
-## CLI {#cli}
+## dgw {#dgw}
+
+O gateway roda o introspect no workspace do esquema, como um job da sua porta de
+[management](../data-gateway/Admin.md#the-commands): mostra a prévia (como o `lambdaORM.yaml` muda, as linhas dos
+dados e as sentenças do push) e pergunta antes de rodá-lo.
 
 ```sh
-lambdaorm introspect -d countries.json -n countries
+dgw introspect -d @countries.json -n Countries
 ```
 
 | Opção | Descrição |
 |--------|-------------|
-| `-d`, `--data` | Arquivo de dados JSON (ou os dados como JSON inline). Obrigatório. |
-| `-n`, `--name` | Nome da entidade raiz (padrão: o nome do arquivo). |
-| `-w`, `--workspace` | Pasta do projeto (padrão: a pasta atual). |
-| `-s`, `--stage` | Nome do stage (padrão: o primeiro stage). |
-| `-e`, `--envfile` | Arquivo de variáveis de ambiente a ser lido. |
+| `-d`, `--data` | Os dados: um JSON, `@arquivo` ou `-` (stdin). Obrigatório. |
+| `-n`, `--name` | Nome da entidade raiz. Obrigatório. |
+| `--stage` | Nome do stage (padrão: o stage padrão do papel). |
+| `--source` | A fonte das novas entidades. |
+| `--dry-run` | Mostra a prévia e não muda nada. |
+| `--yes`, `-y` | Roda sem perguntar (um pipeline). |
 
-Este comando atualiza `lambdaORM.yaml` com a estrutura dos dados em `countries.json`, com `Countries` como entidade raiz, e envia as alterações.
+`dgw introspect` atualiza `lambdaORM.yaml` com a estrutura dos dados em `countries.json`, com `Countries` como entidade raiz, e envia as alterações.
 Assim como o push, ele grava o modelo do stage e o DDL aplicado a cada fonte na pasta `orm_state`:
 
 ```sh
@@ -57,25 +62,30 @@ ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (country
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
 
-Veja o [laboratório da CLI](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/12-introspect).
+Veja o [laboratório da CLI](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/12-introspect).
 
-## Node {#node}
+## A partir de uma aplicação {#from-an-application}
 
-`orm.stage.introspect(data, name, options)` recebe os dados, o nome da entidade raiz e, opcionalmente, as opções da consulta (por exemplo, o stage):
+O `createAdmin` do [cliente de Node](../clients/Node.md) roda o introspect no management do gateway, com os dados e o nome da entidade raiz:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+import fs from 'fs'
+
 (async () => {
-	const workspace = process.cwd()
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		const data = JSON.parse(await orm.helper.fs.read(workspace + '/countries.json') || '{}')
-		await orm.init(workspace + '/lambdaORM.yaml')
-		await orm.stage.introspect(data, 'countries', { stage: 'default' })
+		const data = JSON.parse(fs.readFileSync('countries.json', 'utf-8'))
+		// the preview: the diff of the lambdaORM.yaml, the rows and the sentences of its push
+		const preview = await admin.preview('lab', 'introspect', { stage: 'default', data, name: 'Countries' })
+		console.log(preview.diff, preview.sentences)
+		const job = await admin.command('lab', 'introspect', { stage: 'default', data, name: 'Countries' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
@@ -86,12 +96,7 @@ Como resultado:
 - Os bancos de dados do stage são atualizados com o novo esquema.
 - O modelo do stage e o DDL aplicado são gravados na pasta `orm_state`.
 
-Com `dryRun: true`, o introspect só responde o que faria, e não grava, não faz push nem importa nada: `{ schema, data,
-queries, undo }`, o esquema, as linhas que o `incorporate` importaria, o plano do push e as sentenças que o desfazem.
+`dgw introspect --dry-run -o json` só responde o que faria, e não grava, não faz push nem importa nada: o diff do
+`lambdaORM.yaml`, as linhas que o `incorporate` importaria e as sentenças do push.
 
-```typescript
-const preview = await orm.stage.introspect(data, 'countries', { stage: 'default', dryRun: true })
-console.log(preview.queries.map(p => p.sentence))
-```
-
-Veja o [laboratório de Node](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/12-introspect).
+Veja o [laboratório de Node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect).

@@ -155,122 +155,126 @@ LIMIT 0,10
 
 `page(page, records)` recebe o número da página (começando em 1) e o número de registros por página. A forma de expressar a página depende do dialeto: `LIMIT` no MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` no Oracle, e assim por diante.
 
-A página e o seu tamanho podem ser variáveis: `.page(page, size)` com `{ page: 2, size: 20 }` nos dados. A sentença é compilada uma vez e cada execução escreve os números dos seus dados, por isso `orm.plan` mostra uma marca no lugar deles (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). Um valor que não é um inteiro é um erro, nunca parte da sentença (desde `@lambdaorm/lib` 6.1.0).
+A página e o seu tamanho podem ser variáveis: `.page(page, size)` com `{ page: 2, size: 20 }` nos dados. A sentença é compilada uma vez e cada execução escreve os números dos seus dados, por isso o [plano](Metadata.md) mostra uma marca no lugar deles (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). Um valor que não é um inteiro é um erro, nunca parte da sentença.
 
 ## Valores nulos e vazios {#null-and-empty-values}
 
-Desde `@lambdaorm/lib` 5.0.0, uma leitura não devolve as propriedades cujo valor é `null`, uma string vazia `""` ou um
-array vazio `[]`, também nas linhas de seus includes, para devolver menos dados. Duas opções as mantêm:
+Uma leitura não devolve as propriedades cujo valor é `null`, uma string vazia `""` ou um array vazio `[]`, também nas
+linhas dos seus includes, para devolver menos dados. Duas opções as mantêm:
 
 | Opção | Mantém as propriedades cujo valor é |
-|-------|-------------------------------------|
+|--------|-------------------------------------|
 | `includeNull` | `null` |
 | `includeEmpty` | `""` ou `[]` |
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
+await gateway.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
 // [{ "id": "ALFKI", "name": "Alfreds Futterkiste" }]                   phone is null
-await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
+await gateway.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
 // [{ "id": "ALFKI", "name": "Alfreds Futterkiste", "phone": null }]
 ```
 
-São opções de `orm.execute`, de `tr.execute` em uma [transação](../usage/Transaction.md) e de `executeList`. Apenas
-propriedades são omitidas: os itens de um array ficam como estão. Uma escrita devolve o que devolvia antes.
+```sh
+dgw x 'Customers.map(p => [p.id, p.name, p.phone])' --include-null
+```
+
+São opções de toda consulta: do `execute`, do `execute` em uma [transação](../usage/Transaction.md) e dos
+repositórios. Só propriedades são omitidas: os itens de um array ficam como estão. Uma escrita devolve o que devolvia
+antes.
 
 ## Leituras grandes {#large-reads}
 
-Duas opções de `orm.execute` impedem que uma leitura traga mais do que o processo pode suportar. Veja
+Dois caminhos evitam que uma leitura traga mais do que o gateway, ou a aplicação, consegue conter. Veja
 [Desempenho](../Performance.md#memory-bounded-by-design).
 
 ### No máximo maxRows linhas {#at-most-maxrows-rows}
 
 ```ts
-await orm.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
+await gateway.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
 // TooManyRowsError: Customers gives more than 1000 rows (maxRows): filter it or ask for a page
 ```
 
-Desde `@lambdaorm/lib` 7.1.0, `maxRows` se aplica a toda leitura (antes, apenas às [consultas entre
-fontes](CrossSource.md)). Uma leitura sem página é executada com `.page(1, maxRows + 1)`, de modo que o banco de dados
-traz no máximo uma linha a mais e o λORM não constrói nada além dela: mais de `maxRows` linhas é um `TooManyRowsError`,
-nunca um corte silencioso. `first`, `last` e uma página de no máximo `maxRows` linhas são executados como estão; uma
-página maior, ou uma de variáveis, é verificada depois de ser lida. As linhas dos includes não são contadas, as
-escritas não são limitadas e, sem `maxRows`, nada muda. O [Data Gateway](../data-gateway/Security.md#roles) passa o
-`maxRows` do papel de cada requisição.
+`maxRows` se aplica a toda leitura. Uma leitura sem página roda com `.page(1, maxRows + 1)`, assim o banco de dados
+traz no máximo uma linha a mais e o λORM não constrói nada além dela: mais de `maxRows` linhas é um
+`TooManyRowsError`, nunca um corte silencioso. `first`, `last` e uma página de no máximo `maxRows` linhas rodam como
+estão; uma página maior, ou uma de variáveis, é verificada depois de lida. As linhas dos includes não são contadas, as
+escritas não são limitadas, e sem `maxRows` nada muda. O gateway aplica também o `maxRows` do
+[papel](../data-gateway/Security.md#roles) de cada requisição: vale o menor dos dois.
 
-### Em lotes: executeStream {#in-batches-executestream}
+### Em lotes: streaming {#in-batches-executestream}
 
 ```ts
-for await (const orders of orm.executeStream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
-	await send(orders)
+for await (const order of gateway.stream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
+	await send(order)
 }
 ```
 
-`orm.executeStream(query, data, { batchSize })` (desde `@lambdaorm/lib` 7.1.0) dá as linhas de uma leitura em lotes de
-no máximo `batchSize` (1.000 por padrão), cada um como `orm.execute` o responderia (com os seus includes, sem as
-propriedades vazias). Lê com um cursor do banco de dados, de modo que a memória é a de um lote e o primeiro lote chega
-antes do resultado inteiro: de 10.000 linhas, as primeiras 1.000 em 7–14 ms.
+```sh
+dgw stream 'Orders.filter(p => p.status == status).include(p => p.lines)' -v status=new --batch-size 500 > orders.ndjson
+```
 
-| Mecanismo | Cursor |
+Uma leitura em streaming entrega as suas linhas à medida que o gateway as lê, em lotes de no máximo `batchSize`
+(1 000 por padrão), cada um como o `execute` o responderia (com os seus includes, sem as propriedades vazias), assim
+nem o gateway nem a aplicação guardam o resultado inteiro. Por REST é [`POST /execute`](../data-gateway/Rest.md) com
+`Accept: application/x-ndjson`, uma linha por registro; os clientes têm `stream`, e o dgw `dgw stream`.
+
+| Mecanismo | Como o gateway a lê |
 | --- | --- |
-| PostgreSQL | `DECLARE … NO SCROLL CURSOR` e `FETCH` |
-| MySQL, MariaDB | o stream de linhas do mysql2 |
-| SQL Server | as linhas do tedious, pausadas entre os lotes |
-| Oracle | um result set do oracledb |
-| MongoDB | o cursor da agregação |
-| SQLite, Http, Grpc | nenhum: a leitura é inteira, entregue em lotes |
+| PostgreSQL | um cursor do banco de dados: `DECLARE … NO SCROLL CURSOR` e `FETCH`, um lote por vez |
+| MySQL, MariaDB, SQL Server, Oracle, MongoDB, SQLite, Http, Grpc | a leitura é inteira, entregue em lotes |
 
-- Interromper a iteração (`break`, `return`, um erro) fecha o cursor.
-- O cursor usa uma conexão própria e os includes de cada lote outra. Dentro de uma
-  [transação](../usage/Transaction.md) lê tudo na conexão da transação e o entrega em lotes.
-- Uma escrita é um erro, assim como uma consulta entre fontes ou com uma transformação (são resolvidas em memória: use
-  `orm.execute`). Com `maxRows`, uma linha a mais é um `TooManyRowsError`.
-- Os [listeners](../schema/SchemaExample-Listener.md) de leituras executam `before` no seu início e `after` no seu fim,
-  também quando é interrompido (`result` sem as linhas). Com [traces](../schema/Observability.md), um span
+- Parar a leitura (`break` no laço, fechar a conexão) a para no gateway e fecha o cursor.
+- Uma escrita é um erro, e também uma consulta entre fontes ou com uma transformação (elas são resolvidas em memória:
+  use `execute`). Com `maxRows`, uma linha a mais é um `TooManyRowsError`.
+- Os [listeners](../schema/SchemaExample-Listener.md) de leituras rodam `before` no início e `after` no fim, também
+  quando ela é parada (`result` sem as linhas). Com [traces](../schema/Observability.md), um span
   `lambdaorm.executeStream` contém as sentenças dos seus lotes.
 
 ## Uso {#usage}
 
-A mesma consulta, com o preço mínimo como parâmetro (`minPrice`), executada de três formas.
+A mesma consulta, com o preço mínimo como variável (`minPrice`), executada de três maneiras.
 
 ### Node {#node}
 
-Com a biblioteca [`@lambdaorm/lib`](../usage/Usage.md):
+Com o [cliente de Node](../clients/Node.md):
 
 ```typescript
-import { orm } from '@lambdaorm/lib'
-import { Products } from './domain/model' // model generated by `lambdaorm build`
+import { connect } from '@lambdaorm/data-gateway-client-node'
+import { Products } from './domain/model' // model generated by `dgw build`
+
+declare const minPrice: number
 
 (async () => {
+	const gateway = await connect('http://localhost:8080/northwind', { apiKey: process.env.GATEWAY_KEY })
 	try {
-		await orm.init('./lambdaORM.yaml')
 		// products with a price greater than minPrice, with their category, first page of 10
-		const query = (minPrice: number) => Products
+		const query = () => Products
 			.filter(p => p.price > minPrice)
 			.map(p => ({ name: p.name, category: p.category.name }))
 			.sort(p => p.category)
 			.page(1, 10)
-		const result = await orm.execute(query, { minPrice: 10 })
+		const result = await gateway.execute(query, { minPrice: 10 })
 		console.log(JSON.stringify(result, null, 2))
 	} catch (error: any) {
 		console.error(error.stack)
 	} finally {
-		// releases the connections
-		await orm.end()
+		// closes the connection
+		await gateway.close()
 	}
 })()
 ```
 
 ### CLI {#cli}
 
-Com a [CLI](../clients/Cli.md) `@lambdaorm/cli`:
+Com o [dgw](../clients/Cli.md):
 
 ```sh
-lambdaorm execute -q "Products.filter(p=>p.price>minPrice).map(p=>({name:p.name,category:p.category.name})).sort(p=>p.category).page(1,10)" -d "{\"minPrice\":10}"
+dgw x 'Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, category: p.category.name })).sort(p => p.category).page(1, 10)' -v minPrice=10 -o table
 ```
 
-### Data Gateway {#data-gateway}
+### REST {#rest}
 
-Através da [API REST](../data-gateway/Rest.md) do [Data Gateway](../data-gateway/index.md):
+Pela [API REST](../data-gateway/Rest.md) do gateway:
 
 ```sh
 curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \

@@ -3,7 +3,7 @@
 Nullable-Funktionen prüfen, ob ein Wert null ist, oder ersetzen Nullwerte durch einen anderen Wert.
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entitäten `Countries` und `States` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM erzeugt hat. Im Testschema wird `Countries` in MySQL und `States` in PostgreSQL gespeichert (abgebildet auf die Tabelle `TBL_STATES`), daher wird das SQL jedes Beispiels im Dialekt seiner Datenquelle gezeigt. Um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entitäten `Countries` und `States` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM erzeugt hat. Im Testschema wird `Countries` in MySQL und `States` in PostgreSQL gespeichert (abgebildet auf die Tabelle `TBL_STATES`), daher wird das SQL jedes Beispiels im Dialekt seiner Datenquelle gezeigt. Um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Übersicht {#summary}
 
@@ -118,7 +118,7 @@ WHERE (s.LATITUDE IS NOT NULL)
 
 ## Vergleich mit null {#comparing-with-null}
 
-`p.x == null` und `p.x != null` mit dem Literal `null` sind `isNull(p.x)` und `isNotNull(p.x)` (seit `@lambdaorm/lib` 6.1.0): In SQL ist ein Vergleich mit `NULL` nie wahr. Die noch nicht versandten Bestellungen:
+`p.x == null` und `p.x != null` mit dem Literal `null` sind `isNull(p.x)` und `isNotNull(p.x)`: In SQL ist ein Vergleich mit `NULL` nie wahr. Die noch nicht versandten Bestellungen:
 
 ```typescript
 Orders.filter(p => p.shippedDate == null).map(p => p.id)

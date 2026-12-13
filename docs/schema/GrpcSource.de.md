@@ -39,8 +39,8 @@ infrastructure:
         - { name: db }
 ```
 
-Die Pakete `@grpc/grpc-js` und `@grpc/proto-loader` installiert, wer eine `Grpc`-Quelle verwendet, wie den Treiber
-einer Datenbank (`npm install @grpc/grpc-js @grpc/proto-loader`); ohne sie sagt es der Fehler.
+Der gRPC-Client ist in das Gateway eingebaut: Die `.proto`-Dateien werden kompiliert, wenn sich die Quelle verbindet,
+und es muss nichts installiert werden.
 
 ## Die Methoden einer Entität {#the-methods-of-an-entity}
 

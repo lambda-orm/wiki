@@ -27,8 +27,8 @@ infrastructure:
 ```
 
 ```ts
-await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
-await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
+await gateway.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
+await gateway.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
 ## A visão `default` e seu papel `owner` {#the-view-default-and-its-role-owner}
@@ -47,7 +47,7 @@ infrastructure:
             - { name: "*", read: true, write: true }
 ```
 
-- `lambdaorm init` e um `pull` que escreve um esquema novo a escrevem assim.
+- Um `pull` que escreve um esquema novo a escreve assim.
 - Se o esquema não a tem (ou escreve `- name: default` sem papéis), o λORM a **assume**, ou a completa, ao carregar o
   esquema.
 - Uma consulta sem `options.view`, ou com `view: 'default'`, usa `default.owner`: o domínio inteiro, sem restrições.
@@ -172,8 +172,8 @@ views:
 ```
 
 ```ts
-await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
-await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+await gateway.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
 ```
 
 ## Toda a API {#the-whole-api}
@@ -182,40 +182,37 @@ await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm
 
 | Onde | Visão |
 | --- | --- |
-| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, ou `default.owner` sem visão |
+| Uma consulta (`execute`, `stream`, `plan`…), por REST, um cliente ou o dgw | `options.view` (`--view` no dgw), entre as que a credencial pode usar; sem ela, a primeira que tem |
 | Uma transação | a de suas `options`; o que é executado dentro **a herda** (como o stage e o contexto) |
 | Um script | a do script, herdada por suas consultas |
 | Um listener | **`default.owner`**, com o stage, o contexto e a transação da sentença que o dispara: o que ele escreve é do esquema, não do papel (um listener de auditoria escreve `AuditLogs` mesmo que o papel não possa) |
-| Um repositório | a que recebe ao ser criado (`new CustomersRepository(stage, orm, 'crm.company')`) |
+| Um repositório | a das suas opções ao criá-lo (`new CustomersRepository(gateway, { view: 'crm.company' })`) |
 
-`orm.metadata`, `model`, `parameters`, `constraints` e `plan` recebem `options.view`; `orm.state.getSchemaDomain(view)`
-dá o domínio da visão ou do papel, e `lambdaorm build --view` gera o modelo e os repositórios de uma visão ou de um
-papel (`--view crm.company`, ou `--view crm --all-roles` para todos; veja [Papéis](Roles.md#generated-code)). Todas
-as visões e papéis são calculados ao carregar o esquema, não na primeira vez que são usados.
+`metadata`, `model`, `parameters`, `constraints` e `plan` recebem `options.view`; `dgw build --view` gera o modelo e
+os repositórios de uma visão ou de um papel (`--view crm.company`, ou `--view crm --all-roles` para todos; veja
+[Papéis](Roles.md#generated-code)). Todas as visões e papéis são calculados ao carregar o esquema, não na primeira vez
+que são usados.
 
-`orm.state.getSchemaViews()` lista os nomes que uma consulta pode usar em `options.view`;
-`orm.state.getSchemaViewRoles()` os dá por visão: o nome completo de cada papel, o nome da visão para uma visão sem
-papéis, e a visão `default` sempre com `default.owner`.
+As visões que uma credencial pode usar, e a que usa por padrão, são dadas pelo gateway:
 
-```ts
-orm.state.getSchemaViewRoles()
-// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
-//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```sh
+dgw schema views     # GET /views: the views the credential can use
+dgw whoami           # GET /whoami: its view, its views, stage and roles
 ```
 
 ## O que uma visão não restringe {#what-a-view-does-not-restrict}
 
-- **Quem escolhe a visão e o papel:** na biblioteca, quem a chama (pode pedir `default.owner`); no Data Gateway, o
-  gateway, a partir da credencial ou dos claims.
+- **Quem escolhe a visão e o papel:** o [Data Gateway](../index.md), a partir da credencial ou dos claims: um cliente
+  só pode pedir, em `options.view`, uma das que a sua credencial tem.
 - **As ações de uma visão sem papéis:** `insert`, `update` e `delete` sobre suas entidades são permitidos. Para
   limitá-las, dê [papéis](Roles.md) à visão.
-- **Os comandos de stage** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) trabalham com o esquema inteiro:
+- **Os comandos de stage** (`push`, `pull`, `import`, `export`, `drop`) trabalham com o esquema inteiro:
   são de administração, não para quem usa uma visão.
 - **As linhas:** uma visão vê todas, a menos que seu [filtro](Context.md) ou o `readExp` de seu papel as limite.
 
 ## Das visões de exclusão {#from-the-views-of-exclusion}
 
-Até `@lambdaorm/lib` 3.x, uma visão listava o que **mudava**: uma entidade não listada estava presente, e
+Até λORM 3, uma visão listava o que **mudava**: uma entidade não listada estava presente, e
 `exclude: true` a tirava. A partir de 4.0.0:
 
 | Antes | Agora |

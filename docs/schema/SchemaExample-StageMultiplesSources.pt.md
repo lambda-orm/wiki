@@ -175,4 +175,4 @@ CNN_POSTGRES={"host":"localhost","port":5433,"user":"test","password":"test","da
 
 ## Laboratórios {#labs}
 
-- [CLI - duas fontes, mesma consulta](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/04-two-datasource-same-query)
+- [CLI - duas fontes, mesma consulta](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/04-two-datasource-same-query)

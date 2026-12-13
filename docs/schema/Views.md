@@ -26,8 +26,8 @@ infrastructure:
 ```
 
 ```ts
-await orm.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
-await orm.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
+await gateway.execute('Customers.map(p => [p.label, p.email])', {}, { view: 'support' })
+await gateway.execute('Invoices', {}, { view: 'support' })   // ViewError: the entity Invoices is not in the view support
 ```
 
 ## The view `default` and its role `owner`
@@ -47,7 +47,7 @@ infrastructure:
             - { name: "*", read: true, write: true }
 ```
 
-- `lambdaorm init` and a `pull` that writes a new schema write it like this.
+- A `pull` that writes a new schema writes it like this.
 - When the schema doesn't have it (or writes `- name: default` without roles), λORM **assumes** it, or completes it,
   when it loads the schema.
 - A query without `options.view`, or with `view: 'default'`, uses `default.owner`: the whole domain, without
@@ -171,8 +171,8 @@ views:
 ```
 
 ```ts
-await orm.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
-await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
+await gateway.execute('Customers', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm requires a role (admin, company)
 ```
 
 ## The whole API
@@ -181,40 +181,36 @@ await orm.execute('Customers', {}, { view: 'crm' })   // ViewError: the view crm
 
 | Where | View |
 | --- | --- |
-| `orm.execute`, `orm.executeScript`, `orm.plan` | `options.view`, or `default.owner` without a view |
+| A query (`execute`, `stream`, `plan`…), with REST, a client or dgw | `options.view` (`--view` in dgw), among those the credential can use; without it, the first one it has |
 | A transaction | the one of its `options`; what runs inside **inherits it** (like the stage and the context) |
 | A script | the one of the script, inherited by its queries |
 | A listener | **`default.owner`**, with the stage, context and transaction of the sentence that fires it: what it writes is the schema's, not the role's (an audit listener writes `AuditLogs` even if the role can't) |
-| A repository | the one it gets when created (`new CustomersRepository(stage, orm, 'crm.company')`) |
+| A repository | the one of its options when created (`new CustomersRepository(gateway, { view: 'crm.company' })`) |
 
-`orm.metadata`, `model`, `parameters`, `constraints` and `plan` take `options.view`; `orm.state.getSchemaDomain(view)`
-gives the domain of the view or of the role, and `lambdaorm build --view` generates the model and repositories of a
-view or of a role (`--view crm.company`, or `--view crm --all-roles` for all of them; see [Roles](Roles.md#generated-code)).
-Every view and role is computed when the schema loads, not the first time it is used.
+`metadata`, `model`, `parameters`, `constraints` and `plan` take `options.view`; `dgw build --view` generates the model
+and repositories of a view or of a role (`--view crm.company`, or `--view crm --all-roles` for all of them; see
+[Roles](Roles.md#generated-code)). Every view and role is computed when the schema loads, not the first time it is used.
 
-`orm.state.getSchemaViews()` lists the names a query can use in `options.view`; `orm.state.getSchemaViewRoles()` gives
-them by view: the full name of each role, the name of the view for a view without roles, and the view `default` always
-with `default.owner`.
+The views a credential can use, and the one it uses by default, are given by the gateway:
 
-```ts
-orm.state.getSchemaViewRoles()
-// [{ view: 'default', roles: ['default.owner'] }, { view: 'support', roles: ['support'] },
-//  { view: 'crm', roles: ['crm.admin', 'crm.company'] }]
+```sh
+dgw schema views     # GET /views: the views the credential can use
+dgw whoami           # GET /whoami: its view, its views, stage and roles
 ```
 
 ## What a view does not restrict
 
-- **Who chooses the view and the role:** in the library, whoever calls it (it can ask for `default.owner`); in the
-  Data Gateway, the gateway, from the credential or the claims.
+- **Who chooses the view and the role:** the [Data Gateway](../index.md), from the credential or the claims: a client
+  can only ask, in `options.view`, for one of those its credential has.
 - **The actions of a view without roles:** `insert`, `update` and `delete` on its entities are allowed. To limit them,
   give the view [roles](Roles.md).
-- **The stage commands** (`push`, `pull`, `import`, `export`, `drop`, `truncate`) work on the whole schema: they are
+- **The stage commands** (`push`, `pull`, `import`, `export`, `drop`) work on the whole schema: they are
   administration, not for whoever uses a view.
 - **The rows:** a view sees all of them unless its [filter](Context.md) or the `readExp` of its role limits them.
 
 ## From the views of exclusion
 
-Up to `@lambdaorm/lib` 3.x, a view listed what **changed**: an entity that wasn't listed was there, and
+Up to λORM 3, a view listed what **changed**: an entity that wasn't listed was there, and
 `exclude: true` took it out. From 4.0.0:
 
 | Before | Now |

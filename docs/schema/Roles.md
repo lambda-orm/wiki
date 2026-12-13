@@ -51,9 +51,9 @@ infrastructure:
 A query names both, `options.view: 'view.role'`:
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
 // SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
-await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
 // AuthorizationError: the role company of the view crm can't write Customers
 ```
 
@@ -68,11 +68,11 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - A view with roles **requires** a role (except `default`, which is `default.owner`): there is no access "without a
   role" that skips the authorization. Whoever needs everything uses a role like `admin` with `"*"`.
 - The names of views and roles can't have a `.`.
-- `orm.state.getSchemaViewRoles()` gives the views with their roles, `[{ view, roles }]`: the full name of each role
-  (`crm.company`), the name of the view for a view without roles, and the view `default` always with `default.owner`.
+- `dgw schema views` (`GET /views`) gives the views and roles the credential can use: the full name of each role
+  (`crm.company`), the name of the view for a view without roles.
 - Transactions and scripts inherit the view and the role; listeners run with `default.owner` ([Views](Views.md#the-whole-api)).
-- In the library, whoever calls it chooses `view.role`; in the [Data Gateway](../data-gateway/index.md), the gateway,
-  from the credential or the claims, never the client.
+- The [Data Gateway](../index.md) chooses `view.role` from the credential or the claims; a client can only ask, in
+  `options.view`, for one of those its credential has.
 
 ## The domain of a role
 
@@ -123,7 +123,7 @@ context (`context.x`). They are validated when the schema loads, and they use on
   its rows can't write the others' by forgetting the `writeExp`. To write without a filter: `writeExp: 'true'`.
 - They add up with the `filter` of the view and of the mapping ([Context](Context.md)).
 - A value of the context the filter needs and the execution doesn't bring is a `ContextError`, not zero rows.
-- They travel as **parameters**: the compiled sentence serves everyone who uses the role, and `orm.plan` shows it with
+- They travel as **parameters**: the compiled sentence serves everyone who uses the role, and the plan (`dgw plan`, `POST /plan`) shows it with
   the filters already added. What is seen in the plan is exactly what is sent.
 - With a role, an `update` **by key** that touches no row is an `AuthorizationError` (`can't write that row of Orders
   (or it doesn't exist)`), not a silent success. **By key** is a filter that compares each property of the primary key
@@ -216,13 +216,13 @@ context (`context.x`). They are validated when the schema loads, and they use on
 | A value of the context a filter needs | `ContextError: context.companyId is required by ...` |
 | A role badly written (an entity, pattern or property that finds nothing, an expression that doesn't compile or uses a relation, an `extends` that doesn't exist or a cycle, a `.` in a name) | `SchemaError` when the schema loads |
 
-`ViewError` and `AuthorizationError` are exported by `@lambdaorm/base`; in the Data Gateway both are a 403.
+The gateway answers `ViewError` and `AuthorizationError` with a 403.
 
 ## Generated code
 
-[`lambdaorm build --view crm.customer`](../clients/Cli.md) generates the `model.ts` and the repositories **of
+[`dgw build --view crm.customer`](../clients/Cli.md) generates the `model.ts` and the repositories **of
 the role**: only its entities, properties and relations, with the read-only properties as `readonly`. Each repository
-uses the view and the role (`constructor (stage?, orm?, view = 'crm.customer')`) and has the methods the role allows:
+uses the view and the role (`constructor (client, options = { view: 'crm.customer' })`) and has the methods the role allows:
 
 | The role with the entity | The repository extends | Methods |
 | --- | --- | --- |
@@ -230,7 +230,7 @@ uses the view and the role (`constructor (stage?, orm?, view = 'crm.customer')`)
 | only reads | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | only writes | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (by its key) |
 
-`lambdaorm build --view crm --all-roles` generates the model and repositories of each role of the view, each in its
+`dgw build --view crm --all-roles` generates the model and repositories of each role of the view, each in its
 folder (`domain/admin/`, `domain/customer/`…). Without `--view`, or with `--view default`, it is `default.owner`: the
 domain. `--view crm` on a view with roles is an error, like `options.view`.
 

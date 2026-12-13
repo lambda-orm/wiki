@@ -51,8 +51,8 @@ Schema gibt es keinen Schlüssel dafür.
   **Trace-Regeln** sind Bedingungen auf die Anweisung (`entity`, `action`, `write`…) und auf ihr Ergebnis
   (`durationMs`, `rows`, `error`); ohne Regeln wird jede Anweisung als Trace aufgezeichnet, und mit Regeln entscheidet die erste
   zutreffende (`record: false` verwirft sie). Eine Entität kann statt der Regeln selbst entscheiden:
-  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition.md#entity). Ein
-  [`orm.executeStream`](../queries/Select.md#in-batches-executestream) ist ein Span, `lambdaorm.executeStream` (mit
+  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition.md#entity). Eine
+  [Leseoperation in Batches](../queries/Select.md#in-batches-executestream) (`dgw stream`) ist ein Span, `lambdaorm.executeStream` (mit
   `lambdaorm.rows`), von seinem Beginn bis zu seinem Ende, mit den Anweisungen seiner Batches darin.
 - **Metriken:** die Dauer von Operationen und Abfragen, zurückgegebene Zeilen, Verbindungen, Constraint-Verletzungen,
   Transaktionen, Stage-Befehle und Ladevorgänge des Schemas; per OTLP oder Prometheus.
@@ -61,9 +61,10 @@ Schema gibt es keinen Schlüssel dafür.
   hinterlassen ein Ereignis `schema.change` mit der DDL, die sie geschrieben haben, und wer sie ausgeführt hat; der
   obige `file`-Adapter speichert sie in `logs/changes.jsonl`.
 
-## Das SDK {#the-sdk}
+## Im Gateway {#the-sdk}
 
-Die OpenTelemetry-Pakete sind optionale Peer-Dependencies von `@lambdaorm/lib` und werden nur geladen, wenn die
-Konfiguration sie anfordert. Hat die Anwendung bereits ein OpenTelemetry-SDK registriert, verwendet λORM dieses
-(registrieren Sie es vor `orm.init`); andernfalls startet λORM eines pro Prozess und fährt es mit dem letzten
-`orm.end()` herunter.
+λORM läuft im [Data Gateway](../index.md), mit eingebautem OpenTelemetry: Es muss nichts installiert werden. Was die
+`observability` des Schemas konfiguriert, exportiert der Prozess des Gateways (OTLP über `http/protobuf`, `http/json`
+oder `grpc`), und es gelten die `OTEL_*`-Variablen dieses Prozesses. Die eigenen Signale des Gateways stehen im
+Rust-Gateway noch aus: Sein `/metrics` liefert die Metriken für Prometheus noch nicht, und seine Anfragen haben noch
+keine eigenen Spans. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).

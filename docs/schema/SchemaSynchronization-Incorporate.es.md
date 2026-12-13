@@ -1,6 +1,6 @@
 # Incorporate {#incorporate}
 
-Esta página explica incorporate, que actualiza el esquema a partir de un archivo de datos JSON, aplica los cambios a las fuentes (bases de datos) e importa los datos: el comando de la CLI `lambdaorm incorporate` y el método `orm.stage.incorporate()`.
+Esta página explica incorporate, que actualiza el esquema a partir de un archivo de datos JSON, aplica los cambios a las fuentes (bases de datos) e importa los datos, y cómo correrlo con `dgw incorporate` o desde una aplicación.
 Úsalo para cargar un archivo de datos en una base de datos en un solo paso, con el modelo deducido de los datos.
 
 Incorporate:
@@ -9,19 +9,24 @@ Incorporate:
 2. Ejecuta un [push](SchemaSynchronization-Push.md) de las entidades que crea o cambia, de modo que las bases de datos del stage reciben las nuevas tablas y columnas.
 3. Importa los datos en las bases de datos.
 
-## CLI {#cli}
+## dgw {#dgw}
+
+El gateway corre incorporate en el workspace del esquema, como un job de su puerto de
+[management](../data-gateway/Admin.md#the-commands): muestra la vista previa (cómo cambia `lambdaORM.yaml`, las filas
+de los datos y las sentencias del push) y pregunta antes de correrlo.
 
 ```sh
-lambdaorm incorporate -d countries.json -n countries
+dgw incorporate -d @countries.json -n Countries
 ```
 
 | Opción | Descripción |
 |--------|-------------|
-| `-d`, `--data` | Archivo de datos JSON (o los datos como JSON en línea). Obligatorio. |
-| `-n`, `--name` | Nombre de la entidad raíz (por defecto: el nombre del archivo). |
-| `-w`, `--workspace` | Carpeta del proyecto (por defecto: la carpeta actual). |
-| `-s`, `--stage` | Nombre del stage (por defecto: el primer stage). |
-| `-e`, `--envfile` | Archivo de variables de entorno que se lee. |
+| `-d`, `--data` | Los datos: un JSON, `@archivo` o `-` (stdin). Obligatorio. |
+| `-n`, `--name` | Nombre de la entidad raíz. Obligatorio. |
+| `--stage` | Nombre del stage (por defecto: el stage por defecto del rol). |
+| `--source` | La fuente de las entidades nuevas. |
+| `--dry-run` | Muestra la vista previa y no cambia nada. |
+| `--yes`, `-y` | Lo corre sin preguntar (un pipeline). |
 
 Archivos generados en la carpeta `orm_state`:
 
@@ -52,25 +57,30 @@ ALTER TABLE Timezones ADD CONSTRAINT Timezones_countries_FK FOREIGN KEY (country
 ALTER TABLE Countries ADD CONSTRAINT Countries_region_FK FOREIGN KEY (regionCode) REFERENCES Regions (code);
 ```
 
-Ver el [laboratorio de la CLI](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/13-incorporate).
+Ver el [laboratorio de la CLI](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/13-incorporate).
 
-## Node {#node}
+## Desde una aplicación {#from-an-application}
 
-`orm.stage.incorporate(data, name, options)` recibe los datos, el nombre de la entidad raíz y, opcionalmente, las opciones de la consulta (por ejemplo el stage):
+`createAdmin` del [cliente de Node](../clients/Node.md) corre incorporate en el management del gateway, con los datos y el nombre de la entidad raíz:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+import fs from 'fs'
+
 (async () => {
-	const workspace = process.cwd()
-	const orm = new Orm()
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		const data = JSON.parse(await orm.helper.fs.read(workspace + '/countries.json') || '{}')
-		await orm.init(workspace + '/lambdaORM.yaml')
-		await orm.stage.incorporate(data, 'countries', { stage: 'default' })
+		const data = JSON.parse(fs.readFileSync('countries.json', 'utf-8'))
+		// the preview: the diff of the lambdaORM.yaml, the rows and the sentences of its push
+		const preview = await admin.preview('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(preview.diff, preview.sentences)
+		const job = await admin.command('lab', 'incorporate', { stage: 'default', data, name: 'Countries' })
+		console.log(job.status)
 	} catch (e) {
 		console.log(e)
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```
@@ -81,4 +91,4 @@ Como resultado:
 - Las bases de datos del stage se actualizan con el nuevo esquema.
 - Los datos se importan en las bases de datos.
 
-Ver el [laboratorio de Node](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/node/13-incorporate).
+Ver el [laboratorio de Node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate).

@@ -1,6 +1,6 @@
 # Push
 
-This page explains push, which updates the sources (databases) of a stage with the schema: how it works, the CLI command `lambdaorm push` and the `orm.stage.push()` method.
+This page explains push, which updates the sources (databases) of a stage with the schema: how it works, and how to run it with `dgw push`, from the IDE or from an application.
 Run it after you change the domain or the mappings, so the databases get the new tables and columns.
 
 ## How push works
@@ -13,7 +13,7 @@ Push reads the databases of the stage (as [fetch](SchemaSynchronization-Fetch.md
 - **Push never drops** anything that exists only in the database (tables, columns). `fetch` reports it, so it can be removed by hand if needed.
 - The column types follow the property types and the `dbType` of the property mapping. See [Property types](SchemaDefinition.md#property-types).
 - Each entity goes to the source chosen by the stage rules; a source without condition only gets the entities no other source took.
-- With `sources` or `entities` (in the Node options), push changes only that part of the stage, and writes in
+- With `--source` or `--entities`, push changes only that part of the stage, and writes in
   `orm_state` only its entities; the migration is recorded with its source. The foreign keys of an entity to a table out
   of the scope are created only when the database has that table. See [Some sources or entities](SchemaSynchronization.md#some-sources-or-entities).
 - **A change that can lose data stops push**: altering a column to a type that is not wider (`decimal` to `integer`, text to date) or to a shorter text (`string(50)` to `string(20)`). Push lists those changes and fails with a `DestructiveChangeError`; `--allow-destructive` applies them. Making a type or a length wider is not destructive. See [Migrations](SchemaSynchronization-Migrations.md).
@@ -24,23 +24,27 @@ The `orm_state` folder is still written, as a record of what was applied.
 
 Renaming a table is not supported.
 
-## CLI
+## dgw
 
-Apply the changes:
+The gateway runs push on the workspace of the schema, as a job of its [management](../data-gateway/Admin.md#the-commands)
+port, and shows its sentences before (the preview). Apply the changes:
 
 ```sh
-lambdaorm push
+dgw push
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-w`, `--workspace` | Folder of the project (default: the current folder). |
-| `-s`, `--stage` | Name of the stage (default: the first stage). |
-| `-e`, `--envfile` | File of environment variables to read. |
-| `-o`, `--output` | Generate the DDL without applying it (see below). |
-| `-f`, `--force` | When a sentence fails, continue with the next ones. |
-| `--allow-destructive` | Apply also the changes that can lose data. |
-| `--seed` | After the push, insert the data the stage starts with (see [Seed](SchemaSynchronization-Seed.md)). |
+| `--stage` | Name of the stage (default: the default stage of the role). |
+| `--source` | Only this source of the stage. |
+| `--entities` | Only these entities (or tables of the database), separated by commas. |
+| `--allow-destructive` | Apply also the changes that can lose data (the action `destructive`). |
+| `--dry-run` | Show the sentences and apply nothing (see below). |
+| `--yes`, `-y` | Apply them without asking (a pipeline). |
+| `--wait` | If the schema is running another command, wait for it to finish. |
+
+To insert the data the stage starts with, run `dgw seed` after the push (see [Seed](SchemaSynchronization-Seed.md)). In
+the [IDE](../ide/Sources.md#push), **push…** shows the same preview.
 
 Example of the generated DDL on an empty database:
 
@@ -61,22 +65,16 @@ ALTER TABLE categories RENAME COLUMN icon TO icon_name;
 
 ### Generate the DDL without applying it
 
-With `-o`, push generates the DDL but does not apply it.
-
-- `-o` alone prints the sentences of each source.
-- `-o <dir>` writes one script per source that changes, named `<stage>.<source>.sql`. Sources without changes get no file, and a database in step with the model gives no files at all.
+With `--dry-run`, push shows the DDL of each source but does not apply it. A database in step with the model gives no
+sentences.
 
 ```sh
-lambdaorm push -s default -o migrations
+dgw push --stage default --dry-run            # the preview: the sentences of each source
+dgw push --stage default --dry-run -o json    # the same, as JSON
 ```
 
-```sh
-migrations
-├── default.catalog.sql
-└── default.accounts.sql
-```
-
-The names are deterministic, so the scripts can be renamed into versioned migrations and applied by your own deploy process.
+dgw doesn't write the sentences to files: to apply them with your own deploy process, take them from the JSON. The
+gateway itself records what each push applied, in `orm_state`.
 
 ### Files in orm_state
 
@@ -96,32 +94,35 @@ When push applies the changes, it records them in the `orm_state` folder:
 
 Labs:
 
-- [Simple](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/01-simple)
-- [Two stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/03-two-stages)
-- [Northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/05-northwind)
-- [Northwind multiple datasources](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-- [Northwind CQRS](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/08-northwind-cqrs)
+- [Simple](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/01-simple)
+- [Two stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/03-two-stages)
+- [Northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind)
+- [Northwind multiple datasources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [Northwind CQRS](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs)
 
-## Node
+## From an application
 
-`orm.stage.push()` returns an action that can give the sentences without applying them, or apply them:
+The [Node client](../clients/Node.md) has the management of the gateway too (`createAdmin`): a preview gives the
+sentences without applying them, and `command` applies them:
 
 ```typescript
-import { Orm } from '@lambdaorm/lib'
+import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
+
 (async () => {
-	const orm = new Orm()
+	// the management port of the gateway, with a session opened with the API key
+	const admin = createAdmin('http://localhost:9292')
+	await admin.login(apiKey(process.env.LAB_API_KEY!))
 	try {
-		await orm.init('./lambdaORM.yaml')
-		// the sentences, without applying them
-		const sentences = await orm.stage.push({ stage: 'default' }).sentence()
-		// the sentences grouped by source: [{ source: 'accounts', sentences: ['ALTER TABLE accounts ADD phone VARCHAR(32)'] }]
-		const bySource = await orm.stage.push({ stage: 'default' }).sentencesBySource()
+		// the sentences, by source, without applying them
+		const preview = await admin.preview('lab', 'push', { stage: 'default' })
+		console.log(JSON.stringify(preview.sentences, null, 2))
 		// apply them ({ stage: 'default', allowDestructive: true } also applies the changes that can lose data)
-		await orm.stage.push({ stage: 'default' }).execute()
-		// only part of the stage: some sources or some entities
-		await orm.stage.push({ stage: 'default', sources: ['sales'] }).execute()
+		const job = await admin.command('lab', 'push', { stage: 'default' })
+		console.log(job.status)
+		// only part of the stage: one source or some entities
+		await admin.command('lab', 'push', { stage: 'default', source: 'sales' })
 	} finally {
-		await orm.end()
+		await admin.logout()
 	}
 })()
 ```

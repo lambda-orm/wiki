@@ -1,6 +1,6 @@
 # Verwendung des Schemas {#schema-use}
 
-Diese Seite zeigt, wie Sie ein einfaches Schema in YAML oder JSON schreiben, wie Sie daraus mit der CLI das Modell und die Repositories generieren und wie Sie es in einer Anwendung laden.
+Diese Seite zeigt, wie Sie ein einfaches Schema in YAML oder JSON schreiben, wie Sie daraus mit dgw das Modell und die Repositories generieren und wie das Gateway es lädt, damit eine Anwendung es verwenden kann.
 
 ## Einfaches Konfigurationsbeispiel {#simple-configuration-example}
 
@@ -85,16 +85,19 @@ infrastructure:
 
 ## Quellcode generieren {#build-source-code}
 
-Wenn das Schema erstellt oder geändert wird, werden das Modell und die Repositories mit dem Befehl `build` der CLI ([@lambdaorm/cli](https://www.npmjs.com/package/@lambdaorm/cli)) generiert:
+Wenn das Schema erstellt oder geändert wird, werden das Modell und die Repositories mit `dgw build` generiert: Das
+Gateway erzeugt den Code des Schemas, das es bereitstellt, und dgw schreibt ihn in den Ordner von `--out` (siehe
+[dgw](../clients/Cli.md)).
 
 ```sh
-lambdaorm build -l node
+dgw build --out src/domain              # Node: model.ts and a repository per entity
+dgw build -l java --out src/main/java   # or go, csharp, kotlin, python, rust
 ```
 
-`-m` generiert nur das Modell und `-r` nur die Repositories; standardmäßig wird beides generiert.
-Die Dateien werden in den Ordner `domain` innerhalb des Ordners `src` geschrieben (siehe [Pfade](SchemaDefinition.md#paths)). Siehe auch [Build](../clients/Cli.md).
+`-m` generiert nur das Modell und `-r` nur die Repositories; standardmäßig werden beide generiert. `--write` legt sie
+außerdem im Ordner `src` des Workspace ab (siehe [Pfade](SchemaDefinition.md#paths)).
 
-Die Modelldatei `model.ts` enthält für jede Entität eine Klasse, eine Abfrage-Schnittstelle und ein Queryable:
+Für Node enthält die Modelldatei `model.ts` für jede Entität eine Klasse, ein Abfrage-Interface und ein Queryable:
 
 ```typescript
 export class Country {
@@ -108,45 +111,52 @@ export interface QryCountry {
 export let Countries: Queryable<QryCountry>
 ```
 
-Für jede Entität wird eine Repository-Datei generiert, zum Beispiel `repositoryCountry.ts`. Sie wird nur einmal erstellt, sodass Sie ihr eigenen Code hinzufügen können:
+Für jede Entität wird eine Repository-Datei generiert, zum Beispiel `repositoryCountry.ts`, für den [Node-Client](../clients/Node.md). Fügen Sie dort Ihren eigenen Code hinzu:
 
 ```typescript
-import { Repository, IOrm } from '@lambdaorm/lib'
+import { Repository, DataGatewayClient, RepositoryOptions } from '@lambdaorm/data-gateway-client-node'
 import { Country, QryCountry } from './model'
 export class CountryRepository extends Repository<Country, QryCountry> {
-	constructor (stage?: string, orm?:IOrm, view?: string) {
-		super('Countries', stage, orm, view)
+	constructor (client: DataGatewayClient, options: RepositoryOptions = {}) {
+		super('Countries', client, options)
 	}
 	// Add your code here
 }
 ```
 
-Mit `--view <name>` generiert `build` das Modell und die Repositories dieser [Sicht](Views.md), oder einer [Rolle](Roles.md) mit `--view <view>.<rolle>`: nur ihre Entitäten und Eigenschaften sowie Repositories, die sie verwenden.
-Wenn die Projekte des Schemas [Abfragen](SchemaDefinition-Application.md#queries) haben, schreibt `build` außerdem `queries.ts` mit einer Klasse pro Projekt, dem Typ des Ergebnisses jeder Abfrage und einer Methode, die sie ausführt (siehe [Typisierte Abfragen](../usage/TypedQueries.md)).
+Mit `--view <name>` generiert `build` das Modell und die Repositories dieser [Sicht](Views.md) oder mit `--view <view>.<role>` die einer [Rolle](Roles.md): nur ihre Entitäten und Eigenschaften und Repositories, die sie verwenden.
+Wenn die Projekte des Schemas [Abfragen](SchemaDefinition-Application.md#queries) haben, schreibt `build` außerdem `queries.ts` mit einer Klasse pro Namespace, dem Typ des Ergebnisses jeder Abfrage und einer Methode, die sie ausführt (siehe [Typisierte Abfragen](../usage/TypedQueries.md)).
 
 ## Schema festlegen {#set-schema}
 
-`orm.init()` initialisiert das ORM mit dem Schema. Das Schema kann auf drei Arten übergeben werden:
+Das [Data Gateway](../index.md) lädt das Schema aus einem Workspace: einem Ordner mit seiner `lambdaORM.yaml` (und
+seiner `.env`, `orm_state`, Projekten und Daten), der in seiner [Konfiguration](../data-gateway/Configuration.md)
+genannt und unter einer Route veröffentlicht wird:
 
-- Ohne Argumente: Die Schema-Datei wird im aktuellen Ordner gesucht. Verwendet wird eine Datei `.yaml`, `.yml` oder `.json`, deren Name `lambdaorm` enthält (zum Beispiel `lambdaORM.yaml`); gibt es keine, eine, deren Name `orm`, `schema` oder `lambda` enthält.
-- Mit dem Pfad der Schema-Datei einschließlich ihrer Erweiterung (`.yaml`, `.yml` oder `.json`), die angibt, wie sie zu lesen ist. Es kann auch ein Ordner angegeben werden.
-- Mit dem Schema als Objekt.
+```yaml
+# data-gateway.config.yaml
+orm:
+  schemas:
+    - path: countries                 # the route of the schema: http://localhost:8080/countries
+      workspace: /workspace/countries # the folder of its lambdaORM.yaml
+```
 
-In diesem Beispiel wird der Pfad der Schema-Datei angegeben und eine Abfrage ausgeführt:
+Eine Anwendung lädt das Schema nicht: Sie verbindet sich mit einem [Client](../clients/index.md) mit der Route des
+Schemas und führt dort ihre Abfragen aus. In diesem Beispiel wird eine Abfrage mit dem Node-Client ausgeführt:
 
 ```typescript
-import { orm } from '@lambdaorm/lib'
+import { connect } from '@lambdaorm/data-gateway-client-node'
 (async () => {
-	await orm.init('/home/my/app1/lambdaORM.yaml')
+	const gateway = await connect('http://localhost:8080/countries', { apiKey: process.env.GATEWAY_KEY })
 	try {
-		const countries = await orm.execute(`Countries.map(p=>{name:p.name,code:p.iso3})
+		const countries = await gateway.execute(`Countries.map(p=>{name:p.name,code:p.iso3})
                                                   .sort(p=> desc(p.name))
                                                   .page(1,10)`)
 		console.log(countries)
 	} catch (error) {
 		console.log(error)
 	} finally {
-		await orm.end()
+		await gateway.close()
 	}
 })()
 ```

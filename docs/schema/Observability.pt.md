@@ -52,7 +52,7 @@ nenhuma chave para eles no esquema.
   sem regras, todas as sentenças são rastreadas, e com regras a primeira que se cumpre decide (`record: false` a
   descarta). Uma entidade pode decidir por si mesma, em vez das regras:
   `entities[].observability.trace: 'write || durationMs > 500'` no [domínio](SchemaDefinition.md#entity). Um
-  [`orm.executeStream`](../queries/Select.md#in-batches-executestream) é um único span, `lambdaorm.executeStream` (com
+  [stream](../queries/Select.md#in-batches-executestream) (`dgw stream`) é um único span, `lambdaorm.executeStream` (com
   `lambdaorm.rows`), do seu início ao seu fim, com as sentenças dos seus lotes dentro dele.
 - **Métricas:** a duração das operações e consultas, linhas retornadas, conexões, violações de restrições, transações,
   comandos de stage e carregamentos do esquema; por OTLP ou Prometheus.
@@ -61,8 +61,10 @@ nenhuma chave para eles no esquema.
   evento `schema.change` com o DDL que gravaram e quem os executou; o adaptador `file` acima os guarda em
   `logs/changes.jsonl`.
 
-## O SDK {#the-sdk}
+## No gateway {#the-sdk}
 
-Os pacotes do OpenTelemetry são dependências peer opcionais do `@lambdaorm/lib`, carregados apenas quando a
-configuração os pede. Se a aplicação já registrou um SDK do OpenTelemetry, o λORM o usa (registre-o antes de
-`orm.init`); caso contrário, o λORM inicia um por processo e o encerra com o último `orm.end()`.
+O λORM é executado dentro do [Data Gateway](../index.md), com o OpenTelemetry embutido: não há nada para instalar. O
+que a `observability` do esquema configura é exportado pelo processo do gateway (OTLP por `http/protobuf`, `http/json`
+ou `grpc`), e valem as variáveis `OTEL_*` desse processo. Os sinais próprios do gateway ainda estão pendentes no gateway
+em Rust: o seu `/metrics` ainda não serve as métricas do Prometheus, e as suas requisições não têm spans próprios. Veja
+[Operações](../data-gateway/Operations.md#opentelemetry).

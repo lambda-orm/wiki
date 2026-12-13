@@ -155,12 +155,12 @@ LIMIT 0,10
 
 `page(page, records)` receives the page number (starting at 1) and the number of records per page. How the page is expressed depends on the dialect: `LIMIT` on MySQL, `OFFSET … FETCH NEXT … ROWS ONLY` on Oracle, and so on.
 
-The page and its size can be variables: `.page(page, size)` with `{ page: 2, size: 20 }` in the data. The sentence is compiled once and each execution writes the numbers of its data, so `orm.plan` shows a mark in their place (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). A value that is not an integer is an error, never part of the sentence (since `@lambdaorm/lib` 6.1.0).
+The page and its size can be variables: `.page(page, size)` with `{ page: 2, size: 20 }` in the data. The sentence is compiled once and each execution writes the numbers of its data, so the [plan](Metadata.md) shows a mark in their place (`LIMIT ⟦page:offset:page:size⟧,⟦page:records:page:size⟧`). A value that is not an integer is an error, never part of the sentence.
 
 ## Null and empty values
 
-Since `@lambdaorm/lib` 5.0.0, a read doesn't return the properties whose value is `null`, an empty string `""` or an
-empty array `[]`, also in the rows of its includes, to return less data. Two options keep them:
+A read doesn't return the properties whose value is `null`, an empty string `""` or an empty array `[]`, also in the
+rows of its includes, to return less data. Two options keep them:
 
 | Option | Keeps the properties whose value is |
 |--------|-------------------------------------|
@@ -168,108 +168,113 @@ empty array `[]`, also in the rows of its includes, to return less data. Two opt
 | `includeEmpty` | `""` or `[]` |
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
+await gateway.execute('Customers.map(p => [p.id, p.name, p.phone])', {})
 // [{ "id": "ALFKI", "name": "Alfreds Futterkiste" }]                   phone is null
-await orm.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
+await gateway.execute('Customers.map(p => [p.id, p.name, p.phone])', {}, { includeNull: true })
 // [{ "id": "ALFKI", "name": "Alfreds Futterkiste", "phone": null }]
 ```
 
-They are options of `orm.execute`, of `tr.execute` in a [transaction](../usage/Transaction.md) and of `executeList`.
-Only properties are left out: the items of an array stay as they are. A write returns what it returned before.
+```sh
+dgw x 'Customers.map(p => [p.id, p.name, p.phone])' --include-null
+```
+
+They are options of every query: of `execute`, of `execute` in a [transaction](../usage/Transaction.md) and of the
+repositories. Only properties are left out: the items of an array stay as they are. A write returns what it returned
+before.
 
 ## Large reads
 
-Two options of `orm.execute` keep a read from bringing more than the process can hold. See
+Two ways keep a read from bringing more than the gateway, or the application, can hold. See
 [Performance](../Performance.md#memory-bounded-by-design).
 
 ### At most maxRows rows
 
 ```ts
-await orm.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
+await gateway.execute('Customers.filter(p => p.country == country)', { country: 'USA' }, { maxRows: 1000 })
 // TooManyRowsError: Customers gives more than 1000 rows (maxRows): filter it or ask for a page
 ```
 
-Since `@lambdaorm/lib` 7.1.0, `maxRows` applies to every read (before, only to [queries across
-sources](CrossSource.md)). A read without a page runs with `.page(1, maxRows + 1)`, so the database brings at most one
-row more and λORM builds nothing beyond it: more than `maxRows` rows is a `TooManyRowsError`, never a silent cut.
-`first`, `last` and a page of at most `maxRows` rows run as they are; a bigger page, or one of variables, is checked
-after it is read. The rows of the includes are not counted, writes are not limited, and without `maxRows` nothing
-changes. The [Data Gateway](../data-gateway/Security.md#roles) passes the `maxRows` of the role of each request.
+`maxRows` applies to every read. A read without a page runs with `.page(1, maxRows + 1)`, so the database brings at
+most one row more and λORM builds nothing beyond it: more than `maxRows` rows is a `TooManyRowsError`, never a silent
+cut. `first`, `last` and a page of at most `maxRows` rows run as they are; a bigger page, or one of variables, is
+checked after it is read. The rows of the includes are not counted, writes are not limited, and without `maxRows`
+nothing changes. The gateway also applies the `maxRows` of the [role](../data-gateway/Security.md#roles) of each
+request: the lower of the two wins.
 
-### In batches: executeStream
+### In batches: streaming {#in-batches-executestream}
 
 ```ts
-for await (const orders of orm.executeStream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
-	await send(orders)
+for await (const order of gateway.stream('Orders.filter(p => p.status == status).include(p => p.lines)', { status: 'new' }, { batchSize: 500 })) {
+	await send(order)
 }
 ```
 
-`orm.executeStream(query, data, { batchSize })` (since `@lambdaorm/lib` 7.1.0) gives the rows of a read in batches of at
-most `batchSize` (1 000 by default), each as `orm.execute` would answer it (with its includes, without the empty
-properties). It reads with a cursor of the database, so the memory is that of one batch and the first batch comes
-before the whole result: of 10 000 rows, the first 1 000 in 7–14 ms.
+```sh
+dgw stream 'Orders.filter(p => p.status == status).include(p => p.lines)' -v status=new --batch-size 500 > orders.ndjson
+```
 
-| Engine | Cursor |
+A read in streaming gives its rows as the gateway reads them, in batches of at most `batchSize` (1 000 by default),
+each as `execute` would answer it (with its includes, without the empty properties), so neither the gateway nor the
+application holds the whole result. Over REST it is [`POST /execute`](../data-gateway/Rest.md) with
+`Accept: application/x-ndjson`, one row per line; the clients have `stream`, and dgw `dgw stream`.
+
+| Engine | How the gateway reads it |
 | --- | --- |
-| PostgreSQL | `DECLARE … NO SCROLL CURSOR` and `FETCH` |
-| MySQL, MariaDB | the row stream of mysql2 |
-| SQL Server | the rows of tedious, paused between batches |
-| Oracle | a result set of oracledb |
-| MongoDB | the cursor of the aggregation |
-| SQLite, Http, Grpc | none: the read is whole, given in batches |
+| PostgreSQL | a cursor of the database: `DECLARE … NO SCROLL CURSOR` and `FETCH`, one batch at a time |
+| MySQL, MariaDB, SQL Server, Oracle, MongoDB, SQLite, Http, Grpc | the read is whole, given in batches |
 
-- Stopping the iteration (`break`, `return`, an error) closes the cursor.
-- The cursor uses a connection of its own and the includes of each batch another one. Inside a
-  [transaction](../usage/Transaction.md) it reads whole on the connection of the transaction and gives it in batches.
+- Stopping the read (`break` in the loop, closing the connection) stops it in the gateway and closes the cursor.
 - A write is an error, and so is a query across sources or with a transformation (they are solved in memory: use
-  `orm.execute`). With `maxRows`, a row more is a `TooManyRowsError`.
+  `execute`). With `maxRows`, a row more is a `TooManyRowsError`.
 - The [listeners](../schema/SchemaExample-Listener.md) of reads run `before` at its start and `after` at its end, also
   when it is stopped (`result` without the rows). With [traces](../schema/Observability.md), a span
   `lambdaorm.executeStream` holds the sentences of its batches.
 
 ## Usage
 
-The same query, with the minimum price as a parameter (`minPrice`), run in three ways.
+The same query, with the minimum price as a variable (`minPrice`), run in three ways.
 
 ### Node
 
-With the library [`@lambdaorm/lib`](../usage/Usage.md):
+With the [Node client](../clients/Node.md):
 
 ```typescript
-import { orm } from '@lambdaorm/lib'
-import { Products } from './domain/model' // model generated by `lambdaorm build`
+import { connect } from '@lambdaorm/data-gateway-client-node'
+import { Products } from './domain/model' // model generated by `dgw build`
+
+declare const minPrice: number
 
 (async () => {
+	const gateway = await connect('http://localhost:8080/northwind', { apiKey: process.env.GATEWAY_KEY })
 	try {
-		await orm.init('./lambdaORM.yaml')
 		// products with a price greater than minPrice, with their category, first page of 10
-		const query = (minPrice: number) => Products
+		const query = () => Products
 			.filter(p => p.price > minPrice)
 			.map(p => ({ name: p.name, category: p.category.name }))
 			.sort(p => p.category)
 			.page(1, 10)
-		const result = await orm.execute(query, { minPrice: 10 })
+		const result = await gateway.execute(query, { minPrice: 10 })
 		console.log(JSON.stringify(result, null, 2))
 	} catch (error: any) {
 		console.error(error.stack)
 	} finally {
-		// releases the connections
-		await orm.end()
+		// closes the connection
+		await gateway.close()
 	}
 })()
 ```
 
 ### CLI
 
-With the [CLI](../clients/Cli.md) `@lambdaorm/cli`:
+With [dgw](../clients/Cli.md):
 
 ```sh
-lambdaorm execute -q "Products.filter(p=>p.price>minPrice).map(p=>({name:p.name,category:p.category.name})).sort(p=>p.category).page(1,10)" -d "{\"minPrice\":10}"
+dgw x 'Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, category: p.category.name })).sort(p => p.category).page(1, 10)' -v minPrice=10 -o table
 ```
 
-### Data Gateway
+### REST
 
-Through the [REST API](../data-gateway/Rest.md) of the [Data Gateway](../data-gateway/index.md):
+Through the [REST API](../data-gateway/Rest.md) of the gateway:
 
 ```sh
 curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \

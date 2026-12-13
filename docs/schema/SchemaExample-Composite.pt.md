@@ -273,7 +273,7 @@ CNN_MONGODB={"url":"mongodb://test:test@localhost:27017","database":"test"}
 
 **Laboratório:**
 
-- [CLI - northwind com múltiplas fontes](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [CLI - northwind com múltiplas fontes](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
 
 ## Entidade composta em fontes diferentes {#composite-entity-in-different-sources}
 
@@ -539,7 +539,7 @@ A mesma consulta, executada em cada stage, retorna os mesmos pedidos com seus de
 ### Consulta no stage default {#query-on-default-stage}
 
 ```sh
-lambdaorm execute -e ".env" -s default -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" -d "{\"customerId\": \"HANAR\"}"
+dgw x "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" --stage default -d '{"customerId": "HANAR"}'
 ```
 
 Resultado:
@@ -603,7 +603,7 @@ Resultado:
 ### Mesma consulta no stage insights {#same-query-on-insights-stage}
 
 ```sh
-lambdaorm execute -e ".env" -s insights -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" -d "{\"customerId\": \"HANAR\"}"
+dgw x "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" --stage insights -d '{"customerId": "HANAR"}'
 ```
 
 Resultado:
@@ -666,6 +666,6 @@ Resultado:
 
 ## Laboratórios {#labs}
 
-- [CLI - northwind](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/05-northwind)
-- [CLI - northwind com múltiplas fontes](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
-- [CLI - northwind com múltiplos stages](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/07-northwind-multiples-stages)
+- [CLI - northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind)
+- [CLI - northwind com múltiplas fontes](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+- [CLI - northwind com múltiplos stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/07-northwind-multiples-stages)

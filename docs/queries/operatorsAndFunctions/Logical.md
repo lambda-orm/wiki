@@ -3,7 +3,7 @@
 Logical operators combine or negate boolean expressions, for example to join several conditions in the predicate of `filter`.
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 

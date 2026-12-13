@@ -8,7 +8,7 @@ El esquema contiene toda la configuración que necesita el ORM. Separa el modelo
 - Todas las consultas se escriben sobre el modelo de negocio, por lo que quedan desacopladas del modelo físico de los datos.
 - En la infraestructura se define todo lo necesario para guardar y leer los datos en las distintas fuentes (bases de datos).
 
-El esquema se puede escribir en un archivo YAML o JSON (normalmente `lambdaORM.yaml`), o pasarse como objeto al inicializar el ORM.
+El esquema se puede escribir en un archivo YAML o JSON (normalmente `lambdaORM.yaml`); el gateway lo carga desde su workspace.
 
 Sus fuentes pueden ser bases de datos (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) y APIs REST, mezcladas en el mismo stage.
 
@@ -39,4 +39,4 @@ Para la entidad `States`, los nombres de la tabla y de sus columnas son distinto
 - [Sincronización](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migraciones](SchemaSynchronization-Migrations.md) y [seed](SchemaSynchronization-Seed.md).
 - [Motores de base de datos](Engines.md): diferencias entre los motores de base de datos (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite y MongoDB).
 
-El [Data Gateway](../data-gateway/index.md) publica un esquema en la red; su propia configuración está en un [archivo de configuración](../data-gateway/Configuration.md) aparte.
+El [Data Gateway](../index.md) publica un esquema en la red; su propia configuración está en un [archivo de configuración](../data-gateway/Configuration.md) aparte.

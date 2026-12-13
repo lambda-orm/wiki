@@ -70,7 +70,7 @@ infrastructure:
 
 ## Several bases and domain.abstracts
 
-Since `@lambdaorm/lib` 5.0.0, the abstract entities can go in `domain.abstracts`, and an entity can extend several
+The abstract entities can go in `domain.abstracts`, and an entity can extend several
 of them. Here `Areas` takes the audit of `Audited` and the location of `Located`, and only says the `target` of the
 inherited relation `location`:
 
@@ -102,7 +102,7 @@ domain:
         - { name: location, target: areas }
 ```
 
-In the completed schema (`orm.state.getSchemaDomain()`), `Areas` keeps its `extends`, the inherited properties go
+In the completed schema (`dgw schema domain`), `Areas` keeps its `extends`, the inherited properties go
 first, each inherited property and relation says where it comes from, and the relation `location` keeps the `weak` of
 `Located`. The abstract entities stay in `domain.abstracts` (abridged):
 
@@ -213,4 +213,4 @@ infrastructure:
 
 ## Labs
 
-- [CLI - extend model](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/02-extend-model)
+- [CLI - extend model](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/02-extend-model)

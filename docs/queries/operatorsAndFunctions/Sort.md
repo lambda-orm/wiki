@@ -3,7 +3,7 @@
 The `sort` method orders the rows of a query (`ORDER BY` in SQL). Its predicate returns the field to sort by, optionally wrapped in `asc` or `desc` to set the direction. Without `asc` or `desc`, rows are sorted in ascending order. To sort by several fields or by an expression, see [Several fields and expressions](#several-fields-and-expressions).
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 
@@ -142,7 +142,7 @@ ORDER BY c.Country asc, CHAR_LENGTH(c.CompanyName) desc
 ## Database support
 
 !!! note "MongoDB"
-    MongoDB sorts only by fields, so λORM writes each expression of the sort as a field of an `$addFields` stage before the `$sort` (from `@lambdaorm/lib` 3.15.0). The query above becomes:
+    MongoDB sorts only by fields, so λORM writes each expression of the sort as a field of an `$addFields` stage before the `$sort`. The query above becomes:
 
     ```json
     [

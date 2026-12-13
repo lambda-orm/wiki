@@ -8,7 +8,7 @@ Das Schema enthält die gesamte Konfiguration, die das ORM benötigt. Es trennt 
 - Alle Abfragen werden gegen das Geschäftsmodell geschrieben und sind daher vom physischen Datenmodell entkoppelt.
 - In der Infrastruktur wird alles definiert, was nötig ist, um die Daten in den verschiedenen Quellen (Datenbanken) zu speichern und zu lesen.
 
-Das Schema kann in einer YAML- oder JSON-Datei (üblicherweise `lambdaORM.yaml`) geschrieben oder bei der Initialisierung des ORM als Objekt übergeben werden.
+Das Schema kann in einer YAML- oder JSON-Datei (üblicherweise `lambdaORM.yaml`) geschrieben werden; das Gateway lädt es aus seinem Workspace.
 
 Seine Quellen können Datenbanken (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) und REST-APIs sein, gemischt im selben Stage.
 
@@ -39,4 +39,4 @@ Bei der Entität `States` unterscheiden sich die Namen der Tabelle und ihrer Spa
 - [Synchronisierung](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [Migrationen](SchemaSynchronization-Migrations.md) und [Seed](SchemaSynchronization-Seed.md).
 - [Datenbank-Engines](Engines.md): Unterschiede zwischen den Datenbank-Engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite und MongoDB).
 
-Das [Data Gateway](../data-gateway/index.md) stellt ein Schema über das Netzwerk bereit; seine eigenen Einstellungen befinden sich in einer separaten [Konfigurationsdatei](../data-gateway/Configuration.md).
+Das [Data Gateway](../index.md) stellt ein Schema über das Netzwerk bereit; seine eigenen Einstellungen befinden sich in einer separaten [Konfigurationsdatei](../data-gateway/Configuration.md).

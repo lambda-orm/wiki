@@ -56,9 +56,8 @@ content:
 | description | Para qué sirve el proyecto.                                                                         |          |
 
 - El archivo de un proyecto tiene `name` (el mismo que en el esquema), `description` y `content`.
-- El esquema guarda solo la referencia: `orm.state.originalSchema` (lo que está escrito en `lambdaORM.yaml`) tiene
-  `{ name, file }` y `orm.state.schema` tiene su contenido. `orm.state.writeProject(project)` escribe un proyecto en su
-  archivo (o en el esquema, cuando está escrito allí).
+- El esquema guarda solo la referencia, `{ name, file }`: el gateway lee el contenido del archivo, en el workspace del
+  esquema.
 - Un `${…}` dentro de un proyecto es su texto, no una variable de entorno.
 
 ## Elementos {#elements}
@@ -83,8 +82,8 @@ ejecutan, y los listeners se suscriben, en ese orden.
 
 ## Nombres {#names}
 
-Desde @lambdaorm/lib 7.0.0, una consulta, un script o una función se llama por el nombre que dice su signature, con un
-namespace o global (hasta entonces era siempre `<project>.<name>`):
+Una consulta, un script o una función se llama por el nombre que dice su signature, con un
+namespace o global (en λORM 6 era siempre `<project>.<name>`):
 
 | Signature | Se llama |
 |-----------|----------|
@@ -94,7 +93,7 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
 
 - El namespace es un identificador (`a.b.distance` no es una signature) y libre: no tiene que ser el nombre del
   proyecto, y los elementos de varios proyectos pueden compartirlo. No es el nombre de una entidad (también abstracta),
-  un enum ni `orm`: `Customers.x` se leería como algo de la entidad. Desde `@lambdaorm/base` 6.1.0 puede ser el nombre
+  un enum ni `orm`: `Customers.x` se leería como algo de la entidad. Puede ser el nombre
   de una vista (`crm.byName` con una vista `crm`): una consulta no nombra una vista antes de un punto.
 - El nombre de la signature, sin el namespace, es el del elemento.
 - Un nombre aparece una sola vez en la aplicación: `the function geo.distance is defined twice (in the projects Crm and
@@ -114,19 +113,19 @@ namespace o global (hasta entonces era siempre `<project>.<name>`):
 
 - Las consultas se compilan al cargar el esquema (`Invalid queries: Crm.byName: …`); con una `signature`, sus
   parámetros son los del body.
-- `orm.executeQuery('Crm.byName', { name: 'Acme' })` ejecuta una consulta por su nombre: `Crm.byName` con la
+- `dgw query Crm.byName -d '{"name":"Acme"}'` (`POST /queries/Crm.byName`, `gateway.query` de los [clientes](../clients/index.md)) ejecuta una consulta por su nombre: `Crm.byName` con la
   signature `Crm.byName(name:string)`; `byName` sin namespace o sin signature.
-- `lambdaorm build` escribe `queries.ts`: para cada namespace una clase (`CrmQueries`, `Queries` para las globales) con
+- `dgw build` escribe `queries.ts`: para cada namespace una clase (`CrmQueries`, `Queries` para las globales) con
   un método por consulta, y los tipos de sus resultados y parámetros. Ver [Consultas tipadas](../usage/TypedQueries.md).
 
 ### Una consulta dentro de otra {#a-query-inside-another-query}
 
-Desde `@lambdaorm/lib` 7.1.0 una consulta con signature se llama por su nombre al inicio de otra consulta, con sus
+Una consulta con signature se llama por su nombre al inicio de otra consulta, con sus
 argumentos, y el resto de la consulta se agrega a su body:
 
 ```ts
 // signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
-await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+await gateway.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
 // runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
 ```
 
@@ -168,13 +167,12 @@ await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p 
 - Un [script](../usage/Script.md) con nombre: sus llamadas a `orm.execute` se ejecutan en **una transacción** (también
   entre fuentes; commit al terminar, rollback cuando algo falla). Su valor es el de su última sentencia, o el de
   `return`.
-- Se ejecuta por su nombre, como una consulta: `orm.executeQuery('Crm.rename', { id: 2, username: 'beto' }, options)`,
-  con las opciones de un script (`stage`, `timeout`, `maxIterations`). Una consulta y un script no comparten nombre.
+- Se ejecuta por su nombre, como una consulta: `dgw query Crm.rename -d '{"id":2,"username":"beto"}'` (`POST /queries/Crm.rename`). Una consulta y un script no comparten nombre.
 - Su `body` se compila al cargar el esquema (`Invalid scripts: Crm.rename: …`).
 - **Un script está bloqueado hasta que pasan sus tests**: `Crm.rename hasn't passed its tests: run orm.executeTests`.
   Cada test se ejecuta con su `data` en el stage, en una transacción que **siempre vuelve atrás**: no cambia los datos
   (ver [Tests](#tests)).
-- `lambdaorm build` escribe un método para él en la clase de su namespace, con el tipo de sus parámetros y de su
+- `dgw build` escribe un método para él en la clase de su namespace, con el tipo de sus parámetros y de su
   resultado (`any` sin `:type`).
 
 ## Listeners {#listeners}
@@ -195,7 +193,7 @@ listeners y qué argumentos reciben.
 
 | Clave      | Descripción                                                          | Obligatorio |
 |------------|----------------------------------------------------------------------|:--------:|
-| on         | `start`: cuando se inicializa el ORM (`orm.init()`); `end`: cuando se cierra (`orm.end()`). | sí |
+| on         | `start`: cuando el gateway carga el esquema; `end`: cuando lo cierra. | sí |
 | expression | Expresión que se ejecuta.                                            | sí       |
 | condition  | La tarea solo se ejecuta cuando esta expresión es verdadera.         |          |
 
@@ -302,12 +300,12 @@ tests** (ver [Tests](#tests)).
 - Va en la raíz de una consulta o en un include de la raíz. Sus filas no tienen un `map` ni un `groupBy` propios.
 - Su `body` es la proyección de una fila (`row => { property: value, … }`) con exactamente las propiedades de la
   entidad que da. Puede usar funciones de expresión y funciones de dialecto con un `base` (se ejecutan en 3xpr).
-- `orm.plan` da las sentencias de lo que traen las bases de datos e `inMemory: ['transform by Crm.User2Person']`;
-  `orm.model`, las propiedades de la entidad que da.
+- El plan (`dgw plan`, `POST /plan`) da las sentencias de lo que traen las bases de datos e `inMemory: ['transform by Crm.User2Person']`;
+  el modelo (`dgw model`), las propiedades de la entidad que da.
 
 ## Tests {#tests}
 
-- `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })`, o [lambdaorm test](../clients/Cli.md),
+- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), el comando `test` de management,
   ejecuta los tests de las funciones y los scripts (todos, o los indicados por nombre, namespace o proyecto): cada
   función después de las funciones que llama: en 3xpr (`dialect: '3xpr'`) las
   funciones de expresión, el `base` de las funciones de dialecto y las transformaciones, y las funciones de dialecto en
@@ -328,13 +326,13 @@ tests** (ver [Tests](#tests)).
 
 ## Migración {#migration}
 
-@lambdaorm/lib 7.0.0 (@lambdaorm/base 6.0.0, @lambdaorm/cli 5.0.0) llama a una consulta o una función por el nombre de
+λORM 7 llama a una consulta o una función por el nombre de
 su signature: hasta entonces era siempre `<project>.<name>`. Para mantener los nombres:
 
 - Escriba el proyecto como namespace de cada signature: `fullName(person:PersonalName):string` →
   `Crm.fullName(person:PersonalName):string`.
 - Dé a cada consulta que se llama como `<project>.<name>` una signature con él: `Crm.byName(name:string)`. Una consulta
   sin namespace es global: `byName`.
-- `lambdaorm build` escribe una clase por namespace (`<Namespace>Queries`, `Queries` para las globales), no por
+- `dgw build` escribe una clase por namespace (`<Namespace>Queries`, `Queries` para las globales), no por
   proyecto.
 - Los listeners y las tareas no cambian.

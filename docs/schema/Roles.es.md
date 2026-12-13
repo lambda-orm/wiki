@@ -51,9 +51,9 @@ infrastructure:
 Una consulta nombra los dos, `options.view: 'vista.rol'`:
 
 ```ts
-await orm.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.map(p => [p.id, p.name])', {}, { view: 'crm.company', context: { companyId: 12 } })
 // SELECT ... FROM crm_customers c WHERE c.company_id = $1      ($1 = 12)
-await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
+await gateway.execute('Customers.delete()', {}, { view: 'crm.company', context: { companyId: 12 } })
 // AuthorizationError: the role company of the view crm can't write Customers
 ```
 
@@ -68,12 +68,12 @@ await orm.execute('Customers.delete()', {}, { view: 'crm.company', context: { co
 - Una vista con roles **exige** un rol (salvo `default`, que es `default.owner`): no hay un acceso "sin rol" que salte
   la autorización. Quien necesita todo usa un rol como `admin` con `"*"`.
 - Los nombres de vistas y roles no pueden tener `.`.
-- `orm.state.getSchemaViewRoles()` da las vistas con sus roles, `[{ view, roles }]`: el nombre completo de cada rol
-  (`crm.company`), el nombre de la vista para una vista sin roles, y la vista `default` siempre con `default.owner`.
+- `dgw schema views` (`GET /views`) da las vistas y roles que la credencial puede usar: el nombre completo de cada
+  rol (`crm.company`), el nombre de la vista para una vista sin roles.
 - Las transacciones y los scripts heredan la vista y el rol; los listeners corren con `default.owner`
   ([Vistas](Views.md#the-whole-api)).
-- En la librería, `vista.rol` lo elige quien la llama; en el [Data Gateway](../data-gateway/index.md), el gateway, a
-  partir de la credencial o los claims, nunca el cliente.
+- El [Data Gateway](../index.md) elige `vista.rol` a partir de la credencial o los claims; un cliente solo puede pedir,
+  en `options.view`, uno de los que tiene su credencial.
 
 ## El dominio de un rol {#the-domain-of-a-role}
 
@@ -123,7 +123,7 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
   filas no puede escribir las de otros por olvidar el `writeExp`. Para escribir sin filtro: `writeExp: 'true'`.
 - Se suman al `filter` de la vista y del mapping ([Contexto](Context.md)).
 - Un valor del contexto que el filtro necesita y la ejecución no trae es un `ContextError`, no cero filas.
-- Viajan como **parámetros**: la sentencia compilada sirve a todos los que usan el rol, y `orm.plan` la muestra con los
+- Viajan como **parámetros**: la sentencia compilada sirve a todos los que usan el rol, y el plan (`dgw plan`) la muestra con los
   filtros ya agregados. Lo que se ve en el plan es exactamente lo que se envía.
 - Con un rol, un `update` **por clave** que no toca ninguna fila es un `AuthorizationError` (`can't write that row of
   Orders (or it doesn't exist)`), no un éxito silencioso. **Por clave** es un filtro que compara cada propiedad de la clave primaria con `==`, con un
@@ -218,13 +218,13 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 | Un valor del contexto que un filtro necesita | `ContextError: context.companyId is required by ...` |
 | Un rol mal escrito (una entidad, patrón o propiedad que no encuentra nada, una expresión que no compila o usa una relación, un `extends` que no existe o un ciclo, un `.` en un nombre) | `SchemaError` al cargar el esquema |
 
-`ViewError` y `AuthorizationError` los exporta `@lambdaorm/base`; en el Data Gateway los dos son un 403.
+El gateway responde `ViewError` y `AuthorizationError` con un 403.
 
 ## Código generado {#generated-code}
 
-[`lambdaorm build --view crm.customer`](../clients/Cli.md) genera el `model.ts` y los repositorios **del rol**:
+[`dgw build --view crm.customer`](../clients/Cli.md) genera el `model.ts` y los repositorios **del rol**:
 solo sus entidades, propiedades y relaciones, con las propiedades de solo lectura como `readonly`. Cada repositorio usa
-la vista y el rol (`constructor (stage?, orm?, view = 'crm.customer')`) y tiene los métodos que el rol permite:
+la vista y el rol (`constructor (client, options = { view: 'crm.customer' })`) y tiene los métodos que el rol permite:
 
 | El rol con la entidad | El repositorio extiende | Métodos |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ la vista y el rol (`constructor (stage?, orm?, view = 'crm.customer')`) y tiene 
 | solo lee | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | solo escribe | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (por su clave) |
 
-`lambdaorm build --view crm --all-roles` genera el modelo y los repositorios de cada rol de la vista, cada uno en su
+`dgw build --view crm --all-roles` genera el modelo y los repositorios de cada rol de la vista, cada uno en su
 carpeta (`domain/admin/`, `domain/customer/`…). Sin `--view`, o con `--view default`, es `default.owner`: el dominio.
 `--view crm` en una vista con roles es un error, como `options.view`.
 

@@ -3,7 +3,7 @@
 Las funciones de cadenas transforman valores de texto: cambian entre mayúsculas y minúsculas, rellenan, recortan, reemplazan o extraen parte de un string, y convierten valores a string.
 
 !!! note "Sobre los ejemplos"
-    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa [`orm.plan`](../Metadata.md).
+    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa el [plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Resumen {#summary}
 
@@ -522,7 +522,7 @@ WHERE c.iso3 = 'BRA'
 
 ## Constantes de texto {#text-constants}
 
-Una constante de texto escrita en la consulta (`"O'Brien"`) entra en la sentencia escapada como lo exige cada dialecto (a partir de `@lambdaorm/lib` 3.15.0): el SQL estándar duplica la comilla, MySQL y MariaDB la escapan con una barra invertida. Lo mismo vale para las listas de un `in`. Los valores pasados como parámetros no se ven afectados: viajan como parámetros de la sentencia.
+Una constante de texto escrita en la consulta (`"O'Brien"`) entra en la sentencia escapada como lo exige cada dialecto: el SQL estándar duplica la comilla, MySQL y MariaDB la escapan con una barra invertida. Lo mismo vale para las listas de un `in`. Los valores pasados como parámetros no se ven afectados: viajan como parámetros de la sentencia.
 
 ```typescript
 Customers.filter(p => p.name == "O'Brien")

@@ -27,15 +27,16 @@ Orders.map(p => ({ country: p.customer.country.name, orders: count(p.id) })).sor
 ## Límites {#limits}
 
 - **Ordenar y paginar en la base de datos cuando es posible.** Si el `sort` lee solo campos de la raíz y no se agrupa nada, el `sort` y el `page` van a la base de datos de la raíz (`ORDER BY … LIMIT`) y en memoria corre solo el `map`, así que una consulta paginada no trae toda la tabla.
-- **Como máximo `maxRows` filas en memoria.** Para ordenar, agrupar o paginar en memoria, λORM trae como máximo `maxRows` filas (10.000 por defecto; se configura en `infrastructure.crossSource.maxRows` del esquema o en `options.maxRows` de `orm.execute`). Si hay más, la consulta falla con `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. Nunca corta en silencio, porque un resultado ordenado sobre una parte de las filas sería incorrecto. Desde `@lambdaorm/lib` 7.1.0 `options.maxRows` limita todas las lecturas, no solo estas ([Lecturas grandes](Select.md#large-reads)).
+- **Como máximo `maxRows` filas en memoria.** Para ordenar, agrupar o paginar en memoria, λORM trae como máximo `maxRows` filas (10.000 por defecto; se configura en `infrastructure.crossSource.maxRows` del esquema o en `options.maxRows` de la consulta). Si hay más, la consulta falla con `CrossSourceError: Orders brings more than 10000 rows to sort in memory: filter it or raise maxRows`. Nunca corta en silencio, porque un resultado ordenado sobre una parte de las filas sería incorrecto. `options.maxRows` limita todas las lecturas, no solo estas ([Lecturas grandes](Select.md#large-reads)).
 - **No soportado:** `include`, `distinct` o `first` en la misma consulta lanzan un `CrossSourceError`.
 
 ## Ver el plan {#see-the-plan}
 
-[`orm.plan`](Metadata.md) muestra la sentencia de cada fuente y, en `inMemory`, lo que corre en memoria:
+El [plan](Metadata.md) muestra la sentencia de cada fuente y, en `inMemory`, lo que corre en memoria:
 
 ```ts
-orm.plan('Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)')
+await gateway.plan('Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)')
+// dgw plan 'Orders.map(p => ({ who: p.customer.name, orders: count(p.id) })).sort(p => p.who)'
 ```
 
 ```json

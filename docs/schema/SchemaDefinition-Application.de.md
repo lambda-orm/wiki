@@ -56,9 +56,8 @@ content:
 | description | Wofür das Projekt gedacht ist.                                                                      |          |
 
 - Die Datei eines Projekts hat `name` (derselbe wie im Schema), `description` und `content`.
-- Das Schema behält nur den Verweis: `orm.state.originalSchema` (was in `lambdaORM.yaml` steht) hat
-  `{ name, file }`, und `orm.state.schema` hat seinen Inhalt. `orm.state.writeProject(project)` schreibt ein Projekt in
-  seine Datei (oder in das Schema, wenn es dort geschrieben ist).
+- Das Schema behält nur den Verweis, `{ name, file }`: Das Gateway liest den Inhalt aus der Datei, im Workspace des
+  Schemas.
 - Ein `${…}` innerhalb eines Projekts ist sein Text, keine Umgebungsvariable.
 
 ## Elemente {#elements}
@@ -83,8 +82,8 @@ werden die Tasks ausgeführt und die Listener abonniert.
 
 ## Namen {#names}
 
-Seit @lambdaorm/lib 7.0.0 wird eine Abfrage, ein Skript oder eine Funktion über den Namen aufgerufen, den ihre Signatur
-angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name>`):
+Eine Abfrage, ein Skript oder eine Funktion wird über den Namen aufgerufen, den ihre Signatur
+angibt, mit einem Namespace oder global (in λORM 6 war es immer `<project>.<name>`):
 
 | Signatur | Aufruf |
 |----------|--------|
@@ -94,8 +93,7 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 
 - Der Namespace ist ein einzelner Bezeichner (`a.b.distance` ist keine Signatur) und frei: Er muss nicht der Name des
   Projekts sein, und die Elemente mehrerer Projekte können ihn teilen. Er ist weder der Name einer Entität (auch einer
-  abstrakten) oder eines Enums noch `orm`: `Customers.x` würde als etwas der Entität gelesen. Seit `@lambdaorm/base`
-  6.1.0 darf er der Name einer View sein (`crm.byName` mit einer View `crm`): Eine Abfrage nennt keine View vor einem
+  abstrakten) oder eines Enums noch `orm`: `Customers.x` würde als etwas der Entität gelesen. Er darf der Name einer View sein (`crm.byName` mit einer View `crm`): Eine Abfrage nennt keine View vor einem
   Punkt.
 - Der Name der Signatur, ohne den Namespace, ist der des Elements.
 - Ein Name kommt in der Anwendung nur einmal vor: `the function geo.distance is defined twice (in the projects Crm and
@@ -115,20 +113,20 @@ angibt, mit einem Namespace oder global (bis dahin war es immer `<project>.<name
 
 - Die Abfragen werden beim Laden des Schemas kompiliert (`Invalid queries: Crm.byName: …`); mit einer `signature` sind
   ihre Parameter die des Body.
-- `orm.executeQuery('Crm.byName', { name: 'Acme' })` führt eine Abfrage über ihren Namen aus: `Crm.byName` mit
+- `dgw query Crm.byName -d '{"name":"Acme"}'` (`POST /queries/Crm.byName`, `gateway.query` der [Clients](../clients/index.md)) führt eine Abfrage über ihren Namen aus: `Crm.byName` mit
   der Signatur `Crm.byName(name:string)`; `byName` ohne Namespace oder ohne Signatur.
-- `lambdaorm build` schreibt `queries.ts`: für jeden Namespace eine Klasse (`CrmQueries`, `Queries` für die globalen)
+- `dgw build` schreibt `queries.ts`: für jeden Namespace eine Klasse (`CrmQueries`, `Queries` für die globalen)
   mit einer Methode pro Abfrage sowie die Typen ihrer Ergebnisse und Parameter. Siehe
   [Typisierte Abfragen](../usage/TypedQueries.md).
 
 ### Eine Abfrage in einer anderen {#a-query-inside-another-query}
 
-Seit `@lambdaorm/lib` 7.1.0 wird eine Abfrage mit einer Signatur über ihren Namen am Anfang einer anderen Abfrage
+Eine Abfrage mit einer Signatur wird über ihren Namen am Anfang einer anderen Abfrage
 aufgerufen, mit ihren Argumenten, und der Rest der Abfrage wird ihrem Body hinzugefügt:
 
 ```ts
 // signature: Crm.byName(name:string):Customers   body: Customers.filter(p => p.name == name)
-await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
+await gateway.execute('Crm.byName(name).filter(p => p.country == country).include(p => p.orders)', { name: 'Acme', country: 'USA' })
 // runs: Customers.filter(p => p.name == name && p.country == country).include(p => p.orders)
 ```
 
@@ -171,13 +169,12 @@ await orm.execute('Crm.byName(name).filter(p => p.country == country).include(p 
   über Quellen hinweg; Commit am Ende, Rollback, wenn etwas fehlschlägt). Sein Wert ist der seiner letzten Anweisung
   oder der von `return`.
 - Es wird wie eine Abfrage über seinen Namen ausgeführt:
-  `orm.executeQuery('Crm.rename', { id: 2, username: 'beto' }, options)`, mit den Optionen eines Skripts (`stage`,
-  `timeout`, `maxIterations`). Eine Abfrage und ein Skript teilen sich keinen Namen.
+  `dgw query Crm.rename -d '{"id":2,"username":"beto"}'` (`POST /queries/Crm.rename`). Eine Abfrage und ein Skript teilen sich keinen Namen.
 - Sein `body` wird beim Laden des Schemas kompiliert (`Invalid scripts: Crm.rename: …`).
 - **Ein Skript ist gesperrt, bis seine Tests bestanden sind**: `Crm.rename hasn't passed its tests: run
   orm.executeTests`. Jeder Test läuft mit seinen `data` auf dem Stage, in einer Transaktion, die **immer zurückgerollt
   wird**: Er ändert die Daten nicht (siehe [Tests](#tests)).
-- `lambdaorm build` schreibt dafür eine Methode in die Klasse seines Namespace, mit dem Typ seiner Parameter und seines
+- `dgw build` schreibt dafür eine Methode in die Klasse seines Namespace, mit dem Typ seiner Parameter und seines
   Ergebnisses (`any` ohne `:type`).
 
 ## Listener {#listeners}
@@ -198,7 +195,7 @@ erfahren Sie unter [Listener](SchemaExample-Listener.md).
 
 | Schlüssel  | Beschreibung                                                         | Erforderlich |
 |------------|----------------------------------------------------------------------|:--------:|
-| on         | `start`: bei der Initialisierung des ORM (`orm.init()`); `end`: beim Schließen (`orm.end()`). | ja |
+| on         | `start`: wenn das Gateway das Schema lädt; `end`: wenn es es schließt. | ja |
 | expression | Auszuführender Ausdruck.                                             | ja       |
 | condition  | Der Task wird nur ausgeführt, wenn dieser Ausdruck wahr ist.         |          |
 
@@ -307,12 +304,12 @@ Tests bestanden sind** (siehe [Tests](#tests)).
   kein eigenes `groupBy`.
 - Ihr `body` ist die Projektion einer Zeile (`row => { property: value, … }`) mit genau den Eigenschaften der Entität,
   die sie liefert. Sie kann Ausdrucksfunktionen und Dialektfunktionen mit einem `base` verwenden (sie laufen in 3xpr).
-- `orm.plan` liefert die Anweisungen dessen, was die Datenbanken holen, und
-  `inMemory: ['transform by Crm.User2Person']`; `orm.model` die Eigenschaften der Entität, die sie liefert.
+- Der Plan (`dgw plan`, `POST /plan`) liefert die Anweisungen dessen, was die Datenbanken holen, und
+  `inMemory: ['transform by Crm.User2Person']`; das Modell (`dgw model`) die Eigenschaften der Entität, die sie liefert.
 
 ## Tests {#tests}
 
-- `orm.executeTests({ functions: ['Crm.fullName'] | ['Crm'], stage })` oder [lambdaorm test](../clients/Cli.md)
+- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), der Befehl `test` des Managements,
   führt die Tests der Funktionen und der Skripte aus (aller, oder der nach Name, Namespace oder Projekt angegebenen),
   jede Funktion nach den Funktionen, die sie aufruft: in 3xpr (`dialect: '3xpr'`) die
   Ausdrucksfunktionen, das `base` der Dialektfunktionen und die Transformationen, und die Dialektfunktionen auf einer
@@ -334,13 +331,13 @@ Tests bestanden sind** (siehe [Tests](#tests)).
 
 ## Migration {#migration}
 
-@lambdaorm/lib 7.0.0 (@lambdaorm/base 6.0.0, @lambdaorm/cli 5.0.0) ruft eine Abfrage oder eine Funktion über den Namen
+λORM 7 ruft eine Abfrage oder eine Funktion über den Namen
 ihrer Signatur auf: Bis dahin war es immer `<project>.<name>`. Um die Namen zu behalten:
 
 - Schreiben Sie das Projekt als Namespace in jede Signatur: `fullName(person:PersonalName):string` →
   `Crm.fullName(person:PersonalName):string`.
 - Geben Sie jeder Abfrage, die als `<project>.<name>` aufgerufen wird, eine Signatur damit: `Crm.byName(name:string)`.
   Eine Abfrage ohne Namespace ist global: `byName`.
-- `lambdaorm build` schreibt eine Klasse pro Namespace (`<Namespace>Queries`, `Queries` für die globalen), nicht pro
+- `dgw build` schreibt eine Klasse pro Namespace (`<Namespace>Queries`, `Queries` für die globalen), nicht pro
   Projekt.
 - Listener und Tasks ändern sich nicht.

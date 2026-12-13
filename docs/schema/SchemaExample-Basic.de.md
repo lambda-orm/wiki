@@ -79,4 +79,4 @@ infrastructure:
 
 ## Labs {#labs}
 
-- [CLI – simple](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/01-simple)
+- [CLI – simple](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/01-simple)
