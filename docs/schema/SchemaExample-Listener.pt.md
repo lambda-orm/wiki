@@ -9,13 +9,12 @@ Esta página explica os listeners: expressões que o λORM executa antes ou depo
 
 ## Como os listeners são executados {#how-listeners-run}
 
-- `before`, `after` e `error` são executados um após o outro e **são aguardados**: `orm.execute` retorna quando eles
+- `before`, `after` e `error` são executados um após o outro e **são aguardados**: a execução da consulta retorna quando eles
   terminam. Um erro em `before` impede a sentença; um erro em `after` a faz falhar (os listeners `error` são executados antes).
 - Eles são executados **na transação da sentença**: as chamadas `orm.execute` de um listener usam as mesmas conexões, e um
   rollback desfaz o que eles gravaram. Uma sentença com listeners executada isoladamente abre uma transação para a sentença
   e seus listeners, de modo que ambos são tudo ou nada.
-- O `orm.execute` de um listener pode indicar **outro stage** (`{ stage: "insights" }`): ele participa da mesma transação
- .
+- O `orm.execute` de um listener pode indicar **outro stage** (`{ stage: "insights" }`): ele participa da mesma transação.
 - `transactional: false` executa um listener fora da transação: o que ele grava é mantido mesmo que a transação
   sofra rollback (por exemplo, um log de auditoria).
 

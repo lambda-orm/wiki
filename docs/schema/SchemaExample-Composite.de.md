@@ -539,7 +539,7 @@ Dieselbe Abfrage, auf jedem Stage ausgeführt, liefert dieselben Bestellungen mi
 ### Abfrage auf dem Stage default {#query-on-default-stage}
 
 ```sh
-lambdaorm execute -e ".env" -s default -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" -d "{\"customerId\": \"HANAR\"}"
+dgw x "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" --stage default -d '{"customerId": "HANAR"}'
 ```
 
 Ergebnis:
@@ -603,7 +603,7 @@ Ergebnis:
 ### Dieselbe Abfrage auf dem Stage insights {#same-query-on-insights-stage}
 
 ```sh
-lambdaorm execute -e ".env" -s insights -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" -d "{\"customerId\": \"HANAR\"}"
+dgw x "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).sort(p=> p.id).page(1,1)" --stage insights -d '{"customerId": "HANAR"}'
 ```
 
 Ergebnis:

@@ -9,13 +9,12 @@ This page explains listeners: expressions that λORM runs before or after a quer
 
 ## How listeners run
 
-- `before`, `after` and `error` run one after the other and **are awaited**: `orm.execute` returns when they have
+- `before`, `after` and `error` run one after the other and **are awaited**: the execution of the query returns when they have
   finished. An error in `before` prevents the sentence; an error in `after` fails it (the `error` listeners run first).
 - They run **in the sentence's transaction**: the `orm.execute` calls of a listener use the same connections, and a
   rollback undoes what they wrote. A sentence with listeners that runs on its own opens a transaction for the sentence
   and its listeners, so both are all or nothing.
-- A listener's `orm.execute` can name **another stage** (`{ stage: "insights" }`): it joins the same transaction
- .
+- A listener's `orm.execute` can name **another stage** (`{ stage: "insights" }`): it joins the same transaction.
 - `transactional: false` runs a listener outside the transaction: what it writes is kept even if the transaction
   rolls back (for example, an audit log).
 
