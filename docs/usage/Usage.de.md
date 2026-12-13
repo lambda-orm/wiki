@@ -1,47 +1,139 @@
 # Verwendung {#usage}
 
-Diese Seiten zeigen verschiedene Möglichkeiten, λORM mit derselben Beispieldomäne (Northwind) auf unterschiedlichen Infrastrukturen zu verwenden:
-eine einzelne Quelle, mehrere Quellen, CQRS mit mehreren Stages und ein Node.js-Client, der mit einem
-[Data Gateway](../data-gateway/index.md) verbunden ist.
+Eine Anwendung nutzt ein Schema von λORM über ein Data Gateway: Das Gateway stellt das Schema (seine Domäne, seine
+Quellen, seine Stages) über REST, WebSocket und MCP bereit, und die Anwendung ruft es mit einem Client oder mit `dgw`
+auf. Die Abfragen werden gegen die Domäne geschrieben, daher funktioniert derselbe Code, ob die Daten in einer oder in
+mehreren Datenbanken liegen.
 
-Um die Schemas kurz zu halten, werden die Eigenschaften, Schlüssel, Indizes und Beziehungen der Entitäten sowie die Mappings
-weggelassen. Die vollständigen Schemas finden Sie in den [Labs](../labs/index.md).
+Diese Seite zeigt die drei Schritte: das Gateway mit einem Schema starten, einen Client wählen und die Muster. Am Ende
+die [Labs jedes Clients](#labs-by-client).
 
-- [Einzelne Quelle](SingleSource.md)
-- [Mehrere Quellen](MultipleSources.md)
-- [CQRS](Cqrs.md)
-- [CQRS mit Kafka](CqrsKafka.md)
-- [Node.js-Client](../clients/Node.md)
+## 1. Das Gateway mit einem Schema starten {#run-the-gateway}
 
-## Verbindungen prüfen {#checking-the-connections}
+Die Labs verwenden denselben Aufbau: einen Ordner mit dem Schema (`lambdaORM.yaml`), seinen Variablen (`.env`), der
+Konfiguration des Gateways und einer `docker-compose.yaml`. Das Gateway ist das Image `flaviorita/data-gateway`.
 
-`orm.checkConnections()` öffnet und gibt eine Verbindung jeder Quelle frei, sodass eine ausgefallene Datenbank, falsche Zugangsdaten oder eine nicht gesetzte Umgebungsvariable beim Start auffallen und nicht erst bei der ersten Abfrage. Es wirft keine Fehler: Es antwortet für jede Quelle, ob die Verbindung geöffnet wurde, in wie vielen Millisekunden und warum nicht.
-
-```typescript
-await orm.init('./lambdaORM.yaml')
-const checks = await orm.checkConnections({ timeout: 5000 })
-// [ { source: 'Catalog', ok: true, ms: 12 }, { source: 'Crm', ok: false, ms: 5001, error: 'no answer in 5000 ms' } ]
-for (const check of checks.filter(p => !p.ok)) console.error(check.source, check.error)
+```text
+lab/
+├── docker-compose.yaml          ← die Datenbank und das Data Gateway
+├── data-gateway.config.yaml     ← das Schema, das es bereitstellt, seine Benutzer, seine Ports
+├── lambdaORM.yaml               ← das Schema von λORM: Domäne, Quellen, Stages
+├── .env                         ← die Verbindung der Quelle, der API-Schlüssel
+└── orm_state/                   ← was λORM über die Datenbanken weiß (vom Gateway gepflegt)
 ```
 
-| Option | Beschreibung | Standard |
+Die Konfiguration stellt das Schema `lab` aus `/workspace/lab` bereit, mit einem Benutzer mit der Rolle
+`lab.default.owner` (jede Aktion auf dem Schema, in jeder Stage) und einem API-Schlüssel, auf zwei Ports: den Daten
+(`http`) und der Administration (`management`):
+
+```yaml
+# data-gateway.config.yaml
+orm:
+  schemas:
+    - path: lab
+      workspace: /workspace/lab
+authorization:
+  users:
+    lab: { roles: [lab.default.owner], keys: [{ name: lab, value: $LAB_API_KEY }] }
+authentication:
+  adapter: local
+  type: apikey
+transports:
+  http: { port: 9291 }
+  management: { port: 9292 }
+```
+
+```yaml
+# docker-compose.yaml (der Dienst des Gateways)
+  data-gateway:
+    image: flaviorita/data-gateway:latest
+    env_file: .env
+    volumes:
+      - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
+      - ./lambdaORM.yaml:/workspace/lab/lambdaORM.yaml
+      - ./.env:/workspace/lab/.env:ro
+      - ./orm_state:/workspace/lab/orm_state
+    ports:
+      - 9291:9291
+      - 9292:9292
+```
+
+Danach legt `dgw` die Tabellen des Schemas an:
+
+```sh
+docker compose up -d
+set -a; . ./.env; set +a
+dgw profile set lab --url http://localhost:9291/lab --admin-url http://localhost:9292 --api-key-env LAB_API_KEY
+dgw profile use lab
+dgw login        # die Sitzung der Administration: push, export, import, drop
+dgw push         # legt die Tabellen des Schemas an
+dgw execute "Countries.map(p => count(1))"
+```
+
+`dgw build -l <Sprache> --out <Ordner>` schreibt den Code des Schemas für einen Client: das Modell, die Repositories und
+die Metamodelle der [typisierten Abfragen](TypedQueries.md) (standardmäßig `node`; `java`, `kotlin`, `csharp`,
+`python`, `go`, `rust`). Die Anleitung [Erste Schritte](../data-gateway/GettingStarted.md) macht dasselbe mit Northwind
+und der IDE, und [Konfiguration](../data-gateway/Configuration.md) enthält jede Einstellung.
+
+## 2. Einen Client wählen {#choose-a-client}
+
+Alle Clients haben dieselbe API: Abfragen, Skripte, Transaktionen, Repositories, typisierte Abfragen, das Schema und die
+Administration. Siehe [Clients](../clients/index.md) und die Seite jedes Clients:
+
+| Client | Paket | Seite |
 | --- | --- | --- |
-| `stage` | Die Quellen dieser Stage. |  |
-| `sources` | Diese Quellen. |  |
-| `timeout` | Millisekunden, die auf jede Verbindung gewartet wird. | 10000 |
+| Kommandozeile | `dgw` | [dgw](../clients/Cli.md) |
+| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/Node.md) |
+| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/Java.md) |
+| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/CSharp.md) |
+| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/Python.md) |
+| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/Go.md) |
+| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/Rust.md) |
 
-Ohne `stage` und `sources` prüft es jede Quelle, die eine Verbindung hat. Seit `@lambdaorm/lib` 6.1.0; `checkConnections`, `onDataChange` und `outbox` gehören zur Schnittstelle `IOrm`.
+Jede andere Sprache kann die [REST-API](../data-gateway/Rest.md) aufrufen, und ein KI-Agent den
+[MCP-Server](../data-gateway/Mcp.md).
 
-## Überlegungen {#considerations}
+## 3. Die Muster {#patterns}
 
-- Sowohl mit `@lambdaorm/lib` als auch mit `@lambdaorm/data-gateway-client-node` können Abfragen als Lambda-Ausdrücke
-  oder als Zeichenfolgen geschrieben werden.
-- Abfragen werden gegen das Domänenmodell geschrieben und hängen nicht von der Infrastruktur ab. Ein Projekt kann mit einer
-  einfachen Infrastruktur beginnen und sie später ändern, ohne den Code anzufassen.
-- Entwicklungs-, Test- und Produktionsumgebungen können mit demselben Code unterschiedliche Infrastrukturen (Stages) haben.
-- Seit `@lambdaorm/lib` 5.0.0 lässt ein Lesevorgang die Eigenschaften mit dem Wert `null`, `""` oder `[]` weg: eine
-  Zeile der obigen Ergebnisse hat nur die Eigenschaften mit einem Wert. `includeNull` und `includeEmpty` behalten sie
-  (siehe [Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
+Dieselbe Beispieldomäne (Northwind) auf verschiedenen Infrastrukturen und Arbeitsweisen. Damit die Schemas kurz
+bleiben, sind die Eigenschaften, Schlüssel, Indizes und Beziehungen der Entitäten sowie die Mappings weggelassen; die
+vollständigen Schemas stehen in den Labs.
 
-Viele weitere Anwendungsfälle lassen sich durch Konfiguration des Schemas und das Schreiben von Abfragen lösen. Erkunden Sie die
-[Labs](../labs/index.md) und den Rest dieser Dokumentation.
+| Muster | Was es zeigt |
+| --- | --- |
+| [Einzelne Quelle](SingleSource.md) | die Domäne in einer Datenbank |
+| [Mehrere Quellen](MultipleSources.md) | die Domäne in drei Datenbanken, dieselbe Abfrage |
+| [CQRS](Cqrs.md) | liest aus einer Quelle, schreibt in andere, von einem Listener abgeglichen |
+| [CQRS mit Kafka](CqrsKafka.md) | dasselbe über eine Warteschlange (nur das Node-Gateway) |
+| [Repository](Repository.md) | die Repositories, die `dgw build` schreibt |
+| [Transaktion](Transaction.md) | mehrere Abfragen, die gemeinsam bestätigt oder zurückgerollt werden |
+| [Skript](Script.md) | ein Anwendungsfall in einem Aufruf und einer Transaktion |
+| [Datenänderungen](DataEvents.md) | die angekündigten Schreibvorgänge: Listener, Outbox, Abonnements |
+| [Typisierte Abfragen](TypedQueries.md) | vom Compiler geprüfte Abfragen und benannte Abfragen |
+
+## Labs nach Client {#labs-by-client}
+
+Die [Labs des Data Gateway](https://github.com/lambda-orm/data-gateway-labs) sind vollständig und lauffähig: Jedes hat
+sein Schema, seine Konfiguration, seine `docker-compose.yaml` und den Code seiner Anwendung, Schritt für Schritt.
+Unter [Labs](../labs/index.md) steht, was jedes zeigt.
+
+| Client | Labs | Was sie enthalten |
+| --- | --- | --- |
+| dgw | [labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli) | simple, Modell erweitern, zwei Stages, zwei Quellen mit derselben Abfrage, Northwind, mehrere Quellen, mehrere Stages, CQRS, Client (REST mit `curl`), fetch, pull, introspect, incorporate |
+| Node.js | [labs/node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node) | Grundlagen, Abfragen, Repository, Repository-Abfragen, Transaktion, typisierte Abfrage, fetch, pull, introspect, incorporate |
+| Java | [labs/java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java) | dieselben wie Node.js, dazu JPA und Spring Data JPA |
+| Kotlin | [labs/kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin) | dieselben wie Node.js, mit dem Java-Client |
+| C# | [labs/csharp](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp) | dieselben wie Node.js |
+| Python | [labs/python](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python) | dieselben wie Node.js |
+| Go | [labs/go](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go) | dieselben wie Node.js |
+| Rust | [labs/rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust) | dieselben wie Node.js |
+
+## Hinweise {#considerations}
+
+- Abfragen werden gegen das Domänenmodell geschrieben und hängen nicht von der Infrastruktur ab. Ein Projekt kann mit
+  einer einfachen Infrastruktur beginnen und sie später ändern, ohne seinen Code anzufassen.
+- Entwicklung, Test und Produktion können verschiedene Infrastrukturen (Stages) mit demselben Code haben.
+- Ein Lesevorgang lässt die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist; `includeNull` und `includeEmpty`
+  in den Optionen der Abfrage behalten sie (siehe [Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
+- `@lambdaorm/lib`, die λORM-Bibliothek für Node, und ihre Kommandozeile `lambdaorm` sind veraltet: Verwenden Sie das
+  Data Gateway, seine Clients und `dgw`.

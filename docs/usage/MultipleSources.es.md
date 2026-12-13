@@ -1,17 +1,18 @@
 # Varias fuentes {#multiple-sources}
 
+El mismo dominio, con sus entidades en tres bases de datos de motores distintos. Las consultas y el código de la
+aplicación no cambian: la gateway envía cada parte de una consulta a la fuente que tiene su entidad.
+
 ## Esquema {#schema}
 
-En este caso las entidades del dominio se almacenan en fuentes distintas:
+- `Categories` y `Products` están en la fuente `Catalog`, una base MariaDB que usa el mapping por defecto.
+- `Customers` está en la fuente `Crm`, una base PostgreSQL que usa el mapping por defecto.
+- `Orders` está en la fuente `Ordering`, una base MongoDB que usa el mapping `mongoDb`.
 
-- `Categories` y `Products` se almacenan en la fuente `Catalog`, una base de datos MySQL que usa el mapping por defecto.
-- `Customers` se almacena en la fuente `Crm`, una base de datos PostgreSQL que usa el mapping por defecto.
-- `Orders` se almacena en la fuente `Ordering`, una base de datos MongoDB que usa el mapping `mongoDb`.
-
-La `condition` de cada fuente en el stage decide qué entidades almacena.
+La `condition` de cada fuente en el stage decide qué entidades guarda.
 
 ```yaml
-domain:  
+domain:
   entities:
   - name: Categories
   - name: Customers
@@ -24,18 +25,18 @@ infrastructure:
   - name: mongoDb
     extends: default
   sources:
-  - name: Catalog      
-    dialect: MySQL
+  - name: Catalog
+    dialect: MariaDB
     mapping: default
-    connection: ${CNN_MYSQL}      
-  - name: Crm    
+    connection: ${CNN_MARIADB}
+  - name: Crm
     dialect: PostgreSQL
     mapping: default
     connection: ${CNN_POSTGRES}
   - name: Ordering
     dialect: MongoDB
-    mapping: mongoDb      
-    connection: ${CNN_MONGODB}    
+    mapping: mongoDb
+    connection: ${CNN_MONGODB}
   stages:
   - name: default
     sources:
@@ -49,48 +50,34 @@ infrastructure:
 
 ## Consulta {#query}
 
-Esta vez la consulta se ejecuta desde la [CLI](../clients/Cli.md). El código no cambia con la
-infraestructura, y el resultado es el mismo que en el caso anterior, aunque ahora los datos vienen de tres bases de datos.
+La consulta de [Una sola fuente](SingleSource.md#query), sin cambios: el mismo `curl`, el mismo `dgw execute`, el mismo
+código de cada cliente. El resultado también es el mismo, aunque ahora los datos vienen de tres bases.
 
 ```sh
-lambdaorm execute -e ".env" -q "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)" -d "{\"customerId\": \"CENTC\"}"
+dgw execute "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)" --var customerId=CENTC
 ```
+
+## Dónde se ejecuta cada parte {#plan}
+
+El plan de una consulta dice, sin ejecutarla, qué fuente y qué dialecto ejecutan cada parte, y la sentencia de cada una:
+
+```sh
+dgw plan "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)"
+```
+
+Aquí los pedidos y sus detalles se leen de MongoDB (`Ordering`), sus productos y categorías de MariaDB (`Catalog`) y sus
+clientes de PostgreSQL (`Crm`). Lo mismo por REST es `POST /lab/plan` con el mismo cuerpo que `/execute`
+([plan](../data-gateway/Rest.md#plan)), y con un cliente su `plan(query)`.
 
 ## Resultado {#result}
 
-```json
-[
-  {
-    "id": 12,
-    "customerId": "CENTC",
-    "orderDate": "1996-07-18T00:00:00.000Z",
-    "customer": {
-      "name": "Centro comercial Moctezuma"
-    },
-    "details": [
-      {
-        "quantity": 10,
-        "unitPrice": 8,
-        "product": {
-          "name": "Sir Rodney's Scones",
-          "category": {
-            "name": "Confections"
-          }
-        }
-      },
-      {
-        "quantity": 1,
-        "unitPrice": 20.8,
-        "product": {
-          "name": "Gravad lax",
-          "category": {
-            "name": "Seafood"
-          }
-        }
-      }
-    ]
-  }
-]
-```
+El mismo que con [una sola fuente](SingleSource.md#result).
 
-[Ver el lab completo](https://github.com/lambda-orm/lambdaorm-labs/tree/main/labs/cli/06-northwind-multiples-datasources)
+## Labs {#labs}
+
+- [cli/04-two-datasource-same-query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/04-two-datasource-same-query):
+  un stage cuyas entidades están en dos bases.
+- [cli/06-northwind-multiples-datasources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources):
+  este schema, sobre MariaDB, PostgreSQL y MongoDB.
+- [cli/07-northwind-multiples-stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/07-northwind-multiples-stages):
+  varias fuentes y varios stages, el mismo resultado.

@@ -1,100 +1,99 @@
 # Transação {#transaction}
 
-Uma transação agrupa várias execuções para que todas sejam confirmadas juntas ou todas revertidas. No λORM, uma
-transação é aberta com `orm.transaction(options, callback)`.
+Uma transação agrupa várias execuções para que sejam todas confirmadas juntas ou todas desfeitas. Por meio de um Data
+Gateway há duas formas:
+
+- uma **transação interativa** (gateway 9.6 ou posterior): a aplicação a inicia, executa consultas nela uma requisição
+  por vez, com seu próprio código entre elas, e a confirma ou a desfaz;
+- um **[script](Script.md)**: todo o caso de uso em uma chamada, que o gateway executa em uma transação.
+
+Um script não retém nada entre requisições e é a opção quando a lógica cabe nele; uma transação interativa é para a
+lógica que precisa ficar na aplicação.
+
+## Habilitá-las {#enabling}
+
+As transações interativas vêm desligadas: elas retêm conexões e bloqueios do banco entre requisições. São habilitadas
+na configuração do gateway, e o papel da credencial precisa da ação `transaction` (o papel `<schema>.<stage>.owner`
+a tem):
+
+```yaml
+# data-gateway.config.yaml
+transactions:
+  enabled: true
+  idleTimeout: 30s        # without a request, it is rolled back
+  maxLifetime: 5m         # its whole life: then it is rolled back
+  maxPerCredential: 5     # open at once by a credential
+  maxTotal: 100           # open at once in the schema
+```
 
 ## Uso {#usage}
 
-`orm.transaction` recebe:
-
-- `options`: as opções da consulta, por exemplo o stage (`{ stage: 'default' }`);
-- `callback`: uma função assíncrona que recebe um objeto de transação (chamado `tr` nos exemplos) e executa as
-  consultas com `tr.execute(query, data, options)`.
-
-Quando o callback termina, o λORM faz o commit; se ele lançar um erro, o λORM faz o rollback.
+Em Node.js, `transaction(options, work)` executa `work(tx)` em uma transação: confirmada quando `work` termina, desfeita
+quando lança um erro. `tx.execute()` e `tx.executeScript()` veem o que a transação escreveu.
 
 ```typescript
-await orm.transaction({ stage: 'default' }, async tr => {
-  await tr.execute('Quotes.insert()', quote)
-  // orm.execute inside the callback also joins the transaction
-  await orm.execute('Accounts.update(p => ({ lastQuoteAt: at })).filter(p => p.id == id)', { id: quote.accountId, at: new Date() })
-  // another stage: same transaction
-  await tr.execute('QuoteSummaries.insert()', summary, { stage: 'insights' })
+import { connect } from '@lambdaorm/data-gateway-client-node'
+
+const gateway = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
+const country = { name: 'Argentina', iso3: 'ARG', states: [{ id: 1, name: 'Bs As' }, { id: 2, name: 'Cordoba' }] }
+await gateway.transaction({ stage: 'default' }, async tx => {
+	await tx.execute('Countries.insert().include(p => p.states)', country)
+	const [inserted] = await tx.execute('Countries.filter(p => p.iso3 == iso3).include(p => p.states)', { iso3: 'ARG' })
+	if (inserted.states.length !== 2) throw new Error('the states are not there')   // rolls back the insert
+	await tx.execute('Countries.update(p => ({ name: name })).filter(p => p.iso3 == iso3)', { iso3: 'ARG', name: 'Argentina!' })
 })
 ```
 
+`begin(options?)` dá a `Transaction` para você mesmo fazer `commit()` ou `rollback()`.
+
+Em Java, `begin` dá uma `Transaction`; fechá-la sem commit a desfaz:
+
+```java
+try (Transaction tx = client.begin(null)) {
+	tx.execute("Countries.insert().include(p => p.states)", country);
+	JsonNode inserted = tx.execute("Countries.filter(p => p.iso3 == iso3).include(p => p.states)", Map.of("iso3", "ARG"));
+	tx.execute("Countries.update(p => ({ name: name })).filter(p => p.iso3 == iso3)", Map.of("iso3", "ARG", "name", "Argentina!"));
+	tx.commit();
+}
+```
+
+Os outros clientes têm o mesmo: `TransactionAsync` e `BeginAsync` em [C#](../clients/CSharp.md), `transaction(work)` e
+`with gw.begin() as tx` em [Python](../clients/Python.md), `Transaction(ctx, opts, func)` e `Begin` em
+[Go](../clients/Go.md), `transaction(options, |tx| …)` e `begin` em [Rust](../clients/Rust.md).
+
+Por REST, `POST /transactions` a inicia e responde seu `id`; cada `execute` ou `script` da transação o leva no header
+`X-Data-Gateway-Transaction`, e `POST /transactions/{id}/commit` ou `/rollback` a termina:
+
+```sh
+TX=$(curl -s -X POST http://localhost:9291/lab/transactions -H "Content-Type: application/json" -H "X-Api-Key: $LAB_API_KEY" \
+  -d '{"stage": "default"}' | jq -r .id)
+curl -s -X POST http://localhost:9291/lab/execute -H "Content-Type: application/json" -H "X-Api-Key: $LAB_API_KEY" \
+  -H "X-Data-Gateway-Transaction: $TX" -d '{"query": "Countries.insert()", "data": {"name": "Brazil", "iso3": "BRA"}}'
+curl -s -X POST http://localhost:9291/lab/transactions/$TX/commit -H "X-Api-Key: $LAB_API_KEY"
+```
+
+Por WebSocket a transação é da conexão; por MCP, as ferramentas `transaction_begin`, `transaction_commit` e
+`transaction_rollback`.
+
 ## Comportamento {#behavior}
 
-- A promise é resolvida após o commit e **rejeitada com o erro do callback após o rollback**. Se o próprio rollback
-  falhar, o erro informado continua sendo o do callback.
-- **Tudo o que é executado dentro do callback participa da transação**: `tr.execute`, `orm.execute`, os repositórios e
-  o `orm.execute` de um listener ou de uma expressão. Eles são executados nas conexões da transação (uma por fonte), de
-  modo que um rollback os desfaz em todas as fontes.
-- Um `orm.transaction` aninhado participa da transação externa: há um único commit, feito pela transação externa.
-- Uma execução sem stage é executada no stage da transação. **Uma execução com outro stage também participa da
-  transação** (desde @lambdaorm/lib 3.3.0): todos os stages compartilham as conexões da transação, e o commit ou o
-  rollback é feito em conjunto.
-- Uma transação finalizada rejeita execuções posteriores.
-- Uma leitura na transação omite as propriedades cujo valor é `null`, `""` ou `[]`, como `orm.execute`;
-  `includeNull` e `includeEmpty`, nas opções da transação ou de `tr.execute`, as mantêm
-  ([Valores nulos e vazios](../queries/Select.md#null-and-empty-values)).
+- O que roda na transação vê o que ela escreveu, antes do commit.
+- Seu stage e sua view são os do seu begin: uma consulta com outros é recusada (`400`).
+- Uma sentença por vez: outra enquanto uma sentença roda é recusada (`409`).
+- Só a credencial que a iniciou pode usá-la; para outra ela não existe (`404`).
+- Sem uma requisição durante `idleTimeout`, ou mais velha que `maxLifetime`, o gateway a desfaz. Mais de
+  `maxPerCredential` ou `maxTotal` abertas ao mesmo tempo é recusado (`429`).
+- Por HTTP cada requisição leva seu id: um gateway com várias réplicas precisa de afinidade por ele.
+- Uma transação encerrada recusa as execuções seguintes.
 
-!!! warning "Aviso"
-    Não há commit em duas fases (two-phase commit): com vários bancos de dados, o commit é feito fonte por fonte. Se um
-    commit posterior falhar, os anteriores são mantidos.
+!!! warning
+    Não há commit em duas fases: com vários bancos de dados, o commit é feito fonte por fonte. Se um commit posterior
+    falhar, os anteriores são mantidos.
 
-Para executar várias consultas em uma transação a partir de uma única chamada — também pelo [Data Gateway](../data-gateway/index.md)
-ou pela CLI —, veja [Script](Script.md).
+## Labs {#labs}
 
-## Exemplo {#example}
-
-O pedido e seus detalhes são inseridos, lidos, atualizados e excluídos na mesma transação:
-
-```typescript
-import { orm } from '@lambdaorm/lib'
-import { Orders } from './northwind/domain/model'
-
-(async () => {
-  try {
-    await orm.init('./config/northwind.yaml')
-    const order = {
-      customerId: 'VINET', employeeId: 5, orderDate: '1996-07-03T22:00:00.000Z', requiredDate: '1996-07-31T22:00:00.000Z',
-      shippedDate: '1996-07-15T22:00:00.000Z', shipViaId: 3, freight: 32.38, name: 'Vins et alcools Chevalier',
-      address: '59 rue de l-Abbaye', city: 'Reims', region: null, postalCode: '51100', country: 'France',
-      details: [
-        { productId: 11, unitPrice: 14, quantity: 12, discount: false },
-        { productId: 42, unitPrice: 9.8, quantity: 10, discount: false },
-        { productId: 72, unitPrice: 34.8, quantity: 5, discount: false }
-      ]
-    }
-    await orm.transaction({ stage: 'default' }, async (tr) => {
-      // create the order
-      const orderId = await tr.execute(() => Orders.insert().include(p => p.details), order)
-      // get the order
-      const result = await tr.execute((id: number) => Orders.filter(p => p.id === id).include(p => p.details), { id: orderId })
-      const order2 = result[0]
-      // update the order
-      order2.address = 'changed 59 rue de l-Abbaye'
-      order2.details[0].discount = true
-      order2.details[1].unitPrice = 10
-      order2.details[2].quantity = 7
-      const updateCount = await tr.execute(() => Orders.update().include(p => p.details), order2)
-      console.log(updateCount)
-      // get the order again
-      const order3 = await tr.execute((id: number) => Orders.filter(p => p.id === id).include(p => p.details), { id: orderId })
-      console.log(JSON.stringify(order3))
-      // delete the order
-      const deleteCount = await tr.execute(() => Orders.delete().include(p => p.details), order3[0])
-      console.log(deleteCount)
-      // the order no longer exists
-      const order4 = await tr.execute((id: number) => Orders.filter(p => p.id === id).include(p => p.details), { id: orderId })
-      console.log(JSON.stringify(order4))
-    })
-  } catch (error: any) {
-    console.error(error.stack)
-  } finally {
-    // close the connections
-    await orm.end()
-  }
-})()
-```
+- `05-transaction` de cada cliente: várias escritas em uma transação com um script, e um script que falha não deixa
+  nada escrito; por exemplo [node/05-transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/05-transaction)
+  e [java/05-transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/05-transaction).
+- [java/21-spring-data-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa):
+  o `@Transactional` do Spring sobre o gateway.
