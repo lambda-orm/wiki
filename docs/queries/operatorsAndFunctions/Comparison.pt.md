@@ -3,7 +3,7 @@
 Os operadores e funções de comparação comparam dois ou mais valores e retornam um booleano. São usados principalmente no predicado de `filter` (a cláusula `WHERE` do SQL gerado), mas podem ser usados em qualquer expressão de uma consulta.
 
 !!! note "Sobre os exemplos"
-    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use [`orm.plan`](../Metadata.md).
+    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use o [plano](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Resumo {#summary}
 

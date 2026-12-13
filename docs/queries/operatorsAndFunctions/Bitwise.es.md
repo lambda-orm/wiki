@@ -3,7 +3,7 @@
 Los operadores a nivel de bits trabajan sobre la representación binaria de valores enteros.
 
 !!! note "Sobre los ejemplos"
-    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa [`orm.plan`](../Metadata.md).
+    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa el [plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 !!! note "Resultados en MySQL"
     MySQL evalúa las operaciones a nivel de bits como enteros de 64 bits sin signo. La longitud de Brasil es -55, por lo que varios de los resultados siguientes son números muy grandes.

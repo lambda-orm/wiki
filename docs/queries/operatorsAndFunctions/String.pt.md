@@ -3,7 +3,7 @@
 As funções de string transformam valores de texto: alteram maiúsculas e minúsculas, preenchem, removem espaços, substituem ou extraem parte de uma string, e convertem valores em strings.
 
 !!! note "Sobre os exemplos"
-    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use [`orm.plan`](../Metadata.md).
+    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use o [plano](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Resumo {#summary}
 
@@ -522,7 +522,7 @@ WHERE c.iso3 = 'BRA'
 
 ## Constantes de texto {#text-constants}
 
-Uma constante de texto escrita na consulta (`"O'Brien"`) entra na sentença escapada como cada dialeto exige (a partir de `@lambdaorm/lib` 3.15.0): o SQL padrão duplica a aspa, MySQL e MariaDB a escapam com uma barra invertida. O mesmo vale para as listas de um `in`. Os valores passados como parâmetros não são afetados: viajam como parâmetros da sentença.
+Uma constante de texto escrita na consulta (`"O'Brien"`) entra na sentença escapada como cada dialeto exige: o SQL padrão duplica a aspa, MySQL e MariaDB a escapam com uma barra invertida. O mesmo vale para as listas de um `in`. Os valores passados como parâmetros não são afetados: viajam como parâmetros da sentença.
 
 ```typescript
 Customers.filter(p => p.name == "O'Brien")

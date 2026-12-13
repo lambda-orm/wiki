@@ -3,7 +3,7 @@
 String functions transform text values: change the case, pad, trim, replace or extract part of a string, and convert values to strings.
 
 !!! note "About the examples"
-    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` entity of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated for MySQL. Other engines receive their own translation; to see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 
@@ -522,7 +522,7 @@ WHERE c.iso3 = 'BRA'
 
 ## Text constants
 
-A text constant written in the query (`"O'Brien"`) goes into the statement escaped as each dialect requires (from `@lambdaorm/lib` 3.15.0): standard SQL doubles the quote, MySQL and MariaDB escape it with a backslash. The same applies to the lists of an `in`. Values passed as parameters are not affected: they travel as parameters of the statement.
+A text constant written in the query (`"O'Brien"`) goes into the statement escaped as each dialect requires: standard SQL doubles the quote, MySQL and MariaDB escape it with a backslash. The same applies to the lists of an `in`. Values passed as parameters are not affected: they travel as parameters of the statement.
 
 ```typescript
 Customers.filter(p => p.name == "O'Brien")

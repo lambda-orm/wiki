@@ -3,7 +3,7 @@
 El método `sort` ordena las filas de una consulta (`ORDER BY` en SQL). Su predicado devuelve el campo por el que ordenar, opcionalmente envuelto en `asc` o `desc` para indicar la dirección. Sin `asc` ni `desc`, las filas se ordenan en orden ascendente. Para ordenar por varios campos o por una expresión, ver [Varios campos y expresiones](#several-fields-and-expressions).
 
 !!! note "Sobre los ejemplos"
-    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa [`orm.plan`](../Metadata.md).
+    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa el [plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Resumen {#summary}
 
@@ -142,7 +142,7 @@ ORDER BY c.Country asc, CHAR_LENGTH(c.CompanyName) desc
 ## Soporte por base de datos {#database-support}
 
 !!! note "MongoDB"
-    MongoDB solo ordena por campos, así que λORM escribe cada expresión del orden como un campo de una etapa `$addFields` antes del `$sort` (a partir de `@lambdaorm/lib` 3.15.0). La consulta anterior queda así:
+    MongoDB solo ordena por campos, así que λORM escribe cada expresión del orden como un campo de una etapa `$addFields` antes del `$sort`. La consulta anterior queda así:
 
     ```json
     [

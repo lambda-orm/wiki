@@ -3,7 +3,7 @@
 Nullable functions check whether a value is null, or replace null values with another value.
 
 !!! note "About the examples"
-    The examples run against the `Countries` and `States` entities of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated. In the test schema, `Countries` is stored in MySQL and `States` in PostgreSQL (mapped to the `TBL_STATES` table), so the SQL of each example is shown in the dialect of its data source. To see the sentence generated for your data source, use [`orm.plan`](../Metadata.md).
+    The examples run against the `Countries` and `States` entities of the countries sample schema. Each one shows the query, the result it returned on the test database and the SQL sentence that λORM generated. In the test schema, `Countries` is stored in MySQL and `States` in PostgreSQL (mapped to the `TBL_STATES` table), so the SQL of each example is shown in the dialect of its data source. To see the sentence generated for your data source, use [the plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 ## Summary
 
@@ -118,7 +118,7 @@ WHERE (s.LATITUDE IS NOT NULL)
 
 ## Comparing with null
 
-`p.x == null` and `p.x != null`, with the literal `null`, are `isNull(p.x)` and `isNotNull(p.x)` (since `@lambdaorm/lib` 6.1.0): in SQL a comparison with `NULL` is never true. The orders not shipped yet:
+`p.x == null` and `p.x != null`, with the literal `null`, are `isNull(p.x)` and `isNotNull(p.x)`: in SQL a comparison with `NULL` is never true. The orders not shipped yet:
 
 ```typescript
 Orders.filter(p => p.shippedDate == null).map(p => p.id)

@@ -3,7 +3,7 @@
 Os operadores bit a bit trabalham sobre a representação binária de valores inteiros.
 
 !!! note "Sobre os exemplos"
-    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use [`orm.plan`](../Metadata.md).
+    Os exemplos são executados sobre a entidade `Countries` do esquema de exemplo de países. Cada um mostra a consulta, o resultado que ela retornou no banco de dados de teste e a sentença SQL que o λORM gerou para MySQL. Os demais mecanismos de banco de dados recebem sua própria tradução; para ver a sentença gerada para a sua fonte de dados, use o [plano](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 !!! note "Resultados no MySQL"
     O MySQL avalia as operações bit a bit como inteiros sem sinal de 64 bits. A longitude do Brasil é -55, por isso vários dos resultados abaixo são números muito grandes.

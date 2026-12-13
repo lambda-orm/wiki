@@ -3,10 +3,10 @@
 Las funciones de fecha y hora obtienen la fecha y la hora actuales, convierten strings a fechas, extraen partes de una fecha, suman intervalos a una fecha y calculan la diferencia entre dos fechas.
 
 !!! note "Sobre los ejemplos"
-    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa [`orm.plan`](../Metadata.md).
+    Los ejemplos se ejecutan sobre la entidad `Countries` del esquema de ejemplo de países. Cada uno muestra la consulta, el resultado que devolvió en la base de datos de pruebas y la sentencia SQL que λORM generó para MySQL. Los demás motores de base de datos reciben su propia traducción; para ver la sentencia generada para tu fuente de datos, se usa el [plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 !!! note "Las fechas se guardan en UTC"
-    Desde `@lambdaorm/lib` 3.7.0 (Data Gateway 3.0.2) λORM guarda las fechas en UTC en todos los motores y abre cada sesión en UTC, por lo que las funciones de la base de datos (`hour`, `date`, `now`, ...) ven la misma hora sea cual sea la zona horaria de la aplicación. Los valores de fecha y hora los calcula la base de datos. Los resultados siguientes se obtuvieron antes, en MySQL en una sesión que no estaba en UTC, por lo que algunos valores (por ejemplo los de `date`, `time` u `hour`) están desplazados por esa zona horaria. En otros motores de base de datos los valores serán distintos.
+    λORM guarda las fechas en UTC en todos los motores y abre cada sesión en UTC, por lo que las funciones de la base de datos (`hour`, `date`, `now`, ...) ven la misma hora sea cual sea la zona horaria de la aplicación. Los valores de fecha y hora los calcula la base de datos. Los resultados siguientes se obtuvieron antes, en MySQL en una sesión que no estaba en UTC, por lo que algunos valores (por ejemplo los de `date`, `time` u `hour`) están desplazados por esa zona horaria. En otros motores de base de datos los valores serán distintos.
 
 ## Resumen {#summary}
 
@@ -713,7 +713,7 @@ MongoDB. Las diferencias (`dayDiff(date1, date2)`, …) son siempre `date1 - dat
 
 !!! note "MongoDB"
     Todas las funciones de esta página están disponibles en MongoDB. λORM guarda las fechas en MongoDB como fechas
-    BSON (desde `@lambdaorm/lib` 3.6.0; antes, como texto ISO 8601), también las fechas escritas en un filtro
+    BSON, también las fechas escritas en un filtro
     (`p.orderDate >= "2026-01-01"`). Cada argumento de fecha de una función pasa por `$toDate`, así que también se leen
     las fechas guardadas como texto por versiones anteriores.
     En un filtro, una comparación con una función (`year(p.orderDate) == 2026`) se traduce a un `$expr`.

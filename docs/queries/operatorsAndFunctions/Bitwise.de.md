@@ -3,7 +3,7 @@
 Bitweise Operatoren arbeiten auf der Binärdarstellung ganzzahliger Werte.
 
 !!! note "Zu den Beispielen"
-    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie [`orm.plan`](../Metadata.md).
+    Die Beispiele laufen gegen die Entität `Countries` des Beispielschemas für Länder. Jedes zeigt die Abfrage, das Ergebnis, das sie auf der Testdatenbank geliefert hat, und die SQL-Anweisung, die λORM für MySQL erzeugt hat. Andere Datenbank-Engines erhalten ihre eigene Übersetzung; um die für Ihre Datenquelle erzeugte Anweisung zu sehen, verwenden Sie den [Plan](../Metadata.md) (`dgw plan`, `POST /plan`).
 
 !!! note "Ergebnisse auf MySQL"
     MySQL wertet bitweise Operationen als vorzeichenlose 64-Bit-Ganzzahlen aus. Der Längengrad von Brasilien ist -55, daher sind mehrere der folgenden Ergebnisse sehr große Zahlen.
