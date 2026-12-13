@@ -64,19 +64,20 @@ O editor sugere enquanto você digita: depois de `Customers.` as cláusulas, dep
 
 ## 5. Uma consulta do assistente {#5-a-query-of-the-wizard}
 
-Uma nova aba (**+**), depois **assistente**:
+Uma aba nova (**+**), depois **assistente**:
 
 1. **partir de** `Orders`;
 2. o **+** de `Orders`: marque `Customers` e `Orders.details`, **adicionar (2)**; o **+** de `Orders.details`: `Products`;
-3. os campos: todos os campos de uma tabela começam marcados. Desmarque o check no título de `Orders` (só fica a sua
-   chave, `id`) e marque `orderDate`; faça o mesmo em `Customers` e marque `name` e `country`, e em `Products` e marque
+3. um clique na caixa de `Orders` abre o seu formulário: desmarque **todos os campos** (só fica a sua chave, `id`) e
+   marque `orderDate`; **filtro:** `p.customer.country == 'Germany'`; **+ adicionar uma ordem:** `orderDate`,
+   **decrescente**; **página** `1`, **linhas por página** `20`;
+4. um clique em `Customers`: desmarque **todos os campos** e marque `name` e `country`; em `Products`: o mesmo, e marque
    `name`. Deixe as linhas (`Orders.details`) com todos os seus campos;
-4. **filtro:** `p.customer.country == 'Germany'`;
-5. **+ adicionar uma ordem:** `orderDate`, **decrescente**; **linhas por página:** `20`;
-6. **criar a consulta**, depois **run**.
+5. **criar a consulta**, depois **run**.
 
-Cada pedido vem com o seu cliente e as suas linhas, cada linha com o seu produto. A página
-[Assistente de consultas](QueryWizard.md) explica cada passo.
+Cada pedido chega com o seu cliente e as suas linhas, cada linha com o seu produto. A página
+[Assistente de consultas](QueryWizard.md) explica cada passo (as suas imagens são dos mesmos passos no laboratório
+TPC-H).
 
 ![O assistente](images/ide-wizard.png)
 

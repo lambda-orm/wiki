@@ -1,177 +1,189 @@
 # Assistente de consultas {#query-wizard}
 
-O assistente de consultas escreve uma [consulta](Queries.md) para você a partir de um diagrama: você escolhe as tabelas,
-marca os campos de cada uma, e dá um filtro, uma ordem e uma página. Ele mostra a consulta enquanto ela é escrita,
-conforme você escolhe, e a coloca em uma aba de consulta, pronta para executar, editar e salvar. Ele escreve apenas a
-linguagem de consultas do λORM: o que ele escreve é o que você escreveria à mão, e a
-[Linguagem de consultas](../queries/Query-Language.md) explica cada parte dela.
+O assistente de consultas escreve uma [consulta](Queries.md) para você a partir de um diagrama: você adiciona as
+tabelas, escolhe para cada uma o que ela lê (os seus campos e rótulos, colunas próprias, o seu filtro e a sua ordem) e a
+página. Ele mostra a consulta tal como é escrita, e a coloca numa aba de consulta, pronta para executar, editar e salvar.
+Escreve só a linguagem de consultas do λORM: o que ele escreve é o que você escreveria à mão, e a
+[Linguagem de consultas](../queries/Query-Language.md) explica cada parte.
 
-Ele serve para:
+Serve para:
 
-- **ler dados relacionados**: um pedido com o seu cliente, as suas linhas e o produto de cada linha, em uma consulta;
-- **aprender a linguagem**: a consulta muda conforme você marca um campo ou adiciona uma tabela;
-- **começar uma consulta** que você depois termina à mão (um campo calculado, um `groupBy`…).
+- **ler dados relacionados**: um pedido com o seu cliente, as suas linhas e a peça de cada linha, numa consulta;
+- **aprender a linguagem**: a consulta muda à medida que você marca um campo ou adiciona uma tabela;
+- **começar uma consulta** que você termina depois à mão (um `groupBy`, um `first`…).
 
 ![O assistente de consultas](images/ide-wizard.png)
 
 ## Abri-lo {#opening-it}
 
-O botão **assistente** de uma aba de consulta o abre em uma aba própria, ao lado da sua consulta (`Assistente de
-consultas · Orders`; uma para cada consulta: aberto de novo, a sua aba é mostrada), no esquema dessa aba. Ele sempre
+O botão **assistente** de uma aba de consulta o abre numa aba própria, ao lado da sua consulta (`Assistente de
+consultas · Consulta 3`; um por consulta: aberto de novo, a sua aba é mostrada), sobre o esquema dessa aba. Ele sempre
 abre com o que a aba tem:
 
 | A aba tem | O assistente abre |
 | --- | --- |
 | nada, ou uma consulta que não parte de uma entidade | na primeira entidade do esquema |
-| uma consulta escrita à mão | **com o que essa consulta lê**: suas tabelas, os campos de cada uma, o filtro, a ordem e a página ([abaixo](#a-query-written-by-hand)) |
-| uma consulta que o assistente escreveu | como foi deixado: as mesmas tabelas, campos, filtro, ordem, página, e as caixas onde estavam |
-| uma consulta que o assistente escreveu, editada à mão desde então | com o que a consulta tem agora (como para uma escrita à mão), as caixas onde estavam |
+| uma consulta escrita à mão | **com o que essa consulta lê**: as suas tabelas e o que cada uma lê ([abaixo](#a-query-written-by-hand)) |
+| uma consulta que o assistente escreveu | como ficou: as mesmas tabelas, o que cada uma lê, a página, e as caixas onde estavam |
+| uma consulta que o assistente escreveu, editada à mão depois | com o que a consulta tem agora (como uma escrita à mão), as caixas onde estavam |
 
-A aba precisa de um esquema; o assistente lê o seu domínio no gateway.
+A aba precisa de um esquema; o assistente lê o seu domínio do gateway. Um assistente salvo antes da IDE 1.14.0 (ou a
+aba de assistente de uma sessão da IDE 1.13) abre como a mesma consulta.
 
 ## As partes do assistente {#the-parts-of-the-wizard}
 
+Desde a IDE 1.14.0 o assistente trabalha **tabela por tabela**: um clique numa caixa do seu diagrama abre, à direita, o
+formulário dessa tabela.
+
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| **partir de** | em cima, à esquerda | a entidade de onde a consulta parte (a raiz): cada linha do resultado é uma das suas linhas |
-| **o diagrama** | à esquerda | as tabelas da consulta, uma marca em cada campo e uma no título de cada tabela; **+** adiciona tabelas relacionadas, **×** tira uma |
-| **a consulta** | à direita, em cima | a consulta como está escrita, somente leitura, atualizada a cada alteração |
-| **filtro** | à direita | a condição que as linhas da raiz devem cumprir |
-| **ordem** | à direita | as colunas do resultado pelas quais as linhas são ordenadas |
-| **página** | à direita | a página e as linhas por página |
-| **cancelar** / **criar a consulta** | embaixo, à direita | fechar a sua aba sem alterações, de volta à consulta / escrever a consulta (**atualizar a consulta** em uma consulta que ele escreveu) |
+| **partir de** | em cima à esquerda | a entidade da qual a consulta parte (a raiz): cada linha do resultado é uma das suas linhas |
+| **o diagrama** | à esquerda | as tabelas da consulta; cada caixa mostra só o que a sua tabela lê, o seu filtro, a sua ordem e (a raiz) a página; **+** adiciona tabelas relacionadas, **×** remove uma |
+| **consulta** | a barra do diagrama | mostra, abaixo do diagrama, a consulta tal como é escrita, somente leitura, atualizada a cada mudança |
+| **o formulário de uma tabela** | à direita | a tabela escolhida (no início a raiz) e o caminho que a alcança (`p.lineItems`): os seus **campos**, **colunas**, **filtro**, **ordem** e, só para a raiz, **página** |
+| **cancelar** / **criar a consulta** | embaixo à direita | fechar a sua aba sem mudanças, de volta à consulta / escrever a consulta (**atualizar a consulta** numa consulta que ele escreveu) |
 
-Deixados vazios, o filtro, a ordem e a página não se aplicam: sem nada escolhido, a consulta é só o nome da entidade,
-e lê todas as suas linhas com todos os seus campos.
+O que fica vazio não restringe o que uma tabela lê: sem nada escolhido, a consulta é só o nome da entidade, e lê todas
+as suas linhas com todos os seus campos.
 
 ## Passo a passo {#step-by-step}
 
-Um exemplo no Northwind: os pedidos de clientes alemães, com o nome e o país do seu cliente, as linhas de cada pedido
-com o nome do seu produto, os últimos primeiro, 20 por página.
+Um exemplo sobre o esquema TPC-H: os pedidos de clientes do segmento `BUILDING`, os últimos primeiro, 20 por página,
+com o nome e o segmento do seu cliente, e as linhas de 40 unidades ou mais de cada pedido, com um preço líquido e o nome
+da sua peça.
 
 ### 1. A entidade de onde partir {#1-the-entity-to-start-from}
 
-Escolha `Orders` em **partir de**. O diagrama mostra a sua caixa com todos os seus campos.
+Escolha `Orders` em **partir de**. O diagrama mostra a sua caixa, e o formulário os seus campos.
 
 ![Partir de Orders](images/ide-wizard-start.png)
 
-Mudar **partir de** recomeça o assistente a partir dessa entidade: o que foi escolhido é limpo.
+Mudar **partir de** recomeça o assistente a partir dessa entidade: o que foi escolhido é apagado.
 
 ### 2. As tabelas relacionadas: o + {#2-the-related-tables-the}
 
-O **+** de uma caixa (aparece quando o ponteiro está sobre a caixa) lista as tabelas relacionadas a ela que não estão
-no diagrama, com as relações que as unem. Marque `Customers` e `Orders.details`, depois **adicionar (2)**.
+O **+** de uma caixa (aparece quando o ponteiro está sobre a caixa) lista as tabelas relacionadas a ela que não estão no
+diagrama, com as relações que as unem. Marque `Customers` e `LineItems`, e depois **adicionar (2)**.
 
 ![As tabelas relacionadas de Orders](images/ide-wizard-related.png)
 
-Depois o **+** de `Orders.details` adiciona `Products`, o produto de cada linha.
+Depois o **+** de `LineItems` adiciona `Parts`, a peça de cada linha.
 
 **Como uma tabela se une.** Cada tabela adicionada é alcançada por uma relação de uma tabela que já está no assistente:
-primeiro da tabela cujo **+** foi usado, senão de qualquer outra. Cada relação vira um **include** próprio, quer leia
-uma linha (o `customer` de um pedido) ou muitas (os `details` de um pedido):
+primeiro da tabela cujo **+** foi usado, senão de qualquer outra. Cada relação é um **include** próprio, leia ela uma
+linha (o `customer` de um pedido) ou muitas (os `lineItems` de um pedido):
 
 ```ts
-Orders.include(p => [p.customer, p.details.include(q => q.product)])
+Orders.include(p => [p.customer, p.lineItems.include(q => q.part)])
 ```
 
-O resultado mantém a forma do domínio: cada pedido tem o seu `customer` dentro dele, e os seus `details`, cada um com o
-seu `product`. Nada é achatado em colunas do pedido.
+O resultado mantém a forma do domínio: cada pedido tem o seu `customer` dentro dele, e os seus `lineItems`, cada um com
+a sua `part`. Nada é achatado em colunas do pedido.
 
-**Uma tabela que não pode se unir.** O **+** também lista as tabelas que apontam para esta (uma herança, uma relação
-declarada só do outro lado). Quando nenhuma tabela do assistente tem uma relação com a tabela escolhida, ela não é
-adicionada, e o assistente o diz: `Categories não pode ser unida: nenhuma tabela do assistente tem uma relação com
-ela`. Adicione antes a tabela que tem essa relação (aqui, `Products`, cuja `category` alcança `Categories`).
+**Uma tabela que não pode se unir.** O **+** também lista as tabelas que apontam para esta. Quando nenhuma tabela do
+assistente tem uma relação com a tabela escolhida, ela não é adicionada, e o assistente o diz (`<Entidade> não pode ser
+unida: nenhuma tabela do assistente tem uma relação com ela`): adicione primeiro a tabela que tem essa relação.
 
-**Tirar uma tabela.** O **×** de uma caixa tira essa tabela, junto com cada tabela alcançada por meio dela e os campos
-escolhidos delas. A entidade de onde a consulta parte não tem ×: para partir de outra, mude **partir de**. Várias
-caixas podem ser selecionadas (Shift ou Ctrl e clique, ou Shift e arrastar o fundo) e tiradas de uma vez com Delete.
+**Remover uma tabela.** O **×** de uma caixa remove essa tabela, junto com cada tabela alcançada por ela e o que foi
+escolhido delas. A entidade da qual a consulta parte não tem ×: para partir de outra, mude **partir de**. Várias caixas
+podem ser selecionadas (Shift ou Ctrl e clique, ou Shift e arrastar o fundo) e removidas juntas com Delete.
 
-### 3. Os campos: as marcas {#3-the-fields-the-checks}
+### 3. Uma tabela: os seus campos e rótulos {#3-a-table-its-fields-and-their-labels}
 
-Uma tabela vem com **todos os campos marcados**: lê todos os seus campos, e o seu include não tem `map` (nem a raiz).
-Um clique em um campo o marca ou desmarca (a linha inteira, não só a sua caixinha):
+Um clique numa caixa escolhe a sua tabela. O seu formulário começa com **campos**: uma marca para cada campo da tabela,
+com o ícone do seu tipo, e o **rótulo** que ele tem no resultado (vazio: o seu nome).
 
-- **desmarcar um campo** deixa os outros: a tabela recebe um `map` com os campos ainda marcados, na ordem do domínio,
-  não na ordem em que foram marcados;
-- **a marca do título** da tabela desmarca todos menos a sua chave primária, para depois marcar só os campos que você
-  quer; com alguns desmarcados, ela os marca todos de novo;
-- **todos marcados de novo** é de novo nenhum `map`. O último campo marcado não pode ser desmarcado: uma tabela lê pelo
-  menos um.
+- Uma tabela chega com **todos os campos** marcados: lê todos, e não tem `map`.
+- **Desmarcar um campo** deixa os outros: a tabela recebe um `map` com os campos ainda marcados, na ordem do domínio.
+- **todos os campos** desmarcado deixa só a chave primária, para marcar depois só os campos que você quer; marcado de
+  novo, lê todos.
+- Um **rótulo** renomeia o campo no resultado (`segment: q.mktSegment`): um nome (letras, dígitos e `_`, sem começar
+  com um dígito) que nenhum outro campo ou coluna da tabela tenha.
 
-Desmarque o título de `Orders` (só fica `id`) e marque `orderDate`; desmarque o título de `Customers` e marque `name` e
-`country`; desmarque o título de `Products` e marque `name`. Deixe as linhas com todos os seus campos. Cada tabela com
-campos desmarcados recebe o seu próprio `map`:
+Escolha `Orders` e deixe `orderKey`, `totalPrice` e `orderDate`; escolha `Customers` e deixe `custKey`, `name` e
+`mktSegment`, com o rótulo `segment`; escolha `Parts` e deixe `partKey` e `name`; escolha `LineItems` e deixe a sua
+chave, `quantity` e `extendedPrice`.
 
-```ts
-Orders
-	.include(p => [p.customer.map(q => ({ id: q.id, name: q.name, country: q.country })), p.details.include(q => q.product.map(r => ({ id: r.id, name: r.name })))])
-	.map(p => ({ id: p.id, orderDate: p.orderDate }))
-```
+O λORM lê sozinho as chaves que unem cada include, mesmo que não estejam marcadas: `custKey` não precisa estar no map de
+`Orders` para que o seu cliente seja lido.
 
-O λORM lê sozinho as chaves que unem cada include, mesmo quando não estão marcadas: `customerId` não precisa estar no
-map de `Orders` para que o seu cliente seja lido.
+### 4. Colunas próprias {#4-columns-of-its-own}
 
-### 4. O filtro {#4-the-filter}
+**+ adicionar uma coluna** adiciona uma coluna à tabela: um **rótulo** e uma **expressão** sobre a variável da tabela
+(`p` a raiz, `q` o que ela inclui, `r` o que esses incluem…), com as sugestões do editor de consultas. Ela vai no map da
+tabela, depois dos seus campos. Em `LineItems`: rótulo `net`, expressão `q.extendedPrice * (1 - q.discount)`.
 
-O filtro é o corpo de uma lambda sobre `p`, a entidade de onde a consulta parte: `Orders.filter(p => …)` é escrito
-antes dele. Ele tem as sugestões do editor de consultas: `p.` lista os campos e as relações de `Orders`, `p.customer.`
-os de `Customers`, e depois de um campo, as suas funções (Ctrl+Espaço as abre em qualquer lugar).
+### 5. O filtro de cada tabela {#5-the-filter-of-each-table}
+
+O filtro é o corpo de uma lambda sobre a variável da tabela: acima do editor, `Orders.filter(p =>` para a raiz,
+`p.lineItems.filter(q =>` para um include. Ele tem as sugestões do editor de consultas: `p.` lista os campos e relações
+de `Orders`, `p.customer.` os de `Customers`, e depois de um campo, as suas funções (Ctrl+Espaço as abre em qualquer
+lugar).
 
 ![As sugestões do filtro](images/ide-wizard-filter.png)
 
-Escreva `p.customer.country == 'Germany'`. O filtro lê a raiz e, por meio das suas relações para uma, as tabelas que
-elas alcançam (`p.customer.country`). Alguns exemplos:
+- Na raiz ele escolhe as linhas do resultado: em `Orders`, `p.customer.mktSegment == 'BUILDING'`.
+- Num include ele escolhe as linhas que inclui de cada uma: em `LineItems`, `q.quantity >= 40` (um pedido sem essas
+  linhas chega sem `lineItems`).
 
-| Filtro | As linhas |
+| Filtro de Orders | As linhas |
 | --- | --- |
-| `p.customer.country == 'Germany'` | os pedidos de clientes alemães |
+| `p.customer.mktSegment == 'BUILDING'` | os pedidos de clientes desse segmento |
 | `p.orderDate.year() == 1997` | os pedidos de 1997 |
-| `p.customer.country.in(['Germany', 'France'])` | os pedidos de clientes de dois países |
-| `p.customerId == customer` | os pedidos do cliente informado nos dados da aba (`{ "customer": "ALFKI" }`) |
+| `p.orderPriority.in(['1-URGENT', '2-HIGH'])` | os pedidos de duas prioridades |
+| `p.custKey == customer` | os pedidos do cliente dado nos dados da aba (`{ "customer": 31448 }`) |
 
-Um nome que não é um campo (`customer` acima) é um parâmetro: o seu valor vai nos **dados** da aba de consulta. O
-filtro não é verificado dentro do assistente: a aba de consulta marca os seus erros depois que ela é escrita.
+Um nome que não é um campo (`customer` acima) é um parâmetro: o seu valor vai nos **dados** da aba de consulta. O filtro
+não é verificado dentro do assistente: a aba de consulta marca os seus erros depois de escrita.
 
-### 5. A ordem {#5-the-order}
+### 6. A ordem de cada tabela {#6-the-order-of-each-table}
 
-**+ adicionar uma ordem** adiciona uma linha: uma coluna e **crescente** ou **decrescente**. As colunas são as do
-resultado da raiz: os campos marcados da entidade de onde ela parte. Cada coluna pode ser usada uma vez; a primeira
-linha ordena primeiro; × tira uma linha. Um campo desmarcado leva a sua ordem com ele.
+**+ adicionar uma ordem** adiciona uma linha: uma coluna e **crescente** ou **decrescente**. As colunas são o que a
+tabela dá ao resultado: os seus campos marcados (pelo seu rótulo) e as suas colunas. Cada uma pode ser usada uma vez; a
+primeira linha ordena primeiro; × remove uma linha. Um campo desmarcado leva a sua ordem junto.
 
-Escolha `orderDate`, **decrescente**: `.sort(p => desc(p.orderDate))`. Duas linhas dão uma lista:
-`.sort(p => [desc(p.orderDate), p.id])`.
+Em `Orders`, `orderDate` **decrescente**: `.sort(p => desc(p.orderDate))`. Em `LineItems`, `lineNumber`:
+`.sort(q => q.lineNumber)`. Duas linhas dão uma lista: `.sort(p => [desc(p.orderDate), p.orderKey])`.
 
-### 6. A página {#6-the-page}
+### 7. A página {#7-the-page}
 
-**página** e **linhas por página**, inteiros maiores que 0. Sem linhas por página, todas as linhas são lidas e a página
-não se aplica; sem uma página, é a primeira. `20` linhas por página dá `.page(1, 20)`.
+Só no formulário da raiz: **página** e **linhas por página**, números inteiros maiores que 0. Sem linhas por página,
+todas as linhas são lidas e a página não é aplicada; sem página, é a primeira. `1` e `20` dão `.page(1, 20)`.
 
-### 7. Criar a consulta {#7-create-the-query}
+As caixas mostram agora o que cada tabela lê: os seus campos (`segment ← mktSegment` para um rótulo), as suas colunas
+(`net = q.extendedPrice * …`), o seu filtro, a sua ordem e, na raiz, a página. **consulta** mostra a consulta abaixo do
+diagrama.
 
-**criar a consulta** fecha a aba do assistente e abre uma nova aba de consulta, com o nome da entidade, com a consulta:
+### 8. Criar a consulta {#8-create-the-query}
+
+**criar a consulta** fecha a aba do assistente e abre uma nova aba de consulta com a consulta:
 
 ```ts
 Orders
-	.filter(p => p.customer.country == 'Germany')
-	.include(p => [p.customer.map(q => ({ id: q.id, name: q.name, country: q.country })), p.details.include(q => q.product.map(r => ({ id: r.id, name: r.name })))])
-	.map(p => ({ id: p.id, orderDate: p.orderDate }))
+	.filter(p => p.customer.mktSegment == 'BUILDING')
+	.include(p => [p.customer.map(q => ({ custKey: q.custKey, name: q.name, segment: q.mktSegment })), p.lineItems.filter(q => q.quantity >= 40).include(q => q.part.map(r => ({ partKey: r.partKey, name: r.name }))).map(q => ({ orderKey: q.orderKey, lineNumber: q.lineNumber, quantity: q.quantity, extendedPrice: q.extendedPrice, net: q.extendedPrice * (1 - q.discount) })).sort(q => q.lineNumber)])
+	.map(p => ({ orderKey: p.orderKey, totalPrice: p.totalPrice, orderDate: p.orderDate }))
 	.sort(p => desc(p.orderDate))
 	.page(1, 20)
 ```
 
-**run** (Ctrl+Enter) a executa. Cada pedido vem com o seu `customer` e os seus `details`:
+**run** (Ctrl+Enter) a executa. Cada pedido chega com o seu `customer` e, quando tem linhas de 40 unidades ou mais, os
+seus `lineItems`:
 
 ![A consulta do assistente, executada](images/ide-wizard-result.png)
 
 ```json
 [
   {
-    "id": 823,
-    "orderDate": "1998-05-04T22:00:00.000Z",
-    "customer": { "id": "LEHMS", "name": "Lehmanns Marktstand", "country": "Germany" },
-    "details": [
-      { "orderId": 823, "productId": 1, "unitPrice": 18, "quantity": 40, "product": { "id": 1, "name": "Chai" } },
-      { "orderId": 823, "productId": 2, "unitPrice": 19, "quantity": 20, "product": { "id": 2, "name": "Chang" } }
+    "orderKey": 5668226,
+    "totalPrice": 244456.43,
+    "orderDate": "1998-08-02T00:00:00.000Z",
+    "customer": { "custKey": 136564, "name": "Customer#000136564", "segment": "BUILDING" },
+    "lineItems": [
+      {
+        "orderKey": 5668226, "lineNumber": 1, "quantity": 45, "extendedPrice": 78603.3, "net": 73101.069,
+        "part": { "partKey": 102744, "name": "cornflower saddle sienna hot chartreuse" }
+      }
     ]
   }
 ]
@@ -179,74 +191,70 @@ Orders
 
 ## Voltar a ele {#going-back-to-it}
 
-A aba guarda o assistente com a consulta. O botão **assistente** o abre de novo como foi deixado, as caixas onde
-estavam, e **atualizar a consulta** reescreve a consulta dessa aba (não se abre uma aba nova; os dados, as opções e o
-script da aba permanecem).
+A aba guarda o assistente com a consulta. O botão **assistente** o abre de novo como ficou, as caixas onde estavam, e
+**atualizar a consulta** reescreve a consulta dessa aba (não se abre uma aba nova; os dados, as opções e o script da aba
+ficam).
 
 **Salvo com a consulta.** **Salvar** guarda o assistente com a [consulta salva](Projects.md): ao abri-la depois, mesmo
-em outro navegador quando está salva no workspace, o seu **assistente** abre como foi deixado.
+em outro navegador quando está salva no workspace, o seu **assistente** abre como ficou.
 
-**Editada à mão.** Uma consulta que o assistente escreveu pode ser alterada à mão: na próxima vez que o assistente
-abrir, ele lê a consulta como está agora, mantendo as caixas onde estavam. O que ele não pode mostrar é listado
-(abaixo), e atualizar a consulta o deixa de fora: copie-o antes, ou termine a consulta à mão.
+**Editada à mão.** Uma consulta que o assistente escreveu pode ser mudada à mão: da próxima vez que o assistente abre,
+ele lê a consulta como está agora, mantendo as caixas onde estavam, e avisa que atualizá-la a substitui. O que ele não
+pode mostrar é listado (abaixo), e atualizar a consulta o deixa de fora: copie-o antes, ou termine a consulta à mão.
 
 ## Uma consulta escrita à mão {#a-query-written-by-hand}
 
-O assistente lê qualquer consulta da aba, até onde pode mostrá-la:
+O assistente lê qualquer consulta da aba, até onde pode mostrá-la, tabela por tabela:
 
 | A consulta tem | O assistente |
 | --- | --- |
-| `Entity` no seu início | parte dessa entidade |
-| `.filter(x => …)` | o toma como o seu filtro, sobre `p`, qualquer que seja o nome da sua variável |
-| `.include(x => …)` | adiciona a tabela de cada relação, com os campos do seu `map` e os seus próprios includes |
-| `.map(x => ({ a: x.a, … }))` | marca esses campos (um map com todos os campos da tabela é o mesmo que nenhum) |
-| `.sort(x => …)` com `x.a`, `desc(x.a)`, `asc(x.a)`, `x.a.desc()` | adiciona essas ordens (por campos do resultado) |
-| `.page(n, size)` | toma a página e as linhas por página |
+| `Entidade` no início | parte dessa entidade |
+| `.filter(x => …)` | o toma como o filtro dessa tabela (a raiz ou um include), sobre a sua variável, qualquer que seja o nome usado |
+| `.include(x => …)` | adiciona a tabela de cada relação, com o seu próprio filtro, includes, map e ordem |
+| `.map(x => ({ a: x.a, b: x.c, d: … }))` | marca os campos (`a`), dá rótulo aos renomeados (`b` para `c`) e faz do resto colunas da tabela (`d`) |
+| `.sort(x => …)` com `x.a`, `desc(x.a)`, `asc(x.a)`, `x.a.desc()` | adiciona essas ordens (pelo que a tabela dá ao resultado) |
+| `.page(n, size)` na raiz | toma a página e as linhas por página |
 
-O que ele não pode mostrar é listado sob **a consulta**, em laranja, e deixado de fora da consulta que ele escreve:
+O que ele não pode mostrar é listado acima do formulário, em laranja, e fica de fora da consulta que ele escreve:
 
-- um campo calculado ou renomeado em um `map`: `place: concat(c.city, ', ', c.country)`, `total: sum(…)`;
-- um campo de uma relação no map da raiz: `customerName: p.customer.name` (o assistente o lê com um include);
-- um filtro, ordem ou página dentro de um include: `p.details.filter(…)`;
+- uma página de um include: `p.orders.page(1, 3)`;
 - uma cláusula que ele não escreve: `groupBy`, `having`, `distinct`, `first`, `last`, um `insert` ou `update`…;
-- uma relação cuja entidade já está no assistente, por meio de outra relação.
+- um map que não é um objeto, ou uma ordem por algo que a tabela não dá ao resultado;
+- uma relação cuja entidade já está no assistente, por outra relação.
 
 ![Uma consulta escrita à mão, lida pelo assistente](images/ide-wizard-read.png)
 
-Uma consulta que não parte de uma entidade do esquema (vazia, um script, uma entidade de outro esquema) abre o
-assistente na primeira entidade, sem lê-la.
+Uma consulta que não parte de uma entidade do esquema (vazia, um script, uma entidade de outro esquema) abre o assistente
+na primeira entidade, sem lê-la.
 
 **criar a consulta** sempre abre uma aba nova para uma consulta escrita à mão: a consulta da aba fica como estava.
 
 ## O que o assistente escreve, e o que não escreve {#what-the-wizard-writes-and-what-it-doesnt}
 
-O assistente escreve consultas que **leem**: uma raiz, os seus includes, um filtro, os campos, a ordem e a página. Para
-o resto, escreva a consulta à mão ou termine a que ele escreveu:
+O assistente escreve consultas que **leem**: uma raiz, os seus includes, e para cada tabela o seu filtro, campos,
+rótulos, colunas e ordem; a página da raiz. Para o resto, escreva a consulta à mão ou termine a que ele escreveu:
 
-| Você precisa de | Escreva |
+| Você precisa | Escreva |
 | --- | --- |
-| um campo calculado ou renomeado | `.map(p => ({ id: p.id, year: p.orderDate.year() }))` |
-| totais por um campo | `.map(p => ({ country: p.country, count: count(1) }))`, um [agrupamento](../queries/Grouping.md) |
-| um campo de uma relação como coluna da raiz | `.map(p => ({ id: p.id, customer: p.customer.name }))` |
-| um filtro de um include | `.include(p => p.details.filter(q => q.quantity > 10))` |
+| totais por um campo | `.map(p => ({ segment: p.mktSegment, count: count(1) }))`, um [agrupamento](../queries/Grouping.md) |
 | a primeira linha | `.first(p => p)` |
 | escrever | `insert`, `update`, `delete`…: veja [Consultas](../queries/Query-Language.md) |
 
 ## Seu diagrama {#its-diagram}
 
-O diagrama do assistente é o de [Diagramas](Diagrams.md), com as marcas dos campos:
+O diagrama do assistente é o de [Diagramas](Diagrams.md), com o que cada tabela lê na sua caixa:
 
-- a roda dá zoom, arrastar o fundo o move, **ajustar** mostra tudo, o outline mostra onde você está,
-  **Organizar** organiza as caixas de novo, **Procurar uma entidade** vai até uma caixa;
-- uma caixa ou uma linha é arrastada para posicioná-la, e a posição é guardada com o assistente;
-- **nomes das relações** mostra o nome de cada relação na sua linha;
+- a roda dá zoom, arrastar o fundo o move, **ajustar** o mostra inteiro, a visão geral mostra onde você está,
+  **Organizar** redistribui as caixas, **Buscar uma entidade** vai até uma caixa;
+- uma caixa ou uma linha é arrastada para posicioná-la, e o lugar é guardado com o assistente;
+- **Opções** mostra os nomes das relações nas suas linhas;
 - **exportar** salva o diagrama como PDF, PNG ou SVG.
 
 ## Teclado {#keyboard}
 
 | Tecla | Onde | Faz |
 | --- | --- | --- |
-| Ctrl+Espaço | filtro | abre as sugestões |
-| Escape | filtro, com as suas sugestões abertas | fecha as sugestões |
-| Delete | diagrama, caixas selecionadas | as tira |
+| Ctrl+Espaço | filtro, coluna | abre as sugestões |
+| Escape | filtro, coluna, com as sugestões abertas | fecha as sugestões |
+| Delete | diagrama, caixas selecionadas | as remove |
 | Ctrl+A / Esc | diagrama | seleciona todas as caixas / nenhuma |

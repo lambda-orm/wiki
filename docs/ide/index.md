@@ -15,6 +15,9 @@ It comes in two ways, the same app and the same version:
 - **The web IDE**, the image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   deployed next to the gateways and used from the browser ([In a container](#in-a-container)).
 
+The current version is **1.15.0** ([Download](Download.md), [what is new](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). It works with the Data Gateway in
+Rust (image `flaviorita/data-gateway`); **Test** of a source needs data-gateway ≥ 9.7.
+
 ![The query wizard](images/ide-wizard.png)
 
 ## The pages of this section
@@ -26,10 +29,10 @@ It comes in two ways, the same app and the same version:
 | [Connections](Connections.md) | a connection to a gateway, its credential, its session, its roles, its REST, WebSocket and MCP |
 | [Explorer](Explorer.md) | the tree of the connections and their schemas, its filter, the tabs |
 | [Entities](Entities.md) | the view of an entity: properties, relations, keys, constraints, its rows, its diagram and its history |
-| [Sources](Sources.md) | the view of a source: the stages that send it entities, the diagram of its database compared with the model, push, pull and drop on it alone |
-| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result, large results, save to file, the history |
-| [Query wizard](QueryWizard.md) | a query written from a diagram: tables, fields, filter, order and page |
-| [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, exported |
+| [Sources](Sources.md) | the view of a source: its connection (a form by dialect, a variable or JSON) and **Test**, the stages that send it entities, the diagram of its database compared with the model, push, pull and drop on it alone |
+| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result and how many rows it shows, large results, save to file(s), the history |
+| [Query wizard](QueryWizard.md) | a query written from a diagram, table by table: fields and labels, columns, filter and order of each table, the page |
+| [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, filtered, the fields of each box, exported |
 | [Application](Application.md) | the projects of the application: their queries, scripts, listeners, tasks and functions, their forms, tests and names, the help of the editors |
 | [Workbench](Projects.md) | projects, folders, saved queries and diagrams; where they are kept, export and import |
 | [Administration](Administration.md) | the schemas edited from the IDE: YAML and forms, variables, commands, stages, code, history, new schemas |

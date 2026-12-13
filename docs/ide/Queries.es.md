@@ -102,8 +102,8 @@ ejecuta la consulta; a su derecha, las vistas de la pestaña, cada una lo que λ
 | Botón | Qué hace | Necesita |
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas en **result** (antes era **execute**) | `read`, o `write` para una consulta que escribe |
-| **grabar en archivo…** (**gzip**) | ejecuta la consulta hacia un archivo JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
-| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después | `queue` |
+| **grabar en archivo…** | ejecuta la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
+| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después (el gateway de Node; el gateway en Rust 9.x responde 501) | `queue` |
 | **execute script** | ejecuta el script (modo script; el único allí) | `script`, y los scripts habilitados en el esquema |
 | **result** | las filas de la última ejecución otra vez, sin ejecutarla | |
 | **plan** | las sentencias que ejecutaría en cada source, sin ejecutarlas | `read` |
@@ -129,14 +129,30 @@ vistas:
 | **tabla** | las filas como una tabla, cuando el resultado es una lista de filas; un objeto en una celda, como JSON |
 | **json** / **yaml** | el texto, solo lectura, con colores, plegado y búsqueda |
 
-- El árbol muestra hasta 200 filas (`Se muestran 200 de N filas: las descargas tienen todas.`). Desde el IDE 1.11.0 la
-  tabla tiene todas y dibuja solo las filas a la vista, así que recorre 100 000 filas como 50. Los números y las fechas
-  siguen el formato regional de las [preferencias](index.md#the-window) (el valor tal como llegó, en su tooltip).
-- **json** y **yaml** se arman solo cuando se eligen. Un resultado de más de 10 MB no se muestra como texto (`El
-  resultado tiene 24.3 MB: demasiado grande para mostrarlo como texto acá. Usá el árbol o la tabla, o exportalo.`): se
-  exporta.
-- Desde la próxima versión del IDE (`@lambdaorm/ui` después de 0.10.0) el árbol dibuja los hijos de un nodo solo mientras está abierto, de a 100 (**mostrar N más**): un resultado de includes anidados ya no pone cientos de miles de elementos en la página.
-- **liberar**, junto al tamaño (no mientras lee), suelta los resultados de la pestaña que guarda el navegador: una lectura grande ocupa cientos de MB hasta que otra la reemplaza. Una nueva ejecución suelta el resultado anterior al empezar.
+### Cuántas filas muestra {#rows-to-show}
+
+Desde el IDE 1.15.0 las vistas muestran **las primeras 20 filas** de una lista más larga. La elección de la barra del
+resultado, junto a copiar y exportar, muestra más: **20**, **50**, **100**, **500**, **1.000**, **5.000** o **todas**.
+El resultado guarda todas las filas que leyó: la elección cambia solo lo que dibujan las vistas.
+
+Cuando las vistas muestran menos filas de las que tiene el resultado, un aviso arriba de ellas lo dice, con lo que te
+da todas:
+
+| En el aviso | Qué hace |
+| --- | --- |
+| `Primeras 20 filas de 5.000` | cuántas filas muestran las vistas, de cuántas tiene el resultado |
+| **descargar todo** | descarga todas las filas del resultado como **JSON**, **YAML** o **TXT (separado por tabulaciones)** |
+| **grabar en archivo(s)…** | ejecuta de nuevo la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)), no mientras lee |
+
+- La tabla dibuja solo las filas a la vista, así que recorre 100 000 filas como 50. Los números y las fechas siguen el
+  formato regional de las [preferencias](index.md#the-window) (el valor tal como llegó, en su tooltip).
+- El árbol dibuja los hijos de un nodo solo mientras está abierto, de a 100 (**mostrar N más**).
+- **json** y **yaml** se arman solo cuando se eligen. Un texto demasiado grande para mostrar dice su tamaño y pide menos
+  filas (`El texto tiene 24.3 MB: demasiado grande para mostrarlo acá. Mostrá menos filas, usá el árbol o la tabla, o
+  exportalo.`).
+- **liberar**, junto al tamaño (no mientras lee), suelta los resultados de la pestaña que guarda el navegador: una
+  lectura grande ocupa cientos de MB hasta que otra la reemplaza. Una nueva ejecución suelta el resultado anterior al
+  empezar.
 - **copiar** copia lo que se muestra; la tabla, como texto separado por tabulaciones, listo para pegar en una hoja de
   cálculo.
 - **exportar** descarga el resultado completo como **JSON**, **YAML** o **TXT (separado por tabulaciones)**.
@@ -145,45 +161,54 @@ vistas:
 
 ## Resultados grandes {#large-results}
 
-Desde el IDE 1.11.0, con un data-gateway ≥ 8.2, **run** lee la consulta en streaming ([NDJSON](../data-gateway/Rest.md#streaming)):
-las filas se muestran a medida que llegan (`leyendo… 35000 filas`), y el resultado no espera a la última.
+**run** lee la consulta en streaming ([NDJSON](../data-gateway/Rest.md#streaming)): las filas se muestran a medida que
+llegan (`leyendo… 35000 filas`), y el resultado no espera a la última.
 
 - **parar**, junto a la cuenta, termina la lectura: las filas leídas hasta ahí quedan (`Parado: las 35000 filas leídas
   hasta ahí.`).
 - El área de trabajo guarda como mucho **100 000 filas**. Se para ahí y lo dice (`Se paró en 100000 filas, lo más que
   guarda el área de trabajo: paginá la consulta (.page(1, n)) o filtrala más.`). Para más filas,
   [grabalas en un archivo](#save-to-file).
-- Con un gateway anterior, una consulta que escribe, o una que no se puede leer en streaming, **run** ejecuta como
-  antes: el resultado llega entero, al final.
+- Una consulta que escribe, o una que no se puede leer en streaming, llega entera, al final.
 
 ## Grabar en archivo {#save-to-file}
 
-Desde el IDE 1.12.0, **grabar en archivo…**, junto a **run**, ejecuta la consulta en streaming hacia un archivo
-[JSON Lines](https://jsonlines.org/): una fila por línea, tal como las envía el gateway, sin guardarlas en el IDE. Con
-**gzip** marcado se comprime mientras se escribe (`.jsonl.gz`). El nombre sugerido es el esquema y la hora
-(`northwind-20261207-003801.jsonl`).
+**grabar en archivo…**, junto a **run** (o **grabar en archivo(s)…** en el aviso de un resultado), ejecuta la consulta
+en streaming hacia archivos [JSON Lines](https://jsonlines.org/): una fila por línea, tal como las envía el gateway,
+sin guardarlas en el IDE. Desde el IDE 1.14.0 abre antes un diálogo:
 
-| Dónde | Cómo se escribe el archivo | Límite |
+![Grabar en archivo](images/ide-save-to-file.png)
+
+| Opción | Qué hace |
+| --- | --- |
+| **comprimir (gzip)** | comprime cada archivo mientras se escribe (`.jsonl.gz`) |
+| **dividir en varios archivos** | un archivo nuevo cada **filas por archivo** (100 000 al empezar) o cada **MB por archivo** (100 al empezar; el tamaño antes de gzip) |
+| **nombres de los archivos** | los nombres que van a tener los archivos |
+
+Los archivos llevan el nombre de la entidad de la que parte la consulta y la hora: `Orders_20261213-093005.jsonl`, o
+`Orders_20261213-093005_1.jsonl`, `_2`… cuando se divide (una consulta que no parte de una entidad: el nombre del
+esquema).
+
+| Dónde | Cómo se escriben los archivos | Límite |
 | --- | --- | --- |
-| Chrome, Edge, el IDE de escritorio | un diálogo pregunta dónde, y las filas van al disco a medida que llegan | ninguno |
-| Firefox, Safari | en memoria hasta el final, y luego se descarga | 100 000 filas: se para ahí y lo dice |
+| Chrome, Edge, el IDE de escritorio | un diálogo pregunta dónde (una carpeta, una vez, para varios archivos), y las filas van al disco a medida que llegan | ninguno |
+| Firefox, Safari | cada archivo queda en memoria hasta que termina, y luego se descarga | un archivo: 100 000 filas, se para ahí y lo dice; varios archivos: sin límite total, 100 000 filas cada uno como mucho |
 
 100 000 empleados con 4 includes dan un archivo de 146 MB (15 MB con gzip), en unos 5 s.
 
-- Mientras graba, el resultado cuenta las filas (`grabando… 35000 filas`) y **parar** lo termina: el archivo conserva
-  las filas escritas.
-- Al final: `Se grabaron 100000 filas en` el archivo.
+- Mientras graba, el resultado cuenta las filas (`grabando… 35000 filas`) y **parar** lo termina: los archivos
+  conservan las filas escritas.
+- Al final: `Se grabaron 100000 filas en` el archivo, o `Se grabaron 100000 filas en 4 archivos en` la carpeta.
 - Una consulta que falla a mitad de camino deja su archivo con las filas escritas hasta ahí, y el resultado dice que
   está incompleto (`Incompleto: se grabaron 35000 filas antes del error en` el archivo). Una que falla antes de su
   primera fila no deja archivo.
-- Con un gateway anterior a 8.2 el archivo se escribe cuando llega la respuesta entera.
 
 ### La ruta del archivo {#the-path-of-the-file}
 
-Desde el IDE 1.13.0 el resultado y el [historial](#history) muestran el archivo con un botón que lo copia:
+El resultado y el [historial](#history) muestran el archivo con un botón que lo copia:
 
 - **El IDE de escritorio** graba con el diálogo nativo y escribe el archivo él mismo: muestra la ruta completa
-  (`/data/exports/northwind-20261207-003801.jsonl`), y **copiar la ruta**.
+  (`/data/exports/Orders_20261213-093005.jsonl`), y **copiar la ruta**.
 - **Un navegador** le da a la página solo el nombre del archivo, no su carpeta: el IDE muestra el nombre, **copiar el
   nombre**, y su tooltip dice que el archivo está donde elegiste guardarlo.
 

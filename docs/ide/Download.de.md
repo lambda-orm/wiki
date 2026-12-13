@@ -1,5 +1,7 @@
 # Herunterladen
 
+Die aktuelle Version ist **1.15.0**; der Kasten unten liest die auf GitHub veröffentlichten Versionen.
+
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
   data-labels='{"loading": "Die Versionen werden gelesen…", "latest": "Neueste Version: {version} · {date}", "downloadFor": "Herunterladen für {os}", "linux": "Linux", "windows": "Windows", "macos": "macOS", "appleSilicon": "Apple Silicon", "intel": "Intel", "bothArchs": "x64 und arm64", "allVersions": "Alle Versionen", "testVersions": "Testversionen", "version": "Version", "date": "Datum", "notes": "Was ist neu", "noReleases": "Es ist noch keine Version veröffentlicht.", "openReleases": "Die Versionen auf GitHub", "error": "Die Versionen konnten nicht von GitHub gelesen werden.", "rateLimit": "GitHub begrenzt Anfragen ohne Konto: versuche es nach {time} erneut, oder öffne die Versionen auf GitHub."}'>
 <noscript><p><a href="https://github.com/lambda-orm/data-gateway/releases?q=ide-v&amp;expanded=true">Die Versionen auf GitHub</a></p></noscript>

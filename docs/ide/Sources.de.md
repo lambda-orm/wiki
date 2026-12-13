@@ -15,6 +15,30 @@ Ihr [Formular](Administration.md#forms), mit **Hilfe**, **Umbenennen**, **Entfer
 nimmt den Rest) und wie viele Entitäten sie erhält. Eine Source in keiner Stage sagt es: keine Regel schickt ihr
 Entitäten.
 
+### Die Verbindung {#the-connection}
+
+Seit der IDE 1.14.0 bearbeitet das Erstellen oder Bearbeiten einer Source (**Bearbeiten**, oder das **+** von
+**sources**) ihre Verbindung wie eine Datenbank-IDE, auf eine von drei Arten:
+
+| Modus | Was er hat |
+| --- | --- |
+| **Formular** | die Felder ihres Dialekts: Host, Port (der Standard des Dialekts: 5432, 3306, 1433, 1521, 27017), Datenbank, Benutzer, Passwort und ihre Optionen; bei MongoDB bilden ihre Teile die URL (auch `mongodb+srv`); bei SQLjs die Datei; bei Http und Grpc die URL, das Proto und der Service. Was das Formular nicht kennt, bleibt in **Zusätzliche Parameter (JSON)** |
+| **Variable** | eine Variable der `.env` des Workspace (`${ORM_TPCH_CNX}`): ihr Name, ob sie definiert ist, und **Wert setzen** mit dem Formular des Dialekts (**In der .env speichern**) |
+| **JSON** | die Verbindung, wie sie ist: ein Objekt oder `${VARIABLE}` |
+
+![Die Verbindung einer Source](images/ide-source-connection.png)
+
+- **Ein im Formular geschriebenes Passwort** wird bemerkt: Es käme unverändert in `lambdaORM.yaml`. **In einer Variable
+  ablegen** schreibt die Verbindung in die `.env` (ein Name wie `ORM_MAIN_CNX` wird vorgeschlagen) und lässt `${NAME}` in
+  der Source.
+- **Testen** bittet das Gateway, die Verbindung zu öffnen, und sagt, in wie vielen ms (`Verbunden in 12 ms`), oder
+  warum nicht (`Fehlgeschlagen nach 30 ms: …`). Bei einer gespeicherten Source öffnet es die, die das Schema bedient;
+  bei einer Verbindung in Bearbeitung öffnet es sie einmal, ohne sie zu speichern. Es braucht data-gateway ≥ 9.7 und
+  `infrastructure.write`; mit einem älteren Gateway ist es deaktiviert und sagt es.
+- **Eine Variable, die nicht in der `.env` ist**, ist eine Warnung (`nicht in der .env definiert`), außer Testen
+  verbindet: Dann hat das Gateway sie aus seiner Umgebung, wie in einem Container, und die IDE sagt es
+  (`ORM_TPCH_CNX nicht in der .env: das Gateway hat sie aus seiner Umgebung`) (IDE 1.15.0).
+
 ## Diagramm
 
 Die Entitäten, die die gewählte Stage an die Source schickt (**Stage**, wenn sie in mehreren ist), gezeichnet wie in

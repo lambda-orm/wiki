@@ -67,17 +67,17 @@ relaciones. **run** (Ctrl+Enter) la ejecuta; **table** muestra las filas como un
 Una pestaña nueva (**+**), luego **asistente**:
 
 1. **partir de** `Orders`;
-2. el **+** de `Orders`: marca `Customers` y `Orders.details`, **agregar (2)**; el **+** de `Orders.details`:
-   `Products`;
-3. los campos: cada campo de una tabla empieza marcado. Desmarca el check del título de `Orders` (solo queda su
-   clave, `id`) y marca `orderDate`; haz lo mismo en `Customers` y marca `name` y `country`, y en `Products` y marca
+2. el **+** de `Orders`: marca `Customers` y `Orders.details`, **agregar (2)**; el **+** de `Orders.details`: `Products`;
+3. un clic en la caja de `Orders` abre su formulario: desmarca **todos los campos** (solo queda su clave, `id`) y marca
+   `orderDate`; **filtro:** `p.customer.country == 'Germany'`; **+ agregar un orden:** `orderDate`, **descendente**;
+   **página** `1`, **filas por página** `20`;
+4. un clic en `Customers`: desmarca **todos los campos** y marca `name` y `country`; en `Products`: lo mismo, y marca
    `name`. Deja las líneas (`Orders.details`) con todos sus campos;
-4. **filtro:** `p.customer.country == 'Germany'`;
-5. **+ agregar un orden:** `orderDate`, **descendente**; **filas por página:** `20`;
-6. **crear la consulta**, luego **run**.
+5. **crear la consulta**, luego **run**.
 
-Cada pedido viene con su cliente y sus líneas, cada línea con su producto. La página
-[Asistente de consultas](QueryWizard.md) explica cada paso.
+Cada pedido llega con su cliente y sus líneas, cada línea con su producto. La página
+[Asistente de consultas](QueryWizard.md) explica cada paso (sus imágenes son de los mismos pasos en el laboratorio
+TPC-H).
 
 ![El asistente](images/ide-wizard.png)
 
