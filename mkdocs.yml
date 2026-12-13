@@ -74,6 +74,10 @@ plugins:
         pt/cli/index.md: https://lambda-orm.github.io/wiki/pt/clients/Cli/
         de/cli/index.md: https://lambda-orm.github.io/wiki/de/clients/Cli/
         usage/NodeClient.md: clients/Node.md
+        usage/CHANGELOG.md: data-gateway/CHANGELOG.md
+        es/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/es/data-gateway/CHANGELOG/
+        pt/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/pt/data-gateway/CHANGELOG/
+        de/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/de/data-gateway/CHANGELOG/
         es/usage/NodeClient.md: https://lambda-orm.github.io/wiki/es/clients/Node/
         pt/usage/NodeClient.md: https://lambda-orm.github.io/wiki/pt/clients/Node/
         de/usage/NodeClient.md: https://lambda-orm.github.io/wiki/de/clients/Node/
