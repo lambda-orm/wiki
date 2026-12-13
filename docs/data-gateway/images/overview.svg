@@ -30,7 +30,7 @@
   <g font-size="14">
     <rect class="client" x="16" y="44" width="190" height="66" rx="8"/>
     <text class="t" x="111" y="71" text-anchor="middle" font-weight="700">Applications</text>
-    <text class="s" x="111" y="92" text-anchor="middle" font-size="12">@lambdaorm/client, curl, any HTTP</text>
+    <text class="s" x="111" y="92" text-anchor="middle" font-size="12">clients in seven languages, curl</text>
     <rect class="client" x="16" y="140" width="190" height="66" rx="8"/>
     <text class="t" x="111" y="167" text-anchor="middle" font-weight="700">AI agents</text>
     <text class="s" x="111" y="188" text-anchor="middle" font-size="12">Claude Code, any MCP client</text>
@@ -50,7 +50,7 @@
     <text class="t" x="372" y="76" text-anchor="middle" font-weight="600">http · REST</text>
     <text class="s" x="372" y="93" text-anchor="middle" font-size="11">OpenAPI · /doc (Swagger)</text>
     <rect class="tr" x="288" y="151" width="168" height="44" rx="6"/>
-    <text class="t" x="372" y="170" text-anchor="middle" font-weight="600">mcpHttp · mcpWebSocket</text>
+    <text class="t" x="372" y="170" text-anchor="middle" font-weight="600">mcpHttp</text>
     <text class="s" x="372" y="187" text-anchor="middle" font-size="11">MCP tools</text>
     <rect class="tr" x="288" y="247" width="168" height="44" rx="6"/>
     <text class="t" x="372" y="266" text-anchor="middle" font-weight="600">webSocket</text>
@@ -61,26 +61,26 @@
 
     <rect class="core" x="476" y="57" width="216" height="390" rx="8"/>
     <text class="t" x="584" y="82" text-anchor="middle" font-weight="700">credential → permissions</text>
-    <text class="s" x="584" y="99" text-anchor="middle" font-size="11">read · write · script · queue · admin</text>
-    <text class="s" x="584" y="114" text-anchor="middle" font-size="11">rate limit · concurrency</text>
+    <text class="s" x="584" y="99" text-anchor="middle" font-size="11">read · write · script · call · admin</text>
+    <text class="s" x="584" y="114" text-anchor="middle" font-size="11">roles of the views of λORM</text>
     <rect class="schema" x="496" y="128" width="176" height="46" rx="6"/>
     <text class="t" x="584" y="148" text-anchor="middle" font-weight="600">schema northwind</text>
-    <text class="s" x="584" y="164" text-anchor="middle" font-size="11">its own worker</text>
+    <text class="s" x="584" y="164" text-anchor="middle" font-size="11">its own λORM</text>
     <rect class="schema" x="496" y="184" width="176" height="46" rx="6"/>
     <text class="t" x="584" y="204" text-anchor="middle" font-weight="600">schema iot/v2</text>
-    <text class="s" x="584" y="220" text-anchor="middle" font-size="11">its own worker</text>
+    <text class="s" x="584" y="220" text-anchor="middle" font-size="11">its own λORM</text>
     <rect class="schema" x="496" y="240" width="176" height="46" rx="6"/>
     <text class="t" x="584" y="260" text-anchor="middle" font-weight="600">schema accounts</text>
-    <text class="s" x="584" y="276" text-anchor="middle" font-size="11">its own worker</text>
+    <text class="s" x="584" y="276" text-anchor="middle" font-size="11">its own λORM</text>
     <text class="t" x="584" y="314" text-anchor="middle" font-size="12" font-weight="600">λORM</text>
     <text class="s" x="584" y="332" text-anchor="middle" font-size="11">lambda queries · views · context</text>
     <text class="s" x="584" y="348" text-anchor="middle" font-size="11">across sources · in memory</text>
-    <text class="s" x="584" y="380" text-anchor="middle" font-size="11">audit · metrics · health</text>
-    <text class="s" x="584" y="396" text-anchor="middle" font-size="11">OpenTelemetry</text>
-    <text class="s" x="584" y="424" text-anchor="middle" font-size="11">hot reload of the workspace</text>
+    <text class="s" x="584" y="380" text-anchor="middle" font-size="11">health · logs</text>
+    <text class="s" x="584" y="396" text-anchor="middle" font-size="11">W3C trace context</text>
+    <text class="s" x="584" y="424" text-anchor="middle" font-size="11">the workspace edited from the IDE</text>
   </g>
 
-  <!-- what it reaches: databases (a cylinder), the APIs and Kafka (services) -->
+  <!-- what it reaches: databases (a cylinder), the APIs (services) -->
   <g font-size="13">
     <rect class="dbrow" x="780" y="52" width="204" height="46" rx="8"/>
     <g stroke-width="1.6">
@@ -109,8 +109,8 @@
     <text class="s" x="890" y="299" text-anchor="middle" font-size="11">Http sources · OAuth2</text>
     <rect class="svc" x="780" y="332" width="204" height="46" rx="8"/>
     <g class="dbl" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M792 346h16M792 355h16M792 364h16"/></g>
-    <text class="t" x="890" y="353" text-anchor="middle" font-weight="600">Kafka</text>
-    <text class="s" x="890" y="369" text-anchor="middle" font-size="11">queued executions</text>
+    <text class="t" x="890" y="353" text-anchor="middle" font-weight="600">gRPC APIs</text>
+    <text class="s" x="890" y="369" text-anchor="middle" font-size="11">Grpc sources</text>
   </g>
 
   <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)">
