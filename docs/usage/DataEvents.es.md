@@ -2,17 +2,16 @@
 
 Cada escritura que pasa por λORM se puede anunciar como un **cambio de los datos**: qué entidad cambió, cómo, y las
 claves de las filas. Sirve para invalidar una caché, avisar a otros servicios o alimentar un índice de búsqueda. Hay tres
-formas, y no todas están todavía en la Data Gateway en Rust:
+formas, y no todas están disponibles todavía:
 
-| Forma | Data Gateway en Rust (9.x) | Data Gateway en Node (archivada) |
-| --- | --- | --- |
-| [Listeners](#listeners) del schema | sí | sí |
-| [Outbox](#outbox): los eventos escritos en `LambdaOrmOutbox` | sí, se escriben | sí, se escriben |
-| La entrega del outbox (webhook, Kafka) | todavía no: la sección `outbox` de la configuración se ignora con un aviso | sí |
-| [Suscripciones](#subscriptions) (WebSocket, SSE) | todavía no: se rechazan con `501` | sí |
+| Forma | En la Data Gateway 9.x |
+| --- | --- |
+| [Listeners](#listeners) del schema | sí |
+| [Outbox](#outbox): los eventos escritos en `LambdaOrmOutbox` | sí, se escriben |
+| La entrega del outbox (webhook, Kafka) | todavía no disponible: la sección `outbox` de la configuración se ignora con un aviso |
+| [Suscripciones](#subscriptions) (WebSocket, SSE) | todavía no disponibles: se rechazan con `501` |
 
-Ver [Cambios de datos](../data-gateway/Changes.md) para las suscripciones y la entrega del outbox tal como las hace la
-gateway de Node, y [Todavía no disponible](../data-gateway/Comparison.md#not-yet) para el resto de las diferencias.
+[Cambios de datos](../data-gateway/Changes.md) describe cómo están pensadas las suscripciones y la entrega del outbox ([Todavía no disponible](../data-gateway/Comparison.md#not-yet)).
 
 ## Listeners {#listeners}
 
@@ -67,8 +66,8 @@ evento tiene el contenido de un cambio (sin los valores escritos) más su entreg
 - **Las claves, nunca los valores escritos** (pueden ser datos personales; quien los necesite los lee, con su vista).
 - Un rollback no escribe nada: los eventos están en la misma transacción que los datos.
 
-La gateway de Node entrega los eventos a webhooks o a Kafka (`outbox` en su configuración, ver
-[Cambios de datos](../data-gateway/Changes.md#the-outbox)). La gateway de Rust los escribe pero todavía no los entrega.
+La gateway escribe los eventos pero todavía no los entrega; su entrega a webhooks o a Kafka (`outbox` en su
+configuración) se describe en [Cambios de datos](../data-gateway/Changes.md#the-outbox).
 
 !!! note
     Con una sola base de datos, el cambio y su evento son atómicos. Con varias fuentes, se confirman como cualquier
@@ -89,5 +88,5 @@ const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => c
 dgw subscribe --entity Orders
 ```
 
-Las suscripciones son de la **gateway de Node**: la gateway de Rust las responde con `501` (no implementado). Mientras
-no las tenga, use un listener o el outbox, o vuelva a leer lo que cambió.
+Las suscripciones **todavía no están disponibles**: la gateway las responde con `501` (no implementado). Mientras tanto,
+use un listener o el outbox, o vuelva a leer lo que cambió.

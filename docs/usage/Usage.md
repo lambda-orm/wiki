@@ -102,7 +102,7 @@ the labs.
 | [Single source](SingleSource.md) | the domain in one database |
 | [Multiple sources](MultipleSources.md) | the domain in three databases, the same query |
 | [CQRS](Cqrs.md) | reads from one source, writes to others, kept in step by a listener |
-| [CQRS with Kafka](CqrsKafka.md) | the same, through a queue (Node gateway only) |
+| [CQRS with Kafka](CqrsKafka.md) | the same, through a queue (not available yet) |
 | [Repository](Repository.md) | the repositories that `dgw build` writes |
 | [Transaction](Transaction.md) | several queries that are committed or rolled back together |
 | [Script](Script.md) | a use case in one call and one transaction |
@@ -133,5 +133,3 @@ schema, its configuration, its `docker-compose.yaml` and the code of its applica
 - Development, test and production can have different infrastructures (stages) with the same code.
 - A read leaves out the properties whose value is `null`, `""` or `[]`; `includeNull` and `includeEmpty` in the options
   of the query keep them (see [Null and empty values](../queries/Select.md#null-and-empty-values)).
-- `@lambdaorm/lib`, the λORM library for Node, and its command line `lambdaorm` are deprecated: use the Data Gateway,
-  its clients and `dgw`.

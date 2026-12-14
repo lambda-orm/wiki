@@ -103,7 +103,7 @@ estão nos labs.
 | [Uma única fonte](SingleSource.md) | o domínio em um banco de dados |
 | [Várias fontes](MultipleSources.md) | o domínio em três bancos de dados, a mesma consulta |
 | [CQRS](Cqrs.md) | lê de uma fonte, escreve em outras, sincronizadas por um listener |
-| [CQRS com Kafka](CqrsKafka.md) | o mesmo, por meio de uma fila (só o gateway de Node) |
+| [CQRS com Kafka](CqrsKafka.md) | o mesmo, por meio de uma fila (ainda não disponível) |
 | [Repositório](Repository.md) | os repositórios que o `dgw build` escreve |
 | [Transação](Transaction.md) | várias consultas confirmadas ou desfeitas juntas |
 | [Script](Script.md) | um caso de uso em uma chamada e uma transação |
@@ -134,5 +134,3 @@ schema, sua configuração, seu `docker-compose.yaml` e o código da sua aplica�
 - Desenvolvimento, testes e produção podem ter infraestruturas diferentes (stages) com o mesmo código.
 - Uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`; `includeNull` e `includeEmpty` nas opções da
   consulta as mantêm (veja [Valores nulos e vazios](../queries/Select.md#null-and-empty-values)).
-- `@lambdaorm/lib`, a biblioteca do λORM para Node, e sua linha de comando `lambdaorm` estão descontinuadas: use o Data
-  Gateway, seus clientes e o `dgw`.

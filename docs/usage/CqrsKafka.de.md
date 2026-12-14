@@ -1,10 +1,10 @@
 # CQRS mit Kafka {#cqrs-with-kafka}
 
-!!! warning "Nur das Node-Gateway"
-    Dieses Muster braucht die Warteschlange des Gateways (`infrastructure.queue`, `queue.send`, Consumer), die nur das
-    Data Gateway auf Node (`data-gateway-node`, archiviert) hat. Das Data Gateway auf Rust hat sie noch nicht:
-    [execute-queued](../data-gateway/Rest.md#execute-queued) antwortet `501`. Verwenden Sie auf dem Rust-Gateway
-    [CQRS](Cqrs.md) mit einem Listener, der direkt auf die Stage `insights` schreibt; siehe [Noch nicht verfügbar](../data-gateway/Comparison.md#not-yet).
+!!! warning "Noch nicht verfügbar"
+    Dieses Muster braucht die Warteschlange des Gateways (`infrastructure.queue`, `queue.send`, Consumer), die noch
+    nicht verfügbar ist: [execute-queued](../data-gateway/Rest.md#execute-queued) antwortet `501`. Bis dahin verwenden
+    Sie [CQRS](Cqrs.md) mit einem Listener, der direkt auf die Stage `insights` schreibt. Diese Seite beschreibt, wie das
+    Muster funktionieren soll ([Noch nicht verfügbar](../data-gateway/Comparison.md#not-yet)).
 
 Bei [CQRS](Cqrs.md) schreibt ein Listener jede Änderung innerhalb desselben Schreibvorgangs auf die Stage `insights`. Mit
 einer Warteschlange veröffentlicht der Listener die Inserts, Updates und Deletes der Stages `default` und `cqrs` mit

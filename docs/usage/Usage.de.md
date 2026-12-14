@@ -104,7 +104,7 @@ vollständigen Schemas stehen in den Labs.
 | [Einzelne Quelle](SingleSource.md) | die Domäne in einer Datenbank |
 | [Mehrere Quellen](MultipleSources.md) | die Domäne in drei Datenbanken, dieselbe Abfrage |
 | [CQRS](Cqrs.md) | liest aus einer Quelle, schreibt in andere, von einem Listener abgeglichen |
-| [CQRS mit Kafka](CqrsKafka.md) | dasselbe über eine Warteschlange (nur das Node-Gateway) |
+| [CQRS mit Kafka](CqrsKafka.md) | dasselbe über eine Warteschlange (noch nicht verfügbar) |
 | [Repository](Repository.md) | die Repositories, die `dgw build` schreibt |
 | [Transaktion](Transaction.md) | mehrere Abfragen, die gemeinsam bestätigt oder zurückgerollt werden |
 | [Skript](Script.md) | ein Anwendungsfall in einem Aufruf und einer Transaktion |
@@ -135,5 +135,3 @@ Unter [Labs](../labs/index.md) steht, was jedes zeigt.
 - Entwicklung, Test und Produktion können verschiedene Infrastrukturen (Stages) mit demselben Code haben.
 - Ein Lesevorgang lässt die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist; `includeNull` und `includeEmpty`
   in den Optionen der Abfrage behalten sie (siehe [Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
-- `@lambdaorm/lib`, die λORM-Bibliothek für Node, und ihre Kommandozeile `lambdaorm` sind veraltet: Verwenden Sie das
-  Data Gateway, seine Clients und `dgw`.
