@@ -228,6 +228,7 @@ plugins:
             Seed: Seed
             Changes of the data: Datenänderungen
             Typed queries: Typisierte Abfragen
+            License: Lizenz
             Migrate: Migrate
         - locale: es
           name: Español
@@ -332,6 +333,7 @@ plugins:
             Seed: Seed
             Changes of the data: Cambios de los datos
             Typed queries: Consultas tipadas
+            License: Licencia
             Migrate: Migrate
         - locale: pt
           name: Português
@@ -439,6 +441,7 @@ plugins:
             Seed: Seed
             Changes of the data: Mudanças dos dados
             Typed queries: Consultas tipadas
+            License: Licença
             Migrate: Migrate
 
 markdown_extensions:
@@ -628,3 +631,4 @@ nav:
       - Script: usage/Script.md
       - Changes of the data: usage/DataEvents.md
       - Typed queries: usage/TypedQueries.md
+      - License: usage/License.md
