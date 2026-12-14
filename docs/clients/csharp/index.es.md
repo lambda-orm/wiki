@@ -28,7 +28,7 @@ posterior, o un transporte:
 | [Lecturas en streaming](Streams.md) (`StreamAsync`) | cualquiera, REST y WebSocket |
 | [Repositorios](Repositories.md) y `dgw build -l csharp` | ≥ 9.3 |
 | [Transacciones interactivas](Transactions.md), [consultas tipadas](Repositories.md#typed) (`Metamodel.cs`), [el cliente de administración sobre MCP](Admin.md#mcp), `WhoamiAsync`, `QueriesAsync` y `TypingsAsync` sobre WebSocket y MCP, la `Category` de un error | ≥ 9.6 |
-| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | todavía no disponibles: el gateway no los sirve, o responde 501 ([Streams y archivos](Streams.md#rust)) |
+| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | todavía no disponibles: el gateway no los sirve, o responde 501 ([Streams y archivos](Streams.md#not-yet)) |
 
 `GatewayClient.Version` es la versión del cliente (`"0.8.0"`); `await gw.General.VersionAsync()` le pregunta al
 gateway la suya.
