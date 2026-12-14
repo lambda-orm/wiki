@@ -325,4 +325,4 @@ on [Discord](https://discord.com/invite/yXT6XBX2); issues and pull requests in
 The Data Gateway, its IDE and λORM are source-available under the [Elastic License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE) (ELv2): you may use,
 modify and redistribute them for free, also in commercial products and in production, but you may not provide them to
 third parties as a hosted or managed service. To offer them as a managed service, contact the author
-(flaviolrita@proton.me). The clients and `dgw` are under the MIT License.
+(flaviolrita@proton.me). The clients and `dgw` are under the MIT License. What the license allows: [License](usage/License.md).
