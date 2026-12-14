@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="657" viewBox="0 0 1240 657" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
   <title>Data Gateway: the clients that use it, its transports, and the dialects it reaches</title>
   <style>
     .bg { fill: #ffffff } .t { fill: #111827 } .s { fill: #4b5563 }
@@ -16,7 +16,7 @@
       .ln { stroke: #9ca3af } .hd { fill: #9ca3af }
     }
   </style>
-  <rect class="bg" width="1240" height="657"/>
+  <rect class="bg" width="1240" height="560"/>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
   <text class="gwt" x="121" y="36" text-anchor="middle" font-size="16" font-weight="700">Clients</text>
   <rect class="client" x="16" y="52" width="210" height="60" rx="8"/>
@@ -35,7 +35,7 @@
   <rect class="client" x="16" y="319" width="210" height="45" rx="8"/>
   <text class="t" x="121" y="339" text-anchor="middle" font-size="14" font-weight="700">Data Gateway IDE</text>
   <text class="s" x="121" y="357" text-anchor="middle" font-size="12">people · Swagger UI /doc</text>
-  <rect class="gw" x="290" y="16" width="470" height="625" rx="12" stroke-width="2"/>
+  <rect class="gw" x="290" y="16" width="470" height="528" rx="12" stroke-width="2"/>
   <text class="gwt" x="525.0" y="44" text-anchor="middle" font-size="18" font-weight="700">Data Gateway</text>
   <text class="s" x="525.0" y="62" text-anchor="middle" font-size="11">written in Rust · λORM inside</text>
   <rect class="tr" x="308" y="80" width="170" height="44" rx="6"/>
@@ -50,7 +50,7 @@
   <rect class="tr" x="308" y="314" width="170" height="44" rx="6"/>
   <text class="t" x="393" y="333" text-anchor="middle" font-size="13" font-weight="600">management</text>
   <text class="s" x="393" y="350" text-anchor="middle" font-size="11">administration · workspace</text>
-  <rect class="core" x="496" y="80" width="246" height="541" rx="8"/>
+  <rect class="core" x="496" y="80" width="246" height="444" rx="8"/>
   <text class="t" x="619.0" y="104" text-anchor="middle" font-size="13" font-weight="700">credential → roles</text>
   <text class="s" x="619.0" y="121" text-anchor="middle" font-size="11">users · keys · JWT · views</text>
   <rect class="schema" x="512" y="138" width="214" height="46" rx="6"/>
@@ -77,33 +77,21 @@
   <text class="t" x="842" y="132" font-size="11" xml:space="preserve">cloud: AuroraMySQL · AuroraPostgreSQL · CloudSqlMySQL</text>
   <text class="t" x="842" y="147" font-size="11" xml:space="preserve">   CloudSqlPostgreSQL · OracleADW</text>
   <rect class="dbrow" x="830" y="165" width="394" height="60" rx="8"/>
-  <text class="dbt" x="842" y="183" font-size="12" font-weight="700">Analytical · data warehouse</text>
-  <text class="t" x="842" y="200" font-size="11" xml:space="preserve">Greenplum · Exasol · Vertica · Teradata · SapHana · Netezza</text>
-  <text class="t" x="842" y="215" font-size="11" xml:space="preserve">Databricks · Ocient · Kylin</text>
+  <text class="dbt" x="842" y="183" font-size="12" font-weight="700">Documents</text>
+  <text class="t" x="842" y="200" font-size="11" xml:space="preserve">MongoDB protocol: MongoDB · FerretDB · CosmosDB (MongoDB API)</text>
+  <text class="t" x="842" y="215" font-size="11" xml:space="preserve">Http: CouchDB · Couchbase · CosmosDBNoSQL · DynamoDB</text>
   <rect class="dbrow" x="830" y="233" width="394" height="45" rx="8"/>
-  <text class="dbt" x="842" y="251" font-size="12" font-weight="700">Embedded</text>
-  <text class="t" x="842" y="268" font-size="11" xml:space="preserve">SQLite · SQLjs · LibSQL · H2 · HSQLDB · Derby · Access · Dbf</text>
+  <text class="dbt" x="842" y="251" font-size="12" font-weight="700">Key-value</text>
+  <text class="t" x="842" y="268" font-size="11" xml:space="preserve">Redis · Valkey · Etcd</text>
   <rect class="dbrow" x="830" y="286" width="394" height="45" rx="8"/>
-  <text class="dbt" x="842" y="304" font-size="12" font-weight="700">Distributed columnar (CQL)</text>
-  <text class="t" x="842" y="321" font-size="11" xml:space="preserve">Cassandra · ScyllaDB</text>
-  <rect class="dbrow" x="830" y="339" width="394" height="75" rx="8"/>
-  <text class="dbt" x="842" y="357" font-size="12" font-weight="700">Time series</text>
-  <text class="t" x="842" y="374" font-size="11" xml:space="preserve">SQL: TimescaleDB · GreptimeDB · DolphinDB</text>
-  <text class="t" x="842" y="389" font-size="11" xml:space="preserve">Http: InfluxDB · TDengine · Machbase · IoTDB · TimechoDB</text>
-  <text class="t" x="842" y="404" font-size="11" xml:space="preserve">   Timestream</text>
-  <rect class="dbrow" x="830" y="422" width="394" height="60" rx="8"/>
-  <text class="dbt" x="842" y="440" font-size="12" font-weight="700">Documents</text>
-  <text class="t" x="842" y="457" font-size="11" xml:space="preserve">MongoDB protocol: MongoDB · FerretDB · CosmosDB (MongoDB API)</text>
-  <text class="t" x="842" y="472" font-size="11" xml:space="preserve">Http: CouchDB · Couchbase · CosmosDBNoSQL · DynamoDB</text>
-  <rect class="dbrow" x="830" y="490" width="394" height="45" rx="8"/>
-  <text class="dbt" x="842" y="508" font-size="12" font-weight="700">Key-value</text>
-  <text class="t" x="842" y="525" font-size="11" xml:space="preserve">Redis · Valkey · Etcd</text>
-  <rect class="dbrow" x="830" y="543" width="394" height="45" rx="8"/>
-  <text class="dbt" x="842" y="561" font-size="12" font-weight="700">Text search</text>
-  <text class="t" x="842" y="578" font-size="11" xml:space="preserve">Elasticsearch · OpenSearch · Solr</text>
-  <rect class="dbrow" x="830" y="596" width="394" height="45" rx="8"/>
-  <text class="dbt" x="842" y="614" font-size="12" font-weight="700">APIs</text>
-  <text class="t" x="842" y="631" font-size="11" xml:space="preserve">Http (REST) · Grpc</text>
+  <text class="dbt" x="842" y="304" font-size="12" font-weight="700">Embedded</text>
+  <text class="t" x="842" y="321" font-size="11" xml:space="preserve">SQLite · SQLjs · LibSQL · H2 · HSQLDB · Derby · Access · Dbf</text>
+  <rect class="dbrow" x="830" y="339" width="394" height="45" rx="8"/>
+  <text class="dbt" x="842" y="357" font-size="12" font-weight="700">Text search</text>
+  <text class="t" x="842" y="374" font-size="11" xml:space="preserve">Elasticsearch · OpenSearch · Solr</text>
+  <rect class="dbrow" x="830" y="392" width="394" height="45" rx="8"/>
+  <text class="dbt" x="842" y="410" font-size="12" font-weight="700">APIs</text>
+  <text class="t" x="842" y="427" font-size="11" xml:space="preserve">Http (REST) · Grpc</text>
   <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)">
     <path d="M226 82C258 82 258 102 306 102"/>
     <path d="M226 82C258 82 258 258 306 258"/>
@@ -116,14 +104,11 @@
     <path d="M478 180H494"/>
     <path d="M478 258H494"/>
     <path d="M478 336H494"/>
-    <path d="M742 328L828 104"/>
-    <path d="M742 328L828 195"/>
-    <path d="M742 328L828 256"/>
-    <path d="M742 328L828 308"/>
-    <path d="M742 328L828 376"/>
-    <path d="M742 328L828 452"/>
-    <path d="M742 328L828 512"/>
-    <path d="M742 328L828 566"/>
-    <path d="M742 328L828 618"/>
+    <path d="M742 280L828 104"/>
+    <path d="M742 280L828 195"/>
+    <path d="M742 280L828 256"/>
+    <path d="M742 280L828 308"/>
+    <path d="M742 280L828 362"/>
+    <path d="M742 280L828 414"/>
   </g>
 </svg>
