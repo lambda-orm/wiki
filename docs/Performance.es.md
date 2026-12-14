@@ -42,6 +42,13 @@ ponen bajo sus padres con un índice por las claves del padre, en tiempo lineal.
 Cada nivel quita los campos que usó para unir mientras sus filas tienen todavía un solo dueño: una parte o un
 proveedor compartido por miles de líneas nunca se copia para quitarle un campo.
 
+Un include de uno (la parte de una línea, el cliente de una orden) lee cada clave una vez por consulta: los hijos que ya
+leyó quedan en memoria durante esa lectura, así que una parte compartida por miles de líneas entre trozos, lotes de un
+stream o niveles se lee y se decodifica una vez. La caché vive lo que la lectura y guarda como mucho `includeCacheSize`
+hijos (200 000 por defecto, `0` la apaga); cuando se llena deja de guardar y la lectura sigue como sin ella. En el lab
+TPC-H, una página de 50 000 clientes con su nación y sus órdenes, cada una con sus líneas y su parte, pasó de 14,9 s a
+9,2 s con la misma respuesta byte a byte.
+
 ### Las lecturas de un nivel en paralelo {#parallel-reads}
 
 Fuera de una transacción, los trozos de ids de un nivel corren en la conexión de la consulta y en hasta dos más que el
@@ -189,6 +196,7 @@ WebSocket); el README del lab dice qué necesita. Ver [Labs](labs/index.md).
 | `maxRows` | el rol de quien llama, o las opciones de una consulta | sin límite | la mayor cantidad de filas de una lectura |
 | `batchSize` | las opciones de una lectura en streaming | 1 000 | las filas de cada lote (hasta 10 000) |
 | `chunkSize` | las opciones de una consulta | depende del motor | las filas de cada sentencia de un bulk insert, los ids de cada sentencia de un include |
+| `includeCacheSize` | las opciones de una lectura | 200 000 | los hijos de los includes de uno guardados en memoria durante una lectura (`0`: apagada) |
 | `infrastructure.crossSource.maxRows` | el esquema | 10 000 | la mayor cantidad de filas que una consulta entre fuentes trae a memoria |
 
 Algunos consejos:
