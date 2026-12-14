@@ -83,21 +83,7 @@ See the [features](Features.md) for a complete list.
 
 ## Architecture
 
-```text
- clients (Node, Java, C#, Python, Go, Rust), dgw, curl      AI agents         the IDE (web or desktop)
-          │ REST · WebSocket                                   │ MCP                │
-          ▼                                                    ▼                    ▼
- ┌──────────────────────────── data-gateway (one process, Rust) ─────────────────────────────┐
- │  http :8080      webSocket :8083      mcpHttp :8081      management :9090 (internal)      │
- │  1 · authenticate the credential (API key, Bearer, Basic, JWT)                            │
- │  2 · find the schema by the route        3 · check its role: entities, rows, actions      │
- │  ┌ schema northwind ┐   ┌ schema iot/v2 ┐   ┌ schema accounts ┐                           │
- │  │ λORM + its pools │   │ λORM + pools  │   │ λORM + pools    │                           │
- │  └──────────────────┘   └───────────────┘   └─────────────────┘                           │
- └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
-           ▼                      ▼                       ▼
-   relational SQL · warehouses · embedded · CQL · time series · documents · key-value · search · REST and gRPC APIs
-```
+![Architecture of the Data Gateway: who calls, the transports, what every request goes through, the schemas and the sources](data-gateway/images/architecture.svg)
 
 The gateway reads **one configuration file** (`data-gateway.config.yaml`) that says where the schemas are, how they
 are exposed and who can use them; each schema stays in its λORM workspace (a folder with its `lambdaORM.yaml`). Each

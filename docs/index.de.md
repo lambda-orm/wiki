@@ -91,21 +91,7 @@ Die [Funktionen](Features.md) enthalten eine vollständige Liste.
 
 ## Architektur {#architecture}
 
-```text
- Clients (Node, Java, C#, Python, Go, Rust), dgw, curl      KI-Agenten        die IDE (Web oder Desktop)
-          │ REST · WebSocket                                   │ MCP                │
-          ▼                                                    ▼                    ▼
- ┌──────────────────────────── data-gateway (ein Prozess, Rust) ─────────────────────────────┐
- │  http :8080      webSocket :8083      mcpHttp :8081      management :9090 (intern)        │
- │  1 · authentifiziert die Anmeldedaten (API-Key, Bearer, Basic, JWT)                       │
- │  2 · findet das Schema über die Route    3 · prüft die Rolle: Entitäten, Zeilen, Aktionen │
- │  ┌ Schema northwind ┐   ┌ Schema iot/v2 ┐   ┌ Schema accounts ┐                           │
- │  │ λORM + Pools     │   │ λORM + Pools  │   │ λORM + Pools    │                           │
- │  └──────────────────┘   └───────────────┘   └─────────────────┘                           │
- └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
-           ▼                      ▼                       ▼
-   relationales SQL · Data Warehouses · eingebettet · CQL · Zeitreihen · Dokumente · Key-Value · Suche · REST- und gRPC-APIs
-```
+![Architektur des Data Gateway: wer aufruft, die Transporte, der Weg jeder Anfrage, die Schemas und die Quellen](data-gateway/images/architecture.svg)
 
 Das Gateway liest **eine Konfigurationsdatei** (`data-gateway.config.yaml`), die sagt, wo die Schemas liegen, wie sie
 bereitgestellt werden und wer sie nutzen darf; jedes Schema bleibt in seinem λORM-Workspace (einem Ordner mit seiner

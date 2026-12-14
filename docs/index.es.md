@@ -89,21 +89,7 @@ Ver las [características](Features.md) para una lista completa.
 
 ## Arquitectura {#architecture}
 
-```text
- clientes (Node, Java, C#, Python, Go, Rust), dgw, curl     agentes de IA     el IDE (web o escritorio)
-          │ REST · WebSocket                                   │ MCP                │
-          ▼                                                    ▼                    ▼
- ┌──────────────────────────── data-gateway (un proceso, Rust) ──────────────────────────────┐
- │  http :8080      webSocket :8083      mcpHttp :8081      management :9090 (interno)       │
- │  1 · autentica la credencial (API key, Bearer, Basic, JWT)                                │
- │  2 · encuentra el esquema por la ruta    3 · revisa su rol: entidades, filas, acciones    │
- │  ┌ esquema northwind ┐  ┌ esquema iot/v2 ┐  ┌ esquema accounts ┐                         │
- │  │ λORM + sus pools  │  │ λORM + pools   │  │ λORM + pools     │                         │
- │  └───────────────────┘  └────────────────┘  └──────────────────┘                         │
- └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
-           ▼                      ▼                       ▼
-   SQL relacional · data warehouses · embebidos · CQL · series de tiempo · documentos · clave-valor · búsqueda · APIs REST y gRPC
-```
+![Arquitectura del Data Gateway: quién llama, los transportes, el camino de cada petición, los esquemas y las fuentes](data-gateway/images/architecture.svg)
 
 El gateway lee **un archivo de configuración** (`data-gateway.config.yaml`) que dice dónde están los esquemas, cómo se
 exponen y quién puede usarlos; cada esquema queda en su workspace de λORM (una carpeta con su `lambdaORM.yaml`). Cada
