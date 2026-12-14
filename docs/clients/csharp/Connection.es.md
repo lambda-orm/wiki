@@ -22,11 +22,11 @@ El esquema elige el transporte:
 | `http://host:8080/northwind`, `https://…` | REST (`Transport.Http`) | `transports.http` |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket (`Transport.WebSocket`) | `transports.webSocket` |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`Transport.McpHttp`) | `transports.mcpHttp` |
-| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, el antiguo (`Transport.McpSse`) | del gateway de Node |
-| `mcp+ws://…`, `mcp+wss://…` | MCP sobre WebSocket, no estándar (`Transport.McpWebSocket`) | del gateway de Node |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, el antiguo (`Transport.McpSse`) | todavía no servido |
+| `mcp+ws://…`, `mcp+wss://…` | MCP sobre WebSocket, no estándar (`Transport.McpWebSocket`) | todavía no servido |
 
-El gateway en Rust sirve REST, WebSocket y MCP Streamable HTTP ([Transportes](../../data-gateway/Transports.md));
-`mcp+sse` y `mcp+ws` son para un gateway de Node.
+El gateway sirve REST, WebSocket y MCP Streamable HTTP ([Transportes](../../data-gateway/Transports.md));
+`mcp+sse` y `mcp+ws` todavía no están disponibles.
 
 - El path es la **ruta del schema** (`northwind`, `iot/v1`, después de un `basePath` si el gateway tiene uno). Un
   gateway que sirve un schema en su raíz toma `http://localhost:8080/`.
@@ -126,9 +126,8 @@ var options = new GatewayOptions
 
 ### Tu propio HttpClient {#httpclient}
 
-Por defecto el cliente crea un `HttpClient` que pide sus respuestas comprimidas (`gzip`, `br`) y las descomprime: un
-gateway que comprime (el de Node con `server.compression`; el gateway en Rust todavía no) envía un resultado grande
-varias veces más chico. Uno dado en `HttpClient` se usa tal cual (pon su `AutomaticDecompression` si quieres lo
+Por defecto el cliente crea un `HttpClient` que pide sus respuestas comprimidas (`gzip`, `br`) y las descomprime (el
+gateway todavía no comprime sus respuestas; un proxy delante de él puede hacerlo). Uno dado en `HttpClient` se usa tal cual (pon su `AutomaticDecompression` si quieres lo
 mismo), por ejemplo uno de `IHttpClientFactory`:
 
 ```csharp

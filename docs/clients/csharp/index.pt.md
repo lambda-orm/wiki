@@ -19,16 +19,16 @@ dotnet add package LambdaOrm.DataGateway.Client
 
 ## O gateway de que precisa {#compatibility}
 
-O cliente funciona com todo gateway em Rust (9.x). Algumas de suas operações precisam de um gateway a partir de uma
+O Data Gateway e o λORM, seu motor, são escritos em Rust. O cliente funciona com todo gateway 9.x. Algumas de suas operações precisam de um gateway a partir de uma
 versão, ou de um transporte:
 
 | O quê | Gateway |
 | --- | --- |
 | Consultas, scripts, o schema, os stages; REST, WebSocket e MCP Streamable HTTP | qualquer |
-| [Leituras em streaming](Streams.md) (`StreamAsync`) | ≥ 8.2, REST e WebSocket |
+| [Leituras em streaming](Streams.md) (`StreamAsync`) | qualquer, REST e WebSocket |
 | [Repositórios](Repositories.md) e `dgw build -l csharp` | ≥ 9.3 |
 | [Transações interativas](Transactions.md), [consultas tipadas](Repositories.md#typed) (`Metamodel.cs`), [o cliente de administração sobre MCP](Admin.md#mcp), `WhoamiAsync`, `QueriesAsync` e `TypingsAsync` sobre WebSocket e MCP, a `Category` de um erro | ≥ 9.6 |
-| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | do gateway Node: o gateway em Rust não os serve, ou responde 501 ([Streams e arquivos](Streams.md#rust)) |
+| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | ainda não disponíveis: o gateway não os serve, ou responde 501 ([Streams e arquivos](Streams.md#rust)) |
 
 `GatewayClient.Version` é a versão do cliente (`"0.8.0"`); `await gw.General.VersionAsync()` pergunta ao gateway a
 dele.

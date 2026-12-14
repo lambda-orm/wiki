@@ -22,11 +22,11 @@ Das Schema der URL wählt den Transport:
 | `http://host:8080/northwind`, `https://…` | REST (`Transport.Http`) | `transports.http` |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 über WebSocket (`Transport.WebSocket`) | `transports.webSocket` |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`Transport.McpHttp`) | `transports.mcpHttp` |
-| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, das alte (`Transport.McpSse`) | des Node-Gateways |
-| `mcp+ws://…`, `mcp+wss://…` | MCP über WebSocket, nicht standardisiert (`Transport.McpWebSocket`) | des Node-Gateways |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, das alte (`Transport.McpSse`) | noch nicht angeboten |
+| `mcp+ws://…`, `mcp+wss://…` | MCP über WebSocket, nicht standardisiert (`Transport.McpWebSocket`) | noch nicht angeboten |
 
-Das Gateway in Rust bietet REST, WebSocket und MCP Streamable HTTP an ([Transporte](../../data-gateway/Transports.md));
-`mcp+sse` und `mcp+ws` sind für ein Node-Gateway.
+Das Gateway bietet REST, WebSocket und MCP Streamable HTTP an ([Transporte](../../data-gateway/Transports.md));
+`mcp+sse` und `mcp+ws` sind noch nicht verfügbar.
 
 - Der Pfad ist die **Route des Schemas** (`northwind`, `iot/v1`, nach einem `basePath`, falls das Gateway einen hat).
   Ein Gateway, das ein Schema an seiner Wurzel anbietet, nimmt `http://localhost:8080/`.
@@ -128,8 +128,7 @@ var options = new GatewayOptions
 ### Ein eigener HttpClient {#httpclient}
 
 Standardmäßig erzeugt der Client einen `HttpClient`, der seine Antworten komprimiert anfordert (`gzip`, `br`) und sie
-entpackt: Ein Gateway, das komprimiert (das Node-Gateway mit `server.compression`; das Gateway in Rust noch nicht),
-schickt ein großes Ergebnis um ein Vielfaches kleiner. Ein in `HttpClient` übergebener wird so genutzt, wie er ist
+entpackt (das Gateway komprimiert seine Antworten noch nicht; ein Proxy davor kann es tun). Ein in `HttpClient` übergebener wird so genutzt, wie er ist
 (setzen Sie sein `AutomaticDecompression`, wenn Sie dasselbe wollen), zum Beispiel einer aus `IHttpClientFactory`:
 
 ```csharp

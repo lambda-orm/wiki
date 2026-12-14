@@ -22,11 +22,11 @@ The scheme chooses the transport:
 | `http://host:8080/northwind`, `https://…` | REST (`Transport.Http`) | `transports.http` |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 over WebSocket (`Transport.WebSocket`) | `transports.webSocket` |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`Transport.McpHttp`) | `transports.mcpHttp` |
-| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, the legacy one (`Transport.McpSse`) | of the Node gateway |
-| `mcp+ws://…`, `mcp+wss://…` | MCP over WebSocket, not standard (`Transport.McpWebSocket`) | of the Node gateway |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, the legacy one (`Transport.McpSse`) | not served yet |
+| `mcp+ws://…`, `mcp+wss://…` | MCP over WebSocket, not standard (`Transport.McpWebSocket`) | not served yet |
 
-The gateway in Rust serves REST, WebSocket and MCP Streamable HTTP ([Transports](../../data-gateway/Transports.md));
-`mcp+sse` and `mcp+ws` are for a Node gateway.
+The gateway serves REST, WebSocket and MCP Streamable HTTP ([Transports](../../data-gateway/Transports.md));
+`mcp+sse` and `mcp+ws` are not available yet.
 
 - The path is the **route of the schema** (`northwind`, `iot/v1`, after a `basePath` if the gateway has one). A gateway
   that serves one schema at its root takes `http://localhost:8080/`.
@@ -127,9 +127,8 @@ var options = new GatewayOptions
 ### Your own HttpClient {#httpclient}
 
 By default the client creates an `HttpClient` that asks for its answers compressed (`gzip`, `br`) and uncompresses
-them: a gateway that compresses (the Node gateway with `server.compression`; the gateway in Rust doesn't yet) sends a
-large result several times smaller. One given in `HttpClient` is used as it is (set its `AutomaticDecompression` if
-you want the same), for example one of `IHttpClientFactory`:
+them (the gateway doesn't compress its answers yet; a proxy in front of it may). One given in `HttpClient` is used as
+it is (set its `AutomaticDecompression` if you want the same), for example one of `IHttpClientFactory`:
 
 ```csharp
 var options = new GatewayOptions { ApiKey = key, HttpClient = factory.CreateClient("gateway") };
