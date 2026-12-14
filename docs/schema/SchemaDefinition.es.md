@@ -97,7 +97,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | MariaDB | PostgreSQL | Oracle | SqlServer | MongoDB | SQLjs | Http
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -927,7 +927,7 @@ Una fuente es una base de datos (o una API REST o gRPC) y su conexión.
 | Clave      | Descripción                                                              | Obligatorio | Por defecto       |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Nombre de la fuente.                                                     | sí       |                   |
-| dialect    | Dialecto: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite), `Http` (una API REST) o `Grpc` (una API gRPC). | sí |  |
+| dialect    | Dialecto: uno de los [dialectos de λORM](Engines.md#dialects), por tipo (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | sí |  |
 | mapping    | Nombre del mapping que usa la fuente.                                    |          | el primer mapping |
 | connection | Conexión: un objeto, un texto JSON o una variable de entorno que la contiene. | sí  |                   |
 

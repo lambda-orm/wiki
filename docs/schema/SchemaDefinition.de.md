@@ -97,7 +97,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | MariaDB | PostgreSQL | Oracle | SqlServer | MongoDB | SQLjs | Http
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -929,7 +929,7 @@ Eine Quelle ist eine Datenbank (oder eine REST- oder gRPC-API) und ihre Verbindu
 | Schlüssel  | Beschreibung                                                             | Erforderlich | Standard          |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Name der Quelle.                                                         | ja       |                   |
-| dialect    | Dialekt: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite), `Http` (eine REST-API) oder `Grpc` (eine gRPC-API). | ja |  |
+| dialect    | Dialekt: einer der [Dialekte von λORM](Engines.md#dialects), nach Art (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | ja |  |
 | mapping    | Name des von der Quelle verwendeten Mappings.                            |          | das erste Mapping |
 | connection | Verbindung: ein Objekt, ein JSON-Text oder eine Umgebungsvariable, die sie enthält. | ja |                   |
 

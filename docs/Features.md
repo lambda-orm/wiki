@@ -53,8 +53,19 @@ at the [end](#not-yet).
 
 ## Sources
 
-- Databases: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB and SQLite (dialect `SQLjs`), with the
-  [dialects of λORM](data-gateway/LambdaOrm.md#dialects).
+- Every [dialect of λORM](schema/Engines.md#dialects), by kind:
+  - Relational SQL (server): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB
+  - Relational SQL in the cloud: AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW
+  - Analytical / data warehouse: Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin
+  - Embedded: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf
+  - Distributed columnar (CQL): Cassandra, ScyllaDB
+  - Time series, with SQL: TimescaleDB, GreptimeDB, DolphinDB
+  - Time series, over HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream
+  - Documents, with the MongoDB protocol: MongoDB, FerretDB, CosmosDB (its MongoDB API)
+  - Documents, over HTTP: CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB
+  - Key-value: Redis, Valkey, Etcd
+  - Text search: Elasticsearch, OpenSearch, Solr
+  - APIs: Http (REST), Grpc
 - [A REST API as a source](schema/HttpSource.md): the dialect `Http`, with OAuth2 client credentials and headers
   forwarded from the context of the caller.
 - [A gRPC API as a source](schema/GrpcSource.md): the dialect `Grpc`, with the `.proto` of the API and the methods of

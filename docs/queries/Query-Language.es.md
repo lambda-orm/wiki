@@ -50,7 +50,7 @@ lo que lo distingue de otros ORMs y lenguajes de consulta:
 | **El lenguaje** | lambdas de JavaScript, como con un array | SQL en strings, un query builder propio (`.where('price', '>', 20)`) o un DSL (GraphQL, JPQL, HQL) |
 | **Qué nombra una consulta** | el dominio: `p.category.name`, `p.details` | tablas, columnas y joins, o los nombres de una base de datos concreta |
 | **Relaciones** | se siguen con un punto (`p.category.name`): λORM escribe los joins, o las consultas por fuente | joins escritos a mano, o una API para cargarlas |
-| **Dónde se ejecuta** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, APIs REST, varias a la vez | normalmente una sola familia de motores |
+| **Dónde se ejecuta** | todos los [dialectos de λORM](../schema/Engines.md#dialects) (SQL relacional, también en la nube, analíticas, embebidas, CQL, series temporales, documentos, clave-valor, búsqueda de texto, APIs REST y gRPC), varios a la vez | normalmente una sola familia de motores |
 | **Dónde la escribes** | código TypeScript, un string, la CLI, REST, WebSocket, MCP, el IDE: el mismo texto | una forma distinta para cada uno |
 
 ### Transparente en TypeScript y JavaScript {#transparent-in-typescript-and-javascript}

@@ -10,7 +10,7 @@ Das Schema enthält die gesamte Konfiguration, die das ORM benötigt. Es trennt 
 
 Das Schema kann in einer YAML- oder JSON-Datei (üblicherweise `lambdaORM.yaml`) geschrieben werden; das Gateway lädt es aus seinem Workspace.
 
-Seine Quellen können Datenbanken (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) und REST-APIs sein, gemischt im selben Stage.
+Seine Quellen können jeden [Dialekt von λORM](Engines.md#dialects) haben (relationales SQL, auch in der Cloud, analytisch, eingebettet, CQL, Zeitreihen, Dokumente, Key-Value, Textsuche, REST- und gRPC-APIs), gemischt im selben Stage.
 
 Alle Ausdrücke, mit denen Bedingungen und Aktionen definiert werden, werden von der Expression-Engine [3xpr](https://www.npmjs.com/package/3xpr) ausgewertet.
 
@@ -37,6 +37,6 @@ Bei der Entität `States` unterscheiden sich die Namen der Tabelle und ihrer Spa
 - Beispiele: [Einfach](SchemaExample-Basic.md), [Erweitern](SchemaExample-Extend.md), [Mehrere Stages](SchemaExample-MultiplesStages.md), [Stage mit mehreren Quellen](SchemaExample-StageMultiplesSources.md), [Komposit](SchemaExample-Composite.md) und [Listener](SchemaExample-Listener.md).
 - [Sichten](Views.md), [Rollen](Roles.md), [Kontext und Zeilenfilter](Context.md), [Observability](Observability.md) und [Eine REST-API als Quelle](HttpSource.md).
 - [Synchronisierung](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [Migrationen](SchemaSynchronization-Migrations.md) und [Seed](SchemaSynchronization-Seed.md).
-- [Datenbank-Engines](Engines.md): Unterschiede zwischen den Datenbank-Engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite und MongoDB).
+- [Datenbank-Engines](Engines.md): die Dialekte von λORM nach Art und die Unterschiede zwischen den Engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite und MongoDB).
 
 Das [Data Gateway](../index.md) stellt ein Schema über das Netzwerk bereit; seine eigenen Einstellungen befinden sich in einer separaten [Konfigurationsdatei](../data-gateway/Configuration.md).

@@ -97,7 +97,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | MariaDB | PostgreSQL | Oracle | SqlServer | MongoDB | SQLjs | Http
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -926,7 +926,7 @@ A source is a database (or a REST or gRPC API) and its connection.
 | Key        | Description                                                              | Required | Default           |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Name of the source.                                                      | yes      |                   |
-| dialect    | Dialect: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite), `Http` (a REST API) or `Grpc` (a gRPC API). | yes |  |
+| dialect    | Dialect: one of the [dialects of λORM](Engines.md#dialects), by kind (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | yes |  |
 | mapping    | Name of the mapping used by the source.                                  |          | the first mapping |
 | connection | Connection: an object, a JSON text or an environment variable that holds it. | yes  |                   |
 

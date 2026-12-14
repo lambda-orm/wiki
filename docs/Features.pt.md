@@ -53,8 +53,19 @@ não está disponível está no [fim](#not-yet).
 
 ## Fontes {#sources}
 
-- Bancos de dados: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB e SQLite (dialeto `SQLjs`), com os
-  [dialetos do λORM](data-gateway/LambdaOrm.md#dialects).
+- Todos os [dialetos do λORM](schema/Engines.md#dialects), por tipo:
+  - SQL relacional (servidor): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB
+  - SQL relacional na nuvem: AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW
+  - Analíticos / data warehouse: Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin
+  - Embarcados: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf
+  - Colunares distribuídos (CQL): Cassandra, ScyllaDB
+  - Séries temporais, com SQL: TimescaleDB, GreptimeDB, DolphinDB
+  - Séries temporais, por HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream
+  - Documentos, com o protocolo do MongoDB: MongoDB, FerretDB, CosmosDB (sua API do MongoDB)
+  - Documentos, por HTTP: CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB
+  - Chave-valor: Redis, Valkey, Etcd
+  - Busca de texto: Elasticsearch, OpenSearch, Solr
+  - APIs: Http (REST), Grpc
 - [Uma API REST como fonte](schema/HttpSource.md): o dialeto `Http`, com OAuth2 client credentials e cabeçalhos
   repassados do contexto de quem chama.
 - [Uma API gRPC como fonte](schema/GrpcSource.md): o dialeto `Grpc`, com o `.proto` da API e os métodos da AIP do
