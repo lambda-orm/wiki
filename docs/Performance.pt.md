@@ -42,6 +42,13 @@ nível são colocadas sob os seus pais com um índice pelas chaves do pai, em te
 Cada nível remove os campos que usou para juntar enquanto as suas linhas ainda têm um só dono: uma peça ou um
 fornecedor compartilhado por milhares de linhas nunca é copiado para remover um campo.
 
+Um include de um (a peça de uma linha, o cliente de um pedido) lê cada chave uma vez por consulta: os filhos que já leu
+ficam em memória durante essa leitura, então uma peça compartilhada por milhares de linhas entre pedaços, lotes de um
+stream ou níveis é lida e decodificada uma vez. O cache vive o mesmo que a leitura e guarda no máximo `includeCacheSize`
+filhos (200 000 por padrão, `0` o desliga); quando está cheio deixa de guardar e a leitura segue como sem ele. No lab
+TPC-H, uma página de 50 000 clientes com sua nação e seus pedidos, cada um com suas linhas e sua peça, caiu de 14,9 s
+para 9,2 s com a mesma resposta byte a byte.
+
 ### As leituras de um nível em paralelo {#parallel-reads}
 
 Fora de uma transação, os blocos de ids de um nível rodam na conexão da consulta e em até mais duas que o pool tenha
@@ -187,6 +194,7 @@ WebSocket); o README do lab diz o que ela precisa. Veja [Labs](labs/index.md).
 | `maxRows` | o papel de quem chama, ou as opções de uma consulta | sem limite | o máximo de linhas de uma leitura |
 | `batchSize` | as opções de uma leitura em streaming | 1 000 | as linhas de cada lote (até 10 000) |
 | `chunkSize` | as opções de uma consulta | depende do motor | as linhas de cada sentença de um bulk insert, os ids de cada sentença de um include |
+| `includeCacheSize` | as opções de uma leitura | 200 000 | os filhos dos includes de um guardados em memória durante uma leitura (`0`: desligado) |
 | `infrastructure.crossSource.maxRows` | o esquema | 10 000 | o máximo de linhas que uma consulta entre fontes traz para a memória |
 
 Alguns conselhos:

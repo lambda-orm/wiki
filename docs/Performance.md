@@ -42,6 +42,13 @@ put under their parents with an index by the keys of the parent, in linear time.
 Each level drops the fields it used to join while its rows still have one owner: a part or a supplier shared by
 thousands of lines is never copied to remove a field.
 
+An include of one (a line's part, an order's customer) reads each key once per query: the children it already read are
+kept in memory for that read, so a part shared by thousands of lines across chunks, batches of a stream or levels is
+read and decoded once. The cache lives as long as the read and holds at most `includeCacheSize` children (200 000 by
+default, `0` turns it off); when it is full it stops storing and the read goes on as without it. On the TPC-H lab, a
+page of 50 000 customers with their nation and their orders, each with its lines and their part, dropped from 14.9 s to
+9.2 s with the same answer byte by byte.
+
 ### The reads of a level in parallel {#parallel-reads}
 
 Out of a transaction, the chunks of ids of a level run on the connection of the query and on up to two more that the
@@ -186,6 +193,7 @@ and `--transport ws` for WebSocket); the README of the lab says what it needs. S
 | `maxRows` | the role of the caller, or the options of a query | no limit | the most rows of a read |
 | `batchSize` | the options of a read in streaming | 1 000 | the rows of each batch (up to 10 000) |
 | `chunkSize` | the options of a query | depends on the engine | the rows of each sentence of a bulk insert, the ids of each sentence of an include |
+| `includeCacheSize` | the options of a read | 200 000 | the children of includes of one kept in memory during a read (`0`: off) |
 | `infrastructure.crossSource.maxRows` | the schema | 10 000 | the most rows a query across sources brings to memory |
 
 Some advice:

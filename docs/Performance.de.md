@@ -43,6 +43,14 @@ ihre Eltern gehängt.
 Jede Ebene entfernt die Felder, mit denen sie verbunden wurde, solange ihre Zeilen noch einen einzigen Besitzer haben:
 ein Teil oder ein Lieferant, den Tausende Positionen teilen, wird nie kopiert, um ein Feld zu entfernen.
 
+Ein Include auf eine einzelne Zeile (das Teil einer Position, der Kunde einer Bestellung) liest jeden Schlüssel einmal
+pro Abfrage: die bereits gelesenen Kinder bleiben während dieses Lesevorgangs im Speicher, sodass ein Teil, das tausende
+Positionen über Chunks, Batches eines Streams oder Ebenen hinweg teilen, einmal gelesen und dekodiert wird. Der Cache
+lebt so lange wie der Lesevorgang und hält höchstens `includeCacheSize` Kinder (standardmäßig 200 000, `0` schaltet ihn
+ab); ist er voll, speichert er nichts mehr und der Lesevorgang läuft wie ohne ihn weiter. Im TPC-H-Lab sank ein Seite
+von 50 000 Kunden mit ihrer Nation und ihren Bestellungen, jede mit ihren Positionen und deren Teil, von 14,9 s auf 9,2
+s, mit derselben Antwort Byte für Byte.
+
 ### Die Lesevorgänge einer Ebene parallel {#parallel-reads}
 
 Außerhalb einer Transaktion laufen die Blöcke von IDs einer Ebene auf der Verbindung der Abfrage und auf bis zu zwei
@@ -193,6 +201,7 @@ WebSocket); das README des Labs sagt, was er braucht. Siehe [Labs](labs/index.md
 | `maxRows` | die Rolle des Aufrufers oder die Optionen einer Abfrage | keine Grenze | die meisten Zeilen eines Lesevorgangs |
 | `batchSize` | die Optionen eines Lesevorgangs im Streaming | 1 000 | die Zeilen jedes Batches (bis 10 000) |
 | `chunkSize` | die Optionen einer Abfrage | hängt von der Engine ab | die Zeilen jeder Anweisung eines Bulk Inserts, die IDs jeder Anweisung eines Includes |
+| `includeCacheSize` | die Optionen eines Lesevorgangs | 200 000 | die Kinder der Includes auf eine Zeile, die während eines Lesevorgangs im Speicher bleiben (`0`: aus) |
 | `infrastructure.crossSource.maxRows` | das Schema | 10 000 | die meisten Zeilen, die eine Abfrage über Quellen hinweg in den Speicher holt |
 
 Einige Ratschläge:
