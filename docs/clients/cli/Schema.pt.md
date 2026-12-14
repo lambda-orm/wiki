@@ -27,7 +27,7 @@ Um workspace é a pasta de um schema no gateway: seu `lambdaORM.yaml`, seu `.env
 | `--name`, `--description` | o nome e a descrição do schema, para pessoas |
 | `--template` | o template do novo schema (`empty`) |
 | `--copy-of <route>` | uma cópia de outro schema |
-| `--dialect`, `--connection-var` | juntas: um source desse dialeto (`PostgreSQL`, `MySQL`, `SqlServer`, `Oracle`, `MongoDB`, `SQLjs`…) cuja conexão é `${VAR}`, no stage `default`; o valor de `VAR`, se o dgw o tem no seu ambiente, vai para o `.env` do workspace |
+| `--dialect`, `--connection-var` | juntas: um source desse dialeto ([os dialetos](#dialects)) cuja conexão é `${VAR}`, no stage `default`; o valor de `VAR`, se o dgw o tem no seu ambiente, vai para o `.env` do workspace |
 | `--source` | o nome desse source (padrão `main`) |
 
 ```sh
@@ -37,6 +37,25 @@ NORTHWIND_DB=postgres://… dgw schema create northwind --dialect PostgreSQL --c
 dgw schema create shop/v2 --copy-of shop
 dgw schema delete shop --confirm shop
 ```
+
+### Os dialetos {#dialects}
+
+Os valores de `--dialect`, o `dialect` de um source:
+
+| Tipo | Dialetos |
+| --- | --- |
+| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`, `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB` |
+| SQL relacional na nuvem | `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analíticos / data warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
+| Embarcados | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
+| Colunares distribuídos (CQL) | `Cassandra`, `ScyllaDB` |
+| Séries temporais, com SQL | `TimescaleDB`, `GreptimeDB`, `DolphinDB` |
+| Séries temporais, por HTTP | `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
+| Documentos, com o protocolo do MongoDB | `MongoDB`, `FerretDB`, `CosmosDB` (sua API do MongoDB) |
+| Documentos, por HTTP | `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| Chave-valor | `Redis`, `Valkey`, `Etcd` |
+| Busca de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
+| APIs | `Http` (REST), `Grpc` |
 
 ## O lambdaORM.yaml {#file}
 
