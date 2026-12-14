@@ -132,8 +132,8 @@ const customers = await gateway.query('Northwind.customersOf', { country: 'Germa
 ```
 
 `queries()` answers `{ name, description?, parameters, model, writes }` for each one. `query(name, data?, options?)`
-runs one; over MCP it calls the tool `query_<namespace>__<query>` (a tool name has no dot). Through the gateway in Rust,
-`query()` runs only the elements of `type: query`. A script of a project is called from another script with
+runs one; over MCP it calls the tool `query_<namespace>__<query>` (a tool name has no dot). Through the gateway, `query()`
+ runs only the elements of `type: query`. A script of a project is called from another script with
 `orm.executeQuery(name, data, options)`, and it is blocked until its tests pass
 ([a script in a project](../../usage/Script.md#a-script-with-a-name-in-a-project)).
 
@@ -166,7 +166,7 @@ const inserted = await client.executeScript(script, { country })
   the error is `forbidden`.
 - `throw { status: 422, message: '…' }` in the script rolls it back and is the error of the call, with that status
   (`422` is the code `invalid`, `404` is `not_found`).
-- In the gateway in Rust a script has `orm.execute(query, data)` and `orm.executeQuery(name, data, options)`. Its limits
+- In the gateway a script has `orm.execute(query, data)` and `orm.executeQuery(name, data, options)`. Its limits
   come only from the configuration (`scripts: { maxLength: 20000, timeoutMs: 30000, maxIterations: 100000 }`): the
   `timeout` and `maxIterations` of `ScriptOptions` are ignored.
 - The `stage` and `view` of its options are those of its transaction.
@@ -175,10 +175,9 @@ A script is one call; an [interactive transaction](Transactions.md) keeps the lo
 
 ## Writes that wait for a person {#approvals}
 
-In the gateway on Node a write could [wait for a person to approve it](../../data-gateway/Security.md#approvals):
-`execute`, `query` or `executeScript` answered `{ approval, status: 'pending', expiresAt, message }` at once, and
-`approval(id)` told its state (`pending`, `approved`, `done` with its `result`, `failed`, `rejected` with its `reason`,
-`expired`):
+A write can [wait for a person to approve it](../../data-gateway/Security.md#approvals): `execute`, `query` or
+`executeScript` answer `{ approval, status: 'pending', expiresAt, message }` at once, and `approval(id)` tells its
+state (`pending`, `approved`, `done` with its `result`, `failed`, `rejected` with its `reason`, `expired`):
 
 ```ts
 import { isApprovalPending } from '@lambdaorm/data-gateway-client-node'
@@ -187,7 +186,7 @@ const result = await gateway.execute('Products.deleteAll()')
 if (isApprovalPending(result)) console.log((await gateway.approval(result.approval)).status)
 ```
 
-The gateway in Rust (9.7.0) doesn't have the approvals yet: `approval()` fails with the status 501.
+The approvals are not available yet in the gateway (9.7.0): `approval()` answers the status 501.
 
 ## The schema {#schema}
 

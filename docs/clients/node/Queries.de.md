@@ -136,7 +136,7 @@ const customers = await gateway.query('Northwind.customersOf', { country: 'Germa
 
 `queries()` antwortet `{ name, description?, parameters, model, writes }` für jede. `query(name, data?, options?)`
 führt eine aus; über MCP ruft es das Tool `query_<namespace>__<query>` auf (ein Toolname hat keinen Punkt). Über das
-Gateway in Rust führt `query()` nur die Elemente mit `type: query` aus. Ein Skript eines Projekts wird aus einem anderen
+Gateway führt `query()` nur die Elemente mit `type: query` aus. Ein Skript eines Projekts wird aus einem anderen
 Skript mit `orm.executeQuery(name, data, options)` aufgerufen und ist gesperrt, bis seine Tests bestehen
 ([ein Skript in einem Projekt](../../usage/Script.md#a-script-with-a-name-in-a-project)).
 
@@ -169,7 +169,7 @@ const inserted = await client.executeScript(script, { country })
   ist der Fehler `forbidden`.
 - `throw { status: 422, message: '…' }` im Skript rollt es zurück und ist der Fehler des Aufrufs, mit diesem Status
   (`422` ist der Code `invalid`, `404` ist `not_found`).
-- Im Gateway in Rust hat ein Skript `orm.execute(query, data)` und `orm.executeQuery(name, data, options)`. Seine
+- Im Gateway hat ein Skript `orm.execute(query, data)` und `orm.executeQuery(name, data, options)`. Seine
   Grenzen kommen nur aus der Konfiguration (`scripts: { maxLength: 20000, timeoutMs: 30000, maxIterations: 100000 }`):
   `timeout` und `maxIterations` von `ScriptOptions` werden ignoriert.
 - `stage` und `view` seiner Optionen sind die seiner Transaktion.
@@ -178,9 +178,9 @@ Ein Skript ist ein Aufruf; eine [interaktive Transaktion](Transactions.md) hält
 
 ## Schreiben, das auf eine Person wartet {#approvals}
 
-Im Gateway auf Node konnte ein Schreiben [auf die Freigabe einer Person warten](../../data-gateway/Security.md#approvals):
-`execute`, `query` oder `executeScript` antworteten sofort `{ approval, status: 'pending', expiresAt, message }`, und
-`approval(id)` sagte seinen Zustand (`pending`, `approved`, `done` mit seinem `result`, `failed`, `rejected` mit seinem
+Ein Schreiben kann [auf die Freigabe einer Person warten](../../data-gateway/Security.md#approvals): `execute`,
+`query` oder `executeScript` antworten sofort `{ approval, status: 'pending', expiresAt, message }`, und
+`approval(id)` sagt seinen Zustand (`pending`, `approved`, `done` mit seinem `result`, `failed`, `rejected` mit seinem
 `reason`, `expired`):
 
 ```ts
@@ -190,7 +190,7 @@ const result = await gateway.execute('Products.deleteAll()')
 if (isApprovalPending(result)) console.log((await gateway.approval(result.approval)).status)
 ```
 
-Das Gateway in Rust (9.7.0) hat die Freigaben noch nicht: `approval()` schlägt mit dem Status 501 fehl.
+Die Freigaben sind im Gateway (9.7.0) noch nicht verfügbar: `approval()` antwortet mit dem Status 501.
 
 ## Das Schema {#schema}
 

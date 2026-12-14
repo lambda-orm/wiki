@@ -3,8 +3,8 @@
 [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.10.0) is
 the Node.js client of the Data Gateway: one API over every transport, chosen by the scheme of the connection string,
 with the queries, repositories and model types of λORM. The same query gives the same result, and the same error the
-same code, whichever transport it goes by. It takes the place of `@lambdaorm/client` and of the library
-`@lambdaorm/lib`, which are deprecated: the application no longer opens the databases, the gateway does.
+same code, whichever transport it goes by. λORM and the Data Gateway are written in Rust: the application doesn't
+open the databases, the gateway does.
 
 ## Install {#install}
 
@@ -20,9 +20,8 @@ the gateway, under the MIT license.
 
 ## Versions and compatibility {#versions}
 
-The client works with the gateway in Rust (`flaviorita/data-gateway`, 9.0 or later: 9.0 is its first version in
-Rust). Some operations need a later version; what the gateway doesn't have answers an error, never a silent
-difference.
+The client works with the gateway in Rust (`flaviorita/data-gateway`, 9.0 or later). Some operations need a later version;
+what the gateway doesn't have answers an error, never a silent difference.
 
 | Feature | Client | Gateway |
 | --- | --- | --- |
@@ -37,11 +36,10 @@ difference.
 | The functions of λORM typed for the lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
 | The admin client over the MCP of management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
 
-The gateway in Rust serves REST (`http://`), WebSocket (`ws://`) and MCP Streamable HTTP (`mcp+http://`). The client
-also speaks `mcp+sse://` and `mcp+ws://`, the transports of the gateway on Node, which is archived. What the gateway in
-Rust (9.7.0) doesn't do yet answers the status 501 (`NotImplementedError`): the subscriptions (`subscribe`), the
-queued queries (`executeQueued`), the approvals (`approval`) and the files (`files`). See
-[Node and Rust](../../data-gateway/Rust.md#not-yet).
+The gateway serves REST (`http://`), WebSocket (`ws://`) and MCP Streamable HTTP (`mcp+http://`); the schemes
+`mcp+sse://` and `mcp+ws://` of the client are not available yet in the gateway. What the gateway (9.7.0) doesn't do
+yet answers the status 501 (`NotImplementedError`): the subscriptions (`subscribe`), the queued queries
+(`executeQueued`), the approvals (`approval`) and the files (`files`).
 
 ## Step by step {#step-by-step}
 

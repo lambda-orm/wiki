@@ -132,7 +132,7 @@ const customers = await gateway.query('Northwind.customersOf', { country: 'Germa
 
 `queries()` responde `{ name, description?, parameters, model, writes }` de cada uma. `query(name, data?, options?)`
 executa uma; sobre MCP chama a ferramenta `query_<namespace>__<query>` (um nome de ferramenta não tem ponto). Através
-do gateway em Rust, `query()` executa só os elementos de `type: query`. Um script de um projeto é chamado a partir de
+do gateway, `query()` executa só os elementos de `type: query`. Um script de um projeto é chamado a partir de
 outro script com `orm.executeQuery(name, data, options)`, e fica bloqueado até que seus testes passem
 ([um script em um projeto](../../usage/Script.md#a-script-with-a-name-in-a-project)).
 
@@ -165,7 +165,7 @@ const inserted = await client.executeScript(script, { country })
   `forbidden`.
 - `throw { status: 422, message: '…' }` no script o desfaz e é o erro da chamada, com esse status (`422` é o código
   `invalid`, `404` é `not_found`).
-- No gateway em Rust um script tem `orm.execute(query, data)` e `orm.executeQuery(name, data, options)`. Seus limites
+- No gateway um script tem `orm.execute(query, data)` e `orm.executeQuery(name, data, options)`. Seus limites
   vêm só da configuração (`scripts: { maxLength: 20000, timeoutMs: 30000, maxIterations: 100000 }`): o `timeout` e o
   `maxIterations` de `ScriptOptions` são ignorados.
 - O `stage` e a `view` das suas opções são os da sua transação.
@@ -174,10 +174,9 @@ Um script é uma chamada; uma [transação interativa](Transactions.md) mantém 
 
 ## Escritas que esperam por uma pessoa {#approvals}
 
-No gateway sobre Node uma escrita podia [esperar que uma pessoa a aprovasse](../../data-gateway/Security.md#approvals):
-`execute`, `query` ou `executeScript` respondiam `{ approval, status: 'pending', expiresAt, message }` na hora, e
-`approval(id)` dizia seu estado (`pending`, `approved`, `done` com seu `result`, `failed`, `rejected` com seu `reason`,
-`expired`):
+Uma escrita pode [esperar que uma pessoa a aprove](../../data-gateway/Security.md#approvals): `execute`, `query`
+ou `executeScript` respondem `{ approval, status: 'pending', expiresAt, message }` na hora, e `approval(id)` diz seu
+estado (`pending`, `approved`, `done` com seu `result`, `failed`, `rejected` com seu `reason`, `expired`):
 
 ```ts
 import { isApprovalPending } from '@lambdaorm/data-gateway-client-node'
@@ -186,7 +185,7 @@ const result = await gateway.execute('Products.deleteAll()')
 if (isApprovalPending(result)) console.log((await gateway.approval(result.approval)).status)
 ```
 
-O gateway em Rust (9.7.0) ainda não tem as aprovações: `approval()` falha com o status 501.
+As aprovações ainda não estão disponíveis no gateway (9.7.0): `approval()` responde o status 501.
 
 ## O esquema {#schema}
 

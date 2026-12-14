@@ -3,8 +3,8 @@
 [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.10.0) é
 o cliente Node.js do Data Gateway: uma API sobre todos os transportes, escolhido pelo esquema da string de conexão, com
 as consultas, os repositórios e os tipos do modelo de λORM. A mesma consulta dá o mesmo resultado, e o mesmo erro o
-mesmo código, qualquer que seja o transporte. Ocupa o lugar de `@lambdaorm/client` e da biblioteca `@lambdaorm/lib`,
-que estão obsoletos: a aplicação não abre mais os bancos de dados, quem abre é o gateway.
+mesmo código, qualquer que seja o transporte. λORM e o Data Gateway são escritos em Rust: a aplicação não abre os bancos de
+dados, quem abre é o gateway.
 
 ## Instalar {#install}
 
@@ -20,9 +20,8 @@ gateway, sob a licença MIT.
 
 ## Versões e compatibilidade {#versions}
 
-O cliente funciona com o gateway em Rust (`flaviorita/data-gateway`, 9.0 ou posterior: 9.0 é sua primeira versão em
-Rust). Algumas operações precisam de uma versão posterior; o que o gateway não tem responde um erro, nunca uma
-diferença silenciosa.
+O cliente funciona com o gateway em Rust (`flaviorita/data-gateway`, 9.0 ou posterior). Algumas operações precisam de uma
+versão posterior; o que o gateway não tem responde um erro, nunca uma diferença silenciosa.
 
 | Recurso | Cliente | Gateway |
 | --- | --- | --- |
@@ -37,11 +36,10 @@ diferença silenciosa.
 | As funções de λORM tipadas para as lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
 | O cliente de administração sobre o MCP de management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
 
-O gateway em Rust serve REST (`http://`), WebSocket (`ws://`) e MCP Streamable HTTP (`mcp+http://`). O cliente também
-fala `mcp+sse://` e `mcp+ws://`, os transportes do gateway sobre Node, que está arquivado. O que o gateway em Rust
-(9.7.0) ainda não faz responde o status 501 (`NotImplementedError`): as assinaturas (`subscribe`), as consultas
-enfileiradas (`executeQueued`), as aprovações (`approval`) e os arquivos (`files`). Veja
-[Node e Rust](../../data-gateway/Rust.md#not-yet).
+O gateway serve REST (`http://`), WebSocket (`ws://`) e MCP Streamable HTTP (`mcp+http://`); os esquemas
+`mcp+sse://` e `mcp+ws://` do cliente ainda não estão disponíveis no gateway. O que o gateway (9.7.0) ainda não faz
+responde o status 501 (`NotImplementedError`): as assinaturas (`subscribe`), as consultas enfileiradas
+(`executeQueued`), as aprovações (`approval`) e os arquivos (`files`).
 
 ## Passo a passo {#step-by-step}
 

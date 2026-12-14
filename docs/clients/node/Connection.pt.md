@@ -21,8 +21,8 @@ await gateway.close()
 | `http://`, `https://` | REST | `transports.http` |
 | `ws://`, `wss://` | JSON-RPC 2.0 sobre WebSocket | `transports.webSocket` |
 | `mcp+http://`, `mcp+https://` | MCP Streamable HTTP | `transports.mcpHttp` |
-| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, o antigo | do gateway sobre Node; não em Rust |
-| `mcp+ws://`, `mcp+wss://` | MCP sobre WebSocket (não padrão) | do gateway sobre Node; não em Rust |
+| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, o antigo | ainda não disponível no gateway |
+| `mcp+ws://`, `mcp+wss://` | MCP sobre WebSocket (não padrão) | ainda não disponível no gateway |
 
 - **O caminho** é a rota do esquema (`northwind`, `iot/v1`), depois do `basePath` do gateway se ele tiver um. Um
   gateway que serve um esquema na sua raiz recebe `http://localhost:8080/`. Uma conexão à raiz de um gateway com vários
@@ -47,7 +47,7 @@ A API é a mesma em todos os transportes; o que muda é o que cada um pode fazer
 | Transações interativas | sim | sim | sim |
 | `whoami()`, `typings()`, `queries()` | sim | gateway ≥ 9.6 | gateway ≥ 9.6 |
 | `general.schemas()`, `files` | sim | sim | não: `unsupported` |
-| Notificações, `on()`, `subscribe()` | não | sim (gateway sobre Node) | não |
+| Notificações, `on()`, `subscribe()` | não | ainda não disponível (501) | não |
 | Uma lista de mais de `mcp.maxRows` linhas | inteira | inteira | cortada: o erro `truncated` |
 | Conexão | uma requisição por operação | um socket, aberto por `connect` | `initialize` do MCP, enviado por `connect` |
 
