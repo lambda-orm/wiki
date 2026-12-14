@@ -1,7 +1,7 @@
 # λORM Data Gateway {#orm-data-gateway}
 
 [![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
+[![License: Elastic 2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
 **Ihre Daten, ein Modell, jeder Kanal: REST, MCP und WebSocket, per Konfiguration.**
 
@@ -331,3 +331,10 @@ Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 Fragen, Ideen und Feedback sind willkommen in den [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions)
 und auf [Discord](https://discord.com/invite/yXT6XBX2); Issues und Pull Requests in
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
+
+## Lizenz {#license}
+
+Das Data Gateway, seine IDE und λORM sind source-available unter der [Elastic License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE) (ELv2): Sie dürfen sie
+kostenlos nutzen, ändern und weitergeben, auch in kommerziellen Produkten und in Produktion, aber nicht Dritten als
+gehosteten oder verwalteten Dienst (Managed Service) anbieten. Wer sie als verwalteten Dienst anbieten möchte, wendet
+sich an den Autor (flaviolrita@proton.me). Die Clients und `dgw` stehen unter der MIT-Lizenz.
