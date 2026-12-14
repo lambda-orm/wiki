@@ -130,6 +130,7 @@ plugins:
           build: true
           site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
+            Architecture: Architektur
             Connection: Verbindung
             Streams and files: Streams und Dateien
             Repositories and typed queries: Repositories und typisierte Abfragen
@@ -233,6 +234,7 @@ plugins:
           build: true
           site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
+            Architecture: Arquitectura
             Connection: Conexión
             Streams and files: Streams y archivos
             Repositories and typed queries: Repositorios y consultas tipadas
@@ -339,6 +341,7 @@ plugins:
             locale: pt_BR
           site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
+            Architecture: Arquitetura
             Connection: Conexão
             Streams and files: Streams e arquivos
             Repositories and typed queries: Repositórios e consultas tipadas
@@ -454,6 +457,7 @@ nav:
       - Overview: index.md
       - Getting started: data-gateway/GettingStarted.md
       - Features: Features.md
+      - Architecture: data-gateway/Architecture.md
       - λORM: data-gateway/LambdaOrm.md
       - Comparison: data-gateway/Comparison.md
       - Configuration: data-gateway/Configuration.md

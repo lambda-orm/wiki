@@ -89,45 +89,13 @@ Ver las [características](Features.md) para una lista completa.
 
 ## Arquitectura {#architecture}
 
-![Dentro del Data Gateway: las capas del gateway (puertos y adaptadores), un λORM por esquema y sus componentes](data-gateway/images/internals.svg)
-
 El gateway lee **un archivo de configuración** (`data-gateway.config.yaml`) que dice dónde están los esquemas, cómo se
 exponen y quién puede usarlos; cada esquema queda en su workspace de λORM (una carpeta con su `lambdaORM.yaml`). Cada
 transporte escucha solo cuando tiene un puerto. Una petición entra por un transporte, se autentica, llega al esquema de
 su ruta y se revisa contra el rol de su usuario ahí; después λORM traduce la consulta para cada fuente del stage, la
 ejecuta y une los resultados.
 
-### Por dentro {#inside}
-
-El Data Gateway y λORM están **escritos en Rust**: un binario (sobre `axum` y `tokio`), sin un runtime que instalar.
-
-- **Arquitectura limpia, puertos y adaptadores.** El gateway y λORM se dividen igual: el **dominio** (la
-  configuración, los usuarios y roles, el esquema, los tipos de consultas y sentencias), la **aplicación** (los casos
-  de uso: ejecutar, stream, transacciones, scripts, la administración) y la **infraestructura** (los adaptadores: los
-  transportes de entrada, las conexiones de salida). La aplicación solo habla con puertos: un transporte o una base de
-  datos es un adaptador detrás de uno, y agregar uno no toca el resto.
-- **SOLID.** Cada componente tiene una sola responsabilidad y depende de abstracciones, no de una base de datos ni de
-  un transporte: un dialecto, un transporte o una credencial nuevos son una implementación nueva de un puerto, no un
-  cambio de los que ya están.
-- **Un λORM por esquema.** Cada esquema que sirve el gateway carga su propio λORM desde su workspace
-  (`lambdaORM.yaml`), con sus propias variables y pools de conexiones: los esquemas están aislados entre sí y se
-  recargan de a uno.
-- **Los dialectos son configuración.** Cada dialecto es un archivo YAML que extiende el de su familia (SQL, NoSQL,
-  Http): sus palabras reservadas, sus tipos, las plantillas de su DDL y DML, sus operadores y funciones. Una base nueva
-  de una familia conocida es sobre todo un YAML nuevo; el adaptador de su conexión es el único código.
-- **La consulta, paso a paso.** `expr3` parsea y tipa la lambda; λORM la planifica por fuente, escribe la sentencia de
-  cada dialecto, las ejecuta (en paralelo cuando puede) y une los resultados en memoria.
-
-Los componentes:
-
-| Componente | Qué hace |
-| --- | --- |
-| `data-gateway` | el gateway: los transportes (REST, WebSocket, MCP, management), la seguridad, la administración, los esquemas que sirve |
-| `lambdaorm` | el motor: el lenguaje de consultas, los planes, los dialectos, la ejecución y las conexiones a cada fuente |
-| `lambdaorm-base` | el esquema (dominio, mapeo, fuentes, stages, vistas) y los tipos de consultas y sentencias |
-| `expr3` | las expresiones: parsear, tipar y evaluar las lambdas |
-| `typ3s` | los tipos de los datos: inferirlos, describirlos y validarlos |
-| `h3lp` | valores dinámicos y utilidades que comparten los demás |
+Por dentro del gateway, sus dos archivos de configuración y sus componentes: [Arquitectura](data-gateway/Architecture.md).
 
 ### Conceptos {#concepts}
 

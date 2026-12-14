@@ -91,46 +91,13 @@ Die [Funktionen](Features.md) enthalten eine vollständige Liste.
 
 ## Architektur {#architecture}
 
-![Im Inneren des Data Gateway: die Schichten des Gateways (Ports und Adapter), ein λORM pro Schema und seine Komponenten](data-gateway/images/internals.svg)
-
 Das Gateway liest **eine Konfigurationsdatei** (`data-gateway.config.yaml`), die sagt, wo die Schemas liegen, wie sie
 bereitgestellt werden und wer sie nutzen darf; jedes Schema bleibt in seinem λORM-Workspace (einem Ordner mit seiner
 `lambdaORM.yaml`). Jeder Transport lauscht nur, wenn er einen Port hat. Eine Anfrage kommt über einen Transport herein,
 wird authentifiziert, erreicht das Schema ihrer Route und wird gegen die Rolle ihres Benutzers dort geprüft; dann
 übersetzt λORM die Abfrage für jede Quelle der Stage, führt sie aus und führt die Ergebnisse zusammen.
 
-### Im Inneren {#inside}
-
-Das Data Gateway und λORM sind **in Rust geschrieben**: ein Binary (auf `axum` und `tokio`), ohne zu installierende Laufzeit.
-
-- **Saubere Architektur, Ports und Adapter.** Gateway und λORM sind gleich aufgeteilt: die **Domäne** (die
-  Konfiguration, die Benutzer und Rollen, das Schema, die Typen der Abfragen und Anweisungen), die **Anwendung** (die
-  Anwendungsfälle: ausführen, Stream, Transaktionen, Skripte, die Administration) und die **Infrastruktur** (die
-  Adapter: die eingehenden Transporte, die ausgehenden Verbindungen). Die Anwendung spricht nur mit Ports: ein
-  Transport oder eine Datenbank ist ein Adapter hinter einem Port, und ein neuer berührt den Rest nicht.
-- **SOLID.** Jede Komponente hat eine einzige Verantwortung und hängt von Abstraktionen ab, nicht von einer Datenbank
-  oder einem Transport: ein neuer Dialekt, Transport oder Berechtigungsnachweis ist eine neue Implementierung eines
-  Ports, keine Änderung der vorhandenen.
-- **Ein λORM pro Schema.** Jedes Schema, das das Gateway bereitstellt, lädt sein eigenes λORM aus seinem Workspace
-  (`lambdaORM.yaml`), mit eigenen Variablen und Verbindungspools: die Schemas sind voneinander isoliert und werden
-  einzeln neu geladen.
-- **Die Dialekte sind Konfiguration.** Jeder Dialekt ist eine YAML-Datei, die die seiner Familie erweitert (SQL,
-  NoSQL, Http): seine reservierten Wörter, seine Typen, die Vorlagen seiner DDL und DML, seine Operatoren und
-  Funktionen. Eine neue Datenbank einer bekannten Familie ist vor allem eine neue YAML; der Adapter ihrer Verbindung
-  ist der einzige Code.
-- **Die Abfrage, Schritt für Schritt.** `expr3` parst und typisiert das Lambda; λORM plant es pro Quelle, schreibt die
-  Anweisung jedes Dialekts, führt sie aus (parallel, wenn möglich) und verbindet die Ergebnisse im Speicher.
-
-Die Komponenten:
-
-| Komponente | Was sie tut |
-| --- | --- |
-| `data-gateway` | das Gateway: die Transporte (REST, WebSocket, MCP, management), die Sicherheit, die Administration, die bereitgestellten Schemas |
-| `lambdaorm` | die Engine: die Abfragesprache, die Pläne, die Dialekte, die Ausführung und die Verbindungen zu jeder Quelle |
-| `lambdaorm-base` | das Schema (Domäne, Mapping, Quellen, Stages, Views) und die Typen der Abfragen und Anweisungen |
-| `expr3` | die Ausdrücke: Lambdas parsen, typisieren und auswerten |
-| `typ3s` | die Typen der Daten: ableiten, beschreiben und validieren |
-| `h3lp` | dynamische Werte und Hilfsfunktionen, die die anderen teilen |
+Das Innere des Gateways, seine zwei Konfigurationsdateien und seine Komponenten: [Architektur](data-gateway/Architecture.md).
 
 ### Begriffe {#concepts}
 
