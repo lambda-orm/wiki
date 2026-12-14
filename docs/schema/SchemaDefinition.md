@@ -734,7 +734,7 @@ and [transformation](SchemaDefinition-Application.md#transformation-functions) f
 | migrations    | The history of the migrations in the database, for `dgw migrate`.     |
 | crossSource   | The limit of rows of a query whose fields come from several sources.        |
 | observability | Logs, metrics and traces with OpenTelemetry (see [Observability](Observability.md)). |
-| queue         | Kafka queue, of the Node gateway (not in the Rust gateway yet). |
+| queue         | Kafka queue (not available yet). |
 
 When some of them are omitted, λORM completes them:
 
@@ -1244,7 +1244,7 @@ infrastructure:
     maxAttempts: 10
 ```
 
-λORM writes the events in `LambdaOrmOutbox`, in the transaction of the write. The Rust gateway doesn't deliver them yet: its `outbox` section is ignored with a warning (the dispatcher was of the Node gateway); see [Changes of the data and outbox](../usage/DataEvents.md).
+λORM writes the events in `LambdaOrmOutbox`, in the transaction of the write. The gateway doesn't deliver them yet: its `outbox` section is ignored with a warning; see [Changes of the data and outbox](../usage/DataEvents.md).
 
 ### Migrations
 
@@ -1271,7 +1271,7 @@ infrastructure:
 
 ### Queue
 
-`infrastructure.queue` configures a Kafka queue, with its consumers and the function `queue.send(topic, messages)` of the expressions. It belongs to the Node gateway (data-gateway-node, archived): **the Rust gateway doesn't have it yet**, and its queued executions answer `501`.
+`infrastructure.queue` configures a Kafka queue, with its consumers and the function `queue.send(topic, messages)` of the expressions. It is **not available yet**: the queued executions answer `501`.
 
 | Key       | Description                                                                                  |
 |-----------|----------------------------------------------------------------------------------------------|

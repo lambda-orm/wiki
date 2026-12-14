@@ -736,7 +736,7 @@ und [Transformationsfunktionen](SchemaDefinition-Application.md#transformation-f
 | migrations    | Die Historie der Migrationen in der Datenbank, für `dgw migrate`.     |
 | crossSource   | Die Zeilengrenze einer Abfrage, deren Felder aus mehreren Quellen stammen.  |
 | observability | Logs, Metriken und Traces mit OpenTelemetry (siehe [Observability](Observability.md)). |
-| queue         | Kafka-Queue, des Node-Gateways (noch nicht im Rust-Gateway). |
+| queue         | Kafka-Queue (noch nicht verfügbar). |
 
 Werden einige davon weggelassen, ergänzt λORM sie:
 
@@ -1249,7 +1249,7 @@ infrastructure:
     maxAttempts: 10
 ```
 
-λORM schreibt die Ereignisse in `LambdaOrmOutbox`, in der Transaktion des Schreibvorgangs. Das Rust-Gateway stellt sie noch nicht zu: Sein Abschnitt `outbox` wird mit einer Warnung ignoriert (der Dispatcher gehörte zum Node-Gateway); siehe [Änderungen der Daten und Outbox](../usage/DataEvents.md).
+λORM schreibt die Ereignisse in `LambdaOrmOutbox`, in der Transaktion des Schreibvorgangs. Das Gateway stellt sie noch nicht zu: Sein Abschnitt `outbox` wird mit einer Warnung ignoriert; siehe [Änderungen der Daten und Outbox](../usage/DataEvents.md).
 
 ### Migrationen {#migrations}
 
@@ -1276,7 +1276,7 @@ infrastructure:
 
 ### Queue {#queue}
 
-`infrastructure.queue` konfiguriert eine Kafka-Queue, mit ihren Consumern und der Funktion `queue.send(topic, messages)` der Ausdrücke. Sie gehört zum Node-Gateway (data-gateway-node, archiviert): **Das Rust-Gateway hat sie noch nicht**, und seine Ausführungen über die Queue antworten mit `501`.
+`infrastructure.queue` konfiguriert eine Kafka-Queue, mit ihren Consumern und der Funktion `queue.send(topic, messages)` der Ausdrücke. Sie ist **noch nicht verfügbar**: Die Ausführungen über die Queue antworten mit `501`.
 
 | Schlüssel | Beschreibung                                                                                 |
 |-----------|----------------------------------------------------------------------------------------------|

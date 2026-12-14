@@ -735,7 +735,7 @@ y [de transformación](SchemaDefinition-Application.md#transformation-functions)
 | migrations    | El historial de las migraciones en la base de datos, para `dgw migrate`. |
 | crossSource   | El límite de filas de una consulta cuyos campos vienen de varias fuentes.   |
 | observability | Logs, métricas y trazas con OpenTelemetry (ver [Observabilidad](Observability.md)). |
-| queue         | Cola de Kafka, del gateway de Node (todavía no en el gateway en Rust). |
+| queue         | Cola de Kafka (todavía no disponible). |
 
 Cuando se omiten algunas de ellas, λORM las completa:
 
@@ -1245,7 +1245,7 @@ infrastructure:
     maxAttempts: 10
 ```
 
-λORM escribe los eventos en `LambdaOrmOutbox`, en la transacción de la escritura. El gateway en Rust todavía no los entrega: su sección `outbox` se ignora con una advertencia (el dispatcher era del gateway de Node); ver [Cambios de los datos y outbox](../usage/DataEvents.md).
+λORM escribe los eventos en `LambdaOrmOutbox`, en la transacción de la escritura. El gateway todavía no los entrega: su sección `outbox` se ignora con una advertencia; ver [Cambios de los datos y outbox](../usage/DataEvents.md).
 
 ### Migraciones {#migrations}
 
@@ -1272,7 +1272,7 @@ infrastructure:
 
 ### Queue {#queue}
 
-`infrastructure.queue` configura una cola de Kafka, con sus consumidores y la función `queue.send(topic, messages)` de las expresiones. Es del gateway de Node (data-gateway-node, archivado): **el gateway en Rust todavía no la tiene**, y sus ejecuciones encoladas responden `501`.
+`infrastructure.queue` configura una cola de Kafka, con sus consumidores y la función `queue.send(topic, messages)` de las expresiones. **Todavía no está disponible**: las ejecuciones encoladas responden `501`.
 
 | Clave     | Descripción                                                                                  |
 |-----------|----------------------------------------------------------------------------------------------|
