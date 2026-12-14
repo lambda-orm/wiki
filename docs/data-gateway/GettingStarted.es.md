@@ -4,7 +4,7 @@ Esta guía va desde una carpeta vacía hasta la base de datos northwind publicad
 MCP para un agente de IA y su API WebSocket. Lleva unos diez minutos y necesita **Docker** (con Docker Compose) y, para un paso,
 [`dgw`](../clients/cli/index.md#install).
 
-![Introducción](images/overview.svg)
+![Introducción](images/architecture.svg)
 
 ## 1. Los archivos {#1-the-files}
 

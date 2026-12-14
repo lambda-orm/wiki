@@ -61,7 +61,7 @@ Os dialetos do λORM, por tipo (o `dialect:` de uma fonte):
 **O λORM e o Data Gateway são escritos em Rust**: um binário na imagem Docker
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), com o λORM dentro.
 
-![Data Gateway](data-gateway/images/overview.svg)
+![Data Gateway](data-gateway/images/architecture.svg)
 
 ## Por que o Data Gateway {#why-the-data-gateway}
 
@@ -88,13 +88,45 @@ Veja os [recursos](Features.md) para uma lista completa.
 
 ## Arquitetura {#architecture}
 
-![Arquitetura do Data Gateway: quem chama, os transportes, o caminho de cada requisição, os esquemas e as fontes](data-gateway/images/architecture.svg)
+![Por dentro do Data Gateway: as camadas do gateway (portas e adaptadores), um λORM por esquema e seus componentes](data-gateway/images/internals.svg)
 
 O gateway lê **um arquivo de configuração** (`data-gateway.config.yaml`) que diz onde estão os esquemas, como são
 expostos e quem pode usá-los; cada esquema fica no seu workspace do λORM (uma pasta com o seu `lambdaORM.yaml`). Cada
 transporte escuta só quando tem uma porta. Uma requisição entra por um transporte, é autenticada, chega ao esquema da
 sua rota e é conferida contra o papel do seu usuário ali; depois o λORM traduz a consulta para cada fonte do stage, a
 executa e junta os resultados.
+
+### Por dentro {#inside}
+
+O Data Gateway e o λORM são **escritos em Rust**: um binário (sobre `axum` e `tokio`), sem um runtime para instalar.
+
+- **Arquitetura limpa, portas e adaptadores.** O gateway e o λORM se dividem do mesmo jeito: o **domínio** (a
+  configuração, os usuários e papéis, o esquema, os tipos de consultas e sentenças), a **aplicação** (os casos de uso:
+  executar, stream, transações, scripts, a administração) e a **infraestrutura** (os adaptadores: os transportes de
+  entrada, as conexões de saída). A aplicação só fala com portas: um transporte ou um banco de dados é um adaptador
+  atrás de uma, e adicionar um não toca o resto.
+- **SOLID.** Cada componente tem uma só responsabilidade e depende de abstrações, não de um banco nem de um
+  transporte: um dialeto, um transporte ou uma credencial novos são uma implementação nova de uma porta, não uma
+  mudança das que já existem.
+- **Um λORM por esquema.** Cada esquema que o gateway serve carrega seu próprio λORM a partir do seu workspace
+  (`lambdaORM.yaml`), com suas próprias variáveis e pools de conexões: os esquemas ficam isolados entre si e são
+  recarregados um a um.
+- **Os dialetos são configuração.** Cada dialeto é um arquivo YAML que estende o da sua família (SQL, NoSQL, Http):
+  suas palavras reservadas, seus tipos, os modelos do seu DDL e DML, seus operadores e funções. Um banco novo de uma
+  família conhecida é sobretudo um YAML novo; o adaptador da sua conexão é o único código.
+- **A consulta, passo a passo.** `expr3` analisa e tipa a lambda; o λORM a planeja por fonte, escreve a sentença de
+  cada dialeto, as executa (em paralelo quando pode) e junta os resultados em memória.
+
+Os componentes:
+
+| Componente | O que faz |
+| --- | --- |
+| `data-gateway` | o gateway: os transportes (REST, WebSocket, MCP, management), a segurança, a administração, os esquemas que serve |
+| `lambdaorm` | o motor: a linguagem de consultas, os planos, os dialetos, a execução e as conexões a cada fonte |
+| `lambdaorm-base` | o esquema (domínio, mapeamento, fontes, stages, views) e os tipos de consultas e sentenças |
+| `expr3` | as expressões: analisar, tipar e avaliar as lambdas |
+| `typ3s` | os tipos dos dados: inferi-los, descrevê-los e validá-los |
+| `h3lp` | valores dinâmicos e utilitários que os outros compartilham |
 
 ### Conceitos {#concepts}
 

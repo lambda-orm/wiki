@@ -3,7 +3,7 @@
 This guide goes from an empty folder to the northwind database published by a Data Gateway: its REST API, its IDE,
 MCP for an AI agent and its WebSocket API. It takes about ten minutes and needs **Docker** (with Docker Compose) and, for one step, [`dgw`](../clients/cli/index.md#install).
 
-![Overview](images/overview.svg)
+![Overview](images/architecture.svg)
 
 ## 1. The files
 
