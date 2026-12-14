@@ -270,9 +270,9 @@ padrão e `writeValue`) é o de **quem chama**: o `context` do seu [usuário](#u
 preenchido com ele, e um cliente não pode substituí-lo: seu `options.context` é descartado, salvo as chaves que o
 esquema o deixa escolher.
 
-!!! warning "Só o gateway de Node"
-    O data gateway em Rust (9.x) ainda não aceita chaves de `options.context`: o contexto é sempre o da
-    identidade. O que segue é do gateway de Node, arquivado.
+!!! warning "Ainda não disponível"
+    O gateway ainda não aceita chaves de `options.context`: o contexto é sempre o da identidade. O que segue
+    descreve como deve funcionar.
 
 **As chaves que o cliente escolhe** (desde a 6.0.0): algumas chaves são de cada requisição, não da identidade. Em `iot`
 do Ilusor um usuário trabalha em **uma** localização de cada vez, que ele escolhe. O gateway a toma de
@@ -369,10 +369,10 @@ entidade, e cada consulta é verificada entidade por entidade ([acima](#views)).
 
 ## Escritas que aguardam uma pessoa {#approvals}
 
-!!! warning "Só o gateway de Node"
-    O data gateway em Rust (9.x) ainda não tem aprovações: `approvals` responde `501`.
+!!! warning "Ainda não disponível"
+    O gateway ainda não tem aprovações: `approvals` responde `501`. O que segue descreve como devem funcionar.
 
-**Desde o data-gateway 4.3.0.** Um agente pode propor mudanças sem fazê-las sozinho: sua escrita aguarda até uma pessoa
+Um agente pode propor mudanças sem fazê-las sozinho: sua escrita aguarda até uma pessoa
 aprová-la.
 
 ```yaml
@@ -407,8 +407,8 @@ authentication:
 
 ## Auditoria {#audit}
 
-!!! warning "Só o gateway de Node"
-    O data gateway em Rust (9.x) ainda não escreve linhas de auditoria.
+!!! warning "Ainda não disponível"
+    O gateway ainda não escreve linhas de auditoria. O que segue descreve como devem funcionar.
 
 Toda operação que altera dados, ou pode alterar, deixa um registro de auditoria: uma linha JSON com `"type": "audit"` na saída
 padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-la.
@@ -438,7 +438,7 @@ padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-l
 
 | Limite | Chave | Quando é atingido |
 | --- | --- | --- |
-| Requisições por janela e endereço do cliente (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (600 por 30 s desde a 8.2.0; `0` = desativado); atrás de um balanceador, `transports.<t>.trustedProxies` | `429` |
+| Requisições por janela e endereço do cliente (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (ainda não disponível; 600 por 30 s; `0` = desativado); atrás de um balanceador, `transports.<t>.trustedProxies` | `429` |
 | Operações simultâneas por esquema | `server.maxConcurrent` | `429` com `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tempo de uma operação | `server.timeout` | `504 TimeoutError`, a operação é abandonada |
 | Tamanho de um corpo | `server.requestBodySize` | `413` |

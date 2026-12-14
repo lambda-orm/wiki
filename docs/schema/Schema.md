@@ -10,7 +10,7 @@ The schema holds all the configuration the ORM needs. It separates the business 
 
 The schema can be written in a YAML or JSON file (usually `lambdaORM.yaml`); the gateway loads it from its workspace.
 
-Its sources can be databases (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) and REST APIs, mixed in the same stage.
+Its sources can be of any [dialect of λORM](Engines.md#dialects) (relational SQL, in the cloud too, analytical, embedded, CQL, time series, documents, key-value, text search, REST and gRPC APIs), mixed in the same stage.
 
 All the expressions used to define conditions and actions are evaluated by the expression engine [3xpr](https://www.npmjs.com/package/3xpr).
 
@@ -37,6 +37,6 @@ For the `States` entity, the names of the table and its columns are different, s
 - Examples: [Basic](SchemaExample-Basic.md), [Extend](SchemaExample-Extend.md), [Multiple stages](SchemaExample-MultiplesStages.md), [Stage with multiple sources](SchemaExample-StageMultiplesSources.md), [Composite](SchemaExample-Composite.md) and [Listener](SchemaExample-Listener.md).
 - [Views](Views.md), [Roles](Roles.md), [Context and row filters](Context.md), [Observability](Observability.md) and [A REST API as a source](HttpSource.md).
 - [Synchronization](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migrations](SchemaSynchronization-Migrations.md) and [seed](SchemaSynchronization-Seed.md).
-- [Engines](Engines.md): differences between database engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB).
+- [Engines](Engines.md): the dialects of λORM by kind, and the differences between the engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite and MongoDB).
 
 The [Data Gateway](../index.md) publishes a schema over the network; its own settings are in a separate [configuration file](../data-gateway/Configuration.md).

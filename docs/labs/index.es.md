@@ -60,9 +60,8 @@ para probar y medir la gateway mientras se desarrolla. Se ejecutan desde una cop
 paquetes publicados; algunos README están en español.
 
 - **[TPC-H](https://github.com/lambda-orm/data-gateway/tree/main/lab/tpch)** (`lab/tpch`): TPC-H con factor de escala 10 en PostgreSQL 17 (60 millones de líneas): λORM en streaming hasta
-  60 millones de filas, vigilando la memoria y el pool; y la gateway de Node y la de Rust lado a lado, con el IDE y
-  Grafana (`npm run stress`, `npm run ide`). Sus pruebas de estrés usan `@lambdaorm/lib`, y su gateway de Rust se
-  compila desde el código, lo que necesita el código del motor de λORM (no público).
+  60 millones de filas, vigilando la memoria y el pool, y la gateway con el IDE y Grafana (`npm run stress`,
+  `npm run ide`). Su gateway se compila desde el código, lo que necesita el código del motor de λORM (no público).
 - **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): La gateway y el IDE sobre las bases de Ilusor Cloud, con su schema, vistas, roles y usuarios, más
   observabilidad (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) y pruebas de rendimiento. Necesita las bases de
   Ilusor Cloud: sin ellas no se puede ejecutar.
@@ -72,11 +71,3 @@ paquetes publicados; algunos README están en español.
 - **[Spring JPA](https://github.com/lambda-orm/data-gateway/tree/main/lab/spring-jpa)** (`lab/spring-jpa`): Una tienda de Spring Boot 3.5 con Spring Data JPA ejecutada sin cambios sobre el proveedor
   JPA de la gateway y sobre Hibernate, contra el mismo PostgreSQL, con un informe lado a lado (`lab/spring-jpa/run.sh`).
   Necesita el proveedor instalado desde el repositorio (`client-java`).
-- **[Dos gateways](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways)** (`lab/two-gateways`): La gateway de Node y la de Rust sobre el mismo Northwind, con una sola configuración,
-  cada una en sus puertos, y un IDE conectado a las dos. Fija imágenes anteriores (gateway 9.0.1, gateway de Node 8.3.0,
-  IDE 1.13.2): la gateway de Node está archivada.
-
-!!! note
-    Los labs de `@lambdaorm/lib` y del comando `lambdaorm`
-    ([lambdaorm-labs](https://github.com/lambda-orm/lambdaorm-labs)) son de la librería de Node, deprecada: los labs de
-    arriba son sus versiones sobre la Data Gateway.

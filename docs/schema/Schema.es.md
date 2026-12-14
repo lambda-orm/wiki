@@ -10,7 +10,7 @@ El esquema contiene toda la configuración que necesita el ORM. Separa el modelo
 
 El esquema se puede escribir en un archivo YAML o JSON (normalmente `lambdaORM.yaml`); el gateway lo carga desde su workspace.
 
-Sus fuentes pueden ser bases de datos (MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite) y APIs REST, mezcladas en el mismo stage.
+Sus fuentes pueden ser de cualquier [dialecto de λORM](Engines.md#dialects) (SQL relacional, también en la nube, analíticas, embebidas, CQL, series temporales, documentos, clave-valor, búsqueda de texto, APIs REST y gRPC), mezcladas en el mismo stage.
 
 Todas las expresiones que se usan para definir condiciones y acciones las evalúa el motor de expresiones [3xpr](https://www.npmjs.com/package/3xpr).
 
@@ -37,6 +37,6 @@ Para la entidad `States`, los nombres de la tabla y de sus columnas son distinto
 - Ejemplos: [Básico](SchemaExample-Basic.md), [Extend](SchemaExample-Extend.md), [Varios stages](SchemaExample-MultiplesStages.md), [Stage con varias fuentes](SchemaExample-StageMultiplesSources.md), [Compuesto](SchemaExample-Composite.md) y [Listener](SchemaExample-Listener.md).
 - [Vistas](Views.md), [Roles](Roles.md), [Contexto y filtros de filas](Context.md), [Observabilidad](Observability.md) y [Una API REST como fuente](HttpSource.md).
 - [Sincronización](SchemaSynchronization.md): push, pull, fetch, introspect, incorporate, [migraciones](SchemaSynchronization-Migrations.md) y [seed](SchemaSynchronization-Seed.md).
-- [Motores de base de datos](Engines.md): diferencias entre los motores de base de datos (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite y MongoDB).
+- [Motores de base de datos](Engines.md): los dialectos de λORM por tipo, y las diferencias entre los motores (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite y MongoDB).
 
 El [Data Gateway](../index.md) publica un esquema en la red; su propia configuración está en un [archivo de configuración](../data-gateway/Configuration.md) aparte.

@@ -1,12 +1,11 @@
 # Data changes
 
 !!! note
-    The subscriptions (`subscribe`) and the dispatcher of the outbox are of the gateway on Node, not yet in Rust: the
-    gateway on Rust answers `501` to a subscription and ignores the `outbox` section with a warning (λORM still writes
-    the events of the outbox, and the [listeners](../schema/SchemaExample-Listener.md) work). See
-    [Not available yet](Comparison.md#not-yet).
+    The subscriptions (`subscribe`) and the delivery of the outbox are not available yet: the gateway answers `501` to
+    a subscription and ignores the `outbox` section with a warning (λORM still writes the events of the outbox, and the
+    [listeners](../schema/SchemaExample-Listener.md) work). This page describes how they are meant to work ([Not available yet](Comparison.md#not-yet)).
 
-**Since data-gateway 4.2.0.** Two ways to learn that the data changed, without asking every so often:
+Two ways to learn that the data changed, without asking every so often:
 
 - **[Subscriptions](#subscriptions):** a client connected to the gateway is told, while it is connected, of the writes
   of an entity, or gets the new result of a query when something it reads changes.

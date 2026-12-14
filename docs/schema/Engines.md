@@ -2,13 +2,33 @@
 
 This page lists the differences between the database engines supported by λORM. Read it when you choose an engine, move a model from one engine to another, or run the same model on several engines.
 
-The [Data Gateway](../index.md) runs the same queries and stage commands on PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB and SQLite (dialect `SQLjs`, in the process of the gateway). These are the dialects of data-gateway 9.7.0; other engines can't be a source yet.
-The same model gives the same results on every engine, except for the differences below.
-These differences are checked by the integration tests of λORM, which run the same tests on PostgreSQL 16, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free and MongoDB 7; SQLite is checked in the process.
+A source of a schema can be of any dialect of λORM: the [list](#dialects), grouped by kind, is below. The details of
+this page are of the engines that the integration tests of λORM check: PostgreSQL 16, MySQL 8.4, MariaDB 11.4,
+SQL Server 2022, Oracle 23 Free and MongoDB 7, and SQLite (dialect `SQLjs`, in the process of the gateway). The same
+model gives the same results on every engine, except for the differences below.
 
 The drivers are inside the gateway (the image `flaviorita/data-gateway`): an application installs nothing but a [client](../clients/index.md). The Oracle sources need Oracle's Instant Client, which the image has. MongoDB Atlas also gives `$vectorSearch`.
 
 A REST API can also be a source, with the dialect `Http`: see [A REST API as a source](HttpSource.md). And a gRPC API, with the dialect `Grpc`: see [A gRPC API as a source](GrpcSource.md).
+
+## Dialects {#dialects}
+
+The value of `dialect` of a [source](SchemaDefinition.md), by kind:
+
+| Kind | Dialects |
+| --- | --- |
+| Relational SQL (server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| Relational SQL in the cloud | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
+| Analytical / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
+| Embedded | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
+| Distributed columnar (CQL) | Cassandra, ScyllaDB |
+| Time series, with SQL | TimescaleDB, GreptimeDB, DolphinDB |
+| Time series, over HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
+| Documents, with the MongoDB protocol | MongoDB, FerretDB, CosmosDB (its MongoDB API) |
+| Documents, over HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
+| Key-value | Redis, Valkey, Etcd |
+| Text search | Elasticsearch, OpenSearch, Solr |
+| APIs | Http (REST), Grpc |
 
 ## Summary
 

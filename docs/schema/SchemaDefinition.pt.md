@@ -97,7 +97,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | MariaDB | PostgreSQL | Oracle | SqlServer | MongoDB | SQLjs | Http
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -735,7 +735,7 @@ e de [transformação](SchemaDefinition-Application.md#transformation-functions)
 | migrations    | O histórico das migrações no banco de dados, para o `dgw migrate`.    |
 | crossSource   | O limite de linhas de uma consulta cujos campos vêm de várias fontes.       |
 | observability | Logs, métricas e traces com OpenTelemetry (veja [Observabilidade](Observability.md)). |
-| queue         | Fila Kafka, do gateway de Node (ainda não no gateway em Rust). |
+| queue         | Fila Kafka (ainda não disponível). |
 
 Quando algumas delas são omitidas, o λORM as completa:
 
@@ -927,7 +927,7 @@ Uma fonte é um banco de dados (ou uma API REST ou gRPC) e sua conexão.
 | Chave        | Descrição                                                                | Obrigatória | Padrão            |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Nome da fonte.                                                           | sim      |                   |
-| dialect    | Dialeto: `MySQL`, `MariaDB`, `PostgreSQL`, `Oracle`, `SqlServer`, `MongoDB`, `SQLjs` (SQLite), `Http` (uma API REST) ou `Grpc` (uma API gRPC). | sim |  |
+| dialect    | Dialeto: um dos [dialetos do λORM](Engines.md#dialects), por tipo (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | sim |  |
 | mapping    | Nome do mapeamento usado pela fonte.                                     |          | o primeiro mapeamento |
 | connection | Conexão: um objeto, um texto JSON ou uma variável de ambiente que a contém. | sim   |                   |
 
@@ -1245,7 +1245,7 @@ infrastructure:
     maxAttempts: 10
 ```
 
-O λORM grava os eventos em `LambdaOrmOutbox`, na transação da escrita. O gateway em Rust ainda não os entrega: a sua seção `outbox` é ignorada com um aviso (o dispatcher era do gateway de Node); veja [Alterações dos dados e outbox](../usage/DataEvents.md).
+O λORM grava os eventos em `LambdaOrmOutbox`, na transação da escrita. O gateway ainda não os entrega: a sua seção `outbox` é ignorada com um aviso; veja [Alterações dos dados e outbox](../usage/DataEvents.md).
 
 ### Migrações {#migrations}
 
@@ -1272,7 +1272,7 @@ infrastructure:
 
 ### Queue {#queue}
 
-`infrastructure.queue` configura uma fila Kafka, com os seus consumidores e a função `queue.send(topic, messages)` das expressões. Ela é do gateway de Node (data-gateway-node, arquivado): **o gateway em Rust ainda não a tem**, e as suas execuções enfileiradas respondem `501`.
+`infrastructure.queue` configura uma fila Kafka, com os seus consumidores e a função `queue.send(topic, messages)` das expressões. Ela **ainda não está disponível**: as execuções enfileiradas respondem `501`.
 
 | Chave       | Descrição                                                                                    |
 |-----------|----------------------------------------------------------------------------------------------|

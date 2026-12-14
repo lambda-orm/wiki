@@ -70,7 +70,7 @@ What a schema can adjust:
 | `mcp.maxRows`, `mcp.tools` | row limit and tools of its MCP server | `mcp` |
 | `server.timeout`, `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes` | timeout, simultaneous operations, reads in streaming at once and response size | `server` |
 | `cache`, `outbox` (4.2.0) | the [cache](#cache) of its reads; where its [outbox](Changes.md#the-outbox) goes | `cache`, `outbox` |
-| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memory of its worker, whether its connections are checked at start, how many workers it has | `runtime` |
+| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memory of its worker, whether its connections are checked at start, how many workers it has | **not available yet**; `runtime` |
 
 The most specific always wins and **replaces** the others: schema → transport → global.
 
@@ -122,48 +122,9 @@ A variable used in `schemas[].env` that is not defined stays undefined: that sch
 
 ## Runtime
 
-```yaml
-runtime:
-  transports: shared        # every transport in one edge worker (thread and process: not in this version)
-  schemas: thread           # thread | process: one worker per schema (runtime.mode adjusts one schema)
-  workers: 1                # (8.2.0) workers of each schema, 1 to 64 (runtime.workers of a schema adjusts one)
-  maxMemoryMb: 512          # JavaScript heap of each worker; above it, only that worker is restarted
-  checkConnections: true    # at start each schema opens a connection of each source: a database down → error, retried
-  threadpoolSize: auto      # UV_THREADPOOL_SIZE; auto = max(4, 2 × schemas in thread mode), at most 64
-  heartbeat:
-    intervalMs: 5000
-    timeoutMs: 30000        # a worker that doesn't answer is ended and restarted
-  restart:
-    initialDelayMs: 1000    # first wait before retrying a fallen worker or a schema that didn't start
-    maxDelayMs: 300000      # the wait grows up to this
-  env: { isolate: true, passthrough: [] }
-```
-
-What each mode isolates:
-
-| | `thread` | `process` | another instance |
-| --- | --- | --- | --- |
-| CPU and event loop | yes | yes | yes |
-| JavaScript heap (`maxMemoryMb`) | yes | yes | yes |
-| A hung worker (heartbeat) | yes | yes | yes |
-| Environment variables | yes | yes | yes |
-| libuv thread pool (DNS, `fs`, native drivers) | shared (`threadpoolSize`) | yes | yes |
-| Native memory, container OOM | no | same container | yes |
-| A crash of native code | no: the whole process | yes | yes |
-
-`thread` suits development and small schemas; `runtime.mode: process` a critical schema in production (Oracle in thick
-mode uses native code); a separate instance, schemas of different teams or customers.
-
-**Several workers per schema (8.2.0).** With `runtime.workers: n` (or `orm.schemas[].runtime.workers` for one schema)
-a schema runs in `n` workers, all in its mode. The edge sends each request to the one with fewer in flight: a heavy
-query no longer holds back the light ones of the same schema, and the schema uses more than one core.
-
-- The first worker does what only one may do: the [outbox](Changes.md#the-outbox), the consumers of the queue, the
-  changes of the other replicas.
-- A write through one worker drops the [cached](#cache) results of the others; `/metrics` sums them.
-- The supervisor sees them as one: if one falls or hangs, all start again.
-- `maxMemoryMb` and the pools of the sources are **per worker**: `n` workers are `n` times the memory and the
-  connections. λORM's tasks `on: start` / `end` run in each.
+The section `runtime` is not available yet: the gateway warns about it and ignores it. The gateway is one process,
+written in Rust, that serves every schema; to keep schemas apart (different teams or customers, a critical schema),
+run them in separate instances.
 
 ## Complete example
 
@@ -250,7 +211,10 @@ transports:
 
 ## Observability (OpenTelemetry) {#observability}
 
-**Since data-gateway 4.1.0.** The section `observability` has the shape of
+**Not available yet**: the gateway warns about this section and ignores it (except `explore`).
+What follows describes how it is meant to work.
+
+The section `observability` has the shape of
 `infrastructure.observability` of a `lambdaORM.yaml` ([Observability](../schema/Observability.md)), and the standard
 `OTEL_*` variables override it. The gateway starts the OpenTelemetry SDK in every worker before λORM, so a request, its
 worker and the sentences of λORM are one trace.
@@ -289,7 +253,10 @@ Since 5.0.0 the observability can also be changed from the [administration](Admi
 
 ## The cache of the reads {#cache}
 
-**Since data-gateway 4.2.0.** A read repeated while nothing it reads changed doesn't go back to the database. It is off
+**Not available yet**: the gateway warns about this section and ignores it.
+What follows describes how it is meant to work.
+
+A read repeated while nothing it reads changed doesn't go back to the database. It is off
 until `cache.enabled: true` (globally or per schema): a client may see a result up to `ttl` old when another
 application writes in the database.
 
@@ -317,7 +284,10 @@ cache:                      # also orm.schemas[].cache
 
 ## Replicas together (Valkey) {#cluster}
 
-**Since data-gateway 4.3.0.** With a Valkey (or a Redis: the same protocol) shared by the replicas, each one tells the
+**Not available yet**: the gateway warns about this section and ignores it.
+What follows describes how it is meant to work.
+
+With a Valkey (or a Redis: the same protocol) shared by the replicas, each one tells the
 others of the writes made through it: the [cache](#cache) of every replica drops what they change, the
 [subscriptions](Changes.md#subscriptions) of every replica hear them, and the [outbox](Changes.md#the-outbox) is
 dispatched by one replica, which holds a lease (another takes it when it goes).
@@ -366,7 +336,10 @@ state:
 
 ## Files of properties {#files}
 
-**Since data-gateway 4.3.0.** A property can keep the key of a file in a storage (S3 — AWS, or another with its
+**Not available yet**: the gateway warns about this section and ignores it.
+What follows describes how it is meant to work.
+
+A property can keep the key of a file in a storage (S3 — AWS, or another with its
 `endpoint` — or Azure Blob): the gateway signs URLs of short life to upload it and to read it, and the bytes go
 straight between the client and the storage, never through the gateway. Globally or per schema:
 
@@ -405,32 +378,32 @@ to upload and read.
 | --- | --- | --- |
 | `orm.workspacePath` | — | the folder where schemas are discovered |
 | `orm.schemas[]` | `[]` | `path` (mandatory), `workspace` (defines a schema) and adjustments |
-| `orm.watch` | `true` | hot reload of the workspaces; `false`, or `{ enabled, intervalMs, debounceMs }` |
-| `orm.watch.intervalMs` / `debounceMs` | `5000` / `300` | the scan of the workspaces; how long changes are gathered |
+| `orm.watch` | `true` | **not available yet**; hot reload of the workspaces; `false`, or `{ enabled, intervalMs, debounceMs }` |
+| `orm.watch.intervalMs` / `debounceMs` | `5000` / `300` | **not available yet**; the scan of the workspaces; how long changes are gathered |
 | `admin.enabled` | — | **removed in 4.0.0** (warned about and ignored): the [administration](Admin.md) is on when `transports.management` has a port |
 | `admin.allowAnonymous` | `false` | with `authentication: none`, anyone administers (local development only) |
 | `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | how long a command may take; the largest file written |
-| `admin.model` | `update` | 8.1.0: the `model.ts` of each workspace (`src/node/domain`, the one of `lambdaorm build`) kept in step with its domain, written each time a version of the schema starts: `update` rewrites the one there, `create` also writes it when there is none, `off` never. The repositories are not touched |
-| `runtime.transports` | `shared` | every transport in one edge worker; `thread` and `process` are warned about and run as `shared` |
-| `runtime.schemas` | `thread` | `thread` / `process` |
-| `runtime.maxMemoryMb` | `512` | per worker |
-| `runtime.workers` | `1` | (8.2.0) workers of each schema, 1 to 64; also `orm.schemas[].runtime.workers` — [several workers](#runtime) |
-| `runtime.checkConnections` | `true` | a database down leaves the schema in `error`, retried, instead of failing in the first query |
-| `runtime.threadpoolSize` | `auto` | `max(4, 2 × schemas in thread mode)`, at most 64 |
-| `runtime.heartbeat.intervalMs` / `timeoutMs` | `5000` / `30000` | |
-| `runtime.restart.initialDelayMs` / `maxDelayMs` | `1000` / `300000` | growing wait between restarts |
-| `runtime.env.isolate` / `passthrough` | `true` / `[]` | |
+| `admin.model` | `update` | **not available yet**; 8.1.0: the `model.ts` of each workspace (`src/node/domain`, the one of `dgw build`) kept in step with its domain, written each time a version of the schema starts: `update` rewrites the one there, `create` also writes it when there is none, `off` never. The repositories are not touched |
+| `runtime.transports` | `shared` | **not available yet**; every transport in one edge worker; `thread` and `process` are warned about and run as `shared` |
+| `runtime.schemas` | `thread` | **not available yet**; `thread` / `process` |
+| `runtime.maxMemoryMb` | `512` | **not available yet**; per worker |
+| `runtime.workers` | `1` | **not available yet**; (8.2.0) workers of each schema, 1 to 64; also `orm.schemas[].runtime.workers` — [several workers](#runtime) |
+| `runtime.checkConnections` | `true` | **not available yet**; a database down leaves the schema in `error`, retried, instead of failing in the first query |
+| `runtime.threadpoolSize` | `auto` | **not available yet**; `max(4, 2 × schemas in thread mode)`, at most 64 |
+| `runtime.heartbeat.intervalMs` / `timeoutMs` | `5000` / `30000` | **not available yet** |
+| `runtime.restart.initialDelayMs` / `maxDelayMs` | `1000` / `300000` | **not available yet**; growing wait between restarts |
+| `runtime.env.isolate` / `passthrough` | `true` / `[]` | **not available yet** |
 | `server.timeout` | `120000` | per HTTP request, WebSocket message and MCP tool call; above it, `504` |
 | `server.maxConcurrent` | `64` | simultaneous operations per schema; above it `429`; `0` = no limit |
-| `server.maxStreams` | `0` | (8.3.0) reads in streaming open at once in each worker of a schema; above it `429 TooManyRequestsError` with `Retry-After` at once, counted in `data_gateway_throttled_total`; `0` = no limit. Each stream holds a connection of the pool while it lasts: set it below the `max` of the pool. Also per schema |
+| `server.maxStreams` | `0` | **not available yet**; (8.3.0) reads in streaming open at once in each worker of a schema; above it `429 TooManyRequestsError` with `Retry-After` at once, counted in `data_gateway_throttled_total`; `0` = no limit. Each stream holds a connection of the pool while it lasts: set it below the `max` of the pool. Also per schema |
 | `server.requestBodySize` | `14MB` | |
-| `server.maxResponseBytes` | `256MB` | above it, `413`; `0` = no limit. Since 8.2.0 checked while the result is serialized, row by row |
-| `server.compression.enabled` / `threshold` | `true` / `8KB` | (8.2.0) the answers of `http` and `management` from that size go compressed when the client sends `Accept-Encoding`: `br`, else `gzip`, at their fastest level |
-| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | (8.2.0) ms an idle connection stays open (longer than a balancer's); ms the headers of a request may take (more than `keepAliveTimeout`); for the servers of every transport |
+| `server.maxResponseBytes` | `256MB` | **not available yet**; above it, `413`; `0` = no limit. Since 8.2.0 checked while the result is serialized, row by row |
+| `server.compression.enabled` / `threshold` | `true` / `8KB` | **not available yet**; (8.2.0) the answers of `http` and `management` from that size go compressed when the client sends `Accept-Encoding`: `br`, else `gzip`, at their fastest level |
+| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | **not available yet**; (8.2.0) ms an idle connection stays open (longer than a balancer's); ms the headers of a request may take (more than `keepAliveTimeout`); for the servers of every transport |
 | `logger.adapter` / `logger.level` | `console` / `info` | `console` or `winston`; `error`, `warn`, `info`, `debug` |
-| `metrics.enabled` | `true` | |
-| `audit.enabled` | `true` | the audit of writes ([Security](Security.md#audit)) |
-| `audit.includeData` | `false` | `true` adds the parameters (`data`), which can have personal data |
+| `metrics.enabled` | `true` | **not available yet** |
+| `audit.enabled` | `true` | **not available yet**; the audit of writes ([Security](Security.md#audit)) |
+| `audit.includeData` | `false` | **not available yet**; `true` adds the parameters (`data`), which can have personal data |
 | `authentication` | `{ adapter: none }` | [Security](Security.md) |
 | `authentication.header` | `X-Api-Key` | the header of `type: apikey` |
 | `authentication.adapter: jwt` | — | (4.1.0) the tokens of an identity provider: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (6.0.0, default `roles`), `context` ([Security](Security.md#jwt)) |
@@ -439,27 +412,27 @@ to upload and read.
 | `authentication.methods` | — | (4.1.0) several authentications in order: `jwt` and `local` ([Security](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | (4.1.0) the role of λORM (`view.role`) of a caller without roles (`adapter: none`) |
 | `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` of a [named query](Rest.md#named-queries), by its name `[namespace.]name` (8.0.0) |
-| `cluster.valkey.url` / `prefix` | — / `data-gateway` | (4.3.0) the Valkey of the [replicas](#cluster) |
-| `files.storages.<name>` | — | (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
-| `files.properties.<Entity.property>` | — | (4.3.0) the storage of its files |
+| `cluster.valkey.url` / `prefix` | — / `data-gateway` | **not available yet**; (4.3.0) the Valkey of the [replicas](#cluster) |
+| `files.storages.<name>` | — | **not available yet**; (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
+| `files.properties.<Entity.property>` | — | **not available yet**; (4.3.0) the storage of its files |
 | `authorization.roles.<name>` | — | (6.0.0) a role of the administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [roles](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | (6.0.0) by `view.role` or by view: `stages` (`'*'` every one), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [roles of a schema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | (6.0.0) `query`, `ttl` (`60`): a key of the context the client chooses, checked — [the context](Security.md#context) |
 | `orm.schemas[].stage` | — | (4.4.0) the stage of a role without `stages` |
 | `state.source` | the SQLite of the volume | (4.4.0) `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) and `connection` — [the state](#state) |
-| `state.refresh` / `required` | `30s` / `false` | (4.4.0) how often the users and roles are read again; whether the gateway starts without its database |
-| `state.mapping.<Entity>` | `dg_…` | (5.0.0) `table`, `columns`: the tables of the system schema in a database |
+| `state.refresh` / `required` | `30s` / `false` | **not available yet**; (4.4.0) how often the users and roles are read again; whether the gateway starts without its database |
+| `state.mapping.<Entity>` | `dg_…` | **not available yet**; (5.0.0) `table`, `columns`: the tables of the system schema in a database |
 | `observability.explore` | — | (5.0.0) `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [where it is seen](#observability) |
-| `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | (4.3.0) `writes`: every write by MCP [waits for a person](Security.md#approvals); also per schema |
-| `orm.schemas[].authorization.roles.<view.role>.approval` | — | (4.3.0) `writes`: the writes of that role wait, on every transport (since 6.0.0 in the role of a schema) |
-| `cache.enabled` | `false` | (4.2.0) the [cache of the reads](#cache); also per schema |
-| `cache.ttl` / `maxEntries` / `maxRowBytes` | `60s` / `10000` / `1MB` | (4.2.0) |
-| `cache.entities.<entity>` | — | (4.2.0) `{ ttl }` or `{ enabled: false }` for what reads it |
-| `outbox.destinations[]` | `[]` | (4.2.0) where the [outbox](Changes.md#the-outbox) goes: `type: webhook` (`url`, `secret`, `timeout`, `entities`) or `type: kafka` (`topic`, `entities`); also per schema |
-| `outbox.interval` / `batch` | `1s` / `100` | (4.2.0) how often it looks for pending events; how many per round |
-| `outbox.dispatch` | `true` | (4.2.0) this replica dispatches; `false` (or `DATA_GATEWAY_OUTBOX_DISPATCH=false`) in all replicas but one |
+| `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | **not available yet**; (4.3.0) `writes`: every write by MCP [waits for a person](Security.md#approvals); also per schema |
+| `orm.schemas[].authorization.roles.<view.role>.approval` | — | **not available yet**; (4.3.0) `writes`: the writes of that role wait, on every transport (since 6.0.0 in the role of a schema) |
+| `cache.enabled` | `false` | **not available yet**; (4.2.0) the [cache of the reads](#cache); also per schema |
+| `cache.ttl` / `maxEntries` / `maxRowBytes` | `60s` / `10000` / `1MB` | **not available yet**; (4.2.0) |
+| `cache.entities.<entity>` | — | **not available yet**; (4.2.0) `{ ttl }` or `{ enabled: false }` for what reads it |
+| `outbox.destinations[]` | `[]` | **not available yet**; (4.2.0) where the [outbox](Changes.md#the-outbox) goes: `type: webhook` (`url`, `secret`, `timeout`, `entities`) or `type: kafka` (`topic`, `entities`); also per schema |
+| `outbox.interval` / `batch` | `1s` / `100` | **not available yet**; (4.2.0) how often it looks for pending events; how many per round |
+| `outbox.dispatch` | `true` | **not available yet**; (4.2.0) this replica dispatches; `false` (or `DATA_GATEWAY_OUTBOX_DISPATCH=false`) in all replicas but one |
 | `transports.<t>.authentication` | `authentication` | replaces the global one for that transport |
-| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | `http` and `mcpHttp`, per address of the client; `max: 0` turns it off. Before 8.2.0 `max` was `30` |
+| `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | **not available yet**; `http` and `mcpHttp`, per address of the client; `max: 0` turns it off. Before 8.2.0 `max` was `30` |
 | `scripts.enabled` | `false` | `POST /script` and its tool and method |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | a request can ask for less, never more |
 | `mcp.name` | `data-gateway` | the name of the MCP servers; each one adds its route |
@@ -467,7 +440,7 @@ to upload and read.
 | `mcp.pageSize` | `50` | page of `tools/list` and `resources/list` |
 | `mcp.maxRows` | `500` | rows of `orm_execute` / `orm_execute_script`; `0` = no limit. Since 8.2.0 `orm_execute` reads at most `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | (4.1.0) `false`: an agent only with the [named queries](Mcp.md#named-queries); also per schema |
-| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | (8.2.0) addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the balancer, so the rate limit goes by the address of each client |
+| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **not available yet**; (8.2.0) addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the balancer, so the rate limit goes by the address of each client |
 | `transports.<t>.port` | **none** | without a port, the transport is not exposed |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | a prefix before the schema's route (`/data-gateway`), behind an ingress with a path |
@@ -478,8 +451,8 @@ to upload and read.
 | `transports.management.sessions.idleTimeout` / `maxLifetime` | `30m` / `12h` | when a [session](Transports.md#sessions) ends: without requests, and after the login; `30s`, `30m`, `12h`, `7d` or milliseconds |
 | `transports.management.sessions.maxPerCredential` | `0` | sessions at a time per user; `0` = no limit; over it, a login closes the oldest |
 | `transports.management.sessions.store` | `auto` | `auto`: `<orm.workspacePath>/.data-gateway/state.sqlite` (shared by the replicas); `memory`: this replica only |
-| `transports.management.trustedProxies` | `[]` | addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the IDE, so the address of the browser is seen |
-| `transports.mcpHttp.legacySse` | `true` | besides Streamable HTTP, the older HTTP+SSE for older clients |
+| `transports.management.trustedProxies` | `[]` | **not available yet**; addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the IDE, so the address of the browser is seen |
+| `transports.mcpHttp.legacySse` | `true` | **not available yet**; besides Streamable HTTP, the older HTTP+SSE for older clients |
 | `transports.mcpHttp.stateful` | `false` | stateless Streamable HTTP: any replica answers any request |
 | `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` and `/asyncapi.json` of `webSocket` and `mcpWebSocket` |
-| `observability` | — | OpenTelemetry, [above](#observability); since 4.1.0 |
+| `observability` | — | **not available yet**; OpenTelemetry, [above](#observability); since 4.1.0 |

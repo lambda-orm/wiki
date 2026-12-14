@@ -51,7 +51,7 @@ Das unterscheidet es von anderen ORMs und Abfragesprachen:
 | **Die Sprache** | JavaScript-Lambdas, wie bei einem Array | SQL in Zeichenketten, ein eigener Query Builder (`.where('price', '>', 20)`) oder eine DSL (GraphQL, JPQL, HQL) |
 | **Was eine Abfrage benennt** | die Domäne: `p.category.name`, `p.details` | Tabellen, Spalten und Joins oder die Namen einer bestimmten Datenbank |
 | **Beziehungen** | mit einem Punkt verfolgt (`p.category.name`): λORM schreibt die Joins oder die Abfragen pro Quelle | Joins von Hand geschrieben oder eine API, um sie zu laden |
-| **Wo sie läuft** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, REST-APIs, mehrere gleichzeitig | meist eine einzige Familie von Engines |
+| **Wo sie läuft** | jeder [Dialekt von λORM](../schema/Engines.md#dialects) (relationales SQL, auch in der Cloud, analytisch, eingebettet, CQL, Zeitreihen, Dokumente, Key-Value, Textsuche, REST- und gRPC-APIs), mehrere gleichzeitig | meist eine einzige Familie von Engines |
 | **Wo Sie sie schreiben** | TypeScript-Code, eine Zeichenkette, die CLI, REST, WebSocket, MCP, die IDE: derselbe Text | für jeden Weg eine andere Form |
 
 ### Transparent in TypeScript und JavaScript {#transparent-in-typescript-and-javascript}

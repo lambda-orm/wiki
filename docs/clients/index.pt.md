@@ -1,10 +1,13 @@
 # Clientes
 
-Um Data Gateway é HTTP, WebSocket e MCP comuns: qualquer linguagem pode chamá-lo. Seus clientes dão a mesma API em
-cada linguagem: [`dgw`](cli/index.md), sua linha de comando, e os clientes de [Node.js](node/index.md), [Java](java/index.md) (também
-para Kotlin, e seus provedores de JPA), [C#](csharp/index.md), [Python](python/index.md), [Go](go/index.md) e [Rust](rust/index.md). Eles
-ocupam o lugar da biblioteca Node `@lambdaorm/lib`, do seu cliente `@lambdaorm/client` e da sua linha de comando
-`lambdaorm`, que estão obsoletos.
+Um Data Gateway é HTTP, WebSocket e MCP comuns: qualquer linguagem pode chamá-lo. As formas de consumi-lo:
+
+- **Bibliotecas cliente**, a mesma API em cada linguagem: [Node.js](node/index.md), [Java](java/index.md) (também
+  para Kotlin, e seus provedores de JPA), [Python](python/index.md), [Go](go/index.md), [C#](csharp/index.md) e
+  [Rust](rust/index.md).
+- **Linha de comando**: [`dgw`](cli/index.md), para terminais, scripts e pipelines.
+- **HTTP (REST)**: qualquer linguagem, com o documento OpenAPI do gateway ([API REST](../data-gateway/Rest.md)).
+- **MCP**: agentes de IA ([MCP](../data-gateway/Mcp.md)).
 
 | Cliente | Pacote | Instalação | Versão | Página | Labs |
 | --- | --- | --- | --- | --- | --- |
@@ -51,14 +54,14 @@ As mesmas operações, com os nomes de cada linguagem, e os mesmos resultados:
 | `http://host:8080/northwind`, `https://…` | REST |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP |
-| `mcp+sse://…`, `mcp+ws://…` | MCP HTTP+SSE e MCP sobre WebSocket: do gateway Node, não servidos pelo gateway em Rust |
+| `mcp+sse://…`, `mcp+ws://…` | MCP HTTP+SSE e MCP sobre WebSocket: ainda não disponíveis |
 
 O caminho depois da porta é a **rota do schema** (`iot/v1` em um gateway com vários, `/` quando ele serve um na sua
 raiz). A URL pode levar `?timeout=<ms>` e `?stage=<stage>`; uma credencial nela é um erro. Os exemplos destas páginas
 usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md): REST na 8080, MCP na 8081, WebSocket na 8083,
 e as chaves `reader-demo-key` (lê) e `backend-demo-key` (também escreve).
 
-O que o gateway em Rust (9.x) ainda não faz responde 501, e os clientes o dão como um erro: as assinaturas das
+O que o gateway ainda não faz responde 501, e os clientes o dão como um erro: as assinaturas das
 mudanças dos dados (`subscribe`) e as notificações (`on`, `listen`), as consultas enfileiradas (`executeQueued`), as
 aprovações e os arquivos.
 
@@ -87,7 +90,7 @@ com que o usuário trabalha), `context` (só as [chaves que o schema deixa o cli
 | **schemas** | os schemas do gateway e seu estado, em uma conexão à sua raiz (`http://localhost:8080`, sem a rota de um schema) | REST, WebSocket |
 | **typings** | as declarações TypeScript do domínio do schema, como texto | todos (WebSocket e MCP com um gateway ≥ 9.6) |
 | **whoami** | a credencial, seus papéis e suas permissões | todos (WebSocket e MCP com um gateway ≥ 9.6) |
-| **files** | as propriedades que guardam arquivos, e URLs assinadas para enviá-los e lê-los | REST, WebSocket do gateway Node (501 no gateway em Rust) |
+| **files** | as propriedades que guardam arquivos, e URLs assinadas para enviá-los e lê-los | REST, WebSocket (ainda não disponível: 501) |
 
 | Cliente | ping | schemas | typings |
 | --- | --- | --- | --- |

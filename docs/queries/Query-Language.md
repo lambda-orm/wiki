@@ -50,7 +50,7 @@ apart from other ORMs and query languages:
 | **The language** | JavaScript lambdas, as with an array | SQL in strings, a query builder of its own (`.where('price', '>', 20)`), or a DSL (GraphQL, JPQL, HQL) |
 | **What a query names** | the domain: `p.category.name`, `p.details` | tables, columns and joins, or the names of one database |
 | **Relations** | followed with a dot (`p.category.name`): λORM writes the joins, or the queries per source | joins written by hand, or an API to load them |
-| **Where it runs** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, REST APIs, several at once | usually one family of engines |
+| **Where it runs** | every [dialect of λORM](../schema/Engines.md#dialects) (relational SQL, in the cloud too, analytical, embedded, CQL, time series, documents, key-value, text search, REST and gRPC APIs), several at once | usually one family of engines |
 | **Where you write it** | TypeScript code, a string, the CLI, REST, WebSocket, MCP, the IDE: the same text | a different form for each |
 
 ### Transparent in TypeScript and JavaScript
