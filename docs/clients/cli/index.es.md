@@ -1,13 +1,14 @@
 # Línea de comandos: dgw {#dgw}
 
 `dgw` (0.6.0) es la línea de comandos del Data Gateway: las consultas de λORM y las operaciones de un gateway desde una
-terminal, un script o un pipeline, y el trabajo sobre un schema que hacía el viejo CLI `lambdaorm` (push, pull,
-import, export, build…), ahora ejecutado por el gateway. Es un único binario estático para Linux, macOS y Windows, sin
-nada que instalar junto a él. Está construido sobre el [cliente de Go](../go/index.md): los mismos transportes, operaciones y
-códigos de error, y pasa la misma suite de conformidad, cada operación ejecutada como su comando.
+terminal, un script o un pipeline, y el trabajo sobre un schema (push, pull, import,
+export, build…), ejecutado por el gateway. Es un único binario estático para Linux, macOS y Windows, sin
+nada que instalar junto a él. Está construido sobre el [cliente de Go](../go/index.md): los mismos
+transportes, operaciones y códigos de error, y pasa la misma suite de conformidad, cada operación ejecutada como su
+comando.
 
 ```sh
-export DATA_GATEWAY_URL=http://localhost:8080/
+export DATA_GATEWAY_URL=http://localhost:8080/northwind
 export DATA_GATEWAY_API_KEY=reader-demo-key
 
 dgw execute 'Products.filter(p => p.price > min).map(p => [p.name, p.price]).sort(p => desc(p.price))' --var min=50 -o table
@@ -17,41 +18,28 @@ Thüringer Rostbratwurst  123.79
 …
 ```
 
-## Reemplaza al CLI lambdaorm {#lambdaorm}
-
-El comando `lambdaorm` (`@lambdaorm/cli`) ejecutaba λORM en Node sobre un workspace local. Está obsoleto: el schema lo
-sirve el Data Gateway, y `dgw` le pregunta al gateway, por la red y con la credencial de un usuario. Los comandos que
-cambian un stage se ejecutan en el gateway como jobs, con una vista previa primero.
-
-| `lambdaorm` | `dgw` |
+| Página | |
 | --- | --- |
-| `lambdaorm init` | `dgw schema create <route> [--dialect … --connection-var …]` |
-| `lambdaorm version` | `dgw version` |
-| `lambdaorm schema` | `dgw schema get\|domain\|entities\|mappings\|stages\|views…`; el `lambdaORM.yaml`: `dgw schema file get\|put\|validate` |
-| `lambdaorm build -l <language>` | `dgw build -l node\|java\|kotlin\|csharp\|python\|go\|rust --out <folder>` |
-| `lambdaorm push` | `dgw push [--allow-destructive]` |
-| `lambdaorm pull` | `dgw pull [--keep]` |
-| `lambdaorm fetch` | `dgw fetch` (sale con 1 cuando las bases de datos y el schema difieren) |
-| `lambdaorm read` | `dgw read [--source …]` |
-| `lambdaorm introspect` | `dgw introspect -d @data.json -n <entity>` |
-| `lambdaorm incorporate` | `dgw incorporate -d @data.json -n <entity>` |
-| `lambdaorm drop` | `dgw drop --confirm <stage>` |
-| `lambdaorm import` | `dgw import -d @data.json` |
-| `lambdaorm export` | `dgw export [--save]` |
-| `lambdaorm migrate` | `dgw migrate --list\|--to <version>` |
-| `lambdaorm seed` | `dgw seed` |
-| `lambdaorm test` | `dgw test [-f <functions>]` |
-| `lambdaorm execute` | `dgw execute <query>` (`x`) |
-| `lambdaorm script` | `dgw script <script>` |
-| `lambdaorm plan`, `metadata`, `parameters`, `model`, `constraints` | `dgw plan`, `metadata`, `parameters`, `model`, `constraints` |
-| `-w <workspace>`, `-s <stage>`, `-e <envfile>` | la ruta del schema en la URL (`--url`, `--schema`), `--stage`, las variables del workspace (`dgw schema variables set`) |
+| Resumen (esta página) | instalación, versiones, la conexión, los flags globales, perfiles, sesiones |
+| [Comandos de datos](Data.md) | `execute`, `stream`, `query`, `script`, `plan`, `metadata`…, el schema tal como lo cargó el gateway, `stage exists\|export\|import`, el gateway |
+| [Schema y stages](Schema.md) | los workspaces, el `lambdaORM.yaml` y sus variables, y los comandos de λORM sobre un stage: `push`, `pull`, `fetch`, `read`, `drop`, `import`, `export`, `introspect`, `incorporate`, `migrate`, `seed`, `test`, `jobs` |
+| [Build](Build.md) | `dgw build`: el código del dominio para cada cliente |
+| [Scripting](Scripting.md) | formatos de salida, errores y códigos de salida, pipelines y CI, viniendo del comando `lambdaorm` |
+| [Labs](Labs.md) | los 13 labs de dgw |
+
+## Cómo funciona {#how}
+
+El Data Gateway, escrito en Rust como λORM, su motor, sirve los schemas, y `dgw` le pregunta por la red con la
+credencial de un usuario. Las consultas van al puerto de datos; los comandos que cambian un stage se ejecutan en el
+gateway como jobs, con una vista previa primero. Viniendo del comando `lambdaorm`: [Scripting](Scripting.md#lambdaorm).
 
 ## Instalación {#install}
 
 | Cómo | |
 | --- | --- |
 | Un binario | Linux, macOS y Windows, amd64 y arm64: [Descargas](../../Downloads.md#dgw), o los releases `packages/cli/v<version>` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, con `checksums.txt`) |
-| Go ≥ 1.22 | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` (queda en `$(go env GOPATH)/bin`) |
+| Go ≥ 1.22 | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` (queda en `$(go env GOPATH)/bin`: agrégalo al `PATH`) |
+| Desde el código | `cd packages/cli && go build -o dgw ./cmd/dgw` en un checkout de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway) |
 
 ```sh
 tar -xzf dgw_0.6.0_linux_amd64.tar.gz
@@ -59,202 +47,212 @@ sudo install dgw_0.6.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
-Los binarios aún no están firmados: macOS dice que no puede verificar al desarrollador
-(`xattr -d com.apple.quarantine dgw`), y Windows SmartScreen puede advertir. Autocompletado del shell:
-`dgw completion bash|zsh|fish|powershell --help`.
+```sh
+go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest
+export PATH="$PATH:$(go env GOPATH)/bin"
+dgw --version
+```
+
+Los binarios todavía no están firmados: macOS dice que no puede verificar al desarrollador
+(`xattr -d com.apple.quarantine dgw`), y Windows SmartScreen puede advertir.
+
+Autocompletado del shell (los comandos, los flags, los perfiles y los formatos): `dgw completion
+bash|zsh|fish|powershell --help` dice cómo cargarlo en cada shell.
+
+```sh
+source <(dgw completion bash)                # this shell
+dgw completion zsh > "${fpath[1]}/_dgw"      # every zsh
+```
+
+### Versiones {#versions}
+
+| dgw | Gateway | Qué trajo |
+| --- | --- | --- |
+| 0.6.0 | ≥ 9.6 | `build -l python`, `build -l rust`; un usuario y su contraseña (`DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD`) |
+| 0.5.0 | ≥ 9.3 | `build -l go\|csharp\|java\|kotlin`, `--namespace`, `--jpa` |
+| 0.4.1 | ≥ 9.1 | los comandos de un stage dicen en palabras lo que hicieron |
+| 0.4.0 | ≥ 9.1 | sesiones de management (`login`, `logout`, `session`), los workspaces (`schema create\|file\|set…`), los comandos de un stage, `build`, `read` |
+| 0.3.0 | | el módulo pasó a `github.com/lambda-orm/data-gateway/packages/cli` |
+| 0.2.0 | ≥ 8.2 | `dgw stream` |
+| 0.1.0 | | la primera: las consultas, el schema, los perfiles, los cinco transportes |
+
+`dgw version` da las versiones de dgw, de su cliente de Go y del gateway; `--client` solo las dos primeras, sin
+conectarse.
+
+```sh
+dgw version
+{
+  "dgw": "0.6.0",
+  "client": "0.10.0",
+  "gateway": "9.7.0"
+}
+```
 
 ## La conexión {#connection}
 
-Un gateway tiene dos puertos: los datos (`http`, `webSocket`, `mcpHttp`: las consultas) y `management` (las sesiones y
-la administración: los workspaces y los comandos de un stage).
+Un gateway tiene dos clases de puertos: los datos (`http`, `webSocket`, `mcpHttp`: las consultas y el schema tal como
+se cargó) y `management` (las sesiones y la administración: los workspaces, los comandos de un stage, el código).
+`dgw` necesita la URL del primero para los [comandos de datos](Data.md), y la URL del segundo para
+[Schema y stages](Schema.md) y [Build](Build.md). Los puertos de un gateway: [Transportes](../../data-gateway/Transports.md).
+
+### La URL de los datos {#url}
+
+`--url` (`-u`) o `DATA_GATEWAY_URL` es la URL de un schema: su esquema elige el transporte, su path nombra el schema.
+
+| Esquema | Transporte |
+| --- | --- |
+| `http://`, `https://` | REST |
+| `ws://`, `wss://` | JSON-RPC sobre WebSocket |
+| `mcp+http://`, `mcp+https://` | MCP Streamable HTTP |
+| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE (el antiguo) |
+| `mcp+ws://`, `mcp+wss://` | MCP sobre WebSocket |
+
+```sh
+dgw schema entities --url http://localhost:8080/northwind       # REST
+dgw schema entities --url ws://localhost:8083/northwind         # WebSocket
+dgw schema entities --url mcp+http://localhost:8081/northwind   # MCP
+dgw schemas --url http://localhost:8080 -o table                # the root of the gateway: its schemas
+```
+
+Sin el schema en el path (`http://host:8080`), la URL es la raíz del gateway: ahí funcionan `schemas`, `version`,
+`health` y `ping`. Algunas operaciones no están en todos los transportes: `schemas`, `queries`, `schema typings` y
+`stream` necesitan REST o WebSocket, y en otro fallan con el código `unsupported`. Por MCP, una lista más larga que
+`mcp.maxRows` es un error (`truncated`), salvo que `--truncated` pida las filas cortadas.
+
+### Credenciales {#credentials}
 
 | Flag | Entorno | |
 | --- | --- | --- |
-| `--url`, `-u` | `DATA_GATEWAY_URL` | la URL del schema: `http(s)://` REST, `ws(s)://` WebSocket, `mcp+http(s)://` MCP. Sin el schema (`http://host:8080`), la raíz del gateway (`schemas`) |
-| `--api-key` | `DATA_GATEWAY_API_KEY` | enviada como `X-Api-Key` |
-| `--token` | `DATA_GATEWAY_TOKEN` | enviado como `Authorization: Bearer` |
-| | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | un usuario y su contraseña, como `Authorization: Basic` (la contraseña solo desde el entorno) |
-| `--admin-url` | `DATA_GATEWAY_ADMIN_URL` | la URL de `management` |
-| `--schema` | `DATA_GATEWAY_SCHEMA` | el schema de los comandos de management (por defecto, el path de `--url`) |
-| `--profile`, `-p` | `DGW_PROFILE` | un gateway conocido por un nombre (abajo) |
-| `--stage`, `--timeout`, `--header "Name: value"` | | el stage, cuánto puede tardar una operación (30s), otra cabecera |
-| `--output`, `-o` | `DGW_OUTPUT` | `json` (por defecto), `yaml`, `table`, `ndjson` o `raw` |
+| `--api-key` | `DATA_GATEWAY_API_KEY` | enviada como `X-Api-Key` (otro header con `--api-key-header`) |
+| `--token` | `DATA_GATEWAY_TOKEN` | enviado como `Authorization: Bearer` (un JWT del gateway o de un proveedor de identidad) |
+| | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | un usuario del gateway y su contraseña, enviados como `Authorization: Basic`; la contraseña solo desde el entorno, nunca desde un perfil; un token va antes que ellos |
+| `--session` | `DATA_GATEWAY_SESSION` | el token de una sesión de management ya abierta ([abajo](#sessions)) |
 
-Una credencial nunca es parte de la URL. Un flag queda en el historial del shell, así que es mejor el entorno: en un
-pipeline, los secretos del CI como `DATA_GATEWAY_API_KEY` o `DATA_GATEWAY_TOKEN`.
+Una credencial nunca es parte de la URL: `?apiKey=` o `user:pass@` es un error. Un flag queda en el historial del
+shell, así que conviene el entorno: en un pipeline, los secretos del CI como `DATA_GATEWAY_API_KEY` o
+`DATA_GATEWAY_TOKEN`. Qué es cada credencial en el gateway: [Seguridad](../../data-gateway/Security.md#authentication).
 
-### Perfiles y sesiones {#profiles}
+### Flags globales {#flags}
+
+Todos los comandos los aceptan:
+
+| Flag | Entorno | |
+| --- | --- | --- |
+| `--url`, `-u` | `DATA_GATEWAY_URL` | la URL del schema, o de la raíz del gateway |
+| `--admin-url` | `DATA_GATEWAY_ADMIN_URL` | la URL de `management` (sesiones, administración) |
+| `--schema` | `DATA_GATEWAY_SCHEMA` | la ruta del schema de un comando de management; por defecto, el path de `--url` |
+| `--session` | `DATA_GATEWAY_SESSION` | el token de una sesión de management |
+| `--api-key`, `--api-key-header` | `DATA_GATEWAY_API_KEY` | la API key, y su header (por defecto `X-Api-Key`) |
+| `--token` | `DATA_GATEWAY_TOKEN` | el token, como `Authorization: Bearer` |
+| `--profile`, `-p` | `DGW_PROFILE` | un gateway conocido por un nombre ([abajo](#profiles)) |
+| `--config` | `DGW_CONFIG` | el archivo de los perfiles |
+| `--stage` | | el stage de las consultas, o del comando de un stage (por defecto, el stage `default` del schema) |
+| `--output`, `-o` | `DGW_OUTPUT` | `json` (por defecto), `yaml`, `table`, `ndjson` o `raw` ([Scripting](Scripting.md#output)) |
+| `--timeout` | | cuánto puede tardar una operación (por defecto `30s`; `2m`, `500ms`…) |
+| `--header`, `-H` | | otro header de las peticiones, `"Name: value"` (repetible) |
+| `--truncated` | | MCP: las filas de una lista cortadas en `mcp.maxRows` en lugar de fallar |
+| `--compact` | | JSON en una línea |
+| `--help`, `-h`; `--version` | | la ayuda de un comando, con sus flags y ejemplos; la versión de dgw |
+
+Cada valor viene de la primera fuente que lo tiene: los flags, luego el perfil elegido con `--profile` o
+`DGW_PROFILE`, luego el entorno, luego el perfil actual. Un perfil elegido por nombre gana sobre el entorno; el entorno
+gana sobre el perfil actual.
+
+## Perfiles {#profiles}
 
 Un perfil nombra un gateway: sus URLs y los **nombres** de las variables que tienen sus credenciales, nunca las
-credenciales. Se guardan en `~/.config/dgw/config.yaml` (`DGW_CONFIG` o `--config` para otro archivo). Cada ajuste
-viene de la primera fuente que lo tiene: los flags, el perfil elegido con `--profile` o `DGW_PROFILE`, el entorno, el
-perfil actual.
+credenciales mismas. Se guardan en `config.yaml`, en la carpeta de configuración del usuario (`~/.config/dgw` en
+Linux, `~/Library/Application Support/dgw` en macOS, `%AppData%\dgw` en Windows), legible solo por su usuario;
+`DGW_CONFIG` o `--config` eligen otro archivo.
+
+```sh
+dgw profile set local --url http://localhost:8080/northwind --api-key-env NORTHWIND_KEY
+dgw profile set prod  --url https://api.example.com/data/northwind --admin-url https://admin.example.com \
+  --token-env PROD_TOKEN --output table --timeout 1m
+dgw profile use local          # the current one
+dgw profile list -o table      # the current one marked
+dgw profile show prod
+dgw -p prod schema entities    # another one, for one command
+dgw profile remove prod        # (rm)
+```
+
+| `dgw profile set <name>` | En el archivo | |
+| --- | --- | --- |
+| `--url` | `url` | la URL del schema, o de la raíz del gateway (obligatoria) |
+| `--admin-url` | `adminUrl` | la URL de management |
+| `--user` | `user` | el usuario de `dgw login`, y de `DATA_GATEWAY_PASSWORD` |
+| `--api-key-env` | `apiKeyEnv` | la variable del entorno que tiene la API key |
+| `--api-key-header` | `apiKeyHeader` | el header de la API key, cuando no es `X-Api-Key` |
+| `--token-env` | `tokenEnv` | la variable del entorno que tiene el token |
+| `--stage` | `stage` | el stage de las consultas |
+| `--timeout` | `timeout` | cuánto puede tardar una operación (`30s`, `2m`) |
+| `--output` | `output` | el formato de los resultados |
+
+`set` cambia solo los flags dados; el primer perfil creado queda como el actual. Cuando la variable de
+`--api-key-env` está vacía al ejecutar un comando, dgw avisa.
+
+```yaml
+# ~/.config/dgw/config.yaml
+current: lab
+profiles:
+  lab:
+    url: http://localhost:9291/lab
+    adminUrl: http://localhost:9292
+    apiKeyEnv: LAB_API_KEY
+```
+
+## Sesiones de management {#sessions}
+
+Los comandos de management (los workspaces, los comandos de un stage, `build`, `read`, `jobs`) van a `--admin-url` con
+una sesión del gateway. `dgw login` abre una y guarda solo su token, en `sessions.yaml` junto a los perfiles (legible
+solo por su usuario; `DGW_SESSIONS` para otro archivo), por la URL de management. La sesión es del gateway: la guarda
+en su estado, el IDE la lista y puede revocarla, y expira (`sessions.idleTimeout`, `maxLifetime` del gateway):
+entonces `dgw login` de nuevo. Una sesión que el gateway dice terminada se olvida.
 
 ```sh
 dgw profile set lab --url http://localhost:9291/lab --admin-url http://localhost:9292 --api-key-env LAB_API_KEY
-dgw profile use lab       # the current one
-dgw login                 # a session of management: only its token is kept (sessions.yaml, 0600)
-dgw whoami                # the credential, its roles, stages and actions
+dgw profile use lab
+dgw login                 # with the API key of the profile
+dgw whoami                # the credential, its roles and, by schema, its roles, stages and actions
+dgw session current
 dgw logout
 ```
 
-`dgw login` toma la credencial del perfil, o `--user` (su contraseña pedida sin eco, o `--password-stdin`),
-`--api-key-env`, `--token-env`. En un pipeline sin sesión, la API key o el token abre una para el comando y la cierra
-al terminar. `dgw session current|list|revoke` muestran y terminan sesiones.
-
-## Comandos {#commands}
-
-### Datos {#data-commands}
-
 | Comando | |
 | --- | --- |
-| `execute <query>` (`exec`, `x`) | ejecuta una consulta de λORM: sus filas, o lo que responde una escritura |
-| `stream <query>` (`st`) | lee una consulta en streaming, sus filas a medida que el gateway las lee ([abajo](#stream)) |
-| `query <name>` (`q`), `queries` | una consulta con nombre (`Northwind.customersOf`); las que la credencial puede usar |
-| `script <script>` | un script de λORM en una transacción (`scripts.enabled`) |
-| `plan`, `metadata`, `model`, `parameters`, `constraints <query>` | lo que una consulta ejecutaría, leería, devolvería, necesitaría y comprobaría, sin ejecutarla |
-| `schema get\|version\|domain\|views`, `schema entities\|enums\|sources\|stages [name]`, `schema mappings [mapping [entity]]` | el schema tal como lo cargó el gateway |
-| `schema search <text>`, `schema describe <entity>…`, `schema typings` | nombres que contienen un texto; algunas entidades, dos líneas cada una; las declaraciones de TypeScript |
-| `stage exists\|export\|import <stage>` | los datos de un stage por el puerto de datos (`exists` sale con 1 cuando el stage no existe) |
-| `version [--client]`, `health`, `ping`, `schemas`, `whoami` | el gateway |
-| `profile list\|show\|set\|use\|remove`, `completion` | la configuración |
-
-`queued`, `approval`, `subscribe`, `listen` y `files` son comandos del gateway de Node: el gateway en Rust los
-responde con 501 (aún no): la cola de `execute`, las aprobaciones, las suscripciones (SSE) y los archivos.
-
-### Management {#management}
-
-Con una sesión (`dgw login`) o una credencial, en el puerto `management`:
-
-| Comando | |
-| --- | --- |
-| `schema list`, `schema create <route>`, `schema delete <route> --confirm <route>` | los workspaces del gateway |
-| `schema file get\|put\|validate` | el `lambdaORM.yaml`, entero (`put` con la versión del último `get`; un conflicto muestra el diff) |
-| `schema set\|add\|remove\|rename <at> …`, `schema references <at>` | un elemento del `lambdaORM.yaml` por su path, y lo que lo usa |
-| `schema variables [set NAME[=value]…] [remove NAME…]` | las variables del workspace (nunca se muestra un valor) |
-| `push`, `pull`, `fetch`, `read`, `drop`, `import`, `export`, `introspect`, `incorporate`, `migrate`, `seed`, `test`, `jobs [id]` | los comandos de λORM sobre un stage, ejecutados por el gateway como jobs |
-| `build` | el código del dominio para un lenguaje ([abajo](#build)) |
-
-Los comandos que cambian las bases de datos muestran su vista previa (en stderr) y preguntan; `--yes` ejecuta sin
-preguntar, `--dry-run` solo la muestra. Sin una terminal ni `--yes` salen con 2. `--source` y `--entities` los
-limitan, `--wait` espera a un comando que el schema ya está ejecutando. Sin `-o` dicen en palabras lo que hicieron;
-con `-o json` dan el resultado del gateway. `--stage` elige el stage (por defecto, el stage `default` del schema). Lo que hace cada uno:
-[Sincronización del schema](../../schema/SchemaSynchronization.md).
+| `login` | abre una sesión; la credencial es la primera dada: `--user` (su contraseña pedida sin eco, o `--password-stdin`), `--api-key-env`, `--token-env`; si no, la API key o el token del perfil o del entorno; si no, el `user` del perfil |
+| `logout [--all]` | cierra la sesión en el gateway y olvida su token; `--all`, todas las sesiones de la credencial, en cualquier máquina |
+| `session current` | esta sesión tal como la lista el gateway |
+| `session list [--all]` | las sesiones de la credencial; `--all`, las de todas las credenciales (la acción `session.admin`) |
+| `session revoke <id>…` | termina sesiones por su id (de la credencial, o cualquiera con `session.admin`) |
+| `whoami` | con una URL de management, `/admin/me`: sus roles de la administración y, por schema, sus roles, stages y acciones; sin ella, el puerto de datos dice quién es la credencial |
 
 ```sh
-dgw push                                       # the tables of the stage, as the schema says
-dgw execute 'Countries.bulkInsert().include(p => p.states)' -d @data.json > /dev/null
-dgw export > default-export.json
-dgw import -d @default-export.json
-dgw drop --confirm default
+dgw login --user modeler                                    # its password asked
+echo "$MODELER_PASSWORD" | dgw login --user modeler --password-stdin
+dgw login --api-key-env NORTHWIND_ADMIN_KEY
+dgw -p prod login
+dgw session list --all -o table
+dgw session revoke 7f3c…
 ```
 
-### Build {#build}
-
-`dgw build` escribe el código del dominio del schema, generado por el gateway, solo dentro de `--out`: el modelo y un
-repositorio por entidad, y los metamodelos de las [consultas tipadas](../index.md#typed).
-
-| `-l` | Lo que escribe | Para |
-| --- | --- | --- |
-| `node` (por defecto) | `model.ts`, un repositorio por entidad | [Node.js](../node/index.md) |
-| `java`, `kotlin` | una clase por entidad, su repositorio y su metamodelo; `--jpa`: las clases con las anotaciones de JPA | [Java](../java/index.md) |
-| `csharp` | `Model.cs`, `Metamodel.cs`, un repositorio por entidad | [C#](../csharp/index.md) |
-| `python` | `model.py`, un repositorio por entidad, `__init__.py` | [Python](../python/index.md) |
-| `go` | `model.go`, `metamodel.go`, un repositorio por entidad | [Go](../go/index.md) |
-| `rust` | `model.rs`, un repositorio por entidad, `mod.rs` | [Rust](../rust/index.md) |
-
-`--namespace` es el paquete o namespace (Go, C#, Java, Kotlin), `--view` el dominio de un `view.role`, `-m` solo el
-modelo, `-r` solo los repositorios. El modelo se reescribe en cada build; un repositorio es tuyo una vez escrito.
-
-```sh
-dgw build -l java --out src/main/java/countries/domain
-```
-
-## La consulta y sus datos {#data}
-
-La consulta, o el script, es el texto del argumento, un archivo (`@query.txt`) o stdin (`-`). Sus datos son `--data`
-(`-d`): JSON, `@data.json` o `-`; y `--var name=value` (`-v`), repetido las veces necesarias, leído como JSON cuando es
-JSON válido y como texto si no. Las opciones de la consulta: `--view`, `--context name=value`, `--include-null`,
-`--include-empty`, `--stage`.
-
-```sh
-dgw x 'Categories.insert()' -d '{"name":"Snacks","description":"Chips and nuts"}'
-dgw x @report.query -d @params.json -o yaml
-jq -c . categories.json | dgw x 'Categories.bulkInsert()' -d -
-dgw query Northwind.customersOf -v country=Germany -o ndjson | jq -r .name
-```
-
-## Salida y códigos de salida {#output}
-
-| `-o` | |
-| --- | --- |
-| `json` | indentado (`--compact` para una línea) |
-| `yaml` | |
-| `table` | una lista de objetos en columnas; un objeto como clave y valor |
-| `ndjson` | un elemento de una lista por línea (para `jq`, `split`, una cola) |
-| `raw` | para el shell: un elemento por línea, sus valores separados por tabuladores |
-
-```sh
-dgw x 'Products.filter(p => p.price > 100).map(p => [p.name, p.price])' -o raw |
-while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
-```
-
-Los errores van a stderr, con su código primero (`dgw: forbidden (ForbiddenError, 403): …`): los [códigos de los
-clientes](../index.md#errors).
-
-| Código de salida | |
-| --- | --- |
-| `0` | hecho |
-| `1` | el gateway respondió un error, o una comprobación es falsa (`stage exists`, `fetch` con diferencias) |
-| `2` | uso: un comando, un flag, datos que no son JSON, un perfil que no existe, falta una confirmación |
-| `3` | sin conexión: no se llega al gateway |
+En un pipeline no hace falta hacer login: sin una sesión, la API key o el token abre una para el comando y la cierra al
+terminar; `DATA_GATEWAY_SESSION` usa una ya abierta. Las sesiones en el gateway:
+[Transportes](../../data-gateway/Transports.md#sessions).
 
 ## Lectura en streaming {#stream}
 
-`dgw stream` (`st`) lee una consulta en streaming por `http(s)://` o `ws(s)://`: escribe las filas a medida que el
-gateway las lee, una por línea con `-o ndjson` (su valor por defecto) o `raw`, sin el resultado entero en memoria.
-`--batch-size` son las filas de cada lote (1 a 10 000), `--max-rows` el máximo de filas que puede dar la consulta, y
-`--limit` detiene la lectura en el gateway después de esa cantidad de filas.
+`dgw stream` escribe las filas de una lectura a medida que el gateway las lee, una por línea, sin el resultado entero
+en memoria: [Comandos de datos](Data.md#stream).
 
-```sh
-dgw stream 'Orders.include(p => p.details)' --batch-size 500 > orders.ndjson
-```
+## Build {#build}
 
-## En un pipeline {#pipeline}
+`dgw build` escribe el código del dominio de un schema (el modelo, un repositorio por entidad, los metamodelos de las
+consultas tipadas) para los clientes de Node.js, Java, Kotlin, C#, Python, Go y Rust: [Build](Build.md).
 
-```yaml
-# GitHub Actions
-- name: Wait for the gateway
-  run: timeout 60 bash -c 'until dgw ping > /dev/null 2>&1; do sleep 2; done'
-- name: Bring the databases to the schema
-  run: dgw push --yes
-- name: Check the data
-  run: |
-    count=$(dgw x 'Orders.filter(p => p.customerId == id).map(p => count(p.id))' -v id=ALFKI -o raw)
-    test "$count" -gt 0
-  env:
-    DATA_GATEWAY_URL: ${{ vars.GATEWAY_URL }}
-    DATA_GATEWAY_ADMIN_URL: ${{ vars.GATEWAY_ADMIN_URL }}
-    DATA_GATEWAY_TOKEN: ${{ secrets.GATEWAY_TOKEN }}
-```
+## Todavía no disponible {#not-yet}
 
-## Labs {#labs}
-
-Los [labs del CLI](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli), cada uno un gateway en docker
-compose y `dgw`:
-
-| Lab | |
-| --- | --- |
-| [Simple](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/01-simple) | servir un schema, push, bulkInsert desde un archivo, export e import |
-| [Extend Model](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/02-extend-model) | entidades abstractas; filtros, includes, proyecciones y agrupaciones |
-| [Two stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/03-two-stages) | dos sources con mappings distintos, `--stage` |
-| [Two data sources, the same query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/04-two-datasource-same-query) | un stage sobre dos bases de datos, `dgw plan` |
-| [Northwind](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/05-northwind) | la base de datos Northwind, consultas con `--var` y `-o table` |
-| [Northwind, multiple data sources](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/06-northwind-multiples-datasources) | MariaDB, PostgreSQL y MongoDB en una consulta |
-| [Northwind, multiple stages](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/07-northwind-multiples-stages) | varios sources y stages, export e import entre ellos |
-| [Northwind, CQRS](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/08-northwind-cqrs) | tres stages y un listener que mantiene uno al día |
-| [Client](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/09-client) | el gateway como servicio: `dgw` y `curl` |
-| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/10-fetch) | `dgw read` y `dgw fetch` |
-| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/11-pull) | `dgw pull` |
-| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/12-introspect) | `dgw introspect` |
-| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli/13-incorporate) | `dgw incorporate` |
+Algunos comandos de dgw todavía no están disponibles en el Data Gateway, que los responde con 501: `queued` (la cola),
+`approval` y el `--wait` de una aprobación, `subscribe` (las suscripciones a cambios de datos), `files`, y `listen` de
+`queue.completed` / `queue.failed` (`listen schema.statusChanged` funciona por WebSocket). Los detalles:
+[Comandos de datos](Data.md#not-yet).
