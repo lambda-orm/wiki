@@ -101,7 +101,7 @@ Veja os [recursos](Features.md) para uma lista completa.
  │  └───────────────────┘  └────────────────┘  └──────────────────┘                         │
  └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
            ▼                      ▼                       ▼
-   PostgreSQL · MySQL       SQL Server · Oracle    MongoDB · SQLite · APIs REST e gRPC
+   SQL relacional · data warehouses · embarcados · CQL · séries temporais · documentos · chave-valor · busca · APIs REST e gRPC
 ```
 
 O gateway lê **um arquivo de configuração** (`data-gateway.config.yaml`) que diz onde estão os esquemas, como são

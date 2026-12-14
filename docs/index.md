@@ -96,7 +96,7 @@ See the [features](Features.md) for a complete list.
  │  └──────────────────┘   └───────────────┘   └─────────────────┘                           │
  └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
            ▼                      ▼                       ▼
-   PostgreSQL · MySQL       SQL Server · Oracle    MongoDB · SQLite · REST and gRPC APIs
+   relational SQL · warehouses · embedded · CQL · time series · documents · key-value · search · REST and gRPC APIs
 ```
 
 The gateway reads **one configuration file** (`data-gateway.config.yaml`) that says where the schemas are, how they

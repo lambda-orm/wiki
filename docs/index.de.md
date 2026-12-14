@@ -104,7 +104,7 @@ Die [Funktionen](Features.md) enthalten eine vollständige Liste.
  │  └──────────────────┘   └───────────────┘   └─────────────────┘                           │
  └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
            ▼                      ▼                       ▼
-   PostgreSQL · MySQL       SQL Server · Oracle    MongoDB · SQLite · REST- und gRPC-APIs
+   relationales SQL · Data Warehouses · eingebettet · CQL · Zeitreihen · Dokumente · Key-Value · Suche · REST- und gRPC-APIs
 ```
 
 Das Gateway liest **eine Konfigurationsdatei** (`data-gateway.config.yaml`), die sagt, wo die Schemas liegen, wie sie
