@@ -1,15 +1,47 @@
 # Go-Client {#go}
 
 [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go)
-(0.11.0, Paket `gateway`) ist der Go-Client des Data Gateways: dieselbe API wie die anderen Clients, über jeden
-Transport. Er braucht Go 1.22 oder neuer; seine einzige Abhängigkeit ist [`github.com/coder/websocket`](https://github.com/coder/websocket).
-[`dgw`](../cli/index.md) baut auf ihm auf.
+(Paket `gateway`) ist der Go-Client des Data Gateway: dieselbe API wie die anderen Clients, über jeden Transport. Das
+Schema des Verbindungsstrings wählt REST, WebSocket oder MCP, und dieselbe Abfrage liefert dasselbe Ergebnis und derselbe
+Fehler denselben Code, egal welcher Transport. [`dgw`](../cli/index.md) baut darauf auf.
+
+## Installation {#install}
 
 ```sh
 go get github.com/lambda-orm/data-gateway/packages/client-go
 ```
 
-## Schritt für Schritt {#step-by-step}
+```go
+import gateway "github.com/lambda-orm/data-gateway/packages/client-go"
+```
+
+- **Go 1.22 oder neuer.** Die einzige Abhängigkeit ist [`github.com/coder/websocket`](https://github.com/coder/websocket).
+- **Version 0.11.0** (`gateway.Version`). Go hat keine Registry: Das Modul ist der Ordner `packages/client-go` des
+  Repositorys [lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway), und eine Version ist sein Tag
+  `packages/client-go/v<version>` (`go get github.com/lambda-orm/data-gateway/packages/client-go@v0.11.0`). Bis 0.5
+  hieß das Modul `github.com/lambda-orm/data-gateway-client-go`, das keine neuen Versionen mehr bekommt.
+- Es hat drei Pakete: `gateway` (die Daten: Abfragen, Repositories, Transaktionen, Streams), `gateway/query` (die
+  Ausdrücke der [typisierten Abfragen](Repositories.md#typed)) und `gateway/admin` (die [Administration](Admin.md) des
+  Gateways, die API von `dgw`).
+
+## Kompatibilität mit dem Gateway {#compatibility}
+
+Der Client spricht mit dem Gateway in Rust (9.x, Image `flaviorita/data-gateway`) und mit dem Node-Gateway. Manche
+Operationen brauchen eine bestimmte Version des Gateways:
+
+| Operation | Gateway |
+| --- | --- |
+| `Execute`, `ExecuteScript`, benannte Abfragen, das Schema, `Plan`, `Metadata`… | jede |
+| `Stream` (Lesen im Streaming) | ≥ 8.2 |
+| `dgw build -l go`: das Modell und die Repositories | ≥ 9.3 (Client ≥ 0.8.0) |
+| Interaktive Transaktionen, typisierte Abfragen (`metamodel.go`), `WithTraceparent`, `Whoami` über WebSocket und MCP, die Administration über MCP | ≥ 9.6 (Client ≥ 0.10.0) |
+
+Was das Gateway in Rust noch nicht kann, beantwortet es mit 501, und der Client gibt es als Fehler zurück: die
+Abonnements und Benachrichtigungen (`Subscribe`, `On`), die eingereihten Abfragen (`ExecuteQueued`), die Freigaben
+(`Approval`) und die Dateien (`Files`). Es bedient REST, WebSocket und MCP Streamable HTTP; `mcp+sse://` und `mcp+ws://`
+gehören zum Node-Gateway.
+
+## Ein erstes Programm {#first-program}
 
 Diese Schritte nutzen das Gateway aus [Erste Schritte](../../data-gateway/GettingStarted.md) (Northwind:
 `docker compose up -d` und die Daten importiert). Seine Schlüssel sind `reader-demo-key` (liest) und
@@ -30,7 +62,7 @@ export DATA_GATEWAY_URL=http://localhost:8080/
 export DATA_GATEWAY_API_KEY=reader-demo-key
 ```
 
-**3. Verbinden, abfragen, die Fehler behandeln.** `main.go`:
+**3. Verbinden, abfragen, Fehler behandeln.** `main.go`:
 
 ```go
 package main
@@ -50,7 +82,7 @@ type Product struct {
 
 func main() {
 	ctx := context.Background()
-	// "" takes DATA_GATEWAY_URL; the key, DATA_GATEWAY_API_KEY
+	// "" nimmt DATA_GATEWAY_URL; den Schlüssel, DATA_GATEWAY_API_KEY
 	gw, err := gateway.Connect(ctx, "")
 	if err != nil {
 		log.Fatal(err)
@@ -70,7 +102,7 @@ func main() {
 	_, err = gw.Execute(ctx, "Categories.insert()", map[string]any{"name": "Beverages"}, nil)
 	switch {
 	case gateway.IsCode(err, gateway.CodeUnique):
-		fmt.Println("it already exists")
+		fmt.Println("gibt es schon")
 	case err != nil:
 		fmt.Println(err)
 	}
@@ -90,156 +122,42 @@ Mishi Kobe Niku 97
 forbidden: "reader" may not write Categories (shop.reader, stage default)
 ```
 
-Mit `DATA_GATEWAY_API_KEY=backend-demo-key` erreicht das Schreiben die Datenbank, die die wiederholte Kategorie
-ablehnt: `it already exists`. Mit `DATA_GATEWAY_URL=ws://localhost:8083/` oder `mcp+http://localhost:8081/` geht
-derselbe Code über WebSocket oder MCP.
+Mit `DATA_GATEWAY_API_KEY=backend-demo-key` erreicht das Schreiben die Datenbank, die die doppelte Kategorie ablehnt:
+`gibt es schon`. Mit `DATA_GATEWAY_URL=ws://localhost:8083/` oder `mcp+http://localhost:8081/` geht derselbe Code über
+WebSocket oder MCP.
 
-## Verbinden {#connect}
-
-`gateway.Connect(ctx, url, options...)` gibt einen `*Client`, sicher für nebenläufige Nutzung; `Close()` schließt
-ihn. Jede Operation nimmt einen `context.Context`.
-
-| Option | Umgebung | |
-| --- | --- | --- |
-| — | `DATA_GATEWAY_URL` | die Verbindungszeichenfolge, wenn `Connect` `""` bekommt |
-| `WithAPIKey(key)` | `DATA_GATEWAY_API_KEY` | gesendet als `X-Api-Key` |
-| `WithToken(token)`, `WithTokenFunc(f)` | `DATA_GATEWAY_TOKEN` | gesendet als `Authorization: Bearer`; die Funktion wird bei jeder Anfrage gefragt |
-| `WithBasic(user, password)` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | ein Benutzer des Gateways und sein Passwort, als `Authorization: Basic` |
-| `WithHeader`, `WithTimeout`, `WithStage` | | ein weiterer Header, die Zeit jeder Operation (30 s), der Stage jeder Abfrage |
-| `WithTraceparent(f)` | | der W3C-Kontext des Traces jeder Anfrage |
-| `WithTruncatedRows()` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste gibt ihre Zeilen statt des Fehlers `truncated` |
-
-## Abfragen {#queries}
+## Die API im Überblick {#api}
 
 | | |
 | --- | --- |
-| `Execute(ctx, query, data, *QueryOptions)`, `ExecuteInto[T](ctx, c, …)` | führt eine Abfrage aus: ihre Zeilen, oder was ein Schreibvorgang antwortet |
-| `ExecuteScript(ctx, script, data, *ScriptOptions)`, `ExecuteScriptInto[T]` | ein Skript von λORM in einer Transaktion (`scripts.enabled`) |
-| `Queries(ctx)`, `Query(ctx, name, data, *QueryOptions)`, `QueryInto[T]` | die benannten Abfragen, und eine über ihren Namen |
-| `Plan`, `Metadata`, `Model`, `Parameters`, `Constraints` | was eine Abfrage ausführen, lesen, zurückgeben, brauchen und prüfen würde |
-| `Schema.Entities(ctx)`, `Schema.Entity(ctx, name)`, `Schema.Search(ctx, text)`, `Schema.Describe(ctx, entities)`, … | das Schema, wie das Gateway es geladen hat |
-| `Stage.Exists`, `Stage.Export`, `Stage.Import` | die Daten eines Stage |
-| `General.Version(ctx)`, `.Health(ctx)`, `.Ping(ctx)`, `.Schemas(ctx)`, `Schema.Typings(ctx)`, `Whoami(ctx)` | [das Gateway](../index.md#gateway-files) |
+| `gateway.Connect(ctx, url, options...)`, `Close`, `Transport` | [die Verbindung](Connection.md) |
+| `Execute`, `ExecuteInto[T]`, `ExecuteScript`, `ExecuteScriptInto[T]`, `Queries`, `Query`, `QueryInto[T]` | [Abfragen und Skripte](Queries.md) |
+| `Plan`, `Metadata`, `Model`, `Parameters`, `Constraints` | [was eine Abfrage tut, ohne sie auszuführen](Queries.md#metadata) |
+| `Schema.*`, `Stage.*`, `General.*`, `Whoami` | [das Schema, die Stages, das Gateway](Queries.md#schema) |
+| `Stream`, `Files.*`, `Subscribe`, `On` | [Streams, Dateien und Benachrichtigungen](Streams.md) |
+| `NewRepository[T]`, `Repository[T]`, `Query[T]`, `Typed`, `TypedList`, Paket `query` | [Repositories und typisierte Abfragen](Repositories.md) |
+| `Transaction`, `Begin`, `ExecuteInTx[T]` | [Transaktionen](Transactions.md) |
+| Paket `admin` | [die Administration](Admin.md) |
+| `*gateway.Error`, `IsCode`, `Code*` | [Fehler](Errors.md) |
 
-## Repositories {#repositories}
+## Dieser Abschnitt {#section}
 
-[`dgw build -l go`](../cli/index.md#build) schreibt `model.go` (ein Struct pro Entität, im Paket `domain`) und ein Repository
-pro Entität (`NewCountryRepository(client)`), auf `Repository[T]` des Clients: `Insert`, `BulkInsert`, `Update`,
-`Merge`, `Upsert`, `Delete`, `BulkDelete`, `BulkMerge`, `List`, und `Query()`, eine Abfrage über ihre Klauseln
-(`Filter`, `Include`, `Having`, `Map`, `Sort`, `Page`), die mit `Execute`, `List`, `First`, `DeleteAll`, `UpdateAll`
-läuft.
+- [Verbindung](Connection.md): der Verbindungsstring, die Transporte, die Anmeldedaten, die Optionen, der Lebenszyklus.
+- [Abfragen](Queries.md): Abfragen mit ihren Daten, Ergebnisse, Optionen, Metadaten, benannte Abfragen, Skripte, das
+  Schema.
+- [Streams und Dateien](Streams.md): Lesen im Streaming, die Dateien der Eigenschaften, die Benachrichtigungen.
+- [Repositories und typisierte Abfragen](Repositories.md): `dgw build -l go`, das Modell, die Repositories, das
+  Metamodell.
+- [Transaktionen](Transactions.md): interaktive Transaktionen und Skripte.
+- [Administration](Admin.md): das Paket `admin`, über REST oder das MCP von management.
+- [Fehler](Errors.md): die Codes, die Felder eines Fehlers, was man wiederholen sollte.
+- [Labs](Labs.md): die zehn Go-Labs, Schritt für Schritt.
+
+## Tests {#tests}
 
 ```sh
-dgw build -l go --out countries/domain    # model.go, metamodel.go and a repository per entity
+go test ./...          # die Transporte gegen nachgebildete Gateways (httptest), ohne Docker
+go run ./conformance   # die Konformitätssuite (packages/conformance) auf jedem Transport, gegen ein echtes Gateway
 ```
 
-```go
-countries := domain.NewCountryRepository(client)
-if _, err := countries.Insert(ctx, country, "p => p.states"); err != nil {
-	return err
-}
-arg, err := countries.Query().Filter("p => p.iso3 == iso3").Include("p => p.states").First(ctx, map[string]any{"iso3": "ARG"})
-```
-
-## Typisierte Abfragen {#typed}
-
-`gateway.Typed(repository, domain.NewQProduct)` baut eine Abfrage mit dem Metamodell der Entität, das
-`dgw build -l go` in `metamodel.go` schreibt: vom Compiler geprüft, nur mit den Ausdrücken von λORM (`Eq`, `Ne`, `Gt`,
-`Ge`, `Lt`, `Le`, `And`, `Or`, `Not`, `In`, `Between`, `IsNull`, `Like`, `StartsWith`, den Funktionen für Texte,
-Zahlen und Datumswerte, den Aggregaten) im Paket `query`. Jeder Wert geht als Variable in die Daten der Abfrage, nie in
-ihren Text.
-
-```go
-rows, err := gateway.Typed(products.Repository, domain.NewQProduct).
-	Filter(func(p domain.QProduct) query.Condition {
-		return p.Price.Gt(minPrice).And(p.Category().Name.Eq("Beverages"))
-	}).
-	Include(func(p domain.QProduct) query.Expr { return p.Category() }).
-	Sort(func(p domain.QProduct) query.Expr { return query.Many(p.Category().Name, p.Price.Desc()) }).
-	Page(1, 20).
-	List(ctx)
-// Products.filter(p => p.price > _v1 && p.category.name == _v2).include(p => p.category)…
-```
-
-## Transaktionen {#transactions}
-
-`ExecuteScript` führt ein Skript von λORM in einer Transaktion aus. Eine interaktive Transaktion (Gateway ≥ 9.6,
-`transactions.enabled` und die Aktion `transaction`) bleibt über mehrere Aufrufe offen, über REST, WebSocket und MCP:
-`Transaction` bestätigt, wenn die Arbeit `nil` zurückgibt, und rollt zurück, wenn sie einen Fehler zurückgibt; `Begin`
-gibt die `*Transaction`, um selbst `Commit` oder `Rollback` aufzurufen.
-
-```go
-err := gw.Transaction(ctx, nil, func(tx *gateway.Transaction) error {
-	category, err := tx.Execute(ctx, "Categories.insert()", map[string]any{"name": "Drinks"}, nil)
-	if err != nil {
-		return err
-	}
-	_, err = tx.Execute(ctx, "Products.insert()", map[string]any{"name": "Mate", "categoryId": category.(map[string]any)["id"], "price": 10}, nil)
-	return err
-})
-```
-
-## Streams {#stream}
-
-`Stream(ctx, query, data, *QueryOptions)` liest eine Abfrage im Streaming (REST und WebSocket): `Next`, `Batch`,
-`Decode`, `Err` und `Close`, `QueryOptions.BatchSize` Zeilen pro Stapel; `Close` vor dem Ende stoppt das Lesen im
-Gateway ([Streaming](../index.md#stream)).
-
-```go
-s, err := gw.Stream(ctx, "Orders.include(p => p.details)", nil, &gateway.QueryOptions{BatchSize: 500})
-if err != nil {
-	return err
-}
-defer s.Close()
-for s.Next() {
-	var orders []Order
-	if err := s.Decode(&orders); err != nil {
-		return err
-	}
-	process(orders)
-}
-return s.Err()
-```
-
-## Admin-Client {#admin}
-
-Das Paket `admin` (`github.com/lambda-orm/data-gateway/packages/client-go/admin`) ist der Client des Ports
-`management`, die API, die `dgw` nutzt: Sitzungen, Workspaces, die `lambdaORM.yaml`, die Befehle von λORM als Jobs
-(`Command`, von seiner Vorschau bis zu seinem Ergebnis), `Build`, `Structure`. Standardmäßig über REST, oder über das
-MCP von management mit `admin.WithTransport(admin.MCP)` ([der Admin-Client](../index.md#admin)); `Tools` und `CallTool`
-auf beiden. Die Tools, die schreiben, brauchen `mcp.adminWrites: true` im Gateway: ohne das der Code `forbidden`; eine
-Methode ohne Tool ist `unsupported`.
-
-```go
-c, err := admin.New("http://localhost:9292", admin.WithTransport(admin.MCP))
-if err != nil {
-	return err
-}
-_, err = c.Login(ctx, admin.APIKey(os.Getenv("LAB_API_KEY"), ""), admin.ClientInfo{App: "my-tool"})   // always REST
-file, err := c.ReadSchema(ctx, "lab")                                                                  // admin_schema_get
-job, err := c.Command(ctx, "lab", "push", admin.CommandRequest{Stage: "default"}, admin.RunRequest{})
-```
-
-## Fehler {#errors}
-
-Jede fehlgeschlagene Operation gibt einen `*gateway.Error` zurück, mit einem `Code`, der auf jedem Transport gleich
-ist ([die Codes](../index.md#errors)): `gateway.IsCode(err, gateway.CodeUnique)`, oder `errors.As(err, &e)` für `Name`,
-`Status`, `DBCode`, `Category`, `Entity`, `Action` und `Suggestions`. Wenn `WithTimeout` oder der `ctx` abläuft, ist
-der Code `timeout` und `errors.Is(err, context.DeadlineExceeded)`.
-
-## Labs {#labs}
-
-Die [Go-Labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go):
-
-| Lab | |
-| --- | --- |
-| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/01-basic) | `dgw build`, einfügen und ins Modell abfragen |
-| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/02-queries) | include, sort, page, map, Aggregate, Variablen |
-| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/03-repository) | die Repositories, die `dgw build` schreibt |
-| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/04-repository-query) | die Abfragen eines Repositorys über ihre Klauseln |
-| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/05-transaction) | mehrere Schreibvorgänge in einem Skript |
-| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/06-typed-query) | das Metamodell `QCountry` |
-| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/10-fetch) | die Datenbanken gegenüber dem Schema |
-| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/11-pull) | das Schema aus den Datenbanken |
-| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/12-introspect) | das Schema aus einer Datendatei |
-| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/13-incorporate) | das Schema, die Tabellen und die Daten aus einer Datendatei |
+Jeder Fall der [Konformitätssuite](../index.md#conformance) läuft mit diesem Client auf jedem Transport.
