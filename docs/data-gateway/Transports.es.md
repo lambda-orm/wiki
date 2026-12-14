@@ -21,8 +21,7 @@ que quiere una sola conexión y notificaciones, `management` solo donde se usa e
   `ready` responde `503` con el motivo.
 - Cada transporte autentica cada petición (o el upgrade de WebSocket) con la autenticación efectiva del
   esquema ([Seguridad](Security.md)).
-- Los servidores de todos los transportes mantienen abierta una conexión inactiva `server.keepAliveTimeout` (65 s, desde
-  8.2.0): más que la de un balanceador, que los 5 s de Node cortaban mientras el balanceador aún las usaba.
+- Todavía no disponibles: `server.keepAliveTimeout`, `trustedProxies`, el límite de tasa (`rateLimit`) y la compresión.
 - **Ningún transporte responde CORS** (desde 4.0.0): una aplicación web llama al gateway desde su propio backend, como
   hace el [IDE](../ide/index.md).
 
@@ -37,7 +36,7 @@ transports:
     port: 8080
     basePath: /data-gateway   # optional
     swagger: { enabled: true }   # /doc and /api-docs (Swagger UI, OpenAPI 3)
-    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer: its X-Forwarded-For gives the client's address
+    trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer: its X-Forwarded-For gives the client's address
 ```
 
 - `GET /doc` (y `/api-docs`; `/` redirige ahí) sirve Swagger UI con el documento OpenAPI, cuyos servidores son las
@@ -45,10 +44,10 @@ transports:
   key en su header, un bearer token o un usuario y una contraseña. `GET /openapi.json` es el documento en sí.
 - `/ping`, `/health`, `/metrics`, `/version`, `/schemas`, `/transports` y la documentación no necesitan credencial
   (probes de Kubernetes, Prometheus, un cliente que se orienta).
-- El límite de tasa (`rateLimit`, 600 peticiones por 30 s por defecto desde 8.2.0) se aplica a este transporte y a
+- Todavía no disponible: el límite de tasa (`rateLimit`, 600 peticiones por 30 s por defecto) se aplica a este transporte y a
   `mcpHttp`, por la dirección del cliente. Detrás de un balanceador todos los clientes compartirían su dirección:
-  `trustedProxies` (8.2.0) lista las direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree.
-- Desde 8.2.0 una respuesta desde `server.compression.threshold` (8 KB) va comprimida cuando la petición envía
+  `trustedProxies` lista las direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree.
+- Todavía no disponible: una respuesta desde `server.compression.threshold` (8 KB) va comprimida cuando la petición envía
   `Accept-Encoding` (`br`, si no `gzip`); `server.compression.enabled: false` lo desactiva. Lo mismo en `management`.
 - `POST /execute` con `Accept: application/x-ndjson` lee [en streaming](Rest.md#streaming) (8.2.0).
 - `GET /transports` dice los transportes del gateway, para que un cliente (o el IDE) pueda encontrarlos:
@@ -72,7 +71,7 @@ transports:
     port: 8081
     legacySse: true    # also the older HTTP+SSE transport, for older clients
     stateful: false    # stateless: any replica answers any request, no session affinity needed
-    trustedProxies: [ 10.0.0.0/8 ]   # (8.2.0) the balancer, for the rate limit by the client's address
+    trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer, for the rate limit by the client's address
 ```
 
 | Ruta | Protocolo | Clientes |
@@ -131,7 +130,7 @@ transports:
     port: 9090
     basePath: ''          # opcional
     # authentication: …   # como cualquier transporte; si no, la global (la que comprueba un login)
-    trustedProxies: [ 172.30.0.0/16 ]   # el IDE: su X-Forwarded-For indica la dirección del navegador
+    trustedProxies: [ 172.30.0.0/16 ]   # todavía no disponible: el IDE: su X-Forwarded-For indica la dirección del navegador
     sessions:
       idleTimeout: 30m    # sin peticiones, una sesión termina
       maxLifetime: 12h    # tras el login, termina
