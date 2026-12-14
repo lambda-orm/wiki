@@ -1,9 +1,10 @@
-# λORM
+# λORM {#orm}
 
-λORM is the engine inside the Data Gateway. It reads the schema of each workspace (`lambdaORM.yaml`), turns each
-query into the language of each source (SQL, a MongoDB pipeline, calls to an API), runs it and joins the results. It
-is written in Rust and ships in the gateway: the image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway)
-has one binary, `data-gateway`, with λORM inside. There is nothing else to install.
+λORM is the engine inside the Data Gateway: a **query language** over the domain of a schema, and its translation to
+each database. It reads the schema of each workspace (`lambdaORM.yaml`), turns each query into the language of each
+source (SQL, a MongoDB pipeline, calls to an API), runs it and joins the results. Like the gateway, it is written in
+**Rust**: the image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) has one binary,
+`data-gateway`, with λORM and its drivers inside. There is nothing else to install.
 
 ```text
   a query (text)            the schema (lambdaORM.yaml)             the sources of the stage
@@ -18,23 +19,39 @@ has one binary, `data-gateway`, with λORM inside. There is nothing else to inst
 
 A query is a **lambda expression** over the entities of the domain, the code you would write over an array of
 objects: `filter`, `map`, `sort`, `page`, `include`, `groupBy`, and the writes `insert`, `update`, `delete`,
-`bulkInsert`, `upsert`. Relations are followed by their name (`p.customer.name`): the join is deduced from the schema.
-The values travel as variables, always as parameters of the sentence.
+`bulkInsert`, `upsert`. The orders of the customers of a country, with the name of the customer and the lines of each
+order with their product, the newest first:
 
 ```typescript
-Products
-  .filter(p => p.price > minPrice && p.category.name == category)
-  .map(p => ({ name: p.name, price: p.price }))
-  .sort(p => desc(p.price))
+Orders
+  .filter(p => p.customer.country == country && p.orderDate >= since)
+  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(q => q.name))])
+  .sort(p => desc(p.orderDate))
   .page(1, 10)
 ```
 
-The same query is the text of `POST /execute`, of `dgw execute`, of `orm_execute` in MCP, of `execute` in every
-client, and the query the IDE completes as you type. The whole language is in [Queries](../queries/Query-Language.md):
+- **Simple.** No SQL in strings, no new syntax to learn: the arrow functions of JavaScript or the lambdas of C# and
+  Java, over the domain. Relations are followed by their name (`p.customer.country`): the join is deduced from the
+  schema. An include brings a relation as a nested object, with the properties you choose.
+- **One language for every client language and transport.** The query is a text, and the same text is the body of
+  `POST /execute`, the argument of `dgw execute`, the `orm_execute` tool of MCP, a message over WebSocket, and
+  `execute` in the [clients](../clients/index.md) of Node.js, Java, C#, Python, Go and Rust. The IDE completes it as
+  you type, an AI agent writes it as a person does, and [typed queries](../usage/TypedQueries.md) build it from the
+  model of each language.
+- **Safe.** The values travel as variables, always as parameters of the sentence, never inside it. The role of the
+  caller decides which entities, properties and rows the query reaches.
+- **Fast.** A query is compiled once and kept; filters, joins, grouping, sorting and pages run in the database; a
+  relation is one query per level, never one per row; a large read goes as a stream. See
+  [Performance](../Performance.md).
+- **Across databases.** One query can read entities of several sources, SQL and NoSQL: λORM splits it by source and
+  joins the results.
+
+The whole language is in [Queries](../queries/Query-Language.md):
 [select](../queries/Select.md), [join](../queries/Join.md), [grouping](../queries/Grouping.md),
 [include](../queries/Include.md), [insert](../queries/Insert.md), [update](../queries/Update.md),
 [delete](../queries/Delete.md), [across sources](../queries/CrossSource.md) and the
-[operators and functions](../queries/operatorsAndFunctions/OperatorsAndFunctions.md).
+[operators and functions](../queries/operatorsAndFunctions/OperatorsAndFunctions.md). How the same query looks in
+Prisma, SQLAlchemy, Entity Framework Core and Hasura: [Comparison](Comparison.md).
 
 Without running a query, λORM answers what it would do: `plan` (the sentence of each source), `model` (the shape of
 its result), `parameters`, `constraints` and `metadata` ([Metadata](../queries/Metadata.md)). Over the gateway they are
@@ -63,7 +80,21 @@ workspace. Everything about it is in [Schema](../schema/Schema.md).
 
 ## The dialects {#dialects}
 
-Each source of a schema has a `dialect`. The gateway's λORM, with its own drivers in Rust, runs these:
+Each source of a schema has a `dialect`, the value of `dialect:` in its definition. λORM, with its own drivers in Rust, speaks these, by kind:
+
+| Kind | Dialects |
+| --- | --- |
+| Relational SQL (server) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; in the cloud: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analytical, data warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
+| Embedded | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
+| Distributed columnar (CQL) | `Cassandra`, `ScyllaDB` |
+| Time series | with SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; over HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
+| Documents | with the MongoDB protocol: `MongoDB`, `FerretDB`, `CosmosDB` (its MongoDB API); over HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| Key-value | `Redis`, `Valkey`, `Etcd` |
+| Text search | `Elasticsearch`, `OpenSearch`, `Solr` |
+| APIs | `Http` (REST), `Grpc` |
+
+The capabilities of the most used ones:
 
 | Dialect | Source | Transactions | Locks | Joins in the database | Sequences |
 | --- | --- | --- | --- | --- | --- |
@@ -100,22 +131,6 @@ One query can involve several sources, even of different dialects: λORM splits 
 ## Queries and Schema, in this wiki {#queries-and-schema}
 
 The sections [Queries](../queries/Query-Language.md) and [Schema](../schema/Schema.md) describe the language and the
-schema of λORM, the same through the gateway. Some of their examples come from the time of the Node library and call
-`orm.execute(query, data)`: through the gateway, that is `execute` of a [client](../clients/index.md), `POST /execute`
-of the [REST API](Rest.md) or `dgw execute`, with the same query and the same data. A command such as `lambdaorm push`
-is `dgw push` or **push** in the IDE.
-
-## The Node library and its CLI are deprecated {#deprecated}
-
-λORM started as a Node library, [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib), with a command line,
-[`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) (the `lambdaorm` command). Both are **deprecated**, and
-the gateway built on them, `flaviorita/data-gateway-node`, is archived. λORM goes on in Rust, inside the gateway:
-
-| Before (Node) | Now |
-| --- | --- |
-| `orm.execute(query, data)` in your process | `execute(query, data)` of a [client](../clients/index.md) of the gateway, in Node.js, Java, C#, Python, Go or Rust |
-| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/cli/index.md) (`dgw execute`, `dgw push`…), or the IDE |
-| `lambdaorm build` (the model and repositories in TypeScript) | `dgw build -l node` (and `java`, `kotlin`, `csharp`, `python`, `go`, `rust`) |
-| `flaviorita/data-gateway-node` | `flaviorita/data-gateway` ([Node and Rust](Rust.md)) |
-
-The schemas (`lambdaORM.yaml`) and the queries don't change.
+schema of λORM. Some of their examples call `orm.execute(query, data)`: through the gateway, that is `execute` of a
+[client](../clients/index.md), `POST /execute` of the [REST API](Rest.md) or `dgw execute`, with the same query and
+the same data.
