@@ -165,6 +165,9 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 
 ## Os projetos da aplicação {#projects}
 
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`. O que segue descreve como devem funcionar.
+
 **Desde o data-gateway 7.0.0** (λORM 6; os nomes pela sua assinatura desde a 8.0.0, λORM 7). A
 [aplicação](../schema/SchemaDefinition-Application.md) de um esquema é feita de projetos, cada um em seu próprio
 arquivo junto ao `lambdaORM.yaml` (`projects/northwind.yaml`). O gateway os observa como observa o `lambdaORM.yaml`:
@@ -237,6 +240,9 @@ variável que não é de uma sentença (`entity`, `action`, `category`, `type`, 
 
 ## Desde a 4.1.0 {#since-4-1-0}
 
+!!! note "Nota"
+    Ainda não disponível: o histórico de um esquema e o roteamento de um stage respondem `501`; o `build` por linguagem funciona.
+
 Desde o data-gateway 4.1.0: os comandos `migrations`, `migrate` e `seed`, e as alterações que podem perder dados em `push`
 (acima); o **histórico de um esquema** (cada alteração feita pela administração, com quem, antes,
 depois e o diff, em `logs/changes.jsonl` do workspace e em `GET /admin/workspaces/{route}/history`), o **roteamento de
@@ -246,11 +252,17 @@ removido.
 
 ## Desde a 4.2.0 {#since-4-2-0}
 
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`.
+
 Os eventos do [outbox](Changes.md#retries-and-dead-events) de um schema: `GET /admin/workspaces/{route}/outbox?status=dead`
 lista os que falharam vezes demais, com o seu erro (`infrastructure.read`; antes da 6.0.0 `schemaRead`), e
 `POST …/outbox/{id}/retry` devolve um para pendente (`infrastructure.read` e `ddl`).
 
 ## Desde a 4.3.0 {#since-4-3-0}
+
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`.
 
 As [escritas que aguardam uma pessoa](Security.md#approvals): `GET /admin/workspaces/{route}/approvals?status=pending`
 as lista, cada uma com quem pediu, sua consulta ou script, seus dados e as sentenças que rodaria; `POST
@@ -258,6 +270,9 @@ as lista, cada uma com quem pediu, sua consulta ou script, seus dados e as sente
 nunca por quem pediu.
 
 ## Usuários e papéis {#roles}
+
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`; os usuários e papéis são os do arquivo de configuração.
 
 **Desde data-gateway 4.4.0** (<span id="since-4-4-0"></span>usuários e os papéis das views do λORM desde a 6.0.0).
 Com a ação `roles`, tudo da [autorização](Security.md#users) é alterado a partir da administração: os usuários, os
@@ -287,6 +302,9 @@ papéis do λORM são alterados no `lambdaORM.yaml` (`infrastructure.write`).
 
 ## Quem entra {#access}
 
+!!! note "Nota"
+    `GET /admin/me` funciona; `GET /admin/access` ainda não está disponível (`501`).
+
 **Desde data-gateway 5.0.0.**
 
 - **`GET /admin/me`** (qualquer credencial, sobre si mesma): seu usuário, como entrou, seus papéis da administração e,
@@ -298,6 +316,9 @@ papéis do λORM são alterados no `lambdaORM.yaml` (`infrastructure.write`).
 
 ## A observabilidade {#observability}
 
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`.
+
 **Desde data-gateway 5.0.0,** com a permissão `observability`: `GET /admin/observability` dá a
 [observabilidade](Configuration.md#observability) vigente e de onde vem; `PUT /admin/observability` `{ config, reason }`
 substitui seções inteiras (`exporter`, `traces`, `metrics`, `logs`, `explore`), verificadas como o YAML (o exporter
@@ -308,6 +329,9 @@ nunca leva headers: vão em `OTEL_EXPORTER_OTLP_HEADERS`); `DELETE` volta ao YAM
   requisições em curso terminam no antigo), em todas as réplicas.
 
 ## Onde o estado é guardado {#persist}
+
+!!! note "Nota"
+    Ainda não disponível: estas rotas respondem `501`.
 
 **Desde data-gateway 5.0.0.** `GET /admin/state` (permissão `roles` ou `persist`) diz onde o gateway guarda seu
 [estado](Configuration.md#state) (o SQLite do volume, um banco pelo λORM, memória), como é lido, a cada quanto as réplicas

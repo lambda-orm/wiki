@@ -168,6 +168,9 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 
 ## Die Projekte der Anwendung {#projects}
 
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`. Das Folgende beschreibt, wie sie funktionieren sollen.
+
 **Seit data-gateway 7.0.0** (λORM 6; die Namen nach ihrer Signatur seit 8.0.0, λORM 7). Die
 [Anwendung](../schema/SchemaDefinition-Application.md) eines Schemas besteht aus Projekten, jedes in seiner eigenen
 Datei neben der `lambdaORM.yaml` (`projects/northwind.yaml`). Das Gateway überwacht sie wie die `lambdaORM.yaml`: Eine
@@ -245,6 +248,9 @@ ein Fehler des Schemas, eine Variable, die nicht zu einem Satz gehört (`entity`
 
 ## Seit 4.1.0 {#since-4-1-0}
 
+!!! note "Hinweis"
+    Noch nicht verfügbar: Die Historie eines Schemas und das Routing einer Stage antworten mit `501`; `build` pro Sprache funktioniert.
+
 Seit data-gateway 4.1.0: die Befehle `migrations`, `migrate` und `seed` sowie die Änderungen, die Daten verlieren können,
 in `push` (oben); die **Historie eines Schemas** (jede über die Administration gemachte Änderung, mit wem, vorher,
 nachher und dem Diff, in `logs/changes.jsonl` des Workspaces und unter `GET /admin/workspaces/{route}/history`), das
@@ -254,11 +260,17 @@ oder entfernt.
 
 ## Seit 4.2.0 {#since-4-2-0}
 
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`.
+
 Die Ereignisse der [Outbox](Changes.md#retries-and-dead-events) eines Schemas: `GET /admin/workspaces/{route}/outbox?status=dead`
 listet die, die zu oft fehlgeschlagen sind, mit ihrem Fehler (`infrastructure.read`; vor 6.0.0 `schemaRead`), und
 `POST …/outbox/{id}/retry` setzt eines wieder auf ausstehend (`infrastructure.read` und `ddl`).
 
 ## Seit 4.3.0 {#since-4-3-0}
+
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`.
 
 Die [Schreibvorgänge, die auf eine Person warten](Security.md#approvals): `GET /admin/workspaces/{route}/approvals?status=pending`
 listet sie, jeden mit dem Anfragenden, seiner Abfrage oder seinem Skript, seinen Daten und den Anweisungen, die er
@@ -266,6 +278,9 @@ ausführen würde; `POST …/approvals/{id}/approve` führt ihn als der Anfragen
 Beide brauchen `approve`, und nie durch den Anfragenden.
 
 ## Benutzer und Rollen {#roles}
+
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`; die Benutzer und Rollen sind die der Konfigurationsdatei.
 
 **Seit data-gateway 4.4.0** (<span id="since-4-4-0"></span>Benutzer und die Rollen der Views von λORM seit 6.0.0).
 Mit der Aktion `roles` wird alles der [Autorisierung](Security.md#users) aus der Administration geändert: die Benutzer,
@@ -296,6 +311,9 @@ Rollen von λORM selbst werden in der `lambdaORM.yaml` geändert (`infrastructur
 
 ## Wer hereinkommt {#access}
 
+!!! note "Hinweis"
+    `GET /admin/me` funktioniert; `GET /admin/access` ist noch nicht verfügbar (`501`).
+
 **Seit data-gateway 5.0.0.**
 
 - **`GET /admin/me`** (beliebige Zugangsdaten, über sich selbst): sein Benutzer, wie er hereingekommen ist, seine
@@ -307,6 +325,9 @@ Rollen von λORM selbst werden in der `lambdaORM.yaml` geändert (`infrastructur
 
 ## Die Observability {#observability}
 
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`.
+
 **Seit data-gateway 5.0.0,** mit der Berechtigung `observability`: `GET /admin/observability` gibt die geltende
 [Observability](Configuration.md#observability) und woher sie kommt; `PUT /admin/observability` `{ config, reason }`
 ersetzt ganze Abschnitte (`exporter`, `traces`, `metrics`, `logs`, `explore`), geprüft wie das YAML (der Exporter trägt
@@ -317,6 +338,9 @@ nie Header: sie gehören in `OTEL_EXPORTER_OTLP_HEADERS`); `DELETE` kehrt zum YA
   geladen (laufende Anfragen enden im alten), in jeder Replika.
 
 ## Wo der Zustand liegt {#persist}
+
+!!! note "Hinweis"
+    Noch nicht verfügbar: Diese Routen antworten mit `501`.
 
 **Seit data-gateway 5.0.0.** `GET /admin/state` (Berechtigung `roles` oder `persist`) sagt, wo das Gateway seinen
 [Zustand](Configuration.md#state) hält (das SQLite des Volumes, eine Datenbank über λORM, Speicher), wie er gelesen wird,
