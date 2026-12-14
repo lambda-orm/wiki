@@ -17,7 +17,7 @@ Es sind Routen der [REST-API](../data-gateway/Rest.md) (`POST /parameters`, `/mo
 `/plan`, mit dem Body von `execute`), Befehle von [dgw](../clients/cli/index.md) (`dgw parameters`, `model`, `constraints`,
 `metadata`, `plan`) und Methoden jedes [Clients](../clients/index.md); die [IDE](../ide/Queries.md) zeigt den Plan der
 Abfrage in ihrem Editor. Die Abfrage kann eine Zeichenkette sein oder, im Node-Client, ein Lambda. Die vollständige Form
-einer Abfrage (`orm.normalize` der alten Node-Bibliothek) ist keine Operation des Gateways.
+einer Abfrage ist keine Operation des Gateways.
 
 ## Beispiel {#example}
 

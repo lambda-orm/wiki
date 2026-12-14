@@ -17,7 +17,7 @@ São rotas da [API REST](../data-gateway/Rest.md) (`POST /parameters`, `/model`,
 `/plan`, com o corpo do `execute`), comandos do [dgw](../clients/cli/index.md) (`dgw parameters`, `model`, `constraints`,
 `metadata`, `plan`) e métodos de cada [cliente](../clients/index.md); a [IDE](../ide/Queries.md) mostra o plano da
 consulta no seu editor. A consulta pode ser uma string ou, no cliente de Node, uma lambda. A forma completa de uma
-consulta (`orm.normalize` da antiga biblioteca de Node) não é uma operação do gateway.
+consulta não é uma operação do gateway.
 
 ## Exemplo {#example}
 
