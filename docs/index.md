@@ -59,7 +59,7 @@ The dialects of λORM, by kind (the `dialect:` of a source):
 **λORM and the Data Gateway are written in Rust**: one binary in the Docker image
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with λORM inside.
 
-![Data Gateway](data-gateway/images/overview.svg)
+![Data Gateway](data-gateway/images/architecture.svg)
 
 ## Why the Data Gateway
 
@@ -83,13 +83,13 @@ See the [features](Features.md) for a complete list.
 
 ## Architecture
 
-![Architecture of the Data Gateway: who calls, the transports, what every request goes through, the schemas and the sources](data-gateway/images/architecture.svg)
-
 The gateway reads **one configuration file** (`data-gateway.config.yaml`) that says where the schemas are, how they
 are exposed and who can use them; each schema stays in its λORM workspace (a folder with its `lambdaORM.yaml`). Each
 transport listens only when it has a port. A request comes in by a transport, is authenticated, reaches the schema of
 its route and is checked against the role of its user there; then λORM translates the query for each source of the
 stage, runs it and joins the results.
+
+The inside of the gateway, its two configuration files and its components: [Architecture](data-gateway/Architecture.md).
 
 ### Concepts
 

@@ -4,7 +4,7 @@ Diese Anleitung führt von einem leeren Ordner bis zur Datenbank northwind, die 
 wird: seine REST API, seine IDE, MCP für einen KI-Agenten und seine WebSocket API. Sie dauert etwa zehn Minuten und
 benötigt **Docker** (mit Docker Compose) und, für einen Schritt, [`dgw`](../clients/cli/index.md#install).
 
-![Überblick](images/overview.svg)
+![Überblick](images/architecture.svg)
 
 ## 1. Die Dateien {#1-the-files}
 
