@@ -3,7 +3,7 @@
 `dgw` (0.6.0) es la línea de comandos del Data Gateway: las consultas de λORM y las operaciones de un gateway desde una
 terminal, un script o un pipeline, y el trabajo sobre un schema que hacía el viejo CLI `lambdaorm` (push, pull,
 import, export, build…), ahora ejecutado por el gateway. Es un único binario estático para Linux, macOS y Windows, sin
-nada que instalar junto a él. Está construido sobre el [cliente de Go](Go.md): los mismos transportes, operaciones y
+nada que instalar junto a él. Está construido sobre el [cliente de Go](../go/index.md): los mismos transportes, operaciones y
 códigos de error, y pasa la misma suite de conformidad, cada operación ejecutada como su comando.
 
 ```sh
@@ -50,7 +50,7 @@ cambian un stage se ejecutan en el gateway como jobs, con una vista previa prime
 
 | Cómo | |
 | --- | --- |
-| Un binario | Linux, macOS y Windows, amd64 y arm64: [Descargas](../Downloads.md#dgw), o los releases `packages/cli/v<version>` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, con `checksums.txt`) |
+| Un binario | Linux, macOS y Windows, amd64 y arm64: [Descargas](../../Downloads.md#dgw), o los releases `packages/cli/v<version>` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, con `checksums.txt`) |
 | Go ≥ 1.22 | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` (queda en `$(go env GOPATH)/bin`) |
 
 ```sh
@@ -139,7 +139,7 @@ Los comandos que cambian las bases de datos muestran su vista previa (en stderr)
 preguntar, `--dry-run` solo la muestra. Sin una terminal ni `--yes` salen con 2. `--source` y `--entities` los
 limitan, `--wait` espera a un comando que el schema ya está ejecutando. Sin `-o` dicen en palabras lo que hicieron;
 con `-o json` dan el resultado del gateway. `--stage` elige el stage (por defecto, el stage `default` del schema). Lo que hace cada uno:
-[Sincronización del schema](../schema/SchemaSynchronization.md).
+[Sincronización del schema](../../schema/SchemaSynchronization.md).
 
 ```sh
 dgw push                                       # the tables of the stage, as the schema says
@@ -152,16 +152,16 @@ dgw drop --confirm default
 ### Build {#build}
 
 `dgw build` escribe el código del dominio del schema, generado por el gateway, solo dentro de `--out`: el modelo y un
-repositorio por entidad, y los metamodelos de las [consultas tipadas](index.md#typed).
+repositorio por entidad, y los metamodelos de las [consultas tipadas](../index.md#typed).
 
 | `-l` | Lo que escribe | Para |
 | --- | --- | --- |
-| `node` (por defecto) | `model.ts`, un repositorio por entidad | [Node.js](Node.md) |
-| `java`, `kotlin` | una clase por entidad, su repositorio y su metamodelo; `--jpa`: las clases con las anotaciones de JPA | [Java](Java.md) |
-| `csharp` | `Model.cs`, `Metamodel.cs`, un repositorio por entidad | [C#](CSharp.md) |
-| `python` | `model.py`, un repositorio por entidad, `__init__.py` | [Python](Python.md) |
-| `go` | `model.go`, `metamodel.go`, un repositorio por entidad | [Go](Go.md) |
-| `rust` | `model.rs`, un repositorio por entidad, `mod.rs` | [Rust](Rust.md) |
+| `node` (por defecto) | `model.ts`, un repositorio por entidad | [Node.js](../node/index.md) |
+| `java`, `kotlin` | una clase por entidad, su repositorio y su metamodelo; `--jpa`: las clases con las anotaciones de JPA | [Java](../java/index.md) |
+| `csharp` | `Model.cs`, `Metamodel.cs`, un repositorio por entidad | [C#](../csharp/index.md) |
+| `python` | `model.py`, un repositorio por entidad, `__init__.py` | [Python](../python/index.md) |
+| `go` | `model.go`, `metamodel.go`, un repositorio por entidad | [Go](../go/index.md) |
+| `rust` | `model.rs`, un repositorio por entidad, `mod.rs` | [Rust](../rust/index.md) |
 
 `--namespace` es el paquete o namespace (Go, C#, Java, Kotlin), `--view` el dominio de un `view.role`, `-m` solo el
 modelo, `-r` solo los repositorios. El modelo se reescribe en cada build; un repositorio es tuyo una vez escrito.
@@ -200,7 +200,7 @@ while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
 ```
 
 Los errores van a stderr, con su código primero (`dgw: forbidden (ForbiddenError, 403): …`): los [códigos de los
-clientes](index.md#errors).
+clientes](../index.md#errors).
 
 | Código de salida | |
 | --- | --- |

@@ -81,13 +81,13 @@ la administración. Ver [Clientes](../clients/index.md) y la página de cada uno
 
 | Cliente | Paquete | Página |
 | --- | --- | --- |
-| Línea de comandos | `dgw` | [dgw](../clients/Cli.md) |
-| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/Node.md) |
-| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/Java.md) |
-| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/CSharp.md) |
-| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/Python.md) |
-| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/Go.md) |
-| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/Rust.md) |
+| Línea de comandos | `dgw` | [dgw](../clients/cli/index.md) |
+| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/node/index.md) |
+| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/java/index.md) |
+| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/csharp/index.md) |
+| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/python/index.md) |
+| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/go/index.md) |
+| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/rust/index.md) |
 
 Cualquier otro lenguaje puede llamar a la [API REST](../data-gateway/Rest.md), y un agente de IA al
 [servidor MCP](../data-gateway/Mcp.md).

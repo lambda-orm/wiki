@@ -239,7 +239,7 @@ Dieselbe Abfrage, mit dem Mindestpreis als Variable (`minPrice`), auf drei Arten
 
 ### Node {#node}
 
-Mit dem [Node-Client](../clients/Node.md):
+Mit dem [Node-Client](../clients/node/index.md):
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -269,7 +269,7 @@ declare const minPrice: number
 
 ### CLI {#cli}
 
-Mit [dgw](../clients/Cli.md):
+Mit [dgw](../clients/cli/index.md):
 
 ```sh
 dgw x 'Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, category: p.category.name })).sort(p => p.category).page(1, 10)' -v minPrice=10 -o table

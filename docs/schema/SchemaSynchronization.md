@@ -5,7 +5,7 @@ This page summarizes the commands that keep the schema and the databases of a st
 Synchronization works in both directions: from the schema to the sources (databases), and from the sources to the
 schema file (`lambdaORM.yaml`). The [Data Gateway](../index.md) runs each operation on the workspace of the schema, with
 its connections, as a job of its [management](../data-gateway/Admin.md#the-commands) port: from
-[dgw](../clients/Cli.md) (`dgw push`, `dgw pull`…), from the [IDE](../ide/Administration.md) or over its API. An
+[dgw](../clients/cli/index.md) (`dgw push`, `dgw pull`…), from the [IDE](../ide/Administration.md) or over its API. An
 operation that changes the databases or the schema shows a preview first and runs exactly what it showed.
 
 | Operation   | dgw                | Direction                    | Changes the schema | Changes the databases |

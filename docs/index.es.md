@@ -14,7 +14,7 @@ el gateway lo sirve a aplicaciones, agentes de IA y personas, con usuarios y rol
 - un **agente de IA** explora el dominio y lo consulta por [MCP](data-gateway/Mcp.md), con el rol de su usuario,
   nunca más;
 - una **persona** explora los esquemas, lee cada entidad como un formulario, escribe consultas y dibuja diagramas en
-  el [IDE](ide/index.md), y las ejecuta desde una terminal o un pipeline con [`dgw`](clients/Cli.md).
+  el [IDE](ide/index.md), y las ejecuta desde una terminal o un pipeline con [`dgw`](clients/cli/index.md).
 
 Una consulta es una expresión lambda sobre el dominio, la misma en todos los canales:
 
@@ -119,7 +119,7 @@ curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
 docker compose up -d
 ```
 
-Crea las tablas con [`dgw`](clients/Cli.md#install) e importa los datos:
+Crea las tablas con [`dgw`](clients/cli/index.md#install) e importa los datos:
 
 ```sh
 export BACKEND_KEY=backend-demo-key
@@ -146,9 +146,9 @@ La expresión `Products.filter(p => p.price > minPrice).map(p => [p.name, p.pric
 
 ### Un cliente del gateway {#a-client-of-the-gateway}
 
-Una API sobre REST, WebSocket y MCP, el transporte elegido por el esquema de la URL, en [Node.js](clients/Node.md),
-[Java](clients/Java.md), [C#](clients/CSharp.md), [Python](clients/Python.md), [Go](clients/Go.md) y
-[Rust](clients/Rust.md). En Node.js:
+Una API sobre REST, WebSocket y MCP, el transporte elegido por el esquema de la URL, en [Node.js](clients/node/index.md),
+[Java](clients/java/index.md), [C#](clients/csharp/index.md), [Python](clients/python/index.md), [Go](clients/go/index.md) y
+[Rust](clients/rust/index.md). En Node.js:
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -159,7 +159,7 @@ const products = await gateway.execute('Products.filter(p => p.price > minPrice)
 
 ### La línea de comandos {#the-command-line}
 
-[`dgw`](clients/Cli.md), para terminales, scripts y pipelines:
+[`dgw`](clients/cli/index.md), para terminales, scripts y pipelines:
 
 ```sh
 dgw execute 'Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])' --var minPrice=50 -o table
@@ -271,7 +271,7 @@ transports:
 | --- | --- | --- |
 | [Data Gateway](data-gateway/GettingStarted.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | el gateway en Rust, con [λORM](data-gateway/LambdaOrm.md) adentro: los esquemas por REST, MCP y WebSocket |
 | [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [escritorio: Linux, Windows, macOS](ide/Download.md) | el IDE de los gateways: conexiones, explorador, consultas, diagramas, administración |
-| [dgw](clients/Cli.md) | [binarios para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | la línea de comandos de un Data Gateway: terminales, scripts y pipelines |
+| [dgw](clients/cli/index.md) | [binarios para Linux, Windows, macOS](Downloads.md#dgw) · `go install` | la línea de comandos de un Data Gateway: terminales, scripts y pipelines |
 | [Clientes](clients/index.md) | npm, Maven Central, NuGet, PyPI, el proxy de Go, crates.io ([Descargas](Downloads.md#clients)) | el cliente de un Data Gateway en Node.js, Java (y JPA), C#, Python, Go y Rust: una API sobre REST, WebSocket y MCP |
 | [Componentes de UI](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | componentes de React: el editor de consultas, los resultados, el explorador y los diagramas |
 

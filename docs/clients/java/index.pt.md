@@ -18,7 +18,7 @@ Com Gradle: `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")`.
 
 ## Passo a passo {#step-by-step}
 
-Estes passos usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+Estes passos usam o gateway de [Primeiros passos](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 e os dados importados). Suas chaves são `reader-demo-key` (lê) e `backend-demo-key` (também escreve).
 
 **1. O projeto.** Um `pom.xml` com a dependência acima, `<maven.compiler.release>17</maven.compiler.release>` e
@@ -109,11 +109,11 @@ um `TypeReference`.
 | `plan`, `metadata`, `model`, `parameters`, `constraints` | o que uma consulta executaria, leria, retornaria, precisaria e verificaria |
 | `schema().entities()`, `.entity(name)`, `.search(text)`, `.describe(List.of(…))`, … | o schema como o gateway o carregou |
 | `stage().exists(s)`, `.export(s)`, `.importData(s, data)` | os dados de um stage |
-| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [o gateway](index.md#gateway-files) |
+| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [o gateway](../index.md#gateway-files) |
 
 ## Repositórios {#repositories}
 
-O [`dgw build -l java`](Cli.md#build) escreve o modelo de um schema (uma classe por entidade) e um repositório por
+O [`dgw build -l java`](../cli/index.md#build) escreve o modelo de um schema (uma classe por entidade) e um repositório por
 entidade, sobre o `Repository<T>` do cliente: `insert`, `bulkInsert`, `update`, `merge`, `upsert`, `delete`,
 `bulkDelete`, `bulkMerge`, `list`, e `query()`, uma consulta pelas suas cláusulas (`filter`, `include`, `having`,
 `map`, `sort`, `page`) que roda com `execute`, `list`, `first`, `deleteAll`, `updateAll`.
@@ -171,7 +171,7 @@ try (Transaction tx = client.begin(null)) {
 
 `stream(query, data, options)` dá um `RowStream` (REST e WebSocket): `nextBatch(type)` dá suas linhas um lote por vez
 conforme o gateway as lê, `QueryOptions.batchSize(n)` linhas cada, até `null`; fechá-lo antes do fim para a leitura no
-gateway ([streaming](index.md#stream)).
+gateway ([streaming](../index.md#stream)).
 
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
@@ -183,7 +183,7 @@ try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOp
 
 `AdminClient` é o cliente da porta `management`: sessões, workspaces, o `lambdaORM.yaml`, os comandos de λORM como
 jobs, `build`, `structure`. Por REST por padrão, ou pelo MCP de management com `AdminTransport.MCP`
-([o cliente de administração](index.md#admin)); `tools()` e `callTool(name, arguments)` nos dois. As ferramentas que
+([o cliente de administração](../index.md#admin)); `tools()` e `callTool(name, arguments)` nos dois. As ferramentas que
 escrevem precisam de `mcp.adminWrites: true` no gateway: sem ele, `FORBIDDEN`.
 
 ```java
@@ -196,7 +196,7 @@ AdminClient.Job job = admin.command("lab", "push", Map.of("stage", "default"));
 ## Erros {#errors}
 
 Toda operação que falha lança uma `GatewayException` (não verificada), com um `code()` que é o mesmo em todos os
-transportes ([os códigos](index.md#errors)); `name()`, `status()`, `dbCode()`, `category()`, `entity()`, `action()` e
+transportes ([os códigos](../index.md#errors)); `name()`, `status()`, `dbCode()`, `category()`, `entity()`, `action()` e
 `suggestions()` dizem mais.
 
 ```java
@@ -209,7 +209,7 @@ try {
 
 ## Kotlin {#kotlin}
 
-Kotlin usa o mesmo cliente. O [`dgw build -l kotlin`](Cli.md#build) escreve o modelo como data classes (`Model.kt`),
+Kotlin usa o mesmo cliente. O [`dgw build -l kotlin`](../cli/index.md#build) escreve o modelo como data classes (`Model.kt`),
 seus repositórios e metamodelos:
 
 ```kotlin
@@ -261,7 +261,7 @@ um id `IDENTITY` precisem de uma transação interativa), `script` (as escritas 
 (`auto` e `interactive` precisam de um gateway ≥ 9.6 com `transactions.enabled`).
 
 **As entidades** têm os nomes do domínio de λORM (`@Entity(name = "Countries")`); `@Table` e `@Column` não são
-necessários, o λORM mapeia o domínio para suas sources. O [`dgw build -l java --jpa`](Cli.md#build) (ou
+necessários, o λORM mapeia o domínio para suas sources. O [`dgw build -l java --jpa`](../cli/index.md#build) (ou
 `-l kotlin --jpa`) as escreve a partir do schema. A factory as verifica contra o domínio ao iniciar.
 
 ```java

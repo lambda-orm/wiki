@@ -77,8 +77,8 @@ La gateway de Node entrega los eventos a webhooks o a Kafka (`outbox` en su conf
 ## Suscripciones {#subscriptions}
 
 Un cliente conectado por WebSocket puede suscribirse a las escrituras de una entidad, o al resultado de una consulta, y
-se le avisa cuando cambian: `subscribe` en los clientes de [Node.js](../clients/Node.md), [Java](../clients/Java.md),
-[Python](../clients/Python.md) y [Rust](../clients/Rust.md), y `dgw subscribe`:
+se le avisa cuando cambian: `subscribe` en los clientes de [Node.js](../clients/node/index.md), [Java](../clients/java/index.md),
+[Python](../clients/python/index.md) y [Rust](../clients/rust/index.md), y `dgw subscribe`:
 
 ```typescript
 const gateway = await connect('ws://localhost:8083/northwind', { apiKey: process.env.GATEWAY_KEY })   // transports.webSocket

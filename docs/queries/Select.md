@@ -236,7 +236,7 @@ The same query, with the minimum price as a variable (`minPrice`), run in three 
 
 ### Node
 
-With the [Node client](../clients/Node.md):
+With the [Node client](../clients/node/index.md):
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -266,7 +266,7 @@ declare const minPrice: number
 
 ### CLI
 
-With [dgw](../clients/Cli.md):
+With [dgw](../clients/cli/index.md):
 
 ```sh
 dgw x 'Products.filter(p => p.price > minPrice).map(p => ({ name: p.name, category: p.category.name })).sort(p => p.category).page(1, 10)' -v minPrice=10 -o table

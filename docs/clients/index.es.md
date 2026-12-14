@@ -1,21 +1,21 @@
 # Clientes
 
 Un Data Gateway es HTTP, WebSocket y MCP simples: cualquier lenguaje puede llamarlo. Sus clientes dan la misma API en
-cada lenguaje: [`dgw`](Cli.md), su línea de comandos, y los clientes de [Node.js](Node.md), [Java](Java.md) (también
-para Kotlin, y sus proveedores de JPA), [C#](CSharp.md), [Python](Python.md), [Go](Go.md) y [Rust](Rust.md). Ocupan el
+cada lenguaje: [`dgw`](cli/index.md), su línea de comandos, y los clientes de [Node.js](node/index.md), [Java](java/index.md) (también
+para Kotlin, y sus proveedores de JPA), [C#](csharp/index.md), [Python](python/index.md), [Go](go/index.md) y [Rust](rust/index.md). Ocupan el
 lugar de la librería de Node `@lambdaorm/lib`, su cliente `@lambdaorm/client` y su línea de comandos `lambdaorm`, que
 están obsoletos.
 
 | Cliente | Paquete | Instalación | Versión | Página | Labs |
 | --- | --- | --- | --- | --- | --- |
-| dgw | [`packages/cli`](https://github.com/lambda-orm/data-gateway/tree/main/packages/cli) (Go) | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest`, o un [binario](../Downloads.md#dgw) | 0.6.0 | [dgw](Cli.md) | [cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli) |
-| Node.js | npm [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | `npm install @lambdaorm/data-gateway-client-node` | 0.10.0 | [Node.js](Node.md) | [node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node) |
-| Java, Kotlin | Maven [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")` | 0.8.0 | [Java](Java.md) | [java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java), [kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin) |
-| JPA | Maven `io.github.lambda-orm:data-gateway-jpa-3.1`, `-3.2`, `data-gateway-jpa-spring-boot-3-starter`, `-4-starter` | `implementation("io.github.lambda-orm:data-gateway-jpa-3.2:0.2.1")` | 0.2.1 | [Java: JPA](Java.md#jpa) | [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa), [21-spring-data-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa) |
-| C# | NuGet [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | `dotnet add package LambdaOrm.DataGateway.Client` | 0.8.0 | [C#](CSharp.md) | [csharp](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp) |
-| Python | PyPI [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) | `pip install lambdaorm-data-gateway-client` | 0.3.0 | [Python](Python.md) | [python](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python) |
-| Go | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | `go get github.com/lambda-orm/data-gateway/packages/client-go` | 0.11.0 | [Go](Go.md) | [go](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go) |
-| Rust | crates.io [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | `cargo add lambdaorm-data-gateway-client` | 0.8.0 | [Rust](Rust.md) | [rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust) |
+| dgw | [`packages/cli`](https://github.com/lambda-orm/data-gateway/tree/main/packages/cli) (Go) | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest`, o un [binario](../Downloads.md#dgw) | 0.6.0 | [dgw](cli/index.md) | [cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli) |
+| Node.js | npm [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | `npm install @lambdaorm/data-gateway-client-node` | 0.10.0 | [Node.js](node/index.md) | [node](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node) |
+| Java, Kotlin | Maven [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")` | 0.8.0 | [Java](java/index.md) | [java](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java), [kotlin](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin) |
+| JPA | Maven `io.github.lambda-orm:data-gateway-jpa-3.1`, `-3.2`, `data-gateway-jpa-spring-boot-3-starter`, `-4-starter` | `implementation("io.github.lambda-orm:data-gateway-jpa-3.2:0.2.1")` | 0.2.1 | [Java: JPA](java/index.md#jpa) | [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa), [21-spring-data-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa) |
+| C# | NuGet [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | `dotnet add package LambdaOrm.DataGateway.Client` | 0.8.0 | [C#](csharp/index.md) | [csharp](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp) |
+| Python | PyPI [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) | `pip install lambdaorm-data-gateway-client` | 0.3.0 | [Python](python/index.md) | [python](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python) |
+| Go | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | `go get github.com/lambda-orm/data-gateway/packages/client-go` | 0.11.0 | [Go](go/index.md) | [go](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go) |
+| Rust | crates.io [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | `cargo add lambdaorm-data-gateway-client` | 0.8.0 | [Rust](rust/index.md) | [rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust) |
 
 Dónde descargar cada uno: [Descargas](../Downloads.md#clients). Todos los labs: [Labs](../labs/index.md).
 
@@ -28,7 +28,7 @@ Las mismas operaciones, con los nombres de cada lenguaje, y los mismos resultado
   (varias escrituras en una transacción), consultas con nombre (las consultas de los proyectos del schema), y el plan,
   los metadatos, el modelo, los parámetros y las restricciones de una consulta.
 - **Repositorios**: uno por entidad, con los métodos de λORM (`insert`, `update`, `delete`, `list`, `first`,
-  `query()`…). [`dgw build`](Cli.md#build) escribe el modelo y los repositorios de un schema para cada lenguaje.
+  `query()`…). [`dgw build`](cli/index.md#build) escribe el modelo y los repositorios de un schema para cada lenguaje.
 - **Consultas tipadas**: consultas escritas con el metamodelo de las entidades que escribe `dgw build`, comprobadas
   por el compilador (Java, Kotlin, C#, Go, Rust) o escritas con los operadores del lenguaje (Python); en Node, lambdas
   tipadas por el modelo. Sus valores van a los datos, nunca al texto.
@@ -116,7 +116,7 @@ primeras filas llega en el bucle, y un stream cortado antes de su final es el c�
 | Python | `with gw.stream(query, data, QueryOptions(batch_size=500)) as s:`, `for batch in s:` (o `s.rows()`) |
 | Go | `s, err := gw.Stream(ctx, query, data, &gateway.QueryOptions{BatchSize: 500})`, `for s.Next() { s.Decode(&rows) }` |
 | Rust | `let mut s = gw.stream(query, data, Some(&options)).await?`, `while let Some(rows) = s.next_batch_as::<T>().await? { … }` |
-| dgw | `dgw stream <query> --batch-size 500 > rows.ndjson` ([dgw](Cli.md#stream)) |
+| dgw | `dgw stream <query> --batch-size 500 > rows.ndjson` ([dgw](cli/index.md#stream)) |
 
 ## Transacciones {#transactions}
 

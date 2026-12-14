@@ -4,7 +4,7 @@ Un **script** es un pequeño programa, escrito en [3xpr](https://www.npmjs.com/p
 parecido a JavaScript), que la Data Gateway ejecuta en una transacción. Dentro de él, `orm.execute(query, data,
 options)` ejecuta consultas de λORM, y las variables, condiciones y bucles deciden cuáles y con qué datos. Un cliente lo
 envía con su `executeScript(script, data, options)`, la [API REST](../data-gateway/Rest.md#script) con `POST /script` y
-[dgw](../clients/Cli.md) con `dgw script`.
+[dgw](../clients/cli/index.md) con `dgw script`.
 
 ## Para qué sirve {#what-it-is-for}
 
@@ -92,7 +92,7 @@ scripts:
 
 ## Ejemplos {#examples}
 
-Cada ejemplo dice qué hace y qué pasa cuando falla. Usan el [cliente de Node.js](../clients/Node.md), conectado como
+Cada ejemplo dice qué hace y qué pasa cuando falla. Usan el [cliente de Node.js](../clients/node/index.md), conectado como
 `const gateway = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })`; el script y sus datos
 son los mismos con cualquier cliente ([más abajo](#the-same-script-from-a-client)).
 
@@ -530,8 +530,8 @@ curl -s -X POST http://localhost:9291/lab/script -H 'Content-Type: application/j
 dgw script @place-order.3xpr -d '{ "customerCode": "c1", "orderId": "o-1", "lines": [] }' --stage default
 ```
 
-Los demás clientes: `ExecuteScriptAsync` en [C#](../clients/CSharp.md), `execute_script` en
-[Python](../clients/Python.md) y [Rust](../clients/Rust.md), `ExecuteScript` en [Go](../clients/Go.md). Un
+Los demás clientes: `ExecuteScriptAsync` en [C#](../clients/csharp/index.md), `execute_script` en
+[Python](../clients/python/index.md) y [Rust](../clients/rust/index.md), `ExecuteScript` en [Go](../clients/go/index.md). Un
 `throw { status, message }` del script se responde con ese código, y cada cliente lanza su error con él.
 
 ## El lenguaje {#the-language}

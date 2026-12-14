@@ -4,7 +4,7 @@ A query is a text of λORM, but it doesn't have to be written as one. Through a 
 the compiler check the queries of an application:
 
 - the **typed queries of a repository**: built with the model or the metamodel of an entity, which
-  [`dgw build`](../clients/Cli.md) writes for each language;
+  [`dgw build`](../clients/cli/index.md) writes for each language;
 - the **named queries** of a project of the schema: the gateway runs them by their name, and `dgw build` writes, for
   Node.js, the type of their result and a typed function for each one.
 
@@ -54,9 +54,9 @@ var expensive = products.query(QProduct::new)
 ```
 
 The other clients have the same, with the metamodel that `dgw build` writes for them:
-`products.Query(p => new QProduct(p))` in [C#](../clients/CSharp.md), `gateway.Typed(repository, domain.NewQProduct)`
-in [Go](../clients/Go.md), the metamodel with the operators of the language in [Python](../clients/Python.md), and the
-module `typed` in [Rust](../clients/Rust.md). The expressions are those of λORM only: comparisons, `and`, `or`, `not`,
+`products.Query(p => new QProduct(p))` in [C#](../clients/csharp/index.md), `gateway.Typed(repository, domain.NewQProduct)`
+in [Go](../clients/go/index.md), the metamodel with the operators of the language in [Python](../clients/python/index.md), and the
+module `typed` in [Rust](../clients/rust/index.md). The expressions are those of λORM only: comparisons, `and`, `or`, `not`,
 `in`, `between`, the functions of texts, numbers and dates, and the aggregates. The metamodels need the gateway 9.6 or
 later.
 

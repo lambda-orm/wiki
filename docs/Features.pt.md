@@ -138,7 +138,7 @@ descrevem cada funcionalidade. O que o gateway sobre Node fazia e o de Rust aind
 - A [IDE](ide/index.md) do Data Gateway, no navegador (Docker) ou como [aplicativo de desktop](ide/Download.md):
   conexões, explorador, formulários de entidades, consultas com autocompletar, o assistente de consultas, diagramas e
   administração; os seus componentes React são o [`@lambdaorm/ui`](ide/Embedding.md).
-- O [`dgw`](clients/Cli.md), a linha de comando: consultas, scripts, o esquema, os comandos de um stage e o código de um
+- O [`dgw`](clients/cli/index.md), a linha de comando: consultas, scripts, o esquema, os comandos de um stage e o código de um
   domínio, para terminais e pipelines.
 - [Clientes](clients/index.md) em Node.js, Java, C#, Python, Go e Rust: uma API sobre REST, WebSocket e MCP,
   repositórios, consultas tipadas e transações; em Java também dois provedores de JPA (3.1 e 3.2) e os starters de

@@ -76,8 +76,8 @@ The Node gateway delivers the events to webhooks or Kafka (`outbox` in its confi
 ## Subscriptions {#subscriptions}
 
 A client connected by WebSocket can subscribe to the writes of an entity, or to the result of a query, and is told
-when they change: `subscribe` in the [Node.js](../clients/Node.md), [Java](../clients/Java.md),
-[Python](../clients/Python.md) and [Rust](../clients/Rust.md) clients, and `dgw subscribe`:
+when they change: `subscribe` in the [Node.js](../clients/node/index.md), [Java](../clients/java/index.md),
+[Python](../clients/python/index.md) and [Rust](../clients/rust/index.md) clients, and `dgw subscribe`:
 
 ```typescript
 const gateway = await connect('ws://localhost:8083/northwind', { apiKey: process.env.GATEWAY_KEY })   // transports.webSocket

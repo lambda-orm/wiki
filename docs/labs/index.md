@@ -10,7 +10,7 @@ some larger ones, made to test the gateway, are in the [data-gateway repository]
 
 ## dgw {#dgw}
 
-[labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli): the gateway from the command line, with [dgw](../clients/Cli.md).
+[labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli): the gateway from the command line, with [dgw](../clients/cli/index.md).
 
 | Lab | What it shows |
 | --- | --- |
@@ -30,9 +30,9 @@ some larger ones, made to test the gateway, are in the [data-gateway repository]
 
 ## The clients {#clients}
 
-The labs of the clients are the same in every language: [Node.js](../clients/Node.md), [Java](../clients/Java.md)
-(and Kotlin, with the Java client), [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md)
-and [Rust](../clients/Rust.md). Each one connects to the gateway with its client and uses the code `dgw build` writes for
+The labs of the clients are the same in every language: [Node.js](../clients/node/index.md), [Java](../clients/java/index.md)
+(and Kotlin, with the Java client), [C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md)
+and [Rust](../clients/rust/index.md). Each one connects to the gateway with its client and uses the code `dgw build` writes for
 its language.
 
 | Lab | What it shows | Node.js | Java | Kotlin | C# | Python | Go | Rust |

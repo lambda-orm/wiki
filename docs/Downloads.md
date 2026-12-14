@@ -57,7 +57,7 @@ It serves the IDE and reaches the gateways listed in `DATA_GATEWAY_IDE_TARGETS`:
 
 ## dgw, the command line {#dgw}
 
-[`dgw`](clients/Cli.md) runs the queries and the operations of a gateway from a terminal, a script or a pipeline:
+[`dgw`](clients/cli/index.md) runs the queries and the operations of a gateway from a terminal, a script or a pipeline:
 one static binary for Linux, macOS and Windows (amd64 and arm64), each in a `.tar.gz` (a `.zip` for Windows) with its
 `README.md` and `LICENSE`, and `checksums.txt` with the SHA-256 of each one. Its versions are the releases
 `packages/cli/v<version>` of the Data Gateway repository (0.6.0 is the last one).
@@ -73,7 +73,7 @@ With Go 1.22 or later, instead:
 go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest
 ```
 
-How to put it in the `PATH` and check it: [Install](clients/Cli.md#install).
+How to put it in the `PATH` and check it: [Install](clients/cli/index.md#install).
 
 ## The clients {#clients}
 
@@ -82,12 +82,12 @@ and the same error codes ([Clients](clients/index.md)):
 
 | Language | Package | Version | Install | Needs |
 | --- | --- | --- | --- | --- |
-| [Node.js](clients/Node.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.10.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
-| [Java](clients/Java.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.8.0 | below | Java 17 |
-| [C#](clients/CSharp.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.8.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
-| [Python](clients/Python.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.3.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
-| [Go](clients/Go.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.11.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
-| [Rust](clients/Rust.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.8.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
+| [Node.js](clients/node/index.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.10.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
+| [Java](clients/java/index.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.8.0 | below | Java 17 |
+| [C#](clients/csharp/index.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.8.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
+| [Python](clients/python/index.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.3.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
+| [Go](clients/go/index.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.11.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
+| [Rust](clients/rust/index.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.8.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
 
 ```xml
 <!-- Maven -->
@@ -105,7 +105,7 @@ implementation("io.github.lambda-orm:data-gateway-client:0.8.0")
 
 For Java, also the providers of JPA on the gateway (0.2.1, groupId `io.github.lambda-orm`): `data-gateway-jpa-3.1`
 and `data-gateway-jpa-3.2` (Jakarta Persistence 3.1 and 3.2), and the starters of Spring Boot,
-`data-gateway-jpa-spring-boot-3-starter` and `data-gateway-jpa-spring-boot-4-starter` ([Java](clients/Java.md)).
+`data-gateway-jpa-spring-boot-3-starter` and `data-gateway-jpa-spring-boot-4-starter` ([Java](clients/java/index.md)).
 
 For a web application, the components of the IDE: [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) 0.12.0
 ([In your own application](ide/Embedding.md)).

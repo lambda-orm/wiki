@@ -14,7 +14,7 @@ Essas operações não acessam o banco de dados: o gateway analisa a consulta co
 | `plan` | Como a consulta é executada: o dialeto, a fonte e a sentença de cada parte. `options.stage` seleciona o stage. |
 
 São rotas da [API REST](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
-`/plan`, com o corpo do `execute`), comandos do [dgw](../clients/Cli.md) (`dgw parameters`, `model`, `constraints`,
+`/plan`, com o corpo do `execute`), comandos do [dgw](../clients/cli/index.md) (`dgw parameters`, `model`, `constraints`,
 `metadata`, `plan`) e métodos de cada [cliente](../clients/index.md); a [IDE](../ide/Queries.md) mostra o plano da
 consulta no seu editor. A consulta pode ser uma string ou, no cliente de Node, uma lambda. A forma completa de uma
 consulta (`orm.normalize` da antiga biblioteca de Node) não é uma operação do gateway.

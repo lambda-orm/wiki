@@ -5,7 +5,7 @@ Esta página resume los comandos que mantienen al día el esquema y las bases de
 La sincronización funciona en ambas direcciones: del esquema a las fuentes (bases de datos), y de las fuentes al archivo
 del esquema (`lambdaORM.yaml`). El [Data Gateway](../index.md) corre cada operación en el workspace del esquema, con
 sus conexiones, como un job de su puerto de [management](../data-gateway/Admin.md#the-commands): desde
-[dgw](../clients/Cli.md) (`dgw push`, `dgw pull`…), desde el [IDE](../ide/Administration.md) o por su API. Una
+[dgw](../clients/cli/index.md) (`dgw push`, `dgw pull`…), desde el [IDE](../ide/Administration.md) o por su API. Una
 operación que cambia las bases de datos o el esquema muestra antes una vista previa y corre exactamente lo que mostró.
 
 | Operación   | dgw                | Dirección                    | Cambia el esquema | Cambia las bases de datos |

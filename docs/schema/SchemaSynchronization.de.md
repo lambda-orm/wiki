@@ -5,7 +5,7 @@ Diese Seite fasst die Befehle zusammen, die das Schema und die Datenbanken eines
 Die Synchronisierung funktioniert in beide Richtungen: vom Schema zu den Quellen (Datenbanken) und von den Quellen zur
 Schemadatei (`lambdaORM.yaml`). Das [Data Gateway](../index.md) führt jede Operation im Workspace des Schemas aus, mit
 seinen Verbindungen, als Job seines [Management](../data-gateway/Admin.md#the-commands)-Ports: aus
-[dgw](../clients/Cli.md) (`dgw push`, `dgw pull`…), aus der [IDE](../ide/Administration.md) oder über seine API. Eine
+[dgw](../clients/cli/index.md) (`dgw push`, `dgw pull`…), aus der [IDE](../ide/Administration.md) oder über seine API. Eine
 Operation, die die Datenbanken oder das Schema ändert, zeigt zuerst eine Vorschau und führt genau das aus, was sie
 gezeigt hat.
 

@@ -222,7 +222,7 @@ O gateway responde `ViewError` e `AuthorizationError` com um 403.
 
 ## Código gerado {#generated-code}
 
-[`dgw build --view crm.customer`](../clients/Cli.md) gera o `model.ts` e os repositórios **do papel**:
+[`dgw build --view crm.customer`](../clients/cli/index.md) gera o `model.ts` e os repositórios **do papel**:
 apenas suas entidades, propriedades e relações, com as propriedades somente leitura como `readonly`. Cada repositório
 usa a visão e o papel (`constructor (client, options = { view: 'crm.customer' })`) e tem os métodos que o papel permite:
 

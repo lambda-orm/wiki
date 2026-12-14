@@ -3,7 +3,7 @@
 `dgw` (0.6.0) é a linha de comando do Data Gateway: as consultas de λORM e as operações de um gateway a partir de um
 terminal, um script ou um pipeline, e o trabalho sobre um schema que o antigo CLI `lambdaorm` fazia (push, pull,
 import, export, build…), agora executado pelo gateway. É um único binário estático para Linux, macOS e Windows, sem
-nada para instalar junto. É construído sobre o [cliente Go](Go.md): os mesmos transportes, operações e códigos de
+nada para instalar junto. É construído sobre o [cliente Go](../go/index.md): os mesmos transportes, operações e códigos de
 erro, e passa a mesma suíte de conformidade, cada operação executada como seu comando.
 
 ```sh
@@ -50,7 +50,7 @@ mudam um stage rodam no gateway como jobs, com uma prévia antes.
 
 | Como | |
 | --- | --- |
-| Um binário | Linux, macOS e Windows, amd64 e arm64: [Downloads](../Downloads.md#dgw), ou os releases `packages/cli/v<version>` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, com `checksums.txt`) |
+| Um binário | Linux, macOS e Windows, amd64 e arm64: [Downloads](../../Downloads.md#dgw), ou os releases `packages/cli/v<version>` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, com `checksums.txt`) |
 | Go ≥ 1.22 | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` (fica em `$(go env GOPATH)/bin`) |
 
 ```sh
@@ -138,7 +138,7 @@ Os comandos que mudam os bancos de dados mostram sua prévia (no stderr) e pergu
 `--dry-run` só a mostra. Sem um terminal nem `--yes` saem com 2. `--source` e `--entities` os limitam, `--wait` espera
 um comando que o schema já está executando. Sem `-o` dizem em palavras o que fizeram; com `-o json` dão o resultado do
 gateway. `--stage` escolhe o stage (por padrão, o stage `default` do schema). O que cada um faz:
-[Sincronização do schema](../schema/SchemaSynchronization.md).
+[Sincronização do schema](../../schema/SchemaSynchronization.md).
 
 ```sh
 dgw push                                       # the tables of the stage, as the schema says
@@ -151,16 +151,16 @@ dgw drop --confirm default
 ### Build {#build}
 
 `dgw build` escreve o código do domínio do schema, gerado pelo gateway, só dentro de `--out`: o modelo e um
-repositório por entidade, e os metamodelos das [consultas tipadas](index.md#typed).
+repositório por entidade, e os metamodelos das [consultas tipadas](../index.md#typed).
 
 | `-l` | O que escreve | Para |
 | --- | --- | --- |
-| `node` (padrão) | `model.ts`, um repositório por entidade | [Node.js](Node.md) |
-| `java`, `kotlin` | uma classe por entidade, seu repositório e seu metamodelo; `--jpa`: as classes com as anotações de JPA | [Java](Java.md) |
-| `csharp` | `Model.cs`, `Metamodel.cs`, um repositório por entidade | [C#](CSharp.md) |
-| `python` | `model.py`, um repositório por entidade, `__init__.py` | [Python](Python.md) |
-| `go` | `model.go`, `metamodel.go`, um repositório por entidade | [Go](Go.md) |
-| `rust` | `model.rs`, um repositório por entidade, `mod.rs` | [Rust](Rust.md) |
+| `node` (padrão) | `model.ts`, um repositório por entidade | [Node.js](../node/index.md) |
+| `java`, `kotlin` | uma classe por entidade, seu repositório e seu metamodelo; `--jpa`: as classes com as anotações de JPA | [Java](../java/index.md) |
+| `csharp` | `Model.cs`, `Metamodel.cs`, um repositório por entidade | [C#](../csharp/index.md) |
+| `python` | `model.py`, um repositório por entidade, `__init__.py` | [Python](../python/index.md) |
+| `go` | `model.go`, `metamodel.go`, um repositório por entidade | [Go](../go/index.md) |
+| `rust` | `model.rs`, um repositório por entidade, `mod.rs` | [Rust](../rust/index.md) |
 
 `--namespace` é o pacote ou namespace (Go, C#, Java, Kotlin), `--view` o domínio de um `view.role`, `-m` só o modelo,
 `-r` só os repositórios. O modelo é reescrito a cada build; um repositório é seu depois de escrito.
@@ -199,7 +199,7 @@ while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
 ```
 
 Os erros vão para o stderr, com seu código primeiro (`dgw: forbidden (ForbiddenError, 403): …`): os [códigos dos
-clientes](index.md#errors).
+clientes](../index.md#errors).
 
 | Código de saída | |
 | --- | --- |

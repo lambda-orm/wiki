@@ -103,7 +103,7 @@ Laboratorios:
 
 ## Desde una aplicación {#from-an-application}
 
-El [cliente de Node](../clients/Node.md) tiene también el management del gateway (`createAdmin`): una vista previa da
+El [cliente de Node](../clients/node/index.md) tiene también el management del gateway (`createAdmin`): una vista previa da
 las sentencias sin aplicarlas, y `command` las aplica:
 
 ```typescript

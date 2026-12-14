@@ -2,7 +2,7 @@
 
 Esta página presenta el lenguaje de consultas de λORM: cómo es una consulta, qué tipos de consultas hay y dónde se documenta cada uno.
 
-Las consultas de λORM se escriben como [expresiones lambda de JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre las entidades del dominio. Las ejecuta el [Data Gateway](../index.md): viajan como texto por sus APIs REST, WebSocket y MCP, desde [dgw](../clients/Cli.md), el [IDE](../ide/Queries.md) o un [cliente](../clients/index.md), y el cliente de Node también las recibe como código TypeScript sobre el modelo del dominio.
+Las consultas de λORM se escriben como [expresiones lambda de JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) sobre las entidades del dominio. Las ejecuta el [Data Gateway](../index.md): viajan como texto por sus APIs REST, WebSocket y MCP, desde [dgw](../clients/cli/index.md), el [IDE](../ide/Queries.md) o un [cliente](../clients/index.md), y el cliente de Node también las recibe como código TypeScript sobre el modelo del dominio.
 
 λORM traduce cada consulta al lenguaje del motor de base de datos de cada fuente (SQL para MySQL, MariaDB, PostgreSQL, SQL Server, Oracle y SQLite, pipelines de agregación de MongoDB, o peticiones HTTP a una API REST para una [fuente Http](../schema/HttpSource.md)). Una consulta también puede combinar entidades de distintas fuentes: ver [Consultas entre fuentes](CrossSource.md).
 
@@ -56,7 +56,7 @@ lo que lo distingue de otros ORMs y lenguajes de consulta:
 ### Transparente en TypeScript y JavaScript {#transparent-in-typescript-and-javascript}
 
 En una aplicación, una consulta puede ser código. `dgw build` genera el modelo del dominio (`Orders`, `Customers`…, ver
-[Uso del esquema](../schema/Schema-Use.md)) y, con el [cliente de Node](../clients/Node.md), una consulta es una
+[Uso del esquema](../schema/Schema-Use.md)) y, con el [cliente de Node](../clients/node/index.md), una consulta es una
 función sobre él: sus variables son las variables de la consulta, y sus valores van en los datos.
 
 ```typescript
@@ -72,7 +72,7 @@ const result = await gateway.execute(() => Orders
 
 Los ejemplos de estas páginas llaman a `gateway.execute(query, data, options)` del cliente de Node. La misma consulta,
 los mismos datos y opciones van en el cuerpo de [`POST /execute`](../data-gateway/Rest.md#execute), en el `execute` de
-los demás clientes y en [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`, `--view`).
+los demás clientes y en [`dgw execute`](../clients/cli/index.md) (`-d`, `-v`, `--stage`, `--view`).
 
 - **IntelliSense:** el editor completa las entidades, sus propiedades y sus relaciones, como con cualquier objeto
   tipado; un nombre incorrecto es un error de compilación, no una sorpresa en tiempo de ejecución.
@@ -84,7 +84,7 @@ los demás clientes y en [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stag
 
 ### El mismo texto en todas partes {#the-same-text-everywhere}
 
-La misma expresión viaja como string donde no hay TypeScript: la [CLI](../clients/Cli.md), las APIs REST, WebSocket y
+La misma expresión viaja como string donde no hay TypeScript: la [CLI](../clients/cli/index.md), las APIs REST, WebSocket y
 MCP del [Data Gateway](../index.md), o un agente de IA. En el [IDE del Data Gateway](../ide/Queries.md),
 el editor de consultas la completa mientras escribes, a partir del esquema: entidades, propiedades y relaciones
 (`p.customer.` lista las propiedades de `Customers`), y el [asistente de consultas](../ide/QueryWizard.md) la construye

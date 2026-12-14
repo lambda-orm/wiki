@@ -115,7 +115,7 @@ em Rust, dentro do gateway:
 | Antes (Node) | Agora |
 | --- | --- |
 | `orm.execute(query, data)` no seu processo | `execute(query, data)` de um [cliente](../clients/index.md) do gateway, em Node.js, Java, C#, Python, Go ou Rust |
-| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/Cli.md) (`dgw execute`, `dgw push`…), ou a IDE |
+| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/cli/index.md) (`dgw execute`, `dgw push`…), ou a IDE |
 | `lambdaorm build` (o modelo e os repositórios em TypeScript) | `dgw build -l node` (e `java`, `kotlin`, `csharp`, `python`, `go`, `rust`) |
 | `flaviorita/data-gateway-node` | `flaviorita/data-gateway` ([Node e Rust](Rust.md)) |
 

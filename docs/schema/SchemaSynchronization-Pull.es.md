@@ -139,7 +139,7 @@ Ver el [laboratorio de la CLI](https://github.com/lambda-orm/data-gateway-labs/t
 
 ## Desde una aplicación {#from-an-application}
 
-`createAdmin` del [cliente de Node](../clients/Node.md) corre pull en el management del gateway:
+`createAdmin` del [cliente de Node](../clients/node/index.md) corre pull en el management del gateway:
 
 ```typescript
 import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'

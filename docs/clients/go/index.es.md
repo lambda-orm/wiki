@@ -3,7 +3,7 @@
 [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go)
 (0.11.0, paquete `gateway`) es el cliente de Go del Data Gateway: la misma API que los otros clientes, sobre todos los
 transportes. Necesita Go 1.22 o posterior; su única dependencia es [`github.com/coder/websocket`](https://github.com/coder/websocket).
-[`dgw`](Cli.md) está construido sobre él.
+[`dgw`](../cli/index.md) está construido sobre él.
 
 ```sh
 go get github.com/lambda-orm/data-gateway/packages/client-go
@@ -11,7 +11,7 @@ go get github.com/lambda-orm/data-gateway/packages/client-go
 
 ## Paso a paso {#step-by-step}
 
-Estos pasos usan el gateway de [Primeros pasos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+Estos pasos usan el gateway de [Primeros pasos](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 y los datos importados). Sus claves son `reader-demo-key` (lee) y `backend-demo-key` (también escribe).
 
 **1. El proyecto.**
@@ -118,11 +118,11 @@ operación recibe un `context.Context`.
 | `Plan`, `Metadata`, `Model`, `Parameters`, `Constraints` | lo que una consulta ejecutaría, leería, devolvería, necesitaría y comprobaría |
 | `Schema.Entities(ctx)`, `Schema.Entity(ctx, name)`, `Schema.Search(ctx, text)`, `Schema.Describe(ctx, entities)`, … | el schema tal como lo cargó el gateway |
 | `Stage.Exists`, `Stage.Export`, `Stage.Import` | los datos de un stage |
-| `General.Version(ctx)`, `.Health(ctx)`, `.Ping(ctx)`, `.Schemas(ctx)`, `Schema.Typings(ctx)`, `Whoami(ctx)` | [el gateway](index.md#gateway-files) |
+| `General.Version(ctx)`, `.Health(ctx)`, `.Ping(ctx)`, `.Schemas(ctx)`, `Schema.Typings(ctx)`, `Whoami(ctx)` | [el gateway](../index.md#gateway-files) |
 
 ## Repositorios {#repositories}
 
-[`dgw build -l go`](Cli.md#build) escribe `model.go` (un struct por entidad, en el paquete `domain`) y un repositorio
+[`dgw build -l go`](../cli/index.md#build) escribe `model.go` (un struct por entidad, en el paquete `domain`) y un repositorio
 por entidad (`NewCountryRepository(client)`), sobre `Repository[T]` del cliente: `Insert`, `BulkInsert`, `Update`,
 `Merge`, `Upsert`, `Delete`, `BulkDelete`, `BulkMerge`, `List`, y `Query()`, una consulta por sus cláusulas (`Filter`,
 `Include`, `Having`, `Map`, `Sort`, `Page`) que se ejecuta con `Execute`, `List`, `First`, `DeleteAll`, `UpdateAll`.
@@ -181,7 +181,7 @@ err := gw.Transaction(ctx, nil, func(tx *gateway.Transaction) error {
 
 `Stream(ctx, query, data, *QueryOptions)` lee una consulta en streaming (REST y WebSocket): `Next`, `Batch`, `Decode`,
 `Err` y `Close`, `QueryOptions.BatchSize` filas por lote; `Close` antes del final detiene la lectura en el gateway
-([streaming](index.md#stream)).
+([streaming](../index.md#stream)).
 
 ```go
 s, err := gw.Stream(ctx, "Orders.include(p => p.details)", nil, &gateway.QueryOptions{BatchSize: 500})
@@ -204,7 +204,7 @@ return s.Err()
 El paquete `admin` (`github.com/lambda-orm/data-gateway/packages/client-go/admin`) es el cliente del puerto
 `management`, la API que usa `dgw`: sesiones, workspaces, el `lambdaORM.yaml`, los comandos de λORM como jobs
 (`Command`, de su vista previa a su resultado), `Build`, `Structure`. Por REST por defecto, o por el MCP de management
-con `admin.WithTransport(admin.MCP)` ([el cliente de administración](index.md#admin)); `Tools` y `CallTool` en ambos.
+con `admin.WithTransport(admin.MCP)` ([el cliente de administración](../index.md#admin)); `Tools` y `CallTool` en ambos.
 Las herramientas que escriben necesitan `mcp.adminWrites: true` en el gateway: sin él, el código `forbidden`; un
 método sin herramienta es `unsupported`.
 
@@ -221,7 +221,7 @@ job, err := c.Command(ctx, "lab", "push", admin.CommandRequest{Stage: "default"}
 ## Errores {#errors}
 
 Toda operación que falla devuelve un `*gateway.Error`, con un `Code` que es el mismo en todos los transportes
-([los códigos](index.md#errors)): `gateway.IsCode(err, gateway.CodeUnique)`, o `errors.As(err, &e)` para `Name`,
+([los códigos](../index.md#errors)): `gateway.IsCode(err, gateway.CodeUnique)`, o `errors.As(err, &e)` para `Name`,
 `Status`, `DBCode`, `Category`, `Entity`, `Action` y `Suggestions`. Cuando se agota `WithTimeout` o el `ctx`, el código
 es `timeout` y `errors.Is(err, context.DeadlineExceeded)`.
 

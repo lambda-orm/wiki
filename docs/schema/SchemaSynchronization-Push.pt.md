@@ -103,7 +103,7 @@ Laboratórios:
 
 ## A partir de uma aplicação {#from-an-application}
 
-O [cliente de Node](../clients/Node.md) tem também o management do gateway (`createAdmin`): uma prévia dá as
+O [cliente de Node](../clients/node/index.md) tem também o management do gateway (`createAdmin`): uma prévia dá as
 sentenças sem aplicá-las, e `command` as aplica:
 
 ```typescript

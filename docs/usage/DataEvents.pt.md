@@ -76,8 +76,8 @@ O gateway de Node entrega os eventos a webhooks ou ao Kafka (`outbox` na sua con
 ## Assinaturas {#subscriptions}
 
 Um cliente conectado por WebSocket pode assinar as escritas de uma entidade, ou o resultado de uma consulta, e é
-avisado quando mudam: `subscribe` nos clientes de [Node.js](../clients/Node.md), [Java](../clients/Java.md),
-[Python](../clients/Python.md) e [Rust](../clients/Rust.md), e `dgw subscribe`:
+avisado quando mudam: `subscribe` nos clientes de [Node.js](../clients/node/index.md), [Java](../clients/java/index.md),
+[Python](../clients/python/index.md) e [Rust](../clients/rust/index.md), e `dgw subscribe`:
 
 ```typescript
 const gateway = await connect('ws://localhost:8083/northwind', { apiKey: process.env.GATEWAY_KEY })   // transports.webSocket

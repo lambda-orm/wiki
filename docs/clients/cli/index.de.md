@@ -3,7 +3,7 @@
 `dgw` (0.6.0) ist die Kommandozeile des Data Gateways: die Abfragen von λORM und die Operationen eines Gateways aus
 einem Terminal, einem Skript oder einer Pipeline, und die Arbeit an einem Schema, die die alte CLI `lambdaorm` machte
 (push, pull, import, export, build…), jetzt vom Gateway ausgeführt. Es ist ein einziges statisches Binary für Linux,
-macOS und Windows, ohne etwas, das daneben installiert werden muss. Es baut auf dem [Go-Client](Go.md) auf: dieselben
+macOS und Windows, ohne etwas, das daneben installiert werden muss. Es baut auf dem [Go-Client](../go/index.md) auf: dieselben
 Transporte, Operationen und Fehlercodes, und es besteht dieselbe Konformitätssuite, jede Operation als ihr Befehl.
 
 ```sh
@@ -50,7 +50,7 @@ Benutzers. Die Befehle, die einen Stage ändern, laufen im Gateway als Jobs, mit
 
 | Wie | |
 | --- | --- |
-| Ein Binary | Linux, macOS und Windows, amd64 und arm64: [Downloads](../Downloads.md#dgw), oder die Releases `packages/cli/v<version>` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, mit `checksums.txt`) |
+| Ein Binary | Linux, macOS und Windows, amd64 und arm64: [Downloads](../../Downloads.md#dgw), oder die Releases `packages/cli/v<version>` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases) (`dgw_<version>_<os>_<arch>.tar.gz` / `.zip`, mit `checksums.txt`) |
 | Go ≥ 1.22 | `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` (landet in `$(go env GOPATH)/bin`) |
 
 ```sh
@@ -140,7 +140,7 @@ Die Befehle, die die Datenbanken ändern, zeigen ihre Vorschau (auf stderr) und 
 aus, `--dry-run` zeigt sie nur. Ohne Terminal und ohne `--yes` enden sie mit 2. `--source` und `--entities` grenzen
 sie ein, `--wait` wartet auf einen Befehl, den das Schema schon ausführt. Ohne `-o` sagen sie in Worten, was sie
 getan haben; mit `-o json` geben sie das Ergebnis des Gateways. `--stage` wählt den Stage (standardmäßig den Stage `default` des Schemas). Was jeder tut:
-[Schema-Synchronisation](../schema/SchemaSynchronization.md).
+[Schema-Synchronisation](../../schema/SchemaSynchronization.md).
 
 ```sh
 dgw push                                       # the tables of the stage, as the schema says
@@ -153,16 +153,16 @@ dgw drop --confirm default
 ### Build {#build}
 
 `dgw build` schreibt den Code der Domäne des Schemas, vom Gateway generiert, nur in `--out`: das Modell und ein
-Repository pro Entität, und die Metamodelle der [typisierten Abfragen](index.md#typed).
+Repository pro Entität, und die Metamodelle der [typisierten Abfragen](../index.md#typed).
 
 | `-l` | Was es schreibt | Für |
 | --- | --- | --- |
-| `node` (Standard) | `model.ts`, ein Repository pro Entität | [Node.js](Node.md) |
-| `java`, `kotlin` | eine Klasse pro Entität, ihr Repository und ihr Metamodell; `--jpa`: die Klassen mit den Annotationen von JPA | [Java](Java.md) |
-| `csharp` | `Model.cs`, `Metamodel.cs`, ein Repository pro Entität | [C#](CSharp.md) |
-| `python` | `model.py`, ein Repository pro Entität, `__init__.py` | [Python](Python.md) |
-| `go` | `model.go`, `metamodel.go`, ein Repository pro Entität | [Go](Go.md) |
-| `rust` | `model.rs`, ein Repository pro Entität, `mod.rs` | [Rust](Rust.md) |
+| `node` (Standard) | `model.ts`, ein Repository pro Entität | [Node.js](../node/index.md) |
+| `java`, `kotlin` | eine Klasse pro Entität, ihr Repository und ihr Metamodell; `--jpa`: die Klassen mit den Annotationen von JPA | [Java](../java/index.md) |
+| `csharp` | `Model.cs`, `Metamodel.cs`, ein Repository pro Entität | [C#](../csharp/index.md) |
+| `python` | `model.py`, ein Repository pro Entität, `__init__.py` | [Python](../python/index.md) |
+| `go` | `model.go`, `metamodel.go`, ein Repository pro Entität | [Go](../go/index.md) |
+| `rust` | `model.rs`, ein Repository pro Entität, `mod.rs` | [Rust](../rust/index.md) |
 
 `--namespace` ist das Paket oder der Namespace (Go, C#, Java, Kotlin), `--view` die Domäne einer `view.role`, `-m` nur
 das Modell, `-r` nur die Repositories. Das Modell wird bei jedem Build neu geschrieben; ein Repository gehört dir,
@@ -202,7 +202,7 @@ while IFS=$'\t' read -r name price; do echo "$name costs $price"; done
 ```
 
 Fehler gehen nach stderr, mit ihrem Code zuerst (`dgw: forbidden (ForbiddenError, 403): …`): die [Codes der
-Clients](index.md#errors).
+Clients](../index.md#errors).
 
 | Exit-Code | |
 | --- | --- |

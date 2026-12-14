@@ -117,7 +117,7 @@ im Gateway:
 | Vorher (Node) | Jetzt |
 | --- | --- |
 | `orm.execute(query, data)` in Ihrem Prozess | `execute(query, data)` eines [Clients](../clients/index.md) des Gateways, in Node.js, Java, C#, Python, Go oder Rust |
-| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/Cli.md) (`dgw execute`, `dgw push`…) oder die IDE |
+| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/cli/index.md) (`dgw execute`, `dgw push`…) oder die IDE |
 | `lambdaorm build` (das Modell und die Repositories in TypeScript) | `dgw build -l node` (und `java`, `kotlin`, `csharp`, `python`, `go`, `rust`) |
 | `flaviorita/data-gateway-node` | `flaviorita/data-gateway` ([Node und Rust](Rust.md)) |
 

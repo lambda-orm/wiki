@@ -12,7 +12,7 @@ cargo add serde --features derive
 
 ## Step by step {#step-by-step}
 
-These steps use the gateway of [Getting started](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+These steps use the gateway of [Getting started](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 and the data imported). Its keys are `reader-demo-key` (reads) and `backend-demo-key` (writes too).
 
 **1. The project.**
@@ -109,11 +109,11 @@ connection); `close()` closes it. `data` is anything `Serialize` (`json!({ … }
 | `plan`, `metadata`, `model`, `parameters`, `constraints` | what a query would run, read, return, need and check |
 | `schema().entities()`, `.entity(name)`, `.search(text)`, `.describe(&[…])`, … | the schema as the gateway loaded it |
 | `stage().exists(s)`, `.export(s)`, `.import(s, data)` | the data of a stage |
-| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [the gateway](index.md#gateway-files) |
+| `general().version()`, `.health()`, `.ping()`, `.schemas()`, `schema().typings()`, `whoami()` | [the gateway](../index.md#gateway-files) |
 
 ## Repositories {#repositories}
 
-[`dgw build -l rust`](Cli.md#build) writes `model.rs` (a struct per entity, with serde, and the metamodel of each
+[`dgw build -l rust`](../cli/index.md#build) writes `model.rs` (a struct per entity, with serde, and the metamodel of each
 entity for the typed queries), a repository per entity and `mod.rs`. A repository is a `Repository::<T>`: `insert`,
 `bulk_insert`, `update`, `merge`, `upsert`, `delete`, `bulk_delete`, `bulk_merge`, `list`, and `query()`, a query by
 its clauses (`filter`, `include`, `having`, `map`, `sort`, `page`) that runs with `execute`, `execute_as::<R>`, `list`,
@@ -171,7 +171,7 @@ gw.transaction(None, |tx| async move {
 
 `stream(query, data, options)` gives a `RowStream` (REST and WebSocket): `next_batch()` or `next_batch_as::<T>()` give
 its rows a batch at a time as the gateway reads them, `batch_size` rows each; dropping it or `close()` before its end
-stops the read in the gateway ([streaming](index.md#stream)).
+stops the read in the gateway ([streaming](../index.md#stream)).
 
 ```rust
 let options = QueryOptions { batch_size: Some(500), ..Default::default() };
@@ -186,7 +186,7 @@ while let Some(orders) = s.next_batch_as::<Order>().await? {
 `lambdaorm_gateway::admin::AdminClient` is the client of the `management` port: sessions, workspaces, the
 `lambdaORM.yaml`, the commands of λORM as jobs (`command`, from its preview to its result), `build`, `structure`. Over
 REST by default, or over the MCP of management with `with_transport(AdminTransport::Mcp)`
-([the admin client](index.md#admin)); `tools()` and `call_tool(name, args)` on both. The tools that write need
+([the admin client](../index.md#admin)); `tools()` and `call_tool(name, args)` on both. The tools that write need
 `mcp.adminWrites: true` in the gateway: without it, `ErrorCode::Forbidden`.
 
 ```rust
@@ -201,7 +201,7 @@ admin.logout().await?;
 ## Errors {#errors}
 
 Every operation that fails returns a `lambdaorm_gateway::Error`, with a `code` that is the same on every transport
-([the codes](index.md#errors)): `e.is(ErrorCode::Unique)`; `name`, `status`, `db_code`, `category`, `entity`, `action`
+([the codes](../index.md#errors)): `e.is(ErrorCode::Unique)`; `name`, `status`, `db_code`, `category`, `entity`, `action`
 and `suggestions` say more. `code.as_str()` is the code as the other clients write it.
 
 ## Labs {#labs}

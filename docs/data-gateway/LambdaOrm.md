@@ -114,7 +114,7 @@ the gateway built on them, `flaviorita/data-gateway-node`, is archived. λORM go
 | Before (Node) | Now |
 | --- | --- |
 | `orm.execute(query, data)` in your process | `execute(query, data)` of a [client](../clients/index.md) of the gateway, in Node.js, Java, C#, Python, Go or Rust |
-| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/Cli.md) (`dgw execute`, `dgw push`…), or the IDE |
+| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/cli/index.md) (`dgw execute`, `dgw push`…), or the IDE |
 | `lambdaorm build` (the model and repositories in TypeScript) | `dgw build -l node` (and `java`, `kotlin`, `csharp`, `python`, `go`, `rust`) |
 | `flaviorita/data-gateway-node` | `flaviorita/data-gateway` ([Node and Rust](Rust.md)) |
 

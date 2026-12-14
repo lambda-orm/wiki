@@ -57,9 +57,9 @@ try (Transaction tx = client.begin(null)) {
 }
 ```
 
-Os outros clientes têm o mesmo: `TransactionAsync` e `BeginAsync` em [C#](../clients/CSharp.md), `transaction(work)` e
-`with gw.begin() as tx` em [Python](../clients/Python.md), `Transaction(ctx, opts, func)` e `Begin` em
-[Go](../clients/Go.md), `transaction(options, |tx| …)` e `begin` em [Rust](../clients/Rust.md).
+Os outros clientes têm o mesmo: `TransactionAsync` e `BeginAsync` em [C#](../clients/csharp/index.md), `transaction(work)` e
+`with gw.begin() as tx` em [Python](../clients/python/index.md), `Transaction(ctx, opts, func)` e `Begin` em
+[Go](../clients/go/index.md), `transaction(options, |tx| …)` e `begin` em [Rust](../clients/rust/index.md).
 
 Por REST, `POST /transactions` a inicia e responde seu `id`; cada `execute` ou `script` da transação o leva no header
 `X-Data-Gateway-Transaction`, e `POST /transactions/{id}/commit` ou `/rollback` a termina:

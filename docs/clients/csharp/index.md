@@ -11,7 +11,7 @@ dotnet add package LambdaOrm.DataGateway.Client
 
 ## Step by step {#step-by-step}
 
-These steps use the gateway of [Getting started](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+These steps use the gateway of [Getting started](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 and the data imported). Its keys are `reader-demo-key` (reads) and `backend-demo-key` (writes too).
 
 **1. The project.**
@@ -101,11 +101,11 @@ closes it. Every operation takes an optional `CancellationToken`.
 | `PlanAsync`, `MetadataAsync`, `ModelAsync`, `ParametersAsync`, `ConstraintsAsync` | what a query would run, read, return, need and check |
 | `Schema.EntitiesAsync()`, `Schema.EntityAsync(name)`, `Schema.SearchAsync(text)`, `Schema.DescribeAsync(entities)`, … | the schema as the gateway loaded it |
 | `Stage.ExistsAsync`, `Stage.ExportAsync`, `Stage.ImportAsync` | the data of a stage |
-| `General.VersionAsync()`, `.HealthAsync()`, `.PingAsync()`, `.SchemasAsync()`, `Schema.TypingsAsync()`, `WhoamiAsync()` | [the gateway](index.md#gateway-files) |
+| `General.VersionAsync()`, `.HealthAsync()`, `.PingAsync()`, `.SchemasAsync()`, `Schema.TypingsAsync()`, `WhoamiAsync()` | [the gateway](../index.md#gateway-files) |
 
 ## Repositories {#repositories}
 
-[`dgw build -l csharp`](Cli.md#build) writes the model of a schema (`Model.cs`, a class per entity) and a repository
+[`dgw build -l csharp`](../cli/index.md#build) writes the model of a schema (`Model.cs`, a class per entity) and a repository
 per entity, on `Repository<T>` of the client: `InsertAsync`, `BulkInsertAsync`, `UpdateAsync`, `MergeAsync`,
 `UpsertAsync`, `DeleteAsync`, `BulkDeleteAsync`, `BulkMergeAsync`, `ListAsync`, and `Query()`, a query by its clauses
 (`Filter`, `Include`, `Having`, `Map`, `Sort`, `Page`) that runs with `ExecuteAsync`, `ListAsync`, `FirstAsync`,
@@ -164,7 +164,7 @@ await using var tx = await gw.BeginAsync();   // or by hand: CommitAsync(), Roll
 
 `StreamAsync<T>(query, data, options)` is an `IAsyncEnumerable` of the rows of a read as the gateway reads them (REST
 and WebSocket), `QueryOptions.BatchSize` rows each batch; `StreamBatchesAsync` gives them a batch at a time. Leaving the
-`await foreach` stops the read in the gateway ([streaming](index.md#stream)).
+`await foreach` stops the read in the gateway ([streaming](../index.md#stream)).
 
 ```csharp
 await foreach (var order in gw.StreamAsync<Order>("Orders.include(p => p.details)", null, new QueryOptions { BatchSize = 500 }))
@@ -175,7 +175,7 @@ await foreach (var order in gw.StreamAsync<Order>("Orders.include(p => p.details
 
 `AdminClient` is the client of the `management` port: sessions, workspaces, the `lambdaORM.yaml`, the commands of
 λORM as jobs (`CommandAsync`, from the preview to the result), `BuildAsync`, `StructureAsync`. Over REST by default,
-or over the MCP of management with `AdminTransport.Mcp` ([the admin client](index.md#admin)); `ToolsAsync()` and
+or over the MCP of management with `AdminTransport.Mcp` ([the admin client](../index.md#admin)); `ToolsAsync()` and
 `CallToolAsync(name, args)` on both. The tools that write need `mcp.adminWrites: true` in the gateway: without it,
 `ErrorCode.Forbidden`.
 
@@ -189,7 +189,7 @@ var job = await admin.CommandAsync("lab", "push", new CommandRequest { Stage = "
 ## Errors {#errors}
 
 Every operation that fails throws a `GatewayException`, with a `Code` that is the same on every transport
-([the codes](index.md#errors)); `Name`, `Status`, `DbCode`, `Category`, `Entity`, `Action` and `Suggestions` say more.
+([the codes](../index.md#errors)); `Name`, `Status`, `DbCode`, `Category`, `Entity`, `Action` and `Suggestions` say more.
 `code.Text()` is the code as the other clients write it (`not_found`, `foreign_key`…). A cancel of your token stays an
 `OperationCanceledException`.
 

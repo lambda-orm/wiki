@@ -102,7 +102,7 @@ Labs:
 
 ## From an application
 
-The [Node client](../clients/Node.md) has the management of the gateway too (`createAdmin`): a preview gives the
+The [Node client](../clients/node/index.md) has the management of the gateway too (`createAdmin`): a preview gives the
 sentences without applying them, and `command` applies them:
 
 ```typescript

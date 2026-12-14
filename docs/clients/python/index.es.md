@@ -11,7 +11,7 @@ pip install lambdaorm-data-gateway-client
 
 ## Paso a paso {#step-by-step}
 
-Estos pasos usan el gateway de [Primeros pasos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+Estos pasos usan el gateway de [Primeros pasos](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 y los datos importados). Sus claves son `reader-demo-key` (lee) y `backend-demo-key` (también escribe).
 
 **1. El proyecto.**
@@ -95,11 +95,11 @@ acepte JSON, y también dataclasses, enums, fechas, decimales y UUIDs.
 | `plan`, `metadata`, `model`, `parameters`, `constraints` | lo que una consulta ejecutaría, leería, devolvería, necesitaría y comprobaría |
 | `schema.entities()`, `schema.entity(name)`, `schema.search(text)`, `schema.describe([…])`, … | el schema tal como lo cargó el gateway |
 | `stage.exists(s)`, `stage.export(s)`, `stage.import_(s, data)` | los datos de un stage |
-| `general.version()`, `.health()`, `.ping()`, `.schemas()`, `schema.typings()`, `whoami()` | [el gateway](index.md#gateway-files) |
+| `general.version()`, `.health()`, `.ping()`, `.schemas()`, `schema.typings()`, `whoami()` | [el gateway](../index.md#gateway-files) |
 
 ## Repositorios {#repositories}
 
-[`dgw build -l python`](Cli.md#build) escribe `model.py` (una dataclass por entidad, con `from_json` y `to_json`, y el
+[`dgw build -l python`](../cli/index.md#build) escribe `model.py` (una dataclass por entidad, con `from_json` y `to_json`, y el
 metamodelo de cada entidad para las consultas tipadas), un repositorio por entidad y `__init__.py`. Un repositorio es
 un `Repository(client, "Countries", stage=, view=, factory=)`: `insert`, `bulk_insert`, `update`, `merge`, `upsert`,
 `delete`, `bulk_delete`, `bulk_merge`, `list`, y `query()`, una consulta por sus cláusulas (`filter`, `include`,
@@ -165,7 +165,7 @@ with gw.begin() as tx:
 
 `stream(query, data, options)` da un `Stream` (REST y WebSocket): recórrelo para obtener sus lotes, `batch_size` filas
 cada uno, o `rows()` para sus filas; salir de su `with` antes del final detiene la lectura en el gateway
-([streaming](index.md#stream)).
+([streaming](../index.md#stream)).
 
 ```python
 with gw.stream("Orders.include(p => p.details)", options=QueryOptions(batch_size=500)) as stream:
@@ -177,7 +177,7 @@ with gw.stream("Orders.include(p => p.details)", options=QueryOptions(batch_size
 
 `lambdaorm_gateway.admin.AdminClient` es el cliente del puerto `management`: sesiones, workspaces, el
 `lambdaORM.yaml`, los comandos de λORM como jobs (`command`, de su vista previa a su resultado), `build`, `structure`.
-Por REST por defecto, o por el MCP de management con `transport="mcp"` ([el cliente de administración](index.md#admin));
+Por REST por defecto, o por el MCP de management con `transport="mcp"` ([el cliente de administración](../index.md#admin));
 `tools()` y `call_tool(name, arguments)` en ambos. Las herramientas que escriben necesitan `mcp.adminWrites: true` en
 el gateway: sin él, `FORBIDDEN`. Una ruta que el gateway aún no tiene (501) es `UNSUPPORTED`.
 
@@ -194,7 +194,7 @@ admin.logout()
 ## Errores {#errors}
 
 Toda operación que falla lanza `GatewayError`, con un `code` (`ErrorCode`) que es el mismo en todos los transportes
-([los códigos](index.md#errors)); `name`, `status`, `db_code`, `category`, `entity`, `action`, `message`,
+([los códigos](../index.md#errors)); `name`, `status`, `db_code`, `category`, `entity`, `action`, `message`,
 `suggestions`, `transport` y `operation` dicen más. Una credencial en la URL es un `ValueError`.
 
 ## Labs {#labs}

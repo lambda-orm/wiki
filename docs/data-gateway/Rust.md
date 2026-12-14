@@ -21,7 +21,7 @@ takes **12 s** through the gateway on Node and **5.3 s** through the one on Rust
 ## Moving from the gateway on Node {#migration}
 
 The gateway on Rust reads the same [configuration](Configuration.md), listens on the same ports and serves the same
-transports, so the [IDE](../ide/index.md), [`dgw`](../clients/Cli.md) and every [client](../clients/index.md) connect to
+transports, so the [IDE](../ide/index.md), [`dgw`](../clients/cli/index.md) and every [client](../clients/index.md) connect to
 it without a change. The schemas (`lambdaORM.yaml`) and the queries don't change.
 
 1. Change the image: `flaviorita/data-gateway-node:8.3.0` → `flaviorita/data-gateway:9.7.0`. The configuration is

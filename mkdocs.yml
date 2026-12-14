@@ -41,46 +41,75 @@ plugins:
         es/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/es/clients/
         pt/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/pt/clients/
         de/data-gateway/Clients.md: https://lambda-orm.github.io/wiki/de/clients/
-        data-gateway/ClientNode.md: clients/Node.md
-        es/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/es/clients/Node/
-        pt/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/pt/clients/Node/
-        de/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/de/clients/Node/
-        data-gateway/ClientJava.md: clients/Java.md
-        es/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/es/clients/Java/
-        pt/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/pt/clients/Java/
-        de/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/de/clients/Java/
-        data-gateway/ClientCSharp.md: clients/CSharp.md
-        es/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/es/clients/CSharp/
-        pt/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/pt/clients/CSharp/
-        de/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/de/clients/CSharp/
-        data-gateway/ClientGo.md: clients/Go.md
-        es/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/es/clients/Go/
-        pt/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/pt/clients/Go/
-        de/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/de/clients/Go/
-        data-gateway/ClientRust.md: clients/Rust.md
-        es/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/es/clients/Rust/
-        pt/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/pt/clients/Rust/
-        de/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/de/clients/Rust/
-        data-gateway/Cli.md: clients/Cli.md
-        es/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/es/clients/Cli/
-        pt/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/pt/clients/Cli/
-        de/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/de/clients/Cli/
+        data-gateway/ClientNode.md: clients/node/index.md
+        es/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/es/clients/node/
+        pt/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/pt/clients/node/
+        de/data-gateway/ClientNode.md: https://lambda-orm.github.io/wiki/de/clients/node/
+        data-gateway/ClientJava.md: clients/java/index.md
+        es/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/es/clients/java/
+        pt/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/pt/clients/java/
+        de/data-gateway/ClientJava.md: https://lambda-orm.github.io/wiki/de/clients/java/
+        data-gateway/ClientCSharp.md: clients/csharp/index.md
+        es/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/es/clients/csharp/
+        pt/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/pt/clients/csharp/
+        de/data-gateway/ClientCSharp.md: https://lambda-orm.github.io/wiki/de/clients/csharp/
+        data-gateway/ClientGo.md: clients/go/index.md
+        es/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/es/clients/go/
+        pt/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/pt/clients/go/
+        de/data-gateway/ClientGo.md: https://lambda-orm.github.io/wiki/de/clients/go/
+        data-gateway/ClientRust.md: clients/rust/index.md
+        es/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/es/clients/rust/
+        pt/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/pt/clients/rust/
+        de/data-gateway/ClientRust.md: https://lambda-orm.github.io/wiki/de/clients/rust/
+        data-gateway/Cli.md: clients/cli/index.md
+        es/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/es/clients/cli/
+        pt/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/pt/clients/cli/
+        de/data-gateway/Cli.md: https://lambda-orm.github.io/wiki/de/clients/cli/
         data-gateway/index.md: index.md
         es/data-gateway/index.md: https://lambda-orm.github.io/wiki/es/
         pt/data-gateway/index.md: https://lambda-orm.github.io/wiki/pt/
         de/data-gateway/index.md: https://lambda-orm.github.io/wiki/de/
-        cli/index.md: clients/Cli.md
-        es/cli/index.md: https://lambda-orm.github.io/wiki/es/clients/Cli/
-        pt/cli/index.md: https://lambda-orm.github.io/wiki/pt/clients/Cli/
-        de/cli/index.md: https://lambda-orm.github.io/wiki/de/clients/Cli/
-        usage/NodeClient.md: clients/Node.md
+        cli/index.md: clients/cli/index.md
+        es/cli/index.md: https://lambda-orm.github.io/wiki/es/clients/cli/
+        pt/cli/index.md: https://lambda-orm.github.io/wiki/pt/clients/cli/
+        de/cli/index.md: https://lambda-orm.github.io/wiki/de/clients/cli/
+        usage/NodeClient.md: clients/node/index.md
         usage/CHANGELOG.md: data-gateway/CHANGELOG.md
         es/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/es/data-gateway/CHANGELOG/
         pt/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/pt/data-gateway/CHANGELOG/
         de/usage/CHANGELOG.md: https://lambda-orm.github.io/wiki/de/data-gateway/CHANGELOG/
-        es/usage/NodeClient.md: https://lambda-orm.github.io/wiki/es/clients/Node/
-        pt/usage/NodeClient.md: https://lambda-orm.github.io/wiki/pt/clients/Node/
-        de/usage/NodeClient.md: https://lambda-orm.github.io/wiki/de/clients/Node/
+        es/usage/NodeClient.md: https://lambda-orm.github.io/wiki/es/clients/node/
+        pt/usage/NodeClient.md: https://lambda-orm.github.io/wiki/pt/clients/node/
+        de/usage/NodeClient.md: https://lambda-orm.github.io/wiki/de/clients/node/
+        # each client has a section of its own
+        clients/Cli.md: clients/cli/index.md
+        es/clients/Cli.md: https://lambda-orm.github.io/wiki/es/clients/cli/
+        pt/clients/Cli.md: https://lambda-orm.github.io/wiki/pt/clients/cli/
+        de/clients/Cli.md: https://lambda-orm.github.io/wiki/de/clients/cli/
+        clients/Node.md: clients/node/index.md
+        es/clients/Node.md: https://lambda-orm.github.io/wiki/es/clients/node/
+        pt/clients/Node.md: https://lambda-orm.github.io/wiki/pt/clients/node/
+        de/clients/Node.md: https://lambda-orm.github.io/wiki/de/clients/node/
+        clients/Java.md: clients/java/index.md
+        es/clients/Java.md: https://lambda-orm.github.io/wiki/es/clients/java/
+        pt/clients/Java.md: https://lambda-orm.github.io/wiki/pt/clients/java/
+        de/clients/Java.md: https://lambda-orm.github.io/wiki/de/clients/java/
+        clients/CSharp.md: clients/csharp/index.md
+        es/clients/CSharp.md: https://lambda-orm.github.io/wiki/es/clients/csharp/
+        pt/clients/CSharp.md: https://lambda-orm.github.io/wiki/pt/clients/csharp/
+        de/clients/CSharp.md: https://lambda-orm.github.io/wiki/de/clients/csharp/
+        clients/Python.md: clients/python/index.md
+        es/clients/Python.md: https://lambda-orm.github.io/wiki/es/clients/python/
+        pt/clients/Python.md: https://lambda-orm.github.io/wiki/pt/clients/python/
+        de/clients/Python.md: https://lambda-orm.github.io/wiki/de/clients/python/
+        clients/Go.md: clients/go/index.md
+        es/clients/Go.md: https://lambda-orm.github.io/wiki/es/clients/go/
+        pt/clients/Go.md: https://lambda-orm.github.io/wiki/pt/clients/go/
+        de/clients/Go.md: https://lambda-orm.github.io/wiki/de/clients/go/
+        clients/Rust.md: clients/rust/index.md
+        es/clients/Rust.md: https://lambda-orm.github.io/wiki/es/clients/rust/
+        pt/clients/Rust.md: https://lambda-orm.github.io/wiki/pt/clients/rust/
+        de/clients/Rust.md: https://lambda-orm.github.io/wiki/de/clients/rust/
   - i18n:
       # a translation is next to its page: GettingStarted.md, GettingStarted.de.md, GettingStarted.es.md, GettingStarted.pt.md
       docs_structure: suffix
@@ -96,6 +125,18 @@ plugins:
           build: true
           site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
+            Connection: Verbindung
+            Streams and files: Streams und Dateien
+            Repositories and typed queries: Repositories und typisierte Abfragen
+            Transactions: Transaktionen
+            Errors: Fehler
+            Data commands: Datenbefehle
+            Schema and stages: Schema und Stages
+            Build: Build
+            Scripting: Skripting
+            JPA: JPA
+            Spring Boot: Spring Boot
+            Kotlin: Kotlin
             λORM: λORM
             Node.js: Node.js
             Python: Python
@@ -188,6 +229,18 @@ plugins:
           build: true
           site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
+            Connection: Conexión
+            Streams and files: Streams y archivos
+            Repositories and typed queries: Repositorios y consultas tipadas
+            Transactions: Transacciones
+            Errors: Errores
+            Data commands: Comandos de datos
+            Schema and stages: Esquema y stages
+            Build: Build
+            Scripting: Scripting
+            JPA: JPA
+            Spring Boot: Spring Boot
+            Kotlin: Kotlin
             λORM: λORM
             Node.js: Node.js
             Python: Python
@@ -283,6 +336,18 @@ plugins:
             locale: pt_BR
           site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
+            Connection: Conexão
+            Streams and files: Streams e arquivos
+            Repositories and typed queries: Repositórios e consultas tipadas
+            Transactions: Transações
+            Errors: Erros
+            Data commands: Comandos de dados
+            Schema and stages: Esquema e stages
+            Build: Build
+            Scripting: Scripting
+            JPA: JPA
+            Spring Boot: Spring Boot
+            Kotlin: Kotlin
             λORM: λORM
             Node.js: Node.js
             Python: Python
@@ -419,13 +484,76 @@ nav:
       - In your own application: ide/Embedding.md
   - Clients:
       - Overview: clients/index.md
-      - Command line (dgw): clients/Cli.md
-      - Node.js: clients/Node.md
-      - Java: clients/Java.md
-      - 'C#': clients/CSharp.md
-      - Python: clients/Python.md
-      - Go: clients/Go.md
-      - Rust: clients/Rust.md
+      - Command line (dgw):
+          - Overview: clients/cli/index.md
+          - Data commands: clients/cli/Data.md
+          - Schema and stages: clients/cli/Schema.md
+          - Build: clients/cli/Build.md
+          - Scripting: clients/cli/Scripting.md
+          - Labs: clients/cli/Labs.md
+      - Node.js:
+          - Overview: clients/node/index.md
+          - Connection: clients/node/Connection.md
+          - Queries: clients/node/Queries.md
+          - Streams and files: clients/node/Streams.md
+          - Repositories and typed queries: clients/node/Repositories.md
+          - Transactions: clients/node/Transactions.md
+          - Administration: clients/node/Admin.md
+          - Errors: clients/node/Errors.md
+          - Labs: clients/node/Labs.md
+      - Java:
+          - Overview: clients/java/index.md
+          - Connection: clients/java/Connection.md
+          - Queries: clients/java/Queries.md
+          - Streams and files: clients/java/Streams.md
+          - Repositories and typed queries: clients/java/Repositories.md
+          - Transactions: clients/java/Transactions.md
+          - Administration: clients/java/Admin.md
+          - Errors: clients/java/Errors.md
+          - JPA: clients/java/Jpa.md
+          - Spring Boot: clients/java/Spring.md
+          - Kotlin: clients/java/Kotlin.md
+          - Labs: clients/java/Labs.md
+      - 'C#':
+          - Overview: clients/csharp/index.md
+          - Connection: clients/csharp/Connection.md
+          - Queries: clients/csharp/Queries.md
+          - Streams and files: clients/csharp/Streams.md
+          - Repositories and typed queries: clients/csharp/Repositories.md
+          - Transactions: clients/csharp/Transactions.md
+          - Administration: clients/csharp/Admin.md
+          - Errors: clients/csharp/Errors.md
+          - Labs: clients/csharp/Labs.md
+      - Python:
+          - Overview: clients/python/index.md
+          - Connection: clients/python/Connection.md
+          - Queries: clients/python/Queries.md
+          - Streams and files: clients/python/Streams.md
+          - Repositories and typed queries: clients/python/Repositories.md
+          - Transactions: clients/python/Transactions.md
+          - Administration: clients/python/Admin.md
+          - Errors: clients/python/Errors.md
+          - Labs: clients/python/Labs.md
+      - Go:
+          - Overview: clients/go/index.md
+          - Connection: clients/go/Connection.md
+          - Queries: clients/go/Queries.md
+          - Streams and files: clients/go/Streams.md
+          - Repositories and typed queries: clients/go/Repositories.md
+          - Transactions: clients/go/Transactions.md
+          - Administration: clients/go/Admin.md
+          - Errors: clients/go/Errors.md
+          - Labs: clients/go/Labs.md
+      - Rust:
+          - Overview: clients/rust/index.md
+          - Connection: clients/rust/Connection.md
+          - Queries: clients/rust/Queries.md
+          - Streams and files: clients/rust/Streams.md
+          - Repositories and typed queries: clients/rust/Repositories.md
+          - Transactions: clients/rust/Transactions.md
+          - Administration: clients/rust/Admin.md
+          - Errors: clients/rust/Errors.md
+          - Labs: clients/rust/Labs.md
   - Queries:
       - Query Language: queries/Query-Language.md
       - Expression: queries/Expression.md

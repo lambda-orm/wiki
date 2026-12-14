@@ -5,7 +5,7 @@ inteira. Cada método é uma consulta do λORM que o gateway executa com as perm
 
 ## Gerar os repositórios {#generating-repositories}
 
-O [`dgw build`](../clients/Cli.md) pede ao gateway o código do schema na linguagem de um cliente: o modelo (uma classe
+O [`dgw build`](../clients/cli/index.md) pede ao gateway o código do schema na linguagem de um cliente: o modelo (uma classe
 ou um struct por entidade) e um repositório por entidade.
 
 ```sh
@@ -74,8 +74,8 @@ try (GatewayClient client = GatewayClient.connect("http://localhost:9291/lab", o
 }
 ```
 
-Os repositórios de [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) e
-[Rust](../clients/Rust.md) têm os mesmos métodos, com os nomes da sua linguagem. Uma consulta de um repositório também
+Os repositórios de [C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md) e
+[Rust](../clients/rust/index.md) têm os mesmos métodos, com os nomes da sua linguagem. Uma consulta de um repositório também
 pode ser escrita com o metamodelo da entidade, verificada pelo compilador: veja [Consultas tipadas](TypedQueries.md).
 
 ## Métodos {#methods}

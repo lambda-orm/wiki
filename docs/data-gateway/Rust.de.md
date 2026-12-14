@@ -21,7 +21,7 @@ Teilen und Lieferanten (2,7 Millionen gelesene Zeilen, 690 MB NDJSON) braucht **
 ## Umstieg vom Gateway auf Node {#migration}
 
 Das Gateway auf Rust liest dieselbe [Konfiguration](Configuration.md), lauscht auf denselben Ports und stellt dieselben
-Transporte bereit, sodass sich die [IDE](../ide/index.md), [`dgw`](../clients/Cli.md) und jeder
+Transporte bereit, sodass sich die [IDE](../ide/index.md), [`dgw`](../clients/cli/index.md) und jeder
 [Client](../clients/index.md) ohne Änderung damit verbinden. Die Schemas (`lambdaORM.yaml`) und die Abfragen ändern sich
 nicht.
 

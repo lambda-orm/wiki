@@ -11,7 +11,7 @@ npm install @lambdaorm/data-gateway-client-node
 
 ## Passo a passo {#step-by-step}
 
-Estes passos usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
+Estes passos usam o gateway de [Primeiros passos](../../data-gateway/GettingStarted.md) (Northwind: `docker compose up -d`
 e os dados importados). Suas chaves são `reader-demo-key` (lê) e `backend-demo-key` (também escreve).
 
 **1. O projeto.**
@@ -116,7 +116,7 @@ DATA_GATEWAY_URL=mcp+http://localhost:8081/ npx tsx src/index.ts    # MCP
 
 ## Conectar {#connect}
 
-`connect(url?, options?)` dá um `DataGatewayClient`; `close()` o fecha. A [string de conexão](index.md#connection)
+`connect(url?, options?)` dá um `DataGatewayClient`; `close()` o fecha. A [string de conexão](../index.md#connection)
 escolhe o transporte.
 
 | Opção | Ambiente | |
@@ -139,10 +139,10 @@ escolhe o transporte.
 | `plan`, `metadata`, `model`, `parameters`, `constraints` | o que uma consulta executaria, leria, retornaria, precisaria e verificaria |
 | `schema.entities()`, `schema.entity(name)`, `schema.search(text)`, `schema.describe(entities)`, … | o schema como o gateway o carregou |
 | `stage.exists(s)`, `stage.export(s)`, `stage.import(s, data)` | os dados de um stage |
-| `general.version()`, `general.health()`, `general.ping()`, `general.schemas()`, `schema.typings()`, `whoami()` | [o gateway](index.md#gateway-files) |
+| `general.version()`, `general.health()`, `general.ping()`, `general.schemas()`, `schema.typings()`, `whoami()` | [o gateway](../index.md#gateway-files) |
 
 Uma consulta também pode ser uma função cujo texto é uma: `gateway.execute(() => Products.filter(p => p.price > 10))`.
-As opções são as `QueryOptions` ([as opções](index.md#options)): `stage`, `view`, `context`, `includeNull`,
+As opções são as `QueryOptions` ([as opções](../index.md#options)): `stage`, `view`, `context`, `includeNull`,
 `includeEmpty`, `batchSize`.
 
 ## Repositórios {#repositories}
@@ -150,7 +150,7 @@ As opções são as `QueryOptions` ([as opções](index.md#options)): `stage`, `
 `Repository<TEntity, TQuery>` tem os métodos de λORM (`insert`, `bulkInsert`, `update`, `updateAll`, `merge`,
 `upsert`, `delete`, `bulkDelete`, `bulkMerge`, `deleteAll`, `list`, `distinct`, `first`, `last`, `query()`), cada um
 uma consulta que o gateway executa com as permissões da credencial. `ReadRepository` e `WriteRepository` têm só os que
-leem ou escrevem. O [`dgw build`](Cli.md#build) escreve o modelo e um repositório por entidade:
+leem ou escrevem. O [`dgw build`](../cli/index.md#build) escreve o modelo e um repositório por entidade:
 
 ```sh
 dgw build --out src/countries/domain    # model.ts, repositoryCountry.ts, repositoryState.ts
@@ -211,7 +211,7 @@ const tx = await gateway.begin()   // or by hand: tx.execute(), tx.commit(), tx.
 
 `stream(query, data, options)` lê uma consulta em streaming (REST e WebSocket): suas linhas conforme o gateway as lê,
 nunca o resultado inteiro na memória, `options.batchSize` linhas por lote. Sair do laço para a leitura no gateway;
-`streamBatches()` as dá um lote por vez ([streaming](index.md#stream)).
+`streamBatches()` as dá um lote por vez ([streaming](../index.md#stream)).
 
 ```ts
 for await (const p of gateway.stream<Product>('Products.map(p => ({ name: p.name, price: p.price }))', {}, { batchSize: 500 })) {
@@ -223,7 +223,7 @@ for await (const p of gateway.stream<Product>('Products.map(p => ({ name: p.name
 
 `createAdmin(url, options?)` é o cliente da porta `management`: sessões, workspaces e seu `lambdaORM.yaml`, os comandos
 de λORM como jobs, `build` e `structure`. Por REST por padrão; com `{ transport: 'mcp' }` pelo MCP de management
-([o cliente de administração](index.md#admin)). As ferramentas que escrevem precisam de `mcp.adminWrites: true` no
+([o cliente de administração](../index.md#admin)). As ferramentas que escrevem precisam de `mcp.adminWrites: true` no
 gateway; sem ele falham com `forbidden`.
 
 ```ts
@@ -239,7 +239,7 @@ console.log(await admin.tools())
 ## Erros {#errors}
 
 Toda operação que falha lança um `GatewayError`, com um `code` que é o mesmo em todos os transportes
-([os códigos](index.md#errors)): `errorName`, `status`, `dbCode`, `category`, `entity`, `action` e `suggestions` dizem
+([os códigos](../index.md#errors)): `errorName`, `status`, `dbCode`, `category`, `entity`, `action` e `suggestions` dizem
 mais.
 
 ```ts

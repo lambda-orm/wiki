@@ -144,7 +144,7 @@ jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch
 - Die [IDE](ide/index.md) des Data Gateway, im Browser (Docker) oder als [Desktop-App](ide/Download.md): Verbindungen,
   Explorer, Entitätsformulare, Abfragen mit Autovervollständigung, der Abfrage-Assistent, Diagramme und Administration;
   ihre React-Komponenten sind [`@lambdaorm/ui`](ide/Embedding.md).
-- [`dgw`](clients/Cli.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
+- [`dgw`](clients/cli/index.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
   Domäne, für Terminals und Pipelines.
 - [Clients](clients/index.md) in Node.js, Java, C#, Python, Go und Rust: eine API über REST, WebSocket und MCP,
   Repositories, typisierte Abfragen und Transaktionen; in Java außerdem zwei JPA-Provider (3.1 und 3.2) und die

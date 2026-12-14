@@ -45,13 +45,13 @@ curl -s -X POST http://localhost:9291/lab/execute -H "Content-Type: application/
   -d '{"query": "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)", "data": {"customerId": "CENTC"}}'
 ```
 
-Con [dgw](../clients/Cli.md):
+Con [dgw](../clients/cli/index.md):
 
 ```sh
 dgw execute "Orders.filter(p => p.customerId == customerId).include(p => [p.customer.map(p => p.name), p.details.include(p => p.product.include(p => p.category.map(p => p.name)).map(p => p.name)).map(p => [p.quantity, p.unitPrice])]).page(1,1)" --var customerId=CENTC
 ```
 
-Con el [cliente de Node.js](../clients/Node.md):
+Con el [cliente de Node.js](../clients/node/index.md):
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -76,7 +76,7 @@ try {
 }
 ```
 
-Con el [cliente de Java](../clients/Java.md):
+Con el [cliente de Java](../clients/java/index.md):
 
 ```java
 String query = "Orders.filter(p => p.customerId == customerId)"
@@ -89,8 +89,8 @@ try (GatewayClient gateway = GatewayClient.connect("http://localhost:9291/lab", 
 }
 ```
 
-Los clientes de [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) y
-[Rust](../clients/Rust.md) hacen lo mismo con su `execute`.
+Los clientes de [C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md) y
+[Rust](../clients/rust/index.md) hacen lo mismo con su `execute`.
 
 ## Resultado {#result}
 
