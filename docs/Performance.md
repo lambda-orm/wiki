@@ -124,7 +124,7 @@ rows read, 690 MB of NDJSON), takes **5.3 s** through the Data Gateway, end to e
 
 ### JPA and Hibernate {#jpa-and-hibernate}
 
-The [JPA provider](clients/java/index.md#jpa) of the Java client through the Data Gateway (over HTTP and over
+The [JPA provider](clients/java/Jpa.md) of the Java client through the Data Gateway (over HTTP and over
 WebSocket) against Hibernate 7.0 straight to the same PostgreSQL, with the same classes, on TPC-H at scale factor 1.
 The median of 5 runs after warming up:
 

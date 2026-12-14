@@ -41,7 +41,7 @@ out.end()
 - The `maxRows` of the role doesn't limit a stream: that is what a stream is for.
 
 From the command line, `dgw stream <query> --batch-size 500 > rows.ndjson` does the same
-([dgw](../cli/index.md#stream)).
+([dgw](../cli/Data.md#stream)).
 
 ## The files of the gateway {#files}
 

@@ -126,7 +126,7 @@ streaming.
 
 ### JPA y Hibernate {#jpa-and-hibernate}
 
-El [proveedor de JPA](clients/java/index.md#jpa) del cliente de Java a través del Data Gateway (por HTTP y por
+El [proveedor de JPA](clients/java/Jpa.md) del cliente de Java a través del Data Gateway (por HTTP y por
 WebSocket) contra Hibernate 7.0 directo al mismo PostgreSQL, con las mismas clases, sobre TPC-H con scale factor 1. La
 mediana de 5 corridas después de calentar:
 

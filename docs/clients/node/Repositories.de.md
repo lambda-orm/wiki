@@ -3,7 +3,7 @@
 Ein Repository ist der Zugang zu einer Entität: die Methoden von λORM (`insert`, `update`, `delete`, `list`, `first`,
 `query()`…), jede eine Abfrage, die das Gateway mit den Berechtigungen der Anmeldedaten ausführt. Seine Abfragen sind
 TypeScript-Lambdas, typisiert durch das Modell des Schemas: Der Compiler prüft jede Eigenschaft, und die Werte gehen in
-die Daten, nie in den Text. [`dgw build`](../cli/index.md#build) schreibt das Modell und die Repositories.
+die Daten, nie in den Text. [`dgw build`](../cli/Build.md) schreibt das Modell und die Repositories.
 
 ## dgw build {#build}
 

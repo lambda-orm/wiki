@@ -7,7 +7,7 @@ the connection, and the metamodels write those queries with the compiler checkin
 
 ## dgw build -l java {#build}
 
-[`dgw build`](../cli/index.md#build) asks the gateway (its `management` port, with a session of `dgw login`) for the
+[`dgw build`](../cli/Build.md) asks the gateway (its `management` port, with a session of `dgw login`) for the
 code of the domain of the schema in a language, and writes it to `--out`:
 
 ```sh

@@ -7,7 +7,7 @@ consultas do λORM sobre a conexão, e os metamodelos escrevem essas consultas c
 
 ## dgw build -l java {#build}
 
-[`dgw build`](../cli/index.md#build) pede ao gateway (sua porta `management`, com uma sessão de `dgw login`) o código
+[`dgw build`](../cli/Build.md) pede ao gateway (sua porta `management`, com uma sessão de `dgw login`) o código
 do domínio do schema numa linguagem, e o escreve em `--out`:
 
 ```sh

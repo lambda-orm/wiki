@@ -3,7 +3,7 @@
 Un repositorio es la entrada a una entidad: los métodos de λORM (`insert`, `update`, `delete`, `list`, `first`,
 `query()`…), cada uno una consulta que el gateway ejecuta con los permisos de la credencial. Sus consultas son lambdas
 de TypeScript tipadas por el modelo del esquema: el compilador comprueba cada propiedad, y los valores van a los datos,
-nunca al texto. [`dgw build`](../cli/index.md#build) escribe el modelo y los repositorios.
+nunca al texto. [`dgw build`](../cli/Build.md) escribe el modelo y los repositorios.
 
 ## dgw build {#build}
 

@@ -124,7 +124,7 @@ milhões de linhas lidas, 690 MB de NDJSON), leva **5,3 s** pelo Data Gateway, d
 
 ### JPA e Hibernate {#jpa-and-hibernate}
 
-O [provedor de JPA](clients/java/index.md#jpa) do cliente Java pelo Data Gateway (por HTTP e por WebSocket) contra o
+O [provedor de JPA](clients/java/Jpa.md) do cliente Java pelo Data Gateway (por HTTP e por WebSocket) contra o
 Hibernate 7.0 direto no mesmo PostgreSQL, com as mesmas classes, sobre TPC-H com scale factor 1. A mediana de 5
 execuções depois de aquecer:
 

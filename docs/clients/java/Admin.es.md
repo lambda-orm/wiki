@@ -106,7 +106,7 @@ Los comandos son los de la [sincronización del esquema](../../schema/SchemaSync
 ## build {#build}
 
 `admin.build(schema, request)` responde el código del dominio de un esquema para un lenguaje (lo que escribe
-[`dgw build`](../cli/index.md#build)): `{ language, base, files }`, cada archivo con su ruta y su contenido.
+[`dgw build`](../cli/Build.md)): `{ language, base, files }`, cada archivo con su ruta y su contenido.
 
 | `request` | |
 | --- | --- |

@@ -105,7 +105,7 @@ The commands are those of [schema synchronization](../../schema/SchemaSynchroniz
 ## build {#build}
 
 `admin.build(schema, request)` answers the code of the domain of a schema for a language (what
-[`dgw build`](../cli/index.md#build) writes): `{ language, base, files }`, each file with its path and its content.
+[`dgw build`](../cli/Build.md) writes): `{ language, base, files }`, each file with its path and its content.
 
 | `request` | |
 | --- | --- |

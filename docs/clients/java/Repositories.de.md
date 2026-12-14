@@ -7,7 +7,7 @@ von λORM auf der Verbindung aus, und die Metamodelle schreiben diese Abfragen, 
 
 ## dgw build -l java {#build}
 
-[`dgw build`](../cli/index.md#build) fragt das Gateway (seinen `management`-Port, mit einer Sitzung von `dgw login`)
+[`dgw build`](../cli/Build.md) fragt das Gateway (seinen `management`-Port, mit einer Sitzung von `dgw login`)
 nach dem Code der Domäne des Schemas in einer Sprache und schreibt ihn nach `--out`:
 
 ```sh

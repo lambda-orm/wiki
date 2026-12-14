@@ -7,7 +7,7 @@ nombre ([Repositorios](../../usage/Repository.md), [Consultas tipadas](../../usa
 
 ## dgw build -l java {#build}
 
-[`dgw build`](../cli/index.md#build) pide al gateway (su puerto `management`, con una sesión de `dgw login`) el código
+[`dgw build`](../cli/Build.md) pide al gateway (su puerto `management`, con una sesión de `dgw login`) el código
 del dominio del esquema en un lenguaje, y lo escribe en `--out`:
 
 ```sh

@@ -128,7 +128,7 @@ Was λORM anders macht:
 
 - **Eine Sprache für jede Anwendungssprache.** Ein ORM hat eine Sprache pro Plattform: ein Team mit Diensten in Java,
   Python und Go schreibt dieselbe Abfrage dreimal, mit drei ORMs. Mit dem Data Gateway ist es ein Text, und den Code
-  der Domäne für jede Sprache erzeugt [`dgw build`](../clients/cli/index.md#build), mit
+  der Domäne für jede Sprache erzeugt [`dgw build`](../clients/cli/Build.md), mit
   [typisierten Abfragen](../usage/TypedQueries.md), die der Compiler in Java, Kotlin, C#, Go und Rust prüft.
 - **Die Domäne getrennt von der Speicherung.** Das Schema sagt, was die Daten sind (`domain`), wie sie in jeder
   Datenbank heißen (`mappings`), wo sie liegen (`sources`), welche Quellen welche Entitäten halten (`stages`) und was
@@ -155,7 +155,7 @@ Wo die ORMs stärker sind:
   (und die Prozeduren und Funktionen, die das Schema deklariert, mit `POST /call/{name}`).
 - **Änderungsverfolgung.** Hibernate und EF Core verfolgen die Änderungen der geladenen Objekte und schreiben sie am
   Ende (Unit of Work). Die Clients des Gateways schreiben explizit, außer den
-  [JPA-Providern](../clients/java/index.md#jpa) für Java.
+  [JPA-Providern](../clients/java/Jpa.md) für Java.
 
 ## Data Gateways und Daten-APIs {#data-gateways}
 

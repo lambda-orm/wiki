@@ -41,7 +41,7 @@ out.end()
 - O `maxRows` do papel não limita um stream: é para isso que serve um stream.
 
 Pela linha de comando, `dgw stream <query> --batch-size 500 > rows.ndjson` faz o mesmo
-([dgw](../cli/index.md#stream)).
+([dgw](../cli/Data.md#stream)).
 
 ## Os arquivos do gateway {#files}
 

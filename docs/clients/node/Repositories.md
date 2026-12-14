@@ -3,7 +3,7 @@
 A repository is the entry to one entity: the methods of λORM (`insert`, `update`, `delete`, `list`, `first`,
 `query()`…), each one a query the gateway runs with the permissions of the credential. Its queries are lambdas of
 TypeScript typed by the model of the schema: the compiler checks every property, and the values go to the data,
-never into the text. [`dgw build`](../cli/index.md#build) writes the model and the repositories.
+never into the text. [`dgw build`](../cli/Build.md) writes the model and the repositories.
 
 ## dgw build {#build}
 

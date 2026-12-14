@@ -105,7 +105,7 @@ Die Befehle sind die der [Schemasynchronisierung](../../schema/SchemaSynchroniza
 ## build {#build}
 
 `admin.build(schema, request)` antwortet den Code der Domäne eines Schemas für eine Sprache (was
-[`dgw build`](../cli/index.md#build) schreibt): `{ language, base, files }`, jede Datei mit Pfad und Inhalt.
+[`dgw build`](../cli/Build.md) schreibt): `{ language, base, files }`, jede Datei mit Pfad und Inhalt.
 
 | `request` | |
 | --- | --- |
