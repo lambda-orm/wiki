@@ -2,7 +2,7 @@
 
 The versions of the Docker image [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node),
 the gateway on Node: up to 8.2.1 it was `flaviorita/data-gateway`, which from 9.0.0 is the
-[gateway on Rust](Rust.md).
+[gateway on Rust](Comparison.md).
 
 ### 8.3.0 (2026-12-10)
 

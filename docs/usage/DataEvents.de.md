@@ -12,7 +12,7 @@ Suchindex füttern. Es gibt drei Wege, und noch nicht alle sind im Data Gateway 
 | [Abonnements](#subscriptions) (WebSocket, SSE) | noch nicht: mit `501` abgelehnt | ja |
 
 Siehe [Datenänderungen](../data-gateway/Changes.md) für die Abonnements und die Zustellung der Outbox, wie das
-Node-Gateway sie umsetzt, und [Node und Rust](../data-gateway/Rust.md) für die übrigen Unterschiede.
+Node-Gateway sie umsetzt, und [Noch nicht verfügbar](../data-gateway/Comparison.md#not-yet) für die übrigen Unterschiede.
 
 ## Listener {#listeners}
 

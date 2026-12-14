@@ -12,7 +12,7 @@ formas, e nem todas estão ainda no Data Gateway em Rust:
 | [Assinaturas](#subscriptions) (WebSocket, SSE) | ainda não: recusadas com `501` | sim |
 
 Veja [Mudanças de dados](../data-gateway/Changes.md) para as assinaturas e a entrega do outbox como o gateway de Node as
-faz, e [Node e Rust](../data-gateway/Rust.md) para o resto das diferenças.
+faz, e [Ainda não disponível](../data-gateway/Comparison.md#not-yet) para o resto das diferenças.
 
 ## Listeners {#listeners}
 

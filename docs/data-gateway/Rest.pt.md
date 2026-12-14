@@ -283,7 +283,7 @@ Um script pode escolher o status da resposta com `throw { status, message }`.
 
 !!! note "Nota"
     O gateway sobre Rust responde `501`: as execuções em fila são do gateway sobre Node, ainda não em Rust
-    ([Node e Rust](Rust.md#not-yet)).
+    ([Ainda não disponível](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` executa uma consulta em segundo plano e envia seu resultado a um tópico do Kafka, em lotes. Ele
 responde imediatamente o id da execução, como uma string JSON (`"…"`); as mensagens levam as chaves `<queueId>-<chunk>`. Corpo

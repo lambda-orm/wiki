@@ -4,7 +4,7 @@
     The subscriptions (`subscribe`) and the dispatcher of the outbox are of the gateway on Node, not yet in Rust: the
     gateway on Rust answers `501` to a subscription and ignores the `outbox` section with a warning (λORM still writes
     the events of the outbox, and the [listeners](../schema/SchemaExample-Listener.md) work). See
-    [Node and Rust](Rust.md#not-yet).
+    [Not available yet](Comparison.md#not-yet).
 
 **Since data-gateway 4.2.0.** Two ways to learn that the data changed, without asking every so often:
 

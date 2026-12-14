@@ -28,7 +28,7 @@ Datenbank; [Betrieb](data-gateway/Operations.md) stellt es bereit (Docker, Kuber
 !!! note "Hinweis"
     Bis 8.2.1 war `flaviorita/data-gateway` das Gateway auf Node; ab 9.0.0 ist es das Gateway auf Rust. Das Gateway auf
     Node, [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) (seine letzte Version
-    ist 8.3.0), ist archiviert: siehe [Node und Rust](data-gateway/Rust.md).
+    ist 8.3.0), ist archiviert: siehe [Noch nicht verfügbar](data-gateway/Comparison.md#not-yet).
 
 ## Data Gateway IDE {#ide}
 

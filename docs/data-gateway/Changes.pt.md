@@ -4,7 +4,7 @@
     As assinaturas (`subscribe`) e o despachante do outbox são do gateway sobre Node, ainda não em Rust: o gateway
     sobre Rust responde `501` a uma assinatura e ignora a seção `outbox` com um aviso (o λORM continua escrevendo os
     eventos do outbox, e os [listeners](../schema/SchemaExample-Listener.md) funcionam). Veja
-    [Node e Rust](Rust.md#not-yet).
+    [Ainda não disponível](Comparison.md#not-yet).
 
 **Desde o data-gateway 4.2.0.** Duas formas de saber que os dados mudaram, sem perguntar de tempos em tempos:
 

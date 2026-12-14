@@ -1,9 +1,10 @@
 # λORM {#orm}
 
-λORM es el motor dentro del Data Gateway. Lee el esquema de cada workspace (`lambdaORM.yaml`), convierte cada consulta
-al lenguaje de cada fuente (SQL, un pipeline de MongoDB, llamadas a una API), la ejecuta y une los resultados. Está
-escrito en Rust y viene en el gateway: la imagen [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway)
-tiene un binario, `data-gateway`, con λORM adentro. No hay nada más que instalar.
+λORM es el motor dentro del Data Gateway: un **lenguaje de consultas** sobre el dominio de un esquema, y su traducción
+a cada base de datos. Lee el esquema de cada workspace (`lambdaORM.yaml`), convierte cada consulta al lenguaje de cada
+fuente (SQL, un pipeline de MongoDB, llamadas a una API), la ejecuta y une los resultados. Como el gateway, está
+escrito en **Rust**: la imagen [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) tiene un
+binario, `data-gateway`, con λORM y sus drivers adentro. No hay nada más que instalar.
 
 ```text
   una consulta (texto)      el esquema (lambdaORM.yaml)              las fuentes del stage
@@ -16,29 +17,45 @@ tiene un binario, `data-gateway`, con λORM adentro. No hay nada más que instal
 
 ## El lenguaje de consultas {#query-language}
 
-Una consulta es una **expresión lambda** sobre las entidades del dominio, el código que escribirías sobre un arreglo de
+Una consulta es una **expresión lambda** sobre las entidades del dominio, el código que escribirías sobre un array de
 objetos: `filter`, `map`, `sort`, `page`, `include`, `groupBy`, y las escrituras `insert`, `update`, `delete`,
-`bulkInsert`, `upsert`. Las relaciones se siguen por su nombre (`p.customer.name`): el join se deduce del esquema. Los
-valores viajan como variables, siempre como parámetros de la sentencia.
+`bulkInsert`, `upsert`. Los pedidos de los clientes de un país, con el nombre del cliente y las líneas de cada pedido
+con su producto, los más nuevos primero:
 
 ```typescript
-Products
-  .filter(p => p.price > minPrice && p.category.name == category)
-  .map(p => ({ name: p.name, price: p.price }))
-  .sort(p => desc(p.price))
+Orders
+  .filter(p => p.customer.country == country && p.orderDate >= since)
+  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(q => q.name))])
+  .sort(p => desc(p.orderDate))
   .page(1, 10)
 ```
 
-La misma consulta es el texto de `POST /execute`, de `dgw execute`, de `orm_execute` en MCP, de `execute` en cada
-cliente, y la consulta que el IDE autocompleta mientras escribes. Todo el lenguaje está en
-[Consultas](../queries/Query-Language.md): [select](../queries/Select.md), [join](../queries/Join.md),
-[agrupación](../queries/Grouping.md), [include](../queries/Include.md), [insert](../queries/Insert.md),
-[update](../queries/Update.md), [delete](../queries/Delete.md), [entre fuentes](../queries/CrossSource.md) y los
-[operadores y funciones](../queries/operatorsAndFunctions/OperatorsAndFunctions.md).
+- **Simple.** Sin SQL en strings, sin una sintaxis nueva que aprender: las arrow functions de JavaScript o las lambdas
+  de C# y Java, sobre el dominio. Las relaciones se siguen por su nombre (`p.customer.country`): el join se deduce del
+  esquema. Un include trae una relación como un objeto anidado, con las propiedades que elijas.
+- **Un lenguaje para cada lenguaje de cliente y cada transporte.** La consulta es un texto, y el mismo texto es el
+  cuerpo de `POST /execute`, el argumento de `dgw execute`, la herramienta `orm_execute` de MCP, un mensaje por
+  WebSocket, y `execute` en los [clientes](../clients/index.md) de Node.js, Java, C#, Python, Go y Rust. El IDE la
+  completa mientras escribes, un agente de IA la escribe como una persona, y las
+  [consultas tipadas](../usage/TypedQueries.md) la arman desde el modelo de cada lenguaje.
+- **Segura.** Los valores viajan como variables, siempre como parámetros de la sentencia, nunca dentro de ella. El rol
+  de quien llama decide a qué entidades, propiedades y filas llega la consulta.
+- **Rápida.** Una consulta se compila una vez y se guarda; los filtros, joins, agrupaciones, ordenamientos y páginas
+  corren en la base de datos; una relación es una consulta por nivel, nunca una por fila; una lectura grande va en
+  streaming. Ver [Rendimiento](../Performance.md).
+- **Entre bases de datos.** Una consulta puede leer entidades de varias fuentes, SQL y NoSQL: λORM la divide por
+  fuente y une los resultados.
+
+El lenguaje completo está en [Consultas](../queries/Query-Language.md):
+[select](../queries/Select.md), [join](../queries/Join.md), [agrupación](../queries/Grouping.md),
+[include](../queries/Include.md), [insert](../queries/Insert.md), [update](../queries/Update.md),
+[delete](../queries/Delete.md), [entre fuentes](../queries/CrossSource.md) y los
+[operadores y funciones](../queries/operatorsAndFunctions/OperatorsAndFunctions.md). Cómo se ve la misma consulta en
+Prisma, SQLAlchemy, Entity Framework Core y Hasura: [Comparación](Comparison.md).
 
 Sin ejecutar una consulta, λORM responde qué haría: `plan` (la sentencia de cada fuente), `model` (la forma de su
-resultado), `parameters`, `constraints` y `metadata` ([Metadatos](../queries/Metadata.md)). En el gateway son métodos de
-la [API REST](Rest.md), de [WebSocket](WebSocket.md) y herramientas de [MCP](Mcp.md).
+resultado), `parameters`, `constraints` y `metadata` ([Metadatos](../queries/Metadata.md)). A través del gateway son
+métodos de la [API REST](Rest.md), de [WebSocket](WebSocket.md) y herramientas de [MCP](Mcp.md).
 
 ## El esquema {#schema}
 
@@ -63,7 +80,21 @@ workspace. Todo sobre él está en [Esquema](../schema/Schema.md).
 
 ## Los dialectos {#dialects}
 
-Cada fuente de un esquema tiene un `dialect`. El λORM del gateway, con sus propios drivers en Rust, ejecuta estos:
+Cada fuente de un esquema tiene un `dialect`, el valor de `dialect:` en su definición. λORM, con sus propios drivers en Rust, habla estos, por tipo:
+
+| Tipo | Dialectos |
+| --- | --- |
+| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; en la nube: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analíticas, data warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
+| Embebidas | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
+| Columnares distribuidas (CQL) | `Cassandra`, `ScyllaDB` |
+| Series temporales | con SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; por HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
+| Documentos | con el protocolo de MongoDB: `MongoDB`, `FerretDB`, `CosmosDB` (su API de MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| Clave-valor | `Redis`, `Valkey`, `Etcd` |
+| Búsqueda de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
+| APIs | `Http` (REST), `Grpc` |
+
+Las capacidades de los más usados:
 
 | Dialecto | Fuente | Transacciones | Bloqueos | Joins en la base | Secuencias |
 | --- | --- | --- | --- | --- | --- |
@@ -100,23 +131,6 @@ resultados ([entre fuentes](../queries/CrossSource.md)).
 ## Consultas y Esquema, en esta wiki {#queries-and-schema}
 
 Las secciones [Consultas](../queries/Query-Language.md) y [Esquema](../schema/Schema.md) describen el lenguaje y el
-esquema de λORM, los mismos a través del gateway. Algunos de sus ejemplos vienen de la época de la librería de Node y
-llaman a `orm.execute(query, data)`: a través del gateway, eso es `execute` de un [cliente](../clients/index.md),
-`POST /execute` de la [API REST](Rest.md) o `dgw execute`, con la misma consulta y los mismos datos. Un comando como
-`lambdaorm push` es `dgw push` o **push** en el IDE.
-
-## La librería de Node y su CLI están deprecadas {#deprecated}
-
-λORM empezó como una librería de Node, [`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib), con una línea
-de comandos, [`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) (el comando `lambdaorm`). Ambas están
-**deprecadas**, y el gateway construido sobre ellas, `flaviorita/data-gateway-node`, está archivado. λORM sigue en
-Rust, dentro del gateway:
-
-| Antes (Node) | Ahora |
-| --- | --- |
-| `orm.execute(query, data)` en tu proceso | `execute(query, data)` de un [cliente](../clients/index.md) del gateway, en Node.js, Java, C#, Python, Go o Rust |
-| `lambdaorm execute`, `lambdaorm push`, `pull`, `import`, `export`… | [`dgw`](../clients/cli/index.md) (`dgw execute`, `dgw push`…), o el IDE |
-| `lambdaorm build` (el modelo y los repositorios en TypeScript) | `dgw build -l node` (y `java`, `kotlin`, `csharp`, `python`, `go`, `rust`) |
-| `flaviorita/data-gateway-node` | `flaviorita/data-gateway` ([Node y Rust](Rust.md)) |
-
-Los esquemas (`lambdaORM.yaml`) y las consultas no cambian.
+esquema de λORM. Algunos de sus ejemplos llaman a `orm.execute(query, data)`: a través del gateway, eso es `execute`
+de un [cliente](../clients/index.md), `POST /execute` de la [API REST](Rest.md) o `dgw execute`, con la misma consulta
+y los mismos datos.

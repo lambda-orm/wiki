@@ -281,7 +281,7 @@ A script can choose the status of the answer with `throw { status, message }`.
 
 !!! note
     The gateway on Rust answers `501` to it: queued executions are of the gateway on Node, not yet in Rust
-    ([Node and Rust](Rust.md#not-yet)).
+    ([Not available yet](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` runs a query in the background and sends its result to a Kafka topic, in chunks. It
 answers at once the id of the execution, as a JSON string (`"…"`); the messages carry the keys `<queueId>-<chunk>`. Body

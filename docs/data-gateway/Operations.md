@@ -93,7 +93,7 @@ does, without restarting anything else.
 
 !!! note
     The gateway on Rust doesn't serve the metrics yet (`/metrics` answers an empty text): this section is of the
-    gateway on Node ([Node and Rust](Rust.md#not-yet)).
+    gateway on Node ([Not available yet](Comparison.md#not-yet)).
 
 `GET /metrics` answers the metrics of every worker in Prometheus format (`GET /{schema}/metrics`, those of one schema),
 each with the label `worker` (`edge`, `schema:iot/v1`):

@@ -153,7 +153,7 @@ jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch
 
 ## Noch nicht im Gateway auf Rust {#not-yet}
 
-Das Gateway auf Node konnte das, das auf Rust noch nicht ([Node und Rust](data-gateway/Rust.md#not-yet)):
+Das Gateway auf Node konnte das, das auf Rust noch nicht ([Noch nicht verfügbar](data-gateway/Comparison.md#not-yet)):
 Ausführungen in einer Warteschlange (Kafka) und der Dispatcher der Outbox, Abonnements auf Datenänderungen, die
 Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der Schreiboperationen, Schreiboperationen, die auf
 eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache, Ratenlimits und `mcpWebSocket`.

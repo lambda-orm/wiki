@@ -17,20 +17,50 @@ ohne ein Backend zu schreiben:
 - ein **Mensch** erkundet die Schemas, liest jede Entität als Formular, schreibt Abfragen und zeichnet Diagramme in der
   [IDE](ide/index.md) und führt sie mit [`dgw`](clients/cli/index.md) in einem Terminal oder einer Pipeline aus.
 
-Eine Abfrage ist ein Lambda-Ausdruck über der Domäne, auf jedem Kanal derselbe:
+## Eine Abfragesprache {#query-language}
+
+Eine Abfrage ist ein **Lambda-Ausdruck** über der Domäne: der Code, den Sie über ein Array von Objekten schreiben
+würden, mit den Beziehungen über ihren Namen. Die Bestellungen der Kunden eines Landes, mit dem Namen des Kunden und
+den Positionen jeder Bestellung mit ihrem Produkt, die neuesten zuerst:
 
 ```typescript
 Orders
   .filter(p => p.customer.country == country && p.orderDate >= since)
-  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(p => p.name))])
+  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(q => q.name))])
+  .sort(p => desc(p.orderDate))
+  .page(1, 10)
 ```
 
-λORM, die Engine im Gateway, übersetzt ihn in SQL für **PostgreSQL, MySQL, MariaDB, SQL Server, Oracle und SQLite**,
-in eine Aggregations-Pipeline für **MongoDB** oder in Aufrufe einer **REST**- oder **gRPC**-API, auch wenn die
-Entitäten einer Abfrage in **verschiedenen Quellen** liegen.
+- **Einfach.** Kein SQL in Strings und keine Joins zu schreiben: `p.customer.country` folgt einer Beziehung, und der
+  Join wird aus dem Schema abgeleitet. Dieselbe Abfrage in Prisma, SQLAlchemy, Entity Framework Core oder Hasura ist
+  länger ([Vergleich](data-gateway/Comparison.md)).
+- **Eine Sprache für jede Client-Sprache und jeden Transport.** Die Abfrage ist ein Text, und derselbe Text läuft aus
+  den Client-Bibliotheken für Node.js, Java, Python, Go, C# und Rust, aus [`dgw`](clients/cli/index.md), über HTTP
+  (die [REST-API](data-gateway/Rest.md) oder [WebSocket](data-gateway/WebSocket.md)) und über
+  [MCP](data-gateway/Mcp.md) für KI-Agenten.
+- **Schnell.** Sie wird einmal kompiliert und aufbewahrt; die Datenbank erledigt Filter, Joins, Gruppierungen und
+  Seiten; eine Beziehung ist eine Abfrage pro Ebene, nie eine pro Zeile; ein großer Lesevorgang läuft als Stream
+  ([Performance](Performance.md)).
+- **Über jede Datenbank, oder mehrere.** λORM, die Engine im Gateway, übersetzt sie in SQL, in eine
+  Aggregations-Pipeline von MongoDB oder in Aufrufe einer API, auch wenn die Entitäten einer Abfrage in
+  **verschiedenen Quellen** liegen.
 
-Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
-[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM in Rust darin.
+Die Dialekte von λORM, nach Art (der `dialect:` einer Quelle):
+
+| Art | Dialekte |
+| --- | --- |
+| Relationales SQL (Server) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; in der Cloud: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analytisch, Data Warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
+| Eingebettet | `SQLite` (Alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
+| Verteilt spaltenorientiert (CQL) | `Cassandra`, `ScyllaDB` |
+| Zeitreihen | mit SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; über HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
+| Dokumente | mit dem MongoDB-Protokoll: `MongoDB`, `FerretDB`, `CosmosDB` (seine MongoDB-API); über HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| Key-Value | `Redis`, `Valkey`, `Etcd` |
+| Textsuche | `Elasticsearch`, `OpenSearch`, `Solr` |
+| APIs | `Http` (REST), `Grpc` |
+
+**λORM und das Data Gateway sind in Rust geschrieben**: ein Binary im Docker-Image
+[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM darin.
 
 ![Data Gateway](data-gateway/images/overview.svg)
 
@@ -42,8 +72,9 @@ Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
 - **Eine Abfrage über mehrere Datenbanken.** Bestellungen in MongoDB, Kunden in PostgreSQL, Produkte in MySQL: eine
   Abfrage, ein Ergebnis. λORM teilt sie pro Quelle auf und führt die Ergebnisse zusammen, mit einer Abfrage pro
   Beziehung, nie einer pro Zeile.
-- **Reines JavaScript über Ihrer Domäne.** `filter`, `map`, `sort`, `p.customer.name`: kein SQL in Strings, keine neue
-  Sprache; die IDE und die typisierten Clients vervollständigen sie ([warum das wichtig ist](queries/Query-Language.md#javascript-over-your-domain)).
+- **Eine Abfragesprache, jeder Client.** Derselbe Text aus Node.js, Java, Python, Go, C# und Rust, aus `dgw`, über
+  HTTP und über MCP; die IDE und die typisierten Clients vervollständigen ihn
+  ([warum das zählt](queries/Query-Language.md#javascript-over-your-domain)).
 - **Jeder Kanal, ein Satz Rollen.** REST (mit OpenAPI), WebSocket (JSON-RPC) und MCP stellen dieselben Schemas mit
   denselben [Rollen der Views von λORM](data-gateway/Security.md#roles) bereit: ein Agent, dessen Rolle nur liest, kann
   abfragen, nie schreiben, über keinen Transport.
@@ -52,8 +83,9 @@ Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
 - **Administration ohne Neustart.** Die Schemas werden in der IDE oder mit `dgw` bearbeitet (als YAML oder Element für
   Element), und die Befehle von λORM (`push`, `pull`, `import`, `migrate`…) laufen nach einer Vorschau dessen, was sie
   tun werden.
-- **Schnell.** Das Gateway auf λORM in Rust liest 10 000 Kunden mit ihren Bestellungen, Positionen, Teilen und
-  Lieferanten (2,7 Millionen Zeilen) in 5,3 s, wofür das auf Node 12 s brauchte ([Performance](Performance.md)).
+- **Schnell, in Rust.** λORM und das Gateway sind in Rust geschrieben: eine Abfrage einmal kompiliert, die Arbeit
+  erledigt die Datenbank, eine Abfrage pro Beziehung, Streams mit dem Speicher eines Batches
+  ([Performance](Performance.md)).
 
 Die [Funktionen](Features.md) enthalten eine vollständige Liste.
 
@@ -282,11 +314,6 @@ Alles, was installiert oder heruntergeladen wird, auf einer Seite: [Downloads](D
 Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
 
-!!! note "Hinweis"
-    Die Node-Bibliothek `@lambdaorm/lib` und ihre Kommandozeile `@lambdaorm/cli` (der Befehl `lambdaorm`) sind veraltet,
-    und das Gateway auf Node (`flaviorita/data-gateway-node`) ist archiviert: Verwenden Sie das Data Gateway, seine
-    Clients und `dgw`. Siehe [Node und Rust](data-gateway/Rust.md).
-
 ## Wie es weitergeht {#where-to-go-next}
 
 | Ich möchte… | Hier beginnen |
@@ -310,8 +337,8 @@ Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 - [Sicherheit](data-gateway/Security.md): Authentifizierung, Benutzer, Rollen und Aktionen, Limits und Fehler.
 - [Administration](data-gateway/Admin.md): die in der IDE und mit `dgw` bearbeiteten Workspaces, die Befehle.
 - [Betrieb](data-gateway/Operations.md): Docker, Kubernetes, Health und Logs.
-- [Performance](Performance.md), [Node und Rust](data-gateway/Rust.md), [Downloads](Downloads.md),
-  [Änderungsprotokoll](data-gateway/CHANGELOG.md).
+- [Vergleich](data-gateway/Comparison.md): λORM und das Data Gateway im Vergleich mit ORMs und Data Gateways des Markts.
+- [Performance](Performance.md), [Downloads](Downloads.md), [Änderungsprotokoll](data-gateway/CHANGELOG.md).
 
 ## Community {#community}
 
