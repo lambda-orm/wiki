@@ -25,11 +25,6 @@ docker pull flaviorita/data-gateway:9.7.0
 [Erste Schritte](data-gateway/GettingStarted.md) startet es Schritt für Schritt mit Docker Compose auf einer
 Datenbank; [Betrieb](data-gateway/Operations.md) stellt es bereit (Docker, Kubernetes, Health, Logs).
 
-!!! note "Hinweis"
-    Bis 8.2.1 war `flaviorita/data-gateway` das Gateway auf Node; ab 9.0.0 ist es das Gateway auf Rust. Das Gateway auf
-    Node, [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) (seine letzte Version
-    ist 8.3.0), ist archiviert: siehe [Noch nicht verfügbar](data-gateway/Comparison.md#not-yet).
-
 ## Data Gateway IDE {#ide}
 
 Dieselbe App und dieselbe Version auf zwei Wegen: die Desktop-App, die sich von deinem Rechner aus verbindet, und die
@@ -112,7 +107,5 @@ Für eine Webanwendung die Komponenten der IDE: [`@lambdaorm/ui`](https://www.np
 
 ## λORM {#lambdaorm}
 
-λORM steckt im Gateway: Es gibt nichts zu installieren ([λORM](data-gateway/LambdaOrm.md)). Die Node-Bibliothek
-[`@lambdaorm/lib`](https://www.npmjs.com/package/@lambdaorm/lib) und ihre Kommandozeile
-[`@lambdaorm/cli`](https://www.npmjs.com/package/@lambdaorm/cli) sind noch auf npm, aber veraltet: Verwenden Sie
-stattdessen das Gateway, seine Clients und `dgw`.
+λORM, die Engine des Gateways, ist in Rust geschrieben und steckt im Gateway: Es gibt nichts zu installieren
+([λORM](data-gateway/LambdaOrm.md)).
