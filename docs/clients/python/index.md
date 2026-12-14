@@ -1,13 +1,38 @@
 # Python client {#python}
 
-[`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) (0.3.0, package
-`lambdaorm_gateway`) is the Python client of the Data Gateway: the same API as the other clients, over every
-transport. It is synchronous (scripts, notebooks, services with threads) and needs Python 3.10 or later; its one
-dependency is [websockets](https://websockets.readthedocs.io), for the transports over WebSocket.
+[`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) is the Python client of the
+Data Gateway: the same API as the other clients, over every transport. The scheme of the connection string chooses
+the transport (REST, WebSocket or MCP), and the same query gives the same result, and the same error the same code,
+whichever you use. It is synchronous: scripts, notebooks, services with threads.
+
+| | |
+| --- | --- |
+| Package | [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) on PyPI, 0.3.0 |
+| Import | `lambdaorm_gateway` (the client, the repositories), `lambdaorm_gateway.typed` (the typed queries), `lambdaorm_gateway.admin` (the admin client) |
+| Runtime | Python 3.10 or later |
+| Dependencies | [websockets](https://websockets.readthedocs.io) ≥ 12, for the transports over WebSocket; HTTP is the standard library's |
+| Source | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) of the repository of the Data Gateway (MIT) |
 
 ```sh
 pip install lambdaorm-data-gateway-client
 ```
+
+## The gateway it needs {#compatibility}
+
+The Data Gateway and λORM, its engine, are written in Rust. The client works with every gateway 9.x; some of its
+operations need a version or later, or a transport:
+
+| What | Gateway |
+| --- | --- |
+| Queries, scripts, the schema, the stages; REST, WebSocket and MCP Streamable HTTP | any |
+| [Reads in streaming](Streams.md) (`stream`) | any, REST and WebSocket |
+| [Procedures](Queries.md#procedures) (`call_procedure`) | any over REST and WebSocket; MCP ≥ 9.6 |
+| [Interactive transactions](Transactions.md), [the admin client over MCP](Admin.md#mcp), `whoami`, `queries` and `typings` over WebSocket and MCP, the `category` of an error | ≥ 9.6 |
+| [`dgw build -l python`](Repositories.md#build): the model, the metamodel and the repositories | ≥ 9.6 (dgw ≥ 0.6) |
+| `mcp+sse://`, `mcp+ws://`, `subscribe`, `on`, `execute_queued`, `approval`, `files` | not available yet: the gateway doesn't serve them, or answers 501 ([Streams and files](Streams.md#not-yet)) |
+
+`lambdaorm_gateway.__version__` is the version of the client (`"0.3.0"`); `gw.general.version()` asks the gateway for
+its own.
 
 ## Step by step {#step-by-step}
 
@@ -64,151 +89,38 @@ With `DATA_GATEWAY_API_KEY=backend-demo-key` the write reaches the database, whi
 already exists`. With `DATA_GATEWAY_URL=ws://localhost:8083/` or `mcp+http://localhost:8081/` the same code goes by
 WebSocket or MCP.
 
-## Connect {#connect}
+The values of a query always go in its data, as variables (`minPrice`), never into its text.
 
-`connect(url, …)` gives a `Client`: a context manager that closes the connection, safe to use from several threads.
-Results are what the gateway answers as JSON (`dict`, `list`, numbers, strings); `data` is anything JSON takes, and
-dataclasses, enums, dates, decimals and UUIDs too.
+## The pages of this section {#map}
 
-| `connect(…)` | Environment | |
-| --- | --- | --- |
-| first argument | `DATA_GATEWAY_URL` | the connection string, when `connect` gets none |
-| `api_key=` | `DATA_GATEWAY_API_KEY` | sent as `X-Api-Key` |
-| `token=`, `token_fn=` | `DATA_GATEWAY_TOKEN` | sent as `Authorization: Bearer`; `token_fn` is asked on every request |
-| `basic=(user, password)` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | a user of the gateway and its password, as `Authorization: Basic` |
-| `headers=`, `timeout=`, `stage=` | | other headers, the seconds of each operation (30), the stage of every query |
-| `traceparent=` | | a function that gives the W3C context of the trace of each request |
-| `truncated_rows=True` | | MCP: a list cut at `mcp.maxRows` gives its rows instead of the error `TRUNCATED` |
-
-## Queries {#queries}
-
-`options` is a `QueryOptions` (`stage`, `view`, `context`, `include_null`, `include_empty`, `batch_size`…) or a `dict`
-with the names of the gateway. `factory=` makes a value of each row: `factory=Total.from_json`, or
-`lambda row: Total(**row)`.
-
-| | |
+| What | Page |
 | --- | --- |
-| `execute(query, data, options, factory=)` | runs a query: its rows, or what a write answers |
-| `execute_script(script, data, options, factory=)` | a script of λORM in one transaction (`scripts.enabled`) |
-| `queries()`, `query(name, data, options, factory=)` | the named queries, and one by its name |
-| `call_procedure(name, parameters, options)` | a procedure or function of a database the schema declares |
-| `plan`, `metadata`, `model`, `parameters`, `constraints` | what a query would run, read, return, need and check |
-| `schema.entities()`, `schema.entity(name)`, `schema.search(text)`, `schema.describe([…])`, … | the schema as the gateway loaded it |
-| `stage.exists(s)`, `stage.export(s)`, `stage.import_(s, data)` | the data of a stage |
-| `general.version()`, `.health()`, `.ping()`, `.schemas()`, `schema.typings()`, `whoami()` | [the gateway](../index.md#gateway-files) |
+| `connect(url, …)`, the transports, the credential, the timeout, the stage, the trace | [Connection](Connection.md) |
+| `execute`, `execute_script`, `query` (named queries), `call_procedure`, `plan`, `metadata`, `model`, `parameters`, `constraints`, `schema`, `stage`, `general`, `whoami`, `factory=` | [Queries](Queries.md) |
+| `stream`, `files`, `subscribe`, `on`, `execute_queued` | [Streams and files](Streams.md) |
+| `Repository`, `query()`, `lambdaorm_gateway.typed`, `dgw build -l python` | [Repositories and typed queries](Repositories.md) |
+| `begin`, `transaction`, `Transaction` | [Transactions](Transactions.md) |
+| `AdminClient`: sessions, workspaces, the `lambdaORM.yaml`, the commands as jobs, `build`, `structure`, the MCP of management | [Administration](Admin.md) |
+| `GatewayError`, `ErrorCode` | [Errors](Errors.md) |
+| The labs of the client, from `dgw build` to `incorporate` | [Labs](Labs.md) |
 
-## Repositories {#repositories}
+What every client shares (the connection string, the options of a query, the codes of the errors, the conformance
+suite) is in [Clients](../index.md).
 
-[`dgw build -l python`](../cli/index.md#build) writes `model.py` (a dataclass per entity, with `from_json` and `to_json`, and
-the metamodel of each entity for the typed queries), a repository per entity and `__init__.py`. A repository is a
-`Repository(client, "Countries", stage=, view=, factory=)`: `insert`, `bulk_insert`, `update`, `merge`, `upsert`,
-`delete`, `bulk_delete`, `bulk_merge`, `list`, and `query()`, a query by its clauses (`filter`, `include`, `having`,
-`map`, `sort`, `page`) that runs with `execute`, `list`, `first`, `delete_all`, `update_all`. An entity given to a write
-may be a dict or a dataclass.
+## Tests and conformance {#tests}
+
+The client is tested with `unittest` against fake servers on 127.0.0.1, and with the
+[conformance suite](../index.md#conformance) against a real gateway, on every transport. From `packages/client-python`
+of the repository (`scripts/python.sh` runs Python in a venv in `.venv`, created on first use):
 
 ```sh
-dgw build -l python --out domain    # model.py, the repositories, __init__.py
+npm run lint          # compileall and an import check
+npm run test          # python -m unittest
+npm run build         # the wheel and the sdist in dist/
+npm run conformance   # the conformance suite, with its environment up
+scripts/python.sh conformance/run.py --transport http,ws,mcp+http --case <text>   # part of the suite
 ```
 
-```python
-from domain import Country, CountryRepository, State
-
-countries = CountryRepository(client)
-countries.insert(country, "p => p.states")
-argentina = countries.query().filter("p => p.iso3 == iso3").include("p => p.states").first({"iso3": "ARG"})
-page = countries.query().sort("p => p.name").page(1, 20).list()
-```
-
-## Typed queries {#typed}
-
-`lambdaorm_gateway.typed` writes the queries of λORM with Python, like SQLAlchemy: the metamodel of each entity
-(`Products`, `Countries`, in `model.py`), the operators of Python (`== != > >= < <=`, `& | ~`, `+ - * /`) and the
-functions of λORM in `func`. The values go to the data as variables (`_v1`, `_v2`…), never into the text; `var("name")`
-is a variable of your data. `and`, `or` and `not` don't apply to an expression (Python can't overload them): use `&`,
-`|` and `~`, between parentheses.
-
-```python
-from lambdaorm_gateway.typed import func, query, select, var
-from domain import ProductRepository, Products
-
-products = ProductRepository(client)
-q = (query(Products)
-     .filter((Products.price > var("min")) & Products.category.name.starts_with("C"))
-     .include(Products.category)
-     .sort(Products.price.desc())
-     .page(1, 3))
-for product in products.fetch(q, {"min": 20}):     # Product, the dataclass of model.py
-    print(product.name, product.category.name)
-
-totals = products.run(query(Products)
-                      .map(select(category=Products.category.name, products=func.count(Products.id)))
-                      .having(func.count(Products.id) > 10))   # dicts: a map answers its own shape
-```
-
-`run(query, data)` answers the result as it comes, `fetch` its rows made by the factory of the repository, and `count`
-the rows of a write.
-
-## Transactions {#transactions}
-
-`execute_script` runs a script of λORM in one transaction. An interactive transaction (gateway ≥ 9.6,
-`transactions.enabled` and the action `transaction`) is `begin()`, a context manager that commits when its block ends
-and rolls back when it raises; `transaction(work)` runs a function in one. Over REST, WebSocket and MCP.
-
-```python
-with gw.begin() as tx:
-    category = tx.execute("Categories.insert()", {"name": "Drinks"})
-    tx.execute("Products.insert()", {"name": "Mate", "categoryId": category["id"], "price": 10})
-```
-
-## Streams {#stream}
-
-`stream(query, data, options)` gives a `Stream` (REST and WebSocket): iterate it for its batches, `batch_size` rows
-each, or `rows()` for its rows; leaving its `with` before the end stops the read in the gateway
-([streaming](../index.md#stream)).
-
-```python
-with gw.stream("Orders.include(p => p.details)", options=QueryOptions(batch_size=500)) as stream:
-    for batch in stream:
-        process(batch)
-```
-
-## Admin client {#admin}
-
-`lambdaorm_gateway.admin.AdminClient` is the client of the `management` port: sessions, workspaces, the
-`lambdaORM.yaml`, the commands of λORM as jobs (`command`, from its preview to its result), `build`, `structure`. Over
-REST by default, or over the MCP of management with `transport="mcp"` ([the admin client](../index.md#admin)); `tools()`
-and `call_tool(name, arguments)` on both. The tools that write need `mcp.adminWrites: true` in the gateway: without
-it, `FORBIDDEN`. A route the gateway doesn't have yet (501) is `UNSUPPORTED`.
-
-```python
-from lambdaorm_gateway.admin import AdminClient, ClientInfo, Credential
-
-admin = AdminClient("http://localhost:9292", transport="mcp")
-admin.login(Credential.api_key(os.environ["LAB_API_KEY"]), ClientInfo(app="my-tool"))   # always REST
-schema = admin.read_schema("lab")                                                         # admin_schema_get
-job = admin.command("lab", "push", {"stage": "default"})
-admin.logout()
-```
-
-## Errors {#errors}
-
-Every operation that fails raises `GatewayError`, with a `code` (`ErrorCode`) that is the same on every transport
-([the codes](../index.md#errors)); `name`, `status`, `db_code`, `category`, `entity`, `action`, `message`, `suggestions`,
-`transport` and `operation` say more. A credential in the URL is a `ValueError`.
-
-## Labs {#labs}
-
-The [Python labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python):
-
-| Lab | |
-| --- | --- |
-| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/01-basic) | `dgw build`, insert and query into the model |
-| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/02-queries) | include, sort, page, map, aggregates, variables |
-| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/03-repository) | the repositories `dgw build` writes |
-| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/04-repository-query) | the queries of a repository by their clauses |
-| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/05-transaction) | several writes in one script |
-| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/06-typed-query) | the metamodel, the operators of Python, the functions of λORM |
-| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/10-fetch) | the databases against the schema |
-| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/11-pull) | the schema from the databases |
-| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/12-introspect) | the schema from a data file |
-| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/13-incorporate) | the schema, the tables and the data from a data file |
+Issues and pull requests go to the repository [lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway);
+the changes of each version are in its
+[CHANGELOG](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-python/CHANGELOG.md).
