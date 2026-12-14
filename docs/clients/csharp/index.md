@@ -1,13 +1,37 @@
 # C# client {#csharp}
 
-[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) (0.8.0, namespace
-`LambdaOrm.DataGateway`) is the .NET client of the Data Gateway: the same API as the other clients, over every
-transport, `async` with `Task`. It needs .NET 8 or later and has no dependencies (`HttpClient`, `ClientWebSocket`,
-`System.Text.Json`).
+[`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) is the .NET client of the
+Data Gateway: the same API as the other clients, over every transport, `async` with `Task`. The scheme of the
+connection string chooses the transport (REST, WebSocket or MCP), and the same query gives the same result, and the
+same error the same code, whichever you use.
+
+| | |
+| --- | --- |
+| Package | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) on NuGet, 0.8.0 |
+| Namespaces | `LambdaOrm.DataGateway` (the client, the repositories, the admin client), `LambdaOrm.DataGateway.Typed` (the typed queries) |
+| Runtime | .NET 8 or later |
+| Dependencies | none: `HttpClient`, `ClientWebSocket` and `System.Text.Json` |
+| Source | [packages/client-csharp](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-csharp) of the repository of the Data Gateway (MIT) |
 
 ```sh
 dotnet add package LambdaOrm.DataGateway.Client
 ```
+
+## The gateway it needs {#compatibility}
+
+The client works with every gateway in Rust (9.x). Some of its operations need a gateway of a version or later, or a
+transport:
+
+| What | Gateway |
+| --- | --- |
+| Queries, scripts, the schema, the stages; REST, WebSocket and MCP Streamable HTTP | any |
+| [Reads in streaming](Streams.md) (`StreamAsync`) | ≥ 8.2, REST and WebSocket |
+| [Repositories](Repositories.md) and `dgw build -l csharp` | ≥ 9.3 |
+| [Interactive transactions](Transactions.md), [typed queries](Repositories.md#typed) (`Metamodel.cs`), [the admin client over MCP](Admin.md#mcp), `WhoamiAsync`, `QueriesAsync` and `TypingsAsync` over WebSocket and MCP, the `Category` of an error | ≥ 9.6 |
+| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | of the Node gateway: the gateway in Rust doesn't serve them, or answers 501 ([Streams and files](Streams.md#rust)) |
+
+`GatewayClient.Version` is the version of the client (`"0.8.0"`); `await gw.General.VersionAsync()` asks the gateway
+for its own.
 
 ## Step by step {#step-by-step}
 
@@ -74,138 +98,32 @@ With `DATA_GATEWAY_API_KEY=backend-demo-key` the write reaches the database, whi
 already exists`. With `DATA_GATEWAY_URL=ws://localhost:8083/` or `mcp+http://localhost:8081/` the same code goes by
 WebSocket or MCP.
 
-## Connect {#connect}
+## The pages of this section {#map}
 
-`GatewayClient.ConnectAsync(url, options)` gives a client that is safe to use from several threads; `await using`
-closes it. Every operation takes an optional `CancellationToken`.
-
-| `GatewayOptions` | Environment | |
-| --- | --- | --- |
-| — | `DATA_GATEWAY_URL` | the connection string when `ConnectAsync` gets `null` |
-| `ApiKey` | `DATA_GATEWAY_API_KEY` | sent as `X-Api-Key` |
-| `Token`, `TokenProvider` | `DATA_GATEWAY_TOKEN` | sent as `Authorization: Bearer`; the provider is asked on every request |
-| `User`, `Password` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | a user of the gateway and its password, as `Authorization: Basic` |
-| `Headers`, `Timeout`, `Stage` | | other headers, the time of each operation (30 s), the stage of every query |
-| `Traceparent` | | the W3C context of the trace of each request |
-| `TruncatedRows` | | MCP: a list cut at `mcp.maxRows` gives its rows instead of the error `Truncated` |
-
-## Queries {#queries}
-
-`data` is any object (`new { minPrice = 50 }`, a record, a dictionary, a `JsonNode`), written in camelCase.
-
-| | |
+| What | Page |
 | --- | --- |
-| `ExecuteAsync(query, data, options)`, `ExecuteAsync<T>(…)` | runs a query: its rows, or what a write answers |
-| `ExecuteScriptAsync(script, data, options)` | a script of λORM in one transaction (`scripts.enabled`) |
-| `QueriesAsync()`, `QueryAsync(name, data, options)` | the named queries, and one by its name |
-| `PlanAsync`, `MetadataAsync`, `ModelAsync`, `ParametersAsync`, `ConstraintsAsync` | what a query would run, read, return, need and check |
-| `Schema.EntitiesAsync()`, `Schema.EntityAsync(name)`, `Schema.SearchAsync(text)`, `Schema.DescribeAsync(entities)`, … | the schema as the gateway loaded it |
-| `Stage.ExistsAsync`, `Stage.ExportAsync`, `Stage.ImportAsync` | the data of a stage |
-| `General.VersionAsync()`, `.HealthAsync()`, `.PingAsync()`, `.SchemasAsync()`, `Schema.TypingsAsync()`, `WhoamiAsync()` | [the gateway](../index.md#gateway-files) |
+| `GatewayClient.ConnectAsync(url, options)`, the transports, the credential, the timeout, the stage, the trace | [Connection](Connection.md) |
+| `ExecuteAsync`, `ExecuteScriptAsync`, `QueryAsync` (named queries), `PlanAsync`, `MetadataAsync`, `ModelAsync`, `ParametersAsync`, `ConstraintsAsync`, `Schema`, `Stage`, `General`, `WhoamiAsync` | [Queries](Queries.md) |
+| `StreamAsync`, `StreamBatchesAsync`, `Files`, `SubscribeAsync`, `On` | [Streams and files](Streams.md) |
+| `Repository<T>`, `Query()`, `Query(p => new QProduct(p))`, `dgw build -l csharp` | [Repositories and typed queries](Repositories.md) |
+| `TransactionAsync`, `BeginAsync`, `Transaction` | [Transactions](Transactions.md) |
+| `AdminClient`: sessions, workspaces, the `lambdaORM.yaml`, the commands as jobs, `BuildAsync`, `StructureAsync`, the MCP of management | [Administration](Admin.md) |
+| `GatewayException`, `ErrorCode` | [Errors](Errors.md) |
+| The labs of the client, from `dgw build` to `incorporate` | [Labs](Labs.md) |
 
-## Repositories {#repositories}
+What every client shares (the connection string, the options of a query, the codes of the errors, the conformance
+suite) is in [Clients](../index.md).
 
-[`dgw build -l csharp`](../cli/index.md#build) writes the model of a schema (`Model.cs`, a class per entity) and a repository
-per entity, on `Repository<T>` of the client: `InsertAsync`, `BulkInsertAsync`, `UpdateAsync`, `MergeAsync`,
-`UpsertAsync`, `DeleteAsync`, `BulkDeleteAsync`, `BulkMergeAsync`, `ListAsync`, and `Query()`, a query by its clauses
-(`Filter`, `Include`, `Having`, `Map`, `Sort`, `Page`) that runs with `ExecuteAsync`, `ListAsync`, `FirstAsync`,
-`DeleteAllAsync`, `UpdateAllAsync`.
+## Tests and conformance {#tests}
+
+The client is tested with xUnit without a gateway, and with the [conformance suite](../index.md#conformance) against a
+real gateway, on every transport. From `packages/client-csharp` of the repository:
 
 ```sh
-dgw build -l csharp --out Countries/Domain    # Model.cs, CountryRepository.cs, StateRepository.cs
+scripts/dotnet.sh test                          # without a gateway
+scripts/dotnet.sh run --project conformance     # the conformance suite on the five transports
 ```
 
-```csharp
-var countries = new CountryRepository(client);
-await countries.InsertAsync(country, "p => p.states");
-var arg = await countries.Query().Filter("p => p.iso3 == iso3").Include("p => p.states").FirstAsync(new { iso3 = "ARG" });
-```
-
-## Typed queries {#typed}
-
-`repository.Query(p => new QProduct(p))` builds a query with the metamodel of the entity, which `dgw build -l csharp`
-writes in `Metamodel.cs`: checked by the compiler, with the operators of C# (`>`, `>=`, `<`, `<=`, `&`, `|`, `!`,
-`+ - * /`), `Eq`, `Ne`, `In`, `Between`, `IsNull`, `Like`, `StartsWith`, the functions of texts, numbers and dates, and
-the aggregates (`Fn.Count()`, `.Avg()`). Every value goes to the data of the query as a variable, never into its text.
-
-```csharp
-using LambdaOrm.DataGateway.Typed;
-
-var expensive = await products.Query(p => new QProduct(p))
-    .Filter(p => p.Price > minPrice & p.Category.Name.Eq("Beverages"))
-    .Include(p => p.Category)
-    .Sort(p => Many.Of(p.Category.Name, p.Price.Desc()))
-    .Page(1, 20)
-    .ListAsync();
-// Products.filter(p => p.price > _v1 && p.category.name == _v2).include(p => p.category)…
-
-var byCategory = await products.Query(p => new QProduct(p))
-    .Having(p => Fn.Count() > 5)
-    .Map(p => Projection.Of("category", p.Category.Name).And("products", Fn.Count()))
-    .ExecuteAsync<List<Row>>();
-```
-
-## Transactions {#transactions}
-
-`ExecuteScriptAsync` runs a script of λORM in one transaction. An interactive transaction (gateway ≥ 9.6,
-`transactions.enabled` and the action `transaction`) stays open across calls, over REST, WebSocket and MCP:
-
-```csharp
-await gw.TransactionAsync(async tx =>
-{
-    var category = await tx.ExecuteAsync("Categories.insert()", new { name = "Drinks" });
-    await tx.ExecuteAsync("Products.insert()", new { name = "Mate", categoryId = (long)category!["id"]!, price = 10 });
-});   // committed when the work ends, rolled back when it throws
-
-await using var tx = await gw.BeginAsync();   // or by hand: CommitAsync(), RollbackAsync()
-```
-
-## Streams {#stream}
-
-`StreamAsync<T>(query, data, options)` is an `IAsyncEnumerable` of the rows of a read as the gateway reads them (REST
-and WebSocket), `QueryOptions.BatchSize` rows each batch; `StreamBatchesAsync` gives them a batch at a time. Leaving the
-`await foreach` stops the read in the gateway ([streaming](../index.md#stream)).
-
-```csharp
-await foreach (var order in gw.StreamAsync<Order>("Orders.include(p => p.details)", null, new QueryOptions { BatchSize = 500 }))
-    Process(order);
-```
-
-## Admin client {#admin}
-
-`AdminClient` is the client of the `management` port: sessions, workspaces, the `lambdaORM.yaml`, the commands of
-λORM as jobs (`CommandAsync`, from the preview to the result), `BuildAsync`, `StructureAsync`. Over REST by default,
-or over the MCP of management with `AdminTransport.Mcp` ([the admin client](../index.md#admin)); `ToolsAsync()` and
-`CallToolAsync(name, args)` on both. The tools that write need `mcp.adminWrites: true` in the gateway: without it,
-`ErrorCode.Forbidden`.
-
-```csharp
-using var admin = new AdminClient("http://localhost:9292", new AdminOptions { Transport = AdminTransport.Mcp });
-await admin.LoginAsync(AdminClient.ApiKey(Environment.GetEnvironmentVariable("LAB_API_KEY")!));   // always REST
-var schema = await admin.ReadSchemaAsync("lab");                                                    // admin_schema_get
-var job = await admin.CommandAsync("lab", "push", new CommandRequest { Stage = "default" });
-```
-
-## Errors {#errors}
-
-Every operation that fails throws a `GatewayException`, with a `Code` that is the same on every transport
-([the codes](../index.md#errors)); `Name`, `Status`, `DbCode`, `Category`, `Entity`, `Action` and `Suggestions` say more.
-`code.Text()` is the code as the other clients write it (`not_found`, `foreign_key`…). A cancel of your token stays an
-`OperationCanceledException`.
-
-## Labs {#labs}
-
-The [C# labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp):
-
-| Lab | |
-| --- | --- |
-| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/01-basic) | `dgw build`, insert and query into the model |
-| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/02-queries) | include, sort, page, map, aggregates, variables |
-| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/03-repository) | the repositories `dgw build` writes |
-| [Repository query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/04-repository-query) | the queries of a repository by their clauses |
-| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/05-transaction) | several writes in one script |
-| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/06-typed-query) | the metamodel `QCountry` |
-| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/10-fetch) | the databases against the schema |
-| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/11-pull) | the schema from the databases |
-| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/12-introspect) | the schema from a data file |
-| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/13-incorporate) | the schema, the tables and the data from a data file |
+`scripts/dotnet.sh` is `dotnet`, or the SDK in Docker when it is not installed. Issues and pull requests go to the
+repository [lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway); the changes of each version are in
+its [CHANGELOG](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-csharp/CHANGELOG.md).
