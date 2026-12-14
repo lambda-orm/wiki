@@ -2,12 +2,47 @@
 
 [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.10.0)
 ist der Node.js-Client des Data Gateways: eine API über jeden Transport, gewählt durch das Schema der
-Verbindungszeichenfolge, mit den Abfragen, den Repositories und den Typen des Modells von λORM. Er braucht Node 22
-oder neuer. Er tritt an die Stelle von `@lambdaorm/client` und der Bibliothek `@lambdaorm/lib`, die veraltet sind.
+Verbindungszeichenfolge, mit den Abfragen, den Repositories und den Typen des Modells von λORM. Dieselbe Abfrage gibt
+dasselbe Ergebnis und derselbe Fehler denselben Code, egal über welchen Transport. Er tritt an die Stelle von
+`@lambdaorm/client` und der Bibliothek `@lambdaorm/lib`, die veraltet sind: Die Anwendung öffnet die Datenbanken nicht
+mehr, das Gateway tut es.
+
+## Installation {#install}
 
 ```sh
 npm install @lambdaorm/data-gateway-client-node
 ```
+
+Er braucht Node 22 oder neuer und funktioniert aus einem ES-Modul (`import`) und aus CommonJS (`require`). Seine
+einzigen Abhängigkeiten sind `@lambdaorm/base` (die Typen von λORM: `Queryable`, `QueryOptions`, `Metadata`…) und
+`3xpr`; ein Modell der Domäne braucht nichts weiter. Der Quellcode liegt in
+[packages/client-node](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-node) des Repositorys des
+Gateways, unter der MIT-Lizenz.
+
+## Versionen und Kompatibilität {#versions}
+
+Der Client arbeitet mit dem Gateway in Rust (`flaviorita/data-gateway`, 9.0 oder neuer: 9.0 ist seine erste Version in
+Rust). Einige Operationen brauchen eine spätere Version; was das Gateway nicht hat, antwortet mit einem Fehler, nie mit
+einem stillen Unterschied.
+
+| Funktion | Client | Gateway |
+| --- | --- | --- |
+| `execute`, `executeScript`, `plan`, die Metadaten, `schema.*`, `stage.*`, benannte Abfragen | 0.1.0 | 9.0 |
+| Repositories (`Repository`, `ReadRepository`, `WriteRepository`) | 0.3.0 | 9.0 |
+| `general.ping()`, `general.schemas()`, `schema.typings()` | 0.5.0 | 9.0 |
+| `stream()`, `streamBatches()` | 0.6.0 | 9.0 |
+| Der Admin-Client (`createAdmin`) | 0.7.0 | 9.0 |
+| `user` und `password` (Basic) | 0.8.0 | 9.0 |
+| Interaktive Transaktionen, `traceparent`, `GatewayError.category`, `entity` und `action` | 0.8.0 | 9.6 |
+| `whoami()`, `queries()`, `schema.typings()` über WebSocket und MCP | 0.8.0 | 9.6 |
+| Die Funktionen von λORM typisiert für die Lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
+| Der Admin-Client über das MCP von management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
+
+Das Gateway in Rust bedient REST (`http://`), WebSocket (`ws://`) und MCP Streamable HTTP (`mcp+http://`). Der Client
+spricht auch `mcp+sse://` und `mcp+ws://`, die Transporte des Gateways auf Node, das archiviert ist. Was das Gateway in
+Rust (9.7.0) noch nicht kann, antwortet mit dem Status 501 (`NotImplementedError`): die Abonnements (`subscribe`), die
+eingereihten Abfragen (`executeQueued`), die Freigaben (`approval`) und die Dateien (`files`). Siehe
+[Node und Rust](../../data-gateway/Rust.md#not-yet).
 
 ## Schritt für Schritt {#step-by-step}
 
@@ -117,159 +152,34 @@ DATA_GATEWAY_URL=ws://localhost:8083/ npx tsx src/index.ts          # WebSocket
 DATA_GATEWAY_URL=mcp+http://localhost:8081/ npx tsx src/index.ts    # MCP
 ```
 
-## Verbinden {#connect}
+## Was er exportiert {#exports}
 
-`connect(url?, options?)` gibt einen `DataGatewayClient`; `close()` schließt ihn. Die
-[Verbindungszeichenfolge](../index.md#connection) wählt den Transport.
-
-| Option | Umgebung | |
-| --- | --- | --- |
-| — | `DATA_GATEWAY_URL` | die Verbindungszeichenfolge, wenn `connect()` keine bekommt |
-| `apiKey` | `DATA_GATEWAY_API_KEY` | gesendet als `X-Api-Key` (oder der Header von `apiKeyHeader`) |
-| `token` | `DATA_GATEWAY_TOKEN` | gesendet als `Authorization: Bearer <token>`; eine Funktion (`() => idp.accessToken()`) wird bei jeder Anfrage gefragt |
-| `user`, `password` | `DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD` | ein Benutzer des Gateways und sein Passwort, als `Authorization: Basic` |
-| `headers`, `timeout`, `stage` | | weitere Header, die Millisekunden jeder Operation (30000), der Stage jeder Abfrage |
-| `traceparent` | | eine Funktion, die den W3C-Kontext des Traces jeder Anfrage liefert |
-| `onTruncated` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste ist der Fehler `truncated` (Standard), oder `'return'` ihre Zeilen |
-
-## Abfragen {#queries}
-
-| | |
+| Export | Was es ist |
 | --- | --- |
-| `execute(query, data?, options?)` | führt eine Abfrage aus: ihre Zeilen, oder was ein Schreibvorgang antwortet |
-| `executeScript(script, data?, options?)` | ein Skript von λORM in einer Transaktion (`scripts.enabled`) |
-| `queries()`, `query(name, data?, options?)` | die benannten Abfragen, die die Zugangsdaten nutzen dürfen, und eine über ihren Namen |
-| `plan`, `metadata`, `model`, `parameters`, `constraints` | was eine Abfrage ausführen, lesen, zurückgeben, brauchen und prüfen würde |
-| `schema.entities()`, `schema.entity(name)`, `schema.search(text)`, `schema.describe(entities)`, … | das Schema, wie das Gateway es geladen hat |
-| `stage.exists(s)`, `stage.export(s)`, `stage.import(s, data)` | die Daten eines Stage |
-| `general.version()`, `general.health()`, `general.ping()`, `general.schemas()`, `schema.typings()`, `whoami()` | [das Gateway](../index.md#gateway-files) |
+| `connect(url?, options?)`, `DataGatewayClient` | die Verbindung zu einem Schema ([Verbindung](Connection.md)) |
+| `ConnectOptions`, `parseConnection`, `ConnectionTarget` | die Optionen einer Verbindung, und wie eine Verbindungszeichenfolge gelesen wird |
+| `schema`, `stage`, `general`, `files` des Clients (`SchemaOperations`, `StageOperations`, `GeneralOperations`, `FileOperations`) | das Schema, die Stages, das Gateway und die Dateien ([Abfragen](Queries.md), [Streams und Dateien](Streams.md)) |
+| `Transaction` | eine interaktive Transaktion ([Transaktionen](Transactions.md)) |
+| `Repository`, `ReadRepository`, `WriteRepository`, `RepositoryOptions` | die Repositories ([Repositories](Repositories.md)) |
+| `count`, `sum`, `avg`, `desc`, `upper`, `year`… | die Funktionen von λORM, typisiert, für die Lambdas einer Abfrage |
+| `queryText`, `lambdaText`, `cleanLambda`, `Query` | der Text einer als Funktion geschriebenen Abfrage |
+| `createAdmin`, `AdminClient`, `apiKey`, `basic`, `bearer` und ihre Typen | der Admin-Client ([Administration](Admin.md)) |
+| `GatewayError`, `GatewayErrorCode`, `errorCode` | die Fehler ([Fehler](Errors.md)) |
+| `isApprovalPending`, `ApprovalPending` | ein Schreiben, das auf eine Person wartet ([Abfragen](Queries.md#approvals)) |
+| `Queryable`, `OneToMany`, `ManyToOne`, `OneToOne`, `QueryOptions`, `ScriptOptions`, `QueryPlan`, `Metadata`, `MetadataModel`, `MetadataParameter`, `MetadataConstraint` | aus `@lambdaorm/base`: die Typen eines Modells und der Optionen und Metadaten einer Abfrage |
 
-Eine Abfrage kann auch eine Funktion sein, deren Text eine ist: `gateway.execute(() => Products.filter(p => p.price > 10))`.
-Die Optionen sind die `QueryOptions` ([die Optionen](../index.md#options)): `stage`, `view`, `context`, `includeNull`,
-`includeEmpty`, `batchSize`.
+## Dieser Abschnitt {#map}
 
-## Repositories {#repositories}
-
-`Repository<TEntity, TQuery>` hat die Methoden von λORM (`insert`, `bulkInsert`, `update`, `updateAll`, `merge`,
-`upsert`, `delete`, `bulkDelete`, `bulkMerge`, `deleteAll`, `list`, `distinct`, `first`, `last`, `query()`), jede eine
-Abfrage, die das Gateway mit den Berechtigungen der Zugangsdaten ausführt. `ReadRepository` und `WriteRepository`
-haben nur die lesenden bzw. schreibenden. [`dgw build`](../cli/index.md#build) schreibt das Modell und ein Repository pro
-Entität:
-
-```sh
-dgw build --out src/countries/domain    # model.ts, repositoryCountry.ts, repositoryState.ts
-```
-
-```ts
-import { connect } from '@lambdaorm/data-gateway-client-node'
-import { CountryRepository } from './countries/domain/repositoryCountry'
-
-declare const iso3: string   // a variable of the data, declared for the compiler
-const client = await connect('http://localhost:9291/lab', { apiKey: process.env.LAB_API_KEY })
-const countries = new CountryRepository(client)
-await countries.insert(argentina, p => p.states)
-const arg = await countries.first({ iso3: 'ARG' }, p => p.iso3 == iso3, p => p.states)
-```
-
-## Typisierte Abfragen {#typed}
-
-Die Abfragen eines Repositorys sind TypeScript-Lambdas, typisiert durch das Modell (`QryCountry`): Der Compiler prüft
-jede Eigenschaft, und die Werte gehen als Variablen in die Daten, für den Compiler deklariert, nie in den Text. Die
-Funktionen von λORM werden typisiert exportiert (`count`, `sum`, `avg`, `max`, `min`, `asc`, `desc`, `nvl`, `upper`,
-`round`, `year`…): Der Client schreibt ihren Text, und das Gateway führt sie aus. `normalize()` gibt den Text von λORM,
-den das Gateway erhält.
-
-```ts
-import { count, desc } from '@lambdaorm/data-gateway-client-node'
-
-declare const letter: string, minimum: number
-
-const byLetter = countries.query()
-	.filter(p => p.name.startsWith(letter))
-	.map(p => ({ country: p.name, code: p.iso3 }))
-	.sort(p => p.country)
-console.log(byLetter.normalize())
-const rows = await byLetter.execute({ letter: 'A' })
-
-const totals = await states.query()
-	.having(p => count(p.id) > minimum)
-	.map(p => ({ country: p.country.name, states: count(p.id) }))
-	.sort(p => desc(p.states))
-	.execute({ minimum: 30 })
-```
-
-## Transaktionen {#transactions}
-
-`executeScript` führt ein Skript von λORM in einer Transaktion aus. Eine interaktive Transaktion (Gateway ≥ 9.6,
-`transactions.enabled` und die Aktion `transaction`) bleibt über mehrere Aufrufe offen, wie `orm.transaction` der
-Bibliothek:
-
-```ts
-await gateway.transaction(async tx => {
-	const category = await tx.execute('Categories.insert()', { name: 'Drinks' })
-	await tx.execute('Products.insert()', { name: 'Mate', categoryId: category.id, price: 10 })
-})   // committed when the work ends, rolled back when it throws
-
-const tx = await gateway.begin()   // or by hand: tx.execute(), tx.commit(), tx.rollback()
-```
-
-## Streams {#stream}
-
-`stream(query, data, options)` liest eine Abfrage im Streaming (REST und WebSocket): ihre Zeilen, so wie das Gateway
-sie liest, nie das ganze Ergebnis im Speicher, `options.batchSize` Zeilen pro Stapel. Die Schleife zu verlassen stoppt
-das Lesen im Gateway; `streamBatches()` gibt sie stapelweise ([Streaming](../index.md#stream)).
-
-```ts
-for await (const p of gateway.stream<Product>('Products.map(p => ({ name: p.name, price: p.price }))', {}, { batchSize: 500 })) {
-	console.log(p.name, p.price)
-}
-```
-
-## Admin-Client {#admin}
-
-`createAdmin(url, options?)` ist der Client des Ports `management`: Sitzungen, Workspaces und ihre `lambdaORM.yaml`,
-die Befehle von λORM als Jobs, `build` und `structure`. Standardmäßig über REST; mit `{ transport: 'mcp' }` über das
-MCP von management ([der Admin-Client](../index.md#admin)). Die Tools, die schreiben, brauchen `mcp.adminWrites: true` im
-Gateway; ohne das schlagen sie mit `forbidden` fehl.
-
-```ts
-import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'
-
-const admin = createAdmin('http://localhost:9292', { transport: 'mcp' })
-await admin.login(apiKey(process.env.LAB_API_KEY!))    // the session: always REST
-const { text, version } = await admin.readSchema('lab')  // the tool admin_schema_get
-const job = await admin.command('lab', 'push', { stage: 'default' })
-console.log(await admin.tools())
-```
-
-## Fehler {#errors}
-
-Jede fehlgeschlagene Operation wirft einen `GatewayError`, mit einem `code`, der auf jedem Transport gleich ist
-([die Codes](../index.md#errors)): `errorName`, `status`, `dbCode`, `category`, `entity`, `action` und `suggestions`
-sagen mehr.
-
-```ts
-try {
-	await gateway.execute('Categories.insert()', { name: 'Beverages' })
-} catch (error) {
-	if (error instanceof GatewayError && error.code === 'unique') { /* already exists */ }
-}
-```
-
-## Labs {#labs}
-
-Die [Node-Labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node), jedes ein Gateway in docker
-compose und eine Anwendung, die es nutzt:
-
-| Lab | |
+| Seite | |
 | --- | --- |
-| [Basic](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/01-basic) | ein Schema bereitstellen, `dgw build`, eine erste Abfrage |
-| [Queries](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/02-queries) | include, sort, page, map, group |
-| [Repository](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/03-repository) | die Repositories, die `dgw build` schreibt |
-| [Repository Query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/04-repository-query) | die Abfragen eines Repositorys über ihre Klauseln |
-| [Transaction](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/05-transaction) | mehrere Schreibvorgänge in einem Skript |
-| [Typed query](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/06-typed-query) | Lambdas, typisiert durch das Modell |
-| [Fetch and read](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/10-fetch) | die Datenbanken gegenüber dem Schema |
-| [Pull](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/11-pull) | das Schema aus den Datenbanken |
-| [Introspect](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect) | das Schema aus einer Datendatei |
-| [Incorporate](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate) | das Schema, die Tabellen und die Daten aus einer Datendatei |
+| [Verbindung](Connection.md) | die Verbindungszeichenfolge, die Transporte und wie man einen wählt, die Anmeldedaten (API-Schlüssel, Token, Basic), die Optionen, der Trace, das Schließen |
+| [Abfragen](Queries.md) | `execute` und seine Daten, die Ergebnisse, die Optionen einer Abfrage, eine Abfrage als Funktion, Plan und Metadaten, benannte Abfragen, Skripte, das Schema und die Stages |
+| [Streams und Dateien](Streams.md) | Lesen im Streaming, die Dateien des Gateways, die Benachrichtigungen und Abonnements |
+| [Repositories und typisierte Abfragen](Repositories.md) | `dgw build`, das erzeugte Modell und die Repositories, `query()`, die Funktionen von λORM |
+| [Transaktionen](Transactions.md) | interaktive Transaktionen, ihre Optionen und Fehler, Skripte als Alternative |
+| [Administration](Admin.md) | der Admin-Client: Sitzungen, Workspaces, die `lambdaORM.yaml`, die Befehle als Jobs, der Code, über REST oder MCP |
+| [Fehler](Errors.md) | `GatewayError`, seine Codes und was mit jedem zu tun ist |
+| [Labs](Labs.md) | die Node-Labs, eines nach dem anderen |
+
+Die allgemeine Seite der [Clients](../index.md) vergleicht die Clients nebeneinander; [dgw](../cli/index.md) ist die
+Kommandozeile.
