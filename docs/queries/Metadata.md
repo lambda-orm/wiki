@@ -14,10 +14,10 @@ with the [role](../data-gateway/Security.md#roles) and the stage of the request.
 | `plan` | How the query is executed: the dialect, the source and the statement of each part. `options.stage` selects the stage. |
 
 They are routes of the [REST API](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
-`/plan`, with the body of `execute`), commands of [dgw](../clients/Cli.md) (`dgw parameters`, `model`, `constraints`,
+`/plan`, with the body of `execute`), commands of [dgw](../clients/cli/index.md) (`dgw parameters`, `model`, `constraints`,
 `metadata`, `plan`) and methods of every [client](../clients/index.md); the [IDE](../ide/Queries.md) shows the plan of
 the query in its editor. The query can be a string or, in the Node client, a lambda. The complete form of a query
-(`orm.normalize` of the old Node library) is not an operation of the gateway.
+is not an operation of the gateway.
 
 ## Example
 

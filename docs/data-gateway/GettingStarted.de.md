@@ -2,7 +2,7 @@
 
 Diese Anleitung führt von einem leeren Ordner bis zur Datenbank northwind, die von einem Data Gateway veröffentlicht
 wird: seine REST API, seine IDE, MCP für einen KI-Agenten und seine WebSocket API. Sie dauert etwa zehn Minuten und
-benötigt **Docker** (mit Docker Compose) und, für einen Schritt, [`dgw`](../clients/Cli.md#install).
+benötigt **Docker** (mit Docker Compose) und, für einen Schritt, [`dgw`](../clients/cli/index.md#install).
 
 ![Überblick](images/overview.svg)
 
@@ -186,7 +186,7 @@ erneut.
 ## 3. Die Tabellen erstellen {#3-create-the-tables}
 
 `push` erstellt die Tabellen der Stage aus dem Schema. Es läuft im Gateway, über `management`, und das Image hat keine
-andere Kommandozeile: führen Sie es mit [`dgw`](../clients/Cli.md#install) aus, der Kommandozeile des Gateways (oder in
+andere Kommandozeile: führen Sie es mit [`dgw`](../clients/cli/index.md#install) aus, der Kommandozeile des Gateways (oder in
 der IDE, Schritt 9: **Administration › push**). `backend` darf es, weil seine Rolle die Aktion `ddl` hat:
 
 ```sh
@@ -405,8 +405,8 @@ customers, err := gw.Execute(ctx, "Customers.filter(p => p.country == country).m
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](../clients/Node.md), [Java](../clients/Java.md),
-[C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) und [Rust](../clients/Rust.md). Die Nachrichten:
+Die Clients Schritt für Schritt in einem eigenen Projekt: [Node](../clients/node/index.md), [Java](../clients/java/index.md),
+[C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md) und [Rust](../clients/rust/index.md). Die Nachrichten:
 [WebSocket API](WebSocket.md).
 
 ## 12. Beenden {#12-stop-it}

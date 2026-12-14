@@ -64,6 +64,6 @@ is no key for them in the schema.
 
 λORM runs inside the [Data Gateway](../index.md), with OpenTelemetry built in: there is nothing to install. What the
 `observability` of the schema configures is exported by the process of the gateway (OTLP by `http/protobuf`,
-`http/json` or `grpc`), and the `OTEL_*` variables of that process apply. The gateway's own signals are still pending
-in the Rust gateway: its `/metrics` doesn't serve the metrics of Prometheus yet, and its requests have no spans of
+`http/json` or `grpc`), and the `OTEL_*` variables of that process apply. The gateway's own signals are not available
+yet: its `/metrics` doesn't serve the metrics of Prometheus yet, and its requests have no spans of
 their own. See [Operations](../data-gateway/Operations.md#opentelemetry).

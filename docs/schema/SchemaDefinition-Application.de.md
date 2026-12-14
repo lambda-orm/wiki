@@ -309,7 +309,7 @@ Tests bestanden sind** (siehe [Tests](#tests)).
 
 ## Tests {#tests}
 
-- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), der Befehl `test` des Managements,
+- [`dgw test`](../clients/cli/index.md) (`-f Crm.fullName`, `-f Crm`), der Befehl `test` des Managements,
   führt die Tests der Funktionen und der Skripte aus (aller, oder der nach Name, Namespace oder Projekt angegebenen),
   jede Funktion nach den Funktionen, die sie aufruft: in 3xpr (`dialect: '3xpr'`) die
   Ausdrucksfunktionen, das `base` der Dialektfunktionen und die Transformationen, und die Dialektfunktionen auf einer

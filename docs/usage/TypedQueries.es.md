@@ -4,7 +4,7 @@ Una consulta es un texto de λORM, pero no hace falta escribirla como texto. A t
 de que el compilador compruebe las consultas de una aplicación:
 
 - las **consultas tipadas de un repositorio**: construidas con el modelo o el metamodelo de una entidad, que
-  [`dgw build`](../clients/Cli.md) escribe para cada lenguaje;
+  [`dgw build`](../clients/cli/index.md) escribe para cada lenguaje;
 - las **consultas con nombre** de un proyecto del schema: la gateway las ejecuta por su nombre, y `dgw build` escribe,
   para Node.js, el tipo de su resultado y una función tipada para cada una.
 
@@ -54,9 +54,9 @@ var expensive = products.query(QProduct::new)
 ```
 
 Los demás clientes tienen lo mismo, con el metamodelo que `dgw build` escribe para ellos:
-`products.Query(p => new QProduct(p))` en [C#](../clients/CSharp.md), `gateway.Typed(repository, domain.NewQProduct)`
-en [Go](../clients/Go.md), el metamodelo con los operadores del lenguaje en [Python](../clients/Python.md), y el módulo
-`typed` en [Rust](../clients/Rust.md). Las expresiones son solo las de λORM: comparaciones, `and`, `or`, `not`, `in`,
+`products.Query(p => new QProduct(p))` en [C#](../clients/csharp/index.md), `gateway.Typed(repository, domain.NewQProduct)`
+en [Go](../clients/go/index.md), el metamodelo con los operadores del lenguaje en [Python](../clients/python/index.md), y el módulo
+`typed` en [Rust](../clients/rust/index.md). Las expresiones son solo las de λORM: comparaciones, `and`, `or`, `not`, `in`,
 `between`, las funciones de textos, números y fechas, y los agregados. Los metamodelos necesitan la gateway 9.6 o
 posterior.
 

@@ -103,7 +103,7 @@ ejecuta la consulta; a su derecha, las vistas de la pestaña, cada una lo que λ
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas en **result** (antes era **execute**) | `read`, o `write` para una consulta que escribe |
 | **grabar en archivo…** | ejecuta la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
-| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después (el gateway de Node; el gateway en Rust 9.x responde 501) | `queue` |
+| **execute queued** | la envía a la cola de **tópico**, para ejecutarla después (todavía no disponible: el gateway responde 501) | `queue` |
 | **execute script** | ejecuta el script (modo script; el único allí) | `script`, y los scripts habilitados en el esquema |
 | **result** | las filas de la última ejecución otra vez, sin ejecutarla | |
 | **plan** | las sentencias que ejecutaría en cada source, sin ejecutarlas | `read` |

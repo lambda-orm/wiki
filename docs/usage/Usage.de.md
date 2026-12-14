@@ -82,13 +82,13 @@ Administration. Siehe [Clients](../clients/index.md) und die Seite jedes Clients
 
 | Client | Paket | Seite |
 | --- | --- | --- |
-| Kommandozeile | `dgw` | [dgw](../clients/Cli.md) |
-| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/Node.md) |
-| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/Java.md) |
-| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/CSharp.md) |
-| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/Python.md) |
-| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/Go.md) |
-| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/Rust.md) |
+| Kommandozeile | `dgw` | [dgw](../clients/cli/index.md) |
+| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/node/index.md) |
+| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/java/index.md) |
+| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/csharp/index.md) |
+| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/python/index.md) |
+| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/go/index.md) |
+| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/rust/index.md) |
 
 Jede andere Sprache kann die [REST-API](../data-gateway/Rest.md) aufrufen, und ein KI-Agent den
 [MCP-Server](../data-gateway/Mcp.md).
@@ -104,7 +104,7 @@ vollständigen Schemas stehen in den Labs.
 | [Einzelne Quelle](SingleSource.md) | die Domäne in einer Datenbank |
 | [Mehrere Quellen](MultipleSources.md) | die Domäne in drei Datenbanken, dieselbe Abfrage |
 | [CQRS](Cqrs.md) | liest aus einer Quelle, schreibt in andere, von einem Listener abgeglichen |
-| [CQRS mit Kafka](CqrsKafka.md) | dasselbe über eine Warteschlange (nur das Node-Gateway) |
+| [CQRS mit Kafka](CqrsKafka.md) | dasselbe über eine Warteschlange (noch nicht verfügbar) |
 | [Repository](Repository.md) | die Repositories, die `dgw build` schreibt |
 | [Transaktion](Transaction.md) | mehrere Abfragen, die gemeinsam bestätigt oder zurückgerollt werden |
 | [Skript](Script.md) | ein Anwendungsfall in einem Aufruf und einer Transaktion |
@@ -135,5 +135,3 @@ Unter [Labs](../labs/index.md) steht, was jedes zeigt.
 - Entwicklung, Test und Produktion können verschiedene Infrastrukturen (Stages) mit demselben Code haben.
 - Ein Lesevorgang lässt die Eigenschaften weg, deren Wert `null`, `""` oder `[]` ist; `includeNull` und `includeEmpty`
   in den Optionen der Abfrage behalten sie (siehe [Null- und leere Werte](../queries/Select.md#null-and-empty-values)).
-- `@lambdaorm/lib`, die λORM-Bibliothek für Node, und ihre Kommandozeile `lambdaorm` sind veraltet: Verwenden Sie das
-  Data Gateway, seine Clients und `dgw`.

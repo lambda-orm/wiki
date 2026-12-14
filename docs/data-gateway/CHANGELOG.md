@@ -2,7 +2,7 @@
 
 The versions of the Docker image [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node),
 the gateway on Node: up to 8.2.1 it was `flaviorita/data-gateway`, which from 9.0.0 is the
-[gateway on Rust](Rust.md).
+[gateway on Rust](Comparison.md).
 
 ### 8.3.0 (2026-12-10)
 
@@ -146,7 +146,7 @@ The application made of projects (λORM 6) and the view of a source.
 - The previews of `pull`, `introspect` and `incorporate` are λORM's dry runs; `incorporate` pushes only the entities it
   creates or changes.
 - **`@lambdaorm/client` is gone**: the build of the administration has no language `client-node` any more (`400`),
-  only `node`. λORM's Node client is [`@lambdaorm/data-gateway-client-node`](../clients/Node.md).
+  only `node`. λORM's Node client is [`@lambdaorm/data-gateway-client-node`](../clients/node/index.md).
 - The jobs of a schema and the retry of an event of the outbox check the actions of the user with its roles of the
   schema, as the other commands.
 - With `@lambdaorm/base` 5.0.0, `@lambdaorm/lib` 6.0.0 and 3xpr 5.5.0. With it, the [IDE](../ide/index.md) 1.8.0.
@@ -219,7 +219,7 @@ with `permissions`, `views` and `schemas`; keys in the methods) stops the gatewa
 - **[`observability.explore`](Configuration.md#observability):** where the traces, the metrics and the logs are seen
   (Grafana and its Tempo, Prometheus and Loki), of the installation and not of each IDE; `GET /observability` of
   `management` tells it.
-- **Clients:** [Node](../clients/Node.md) (`@lambdaorm/data-gateway-client-node`) and [Go](../clients/Go.md)
+- **Clients:** [Node](../clients/node/index.md) (`@lambdaorm/data-gateway-client-node`) and [Go](../clients/go/index.md)
   (`github.com/lambda-orm/data-gateway-client-go`), the same API over the five transports, step by step.
 - With `@lambdaorm/base` 3.11.1 and `@lambdaorm/lib` 3.15.0. With it, the [IDE](../ide/index.md) 1.5.0: the
   [administration](../ide/Connections.md#administration) in the tree of each connection and the

@@ -2,7 +2,7 @@
 
 Diese Seite stellt die Abfragesprache von λORM vor: wie eine Abfrage aussieht, welche Arten von Abfragen es gibt und wo jede davon dokumentiert ist.
 
-λORM-Abfragen werden als [JavaScript-Lambda-Ausdrücke](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) über die Entitäten der Domäne geschrieben. Das [Data Gateway](../index.md) führt sie aus: Sie reisen als Text über seine REST-, WebSocket- und MCP-APIs, aus [dgw](../clients/Cli.md), der [IDE](../ide/Queries.md) oder einem [Client](../clients/index.md), und der Node-Client nimmt sie auch als TypeScript-Code über das Modell der Domäne entgegen.
+λORM-Abfragen werden als [JavaScript-Lambda-Ausdrücke](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) über die Entitäten der Domäne geschrieben. Das [Data Gateway](../index.md) führt sie aus: Sie reisen als Text über seine REST-, WebSocket- und MCP-APIs, aus [dgw](../clients/cli/index.md), der [IDE](../ide/Queries.md) oder einem [Client](../clients/index.md), und der Node-Client nimmt sie auch als TypeScript-Code über das Modell der Domäne entgegen.
 
 λORM übersetzt jede Abfrage in die Sprache der Datenbank-Engine jeder Quelle (SQL für MySQL, MariaDB, PostgreSQL, SQL Server, Oracle und SQLite MongoDB-Aggregations-Pipelines oder HTTP-Anfragen an eine REST-API für eine [Http-Quelle](../schema/HttpSource.md)). Eine Abfrage kann auch Entitäten verschiedener Quellen kombinieren: siehe [Abfragen über Quellen hinweg](CrossSource.md).
 
@@ -51,13 +51,13 @@ Das unterscheidet es von anderen ORMs und Abfragesprachen:
 | **Die Sprache** | JavaScript-Lambdas, wie bei einem Array | SQL in Zeichenketten, ein eigener Query Builder (`.where('price', '>', 20)`) oder eine DSL (GraphQL, JPQL, HQL) |
 | **Was eine Abfrage benennt** | die Domäne: `p.category.name`, `p.details` | Tabellen, Spalten und Joins oder die Namen einer bestimmten Datenbank |
 | **Beziehungen** | mit einem Punkt verfolgt (`p.category.name`): λORM schreibt die Joins oder die Abfragen pro Quelle | Joins von Hand geschrieben oder eine API, um sie zu laden |
-| **Wo sie läuft** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, REST-APIs, mehrere gleichzeitig | meist eine einzige Familie von Engines |
+| **Wo sie läuft** | jeder [Dialekt von λORM](../schema/Engines.md#dialects) (relationales SQL, auch in der Cloud, analytisch, eingebettet, CQL, Zeitreihen, Dokumente, Key-Value, Textsuche, REST- und gRPC-APIs), mehrere gleichzeitig | meist eine einzige Familie von Engines |
 | **Wo Sie sie schreiben** | TypeScript-Code, eine Zeichenkette, die CLI, REST, WebSocket, MCP, die IDE: derselbe Text | für jeden Weg eine andere Form |
 
 ### Transparent in TypeScript und JavaScript {#transparent-in-typescript-and-javascript}
 
 In einer Anwendung kann eine Abfrage Code sein. `dgw build` erzeugt das Modell der Domäne (`Orders`, `Customers`…,
-siehe [Verwendung des Schemas](../schema/Schema-Use.md)), und mit dem [Node-Client](../clients/Node.md) ist eine
+siehe [Verwendung des Schemas](../schema/Schema-Use.md)), und mit dem [Node-Client](../clients/node/index.md) ist eine
 Abfrage eine Funktion darüber: Ihre Variablen sind die Variablen der Abfrage, und ihre Werte stehen in den Daten.
 
 ```typescript
@@ -73,7 +73,7 @@ const result = await gateway.execute(() => Orders
 
 Die Beispiele dieser Seiten rufen `gateway.execute(query, data, options)` des Node-Clients auf. Dieselbe Abfrage,
 dieselben Daten und Optionen stehen im Body von [`POST /execute`](../data-gateway/Rest.md#execute), im `execute` der
-anderen Clients und in [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`, `--view`).
+anderen Clients und in [`dgw execute`](../clients/cli/index.md) (`-d`, `-v`, `--stage`, `--view`).
 
 - **IntelliSense:** Der Editor vervollständigt die Entitäten, ihre Eigenschaften und ihre Beziehungen wie bei jedem
   typisierten Objekt; ein falscher Name ist ein Kompilierfehler, keine Überraschung zur Laufzeit.
@@ -84,7 +84,7 @@ anderen Clients und in [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`
 
 ### Überall derselbe Text {#the-same-text-everywhere}
 
-Derselbe Ausdruck reist als Zeichenkette dorthin, wo es kein TypeScript gibt: in die [CLI](../clients/Cli.md), die REST-,
+Derselbe Ausdruck reist als Zeichenkette dorthin, wo es kein TypeScript gibt: in die [CLI](../clients/cli/index.md), die REST-,
 WebSocket- und MCP-APIs des [Data Gateway](../index.md) oder zu einem KI-Agenten. In der
 [Data Gateway IDE](../ide/Queries.md) vervollständigt der Abfrageeditor ihn beim Tippen anhand des Schemas: Entitäten,
 Eigenschaften und Beziehungen (`p.customer.` listet die Eigenschaften von `Customers` auf), und der

@@ -103,7 +103,7 @@ Labs:
 
 ## Aus einer Anwendung {#from-an-application}
 
-Der [Node-Client](../clients/Node.md) hat auch das Management des Gateways (`createAdmin`): Eine Vorschau liefert die
+Der [Node-Client](../clients/node/index.md) hat auch das Management des Gateways (`createAdmin`): Eine Vorschau liefert die
 Anweisungen, ohne sie anzuwenden, und `command` wendet sie an:
 
 ```typescript

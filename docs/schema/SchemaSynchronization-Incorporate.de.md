@@ -61,7 +61,7 @@ Siehe das [CLI-Lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/la
 
 ## Aus einer Anwendung {#from-an-application}
 
-`createAdmin` des [Node-Clients](../clients/Node.md) führt incorporate über das Management des Gateways aus, mit den Daten und dem Namen der Wurzelentität:
+`createAdmin` des [Node-Clients](../clients/node/index.md) führt incorporate über das Management des Gateways aus, mit den Daten und dem Namen der Wurzelentität:
 
 ```typescript
 import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'

@@ -86,7 +86,7 @@ infrastructure:
 ## Generar el código fuente {#build-source-code}
 
 Cuando se crea o cambia el esquema, el modelo y los repositorios se generan con `dgw build`: el gateway genera el código
-del esquema que sirve, y dgw lo escribe en la carpeta de `--out` (ver [dgw](../clients/Cli.md)).
+del esquema que sirve, y dgw lo escribe en la carpeta de `--out` (ver [dgw](../clients/cli/index.md)).
 
 ```sh
 dgw build --out src/domain              # Node: model.ts and a repository per entity
@@ -110,7 +110,7 @@ export interface QryCountry {
 export let Countries: Queryable<QryCountry>
 ```
 
-Se genera un archivo de repositorio por cada entidad, por ejemplo `repositoryCountry.ts`, para el [cliente de Node](../clients/Node.md). Agregue en él su propio código:
+Se genera un archivo de repositorio por cada entidad, por ejemplo `repositoryCountry.ts`, para el [cliente de Node](../clients/node/index.md). Agregue en él su propio código:
 
 ```typescript
 import { Repository, DataGatewayClient, RepositoryOptions } from '@lambdaorm/data-gateway-client-node'

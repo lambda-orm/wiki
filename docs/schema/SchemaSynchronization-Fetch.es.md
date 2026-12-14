@@ -116,7 +116,7 @@ dgw read --stage default --source main -o yaml > mapping.yaml
 
 ## Desde una aplicación {#from-an-application}
 
-`createAdmin` del [cliente de Node](../clients/Node.md) corre fetch en el management del gateway, y `structure` lee
+`createAdmin` del [cliente de Node](../clients/node/index.md) corre fetch en el management del gateway, y `structure` lee
 los mappings de las bases de datos tal como están:
 
 ```typescript

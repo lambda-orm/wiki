@@ -244,8 +244,8 @@ written by hand too).
 
 **build** (the </> of **source code**, or **build…** in the schema tab; with `sourceCode.write`) asks:
 
-- the language: `node` (`@lambdaorm/lib`), the only one since IDE 1.8.0 (`client-node`, the code for
-  `@lambdaorm/client`, is gone);
+- the language: `node`, the code for the [Node.js client](../clients/node/index.md) (the other languages: `dgw build
+  -l`);
 - **What it generates**: the **model** (`-m`, rewritten) and the **repositories** (`-r`; one already there stays), at
   least one;
 - then **Download .zip**, or **Write in src/ of the workspace**, which lists the files created and updated.

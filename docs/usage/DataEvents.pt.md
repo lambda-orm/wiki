@@ -2,17 +2,16 @@
 
 Cada escrita que passa pelo λORM pode ser anunciada como uma **mudança dos dados**: qual entidade mudou, como, e as
 chaves das linhas. Serve para invalidar um cache, avisar outros serviços ou alimentar um índice de busca. Há três
-formas, e nem todas estão ainda no Data Gateway em Rust:
+formas, e nem todas estão disponíveis ainda:
 
-| Forma | Data Gateway em Rust (9.x) | Data Gateway em Node (arquivado) |
-| --- | --- | --- |
-| [Listeners](#listeners) do schema | sim | sim |
-| [Outbox](#outbox): os eventos escritos em `LambdaOrmOutbox` | sim, escritos | sim, escritos |
-| A entrega do outbox (webhook, Kafka) | ainda não: a seção `outbox` da configuração é ignorada com um aviso | sim |
-| [Assinaturas](#subscriptions) (WebSocket, SSE) | ainda não: recusadas com `501` | sim |
+| Forma | No Data Gateway 9.x |
+| --- | --- |
+| [Listeners](#listeners) do schema | sim |
+| [Outbox](#outbox): os eventos escritos em `LambdaOrmOutbox` | sim, escritos |
+| A entrega do outbox (webhook, Kafka) | ainda não disponível: a seção `outbox` da configuração é ignorada com um aviso |
+| [Assinaturas](#subscriptions) (WebSocket, SSE) | ainda não disponíveis: recusadas com `501` |
 
-Veja [Mudanças de dados](../data-gateway/Changes.md) para as assinaturas e a entrega do outbox como o gateway de Node as
-faz, e [Node e Rust](../data-gateway/Rust.md) para o resto das diferenças.
+[Mudanças de dados](../data-gateway/Changes.md) descreve como as assinaturas e a entrega do outbox devem funcionar ([Ainda não disponível](../data-gateway/Comparison.md#not-yet)).
 
 ## Listeners {#listeners}
 
@@ -66,8 +65,8 @@ entidade. Um evento tem o conteúdo de uma mudança (sem os valores escritos) ma
 - **As chaves, nunca os valores escritos** (podem ser dados pessoais; quem precisar deles os lê, com sua view).
 - Um rollback não escreve nada: os eventos estão na mesma transação que os dados.
 
-O gateway de Node entrega os eventos a webhooks ou ao Kafka (`outbox` na sua configuração, veja
-[Mudanças de dados](../data-gateway/Changes.md#the-outbox)). O gateway de Rust os escreve, mas ainda não os entrega.
+O gateway escreve os eventos, mas ainda não os entrega; a sua entrega a webhooks ou ao Kafka (`outbox` na sua
+configuração) está descrita em [Mudanças de dados](../data-gateway/Changes.md#the-outbox).
 
 !!! note
     Com um único banco de dados, a mudança e seu evento são atômicos. Com várias fontes, são confirmados como qualquer
@@ -76,8 +75,8 @@ O gateway de Node entrega os eventos a webhooks ou ao Kafka (`outbox` na sua con
 ## Assinaturas {#subscriptions}
 
 Um cliente conectado por WebSocket pode assinar as escritas de uma entidade, ou o resultado de uma consulta, e é
-avisado quando mudam: `subscribe` nos clientes de [Node.js](../clients/Node.md), [Java](../clients/Java.md),
-[Python](../clients/Python.md) e [Rust](../clients/Rust.md), e `dgw subscribe`:
+avisado quando mudam: `subscribe` nos clientes de [Node.js](../clients/node/index.md), [Java](../clients/java/index.md),
+[Python](../clients/python/index.md) e [Rust](../clients/rust/index.md), e `dgw subscribe`:
 
 ```typescript
 const gateway = await connect('ws://localhost:8083/northwind', { apiKey: process.env.GATEWAY_KEY })   // transports.webSocket
@@ -88,5 +87,5 @@ const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => c
 dgw subscribe --entity Orders
 ```
 
-As assinaturas são do **gateway de Node**: o gateway de Rust responde a elas com `501` (não implementado). Enquanto ele
-não as tiver, use um listener ou o outbox, ou leia de novo o que mudou.
+As assinaturas **ainda não estão disponíveis**: o gateway responde a elas com `501` (não implementado). Enquanto isso,
+use um listener ou o outbox, ou leia de novo o que mudou.

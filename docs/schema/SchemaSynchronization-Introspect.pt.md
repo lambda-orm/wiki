@@ -66,7 +66,7 @@ Veja o [laboratório da CLI](https://github.com/lambda-orm/data-gateway-labs/tre
 
 ## A partir de uma aplicação {#from-an-application}
 
-O `createAdmin` do [cliente de Node](../clients/Node.md) roda o introspect no management do gateway, com os dados e o nome da entidade raiz:
+O `createAdmin` do [cliente de Node](../clients/node/index.md) roda o introspect no management do gateway, com os dados e o nome da entidade raiz:
 
 ```typescript
 import { apiKey, createAdmin } from '@lambdaorm/data-gateway-client-node'

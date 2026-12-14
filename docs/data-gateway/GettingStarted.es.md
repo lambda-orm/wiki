@@ -2,7 +2,7 @@
 
 Esta guía va desde una carpeta vacía hasta la base de datos northwind publicada por un Data Gateway: su API REST, su IDE,
 MCP para un agente de IA y su API WebSocket. Lleva unos diez minutos y necesita **Docker** (con Docker Compose) y, para un paso,
-[`dgw`](../clients/Cli.md#install).
+[`dgw`](../clients/cli/index.md#install).
 
 ![Introducción](images/overview.svg)
 
@@ -184,7 +184,7 @@ base de datos inaccesible, una variable no proporcionada); el gateway sigue rein
 ## 3. Crear las tablas {#3-create-the-tables}
 
 `push` crea las tablas del stage a partir del esquema. Corre en el gateway, por `management`, y la imagen no tiene otra
-línea de comandos: ejecútalo con [`dgw`](../clients/Cli.md#install), la línea de comandos del gateway (o desde el IDE,
+línea de comandos: ejecútalo con [`dgw`](../clients/cli/index.md#install), la línea de comandos del gateway (o desde el IDE,
 paso 9: **Administración › push**). `backend` puede, porque su rol tiene la acción `ddl`:
 
 ```sh
@@ -398,8 +398,8 @@ Por WebSocket son mensajes JSON-RPC:
 ← { "jsonrpc": "2.0", "id": 1, "result": [ { "name": "Cactus Comidas para llevar" }, { "name": "Océano Atlántico Ltda." }, { "name": "Rancho grande" } ] }
 ```
 
-Los clientes, paso a paso en un proyecto propio: [Node](../clients/Node.md), [Java](../clients/Java.md),
-[C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) y [Rust](../clients/Rust.md). Los mensajes:
+Los clientes, paso a paso en un proyecto propio: [Node](../clients/node/index.md), [Java](../clients/java/index.md),
+[C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md) y [Rust](../clients/rust/index.md). Los mensajes:
 [API WebSocket](WebSocket.md).
 
 ## 12. Detenerlo {#12-stop-it}

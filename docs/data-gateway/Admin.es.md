@@ -2,7 +2,7 @@
 
 Con su puerto `management`, la gateway y su [UI](../ide/index.md) dejan de ser solo de lectura: los esquemas se **crean, editan y
 eliminan** desde ellas, como YAML o elemento por elemento, lo guardado (consultas, scripts, diagramas) se comparte en
-los workspaces, y los **comandos de la [CLI](../clients/Cli.md)** corren desde la UI. Todo está en el volumen de la
+los workspaces, y los **comandos de la [CLI](../clients/cli/index.md)** corren desde la UI. Todo está en el volumen de la
 gateway, un workspace por esquema; la gateway ve lo que cambia y lo sirve sin reiniciar.
 
 Actívala donde las personas modelan los esquemas (desarrollo, un entorno compartido de modelado). En producción, cuando
@@ -125,7 +125,7 @@ la gateway (`orm.schemas[].env`) o de su entorno.
 
 ## Los comandos {#the-commands}
 
-Los comandos de la [CLI](../clients/Cli.md) corren en el worker del esquema, con sus conexiones, como **jobs** (de a uno
+Los comandos de la [CLI](../clients/cli/index.md) corren en el worker del esquema, con sus conexiones, como **jobs** (de a uno
 por esquema), desde el panel **Comandos** de la UI:
 
 | Comando | Antes de ejecutarlo, la UI muestra | Permiso |
@@ -165,6 +165,9 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 ```
 
 ## Los proyectos de la aplicación {#projects}
+
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`. Lo que sigue describe cómo están pensadas.
 
 **Desde data-gateway 7.0.0** (λORM 6; los nombres por su firma desde 8.0.0, λORM 7). La
 [aplicación](../schema/SchemaDefinition-Application.md) de un esquema está hecha de proyectos, cada uno en su propio
@@ -238,6 +241,9 @@ advertencia.
 
 ## Desde 4.1.0 {#since-4-1-0}
 
+!!! note "Nota"
+    Todavía no disponible: la historia de un esquema y el ruteo de un stage responden `501`; `build` por lenguaje funciona.
+
 Desde data-gateway 4.1.0: los comandos `migrations`, `migrate` y `seed`, y los cambios que pueden perder datos en
 `push` (arriba); el **historial de un esquema** (cada cambio hecho por la administración, con quién, el
 antes, el después y el diff, en `logs/changes.jsonl` del workspace y `GET /admin/workspaces/{route}/history`), el
@@ -247,11 +253,17 @@ eliminado.
 
 ## Desde 4.2.0 {#since-4-2-0}
 
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`.
+
 Los eventos del [outbox](Changes.md#retries-and-dead-events) de un schema: `GET /admin/workspaces/{route}/outbox?status=dead`
 lista los que fallaron demasiadas veces, con su error (`infrastructure.read`; antes de 6.0.0 `schemaRead`), y
 `POST …/outbox/{id}/retry` devuelve uno a pendiente (`infrastructure.read` y `ddl`).
 
 ## Desde 4.3.0 {#since-4-3-0}
+
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`.
 
 Las [escrituras que esperan a una persona](Security.md#approvals): `GET /admin/workspaces/{route}/approvals?status=pending`
 las lista, cada una con quién la pidió, su consulta o script, sus datos y las sentencias que correría; `POST
@@ -259,6 +271,9 @@ las lista, cada una con quién la pidió, su consulta o script, sus datos y las 
 y nunca por quien la pidió.
 
 ## Usuarios y roles {#roles}
+
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`; los usuarios y roles son los del archivo de configuración.
 
 **Desde data-gateway 4.4.0** (<span id="since-4-4-0"></span>usuarios y los roles de las vistas de λORM desde 6.0.0).
 Con la acción `roles`, todo lo de la [autorización](Security.md#users) se cambia desde la administración: los
@@ -288,6 +303,9 @@ YAML. Los roles de λORM mismos se cambian en el `lambdaORM.yaml` (`infrastructu
 
 ## Quién entra {#access}
 
+!!! note "Nota"
+    `GET /admin/me` funciona; `GET /admin/access` todavía no está disponible (`501`).
+
 **Desde data-gateway 5.0.0.**
 
 - **`GET /admin/me`** (cualquier credencial, sobre sí misma): su usuario, cómo entró, sus roles de la administración y,
@@ -299,6 +317,9 @@ YAML. Los roles de λORM mismos se cambian en el `lambdaORM.yaml` (`infrastructu
 
 ## La observabilidad {#observability}
 
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`.
+
 **Desde data-gateway 5.0.0,** con el permiso `observability`: `GET /admin/observability` da la
 [observabilidad](Configuration.md#observability) vigente y de dónde viene; `PUT /admin/observability` `{ config,
 reason }` reemplaza secciones enteras (`exporter`, `traces`, `metrics`, `logs`, `explore`), revisadas como el YAML (el
@@ -309,6 +330,9 @@ exporter nunca lleva headers: van en `OTEL_EXPORTER_OTLP_HEADERS`); `DELETE` vue
   peticiones en curso terminan en el viejo), en todas las réplicas.
 
 ## Dónde se guarda el estado {#persist}
+
+!!! note "Nota"
+    Todavía no disponible: estas rutas responden `501`.
 
 **Desde data-gateway 5.0.0.** `GET /admin/state` (permiso `roles` o `persist`) dice dónde guarda el gateway su
 [estado](Configuration.md#state) (el SQLite del volumen, una base por λORM, memoria), cómo se lee, cada cuánto lo releen

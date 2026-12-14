@@ -2,7 +2,7 @@
 
 This page introduces the λORM query language: what a query looks like, the kinds of queries there are and where each one is documented.
 
-λORM queries are written as [JavaScript lambda expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) over the entities of the domain. The [Data Gateway](../index.md) runs them: they travel as text over its REST, WebSocket and MCP APIs, from [dgw](../clients/Cli.md), the [IDE](../ide/Queries.md) or a [client](../clients/index.md), and the Node client also takes them as TypeScript code over the model of the domain.
+λORM queries are written as [JavaScript lambda expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) over the entities of the domain. The [Data Gateway](../index.md) runs them: they travel as text over its REST, WebSocket and MCP APIs, from [dgw](../clients/cli/index.md), the [IDE](../ide/Queries.md) or a [client](../clients/index.md), and the Node client also takes them as TypeScript code over the model of the domain.
 
 λORM translates each query into the language of the database engine of each source (SQL for MySQL, MariaDB, PostgreSQL, SQL Server, Oracle and SQLite, MongoDB aggregation pipelines, or HTTP requests to a REST API for an [Http source](../schema/HttpSource.md)). A query can also combine entities of different sources: see [Queries across sources](CrossSource.md).
 
@@ -50,13 +50,13 @@ apart from other ORMs and query languages:
 | **The language** | JavaScript lambdas, as with an array | SQL in strings, a query builder of its own (`.where('price', '>', 20)`), or a DSL (GraphQL, JPQL, HQL) |
 | **What a query names** | the domain: `p.category.name`, `p.details` | tables, columns and joins, or the names of one database |
 | **Relations** | followed with a dot (`p.category.name`): λORM writes the joins, or the queries per source | joins written by hand, or an API to load them |
-| **Where it runs** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, REST APIs, several at once | usually one family of engines |
+| **Where it runs** | every [dialect of λORM](../schema/Engines.md#dialects) (relational SQL, in the cloud too, analytical, embedded, CQL, time series, documents, key-value, text search, REST and gRPC APIs), several at once | usually one family of engines |
 | **Where you write it** | TypeScript code, a string, the CLI, REST, WebSocket, MCP, the IDE: the same text | a different form for each |
 
 ### Transparent in TypeScript and JavaScript
 
 In an application, a query can be code. `dgw build` generates the model of the domain (`Orders`, `Customers`…, see
-[Schema Use](../schema/Schema-Use.md)) and, with the [Node client](../clients/Node.md), a query is a function over it:
+[Schema Use](../schema/Schema-Use.md)) and, with the [Node client](../clients/node/index.md), a query is a function over it:
 its variables are the variables of the query, and their values go in the data.
 
 ```typescript
@@ -72,7 +72,7 @@ const result = await gateway.execute(() => Orders
 
 The examples of these pages call `gateway.execute(query, data, options)` of the Node client. The same query, data and
 options go in the body of [`POST /execute`](../data-gateway/Rest.md#execute), in the `execute` of the other clients
-and in [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`, `--view`).
+and in [`dgw execute`](../clients/cli/index.md) (`-d`, `-v`, `--stage`, `--view`).
 
 - **IntelliSense:** the editor completes the entities, their properties and their relations, as it does with any
   typed object; a wrong name is a compile error, not a runtime surprise.
@@ -82,7 +82,7 @@ and in [`dgw execute`](../clients/Cli.md) (`-d`, `-v`, `--stage`, `--view`).
 
 ### The same text everywhere
 
-The same expression travels as a string where there is no TypeScript: the [CLI](../clients/Cli.md), the REST, WebSocket
+The same expression travels as a string where there is no TypeScript: the [CLI](../clients/cli/index.md), the REST, WebSocket
 and MCP APIs of the [Data Gateway](../index.md), or an AI agent. In the
 [Data Gateway IDE](../ide/Queries.md) the query editor completes it as you type, from the schema: entities,
 properties and relations (`p.customer.` lists the properties of `Customers`), and the

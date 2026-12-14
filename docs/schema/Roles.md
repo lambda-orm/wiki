@@ -220,7 +220,7 @@ The gateway answers `ViewError` and `AuthorizationError` with a 403.
 
 ## Generated code
 
-[`dgw build --view crm.customer`](../clients/Cli.md) generates the `model.ts` and the repositories **of
+[`dgw build --view crm.customer`](../clients/cli/index.md) generates the `model.ts` and the repositories **of
 the role**: only its entities, properties and relations, with the read-only properties as `readonly`. Each repository
 uses the view and the role (`constructor (client, options = { view: 'crm.customer' })`) and has the methods the role allows:
 

@@ -1,10 +1,10 @@
 # CQRS com Kafka {#cqrs-with-kafka}
 
-!!! warning "Só o gateway de Node"
-    Este padrão precisa da fila do gateway (`infrastructure.queue`, `queue.send`, consumidores), que só o Data Gateway
-    em Node (`data-gateway-node`, arquivado) tem. O Data Gateway em Rust ainda não a tem:
-    [execute-queued](../data-gateway/Rest.md#execute-queued) responde `501`. No gateway de Rust, use
-    [CQRS](Cqrs.md) com um listener que escreve diretamente no stage `insights`; veja [Node e Rust](../data-gateway/Rust.md).
+!!! warning "Ainda não disponível"
+    Este padrão precisa da fila do gateway (`infrastructure.queue`, `queue.send`, consumidores), que ainda não está
+    disponível: [execute-queued](../data-gateway/Rest.md#execute-queued) responde `501`. Enquanto isso, use
+    [CQRS](Cqrs.md) com um listener que escreve diretamente no stage `insights`. Esta página descreve como o padrão
+    deve funcionar ([Ainda não disponível](../data-gateway/Comparison.md#not-yet)).
 
 No [CQRS](Cqrs.md) um listener escreve cada mudança no stage `insights` dentro da mesma escrita. Com uma fila, o
 listener publica os inserts, updates e deletes dos stages `default` e `cqrs` em um topic do Kafka com `queue.send`, e

@@ -303,7 +303,7 @@ A function is called by the name of its signature: `Crm.fullName(p)`. **A functi
 
 ## Tests
 
-- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), the command `test` of management,
+- [`dgw test`](../clients/cli/index.md) (`-f Crm.fullName`, `-f Crm`), the command `test` of management,
   runs the tests of the functions and the scripts (all of them, or the ones given by name, namespace or project): each
   function after the ones of the functions it calls: in 3xpr (`dialect: '3xpr'`) the expression
   functions, the `base` of the dialect functions and the transformations, and the dialect functions on a source of each

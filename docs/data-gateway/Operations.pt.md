@@ -4,7 +4,7 @@ Como executar o gateway em produção: sua imagem, Kubernetes, sua saúde, suas 
 
 ## Docker {#docker}
 
-A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): um binário, `data-gateway`
+A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): um binário escrito em Rust, `data-gateway`
 (com o [λORM](LambdaOrm.md) dentro), e o Oracle Instant Client. Ela roda como o usuário 1000, lê a configuração de
 `/config/data-gateway.config.yaml` (`DATA_GATEWAY_CONFIG_PATH`) e os workspaces de onde a configuração indicar
 (`/workspace` por convenção). Ela não tem `EXPOSE`: as portas ficam apenas na configuração.
@@ -63,18 +63,15 @@ services:
 - **`management`:** um `Service` interno sem ingress, alcançado apenas pela IDE; ou deixado de fora.
 - **Configuração** em um `ConfigMap` montado em `/config`, segredos como variáveis de ambiente a partir de um `Secret`
   (`value: $READER_KEY` no arquivo).
-- **Réplicas:** REST, WebSocket e MCP sem estado (`stateful: false`) não precisam de afinidade de sessão; o antigo HTTP+SSE do
-  MCP precisa. Desde a 4.2.0, o [cache](Configuration.md#cache) e as [assinaturas](Changes.md#subscriptions) de uma
-  réplica veem as escritas feitas por ela, e só uma réplica deve despachar o
-  [outbox](Changes.md#one-replica-dispatches); desde a 4.3.0, com [`cluster.valkey`](Configuration.md#cluster), cada
-  réplica vê as escritas das outras e o outbox tem um lease (sem flag).
+- **Réplicas:** REST, WebSocket e MCP sem estado (`stateful: false`) não precisam de afinidade de sessão. Com um
+  [`state.source`](Configuration.md#state), as réplicas compartilham as sessões do `management`. O
+  [cache](Configuration.md#cache), as [assinaturas](Changes.md#subscriptions), a entrega do
+  [outbox](Changes.md#the-outbox) e o [`cluster.valkey`](Configuration.md#cluster) ainda não estão disponíveis.
 - **Atrás de um ingress com um caminho:** `transports.<t>.basePath: /data-gateway`.
-- **Atrás de um balanceador** (8.2.0): `server.keepAliveTimeout` (65 s por padrão) maior que o tempo de ociosidade do
-  balanceador, e sua rede em `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies`, para que o limite
-  de taxa vá pelo endereço de cada cliente.
-- **Encerramento:** `SIGTERM` deixa de aceitar conexões, aguarda as operações em andamento (até `server.timeout`),
-  fecha as filas e os pools, e encerra. Defina `terminationGracePeriodSeconds` com pelo menos esse tempo. Um worker
-  que não para nesse tempo é encerrado, e o log o nomeia (8.2.1).
+- **Atrás de um balanceador:** `trustedProxies` e os limites de taxa ainda não estão disponíveis: o gateway vê o
+  endereço do balanceador.
+- **Encerramento:** `SIGTERM` para os transportes, espera até 10 s que se fechem, fecha os pools e encerra. Defina
+  `terminationGracePeriodSeconds` com mais do que isso.
 
 ## Saúde {#health}
 
@@ -82,18 +79,18 @@ services:
 | --- | --- |
 | `GET /ping` | `{ "message": "pong", "time" }`: o gateway responde |
 | `GET /health` | `200`, `{ "message": "OK" }` quando todos os esquemas estão `ready`, `"DEGRADED"` caso contrário, com o estado de cada um |
-| `GET /schemas` | cada esquema com `status` (`starting`, `ready`, `error`, `restarting`), `reason`, `since` e `restarts` |
+| `GET /schemas` | cada esquema com `status` (`starting`, `ready`, `error`), `reason`, `since` e `restarts` |
 | `GET /{schema}/health` | `200` quando esse esquema está `ready`, `503` caso contrário |
 | `GET /status` | em `mcpHttp` e `mcpWebSocket`: o estado do transporte |
 
-Um esquema em `error` é tentado novamente com uma espera crescente (`runtime.restart`) e volta a `ready` quando seu banco de dados
-volta, sem reiniciar mais nada.
+Um esquema em `error` fica assim até ser carregado de novo: uma alteração do seu schema pela
+[administração](Admin.md) o recarrega. Uma recarga que falha mantém a versão em serviço, e dá seu erro como
+`pending`.
 
 ## Métricas {#metrics}
 
 !!! note "Nota"
-    O gateway sobre Rust ainda não serve as métricas (`/metrics` responde um texto vazio): esta seção é do gateway
-    sobre Node ([Node e Rust](Rust.md#not-yet)).
+    Ainda não disponível: `/metrics` responde um texto vazio. Esta seção descreve as métricas como devem ser ([Ainda não disponível](Comparison.md#not-yet)).
 
 `GET /metrics` responde as métricas de todos os workers no formato do Prometheus (`GET /{schema}/metrics`, as de um esquema),
 cada uma com o rótulo `worker` (`edge`, `schema:iot/v1`):
@@ -115,27 +112,23 @@ cada uma com o rótulo `worker` (`edge`, `schema:iot/v1`):
 | `data_gateway_outbox_leader` | `schema` (1: esta réplica despacha o outbox, 4.3.0) |
 | `http_request_duration_seconds` | `method`, `route`, `code`, `credential` (as requisições HTTP) |
 
-e as métricas habituais do Node com o prefixo `node_` (memória, CPU, coleta de lixo, o atraso do event loop:
-`node_nodejs_eventloop_lag_seconds`). `metrics.enabled: false` as desativa.
-Com `runtime.workers` (8.2.0), as métricas dos workers de um esquema são somadas sob seu rótulo.
+`metrics.enabled: false` as desativa.
 
 ## Logs {#logs}
 
-Cada worker registra logs com seu rótulo (`[supervisor]`, `[edge]`, `[schema:iot/v1]`): a inicialização, os transportes expostos ou
-não, a configuração efetiva sem segredos, os estados dos esquemas, quedas e reinícios, heartbeats perdidos
-e cada operação com o nome de sua credencial (nunca seu segredo). `logger.level`: `error`, `warn`, `info`,
-`debug`; `logger.adapter`: `console` ou `winston`.
+O gateway escreve uma linha por evento na saída de erro padrão, com sua hora, seu nível e, para uma requisição,
+`trace=<id>`: o início, os transportes que serve, os avisos da configuração (uma seção ainda não disponível é ignorada
+com um aviso) e os estados dos esquemas. `logger.level`: `error`, `warn`, `info`, `debug`.
 
-A [auditoria](Security.md#audit) das escritas vai para a saída padrão como linhas JSON com `"type": "audit"`, para serem separadas
-pelo coletor de logs.
+A [auditoria](Security.md#audit) das escritas ainda não está disponível.
 
 ## OpenTelemetry {#opentelemetry}
 
 !!! note "Nota"
-    O gateway sobre Rust continua o contexto de um trace W3C (`traceparent`, `traceresponse`, `trace=<id>` nas suas
-    linhas de log) mas ainda não exporta os spans: esta seção é do gateway sobre Node.
+    O gateway continua o contexto de um trace W3C (`traceparent`, `traceresponse`, `trace=<id>` nas suas linhas de
+    log), mas a exportação dos spans ainda não está disponível: esta seção descreve como deve funcionar.
 
-**Desde o data-gateway 4.1.0.** Com a seção [`observability`](Configuration.md#observability)
+Com a seção [`observability`](Configuration.md#observability)
 (ou as variáveis `OTEL_*`):
 
 - **Traces:** um span `SERVER` por requisição HTTP (nomeado pelo template de sua rota, `POST /{schema}/execute`),

@@ -104,7 +104,7 @@ ausführt; rechts davon die Ansichten des Tabs, jede das, was λORM über die Ab
 | --- | --- | --- |
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen in **result** (sie war **execute**) | `read`, oder `write` für eine Abfrage, die schreibt |
 | **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
-| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (das Node-Gateway; das Rust-Gateway 9.x antwortet 501) | `queue` |
+| **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (noch nicht verfügbar: das Gateway antwortet 501) | `queue` |
 | **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
 | **result** | die Zeilen der letzten Ausführung erneut, ohne sie auszuführen | |
 | **plan** | die Anweisungen, die sie auf jeder Quelle ausführen würde, ohne sie auszuführen | `read` |

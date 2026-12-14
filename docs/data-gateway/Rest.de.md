@@ -119,8 +119,8 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
 - **Seit 4.2.0** hat die Antwort eines Lesevorgangs ein `ETag` (und `Cache-Control: private, no-cache`); eine Anfrage
   mit demselben `If-None-Match` wird mit `304` ohne Body beantwortet. Auch `POST /queries/{name}`. Mit dem
   [Cache](Configuration.md#cache) erreicht ein wiederholter Lesevorgang die Datenbank nicht.
-- **Seit 4.3.0** antwortet ein Schreibvorgang, der [auf eine Person wartet](Security.md#approvals), mit `202` und
-  seiner Genehmigung; `GET /{schema}/approvals/{id}` sagt seinen Zustand.
+- Noch nicht verfügbar (`501`): Ein Schreibvorgang, der [auf eine Person wartet](Security.md#approvals), antwortet mit
+  `202` und seiner Genehmigung; `GET /{schema}/approvals/{id}` sagt seinen Zustand.
 - Was die [Rolle von λORM](Security.md#views) des Benutzers nicht schreibt (oder nicht liest), wird mit `403` abgelehnt,
   bevor es die Datenbank erreicht, mit allem, was fehlt (`"reader" may not write Orders (shop.reader, stage default)`);
   eine Zeile außerhalb ihres `writeExp` ist ein `403 AuthorizationError` von λORM.
@@ -284,8 +284,7 @@ Ein Skript kann den Status der Antwort mit `throw { status, message }` bestimmen
 ### execute-queued {#execute-queued}
 
 !!! note "Hinweis"
-    Das Gateway auf Rust antwortet darauf mit `501`: Ausführungen in einer Warteschlange gehören zum Gateway auf Node
-    und sind noch nicht in Rust ([Node und Rust](Rust.md#not-yet)).
+    Noch nicht verfügbar: Das Gateway antwortet darauf mit `501`. Das Folgende beschreibt, wie es funktionieren soll ([Noch nicht verfügbar](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` führt eine Abfrage im Hintergrund aus und sendet ihr Ergebnis in Blöcken an ein
 Kafka-Topic. Es antwortet sofort mit der ID der Ausführung als JSON-String (`"…"`); die Nachrichten tragen die Schlüssel `<queueId>-<chunk>`. Body
@@ -361,7 +360,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 
 ### Dateien {#files}
 
-Seit data-gateway 4.3.0. Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte
+Noch nicht verfügbar: Das Gateway antwortet auf diese Routen mit `501`.
+Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte
 URLs, nie die Bytes.
 
 ```sh
@@ -481,9 +481,9 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
 | [benannte Abfragen](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
-| [abonnieren](Changes.md#subscriptions) (4.2.0) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
-| [eine Genehmigung](Security.md#approvals) (4.3.0) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
-| [Dateien](#files) (4.3.0) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
+| [abonnieren](Changes.md#subscriptions) (noch nicht verfügbar) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
+| [eine Genehmigung](Security.md#approvals) (noch nicht verfügbar) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
+| [Dateien](#files) (noch nicht verfügbar) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
 | Schema | `GET /schema` | `schema_get` | `schema.schema` | `read` |
 | Schema-Version | `GET /schema/version` | `schema_version` | `schema.version` | `read` |
 | Domäne | `GET /domain` | `schema_domain` | `schema.domain` | `read` |

@@ -5,7 +5,7 @@ schreiben. Jede Methode ist eine λORM-Abfrage, die das Gateway mit den Berechti
 
 ## Repositories erzeugen {#generating-repositories}
 
-[`dgw build`](../clients/Cli.md) holt vom Gateway den Code des Schemas in der Sprache eines Clients: das Modell (eine
+[`dgw build`](../clients/cli/index.md) holt vom Gateway den Code des Schemas in der Sprache eines Clients: das Modell (eine
 Klasse oder ein Struct pro Entität) und ein Repository pro Entität.
 
 ```sh
@@ -74,8 +74,8 @@ try (GatewayClient client = GatewayClient.connect("http://localhost:9291/lab", o
 }
 ```
 
-Die Repositories für [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md) und
-[Rust](../clients/Rust.md) haben dieselben Methoden, mit den Namen ihrer Sprache. Eine Abfrage eines Repositorys kann
+Die Repositories für [C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md) und
+[Rust](../clients/rust/index.md) haben dieselben Methoden, mit den Namen ihrer Sprache. Eine Abfrage eines Repositorys kann
 auch mit dem Metamodell der Entität geschrieben werden, vom Compiler geprüft: siehe
 [Typisierte Abfragen](TypedQueries.md).
 

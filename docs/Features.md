@@ -1,8 +1,8 @@
 # Features
 
-An overview of what the Data Gateway does today (gateway 9.7.0, on λORM in Rust), with links to the pages that
-describe each feature. What the gateway on Node did and the one on Rust doesn't do yet is at the
-[end](#not-yet).
+An overview of what the Data Gateway does today (gateway 9.7.0), with links to the pages that describe each feature.
+The Data Gateway and λORM, its engine, are written in Rust: one binary in a Docker image. What is not available yet is
+at the [end](#not-yet).
 
 ## Transports and APIs
 
@@ -53,8 +53,19 @@ describe each feature. What the gateway on Node did and the one on Rust doesn't 
 
 ## Sources
 
-- Databases: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB and SQLite (dialect `SQLjs`), with the
-  [dialects of λORM](data-gateway/LambdaOrm.md#dialects).
+- Every [dialect of λORM](schema/Engines.md#dialects), by kind:
+  - Relational SQL (server): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB
+  - Relational SQL in the cloud: AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW
+  - Analytical / data warehouse: Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin
+  - Embedded: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf
+  - Distributed columnar (CQL): Cassandra, ScyllaDB
+  - Time series, with SQL: TimescaleDB, GreptimeDB, DolphinDB
+  - Time series, over HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream
+  - Documents, with the MongoDB protocol: MongoDB, FerretDB, CosmosDB (its MongoDB API)
+  - Documents, over HTTP: CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB
+  - Key-value: Redis, Valkey, Etcd
+  - Text search: Elasticsearch, OpenSearch, Solr
+  - APIs: Http (REST), Grpc
 - [A REST API as a source](schema/HttpSource.md): the dialect `Http`, with OAuth2 client credentials and headers
   forwarded from the context of the caller.
 - [A gRPC API as a source](schema/GrpcSource.md): the dialect `Grpc`, with the `.proto` of the API and the methods of
@@ -138,16 +149,16 @@ describe each feature. What the gateway on Node did and the one on Rust doesn't 
 - The [IDE](ide/index.md) of the Data Gateway, in a browser (Docker) or as a [desktop app](ide/Download.md):
   connections, explorer, entity forms, queries with autocompletion, the query wizard, diagrams and administration; its
   React components are [`@lambdaorm/ui`](ide/Embedding.md).
-- [`dgw`](clients/Cli.md), the command line: queries, scripts, the schema, the commands of a stage and the code of a
+- [`dgw`](clients/cli/index.md), the command line: queries, scripts, the schema, the commands of a stage and the code of a
   domain, for terminals and pipelines.
 - [Clients](clients/index.md) in Node.js, Java, C#, Python, Go and Rust: one API over REST, WebSocket and MCP,
   repositories, typed queries and transactions; in Java also two providers of JPA (3.1 and 3.2) and the starters of
   Spring Boot.
 - Any other language: the OpenAPI document of the gateway.
 
-## Not in the gateway on Rust yet {#not-yet}
+## Not available yet {#not-yet}
 
-The gateway on Node did these, and the one on Rust doesn't yet ([Node and Rust](data-gateway/Rust.md#not-yet)):
-queued executions (Kafka) and the dispatcher of the outbox, subscriptions to the changes of the data, the Prometheus
-metrics and exporting the traces, the audit lines of the writes, writes that wait for a person, files of properties,
-the cache of results, rate limits, and `mcpWebSocket`.
+The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, subscriptions to the
+changes of the data, the Prometheus metrics and exporting the traces, the audit lines of the writes, writes that wait
+for a person, files of properties, the cache of results, rate limits, and `mcpWebSocket`. A queued execution, a subscription,
+an approval or a file is answered with `501` ([Not available yet](data-gateway/Comparison.md#not-yet)).

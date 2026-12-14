@@ -4,7 +4,7 @@ Eine Abfrage ist ein λORM-Text, muss aber nicht als Text geschrieben werden. Ü
 die Abfragen einer Anwendung vom Compiler prüfen zu lassen:
 
 - die **typisierten Abfragen eines Repositorys**: mit dem Modell oder dem Metamodell einer Entität gebaut, das
-  [`dgw build`](../clients/Cli.md) für jede Sprache schreibt;
+  [`dgw build`](../clients/cli/index.md) für jede Sprache schreibt;
 - die **benannten Abfragen** eines Projekts des Schemas: Das Gateway führt sie beim Namen aus, und `dgw build` schreibt
   für Node.js den Typ ihres Ergebnisses und eine typisierte Funktion für jede.
 
@@ -55,9 +55,9 @@ var expensive = products.query(QProduct::new)
 ```
 
 Die anderen Clients haben dasselbe, mit dem Metamodell, das `dgw build` für sie schreibt:
-`products.Query(p => new QProduct(p))` in [C#](../clients/CSharp.md), `gateway.Typed(repository, domain.NewQProduct)`
-in [Go](../clients/Go.md), das Metamodell mit den Operatoren der Sprache in [Python](../clients/Python.md) und das Modul
-`typed` in [Rust](../clients/Rust.md). Die Ausdrücke sind nur die von λORM: Vergleiche, `and`, `or`, `not`, `in`,
+`products.Query(p => new QProduct(p))` in [C#](../clients/csharp/index.md), `gateway.Typed(repository, domain.NewQProduct)`
+in [Go](../clients/go/index.md), das Metamodell mit den Operatoren der Sprache in [Python](../clients/python/index.md) und das Modul
+`typed` in [Rust](../clients/rust/index.md). Die Ausdrücke sind nur die von λORM: Vergleiche, `and`, `or`, `not`, `in`,
 `between`, die Funktionen für Texte, Zahlen und Datumswerte und die Aggregate. Die Metamodelle brauchen das Gateway 9.6
 oder neuer.
 

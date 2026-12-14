@@ -257,8 +257,8 @@ Dateien öffnen sich schreibgeschützt. Jeder Knoten hat ⤓ **als .zip herunter
 
 **build** (das </> von **source code**, oder **build…** im Schema-Tab; mit `sourceCode.write`) fragt:
 
-- die Sprache: `node` (`@lambdaorm/lib`), die einzige seit IDE 1.8.0 (`client-node`, der Code für
-  `@lambdaorm/client`, ist weg);
+- die Sprache: `node`, der Code für den [Node.js-Client](../clients/node/index.md) (die anderen Sprachen: `dgw
+  build -l`);
 - **Was erzeugt wird**: das **Modell** (`-m`, neu geschrieben) und die **Repositories** (`-r`; ein vorhandenes bleibt),
   mindestens eines;
 - dann **.zip herunterladen**, oder **In src/ des Workspace schreiben**, das die erstellten und aktualisierten Dateien

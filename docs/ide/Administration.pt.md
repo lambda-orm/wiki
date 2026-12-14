@@ -248,8 +248,8 @@ seus arquivos se vão, também os repositórios escritos à mão).
 
 **build** (o </> de **source code**, ou **build…** na aba do esquema; com `sourceCode.write`) pede:
 
-- a linguagem: `node` (`@lambdaorm/lib`), a única desde a IDE 1.8.0 (`client-node`, o código para `@lambdaorm/client`,
-  não existe mais);
+- a linguagem: `node`, o código para o [cliente de Node.js](../clients/node/index.md) (as outras linguagens: `dgw
+  build -l`);
 - **O que gera**: o **modelo** (`-m`, reescrito) e os **repositórios** (`-r`; um que já existe fica), pelo menos um;
 - depois **Baixar .zip**, ou **Gravar em src/ do workspace**, que lista os arquivos criados e atualizados.
 

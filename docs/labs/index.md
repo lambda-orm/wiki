@@ -10,7 +10,7 @@ some larger ones, made to test the gateway, are in the [data-gateway repository]
 
 ## dgw {#dgw}
 
-[labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli): the gateway from the command line, with [dgw](../clients/Cli.md).
+[labs/cli](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/cli): the gateway from the command line, with [dgw](../clients/cli/index.md).
 
 | Lab | What it shows |
 | --- | --- |
@@ -30,9 +30,9 @@ some larger ones, made to test the gateway, are in the [data-gateway repository]
 
 ## The clients {#clients}
 
-The labs of the clients are the same in every language: [Node.js](../clients/Node.md), [Java](../clients/Java.md)
-(and Kotlin, with the Java client), [C#](../clients/CSharp.md), [Python](../clients/Python.md), [Go](../clients/Go.md)
-and [Rust](../clients/Rust.md). Each one connects to the gateway with its client and uses the code `dgw build` writes for
+The labs of the clients are the same in every language: [Node.js](../clients/node/index.md), [Java](../clients/java/index.md)
+(and Kotlin, with the Java client), [C#](../clients/csharp/index.md), [Python](../clients/python/index.md), [Go](../clients/go/index.md)
+and [Rust](../clients/rust/index.md). Each one connects to the gateway with its client and uses the code `dgw build` writes for
 its language.
 
 | Lab | What it shows | Node.js | Java | Kotlin | C# | Python | Go | Rust |
@@ -60,9 +60,8 @@ test and measure the gateway while it is developed. They run from a checkout of 
 packages alone; some READMEs are in Spanish.
 
 - **[TPC-H](https://github.com/lambda-orm/data-gateway/tree/main/lab/tpch)** (`lab/tpch`): TPC-H at scale factor 10 in PostgreSQL 17 (60 million lines): λORM in streaming up to 60 million
-  rows, with the memory and the pool watched; and the gateway on Node and on Rust side by side, with the IDE and Grafana
-  (`npm run stress`, `npm run ide`). Its stress tests run on `@lambdaorm/lib`, and its Rust gateway is built from the
-  source, which needs the sources of the λORM engine (not public).
+  rows, with the memory and the pool watched, and the gateway with the IDE and Grafana (`npm run stress`,
+  `npm run ide`). Its gateway is built from the source, which needs the sources of the λORM engine (not public).
 - **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): The gateway and the IDE on the databases of Ilusor Cloud, with its schema, views, roles and users,
   plus observability (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) and performance tests. It needs Ilusor Cloud's
   databases: it can't run without them.
@@ -72,11 +71,3 @@ packages alone; some READMEs are in Spanish.
 - **[Spring JPA](https://github.com/lambda-orm/data-gateway/tree/main/lab/spring-jpa)** (`lab/spring-jpa`): A Spring Boot 3.5 shop with Spring Data JPA run unchanged on the JPA provider of the gateway
   and on Hibernate, against the same PostgreSQL, with a report side by side (`lab/spring-jpa/run.sh`). It needs the
   provider installed from the repository (`client-java`).
-- **[Two gateways](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways)** (`lab/two-gateways`): The gateway on Node and the one on Rust on the same Northwind, from one configuration,
-  each on its own ports, and one IDE connected to both. It pins older images (gateway 9.0.1, Node gateway 8.3.0, IDE
-  1.13.2): the Node gateway is archived.
-
-!!! note
-    The labs of `@lambdaorm/lib` and of the `lambdaorm` command
-    ([lambdaorm-labs](https://github.com/lambda-orm/lambdaorm-labs)) are of the deprecated Node library: the labs above
-    are their versions on the Data Gateway.

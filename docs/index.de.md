@@ -15,22 +15,52 @@ ohne ein Backend zu schreiben:
 - ein **KI-Agent** erkundet die Domäne und fragt sie über [MCP](data-gateway/Mcp.md) ab, mit der Rolle seines
   Benutzers, nie mehr;
 - ein **Mensch** erkundet die Schemas, liest jede Entität als Formular, schreibt Abfragen und zeichnet Diagramme in der
-  [IDE](ide/index.md) und führt sie mit [`dgw`](clients/Cli.md) in einem Terminal oder einer Pipeline aus.
+  [IDE](ide/index.md) und führt sie mit [`dgw`](clients/cli/index.md) in einem Terminal oder einer Pipeline aus.
 
-Eine Abfrage ist ein Lambda-Ausdruck über der Domäne, auf jedem Kanal derselbe:
+## Eine Abfragesprache {#query-language}
+
+Eine Abfrage ist ein **Lambda-Ausdruck** über der Domäne: der Code, den Sie über ein Array von Objekten schreiben
+würden, mit den Beziehungen über ihren Namen. Die Bestellungen der Kunden eines Landes, mit dem Namen des Kunden und
+den Positionen jeder Bestellung mit ihrem Produkt, die neuesten zuerst:
 
 ```typescript
 Orders
   .filter(p => p.customer.country == country && p.orderDate >= since)
-  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(p => p.name))])
+  .include(p => [p.customer.map(c => c.name), p.details.include(d => d.product.map(q => q.name))])
+  .sort(p => desc(p.orderDate))
+  .page(1, 10)
 ```
 
-λORM, die Engine im Gateway, übersetzt ihn in SQL für **PostgreSQL, MySQL, MariaDB, SQL Server, Oracle und SQLite**,
-in eine Aggregations-Pipeline für **MongoDB** oder in Aufrufe einer **REST**- oder **gRPC**-API, auch wenn die
-Entitäten einer Abfrage in **verschiedenen Quellen** liegen.
+- **Einfach.** Kein SQL in Strings und keine Joins zu schreiben: `p.customer.country` folgt einer Beziehung, und der
+  Join wird aus dem Schema abgeleitet. Dieselbe Abfrage in Prisma, SQLAlchemy, Entity Framework Core oder Hasura ist
+  länger ([Vergleich](data-gateway/Comparison.md)).
+- **Eine Sprache für jede Client-Sprache und jeden Transport.** Die Abfrage ist ein Text, und derselbe Text läuft aus
+  den Client-Bibliotheken für Node.js, Java, Python, Go, C# und Rust, aus [`dgw`](clients/cli/index.md), über HTTP
+  (die [REST-API](data-gateway/Rest.md) oder [WebSocket](data-gateway/WebSocket.md)) und über
+  [MCP](data-gateway/Mcp.md) für KI-Agenten.
+- **Schnell.** Sie wird einmal kompiliert und aufbewahrt; die Datenbank erledigt Filter, Joins, Gruppierungen und
+  Seiten; eine Beziehung ist eine Abfrage pro Ebene, nie eine pro Zeile; ein großer Lesevorgang läuft als Stream
+  ([Performance](Performance.md)).
+- **Über jede Datenbank, oder mehrere.** λORM, die Engine im Gateway, übersetzt sie in SQL, in eine
+  Aggregations-Pipeline von MongoDB oder in Aufrufe einer API, auch wenn die Entitäten einer Abfrage in
+  **verschiedenen Quellen** liegen.
 
-Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
-[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM in Rust darin.
+Die Dialekte von λORM, nach Art (der `dialect:` einer Quelle):
+
+| Art | Dialekte |
+| --- | --- |
+| Relationales SQL (Server) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; in der Cloud: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analytisch, Data Warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
+| Eingebettet | `SQLite` (Alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
+| Verteilt spaltenorientiert (CQL) | `Cassandra`, `ScyllaDB` |
+| Zeitreihen | mit SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; über HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
+| Dokumente | mit dem MongoDB-Protokoll: `MongoDB`, `FerretDB`, `CosmosDB` (seine MongoDB-API); über HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| Key-Value | `Redis`, `Valkey`, `Etcd` |
+| Textsuche | `Elasticsearch`, `OpenSearch`, `Solr` |
+| APIs | `Http` (REST), `Grpc` |
+
+**λORM und das Data Gateway sind in Rust geschrieben**: ein Binary im Docker-Image
+[`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM darin.
 
 ![Data Gateway](data-gateway/images/overview.svg)
 
@@ -42,8 +72,9 @@ Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
 - **Eine Abfrage über mehrere Datenbanken.** Bestellungen in MongoDB, Kunden in PostgreSQL, Produkte in MySQL: eine
   Abfrage, ein Ergebnis. λORM teilt sie pro Quelle auf und führt die Ergebnisse zusammen, mit einer Abfrage pro
   Beziehung, nie einer pro Zeile.
-- **Reines JavaScript über Ihrer Domäne.** `filter`, `map`, `sort`, `p.customer.name`: kein SQL in Strings, keine neue
-  Sprache; die IDE und die typisierten Clients vervollständigen sie ([warum das wichtig ist](queries/Query-Language.md#javascript-over-your-domain)).
+- **Eine Abfragesprache, jeder Client.** Derselbe Text aus Node.js, Java, Python, Go, C# und Rust, aus `dgw`, über
+  HTTP und über MCP; die IDE und die typisierten Clients vervollständigen ihn
+  ([warum das zählt](queries/Query-Language.md#javascript-over-your-domain)).
 - **Jeder Kanal, ein Satz Rollen.** REST (mit OpenAPI), WebSocket (JSON-RPC) und MCP stellen dieselben Schemas mit
   denselben [Rollen der Views von λORM](data-gateway/Security.md#roles) bereit: ein Agent, dessen Rolle nur liest, kann
   abfragen, nie schreiben, über keinen Transport.
@@ -52,28 +83,15 @@ Das Gateway ist in **Rust** geschrieben: ein Binary im Docker-Image
 - **Administration ohne Neustart.** Die Schemas werden in der IDE oder mit `dgw` bearbeitet (als YAML oder Element für
   Element), und die Befehle von λORM (`push`, `pull`, `import`, `migrate`…) laufen nach einer Vorschau dessen, was sie
   tun werden.
-- **Schnell.** Das Gateway auf λORM in Rust liest 10 000 Kunden mit ihren Bestellungen, Positionen, Teilen und
-  Lieferanten (2,7 Millionen Zeilen) in 5,3 s, wofür das auf Node 12 s brauchte ([Performance](Performance.md)).
+- **Schnell, in Rust.** λORM und das Gateway sind in Rust geschrieben: eine Abfrage einmal kompiliert, die Arbeit
+  erledigt die Datenbank, eine Abfrage pro Beziehung, Streams mit dem Speicher eines Batches
+  ([Performance](Performance.md)).
 
 Die [Funktionen](Features.md) enthalten eine vollständige Liste.
 
 ## Architektur {#architecture}
 
-```text
- Clients (Node, Java, C#, Python, Go, Rust), dgw, curl      KI-Agenten        die IDE (Web oder Desktop)
-          │ REST · WebSocket                                   │ MCP                │
-          ▼                                                    ▼                    ▼
- ┌──────────────────────────── data-gateway (ein Prozess, Rust) ─────────────────────────────┐
- │  http :8080      webSocket :8083      mcpHttp :8081      management :9090 (intern)        │
- │  1 · authentifiziert die Anmeldedaten (API-Key, Bearer, Basic, JWT)                       │
- │  2 · findet das Schema über die Route    3 · prüft die Rolle: Entitäten, Zeilen, Aktionen │
- │  ┌ Schema northwind ┐   ┌ Schema iot/v2 ┐   ┌ Schema accounts ┐                           │
- │  │ λORM + Pools     │   │ λORM + Pools  │   │ λORM + Pools    │                           │
- │  └──────────────────┘   └───────────────┘   └─────────────────┘                           │
- └─────────┬──────────────────────┬───────────────────────┬──────────────────────────────────┘
-           ▼                      ▼                       ▼
-   PostgreSQL · MySQL       SQL Server · Oracle    MongoDB · SQLite · REST- und gRPC-APIs
-```
+![Architektur des Data Gateway: wer aufruft, die Transporte, der Weg jeder Anfrage, die Schemas und die Quellen](data-gateway/images/architecture.svg)
 
 Das Gateway liest **eine Konfigurationsdatei** (`data-gateway.config.yaml`), die sagt, wo die Schemas liegen, wie sie
 bereitgestellt werden und wer sie nutzen darf; jedes Schema bleibt in seinem λORM-Workspace (einem Ordner mit seiner
@@ -121,7 +139,7 @@ curl -s $W/lambdaORM.yaml -o workspace/lambdaORM.yaml
 docker compose up -d
 ```
 
-Legen Sie die Tabellen mit [`dgw`](clients/Cli.md#install) an und importieren Sie die Daten:
+Legen Sie die Tabellen mit [`dgw`](clients/cli/index.md#install) an und importieren Sie die Daten:
 
 ```sh
 export BACKEND_KEY=backend-demo-key
@@ -148,9 +166,9 @@ Der Ausdruck `Products.filter(p => p.price > minPrice).map(p => [p.name, p.price
 
 ### Ein Client des Gateways {#a-client-of-the-gateway}
 
-Eine API über REST, WebSocket und MCP, der Transport gewählt durch das Schema der URL, in [Node.js](clients/Node.md),
-[Java](clients/Java.md), [C#](clients/CSharp.md), [Python](clients/Python.md), [Go](clients/Go.md) und
-[Rust](clients/Rust.md). In Node.js:
+Eine API über REST, WebSocket und MCP, der Transport gewählt durch das Schema der URL, in [Node.js](clients/node/index.md),
+[Java](clients/java/index.md), [C#](clients/csharp/index.md), [Python](clients/python/index.md), [Go](clients/go/index.md) und
+[Rust](clients/rust/index.md). In Node.js:
 
 ```typescript
 import { connect } from '@lambdaorm/data-gateway-client-node'
@@ -161,7 +179,7 @@ const products = await gateway.execute('Products.filter(p => p.price > minPrice)
 
 ### Die Kommandozeile {#the-command-line}
 
-[`dgw`](clients/Cli.md), für Terminals, Skripte und Pipelines:
+[`dgw`](clients/cli/index.md), für Terminals, Skripte und Pipelines:
 
 ```sh
 dgw execute 'Products.filter(p => p.price > minPrice).map(p => [p.name, p.price])' --var minPrice=50 -o table
@@ -274,18 +292,13 @@ transports:
 | --- | --- | --- |
 | [Data Gateway](data-gateway/GettingStarted.md) | Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | das Gateway in Rust, mit [λORM](data-gateway/LambdaOrm.md) darin: die Schemas über REST, MCP und WebSocket |
 | [Data Gateway IDE](ide/index.md) | Docker [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) · [Desktop: Linux, Windows, macOS](ide/Download.md) | die IDE der Gateways: Verbindungen, Explorer, Abfragen, Diagramme, Administration |
-| [dgw](clients/Cli.md) | [Binaries für Linux, Windows, macOS](Downloads.md#dgw) · `go install` | die Kommandozeile eines Data Gateway: Terminals, Skripte und Pipelines |
+| [dgw](clients/cli/index.md) | [Binaries für Linux, Windows, macOS](Downloads.md#dgw) · `go install` | die Kommandozeile eines Data Gateway: Terminals, Skripte und Pipelines |
 | [Clients](clients/index.md) | npm, Maven Central, NuGet, PyPI, der Go-Proxy, crates.io ([Downloads](Downloads.md#clients)) | der Client eines Data Gateway in Node.js, Java (und JPA), C#, Python, Go und Rust: eine API über REST, WebSocket und MCP |
 | [UI-Komponenten](ide/Embedding.md) | [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) | React-Komponenten: der Abfrage-Editor, die Ergebnisse, der Explorer und die Diagramme |
 
 Alles, was installiert oder heruntergeladen wird, auf einer Seite: [Downloads](Downloads.md). Der Quellcode des
 Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 [github.com/lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway).
-
-!!! note "Hinweis"
-    Die Node-Bibliothek `@lambdaorm/lib` und ihre Kommandozeile `@lambdaorm/cli` (der Befehl `lambdaorm`) sind veraltet,
-    und das Gateway auf Node (`flaviorita/data-gateway-node`) ist archiviert: Verwenden Sie das Data Gateway, seine
-    Clients und `dgw`. Siehe [Node und Rust](data-gateway/Rust.md).
 
 ## Wie es weitergeht {#where-to-go-next}
 
@@ -310,8 +323,8 @@ Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 - [Sicherheit](data-gateway/Security.md): Authentifizierung, Benutzer, Rollen und Aktionen, Limits und Fehler.
 - [Administration](data-gateway/Admin.md): die in der IDE und mit `dgw` bearbeiteten Workspaces, die Befehle.
 - [Betrieb](data-gateway/Operations.md): Docker, Kubernetes, Health und Logs.
-- [Performance](Performance.md), [Node und Rust](data-gateway/Rust.md), [Downloads](Downloads.md),
-  [Änderungsprotokoll](data-gateway/CHANGELOG.md).
+- [Vergleich](data-gateway/Comparison.md): λORM und das Data Gateway im Vergleich mit ORMs und Data Gateways des Markts.
+- [Performance](Performance.md), [Downloads](Downloads.md), [Änderungsprotokoll](data-gateway/CHANGELOG.md).
 
 ## Community {#community}
 

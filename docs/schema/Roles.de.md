@@ -229,7 +229,7 @@ Das Gateway beantwortet `ViewError` und `AuthorizationError` mit einem 403.
 
 ## Erzeugter Code {#generated-code}
 
-[`dgw build --view crm.customer`](../clients/Cli.md) erzeugt das `model.ts` und die Repositories **der
+[`dgw build --view crm.customer`](../clients/cli/index.md) erzeugt das `model.ts` und die Repositories **der
 Rolle**: nur ihre Entitäten, Eigenschaften und Beziehungen, mit den nur lesbaren Eigenschaften als `readonly`. Jedes
 Repository verwendet die Sicht und die Rolle (`constructor (client, options = { view: 'crm.customer' })`) und hat die
 Methoden, die die Rolle erlaubt:

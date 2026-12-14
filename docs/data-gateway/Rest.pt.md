@@ -117,7 +117,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
 - **Desde a 4.2.0**, a resposta de uma leitura tem um `ETag` (e `Cache-Control: private, no-cache`); uma requisição
   com o mesmo `If-None-Match` é respondida `304` sem corpo. Também `POST /queries/{name}`. Com o
   [cache](Configuration.md#cache), uma leitura repetida não chega ao banco.
-- **Desde a 4.3.0**, uma escrita que [aguarda uma pessoa](Security.md#approvals) responde `202` com sua aprovação;
+- Ainda não disponível (`501`): uma escrita que [aguarda uma pessoa](Security.md#approvals) responde `202` com sua aprovação;
   `GET /{schema}/approvals/{id}` diz o estado.
 - O que o [papel do λORM](Security.md#views) do usuário não escreve (ou não lê) é recusado com `403` antes de chegar
   ao banco de dados, com tudo o que falta (`"reader" may not write Orders (shop.reader, stage default)`); uma linha fora
@@ -282,8 +282,7 @@ Um script pode escolher o status da resposta com `throw { status, message }`.
 ### execute-queued {#execute-queued}
 
 !!! note "Nota"
-    O gateway sobre Rust responde `501`: as execuções em fila são do gateway sobre Node, ainda não em Rust
-    ([Node e Rust](Rust.md#not-yet)).
+    Ainda não disponível: o gateway responde `501`. O que segue descreve como deve funcionar ([Ainda não disponível](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` executa uma consulta em segundo plano e envia seu resultado a um tópico do Kafka, em lotes. Ele
 responde imediatamente o id da execução, como uma string JSON (`"…"`); as mensagens levam as chaves `<queueId>-<chunk>`. Corpo
@@ -359,7 +358,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 
 ### Arquivos {#files}
 
-Desde o data-gateway 4.3.0. As propriedades que guardam [arquivos](Configuration.md#files): URLs assinadas para o
+Ainda não disponível: o gateway responde `501` a estas rotas.
+As propriedades que guardam [arquivos](Configuration.md#files): URLs assinadas para o
 armazenamento, nunca os bytes.
 
 ```sh
@@ -479,9 +479,9 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
 | [consultas nomeadas](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
-| [assinar](Changes.md#subscriptions) (4.2.0) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
-| [uma aprovação](Security.md#approvals) (4.3.0) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
-| [arquivos](#files) (4.3.0) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
+| [assinar](Changes.md#subscriptions) (ainda não disponível) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
+| [uma aprovação](Security.md#approvals) (ainda não disponível) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
+| [arquivos](#files) (ainda não disponível) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
 | esquema | `GET /schema` | `schema_get` | `schema.schema` | `read` |
 | versão do esquema | `GET /schema/version` | `schema_version` | `schema.version` | `read` |
 | domínio | `GET /domain` | `schema_domain` | `schema.domain` | `read` |

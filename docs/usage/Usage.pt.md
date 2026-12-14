@@ -81,13 +81,13 @@ administração. Veja [Clientes](../clients/index.md) e a página de cada um:
 
 | Cliente | Pacote | Página |
 | --- | --- | --- |
-| Linha de comando | `dgw` | [dgw](../clients/Cli.md) |
-| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/Node.md) |
-| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/Java.md) |
-| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/CSharp.md) |
-| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/Python.md) |
-| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/Go.md) |
-| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/Rust.md) |
+| Linha de comando | `dgw` | [dgw](../clients/cli/index.md) |
+| Node.js | `@lambdaorm/data-gateway-client-node` (npm) | [Node.js](../clients/node/index.md) |
+| Java, Kotlin | `io.github.lambda-orm:data-gateway-client` (Maven) | [Java](../clients/java/index.md) |
+| C# | `LambdaOrm.DataGateway.Client` (NuGet) | [C#](../clients/csharp/index.md) |
+| Python | `lambdaorm-data-gateway-client` (PyPI) | [Python](../clients/python/index.md) |
+| Go | `github.com/lambda-orm/data-gateway/packages/client-go` | [Go](../clients/go/index.md) |
+| Rust | `lambdaorm-data-gateway-client` (crates.io) | [Rust](../clients/rust/index.md) |
 
 Qualquer outra linguagem pode chamar a [API REST](../data-gateway/Rest.md), e um agente de IA o
 [servidor MCP](../data-gateway/Mcp.md).
@@ -103,7 +103,7 @@ estão nos labs.
 | [Uma única fonte](SingleSource.md) | o domínio em um banco de dados |
 | [Várias fontes](MultipleSources.md) | o domínio em três bancos de dados, a mesma consulta |
 | [CQRS](Cqrs.md) | lê de uma fonte, escreve em outras, sincronizadas por um listener |
-| [CQRS com Kafka](CqrsKafka.md) | o mesmo, por meio de uma fila (só o gateway de Node) |
+| [CQRS com Kafka](CqrsKafka.md) | o mesmo, por meio de uma fila (ainda não disponível) |
 | [Repositório](Repository.md) | os repositórios que o `dgw build` escreve |
 | [Transação](Transaction.md) | várias consultas confirmadas ou desfeitas juntas |
 | [Script](Script.md) | um caso de uso em uma chamada e uma transação |
@@ -134,5 +134,3 @@ schema, sua configuração, seu `docker-compose.yaml` e o código da sua aplica�
 - Desenvolvimento, testes e produção podem ter infraestruturas diferentes (stages) com o mesmo código.
 - Uma leitura omite as propriedades cujo valor é `null`, `""` ou `[]`; `includeNull` e `includeEmpty` nas opções da
   consulta as mantêm (veja [Valores nulos e vazios](../queries/Select.md#null-and-empty-values)).
-- `@lambdaorm/lib`, a biblioteca do λORM para Node, e sua linha de comando `lambdaorm` estão descontinuadas: use o Data
-  Gateway, seus clientes e o `dgw`.

@@ -103,7 +103,7 @@ a consulta; à direita dela, as visões da aba, cada uma o que o λORM diz da co
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas em **result** (antes **execute**) | `read`, ou `write` para uma consulta que escreve |
 | **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
-| **execute queued** | a envia à fila do **tópico**, para executar depois (o gateway Node; o gateway em Rust 9.x responde 501) | `queue` |
+| **execute queued** | a envia à fila do **tópico**, para executar depois (ainda não disponível: o gateway responde 501) | `queue` |
 | **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
 | **result** | as linhas da última execução de novo, sem executá-la | |
 | **plan** | as sentenças que executaria em cada source, sem executá-las | `read` |

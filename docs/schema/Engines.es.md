@@ -2,13 +2,33 @@
 
 Esta página enumera las diferencias entre los motores de base de datos que soporta λORM. Léela cuando elijas un motor, cuando pases un modelo de un motor a otro o cuando ejecutes el mismo modelo en varios motores.
 
-El [Data Gateway](../index.md) ejecuta las mismas consultas y los mismos comandos de stage en PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB y SQLite (dialecto `SQLjs`, en el proceso del gateway). Son los dialectos de data-gateway 9.7.0; otros motores todavía no pueden ser una fuente.
-El mismo modelo da los mismos resultados en todos los motores, salvo por las diferencias que se indican a continuación.
-Estas diferencias las comprueban las pruebas de integración de λORM, que ejecutan las mismas pruebas en PostgreSQL 16, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free y MongoDB 7; SQLite se comprueba en el proceso.
+Una fuente de un esquema puede ser de cualquier dialecto de λORM: la [lista](#dialects), agrupada por tipo, está
+abajo. Los detalles de esta página son de los motores que comprueban las pruebas de integración de λORM: PostgreSQL 16,
+MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle 23 Free y MongoDB 7, y SQLite (dialecto `SQLjs`, en el proceso del
+gateway). El mismo modelo da los mismos resultados en todos los motores, salvo por las diferencias de abajo.
 
 Los drivers están dentro del gateway (la imagen `flaviorita/data-gateway`): una aplicación no instala más que un [cliente](../clients/index.md). Las fuentes Oracle necesitan el Instant Client de Oracle, que la imagen tiene. MongoDB Atlas da además `$vectorSearch`.
 
 Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API REST como fuente](HttpSource.md). Y una API gRPC, con el dialecto `Grpc`: ver [Una API gRPC como fuente](GrpcSource.md).
+
+## Dialectos {#dialects}
+
+El valor de `dialect` de una [fuente](SchemaDefinition.md), por tipo:
+
+| Tipo | Dialectos |
+| --- | --- |
+| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| SQL relacional en la nube | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
+| Analíticas / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
+| Embebidas | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
+| Columnares distribuidas (CQL) | Cassandra, ScyllaDB |
+| Series temporales, con SQL | TimescaleDB, GreptimeDB, DolphinDB |
+| Series temporales, por HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
+| Documentos, con el protocolo de MongoDB | MongoDB, FerretDB, CosmosDB (su API de MongoDB) |
+| Documentos, por HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
+| Clave-valor | Redis, Valkey, Etcd |
+| Búsqueda de texto | Elasticsearch, OpenSearch, Solr |
+| APIs | Http (REST), Grpc |
 
 ## Resumen {#summary}
 

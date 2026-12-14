@@ -305,7 +305,7 @@ passem** (veja [Testes](#tests)).
 
 ## Testes {#tests}
 
-- [`dgw test`](../clients/Cli.md) (`-f Crm.fullName`, `-f Crm`), o comando `test` do management,
+- [`dgw test`](../clients/cli/index.md) (`-f Crm.fullName`, `-f Crm`), o comando `test` do management,
   executa os testes das funções e dos scripts (todos, ou os indicados por nome, namespace ou projeto): cada função
   depois das funções que ela chama: no 3xpr (`dialect: '3xpr'`) as funções de
   expressão, o `base` das funções de dialeto e as transformações, e as funções de dialeto em uma fonte de cada dialeto

@@ -116,7 +116,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
 - **Since 4.2.0**, the answer of a read has an `ETag` (and `Cache-Control: private, no-cache`); a request with the
   same `If-None-Match` is answered `304` without a body. Also `POST /queries/{name}`. With the
   [cache](Configuration.md#cache), a repeated read doesn't reach the database.
-- **Since 4.3.0**, a write that [waits for a person](Security.md#approvals) answers `202` with its approval;
+- Not available yet (`501`): a write that [waits for a person](Security.md#approvals) answers `202` with its approval;
   `GET /{schema}/approvals/{id}` tells its state.
 - What the [role of λORM](Security.md#views) of the user doesn't write (or doesn't read) is refused with `403` before
   reaching the database, with everything that is missing (`"reader" may not write Orders (shop.reader, stage default)`);
@@ -280,8 +280,7 @@ A script can choose the status of the answer with `throw { status, message }`.
 ### execute-queued
 
 !!! note
-    The gateway on Rust answers `501` to it: queued executions are of the gateway on Node, not yet in Rust
-    ([Node and Rust](Rust.md#not-yet)).
+    Not available yet: the gateway answers `501` to it. What follows describes how it is meant to work ([Not available yet](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` runs a query in the background and sends its result to a Kafka topic, in chunks. It
 answers at once the id of the execution, as a JSON string (`"…"`); the messages carry the keys `<queueId>-<chunk>`. Body
@@ -356,7 +355,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 
 ### Files {#files}
 
-Since data-gateway 4.3.0. The properties that keep [files](Configuration.md#files): URLs signed for the storage, never
+Not available yet: the gateway answers `501` to these routes.
+The properties that keep [files](Configuration.md#files): URLs signed for the storage, never
 the bytes.
 
 ```sh
@@ -479,9 +479,9 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
 | [named queries](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
-| [subscribe](Changes.md#subscriptions) (4.2.0) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
-| [an approval](Security.md#approvals) (4.3.0) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
-| [files](#files) (4.3.0) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
+| [subscribe](Changes.md#subscriptions) (not available yet) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
+| [an approval](Security.md#approvals) (not available yet) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
+| [files](#files) (not available yet) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
 | schema | `GET /schema` | `schema_get` | `schema.schema` | `read` |
 | schema version | `GET /schema/version` | `schema_version` | `schema.version` | `read` |
 | domain | `GET /domain` | `schema_domain` | `schema.domain` | `read` |

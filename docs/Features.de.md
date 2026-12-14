@@ -1,8 +1,8 @@
 # Funktionen {#features}
 
-Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.7.0, auf λORM in Rust), mit Links zu den Seiten, die
-jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch nicht kann, steht am
-[Ende](#not-yet).
+Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.7.0), mit Links zu den Seiten, die jede Funktion
+beschreiben. Das Data Gateway und λORM, seine Engine, sind in Rust geschrieben: ein Binary in einem Docker-Image. Was
+noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
 ## Transporte und APIs {#transports-and-apis}
 
@@ -55,8 +55,19 @@ jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch
 
 ## Quellen {#sources}
 
-- Datenbanken: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB und SQLite (Dialekt `SQLjs`), mit den
-  [Dialekten von λORM](data-gateway/LambdaOrm.md#dialects).
+- Jeder [Dialekt von λORM](schema/Engines.md#dialects), nach Art:
+  - Relationales SQL (Server): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB
+  - Relationales SQL in der Cloud: AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW
+  - Analytisch / Data Warehouse: Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin
+  - Eingebettet: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf
+  - Verteilt spaltenorientiert (CQL): Cassandra, ScyllaDB
+  - Zeitreihen, mit SQL: TimescaleDB, GreptimeDB, DolphinDB
+  - Zeitreihen, über HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream
+  - Dokumente, mit dem MongoDB-Protokoll: MongoDB, FerretDB, CosmosDB (seine MongoDB-API)
+  - Dokumente, über HTTP: CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB
+  - Key-Value: Redis, Valkey, Etcd
+  - Textsuche: Elasticsearch, OpenSearch, Solr
+  - APIs: Http (REST), Grpc
 - [Eine REST-API als Quelle](schema/HttpSource.md): der Dialekt `Http`, mit OAuth2 Client Credentials und aus dem
   Kontext des Aufrufers weitergereichten Headern.
 - [Eine gRPC-API als Quelle](schema/GrpcSource.md): der Dialekt `Grpc`, mit der `.proto` der API und den Methoden der
@@ -144,16 +155,17 @@ jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch
 - Die [IDE](ide/index.md) des Data Gateway, im Browser (Docker) oder als [Desktop-App](ide/Download.md): Verbindungen,
   Explorer, Entitätsformulare, Abfragen mit Autovervollständigung, der Abfrage-Assistent, Diagramme und Administration;
   ihre React-Komponenten sind [`@lambdaorm/ui`](ide/Embedding.md).
-- [`dgw`](clients/Cli.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
+- [`dgw`](clients/cli/index.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
   Domäne, für Terminals und Pipelines.
 - [Clients](clients/index.md) in Node.js, Java, C#, Python, Go und Rust: eine API über REST, WebSocket und MCP,
   Repositories, typisierte Abfragen und Transaktionen; in Java außerdem zwei JPA-Provider (3.1 und 3.2) und die
   Starter für Spring Boot.
 - Jede andere Sprache: das OpenAPI-Dokument des Gateways.
 
-## Noch nicht im Gateway auf Rust {#not-yet}
+## Noch nicht verfügbar {#not-yet}
 
-Das Gateway auf Node konnte das, das auf Rust noch nicht ([Node und Rust](data-gateway/Rust.md#not-yet)):
-Ausführungen in einer Warteschlange (Kafka) und der Dispatcher der Outbox, Abonnements auf Datenänderungen, die
-Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der Schreiboperationen, Schreiboperationen, die auf
-eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache, Ratenlimits und `mcpWebSocket`.
+Das Gateway kann das noch nicht: Ausführungen in einer Warteschlange (Kafka) und die Zustellung der Outbox,
+Abonnements auf Datenänderungen, die Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der
+Schreiboperationen, Schreiboperationen, die auf eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache,
+Ratenlimits und `mcpWebSocket`. Eine Ausführung in der Warteschlange, ein Abonnement, eine
+Freigabe oder eine Datei wird mit `501` beantwortet ([Noch nicht verfügbar](data-gateway/Comparison.md#not-yet)).
