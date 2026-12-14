@@ -26,8 +26,8 @@ import gateway "github.com/lambda-orm/data-gateway/packages/client-go"
 
 ## Kompatibilität mit dem Gateway {#compatibility}
 
-Der Client spricht mit dem Gateway in Rust (9.x, Image `flaviorita/data-gateway`) und mit dem Node-Gateway. Manche
-Operationen brauchen eine bestimmte Version des Gateways:
+Das Data Gateway ist in Rust geschrieben (9.x, Image `flaviorita/data-gateway`), mit λORM, ebenfalls in Rust, als
+Engine. Manche Operationen brauchen eine bestimmte Version des Gateways:
 
 | Operation | Gateway |
 | --- | --- |
@@ -36,10 +36,10 @@ Operationen brauchen eine bestimmte Version des Gateways:
 | `dgw build -l go`: das Modell und die Repositories | ≥ 9.3 (Client ≥ 0.8.0) |
 | Interaktive Transaktionen, typisierte Abfragen (`metamodel.go`), `WithTraceparent`, `Whoami` über WebSocket und MCP, die Administration über MCP | ≥ 9.6 (Client ≥ 0.10.0) |
 
-Was das Gateway in Rust noch nicht kann, beantwortet es mit 501, und der Client gibt es als Fehler zurück: die
+Was das Gateway noch nicht kann, beantwortet es mit 501, und der Client gibt es als Fehler zurück: die
 Abonnements und Benachrichtigungen (`Subscribe`, `On`), die eingereihten Abfragen (`ExecuteQueued`), die Freigaben
 (`Approval`) und die Dateien (`Files`). Es bedient REST, WebSocket und MCP Streamable HTTP; `mcp+sse://` und `mcp+ws://`
-gehören zum Node-Gateway.
+sind noch nicht verfügbar.
 
 ## Ein erstes Programm {#first-program}
 
