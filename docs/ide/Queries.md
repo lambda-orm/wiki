@@ -102,7 +102,7 @@ the query; right of it, the views of the tab, each one what λORM says of the qu
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | runs the query and shows its rows in **result** (it was **execute**) | `read`, or `write` for a query that writes |
 | **save to file…** | runs the query into one or several JSON Lines files ([below](#save-to-file)); a query, not a script | as **run** |
-| **execute queued** | sends it to the queue of **topic**, to run later (the Node gateway; the Rust gateway 9.x answers 501) | `queue` |
+| **execute queued** | sends it to the queue of **topic**, to run later (not available yet: the gateway answers 501) | `queue` |
 | **execute script** | runs the script (script mode; the only one there) | `script`, and scripts enabled in the schema |
 | **result** | the rows of the last run again, without running it | |
 | **plan** | the sentences it would run on each source, without running them | `read` |

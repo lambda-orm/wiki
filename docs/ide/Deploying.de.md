@@ -18,7 +18,7 @@ transports:
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway-node:8.3.0
+    image: flaviorita/data-gateway:9.7.0
     # 9090 wird nicht veröffentlicht: nur die IDE erreicht ihn, im Netzwerk des Compose
   ide:
     image: flaviorita/data-gateway-ide:1.15.0
@@ -35,8 +35,8 @@ services:
 - **Halte `management` in einem internen Netzwerk.** Er schreibt die Schemas und ihre Variablen und führt DDL aus; die
   IDE ist das, was veröffentlicht wird.
 
-Mit `trustedProxies` von `management` auf das Netzwerk der IDE gesetzt, sieht das Gateway die Adresse jedes Browsers in
-seinen [Sitzungen](Connections.md#sessions); sonst zeigt jede Sitzung die Adresse der IDE.
+`trustedProxies` ist noch nicht verfügbar: Jede [Sitzung](Connections.md#sessions) zeigt die Adresse der IDE, nicht
+die des Browsers.
 
 ### Ihre Ziele {#its-targets}
 
