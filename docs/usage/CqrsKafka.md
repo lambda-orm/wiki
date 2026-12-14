@@ -4,7 +4,7 @@
     This pattern needs the queue of the gateway (`infrastructure.queue`, `queue.send`, consumers), which only the Data
     Gateway on Node (`data-gateway-node`, archived) has. The Data Gateway on Rust doesn't have it yet:
     [execute-queued](../data-gateway/Rest.md#execute-queued) answers `501`. On the Rust gateway, use
-    [CQRS](Cqrs.md) with a listener that writes on the `insights` stage directly; see [Node and Rust](../data-gateway/Rust.md).
+    [CQRS](Cqrs.md) with a listener that writes on the `insights` stage directly; see [Not available yet](../data-gateway/Comparison.md#not-yet).
 
 In [CQRS](Cqrs.md) a listener writes each change on the `insights` stage inside the same write. With a queue, the
 listener publishes the inserts, updates and deletes of the `default` and `cqrs` stages to a Kafka topic with

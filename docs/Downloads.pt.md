@@ -28,7 +28,7 @@ docker pull flaviorita/data-gateway:9.7.0
 !!! note "Nota"
     Até a 8.2.1, `flaviorita/data-gateway` era o gateway sobre Node; desde a 9.0.0 é o gateway sobre Rust. O gateway
     sobre Node, [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node) (a sua última
-    versão é a 8.3.0), está arquivado: veja [Node e Rust](data-gateway/Rust.md).
+    versão é a 8.3.0), está arquivado: veja [Ainda não disponível](data-gateway/Comparison.md#not-yet).
 
 ## IDE do Data Gateway {#ide}
 

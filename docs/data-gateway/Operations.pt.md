@@ -93,7 +93,7 @@ volta, sem reiniciar mais nada.
 
 !!! note "Nota"
     O gateway sobre Rust ainda não serve as métricas (`/metrics` responde um texto vazio): esta seção é do gateway
-    sobre Node ([Node e Rust](Rust.md#not-yet)).
+    sobre Node ([Ainda não disponível](Comparison.md#not-yet)).
 
 `GET /metrics` responde as métricas de todos os workers no formato do Prometheus (`GET /{schema}/metrics`, as de um esquema),
 cada uma com o rótulo `worker` (`edge`, `schema:iot/v1`):

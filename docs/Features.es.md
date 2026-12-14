@@ -149,7 +149,7 @@ describen cada característica. Lo que hacía el gateway sobre Node y el de Rust
 
 ## Todavía no en el gateway sobre Rust {#not-yet}
 
-El gateway sobre Node hacía esto, y el de Rust todavía no ([Node y Rust](data-gateway/Rust.md#not-yet)): ejecuciones
+El gateway sobre Node hacía esto, y el de Rust todavía no ([Todavía no disponible](data-gateway/Comparison.md#not-yet)): ejecuciones
 encoladas (Kafka) y el despachador del outbox, suscripciones a los cambios de los datos, las métricas de Prometheus y la
 exportación de las trazas, las líneas de auditoría de las escrituras, escrituras que esperan a una persona, archivos de
 propiedades, la caché de resultados, los límites de tasa, y `mcpWebSocket`.

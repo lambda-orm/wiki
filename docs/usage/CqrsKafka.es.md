@@ -4,7 +4,7 @@
     Este patrón necesita la cola de la gateway (`infrastructure.queue`, `queue.send`, consumidores), que solo tiene la
     Data Gateway en Node (`data-gateway-node`, archivada). La Data Gateway en Rust todavía no la tiene:
     [execute-queued](../data-gateway/Rest.md#execute-queued) responde `501`. En la gateway de Rust, use
-    [CQRS](Cqrs.md) con un listener que escribe directamente en el stage `insights`; ver [Node y Rust](../data-gateway/Rust.md).
+    [CQRS](Cqrs.md) con un listener que escribe directamente en el stage `insights`; ver [Todavía no disponible](../data-gateway/Comparison.md#not-yet).
 
 En [CQRS](Cqrs.md) un listener escribe cada cambio en el stage `insights` dentro de la misma escritura. Con una cola, el
 listener publica los inserts, updates y deletes de los stages `default` y `cqrs` en un topic de Kafka con

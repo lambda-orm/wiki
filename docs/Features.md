@@ -147,7 +147,7 @@ describe each feature. What the gateway on Node did and the one on Rust doesn't 
 
 ## Not in the gateway on Rust yet {#not-yet}
 
-The gateway on Node did these, and the one on Rust doesn't yet ([Node and Rust](data-gateway/Rust.md#not-yet)):
+The gateway on Node did these, and the one on Rust doesn't yet ([Not available yet](data-gateway/Comparison.md#not-yet)):
 queued executions (Kafka) and the dispatcher of the outbox, subscriptions to the changes of the data, the Prometheus
 metrics and exporting the traces, the audit lines of the writes, writes that wait for a person, files of properties,
 the cache of results, rate limits, and `mcpWebSocket`.

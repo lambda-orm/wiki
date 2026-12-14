@@ -96,7 +96,7 @@ zurück, sobald seine Datenbank wieder verfügbar ist, ohne dass etwas anderes n
 
 !!! note "Hinweis"
     Das Gateway auf Rust stellt die Metriken noch nicht bereit (`/metrics` antwortet mit leerem Text): dieser
-    Abschnitt betrifft das Gateway auf Node ([Node und Rust](Rust.md#not-yet)).
+    Abschnitt betrifft das Gateway auf Node ([Noch nicht verfügbar](Comparison.md#not-yet)).
 
 `GET /metrics` liefert die Metriken aller Worker im Prometheus-Format (`GET /{schema}/metrics` die eines Schemas), jeweils
 mit dem Label `worker` (`edge`, `schema:iot/v1`):

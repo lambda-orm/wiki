@@ -285,7 +285,7 @@ Ein Skript kann den Status der Antwort mit `throw { status, message }` bestimmen
 
 !!! note "Hinweis"
     Das Gateway auf Rust antwortet darauf mit `501`: Ausführungen in einer Warteschlange gehören zum Gateway auf Node
-    und sind noch nicht in Rust ([Node und Rust](Rust.md#not-yet)).
+    und sind noch nicht in Rust ([Noch nicht verfügbar](Comparison.md#not-yet)).
 
 `POST /{schema}/execute-queued` führt eine Abfrage im Hintergrund aus und sendet ihr Ergebnis in Blöcken an ein
 Kafka-Topic. Es antwortet sofort mit der ID der Ausführung als JSON-String (`"…"`); die Nachrichten tragen die Schlüssel `<queueId>-<chunk>`. Body
