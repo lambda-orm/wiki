@@ -1,8 +1,8 @@
 # Funktionen {#features}
 
-Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.7.0, auf λORM in Rust), mit Links zu den Seiten, die
-jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch nicht kann, steht am
-[Ende](#not-yet).
+Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.7.0), mit Links zu den Seiten, die jede Funktion
+beschreiben. Das Data Gateway und λORM, seine Engine, sind in Rust geschrieben: ein Binary in einem Docker-Image. Was
+noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
 ## Transporte und APIs {#transports-and-apis}
 
@@ -151,9 +151,10 @@ jede Funktion beschreiben. Was das Gateway auf Node konnte und das auf Rust noch
   Starter für Spring Boot.
 - Jede andere Sprache: das OpenAPI-Dokument des Gateways.
 
-## Noch nicht im Gateway auf Rust {#not-yet}
+## Noch nicht verfügbar {#not-yet}
 
-Das Gateway auf Node konnte das, das auf Rust noch nicht ([Noch nicht verfügbar](data-gateway/Comparison.md#not-yet)):
-Ausführungen in einer Warteschlange (Kafka) und der Dispatcher der Outbox, Abonnements auf Datenänderungen, die
-Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der Schreiboperationen, Schreiboperationen, die auf
-eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache, Ratenlimits und `mcpWebSocket`.
+Das Gateway kann das noch nicht: Ausführungen in einer Warteschlange (Kafka) und die Zustellung der Outbox,
+Abonnements auf Datenänderungen, die Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der
+Schreiboperationen, Schreiboperationen, die auf eine Person warten, Dateien von Eigenschaften, der Ergebnis-Cache,
+Ratenlimits und `mcpWebSocket`. Eine Ausführung in der Warteschlange, ein Abonnement, eine
+Freigabe oder eine Datei wird mit `501` beantwortet ([Noch nicht verfügbar](data-gateway/Comparison.md#not-yet)).

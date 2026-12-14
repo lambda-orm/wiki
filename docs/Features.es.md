@@ -1,8 +1,8 @@
 # Características {#features}
 
-Un resumen de lo que el Data Gateway hace hoy (gateway 9.7.0, sobre λORM en Rust), con enlaces a las páginas que
-describen cada característica. Lo que hacía el gateway sobre Node y el de Rust todavía no hace está al
-[final](#not-yet).
+Un resumen de lo que el Data Gateway hace hoy (gateway 9.7.0), con enlaces a las páginas que describen cada
+característica. El Data Gateway y λORM, su motor, están escritos en Rust: un binario en una imagen de Docker. Lo que
+todavía no está disponible está al [final](#not-yet).
 
 ## Transportes y APIs {#transports-and-apis}
 
@@ -147,9 +147,10 @@ describen cada característica. Lo que hacía el gateway sobre Node y el de Rust
   Spring Boot.
 - Cualquier otro lenguaje: el documento OpenAPI del gateway.
 
-## Todavía no en el gateway sobre Rust {#not-yet}
+## Todavía no disponible {#not-yet}
 
-El gateway sobre Node hacía esto, y el de Rust todavía no ([Todavía no disponible](data-gateway/Comparison.md#not-yet)): ejecuciones
-encoladas (Kafka) y el despachador del outbox, suscripciones a los cambios de los datos, las métricas de Prometheus y la
-exportación de las trazas, las líneas de auditoría de las escrituras, escrituras que esperan a una persona, archivos de
-propiedades, la caché de resultados, los límites de tasa, y `mcpWebSocket`.
+El gateway todavía no hace esto: ejecuciones encoladas (Kafka) y la entrega del outbox, suscripciones a los cambios de
+los datos, las métricas de Prometheus y la exportación de las trazas, las líneas de auditoría de las escrituras,
+escrituras que esperan a una persona, archivos de propiedades, la caché de resultados, los límites de tasa, y
+`mcpWebSocket`. Una ejecución encolada, una suscripción, una aprobación o un
+archivo se responden con `501` ([Todavía no disponible](data-gateway/Comparison.md#not-yet)).
