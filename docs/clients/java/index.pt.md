@@ -40,7 +40,7 @@ Data Gateway, com seu [CHANGELOG](https://github.com/lambda-orm/data-gateway/blo
 
 ## O gateway de que precisa {#compatibility}
 
-O cliente fala com o Data Gateway em Rust (9.x, a imagem Docker `flaviorita/data-gateway`). Quase toda a API funciona
+O cliente fala com o Data Gateway, escrito em Rust (9.x, a imagem Docker `flaviorita/data-gateway`). Quase toda a API funciona
 com qualquer 9.x; algumas partes precisam de um gateway mais novo:
 
 | Parte | Gateway |
@@ -49,7 +49,7 @@ com qualquer 9.x; algumas partes precisam de um gateway mais novo:
 | `schema().entities(view)`, o `mapping` de um `Source` | ≥ 9.5 |
 | Transações interativas (`begin`), `callProcedure` por MCP, `whoami`/`queries`/`typings` por WebSocket e MCP, o cliente de administração por MCP, a `category` de uma falha do banco de dados, o trace continuado | ≥ 9.6 |
 | Consultas tipadas (os metamodelos de `dgw build -l java`) | ≥ 9.6 |
-| `subscribe`, `executeQueued`, `approval`, `files()` | só o gateway em Node: o gateway em Rust responde `501` ([Node e Rust](../../data-gateway/Rust.md#not-yet)) |
+| `subscribe`, `executeQueued`, `approval`, `files()` | ainda não disponível: o gateway responde `501` |
 
 ## Um primeiro programa {#first-program}
 

@@ -46,8 +46,8 @@ O esquema (scheme) da URL escolhe o transporte; o caminho é a rota do schema.
 - **Nenhuma credencial na URL**: `user:password@`, `?apiKey=`, `?token=` (e `key`, `password`, `secret`…) são um erro
   `INVALID` que diz onde colocá-la. A credencial vai nas opções ou no ambiente.
 
-O gateway em Rust (9.x) serve `http`, `webSocket` e `mcpHttp` (Streamable HTTP); o SSE antigo do MCP e o
-`mcpWebSocket` são do gateway em Node ([Node e Rust](../../data-gateway/Rust.md#not-yet)). As portas são as da sua
+O gateway (9.x) serve `http`, `webSocket` e `mcpHttp` (Streamable HTTP); o SSE antigo do MCP e o
+`mcpWebSocket` ainda não estão disponíveis. As portas são as da sua
 configuração ([Transportes](../../data-gateway/Transports.md)).
 
 ### Qual transporte {#which-transport}
@@ -60,7 +60,7 @@ muda:
 | Quando | o padrão: uma requisição por operação, qualquer proxy, qualquer réplica | uma conexão para tudo; notificações | as ferramentas do schema, como um agente as vê |
 | `connect` | não abre nada: a primeira operação é a primeira requisição | abre o socket (um handshake com os cabeçalhos) | abre a sessão MCP (`initialize`) |
 | `stream` | sim (NDJSON) | sim (`query.stream`) | `UNSUPPORTED` |
-| `on`, `subscribe` | `UNSUPPORTED` | sim (gateway em Node) | `UNSUPPORTED` |
+| `on`, `subscribe` | `UNSUPPORTED` | ainda não disponível (`501`) | `UNSUPPORTED` |
 | `general().schemas()`, `files()` | sim | sim | `UNSUPPORTED` |
 | `whoami`, `queries`, `schema().typings()` | sim | gateway ≥ 9.6 | gateway ≥ 9.6 (`queries` lista as ferramentas `query_<name>`) |
 | Uma lista cortada em `mcp.maxRows` | — | — | o erro `TRUNCATED`, ou suas linhas com `truncatedRows()` |
@@ -130,7 +130,7 @@ primeiro papel por nome e o primeiro stage desse papel. Para pedir outros:
   `RepositoryOptions.view("shop.seller")` para um repositório. Uma view que não é um dos papéis do usuário não muda
   nada.
 - **O contexto**: `new QueryOptions().context(Map.of("locationId", 7))`, as chaves que o schema deixa um cliente
-  escolher ([O contexto](../../data-gateway/Security.md#context)); o gateway em Rust ainda não as aceita.
+  escolher ([O contexto](../../data-gateway/Security.md#context)); o gateway ainda não as aceita.
 
 `gw.whoami()` diz o papel e o stage que o gateway escolheu, e os que a credencial pode escolher; `gw.schema().views()`
 lista as views que ela pode usar ([Consultas](Queries.md#gateway)).

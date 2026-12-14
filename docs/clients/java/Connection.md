@@ -46,8 +46,8 @@ The scheme of the URL chooses the transport; the path is the route of the schema
 - **No credential in the URL**: `user:password@`, `?apiKey=`, `?token=` (and `key`, `password`, `secret`…) are an
   error `INVALID` that says where to put it. The credential goes in the options or in the environment.
 
-The gateway on Rust (9.x) serves `http`, `webSocket` and `mcpHttp` (Streamable HTTP); the legacy SSE of MCP and
-`mcpWebSocket` are of the gateway on Node ([Node and Rust](../../data-gateway/Rust.md#not-yet)). The ports are those of
+The gateway (9.x) serves `http`, `webSocket` and `mcpHttp` (Streamable HTTP); the legacy SSE of MCP and
+`mcpWebSocket` are not available yet. The ports are those of
 its configuration ([Transports](../../data-gateway/Transports.md)).
 
 ### Which transport {#which-transport}
@@ -60,7 +60,7 @@ What changes:
 | When | the default: one request per operation, any proxy, any replica | one connection for everything; notifications | the tools of the schema, as an agent sees them |
 | `connect` | opens nothing: the first operation is the first request | opens the socket (a handshake with the headers) | opens the MCP session (`initialize`) |
 | `stream` | yes (NDJSON) | yes (`query.stream`) | `UNSUPPORTED` |
-| `on`, `subscribe` | `UNSUPPORTED` | yes (gateway on Node) | `UNSUPPORTED` |
+| `on`, `subscribe` | `UNSUPPORTED` | not available yet (`501`) | `UNSUPPORTED` |
 | `general().schemas()`, `files()` | yes | yes | `UNSUPPORTED` |
 | `whoami`, `queries`, `schema().typings()` | yes | gateway ≥ 9.6 | gateway ≥ 9.6 (`queries` lists the tools `query_<name>`) |
 | A list cut at `mcp.maxRows` | — | — | the error `TRUNCATED`, or its rows with `truncatedRows()` |
@@ -129,7 +129,7 @@ them: the first role by name and the first stage of that role. To ask for others
 - **The view** (a `view.role` of the schema): `new QueryOptions().view("shop.seller")` for one query, or
   `RepositoryOptions.view("shop.seller")` for a repository. A view that is not one of the user's roles changes nothing.
 - **The context**: `new QueryOptions().context(Map.of("locationId", 7))`, the keys the schema lets a client choose
-  ([The context](../../data-gateway/Security.md#context)); the gateway on Rust doesn't take them yet.
+  ([The context](../../data-gateway/Security.md#context)); the gateway doesn't take them yet.
 
 `gw.whoami()` says the role and the stage the gateway chose, and those the credential may choose; `gw.schema().views()`
 lists the views it can use ([Queries](Queries.md#gateway)).
