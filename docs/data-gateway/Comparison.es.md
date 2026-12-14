@@ -262,3 +262,5 @@ CQRS con un [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS con 
 
 El Data Gateway encaja cuando varias aplicaciones, en varios lenguajes, y agentes de IA comparten un dominio sobre una
 o varias bases de datos, con un lenguaje de consultas y un juego de roles.
+
+Cómo se reparte el trabajo entre el gateway y los servicios que lo consumen, y sus límites: [¿Gateway u ORM?](GatewayOrOrm.md).

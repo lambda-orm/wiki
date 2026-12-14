@@ -180,6 +180,7 @@ plugins:
             Metadata: Metadaten
             Operators & Functions: Operatoren und Funktionen
             Comparison: Vergleich
+            Gateway or ORM: "Gateway oder ORM"
             Logical: Logisch
             Numeric: Numerisch
             String: Zeichenketten
@@ -285,6 +286,7 @@ plugins:
             Metadata: Metadatos
             Operators & Functions: Operadores y funciones
             Comparison: Comparación
+            Gateway or ORM: "¿Gateway u ORM?"
             Logical: Lógicos
             Numeric: Numéricos
             String: Texto
@@ -393,6 +395,7 @@ plugins:
             Metadata: Metadados
             Operators & Functions: Operadores e funções
             Comparison: Comparação
+            Gateway or ORM: "Gateway ou ORM"
             Logical: Lógicos
             Numeric: Numéricos
             String: Texto
@@ -463,6 +466,7 @@ nav:
       - Architecture: data-gateway/Architecture.md
       - λORM: data-gateway/LambdaOrm.md
       - Comparison: data-gateway/Comparison.md
+      - Gateway or ORM: data-gateway/GatewayOrOrm.md
       - Configuration: data-gateway/Configuration.md
       - Transports: data-gateway/Transports.md
       - REST API: data-gateway/Rest.md
