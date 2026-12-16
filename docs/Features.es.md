@@ -1,6 +1,6 @@
 # Características {#features}
 
-Un resumen de lo que el Data Gateway hace hoy (gateway 9.7.0), con enlaces a las páginas que describen cada
+Un resumen de lo que el Data Gateway hace hoy (gateway 9.15.0), con enlaces a las páginas que describen cada
 característica. El Data Gateway y λORM, su motor, están escritos en Rust: un binario en una imagen de Docker. Lo que
 todavía no está disponible está al [final](#not-yet).
 
@@ -11,9 +11,15 @@ todavía no está disponible está al [final](#not-yet).
   [en streaming como NDJSON](data-gateway/Rest.md#streaming).
 - [WebSocket](data-gateway/WebSocket.md): JSON-RPC 2.0, los mismos métodos, `query.stream` con cancelación, y las
   notificaciones del gateway (`schema.statusChanged`, `workspace.changed`).
-- [MCP](data-gateway/Mcp.md) para agentes de IA (Streamable HTTP): cada operación de un esquema es una herramienta, con
-  el dominio en sus descripciones; la [administración](data-gateway/Admin.md) tiene un MCP propio, cuyas herramientas
-  que escriben están apagadas por defecto.
+- [Suscripciones](data-gateway/Changes.md#subscriptions) a los cambios de los datos, por WebSocket y SSE: las claves
+  escritas en una entidad, o el resultado nuevo de una consulta cuando cambia, solo lo que ve el rol de quien se
+  suscribió.
+- [MCP](data-gateway/Mcp.md) para agentes de IA (Streamable HTTP, el HTTP+SSE anterior, y por WebSocket): cada
+  operación de un esquema es una herramienta, con el dominio en sus descripciones; la
+  [administración](data-gateway/Admin.md) tiene un MCP propio, cuyas herramientas que escriben están apagadas por
+  defecto.
+- [Archivos de propiedades](data-gateway/Rest.md#files): URLs firmadas para S3 (AWS, MinIO, R2…) y Azure Blob, para
+  subir y leer un archivo directo desde el almacenamiento.
 - [Varios esquemas por instancia](data-gateway/Configuration.md), cada uno en su propia ruta, con sus propias variables
   y conexiones; un esquema único puede estar en la raíz.
 - Cada [transporte](data-gateway/Transports.md) en su propio puerto, que puede salir de una variable: un transporte sin
@@ -27,6 +33,10 @@ todavía no está disponible está al [final](#not-yet).
 - [Usuarios y sus roles](data-gateway/Security.md#roles): en cada esquema, un rol de una view de λORM (entidades,
   propiedades, filas); el gateway agrega sus [acciones](data-gateway/Security.md#permissions) (`script`,
   `transaction`, `call`, `stage.export`, `stage.import`, `ddl`, las secciones del esquema).
+- [Las claves del contexto que elige un cliente](data-gateway/Security.md#context) (`options.context`), comprobadas por
+  una consulta del esquema.
+- [Usuarios y roles](data-gateway/Admin.md#roles) gestionados desde la administración, sobre los de la configuración,
+  con cada cambio registrado (quién, cuándo, antes, después, por qué).
 - [Sesiones](data-gateway/Transports.md#sessions) de `management` guardadas en el estado del gateway (SQLite por
   defecto, o una base compartida por sus réplicas), así sobreviven a un reinicio.
 - Errores de las bases de datos con una `category` que es la misma en todos los motores (`unique`, `foreign_key`,
@@ -43,6 +53,12 @@ todavía no está disponible está al [final](#not-yet).
   Rust (`dgw build -l <lenguaje>`).
 - Las conexiones de las fuentes probadas antes de guardarlas, y la estructura de las bases de datos tal como λORM la
   lee.
+- El [historial de un esquema](data-gateway/Admin.md#history): cada cambio de la administración, con quién, antes,
+  después y su JSON Patch.
+- Los [proyectos de la aplicación](data-gateway/Admin.md#projects): sus archivos y sus elementos (consultas, scripts,
+  funciones…); una función o un script se guarda solo si pasan sus tests.
+- El [workbench](data-gateway/Admin.md#workbench) de cada workspace (carpetas, consultas, scripts, diagramas, paneles),
+  y el estado del IDE de cada usuario, guardados por el gateway.
 
 ## Operación {#operations}
 
@@ -50,6 +66,8 @@ todavía no está disponible está al [final](#not-yet).
   el cliente de Oracle adentro; la configuración montada, nunca incluida en la imagen.
 - [Sondas de salud](data-gateway/Operations.md) para Kubernetes, y el contexto de una traza W3C (`traceparent`)
   continuado en cada petición y escrito en sus líneas de log.
+- [La traza de una ejecución](data-gateway/Rest.md#trace) (`options.trace`): lo que λORM hizo para una consulta, como
+  un árbol de spans con sus tiempos (su compilación, las conexiones, cada sentencia y sus includes).
 - Una sección de la configuración que todavía no soporta se advierte al arrancar, nunca se ignora en silencio.
 
 ## Fuentes {#sources}
@@ -90,7 +108,9 @@ todavía no está disponible está al [final](#not-yet).
   `l2Distance` e `innerProduct` para búsqueda por similitud (RAG); `distance`, `within` e `inside` para geografía.
 - [Operadores y funciones](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
 - [Metadatos de una consulta](queries/Metadata.md): los parámetros, el modelo, las restricciones y el plan de ejecución
-  de una consulta, sin ejecutarla.
+  de una consulta, sin ejecutarla; y su [metadata](data-gateway/Rest.md#metadata) completa (la source, el mapping y la
+  tabla de cada sentencia, sus cláusulas como se escribieron y como se resolvieron, los filtros del mapping y de la
+  view, cómo se lee y se escribe cada campo), con la acción `metadata.read`.
 
 ## Escrituras y transacciones {#writes-and-transactions}
 
@@ -160,8 +180,7 @@ todavía no está disponible está al [final](#not-yet).
 
 ## Todavía no disponible {#not-yet}
 
-El gateway todavía no hace esto: ejecuciones encoladas (Kafka) y la entrega del outbox, suscripciones a los cambios de
-los datos, las métricas de Prometheus y la exportación de las trazas, las líneas de auditoría de las escrituras,
-escrituras que esperan a una persona, archivos de propiedades, la caché de resultados, los límites de tasa, y
-`mcpWebSocket`. Una ejecución encolada, una suscripción, una aprobación o un
-archivo se responden con `501` ([Todavía no disponible](data-gateway/Comparison.md#not-yet)).
+El gateway todavía no hace esto: ejecuciones encoladas (Kafka) y la entrega del outbox, las métricas de Prometheus y la
+exportación de las trazas, las líneas de auditoría de las escrituras, escrituras que esperan a una persona, la caché de
+resultados, los límites de tasa, MCP con estado y las réplicas juntas (Valkey). Una ejecución encolada o una aprobación
+se responden con `501` ([Todavía no disponible](data-gateway/Comparison.md#not-yet)).

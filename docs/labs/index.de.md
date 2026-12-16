@@ -61,14 +61,17 @@ den veröffentlichten Paketen; einige READMEs sind auf Spanisch.
 
 - **[TPC-H](https://github.com/lambda-orm/data-gateway/tree/main/lab/tpch)** (`lab/tpch`): TPC-H mit Skalierungsfaktor 10 in PostgreSQL 17 (60 Millionen Zeilen): λORM im Streaming bis zu
   60 Millionen Zeilen, mit Blick auf Speicher und Pool, und das Gateway mit der IDE und Grafana (`npm run stress`,
-  `npm run ide`). Sein Gateway wird aus dem Quellcode gebaut, wofür der Quellcode der λORM-Engine nötig ist (nicht
-  öffentlich).
-- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): Das Gateway und die IDE auf den Datenbanken von Ilusor Cloud, mit seinem Schema, seinen Views,
-  Rollen und Benutzern, dazu Observability (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) und Performancetests. Es
-  braucht die Datenbanken von Ilusor Cloud: ohne sie läuft es nicht.
-- **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): Das Gateway und die IDE in Kubernetes mit Helm, auf PostgreSQL mit der Datenbank
-  `employees` von Neon, die Infrastruktur mit Terraform und Ansible. **Im Aufbau**: Heute funktionieren das Lab in
-  Docker und sein Ziel `k3s`; die Azure-Ziele sind geplant.
+  `npm run ide`). Sein Gateway wird aus dem Quellcode des Repositorys kompiliert, mit den Crates von λORM aus
+  crates.io (der erste Start dauert einige Minuten); sein Vergleich mit JPA (`jpa/run.sh`) verwendet das Image
+  `flaviorita/data-gateway:latest`.
+- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): Das Gateway (`flaviorita/data-gateway:9.15.0`) und die IDE (beim Start aus dem Quellcode gebaut) auf
+  den Datenbanken von Ilusor Cloud, mit seinem Schema, seinen Views, Rollen und Benutzern, dazu Observability
+  (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) und Performancetests. Es braucht die Datenbanken von Ilusor Cloud:
+  ohne sie läuft es nicht.
+- **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): Das Gateway (`flaviorita/data-gateway` 9.15.0) und die IDE (`flaviorita/data-gateway-ide` 1.20.0) in
+  Kubernetes mit Helm, auf PostgreSQL mit der Datenbank `employees` von Neon, die Infrastruktur mit Terraform und
+  Ansible. **Im Aufbau**: Heute funktionieren das Lab in Docker und sein Ziel `k3s`; die Azure-Ziele sind geplant.
 - **[Spring JPA](https://github.com/lambda-orm/data-gateway/tree/main/lab/spring-jpa)** (`lab/spring-jpa`): Ein Shop mit Spring Boot 3.5 und Spring Data JPA, unverändert auf dem JPA-Provider des
   Gateways und auf Hibernate ausgeführt, gegen dasselbe PostgreSQL, mit einem Bericht nebeneinander
-  (`lab/spring-jpa/run.sh`). Es braucht den Provider, aus dem Repository installiert (`client-java`).
+  (`lab/spring-jpa/run.sh`). Es braucht den Provider, aus dem Repository installiert (`client-java`); das Gateway ist
+  `flaviorita/data-gateway:latest` (`DATA_GATEWAY_IMAGE` für ein anderes Tag).

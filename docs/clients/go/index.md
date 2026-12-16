@@ -36,9 +36,9 @@ Some operations need a version of the gateway:
 | `dgw build -l go`: the model and the repositories | ≥ 9.3 (client ≥ 0.8.0) |
 | Interactive transactions, typed queries (`metamodel.go`), `WithTraceparent`, `Whoami` over WebSocket and MCP, the admin over MCP | ≥ 9.6 (client ≥ 0.10.0) |
 
-What the gateway doesn't do yet answers 501, and the client gives it as an error: the subscriptions and the
-notifications (`Subscribe`, `On`), the queued queries (`ExecuteQueued`), the approvals (`Approval`) and the files
-(`Files`). It serves REST, WebSocket and MCP Streamable HTTP; `mcp+sse://` and `mcp+ws://` are not available yet.
+Since 9.8 the gateway serves the subscriptions and the notifications (`Subscribe`, `On`, over WebSocket), the files
+(`Files`, over REST and WebSocket) and the five transports, `mcp+sse://` and `mcp+ws://` too. What it doesn't do yet
+answers 501, and the client gives it as an error: the queued queries (`ExecuteQueued`) and the approvals (`Approval`).
 
 ## A first program {#first-program}
 

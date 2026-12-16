@@ -284,7 +284,8 @@ transports:
   `transaction`, `stage.import`, `ddl`…).
 - Jeder Port kommt aus der Konfiguration (oder einer Variable): ein Transport ohne Port wird nicht bereitgestellt.
 - Health-Probes für Kubernetes und der Kontext eines W3C-Traces, in jeder Anfrage fortgeführt
-  ([Betrieb](data-gateway/Operations.md)).
+  ([Betrieb](data-gateway/Operations.md)); der [Trace einer Ausführung](data-gateway/Rest.md#trace) zeigt, was λORM für
+  eine Abfrage getan hat, Span für Span.
 
 ## Das Ökosystem {#the-ecosystem}
 

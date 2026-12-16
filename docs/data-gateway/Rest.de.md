@@ -196,6 +196,51 @@ curl -N -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-T
   λORM schließt seinen Cursor.
 - Über [WebSocket](WebSocket.md#streaming) `query.stream` und `query.cancel`. MCP streamt nicht.
 
+### Der Trace einer Ausführung {#trace}
+
+**Seit 9.15.0.** Mit `options.trace: true` liefert `execute` auch, was λORM für die Abfrage getan hat: einen Baum von
+Spans mit ihren Zeiten. Er ist für den, der die Abfrage ausführt (die IDE, ein Entwickler, der eine langsame oder
+falsche Abfrage ansieht), nicht für einen Collector: Er braucht keine `observability`. Ohne `options.trace` ändert sich
+nichts, und es kostet nichts.
+
+```sh
+curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"query": "Orders.include(p => p.details)", "options": {"trace": true}}'
+```
+
+```json
+{
+  "result": [ { "id": 10248, "customerId": "VINET", "details": [ "…" ] } ],
+  "trace": [
+    { "id": 1, "name": "execute", "startMs": 0, "durationMs": 12.4, "attributes": { "expression": "Orders.include(p => p.details)", "stage": "default", "rows": 830 } },
+    { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.3, "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
+    { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.6, "durationMs": 11.2, "attributes": { "entity": "Orders", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT …", "rows": 830 } }
+  ]
+}
+```
+
+| Span | Was | Attribute |
+| --- | --- | --- |
+| `execute` | der Ausdruck (die Wurzel; einer in einem anderen, wenn λORM zuerst eine Abfrage ausführt, über Sources hinweg) | `expression`, `stage`, `view`, `rows` (an seinem Ende), `stream` |
+| `compile` | seine Kompilierung oder die kompilierte Abfrage aus dem Cache | `cacheHit`, `entity`, `action` |
+| `connection` | eine aus einem Pool genommene Verbindung (ihre Zeit ist das Warten) | `source`, `parallel` (eine mehr, für Includes) |
+| `sentence` | eine an eine Source gesendete Anweisung; ihre Zeit schließt ihre Includes ein | `entity`, `action`, `source`, `dialect`, `sentence`, `parameters`, `rows` |
+| `includes` | die Includes der Zeilen einer Ebene | `includes`, `parents`, `mode` (`spread`, `parallel`, `sequential`) |
+| `transaction` | eine Transaktion (ein Schreibvorgang eines Aggregats, Listener) | `result` (`commit`) |
+| `cursor`, `fetch` | der Cursor eines Lesevorgangs im Streaming und jeder Batch, den er holt | `cursor`, `size`, `rows` |
+
+- Ein Span ist `{ id, parent?, name, startMs, durationMs?, attributes, error? }`; `startMs` zählt ab dem Start des
+  Traces. Von einer langen Liste von `parameters` (die IDs eines Includes) gehen nur die ersten 20 Werte mit, und wie
+  viele es mehr sind.
+- **Ein Fehler** ist der übliche Fehler, mit dem Trace in `details.trace`.
+- **Im Streaming** (NDJSON) eine Zeile pro Ereignis zwischen den Zeilen, sobald es geschieht:
+  `{"@trace":{"event":"start", …span}}` und `{"@trace":{"event":"end","id":…,"durationMs":…,"attributes":{…}}}`, dann
+  `{"@end":…}`. Die Wurzel ist ein `execute` mit `stream: true`.
+- Über [WebSocket](WebSocket.md#notifications) antwortet `query.execute` mit `{ result, trace }`, und `query.stream`
+  sendet die Ereignisse als Benachrichtigungen `query.trace` zwischen den `query.rows`.
+- Die [IDE](../ide/Queries.md) hat neben Ausführen ein Häkchen **trace** und einen Tab **Trace** mit den Spans als Baum,
+  live, während ein Lesevorgang im Streaming läuft.
+
 ### plan {#plan}
 
 `POST /{schema}/plan` liefert, wie die Abfrage ausgeführt wird: den Dialekt, die Quelle und die Anweisung jedes Teils,
@@ -259,12 +304,45 @@ curl -X POST http://localhost:8080/plan -H "X-Api-Key: $KEY" -H "Content-Type: a
 
 ### metadata {#metadata}
 
-`POST /{schema}/metadata` liefert den analysierten Baum der Abfrage: jede Anweisung mit ihrer Aktion (`select`,
-`insert`, …), Entität, Spalten, Parametern und Constraints.
+`POST /{schema}/metadata` liefert alles, was λORM mit einer Abfrage tut, einem Lese- oder einem Schreibvorgang, ohne sie
+auszuführen. Body `{ query, options? }`: Sie wird mit der `stage` und der `view` der Anfrage aufgelöst. Jede Anweisung
+(die Wurzel und jedes Include in `children`) hat ihre Aktion (`select`, `insert`, …), Entität, Spalten, Parameter und
+Constraints, und (**seit 9.11.0**):
 
-```json
-{ "classtype": "Sentence", "name": "select", "entity": "Orders", "columns": [ { "name": "id" } ], "parameters": [ { "name": "customerId", "type": "any" } ], "constraints": [] }
+| Feld | Was |
+| --- | --- |
+| `stage`, `view` | die Stage und die View, mit denen sie aufgelöst wurde |
+| `source` | `{ name, dialect, mapping }`: die Source, an die die Anweisung in dieser Stage geht |
+| `mapping` | `{ name, entity, table, dbSchema }`: die Tabelle oder Collection der Entität |
+| `sentence` | das SQL oder die Pipeline, der Text, den `plan` liefert |
+| `relation` | in einem Include: die Relation, über die es gelesen wird |
+| `clauses` | jede Klausel der Reihe nach, `{ name, pos, expression, resolved }`: wie geschrieben, und nach den Ausdrücken des Mappings und der View und den hinzugefügten Filtern |
+| `filters` | die Filter, die λORM hinzugefügt hat, jeder mit seinem `origin` (`entity.readFilter`, `entity.writeFilter`, `view.filter`, `view.readFilter`, `view.writeFilter`, `role.writeFilter`, `context`) |
+| `fields` | wie jedes Feld gelesen oder geschrieben wird: seine `property`, `column`, `dbType`, `pii`, `readMappingExp`, `readExp`, `viewReadExp` (die Maske der View), `writeExp`, `default`, `resolved` |
+| `context` | die Schlüssel des Kontexts, die die Abfrage braucht |
+| `inMemory` | an der Wurzel: was im Speicher läuft (eine Transformation, eine Abfrage über Sources hinweg) |
+
+```yaml
+entity: Orders
+clause: select
+stage: default
+view: customer
+source: { name: Postgres, dialect: PostgreSQL, mapping: default }
+mapping: { name: default, entity: Orders, table: orders, dbSchema: public }
+sentence: SELECT o.OrderID AS "id", … FROM orders o … WHERE (o.CustomerID = $1) AND …
+clauses:
+  - name: filter
+    expression: o => o.customerId == customerId
+    resolved: o => o.customerId == customerId && o.customerId == context.customerId
+filters:
+  - { origin: view.filter, expression: o => o.customerId == context.customerId }
+fields:
+  - { name: phone, property: Customers.phone, column: Phone, pii: phone, viewReadExp: mask(phone), resolved: mask(o.customer.phone) }
 ```
+
+Sie braucht die Aktion **`metadata.read`** der Rolle ([Aktionen](Security.md#permissions)), nicht `read`: Sie sagt, wie
+jedes Datum gespeichert und geschützt wird. `plan`, `model`, `parameters` und `constraints` bleiben bei `read`. Ein Feld,
+das sich nicht wissen lässt (ein Schema ohne Sources), fehlt; das ist kein Fehler.
 
 ### script {#script}
 
@@ -360,9 +438,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 
 ### Dateien {#files}
 
-Noch nicht verfügbar: Das Gateway antwortet auf diese Routen mit `501`.
-Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte
-URLs, nie die Bytes.
+**Seit 9.8.0.** Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte URLs (S3 mit
+SigV4, Azure Blob mit einer SAS), nie die Bytes.
 
 ```sh
 curl http://localhost:8080/files -H "X-Api-Key: $KEY"
@@ -377,6 +454,8 @@ curl "http://localhost:8080/files/Products/photo/url?key=products/Products/photo
   Gateway (niemand überschreibt die Datei eines anderen). Danach kommt der Schlüssel mit einem `update` in die Zeile.
 - Eine URL zum Lesen wird nur für einen Schlüssel signiert, den eine Zeile der [Rolle](Security.md#views) des Aufrufers
   hält; eine Eigenschaft, die seine Rolle nicht hat, ist `403`.
+- Ein Typ außerhalb der `types` des Speichers ist `415 FileTypeError`; eine Größe über seinem `maxBytes`,
+  `413 FileTooLargeError`.
 
 ## Schema-Methoden {#schema-methods}
 
@@ -474,16 +553,16 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (Selects) / `write` |
 | [Streaming](#streaming) (8.2.0) | `POST /execute` mit `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | Skript | `POST /script` | `orm_execute_script` | `query.script` | `script` |
-| Ausführung in der Warteschlange | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
+| Ausführung in der Warteschlange (noch nicht verfügbar) | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |
-| metadata | `POST /metadata` | `orm_metadata` | `query.metadata` | `read` |
+| metadata | `POST /metadata` | `orm_metadata` | `query.metadata` | `metadata.read` |
 | model | `POST /model` | `orm_model` | `query.model` | `read` |
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
 | [benannte Abfragen](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
-| [abonnieren](Changes.md#subscriptions) (noch nicht verfügbar) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
+| [abonnieren](Changes.md#subscriptions) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
 | [eine Genehmigung](Security.md#approvals) (noch nicht verfügbar) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
-| [Dateien](#files) (noch nicht verfügbar) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
+| [Dateien](#files) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
 | Schema | `GET /schema` | `schema_get` | `schema.schema` | `read` |
 | Schema-Version | `GET /schema/version` | `schema_version` | `schema.version` | `read` |
 | Domäne | `GET /domain` | `schema_domain` | `schema.domain` | `read` |
@@ -526,16 +605,16 @@ Auf dem [`management`-Transport](Transports.md#management) ([Administration](Adm
 | `GET` | `/admin/workspaces/{route}/jobs[/{id}]` | die letzten Jobs / einer mit seinem Ergebnis | `read` |
 | `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | der Code der Domäne in `src/` / als Zip | `sourceCode.write` |
 
-Seit 4.1.0: `GET /admin/workspaces/{route}/history` (die Änderungen des Schemas,
-mit wem und dem Diff; `config.read`), `GET /admin/workspaces/{route}/stages/{stage}/routing` (die Quelle jeder Entität
-einer Stage; `infrastructure.read`), `GET …/files.zip?dir=` (ein Ordner von `data/` oder `src/` als Zip; `state.read`
-oder `sourceCode.read`) und `DELETE …/files?dir=src/…` (entfernt einen generierten Code; `sourceCode.write`).
+Der [Verlauf eines Schemas](Admin.md#history): `GET /admin/workspaces/{route}/history` (`since`, `target`, `kind`,
+`limit`, `cursor`; `config.read`). Noch nicht verfügbar: `GET /admin/workspaces/{route}/stages/{stage}/routing` (die
+Quelle jeder Entität einer Stage), `GET …/files.zip?dir=` (ein Ordner von `data/` oder `src/` als Zip) und
+`DELETE …/files?dir=src/…` (entfernt einen generierten Code).
 
-Seit 6.0.0 die [Benutzer und Rollen](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`,
-`…/revert`, `/admin/changes` (`roles`); und von einer Sitzung `PUT /sessions/current/schemas/{schema}`
-([Sitzungen](Transports.md#sessions)).
+Die [Benutzer und Rollen](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`, `…/keys`,
+`…/revert`, `/admin/changes`, `/admin/access`, `/admin/scopes` (`roles`) und `/admin/state` (`roles` oder `persist`);
+und von einer Sitzung `PUT /sessions/current/schemas/{schema}` ([Sitzungen](Transports.md#sessions)).
 
-Seit 7.0.0 die [Projekte der Anwendung](Admin.md#projects): `GET …/projects`, `GET` / `PUT …/projects/{name}` und
+Die [Projekte der Anwendung](Admin.md#projects): `GET …/projects`, `GET` / `PUT …/projects/{name}` und
 `…/project-file?file=` (die Datei eines Projekts; `config.read` / `config.write`), `POST …/projects` (ein neues),
 `POST` / `PUT …/project-elements` (ein Element hinzugefügt oder ersetzt; eine Funktion oder ein Skript nur, wenn ihre
 Tests bestehen, sonst `422 FunctionTestsError`) und `POST …/function-tests` (`application.write`); der Befehl `test`.

@@ -98,7 +98,7 @@ northwind  http://data-gateway:9090
 
 A click on the name of a node with a page opens it; its chevron unfolds it. A schema has no **Security** node of its
 own any more: its roles are in **Roles by schema**, and its roles of λORM in its views ([Administration](Administration.md#views-and-roles)).
-Everything under **Users** and **Security** needs `roles`; a change applies at once, and nobody gives a role or an
+Everything under **Users** and **Security** needs `roles` (and data-gateway ≥ 9.14); a change applies at once, and nobody gives a role or an
 action it doesn't have. What comes from the configuration of the gateway and is changed here is kept in its state and
 wins over the configuration; **Back to the configuration** undoes it. Each page has **Its changes**: who changed what
 and when. See [Security](../data-gateway/Security.md).
@@ -137,7 +137,10 @@ A token of an identity provider brings its user and its roles in its claims: its
   its **Stages** (checks; `every stage (*)`; none: the stage of the schema), its **Actions** (a check each, the
   pointer over one says what it allows: [the permissions of the administration](Administration.md)), **Most rows**,
   *Its writes wait for a person to approve them* and **Why (optional)**. What the role reads and writes is in the
-  `lambdaORM.yaml` of the schema ([Roles](../schema/Roles.md)), edited in its view.
+  `lambdaORM.yaml` of the schema ([Roles](../schema/Roles.md)), edited in its view. Among the actions,
+  `metadata.read` (data-gateway ≥ 9.11) lets the role see the whole metadata of a query in its
+  [plan](Queries.md#plan): the sources and mappings it touches, the expressions that read and write each field and
+  the filters and masks of its view.
 - **Permissions**: the actions there are, **Of the gateway (roles of the administration)**, each with what it does and
   the **Roles that have it**, and **Of a schema (roles of a schema)**.
 

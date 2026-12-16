@@ -50,7 +50,7 @@ actions are **never given by default**: a user has them only when one of its [ro
 | `application.read` / `application.write` | its section `application` / changing it: its [projects](#projects), their elements, the tests of their functions |
 | `state.read` | the files of `data/` |
 | `sourceCode.read` / `sourceCode.write` | the files of `src/` / generating the code of the domain there and removing it |
-| `workbench.write` | save queries, scripts and diagrams in the workspaces, without touching the schema |
+| `workbench.write` | save queries, scripts, diagrams and panels in the workspaces, without touching the schema |
 | `ddl` | change the structure of the databases of a stage (`push`, `drop`, `migrate`) |
 | `schema.admin` | create and remove workspaces (a role of the administration) |
 | `session.admin` | see every [session](Transports.md#sessions) of `management` (who is connected) and revoke them (a role of the administration) |
@@ -77,6 +77,10 @@ Every folder under `orm.workspacePath` with a `lambdaORM.yaml` is a schema, and 
   src/domain/        the code of build (after 4.0.0: src/<language>/domain/)
   orm_state/         the state of λORM and the record of each command
 ```
+
+!!! note
+    Not available yet: watching the workspaces. A change made through the administration reloads its schema at once;
+    a file edited outside the gateway is read when the gateway starts. What follows describes how it is meant to work.
 
 While the gateway runs (`orm.watch`, on by default), it watches them:
 
@@ -166,13 +170,9 @@ curl http://data-gateway:9090/admin/workspaces/~/jobs/<id> -H "$S"
 
 ## The projects of the application {#projects}
 
-!!! note
-    Not available yet: these routes answer `501`. What follows describes how they are meant to work.
-
-**Since data-gateway 7.0.0** (λORM 6; the names by their signature since 8.0.0, λORM 7). The
-[application](../schema/SchemaDefinition-Application.md) of a schema is made of projects, each in its own file next to
-the `lambdaORM.yaml` (`projects/northwind.yaml`). The gateway watches them as it watches the `lambdaORM.yaml`: a
-change to the file of a project reloads its schema.
+The [application](../schema/SchemaDefinition-Application.md) of a schema is made of projects, each in its own file
+next to the `lambdaORM.yaml` (`projects/northwind.yaml`). A change to the file of a project through the administration
+reloads its schema.
 
 - **Its file:** `GET` / `PUT /admin/workspaces/{route}/projects/{name}`, by the name of the project, and
   `…/project-file?file=projects/northwind.yaml`, by its path as `application.projects[].file` says it (only a file the
@@ -198,7 +198,7 @@ tests run by the name its signature says, `[namespace.]name` (a function in 3xpr
 first stage; a script in a transaction that is rolled back); the answer has their results in `tests`. When the schema
 doesn't start or a test fails, the file is put back as it was and the answer is `422`: `FunctionTestsError` with
 `details.tests`, or `SchemaStartError`. A rename is checked the same way (the tests by the new name), a removal only
-by the schema starting. A gateway without `orm.watch` only saves it.
+by the schema starting.
 
 **The tests:** `POST …/function-tests` `{ functions?, stage? }` runs the tests of the functions and the scripts of the
 projects (by name, `Crm.fullName`, by namespace or by project; all of them when none is said) with λORM's
@@ -217,12 +217,20 @@ curl -X POST http://data-gateway:9090/admin/workspaces/~/function-tests -H "$S" 
 The scripts of the projects are saved and tested, but REST, WebSocket and MCP don't serve them yet; the queries are
 the [named queries](Rest.md#named-queries).
 
-## What is saved
+## What is saved {#workbench}
 
-With `workbench.write`, the folders, queries, scripts and diagrams of the explorer are saved in `workbench/` of each
-workspace, one file per item, and everyone with access to the schema sees them (they can be versioned with git next to
-the schema). Without it, they stay in the browser as before. A file written by hand is an item too; one that is not
-valid YAML is shown as such and never replaced.
+With `workbench.write`, the folders, queries, scripts, diagrams and panels of the explorer are saved in `workbench/` of
+each workspace, one file per item, and everyone with access to the schema sees them (they can be versioned with git
+next to the schema). Without it, they stay in the browser. A file written by hand is an item too; one that is not
+valid YAML is shown as such and never replaced. A new workspace has its `workbench/`.
+
+| Method | Route | |
+| --- | --- | --- |
+| `GET` | `/admin/workbench` | what is saved in each workspace the credential sees, each item with its version |
+| `PUT` | `/admin/workbench` | items saved, moved or renamed, each with the version it was read with (`412` when it changed since) |
+| `POST` | `/admin/workbench/remove` | items removed, with their versions |
+
+The writes take the lock of the workspace (`.lambdaorm.lock`), so two writes to one workspace go one at a time.
 
 ## Stages and their sources
 
@@ -235,20 +243,37 @@ variable that is not of a sentence (`entity`, `action`, `category`, `type`, `rea
 
 - The files of `data/` and `src/` can be listed and read (`/admin/workspaces/{route}/files`), never the `.env`,
   `orm_state/` or a hidden file.
-- Where the IDE of each credential was (its tabs and their drafts, what is unfolded) is kept by the gateway in
-  `<orm.workspacePath>/.data-gateway/state.sqlite` (`/admin/session`), so a reload or another browser starts there.
+- Where the IDE of each credential was (its tabs and their drafts, what is unfolded) is kept by the gateway in its
+  [state](Configuration.md#state) (`GET` / `PUT /admin/session`; `{ "state": null }` forgets it): the SQLite of the
+  volume, or the `state.source` shared by every replica. It survives a restart, and a reload or another browser starts
+  there. Without a state, it is kept in memory.
+- Writing files of `data/` and `src/` from the administration, and downloading them as a zip (`files.zip`), are not
+  available yet.
+
+## The history of a schema {#history}
+
+Every change made through the administration (the whole `lambdaORM.yaml`, an element of it, the `.env`, the file of a
+project, a new project, an element of a project) is an event `schema.change` in `<paths.logs>/changes.jsonl` of the
+workspace: who made it, the target, the element before and after, its JSON Patch and the versions. A value of the
+`.env` is never written.
+
+```sh
+curl "http://data-gateway:9090/admin/workspaces/~/history?target=domain/entities&limit=20" -H "X-Data-Gateway-Session: $TOKEN"
+```
+
+`GET /admin/workspaces/{route}/history` reads it, the newest first: `since` (an ISO time), `target` (what it starts
+with, `domain/entities/Orders`), `kind`, `limit` (50 by default, 500 at most) and `cursor` (the next page). It needs
+`config.read`.
 
 ## Since 4.1.0 {#since-4-1-0}
 
 !!! note
-    Not available yet: the history of a schema and the routing of a stage answer `501`; `build` per language works.
+    Not available yet: the routing of a stage answers `501`.
 
 Since data-gateway 4.1.0: the commands `migrations`, `migrate` and `seed`, and the changes that can lose data in `push`
-(above); the **history of a schema** (every change made through the administration, with who, before,
-after and the diff, in `logs/changes.jsonl` of the workspace and `GET /admin/workspaces/{route}/history`), the
-**routing of a stage** (where each entity goes, `…/stages/{stage}/routing`), and `build` per language
-(`src/<language>/domain/`), with only the model or only the repositories, a generated code downloaded as a zip or
-removed.
+(above); the [history of a schema](#history); the **routing of a stage** (where each entity goes,
+`…/stages/{stage}/routing`), and `build` per language (`src/<language>/domain/`), with only the model or only the
+repositories, a generated code downloaded as a zip or removed.
 
 ## Since 4.2.0 {#since-4-2-0}
 
@@ -271,11 +296,7 @@ asked.
 
 ## Users and roles {#roles}
 
-!!! note
-    Not available yet: these routes answer `501`; the users and roles are those of the configuration file.
-
-**Since data-gateway 4.4.0** (<span id="since-4-4-0"></span>users and the roles of the views of λORM since 6.0.0).
-With the action `roles`, everything of the [authorization](Security.md#users) is changed from the administration: the
+<span id="since-4-4-0"></span>With the action `roles`, everything of the [authorization](Security.md#users) is changed from the administration: the
 users, the roles of the administration and what the gateway adds to the roles of λORM of each schema, those of the YAML
 too. The roles of λORM themselves are changed in the `lambdaORM.yaml` (`infrastructure.write`).
 
@@ -288,25 +309,23 @@ too. The roles of λORM themselves are changed in the `lambdaORM.yaml` (`infrast
 | `POST` | `…/{name}/revert` | a user or a role back to what the YAML says |
 | `GET` | `/admin/changes` | who changed what, when, before and after |
 | `GET` | `/admin/scopes` | the roles of λORM (`view.role`), the stages and the entities of each schema served |
+| `GET` | `/admin/state` | where the gateway keeps its [state](#persist) (`roles` or `persist`) |
 
 - A `PUT` of a user: a new `password` (its hash is kept; without it, the one it had), `keys` the names of those it
   keeps. The passwords and the keys are kept as hashes; a key is shown only once, when it is created
   (`dgk_…`).
 - What comes from the YAML and is changed from the administration is kept in the
-  [state of the gateway](Configuration.md#state) (the table `access_items`) and prevails over the YAML, also on
+  [state of the gateway](Configuration.md#state) (the table `dg_access_items`) and prevails over the YAML, also on
   restarting; what is removed stays removed though the YAML has it. `revert` goes back to the YAML.
-- Nobody gives itself a role or an action it doesn't have (`403`), and nobody removes its own `roles` if it is the last
-  one that has it.
-- Every change goes to `/admin/changes` and the audit (never a password or a key) and reaches the replicas (within
-  `state.refresh`). A session of `management` takes the roles of its user at each request: a change applies at once,
-  and a user removed loses its sessions.
+- Nobody gives itself a role or an action it doesn't have (`403`), and some role of the administration always keeps the
+  action `roles`.
+- Every change goes to `/admin/changes` with who, when, before, after and its reason (never a password or a key), and
+  reaches the replicas: each one reads them again when they change (within `state.refresh`, 30 s by default). A
+  session of `management` takes the roles of its user at each request: a change applies at once, and a user removed
+  loses its sessions.
+- The creator of a workspace keeps `<schema>.default` of it.
 
 ## Who comes in {#access}
-
-!!! note
-    `GET /admin/me` works; `GET /admin/access` is not available yet (`501`).
-
-**Since data-gateway 5.0.0.**
 
 - **`GET /admin/me`** (any credential, about itself): its user, how it came in, its roles of the administration and, by
   schema, its role of λORM with its stages, what it reads and writes by entity and its actions (6.0.0). The page of a
@@ -332,9 +351,10 @@ YAML (the exporter never carries headers: they go in `OTEL_EXPORTER_OTLP_HEADERS
 ## Where the state is kept {#persist}
 
 !!! note
-    Not available yet: these routes answer `501`.
+    `GET /admin/state` works. Changing where the state is kept (`/admin/persist`) is not available yet: these routes
+    answer `501`.
 
-**Since data-gateway 5.0.0.** `GET /admin/state` (permission `roles` or `persist`) tells where the gateway keeps its
+`GET /admin/state` (permission `roles` or `persist`) tells where the gateway keeps its
 [state](Configuration.md#state) (the SQLite of the volume, a database through λORM, memory), how it is read, how often
 the replicas read it again, whether it can be read now, and the `lambdaORM.yaml` of its system schema; the connection
 without its secrets. With the permission `persist` it is changed:

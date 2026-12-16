@@ -23,7 +23,7 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destructiva |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructiva |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | solo lectura |
-| `orm_metadata` | `query` | `POST /metadata` | `read` | solo lectura |
+| `orm_metadata` | `query` | `POST /metadata` | `metadata.read` | solo lectura |
 | `orm_model` | `query` | `POST /model` | `read` | solo lectura |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | solo lectura |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | solo lectura |
@@ -161,8 +161,9 @@ y los permisos del usuario de la base de datos (la garantía de fondo). Cada esc
 | `GET {basePath}/status` | el estado del transporte, los esquemas y las sesiones SSE abiertas |
 
 Streamable HTTP no tiene estado por defecto (`stateful: false`): cada `POST` es independiente y cualquier réplica lo responde.
-Con `stateful: true` el servidor mantiene una sesión por cliente (hasta `maxConnections`), lo que necesita afinidad de
-sesión con varias réplicas, como HTTP+SSE. La credencial va en cada petición.
+Con `stateful: true` el servidor está pensado para mantener una sesión por cliente (`Mcp-Session-Id`, hasta
+`maxConnections`), lo que necesita afinidad de sesión con varias réplicas, como HTTP+SSE: todavía no está disponible.
+La credencial va en cada petición.
 
 ### mcpWebSocket {#mcpwebsocket}
 

@@ -37,9 +37,9 @@ the gateway:
 | Interactive transactions, `dgw build -l rust` and the typed queries, `traceparent`, `whoami` over WebSocket and MCP | ≥ 9.6 (client ≥ 0.6.0) |
 | The admin over MCP | ≥ 9.6 (client ≥ 0.8.0) |
 
-What the gateway doesn't do yet answers 501, and the client gives it as an error: the subscriptions and the
-notifications (`subscribe`, `on`), the queued queries (`execute_queued`), the approvals (`approval`) and the files
-(`files()`). It serves REST, WebSocket and MCP Streamable HTTP; `mcp+sse://` and `mcp+ws://` are not available yet.
+Since 9.8 the gateway serves the subscriptions and the notifications (`subscribe`, `on`, over WebSocket), the files
+(`files()`, over REST and WebSocket) and the five transports, `mcp+sse://` and `mcp+ws://` too. What it doesn't do yet
+answers 501, and the client gives it as an error: the queued queries (`execute_queued`) and the approvals (`approval`).
 
 ## A first program {#first-program}
 

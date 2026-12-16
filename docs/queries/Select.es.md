@@ -230,6 +230,65 @@ la aplicación tienen el resultado entero. Por REST es [`POST /execute`](../data
   también cuando se detiene (`result` sin las filas). Con [trazas](../schema/Observability.md), un span
   `lambdaorm.executeStream` contiene las sentencias de sus lotes.
 
+## El trace de una ejecución {#the-trace-of-an-execution}
+
+Con `options.trace: true`, `execute` da también lo que λORM hizo para ella, como un árbol de spans con sus tiempos: la
+expresión, su compilación, las conexiones que tomó, cada sentencia que mandó a una fuente con sus includes, las
+transacciones y, en streaming, el cursor y cada lote. Es para quien ejecuta la consulta (el IDE, quien la depura), no
+para un colector: no necesita la [observabilidad](../schema/Observability.md). Sin `options.trace` no cambia nada, y
+no cuesta nada.
+
+```sh
+curl -s -X POST http://localhost:8080/northwind/execute -H 'Content-Type: application/json' -H "X-Api-Key: $GATEWAY_KEY" \
+  -d '{"query": "Orders.filter(p => p.id == id).include(p => p.details)", "data": {"id": 10248}, "options": {"trace": true}}'
+```
+
+La respuesta es `{ result, trace }` en lugar del resultado; si la consulta falla, el trace está en `details.trace` del
+error. Cada span tiene `id`, `parent` (el span dentro del cual corrió; ninguno en la raíz), `name`, `startMs` (desde que
+empezó el trace), `durationMs`, `attributes` y, si falló, `error`. Para la consulta de arriba (los tiempos y los ids
+varían):
+
+```json
+[
+  { "id": 1, "name": "execute", "startMs": 0, "durationMs": 3.9,
+    "attributes": { "expression": "Orders.filter(p => p.id == id).include(p => p.details)", "stage": "default", "view": "default.owner", "rows": 1 } },
+  { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.4,
+    "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
+  { "id": 3, "parent": 1, "name": "connection", "startMs": 0.5, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
+  { "id": 4, "parent": 1, "name": "sentence", "startMs": 0.8, "durationMs": 2.9,
+    "attributes": { "entity": "Orders", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM Orders o WHERE o.OrderID = $1 ", "parameters": { "id": 10248 }, "rows": 1 } },
+  { "id": 5, "parent": 4, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
+    "attributes": { "includes": ["details"], "parents": 1, "mode": "sequential" } },
+  { "id": 6, "parent": 5, "name": "sentence", "startMs": 1.7, "durationMs": 1.8,
+    "attributes": { "entity": "Orders.details", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM \"Order Details\" o1 WHERE o1.OrderID IN ($1) ", "rows": 3 } }
+]
+```
+
+| Span | Qué | Atributos |
+| --- | --- | --- |
+| `execute` | la expresión (una dentro de otra cuando λORM resuelve antes otra fuente) | `expression`, `stage`, `view`, `rows` |
+| `compile` | la compilación, o la consulta compilada de la caché | `cacheHit`, `entity`, `action` |
+| `connection` | una conexión del pool (su tiempo es la espera) | `source`, `parallel` |
+| `sentence` | una sentencia en una fuente (con sus includes adentro) | `entity`, `action`, `source`, `dialect`, `sentence`, `parameters`, `rows` |
+| `includes` | los includes de las filas de un nivel | `includes`, `parents`, `mode` (`spread`, `parallel`, `sequential`) |
+| `transaction` | una transacción | `result` |
+| `cursor`, `fetch` | el cursor de una lectura en streaming y cada lote | `cursor`, `size`, `rows` |
+
+De una lista larga de `parameters` el trace guarda los primeros 20 valores y cuántos más; de un texto, sus primeros 200
+caracteres. Una lectura en [streaming](#in-batches-executestream) da el trace en vivo, a medida que ocurre: por REST
+como líneas `{"@trace": event}` entre las filas, por WebSocket como notificaciones `query.trace` (`{ id, event }`). Un
+evento es el inicio de un span (`"event": "start"` y el span) o su fin (`"event": "end"`, su `id`, `durationMs`, los
+atributos que se saben al terminar y su `error`):
+
+```text
+{"@trace":{"event":"start","id":1,"name":"execute","startMs":0,"attributes":{…}}}
+{"@trace":{"event":"start","id":4,"parent":1,"name":"sentence","startMs":0.8,"attributes":{…}}}
+{"id":10248,…}
+{"@trace":{"event":"end","id":4,"durationMs":2.9,"attributes":{"rows":1}}}
+```
+
 ## Uso {#usage}
 
 La misma consulta, con el precio mínimo como variable (`minPrice`), ejecutada de tres maneras.

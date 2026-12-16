@@ -72,7 +72,7 @@ transports:
   mcpHttp:
     port: 8081
     legacySse: true    # also the older HTTP+SSE transport, for older clients
-    stateful: false    # stateless: any replica answers any request, no session affinity needed
+    stateful: false    # stateless: any replica answers any request (stateful MCP is not available yet)
     trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer, for the rate limit by the client's address
 ```
 

@@ -46,9 +46,8 @@ El esquema (scheme) de la URL elige el transporte; la ruta es la del esquema del
 - **Ninguna credencial en la URL**: `user:password@`, `?apiKey=`, `?token=` (y `key`, `password`, `secret`…) son un
   error `INVALID` que dice dónde ponerla. La credencial va en las opciones o en el entorno.
 
-El gateway (9.x) sirve `http`, `webSocket` y `mcpHttp` (Streamable HTTP); el SSE antiguo de MCP y
-`mcpWebSocket` todavía no están disponibles. Los puertos son los de su
-configuración ([Transportes](../../data-gateway/Transports.md)).
+El gateway sirve `http`, `webSocket`, `mcpHttp` (Streamable HTTP, y con `legacySse` el SSE antiguo de MCP) y
+`mcpWebSocket`; el SSE antiguo y `mcpWebSocket` desde la 9.8. Los puertos son los de su configuración ([Transportes](../../data-gateway/Transports.md)).
 
 ### Qué transporte {#which-transport}
 
@@ -60,7 +59,7 @@ Lo que cambia:
 | Cuándo | el de por defecto: una petición por operación, cualquier proxy, cualquier réplica | una conexión para todo; notificaciones | las herramientas del esquema, como las ve un agente |
 | `connect` | no abre nada: la primera operación es la primera petición | abre el socket (un handshake con las cabeceras) | abre la sesión MCP (`initialize`) |
 | `stream` | sí (NDJSON) | sí (`query.stream`) | `UNSUPPORTED` |
-| `on`, `subscribe` | `UNSUPPORTED` | todavía no disponible (`501`) | `UNSUPPORTED` |
+| `on`, `subscribe` | `UNSUPPORTED` | sí | `UNSUPPORTED` |
 | `general().schemas()`, `files()` | sí | sí | `UNSUPPORTED` |
 | `whoami`, `queries`, `schema().typings()` | sí | gateway ≥ 9.6 | gateway ≥ 9.6 (`queries` lista las herramientas `query_<name>`) |
 | Una lista cortada en `mcp.maxRows` | — | — | el error `TRUNCATED`, o sus filas con `truncatedRows()` |
@@ -130,7 +129,7 @@ primer rol por nombre y el primer stage de ese rol. Para pedir otros:
   `RepositoryOptions.view("shop.seller")` para un repositorio. Una vista que no es uno de los roles del usuario no
   cambia nada.
 - **El contexto**: `new QueryOptions().context(Map.of("locationId", 7))`, las claves que el esquema deja elegir a un
-  cliente ([El contexto](../../data-gateway/Security.md#context)); el gateway todavía no las toma.
+  cliente ([El contexto](../../data-gateway/Security.md#context)) (gateway ≥ 9.8).
 
 `gw.whoami()` dice el rol y el stage que eligió el gateway, y los que la credencial puede elegir;
 `gw.schema().views()` lista las vistas que puede usar ([Consultas](Queries.md#gateway)).

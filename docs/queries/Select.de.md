@@ -233,6 +233,65 @@ Clients haben `stream`, dgw hat `dgw stream`.
   aus, auch wenn er beendet wird (`result` ohne die Zeilen). Mit [Traces](../schema/Observability.md) enthält ein Span
   `lambdaorm.executeStream` die Anweisungen seiner Batches.
 
+## Der Trace einer Ausführung {#the-trace-of-an-execution}
+
+Mit `options.trace: true` liefert `execute` auch, was λORM dafür getan hat, als Baum von Spans mit ihren Zeiten: den
+Ausdruck, seine Kompilierung, die Verbindungen, die es genommen hat, jede Anweisung, die es an eine Quelle geschickt
+hat, mit ihren Includes, die Transaktionen und, beim Streaming, den Cursor und jeden Batch. Er ist für den, der die
+Abfrage ausführt (die IDE, jemand, der sie debuggt), nicht für einen Collector: Er braucht keine
+[Observability](../schema/Observability.md). Ohne `options.trace` ändert sich nichts, und es kostet nichts.
+
+```sh
+curl -s -X POST http://localhost:8080/northwind/execute -H 'Content-Type: application/json' -H "X-Api-Key: $GATEWAY_KEY" \
+  -d '{"query": "Orders.filter(p => p.id == id).include(p => p.details)", "data": {"id": 10248}, "options": {"trace": true}}'
+```
+
+Die Antwort ist `{ result, trace }` statt des Ergebnisses; schlägt die Abfrage fehl, steht der Trace in
+`details.trace` des Fehlers. Jeder Span hat `id`, `parent` (der Span, in dem er lief; keiner bei der Wurzel), `name`,
+`startMs` (seit dem Start des Traces), `durationMs`, `attributes` und, wenn er fehlschlug, `error`. Für die Abfrage oben
+(Zeiten und IDs variieren):
+
+```json
+[
+  { "id": 1, "name": "execute", "startMs": 0, "durationMs": 3.9,
+    "attributes": { "expression": "Orders.filter(p => p.id == id).include(p => p.details)", "stage": "default", "view": "default.owner", "rows": 1 } },
+  { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.4,
+    "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
+  { "id": 3, "parent": 1, "name": "connection", "startMs": 0.5, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
+  { "id": 4, "parent": 1, "name": "sentence", "startMs": 0.8, "durationMs": 2.9,
+    "attributes": { "entity": "Orders", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM Orders o WHERE o.OrderID = $1 ", "parameters": { "id": 10248 }, "rows": 1 } },
+  { "id": 5, "parent": 4, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
+    "attributes": { "includes": ["details"], "parents": 1, "mode": "sequential" } },
+  { "id": 6, "parent": 5, "name": "sentence", "startMs": 1.7, "durationMs": 1.8,
+    "attributes": { "entity": "Orders.details", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM \"Order Details\" o1 WHERE o1.OrderID IN ($1) ", "rows": 3 } }
+]
+```
+
+| Span | Was | Attribute |
+| --- | --- | --- |
+| `execute` | der Ausdruck (einer in einem anderen, wenn λORM zuerst eine andere Quelle auflöst) | `expression`, `stage`, `view`, `rows` |
+| `compile` | die Kompilierung, oder die kompilierte Abfrage aus dem Cache | `cacheHit`, `entity`, `action` |
+| `connection` | eine Verbindung des Pools (ihre Zeit ist die Wartezeit) | `source`, `parallel` |
+| `sentence` | eine Anweisung an eine Quelle (mit ihren Includes darin) | `entity`, `action`, `source`, `dialect`, `sentence`, `parameters`, `rows` |
+| `includes` | die Includes der Zeilen einer Ebene | `includes`, `parents`, `mode` (`spread`, `parallel`, `sequential`) |
+| `transaction` | eine Transaktion | `result` |
+| `cursor`, `fetch` | der Cursor eines Lesevorgangs im Streaming und jeder Batch | `cursor`, `size`, `rows` |
+
+Von einer langen Liste von `parameters` behält der Trace die ersten 20 Werte und wie viele mehr; von einem Text die
+ersten 200 Zeichen. Ein Lesevorgang im [Streaming](#in-batches-executestream) liefert den Trace live, während er
+geschieht: über REST als Zeilen `{"@trace": event}` zwischen den Zeilen, über WebSocket als Benachrichtigungen
+`query.trace` (`{ id, event }`). Ein Ereignis ist der Start eines Spans (`"event": "start"` und der Span) oder sein Ende
+(`"event": "end"`, seine `id`, `durationMs`, die am Ende bekannten Attribute und sein `error`):
+
+```text
+{"@trace":{"event":"start","id":1,"name":"execute","startMs":0,"attributes":{…}}}
+{"@trace":{"event":"start","id":4,"parent":1,"name":"sentence","startMs":0.8,"attributes":{…}}}
+{"id":10248,…}
+{"@trace":{"event":"end","id":4,"durationMs":2.9,"attributes":{"rows":1}}}
+```
+
 ## Verwendung {#usage}
 
 Dieselbe Abfrage, mit dem Mindestpreis als Variable (`minPrice`), auf drei Arten ausgeführt.

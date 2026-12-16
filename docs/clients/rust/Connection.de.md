@@ -21,8 +21,8 @@ Das Schema der URL wählt den Transport:
 | `http://host:8080/northwind`, `https://…` | REST (`transports.http`) | `Transport::Http` (`http`) |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 über WebSocket (`transports.webSocket`), mit Benachrichtigungen | `Transport::WebSocket` (`ws`) |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`transports.mcpHttp`) | `Transport::McpHttp` (`mcp+http`) |
-| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, das alte: noch nicht verfügbar | `Transport::McpSse` (`mcp+sse`) |
-| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP über WebSocket, nicht standardisiert: noch nicht verfügbar | `Transport::McpWebSocket` (`mcp+ws`) |
+| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, das alte | `Transport::McpSse` (`mcp+sse`) |
+| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP über WebSocket, nicht standardisiert | `Transport::McpWebSocket` (`mcp+ws`) |
 
 `transport.as_str()` (und `Display`) liefern den Namen in Klammern, wie die anderen Clients ihn schreiben.
 
@@ -35,10 +35,10 @@ Das Schema der URL wählt den Transport:
 - `Client::connect("", …)` nimmt die URL aus `DATA_GATEWAY_URL`.
 
 Wie man wählt: **REST** ist der Standard, zustandslos und leicht hinter einen Load Balancer zu stellen; **WebSocket**
-hält eine Verbindung für viele kleine Anfragen (und ist der für Benachrichtigungen vorgesehene, die noch nicht
-verfügbar sind); **MCP** ist das Protokoll der KI-Agenten: Der Client spricht es auch, sodass ein Programm dieselben
-Tools aufrufen kann, die ein Agent sieht. Jede Operation dieses Abschnitts funktioniert auf allen dreien gleich, außer
-wo eine Seite etwas anderes sagt ([Transporte](../../data-gateway/Transports.md)).
+hält eine Verbindung für viele kleine Anfragen (und ist der für Benachrichtigungen vorgesehene); **MCP** ist das
+Protokoll der KI-Agenten: Der Client spricht es auch, sodass ein Programm dieselben Tools aufrufen kann, die ein Agent
+sieht. Jede Operation dieses Abschnitts funktioniert auf allen dreien gleich, außer wo eine Seite etwas anderes sagt
+([Transporte](../../data-gateway/Transports.md)).
 
 ## Authentifizierung {#authentication}
 

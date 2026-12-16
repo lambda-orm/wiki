@@ -28,11 +28,11 @@ Desde el IDE 1.14.0 la barra de un diagrama guardado está hecha de íconos, cad
 
 | Ícono | Qué hace |
 | --- | --- |
-| **Guardar** (Ctrl+S) | conserva el diagrama; a su lado, **guardado** cuando no tiene cambios |
+| **Guardar** (Ctrl+S), **Guardar como…**, **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) | conservan el diagrama (a su lado, **guardado** cuando no tiene cambios), o una copia como otro diagrama (su nombre y carpeta); deshacen y rehacen sus cambios: cajas movidas, agregadas o quitadas, sus opciones. Los mismos íconos que en una [consulta](Queries.md#the-toolbar) |
 | **Entidades…** | las entidades del diagrama, para marcar o desmarcar, como al crearlo |
 | **Buscar una entidad** | la caja que va a una entidad (no es un ícono) |
 | **Filtrar** | un formulario con **Filtrar entidades** y **Filtrar propiedades**, aplicado con su **Aplicar**; el ícono queda marcado mientras hay un filtro aplicado |
-| **Opciones** | **mostrar** (todas las propiedades, claves, clave primaria, o solo el nombre de la tabla) y **nombres de relaciones** |
+| **Opciones** | **mostrar** (todas las propiedades, claves, clave primaria, o solo el nombre de la tabla), **nombres de relaciones** y **mostrar descripciones** |
 | **seleccionar** / **mover** | lo que hace arrastrar el fondo |
 | **alejar** / **acercar** | el zoom; **ajustar** lo muestra entero |
 | **outline** | el dibujo entero en pequeño a la derecha |
@@ -67,8 +67,9 @@ Un filtro que no encuentra ninguna entidad lo dice (`ninguna entidad con ese nom
 cambia el filtro o vacíalo.
 
 **Guardar** (Ctrl+S) conserva las entidades, el lugar de cada caja y línea, lo que muestra, los nombres de las
-relaciones y los campos elegidos de cada caja (después de **Acomodar**, los lugares que dejó); **guardado** dice que no
-tiene cambios. Un diagrama todavía sin guardar queda en su pestaña después de una recarga.
+relaciones, los campos elegidos de cada caja y **mostrar descripciones** (después de **Acomodar**, los lugares que
+dejó); **guardado** dice que no tiene cambios. **Guardar como…** lo conserva como otro diagrama, con su nombre y su
+carpeta. Un diagrama todavía sin guardar queda en su pestaña después de una recarga.
 
 ### Los campos de una caja {#the-fields-of-a-box}
 
@@ -76,6 +77,14 @@ Desde el IDE 1.14.0 una caja seleccionada (una) en un diagrama guardado abre un 
 (los que muestra su caja): una casilla por campo, con el ícono de su tipo, y **todos / ninguno**. Un campo desmarcado
 sale de la caja; **Guardar** conserva esa elección con el diagrama, por entidad. Un diagrama guardado antes muestra
 todos los campos. × cierra el panel (igual que no seleccionar nada).
+
+Debajo de sus campos, **Relaciones** lista las relaciones de la entidad (`customer → Customers`, `details →
+OrderDetails[]`), cada una marcada cuando la entidad a la que va está en el diagrama: marcarla agrega esa entidad,
+desmarcarla la saca.
+
+**Mostrar descripciones** (en **Opciones**, desmarcada al principio, guardada con el diagrama) muestra las
+descripciones del dominio: de la entidad, sus propiedades y sus relaciones en ese panel, y al pasar el puntero sobre las
+cajas, sus filas y las líneas.
 
 ![Los campos de una caja](images/ide-diagram-fields.png)
 

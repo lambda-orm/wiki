@@ -1,6 +1,6 @@
 # Features
 
-An overview of what the Data Gateway does today (gateway 9.7.0), with links to the pages that describe each feature.
+An overview of what the Data Gateway does today (gateway 9.15.0), with links to the pages that describe each feature.
 The Data Gateway and λORM, its engine, are written in Rust: one binary in a Docker image. What is not available yet is
 at the [end](#not-yet).
 
@@ -11,9 +11,13 @@ at the [end](#not-yet).
   [in streaming as NDJSON](data-gateway/Rest.md#streaming).
 - [WebSocket](data-gateway/WebSocket.md): JSON-RPC 2.0, the same methods, `query.stream` with cancellation, and the
   notifications of the gateway (`schema.statusChanged`, `workspace.changed`).
-- [MCP](data-gateway/Mcp.md) for AI agents (Streamable HTTP): every operation of a schema is a tool, with the domain in
-  their descriptions; the [administration](data-gateway/Admin.md) has an MCP of its own, whose tools that write are
-  off by default.
+- [Subscriptions](data-gateway/Changes.md#subscriptions) to the changes of the data, over WebSocket and SSE: the keys
+  written in an entity, or the new result of a query when it changes, only what the role of who subscribed sees.
+- [MCP](data-gateway/Mcp.md) for AI agents (Streamable HTTP, the older HTTP+SSE, and over WebSocket): every operation
+  of a schema is a tool, with the domain in their descriptions; the [administration](data-gateway/Admin.md) has an MCP
+  of its own, whose tools that write are off by default.
+- [Files of properties](data-gateway/Rest.md#files): URLs signed for S3 (AWS, MinIO, R2…) and Azure Blob, to upload and
+  read a file straight from the storage.
 - [Several schemas per instance](data-gateway/Configuration.md), each at its own route, with its own variables and
   connections; a single schema can be at the root.
 - Each [transport](data-gateway/Transports.md) on its own port, which can come from a variable: a transport without a
@@ -27,6 +31,10 @@ at the [end](#not-yet).
 - [Users and their roles](data-gateway/Security.md#roles): in each schema, a role of a view of λORM (entities,
   properties, rows); the gateway adds its [actions](data-gateway/Security.md#permissions) (`script`, `transaction`,
   `call`, `stage.export`, `stage.import`, `ddl`, the sections of the schema).
+- [The keys of the context a client chooses](data-gateway/Security.md#context) (`options.context`), checked by a query of
+  the schema.
+- [Users and roles](data-gateway/Admin.md#roles) managed from the administration, over those of the configuration, with
+  every change recorded (who, when, before, after, why).
 - [Sessions](data-gateway/Transports.md#sessions) of `management` kept in the state of the gateway (SQLite by default,
   or a database shared by its replicas), so they survive a restart.
 - Errors of the databases with a `category` that is the same on every engine (`unique`, `foreign_key`, `not_null`,
@@ -42,6 +50,12 @@ at the [end](#not-yet).
 - The code of a domain for the clients: Node, Java (also with the annotations of JPA), Kotlin, C#, Python, Go and Rust
   (`dgw build -l <language>`).
 - The connections of the sources tested before they are saved, and the structure of the databases as λORM reads it.
+- The [history of a schema](data-gateway/Admin.md#history): every change of the administration, with who, before, after
+  and its JSON Patch.
+- The [projects of the application](data-gateway/Admin.md#projects): their files and their elements (queries, scripts,
+  functions…), a function or a script saved only if its tests pass.
+- The [workbench](data-gateway/Admin.md#workbench) of each workspace (folders, queries, scripts, diagrams, panels), and
+  the state of the IDE of each user, kept by the gateway.
 
 ## Operations
 
@@ -49,6 +63,8 @@ at the [end](#not-yet).
   the client of Oracle inside; the configuration mounted, never baked in.
 - [Health probes](data-gateway/Operations.md) for Kubernetes, and the context of a W3C trace (`traceparent`) continued
   in each request and written in its log lines.
+- [The trace of an execution](data-gateway/Rest.md#trace) (`options.trace`): what λORM did for a query, as a tree of
+  spans with their times (its compilation, the connections, each sentence and its includes).
 - A section of the configuration that it doesn't support yet is warned about when it starts, never silently ignored.
 
 ## Sources
@@ -90,7 +106,9 @@ at the [end](#not-yet).
   geography.
 - [Operators and functions](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
 - [Query metadata](queries/Metadata.md): the parameters, model, constraints and execution plan of a query, without
-  running it.
+  running it; and its whole [metadata](data-gateway/Rest.md#metadata) (the source, mapping and table of each sentence,
+  its clauses as written and as resolved, the filters of the mapping and the view, how each field is read and
+  written), with the action `metadata.read`.
 
 ## Writes and transactions
 
@@ -158,7 +176,7 @@ at the [end](#not-yet).
 
 ## Not available yet {#not-yet}
 
-The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, subscriptions to the
-changes of the data, the Prometheus metrics and exporting the traces, the audit lines of the writes, writes that wait
-for a person, files of properties, the cache of results, rate limits, and `mcpWebSocket`. A queued execution, a subscription,
-an approval or a file is answered with `501` ([Not available yet](data-gateway/Comparison.md#not-yet)).
+The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, the Prometheus metrics and
+exporting the traces, the audit lines of the writes, writes that wait for a person, the cache of results, rate limits,
+stateful MCP and the replicas together (Valkey). A queued execution or an approval is answered with `501`
+([Not available yet](data-gateway/Comparison.md#not-yet)).

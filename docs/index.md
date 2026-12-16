@@ -273,7 +273,8 @@ transports:
   `stage.import`, `ddl`…).
 - Every port comes from the configuration (or a variable): a transport without a port is not exposed.
 - Health probes for Kubernetes, and the context of a W3C trace continued in each request
-  ([Operations](data-gateway/Operations.md)).
+  ([Operations](data-gateway/Operations.md)); the [trace of an execution](data-gateway/Rest.md#trace) shows what λORM
+  did for a query, span by span.
 
 ## The ecosystem
 

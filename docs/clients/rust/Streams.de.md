@@ -43,10 +43,6 @@ des Gateways, [Dateien von Eigenschaften](../../data-gateway/Configuration.md#fi
 URLs, und die Bytes gehen zwischen Programm und Speicher, nie über das Gateway. REST und WebSocket (über MCP
 `Unsupported`).
 
-!!! note
-    Die Dateien sind im Gateway noch nicht verfügbar: Diese Methoden antworten mit 501 (`ErrorCode::Internal`,
-    Status 501).
-
 | Methode | Liefert |
 | --- | --- |
 | `files().list()` | `Vec<FileProperty { entity, property, storage, max_bytes, types }>`: die Eigenschaften mit Dateien, die die Anmeldedaten sehen |
@@ -70,10 +66,6 @@ let link = gw.files().url("Products", "photo", &up.key).await?;
 ```
 
 ## Benachrichtigungen und Abonnements {#on}
-
-!!! note
-    Die Abonnements auf Datenänderungen und die Benachrichtigungen sind im Gateway noch nicht verfügbar: Es antwortet
-    mit 501 ([Änderungen](../../data-gateway/Changes.md)). Die API des Clients ist schon da, über WebSocket.
 
 Sie brauchen eine `ws://`- oder `wss://`-Verbindung; auf jedem anderen Transport schlagen sie mit
 `ErrorCode::Unsupported` fehl.

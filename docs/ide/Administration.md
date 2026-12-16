@@ -135,7 +135,7 @@ the element meanwhile, the form says who and shows what it has now.
 | Form | Fields |
 | --- | --- |
 | **Entity** | extends, abstract, view, primaryKey, uniqueKey; then the tabs **Properties** (name, type, length, required, autoIncrement, default, enum, expressions), **Relations** (name, type, from, entity, to, target, weak), **Indexes** (name, fields) and **Constraints** (message, condition), each with how many it has |
-| **Enum** | its values (name, value) |
+| **Enum** | two tabs: **Config** (first), its YAML with its description, and **List (n)**, its description (a field as wide as the form) and then its values (name, value, description) |
 | **Source** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs, Http, Grpc), mapping, connection: a form by dialect, a variable (`${NORTHWIND_DB}`) or its JSON, and **Test** ([Sources](Sources.md#the-connection)) |
 | **Mapping** | extends (one mapping, or several separated by commas); the name of each entity in the database |
 | **Stage** | its sources in order, each with a condition: the first whose condition is true takes the sentence; a last one without condition takes the rest |

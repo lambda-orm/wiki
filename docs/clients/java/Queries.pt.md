@@ -47,7 +47,7 @@ propriedade ausente seja null (o Jackson faz isso por padrão), ou peça-as com 
 | --- | --- |
 | `.stage(stage)` | o stage onde a consulta roda (por padrão o da conexão) |
 | `.view(view)` | a view do schema que a consulta vê: um `view.role` da credencial ([Conexão](Connection.md#stage-view)) |
-| `.context(map)` | as chaves do contexto que o schema deixa um cliente escolher ([O contexto](../../data-gateway/Security.md#context)); o gateway ainda não as aceita |
+| `.context(map)` | as chaves do contexto que o schema deixa um cliente escolher ([O contexto](../../data-gateway/Security.md#context)) (gateway ≥ 9.8) |
 | `.chunkSize(n)` | as linhas de cada sentença de um include |
 | `.maxRows(n)` | uma consulta entre fontes: as linhas que pode trazer para ordenar ou agrupar em memória ([Entre fontes](../../queries/CrossSource.md)) |
 | `.tryAllCan(true)` | uma escrita testa todas as restrições e responde todas as que falham, não só a primeira |
@@ -206,7 +206,7 @@ System.out.println(me.name() + " " + me.permissions() + " " + me.other().get("vi
 
 ## Ainda não disponível {#not-yet}
 
-O cliente tem estas operações, mas o gateway (9.x) responde `501` a elas (uma `GatewayException` com `status()` 501):
+O cliente tem estas operações, mas o gateway responde `501` a elas (uma `GatewayException` com `status()` 501):
 
 - `executeQueued(query, topic, data, chunk, options)`: uma consulta enfileirada para rodar em segundo plano.
 - `approval(id)` e `GatewayClient.isApprovalPending(result)`: uma escrita que espera uma pessoa aprová-la.

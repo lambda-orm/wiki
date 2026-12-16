@@ -39,8 +39,9 @@ Namen. Was gespeichert wird: der Modus, die Abfrage oder das Skript, die Daten, 
 - Eine gespeicherte Abfrage, deren Schema in ihrem Tab geändert wird, wird als neue gespeichert.
 - Eine gespeicherte Abfrage zu öffnen, die schon offen ist, wechselt zu ihrem Tab.
 
-Ein Diagramm wird mit **Speichern** in seiner Leiste gespeichert ([Diagramme](Diagrams.md)); ein Diagramm eines Stage
-fragt beim ersten Mal nach seinem Namen, seiner Beschreibung und seinem Ordner und hat auch **Speichern unter…**.
+Ein Diagramm wird mit **Speichern** in seiner Leiste gespeichert, und **Speichern unter…** bewahrt eine Kopie als
+anderes Diagramm auf ([Diagramme](Diagrams.md#in-a-diagram)); ein Diagramm eines Stage fragt beim ersten Mal nach
+seinem Namen, seiner Beschreibung und seinem Ordner und hat auch **Speichern unter…**.
 
 ## Bearbeiten, verschieben, löschen {#editing-moving-deleting}
 
@@ -56,6 +57,9 @@ wenn der Mauszeiger über dem Element ist.
 | --- | --- | --- |
 | `workbench.write` | den Ordner `workbench/` des Workspace des Schemas, im Gateway: eine Datei pro Element (`sales/German orders.query.yaml`, `model.diagram.yaml`) | allen, die dieses Schema nutzen, aus jedem Browser oder der Desktop-App |
 | kein `workbench.write` | **diesen Browser**, in seinen Speicher, getrennt nach Gateway und Zugangsdaten | nur diesem Browser auf diesem Gerät, mit diesen Zugangsdaten |
+
+Das Speichern im Workspace braucht data-gateway ≥ 9.12: Die Abfragen, Skripte, Diagramme und Panels von
+`workbench/` werden dort gelesen und gespeichert.
 
 Im Workspace wird erkannt, wenn zwei Personen dasselbe Element gleichzeitig speichern: Der zweiten wird gesagt, dass
 jemand anderes es inzwischen geändert hat, und das Element wird neu gelesen. Was jemand anderes speichert, erscheint

@@ -46,9 +46,8 @@ Das Schema der URL wählt den Transport; der Pfad ist die Route des Schemas.
 - **Keine Anmeldedaten in der URL**: `user:password@`, `?apiKey=`, `?token=` (und `key`, `password`, `secret`…) sind
   ein Fehler `INVALID`, der sagt, wohin sie gehören. Die Anmeldedaten gehören in die Optionen oder in die Umgebung.
 
-Das Gateway (9.x) bedient `http`, `webSocket` und `mcpHttp` (Streamable HTTP); das alte SSE von MCP und
-`mcpWebSocket` sind noch nicht verfügbar. Die Ports sind die
-seiner Konfiguration ([Transporte](../../data-gateway/Transports.md)).
+Das Gateway bedient `http`, `webSocket`, `mcpHttp` (Streamable HTTP, und mit `legacySse` das alte SSE von MCP) und
+`mcpWebSocket`; das alte SSE und `mcpWebSocket` seit 9.8. Die Ports sind die seiner Konfiguration ([Transporte](../../data-gateway/Transports.md)).
 
 ### Welcher Transport {#which-transport}
 
@@ -60,7 +59,7 @@ Was sich ändert:
 | Wann | der Standard: eine Anfrage pro Operation, jeder Proxy, jede Replika | eine Verbindung für alles; Benachrichtigungen | die Tools des Schemas, wie ein Agent sie sieht |
 | `connect` | öffnet nichts: die erste Operation ist die erste Anfrage | öffnet den Socket (ein Handshake mit den Headern) | öffnet die MCP-Sitzung (`initialize`) |
 | `stream` | ja (NDJSON) | ja (`query.stream`) | `UNSUPPORTED` |
-| `on`, `subscribe` | `UNSUPPORTED` | noch nicht verfügbar (`501`) | `UNSUPPORTED` |
+| `on`, `subscribe` | `UNSUPPORTED` | ja | `UNSUPPORTED` |
 | `general().schemas()`, `files()` | ja | ja | `UNSUPPORTED` |
 | `whoami`, `queries`, `schema().typings()` | ja | Gateway ≥ 9.6 | Gateway ≥ 9.6 (`queries` listet die Tools `query_<name>`) |
 | Eine bei `mcp.maxRows` abgeschnittene Liste | — | — | der Fehler `TRUNCATED`, oder ihre Zeilen mit `truncatedRows()` |
@@ -129,7 +128,7 @@ die erste Rolle nach Namen und den ersten Stage dieser Rolle. Um andere zu verla
 - **Die View** (eine `view.role` des Schemas): `new QueryOptions().view("shop.seller")` für eine Abfrage, oder
   `RepositoryOptions.view("shop.seller")` für ein Repository. Eine View, die keine Rolle des Benutzers ist, ändert nichts.
 - **Der Kontext**: `new QueryOptions().context(Map.of("locationId", 7))`, die Schlüssel, die das Schema einen Client
-  wählen lässt ([Der Kontext](../../data-gateway/Security.md#context)); das Gateway nimmt sie noch nicht an.
+  wählen lässt ([Der Kontext](../../data-gateway/Security.md#context)) (Gateway ≥ 9.8).
 
 `gw.whoami()` sagt, welche Rolle und welchen Stage das Gateway gewählt hat und welche die Anmeldedaten wählen dürfen;
 `gw.schema().views()` listet die Views, die sie nutzen können ([Abfragen](Queries.md#gateway)).

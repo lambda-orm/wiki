@@ -1,6 +1,6 @@
 # Funcionalidades {#features}
 
-Uma visão geral do que o Data Gateway faz hoje (gateway 9.7.0), com links para as páginas que descrevem cada
+Uma visão geral do que o Data Gateway faz hoje (gateway 9.15.0), com links para as páginas que descrevem cada
 funcionalidade. O Data Gateway e o λORM, o seu motor, são escritos em Rust: um binário numa imagem Docker. O que ainda
 não está disponível está no [fim](#not-yet).
 
@@ -11,9 +11,13 @@ não está disponível está no [fim](#not-yet).
   [em streaming como NDJSON](data-gateway/Rest.md#streaming).
 - [WebSocket](data-gateway/WebSocket.md): JSON-RPC 2.0, os mesmos métodos, `query.stream` com cancelamento, e as
   notificações do gateway (`schema.statusChanged`, `workspace.changed`).
-- [MCP](data-gateway/Mcp.md) para agentes de IA (Streamable HTTP): cada operação de um esquema é uma ferramenta, com o
-  domínio nas suas descrições; a [administração](data-gateway/Admin.md) tem um MCP próprio, cujas ferramentas que
-  escrevem vêm desligadas.
+- [Assinaturas](data-gateway/Changes.md#subscriptions) das mudanças dos dados, por WebSocket e SSE: as chaves escritas
+  numa entidade, ou o novo resultado de uma consulta quando ele muda, só o que o papel de quem assinou vê.
+- [MCP](data-gateway/Mcp.md) para agentes de IA (Streamable HTTP, o HTTP+SSE mais antigo, e por WebSocket): cada
+  operação de um esquema é uma ferramenta, com o domínio nas suas descrições; a [administração](data-gateway/Admin.md)
+  tem um MCP próprio, cujas ferramentas que escrevem vêm desligadas.
+- [Arquivos de propriedades](data-gateway/Rest.md#files): URLs assinadas para S3 (AWS, MinIO, R2…) e Azure Blob, para
+  enviar e ler um arquivo direto do armazenamento.
 - [Vários esquemas por instância](data-gateway/Configuration.md), cada um na sua própria rota, com as suas próprias
   variáveis e conexões; um esquema único pode ficar na raiz.
 - Cada [transporte](data-gateway/Transports.md) na sua própria porta, que pode vir de uma variável: um transporte sem
@@ -27,6 +31,10 @@ não está disponível está no [fim](#not-yet).
 - [Usuários e seus papéis](data-gateway/Security.md#roles): em cada esquema, um papel de uma view do λORM (entidades,
   propriedades, linhas); o gateway acrescenta as suas [ações](data-gateway/Security.md#permissions) (`script`,
   `transaction`, `call`, `stage.export`, `stage.import`, `ddl`, as seções do esquema).
+- [As chaves do contexto que um cliente escolhe](data-gateway/Security.md#context) (`options.context`), verificadas por
+  uma consulta do esquema.
+- [Usuários e papéis](data-gateway/Admin.md#roles) geridos pela administração, sobre os da configuração, com cada
+  mudança registrada (quem, quando, antes, depois, por quê).
 - [Sessões](data-gateway/Transports.md#sessions) do `management` guardadas no estado do gateway (SQLite por padrão, ou
   um banco compartilhado pelas suas réplicas), por isso sobrevivem a um reinício.
 - Erros dos bancos de dados com uma `category` que é a mesma em todas as engines (`unique`, `foreign_key`, `not_null`,
@@ -42,6 +50,12 @@ não está disponível está no [fim](#not-yet).
 - O código de um domínio para os clientes: Node, Java (também com as anotações de JPA), Kotlin, C#, Python, Go e Rust
   (`dgw build -l <linguagem>`).
 - As conexões das fontes testadas antes de serem salvas, e a estrutura dos bancos de dados como o λORM a lê.
+- O [histórico de um esquema](data-gateway/Admin.md#history): cada mudança da administração, com quem, antes, depois e
+  o seu JSON Patch.
+- Os [projetos da aplicação](data-gateway/Admin.md#projects): os seus arquivos e os seus elementos (consultas, scripts,
+  funções…), uma função ou um script salvo só se os seus testes passam.
+- O [workbench](data-gateway/Admin.md#workbench) de cada workspace (pastas, consultas, scripts, diagramas, painéis), e o
+  estado da IDE de cada usuário, guardados pelo gateway.
 
 ## Operação {#operations}
 
@@ -49,6 +63,8 @@ não está disponível está no [fim](#not-yet).
   cliente do Oracle dentro; a configuração montada, nunca embutida na imagem.
 - [Sondas de saúde](data-gateway/Operations.md) para Kubernetes, e o contexto de um trace W3C (`traceparent`)
   continuado em cada requisição e escrito nas suas linhas de log.
+- [O trace de uma execução](data-gateway/Rest.md#trace) (`options.trace`): o que o λORM fez para uma consulta, como uma
+  árvore de spans com os seus tempos (a sua compilação, as conexões, cada sentença e os seus includes).
 - Uma seção da configuração que ainda não é suportada é avisada na partida, nunca ignorada em silêncio.
 
 ## Fontes {#sources}
@@ -89,7 +105,9 @@ não está disponível está no [fim](#not-yet).
   `l2Distance` e `innerProduct` para busca por similaridade (RAG); `distance`, `within` e `inside` para geografia.
 - [Operadores e funções](queries/operatorsAndFunctions/OperatorsAndFunctions.md).
 - [Metadados de uma consulta](queries/Metadata.md): os parâmetros, o modelo, as restrições e o plano de execução de uma
-  consulta, sem executá-la.
+  consulta, sem executá-la; e os seus [metadados](data-gateway/Rest.md#metadata) completos (a source, o mapping e a
+  tabela de cada sentença, as suas cláusulas como escritas e como resolvidas, os filtros do mapping e da view, como cada
+  campo é lido e escrito), com a ação `metadata.read`.
 
 ## Escritas e transações {#writes-and-transactions}
 
@@ -159,7 +177,7 @@ não está disponível está no [fim](#not-yet).
 
 ## Ainda não disponível {#not-yet}
 
-O gateway ainda não faz isto: execuções em fila (Kafka) e a entrega do outbox, assinaturas das mudanças dos dados, as
-métricas do Prometheus e a exportação dos traces, as linhas de auditoria das escritas, escritas que esperam por uma
-pessoa, arquivos de propriedades, o cache de resultados, os limites de taxa, e o `mcpWebSocket`. Uma execução em fila, uma
-assinatura, uma aprovação ou um arquivo são respondidos com `501` ([Ainda não disponível](data-gateway/Comparison.md#not-yet)).
+O gateway ainda não faz isto: execuções em fila (Kafka) e a entrega do outbox, as métricas do Prometheus e a exportação
+dos traces, as linhas de auditoria das escritas, escritas que esperam por uma pessoa, o cache de resultados, os limites
+de taxa, o MCP com estado e as réplicas juntas (Valkey). Uma execução em fila ou uma aprovação são respondidas com `501`
+([Ainda não disponível](data-gateway/Comparison.md#not-yet)).

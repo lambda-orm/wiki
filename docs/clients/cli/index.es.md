@@ -253,6 +253,6 @@ consultas tipadas) para los clientes de Node.js, Java, Kotlin, C#, Python, Go y 
 ## Todavía no disponible {#not-yet}
 
 Algunos comandos de dgw todavía no están disponibles en el Data Gateway, que los responde con 501: `queued` (la cola),
-`approval` y el `--wait` de una aprobación, `subscribe` (las suscripciones a cambios de datos), `files`, y `listen` de
-`queue.completed` / `queue.failed` (`listen schema.statusChanged` funciona por WebSocket). Los detalles:
-[Comandos de datos](Data.md#not-yet).
+`approval` y el `--wait` de una aprobación, y `listen` de `queue.completed` / `queue.failed`. Los detalles:
+[Comandos de datos](Data.md#not-yet). `subscribe`, `listen schema.statusChanged` ([por WebSocket](Data.md#subscribe))
+y [`files`](Data.md#files) funcionan.

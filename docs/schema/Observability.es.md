@@ -4,6 +4,9 @@ Logs, métricas y trazas con OpenTelemetry, configurados por `infrastructure.obs
 λORM en producción: qué consultas se ejecutan, cuánto tardan, cuántas filas traen, y quién cambió el esquema de una base
 de datos y cómo. Sin esa sección λORM se comporta como antes: logs en texto en la consola, sin métricas ni trazas.
 
+Para ver lo que λORM hizo para una consulta, sin un colector, pida su [trace](../queries/Select.md#the-trace-of-an-execution)
+(`options.trace`).
+
 ```yaml
 infrastructure:
   observability:

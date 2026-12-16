@@ -21,8 +21,8 @@ El esquema de la URL elige el transporte:
 | `http://host:8080/northwind`, `https://…` | REST (`transports.http`) | `gateway.TransportHTTP` (`http`) |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket (`transports.webSocket`), con notificaciones | `gateway.TransportWebSocket` (`ws`) |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`transports.mcpHttp`) | `gateway.TransportMCPHTTP` (`mcp+http`) |
-| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, el antiguo: todavía no disponible | `gateway.TransportMCPSSE` (`mcp+sse`) |
-| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, no estándar: todavía no disponible | `gateway.TransportMCPWebSocket` (`mcp+ws`) |
+| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, el antiguo | `gateway.TransportMCPSSE` (`mcp+sse`) |
+| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, no estándar | `gateway.TransportMCPWebSocket` (`mcp+ws`) |
 
 - El **path** es la ruta del esquema (`iot/v1`, después del `basePath` del gateway si tiene uno). Una URL sin esquema
   (`http://localhost:8080`) es una conexión a la raíz del gateway: `General.Schemas` lista sus esquemas.
@@ -32,7 +32,7 @@ El esquema de la URL elige el transporte:
 - `Connect(ctx, "")` toma la URL de `DATA_GATEWAY_URL`.
 
 Cómo elegir: **REST** es el predeterminado, sin estado y fácil de poner detrás de un balanceador; **WebSocket** mantiene
-una conexión para muchas peticiones pequeñas (y es el previsto para las notificaciones, todavía no disponibles); **MCP** es el
+una conexión para muchas peticiones pequeñas (y es el previsto para las notificaciones); **MCP** es el
 protocolo de los agentes de IA: el cliente también lo habla, así que un programa puede llamar a las mismas herramientas
 que ve un agente. Cada operación de esta sección funciona igual en los tres, salvo donde una página diga otra cosa
 ([Transportes](../../data-gateway/Transports.md)).

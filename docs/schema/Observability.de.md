@@ -5,6 +5,9 @@ zu sehen, was λORM in der Produktion tut: welche Abfragen ausgeführt werden, w
 liefern und wer das Schema einer Datenbank wie geändert hat. Ohne diesen Abschnitt verhält sich λORM wie zuvor: Logs
 als Text auf der Konsole, keine Metriken, keine Traces.
 
+Um zu sehen, was λORM für eine einzelne Abfrage getan hat, ohne einen Collector, fordern Sie ihren
+[Trace](../queries/Select.md#the-trace-of-an-execution) an (`options.trace`).
+
 ```yaml
 infrastructure:
   observability:

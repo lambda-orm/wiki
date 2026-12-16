@@ -12,12 +12,12 @@ with **Query** of an [entity](Entities.md), from a saved query, from **query of 
 
 | Control | What it does |
 | --- | --- |
+| **Save** (Ctrl+S), **Save as…**, **Undo** (Ctrl+Z), **Redo** (Ctrl+Y) | icons at the start of the bar, with their tooltips, the same as in a [diagram](Diagrams.md#in-a-diagram): keep the query in the [workbench](Projects.md) (**saved** says it has no changes), or a copy with another name; undo and redo the changes of the editor |
 | **schema** | the schema the query runs on (only those that are ready; `/` is the one at the root) |
 | **query** / **script** | the mode: a query, or a [script](../data-gateway/Rest.md#script), several queries in one transaction (it runs where the schema has scripts enabled). Each mode keeps its own text |
 | copy | copies the query (or the script) |
 | format | puts each clause of the query on its own line ([below](#format)) |
 | **wizard** | opens the [query wizard](QueryWizard.md) on this query |
-| **Save** (Ctrl+S) / **Save as…** | keeps the query in the [workbench](Projects.md); **saved** says it has no changes |
 
 ## The editor
 
@@ -55,18 +55,20 @@ Orders
 	.page(1, 10)
 ```
 
-## data, options and execute {#the-tabs}
+## The tabs of the query {#the-tabs}
 
-Under the query, four tabs in a panel: **data**, **options**, **execute** (the one it opens on) and, since the IDE
-1.12.0, **history** ([below](#history)). The panel folds to its tabs (▾) and its height is dragged (or set with the
-arrow keys); the browser remembers both. A • on data or options says it has something.
+Under the query, the tabs of a panel: **data**, **options**, **execute** (the one it opens on), **plan**
+([below](#plan)), **trace** when the check **trace** of execute is on ([below](#trace)), and **history**
+([below](#history)). **plan** and **trace** are only in query mode. The panel folds to its tabs (▾) and its height is
+dragged (or set with the arrow keys); the browser remembers both. A • on data or options says it has something.
 
 ## Data
 
 The values of the parameters of the query, as a JSON object: in `Orders.filter(p => p.customerId == customer)`,
 `customer` is a parameter, and **data** gives it, `{ "customer": "ALFKI" }`. It is folded while it is empty, with its
 text on one line; it opens when something fills it. The **parameters** action fills it with the parameters of the
-query, each with a value of its type (`0`, `""`, today…), keeping those already there.
+query, each with a value of its type (`0`, `""`, today…), keeping those already there. It is a button of the tab
+(query mode) and needs only `read`.
 
 ## Options
 
@@ -92,32 +94,68 @@ per message.
 
 ## Execute {#execute}
 
-Since the IDE 1.10.0 the tab **execute** (it was **result**) has the actions of the query in one bar:
-**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. Left of the line, what executes
-the query; right of it, the views of the tab, each one what λORM says of the query when it is chosen.
+The tab **execute** has what executes the query in one bar, and under it the [result](#the-result) of the last run:
 
 ![The tab Execute](images/ide-query-execute.png)
 
-| Button | What it does | Needs |
+| Control | What it does | Needs |
 | --- | --- | --- |
-| **run** (Ctrl+Enter) | runs the query and shows its rows in **result** (it was **execute**) | `read`, or `write` for a query that writes |
-| **save to file…** | runs the query into one or several JSON Lines files ([below](#save-to-file)); a query, not a script | as **run** |
+| **run** (Ctrl+Enter) | runs the query and shows its rows under the bar | `read`, or `write` for a query that writes |
 | **execute queued** | sends it to the queue of **topic**, to run later (not available yet: the gateway answers 501) | `queue` |
+| **save to file…** | runs the query into one or several JSON Lines files ([below](#save-to-file)); a query, not a script | as **run** |
+| **trace** | a check, off by default: **run** asks for the trace of the query too, and the tab **trace** appears ([below](#trace)) | as **run**; data-gateway ≥ 9.15 |
 | **execute script** | runs the script (script mode; the only one there) | `script`, and scripts enabled in the schema |
-| **result** | the rows of the last run again, without running it | |
-| **plan** | the sentences it would run on each source, without running them | `read` |
-| **metadata** | what the query reads and gives: its fields, types and parameters | `read` |
-| **model** | the shape of its result | `read` |
-| **parameters** | the parameters λORM says it asks for; it also completes **data** with them (without leaving this tab) | `read` |
-| **constraints** | the constraints it checks | `read` |
 
-A button the credential can't use is disabled, and its tooltip says why (`"reader" has no queue permission`).
-**plan**, **metadata**, **model**, **parameters** and **constraints** read only the text of the query: they send no
-data and no options. Choosing one of them doesn't lose the rows of the run: **result** shows them again.
+A button the credential can't use is disabled, and its tooltip says why (`"reader" has no queue permission`). What
+λORM does with the query without running it is in the tab [plan](#plan).
+
+## Plan {#plan}
+
+**plan** is a tab of the query, between **execute** and **history** (query mode only). Opened, it asks the gateway for
+the plan of the query as it is, with its options; it asks again when the query or its options change, half a second
+after you stop typing (not at every key). It sends no data and runs nothing. It needs `read`.
+
+It has two sub-tabs (the browser remembers the one chosen):
+
+- **Diagram**: what λORM does with the query, in swimlanes, left to right:
+
+    | Lane | What it has |
+    | --- | --- |
+    | **domain** | a table by sentence (the root and each include, joined to its parent by its relation), as the [wizard](QueryWizard.md) draws a query: the properties of its map as rows, with their expressions and what is done to them beyond the query (`readExp`, a mask of the view, `writeExp`, `default`); below them its filter (and the filters the view adds, named by their origin), sort and page |
+    | **mapping** | the table of its mapping, each property joined by a line to its column; the filters the mapping adds, by their origin |
+    | **dialect** | the sentence that runs: the SQL broken at its clauses, or the pipeline of MongoDB as JSON |
+    | **source** | the source it runs on |
+    | **in memory** | what λORM does after the sentences, in memory |
+
+    A table, a row or a section chosen shows its detail on the right; a property and its column are lit together. The
+    wheel zooms, dragging moves it, **zoom out**, **zoom in** and **fit** are in its bar.
+
+- **YAML**: the same, as YAML, with **copy** and **download**.
+
+The mappings, the expressions of each field and the filters and masks of the view are the whole metadata of the query:
+they need `metadata.read` (data-gateway ≥ 9.11). Without it, or with an older gateway, the plan shows only its
+sentences and sources, and a line above says why (`"reader" has no metadata.read: only the plan is shown…`). A query
+with an error shows it, as the [result](#the-result) does, with **use …** when the gateway suggests a name.
+
+## Trace {#trace}
+
+The check **trace** of **execute** (off by default) makes **run** ask for the trace of the query (`options.trace`;
+data-gateway ≥ 9.15): what λORM did for it, as spans with their times. Checked, a tab **trace** appears between
+**plan** and **history**; unchecked, nothing changes. A gateway that gives no trace says so (`This gateway gave no
+trace (it needs a data-gateway in Rust ≥ 9.15).`).
+
+| Part | What it has |
+| --- | --- |
+| the bar | **total** (the time of the whole), how many **sentences** and **connections**, the **errors** when there are; **expand all**, **collapse all** and **copy** (the spans as JSON) |
+| the tree | a row per span: `execute` (the root), `compile`, `connection` (the wait for a connection of a pool), `sentence` (each one sent to a source, with its includes), `includes`, `transaction`, `cursor` and `fetch` (a read in streaming); each with what it says (entity, source, rows…), its time as a bar on the time of the whole, and its duration. ▾ / ▸ fold a span with children |
+| the detail | a span chosen: its start and duration, its error, its expression or its sentence, its parameters (of a long list, the first 20 and how many more) and its other attributes |
+
+It is live: while a read in streaming runs, the spans come as they happen (`tracing…`), and those that have not ended
+grow. The trace is `options.trace` of [execute](../data-gateway/Rest.md#trace); it changes nothing in the result.
 
 ## The result {#the-result}
 
-What **result** (or a view) shows: the status, the operation, its time (in ms, s or min; with a read in streaming, also
+What **execute** shows under its bar: the status, the operation, its time (in ms, s or min; with a read in streaming, also
 the time until the first rows, `first rows 120 ms`), the rows and the size; then four views:
 
 | View | Shows |
@@ -206,7 +244,7 @@ The result and the [history](#history) show the file with a button that copies i
 
 ## History {#history}
 
-**history (N)** is a tab next to **execute** (it was a list under the result). It has every
+**history (N)** is the last tab of the panel. It has every
 execution of the schema, the last 100, newest first, failed ones too:
 
 | Column | What it has |

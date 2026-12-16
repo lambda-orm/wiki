@@ -97,7 +97,7 @@ northwind  http://data-gateway:9090
 
 Um clique no nome de um nó com página a abre; sua seta o expande. Um esquema já não tem um nó **Segurança** próprio:
 seus papéis estão em **Papéis por schema**, e seus papéis do λORM nas suas views
-([Administração](Administration.md#views-and-roles)). Tudo sob **Usuários** e **Segurança** precisa de `roles`; uma
+([Administração](Administration.md#views-and-roles)). Tudo sob **Usuários** e **Segurança** precisa de `roles` (e data-gateway ≥ 9.14); uma
 mudança vale na hora, e ninguém dá um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado
 aqui fica no seu estado e prevalece sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas
 alterações**: quem mudou o quê e quando. Ver [Segurança](../data-gateway/Security.md).
@@ -135,7 +135,9 @@ aqui. Ver [usuários](../data-gateway/Security.md#users).
   suas **Ações** (uma marca cada, o ponteiro sobre uma diz o que permite:
   [as permissões de administração](Administration.md)), **Máximo de linhas**, *Suas escritas esperam que uma pessoa as
   aprove* e **Por quê (opcional)**. O que o papel lê e escreve está no `lambdaORM.yaml` do esquema
-  ([Roles](../schema/Roles.md)), editado na sua view.
+  ([Roles](../schema/Roles.md)), editado na sua view. Entre as ações, `metadata.read` (data-gateway ≥ 9.11) deixa o
+  papel ver a metadata completa de uma consulta no seu [plan](Queries.md#plan): as sources e os mappings que ela toca,
+  as expressões que leem e escrevem cada campo e os filtros e máscaras da sua view.
 - **Permissões**: as ações que existem, **Do gateway (papéis de administração)**, cada uma com o que faz e os **Papéis
   que a têm**, e **De um schema (papéis de um schema)**.
 

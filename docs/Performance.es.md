@@ -210,7 +210,7 @@ Algunos consejos:
 - **Usa `bulkInsert` para las cargas**, no un `insert` por fila.
 - **Indexa lo que filtras.** λORM escribe el filtro tal como es; los índices del esquema (`indexes` de cada entidad)
   los crea `push`.
-- **Mira el plan.** `plan` muestra las sentencias antes de que corran.
+- **Mira el plan.** `plan` muestra las sentencias antes de que corran. El [trace](queries/Select.md#the-trace-of-an-execution) de una ejecución (`options.trace`) muestra cuánto tardó cada una, sus filas y la espera de una conexión.
 - **Prefiere WebSocket para muchas llamadas chicas.** La conexión queda abierta: en el lab de JPA, un `find` de a uno
   cuesta la mitad que por HTTP.
 

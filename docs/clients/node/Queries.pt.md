@@ -185,7 +185,7 @@ const result = await gateway.execute('Products.deleteAll()')
 if (isApprovalPending(result)) console.log((await gateway.approval(result.approval)).status)
 ```
 
-As aprovações ainda não estão disponíveis no gateway (9.7.0): `approval()` responde o status 501.
+As aprovações ainda não estão disponíveis no gateway: `approval()` responde o status 501.
 
 ## O esquema {#schema}
 

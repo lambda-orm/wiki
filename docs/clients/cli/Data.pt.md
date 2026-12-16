@@ -219,21 +219,46 @@ dgw schemas --url http://localhost:8080 -o table
 dgw whoami -o yaml
 ```
 
+## subscribe e listen {#subscribe}
+
+Só por WebSocket (`ws://`, `wss://`): um JSON por linha, até Ctrl-C ou `--count`
+([Mudanças de dados](../../data-gateway/Changes.md)).
+
+| Comando | |
+| --- | --- |
+| `subscribe --entity <e> \| --query <q> \| --name <n> [--count n]` | as escritas de uma entidade (cada uma: sua ação, as chaves que sua view vê, a contagem), ou o resultado de uma consulta, também de uma nomeada (seu resultado agora, e de novo quando muda); a consulta aceita `-d` e `--var` |
+| `listen <event>... [--count n]` | as notificações do gateway: `schema.statusChanged`, cada mudança do estado do schema |
+
+```sh
+dgw subscribe --url ws://localhost:8083/northwind --entity Orders
+dgw subscribe --url ws://localhost:8083/northwind --query 'Products.filter(p => p.stock < 5).map(p => p.name)' --count 2
+dgw listen schema.statusChanged --url ws://localhost:8083/northwind --count 1
+```
+
+## files {#files}
+
+As propriedades que guardam a chave de um arquivo em um storage (S3, Azure Blob): o gateway assina URLs de vida curta,
+e os bytes vão entre o dgw e o storage, nunca através do gateway ([Arquivos](../../data-gateway/Rest.md#files)). REST e
+WebSocket.
+
+| Comando | |
+| --- | --- |
+| `files list` | as propriedades que guardam arquivos que a credencial vê |
+| `files upload <entity> <property> <file> [--type <mime>] [--sign-only]` | envia o arquivo ao storage da propriedade e imprime sua chave, para guardá-la na propriedade com um update; `--sign-only`, só a URL assinada (`key`, `url`, `method`, `headers`) |
+| `files url <entity> <property> <key>` | uma URL assinada para ler o arquivo da chave que uma linha guarda |
+
+```sh
+key=$(dgw files upload Products photo ./chai.png -o raw | head -1)   # raw: primeiro a chave
+dgw x 'Products.update(p => ({ photo: key })).filter(p => p.id == 1)' --var key="$key"
+curl -sf "$(dgw files url Products photo "$key" -o raw | head -1)" -o chai.png
+```
+
 ## Ainda não disponível {#not-yet}
 
-O dgw tem estes comandos, mas o Data Gateway (9.x) ainda não os oferece: responde-os com 501, e o dgw sai com 1.
+O dgw tem estes comandos, mas o Data Gateway ainda não os oferece: responde-os com 501, e o dgw sai com 1.
 
 | Comando | |
 | --- | --- |
 | `queued <query> --topic <topic> [--chunk <rows>]` | enfileira uma consulta em um tópico, para o gateway executá-la em segundo plano |
 | `approval <id> [--wait] [--interval 2s]`, e `--wait` de `execute`, `query`, `script` | o estado de uma escrita que espera uma pessoa aprová-la; `--wait` pergunta até ser decidida |
-| `subscribe --entity <e> \| --query <q> \| --name <n> [--count n]` | as escritas de uma entidade, ou o resultado de uma consulta cada vez que muda, como NDJSON (`ws://`) |
-| `files list`, `files upload <entity> <property> <file> [--type] [--sign-only]`, `files url <entity> <property> <key>` | os arquivos das propriedades guardados em um storage |
 | `listen queue.completed\|queue.failed` | as notificações da fila |
-
-`dgw listen schema.statusChanged` funciona por WebSocket: imprime, como NDJSON, cada mudança do estado do schema, até
-Ctrl-C ou `--count`.
-
-```sh
-dgw listen schema.statusChanged --url ws://localhost:8083/northwind --count 1
-```

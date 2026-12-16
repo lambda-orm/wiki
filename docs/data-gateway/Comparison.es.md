@@ -239,18 +239,19 @@ memoria de un lote. Ver [Rendimiento](../Performance.md).
 
 ## Todavía no disponible {#not-yet}
 
-Lo que el Data Gateway (9.7.0) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
+Lo que el Data Gateway (9.15.0) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
 arrancar, nunca se ignora en silencio.
 
 | Área | Todavía no disponible |
 | --- | --- |
-| Transportes | `mcpWebSocket`, el SSE heredado de MCP y MCP con estado; `subscribe`, las suscripciones a los cambios de los datos (responde 501); `/metrics` (responde un texto vacío) y exportar las trazas (el contexto de una traza se continúa, no se exporta); `trustedProxies`, `rateLimit`, `server.maxStreams` y la compresión |
-| Seguridad | las líneas de auditoría de las escrituras; el vencimiento de las claves (`expiresAt`); la administración de roles y usuarios (`/admin/roles`) |
-| Administración | los formularios de los proyectos de la aplicación; el historial; guardar el workbench; escribir archivos de `data/` y `src/` |
-| Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `files`, `cache`, `cluster`, `observability`, `metrics` |
+| Transportes | MCP con estado (`Mcp-Session-Id`); `/metrics` (responde un texto vacío) y exportar las trazas (el contexto de una traza se continúa, no se exporta); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` y la compresión |
+| Seguridad | las líneas de auditoría de las escrituras; el vencimiento de las claves (`expiresAt`) |
+| Administración | escribir archivos de `data/` y `src/`; `files.zip`; el routing de un stage; mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
+| Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
 
-CQRS con un [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS con Kafka](../usage/CqrsKafka.md) y las
-[suscripciones](Changes.md) todavía no están disponibles: los clientes tienen `subscribe`, y el gateway lo rechaza.
+CQRS con un [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS con Kafka](../usage/CqrsKafka.md) todavía
+no está disponible. Las [suscripciones](Changes.md#subscriptions) funcionan: cada réplica avisa de las escrituras hechas
+a través de ella.
 
 ## Cuándo elegir otra cosa {#choose}
 

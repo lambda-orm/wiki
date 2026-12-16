@@ -47,7 +47,7 @@ property is null (Jackson does it by default), or ask for them with `includeNull
 | --- | --- |
 | `.stage(stage)` | the stage the query runs on (by default the one of the connection) |
 | `.view(view)` | the view of the schema the query sees: a `view.role` of the credential ([Connection](Connection.md#stage-view)) |
-| `.context(map)` | the keys of the context the schema lets a client choose ([The context](../../data-gateway/Security.md#context)); not taken by the gateway yet |
+| `.context(map)` | the keys of the context the schema lets a client choose ([The context](../../data-gateway/Security.md#context)) (gateway ≥ 9.8) |
 | `.chunkSize(n)` | the rows of each sentence of an include |
 | `.maxRows(n)` | a query across sources: the rows it can bring to sort or group in memory ([Cross source](../../queries/CrossSource.md)) |
 | `.tryAllCan(true)` | a write tries every constraint and answers all that fail, not only the first |
@@ -207,7 +207,7 @@ System.out.println(me.name() + " " + me.permissions() + " " + me.other().get("vi
 
 ## Not available yet {#not-yet}
 
-The client has these operations, but the gateway (9.x) answers `501` to them (a `GatewayException` with `status()`
+The client has these operations, but the gateway answers `501` to them (a `GatewayException` with `status()`
 501):
 
 - `executeQueued(query, topic, data, chunk, options)`: a query queued to run in the background.

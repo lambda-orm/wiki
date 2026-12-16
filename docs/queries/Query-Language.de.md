@@ -54,6 +54,19 @@ Das unterscheidet es von anderen ORMs und Abfragesprachen:
 | **Wo sie läuft** | jeder [Dialekt von λORM](../schema/Engines.md#dialects) (relationales SQL, auch in der Cloud, analytisch, eingebettet, CQL, Zeitreihen, Dokumente, Key-Value, Textsuche, REST- und gRPC-APIs), mehrere gleichzeitig | meist eine einzige Familie von Engines |
 | **Wo Sie sie schreiben** | TypeScript-Code, eine Zeichenkette, die CLI, REST, WebSocket, MCP, die IDE: derselbe Text | für jeden Weg eine andere Form |
 
+In einer Arrow-Funktion beginnt ein Pfad mit ihrer Variablen (`p.category.name`); ein Name, der das nicht tut, ist
+eine Variable der Abfrage, deren Wert in den Daten steht. Ein Pfad, der mit einer Eigenschaft oder einer Beziehung
+der Entität beginnt, aber die Variable vergisst, ist ein Fehler, keine Variable, und λORM meldet ihn mit der
+Variablen, die es erwartet:
+
+```typescript
+States.map(p => ({ name: p.name, country: country.name }))
+// SintaxisError: country.name: country is a member of States, not a variable; did you mean p.country.name?
+//   (a name that does not start with the variable of the arrow is a parameter)
+```
+
+Ein Name ohne Punkt (`name`) ist weiterhin eine Variable der Abfrage.
+
 ### Transparent in TypeScript und JavaScript {#transparent-in-typescript-and-javascript}
 
 In einer Anwendung kann eine Abfrage Code sein. `dgw build` erzeugt das Modell der Domäne (`Orders`, `Customers`…,

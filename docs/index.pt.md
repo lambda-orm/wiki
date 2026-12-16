@@ -278,7 +278,8 @@ transports:
   `transaction`, `stage.import`, `ddl`…).
 - Cada porta sai da configuração (ou de uma variável): um transporte sem porta não é exposto.
 - Sondas de saúde para Kubernetes, e o contexto de um trace W3C continuado em cada requisição
-  ([Operação](data-gateway/Operations.md)).
+  ([Operação](data-gateway/Operations.md)); o [trace de uma execução](data-gateway/Rest.md#trace) mostra o que o λORM
+  fez para uma consulta, span por span.
 
 ## O ecossistema {#the-ecosystem}
 

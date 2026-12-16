@@ -109,6 +109,41 @@ be excluded (to hide a relation, don't include the entity it goes to). A hidden 
 no `default` makes every insert in the view fail in the database: give it a `default`. A view that names what doesn't
 exist, a `readExp` that doesn't compile or an invalid `type` is a `SchemaError` when the schema loads.
 
+## Descriptions
+
+Enums and their values, entities, properties and relations have `description` in the domain (see
+[Definition](SchemaDefinition.md#domain)). A view can give its own to an entity, a property (by its name) or a
+relation (`relations: [{ name, description }]` of the entity); what it doesn't say keeps the one of the domain.
+
+```yaml
+domain:
+  entities:
+    - name: Customers
+      description: A company that buys from us
+      properties:
+        - { name: segment, description: retail, wholesale or partner }
+      relations:
+        - { name: orders, from: id, entity: Orders, to: customerId, type: manyToOne, description: Its orders, newest first }
+infrastructure:
+  views:
+    - name: support
+      description: What the support team sees
+      entities:
+        - name: Customers
+          description: A customer that may call the support team
+          properties:
+            - { name: "*" }
+            - { name: segment, description: Decides the queue of its calls }
+          relations:
+            - { name: orders, description: The orders it may ask about }
+```
+
+The domain of a view has them, and so do the typings of the gateway (as JSDoc) and the code of `dgw build`. A
+description changes nothing of a query: a view that only describes reads and writes as the domain, and a property
+with `pii` stays masked. A view itself and a role have `description` too, but a role doesn't describe its
+entities or properties: that is a `SchemaError`, as is the description of a pattern or of a relation that doesn't
+exist.
+
 ## Personal data (PII)
 
 A property of the domain says what kind of personal data it is, and a view masks, hashes or excludes **all of them**

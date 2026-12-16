@@ -23,11 +23,10 @@ O esquema escolhe o transporte:
 | `http://host:8080/northwind`, `https://…` | REST (`Transport.HTTP`) | `transports.http` |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket (`Transport.WEBSOCKET`) | `transports.webSocket` |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`Transport.MCP_HTTP`) | `transports.mcpHttp` |
-| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, o antigo (`Transport.MCP_SSE`) | ainda não servido |
-| `mcp+ws://…`, `mcp+wss://…` | MCP sobre WebSocket, não padrão (`Transport.MCP_WEBSOCKET`) | ainda não servido |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, o antigo (`Transport.MCP_SSE`) | `transports.mcpHttp` (com `legacySse`) |
+| `mcp+ws://…`, `mcp+wss://…` | MCP sobre WebSocket, não padrão (`Transport.MCP_WEBSOCKET`) | `transports.mcpWebSocket` |
 
-O gateway serve REST, WebSocket e MCP Streamable HTTP ([Transportes](../../data-gateway/Transports.md));
-`mcp+sse` e `mcp+ws` ainda não estão disponíveis.
+O gateway serve os cinco ([Transportes](../../data-gateway/Transports.md)); `mcp+sse` e `mcp+ws` desde a 9.8.
 
 - O path é a **rota do schema** (`northwind`, `iot/v1`, depois de um `basePath` se o gateway tiver um). Um gateway
   que serve um schema na sua raiz recebe `http://localhost:8080/`.

@@ -24,9 +24,11 @@ domain:
     - name: string
       extends: string
       abstract: boolean
+      description: string
       values:
         - name: string
           value: any
+          description: string
   entities:
     - name: string
       abstract: boolean
@@ -36,6 +38,7 @@ domain:
       primaryKey: string[]
       uniqueKey: string[]
       required: string[]
+      description: string
       properties:
         - name: string
           type: string | integer | decimal | boolean | dateTime | date | time | json | point | vector
@@ -50,6 +53,7 @@ domain:
           readExp: expression
           readValue: expression
           writeValue: expression
+          description: string
       indexes:
         - name: string
           fields: string[]
@@ -65,6 +69,7 @@ domain:
           composite: boolean
           weak: boolean
           target: string
+          description: string
       constraints:
         - message: string
           condition: expression
@@ -109,10 +114,12 @@ infrastructure:
   views:
     - name: string
       pii: mask | hash | exclude
+      description: string
       entities:
         - name: string
           childs: boolean
           filter: expression
+          description: string
           properties:
             - name: string
               exclude: boolean
@@ -120,9 +127,14 @@ infrastructure:
               default: expression
               type: string
               length: number
+              description: string
+          relations:
+            - name: string
+              description: string
       roles:
         - name: string
           extends: string
+          description: string
           entities:
             - name: string
               read: boolean
@@ -135,7 +147,6 @@ infrastructure:
                   write: boolean
                   readExp: expression
                   writeExp: expression
-              description: string
   paths:
     src: string
     state: string
@@ -181,6 +192,11 @@ infrastructure:
 - Un **enum** se puede usar como tipo de una propiedad.
 - Una **entidad** se define con sus propiedades, relaciones, claves, índices y restricciones.
 
+Los enums y sus valores, las entidades, las propiedades y las relaciones pueden tener una `description`. λORM no la
+usa para ejecutar consultas: se da con el dominio de una vista, en los typings del gateway (como JSDoc, que el editor
+de consultas muestra al pasar el mouse) y en el código que genera `dgw build` (como los comentarios de documentación
+de cada lenguaje).
+
 ### Enum {#enum}
 
 Un enum define un conjunto de valores que luego se puede usar como tipo de una propiedad.
@@ -188,6 +204,7 @@ Un enum define un conjunto de valores que luego se puede usar como tipo de una p
 | Clave    | Descripción                                                 | Obligatorio |
 |----------|-------------------------------------------------------------|:--------:|
 | name     | Nombre del enum.                                            | sí       |
+| description | Qué es el enum. Cada uno de sus `values` puede tener también su propia `description`. |  |
 | values   | Valores del enum (`name` y `value`).                        | sí       |
 | extends  | Nombre de otro enum cuyos valores hereda este enum.         |          |
 | abstract | El enum solo se usa como base para otros enums.             |          |
@@ -237,6 +254,7 @@ Una entidad se define con sus propiedades, relaciones y restricciones.
 | Clave         | Descripción                                                                                       | Obligatorio |
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
 | name          | Nombre de la entidad. Un nombre con un punto (`Orders.details`) define una [entidad compuesta](SchemaDefinition-Composite.md). | sí |
+| description   | Qué es la entidad. Una entidad que la extiende no la hereda.                                       |          |
 | properties    | Propiedades de la entidad.                                                                        | sí       |
 | abstract      | La entidad solo se usa como base para otras entidades (no se crea ninguna tabla para ella). Una entidad de `domain.abstracts` es abstracta sin decirlo. |          |
 | extends       | Nombre de la entidad (abstracta o no) de la que hereda, o una lista de ellas (`[Audited, Located]`). |          |
@@ -333,6 +351,7 @@ domain:
 | Clave         | Descripción                                                                         | Obligatorio | Por defecto |
 |---------------|-------------------------------------------------------------------------------------|:--------:|:----------:|
 | name          | Nombre de la propiedad.                                                             | sí       |            |
+| description   | Qué es la propiedad. Una propiedad heredada conserva la suya.                       |          |            |
 | type          | Tipo de la propiedad (ver [Tipos de propiedad](#property-types)).                   |          | string     |
 | length        | Longitud de una propiedad string, o las dimensiones de un `vector`.                 |          | ver más abajo |
 | required      | La propiedad no puede ser nula.                                                     |          | false      |
@@ -579,6 +598,7 @@ domain:
 | Clave     | Descripción                                                                                         | Obligatorio | Por defecto |
 |-----------|-----------------------------------------------------------------------------------------------------|:--------:|:---------:|
 | name      | Nombre de la relación.                                                                              | sí       |           |
+| description | Qué es la relación. Una relación heredada conserva la suya.                                         |          |           |
 | from      | Propiedad de esta entidad, o una lista de propiedades para una relación de varios campos.           | sí       |           |
 | entity    | Entidad relacionada.                                                                                | sí       |           |
 | to        | Propiedad de la entidad relacionada, o una lista con tantas propiedades como `from`.                | sí       |           |
@@ -1073,6 +1093,7 @@ dominio completo. Si el schema no tiene la vista `default`, λORM la asume con t
 | Clave    | Descripción                                                                 | Requerido |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Nombre de la vista (sin `.`).                                               | sí       |
+| description | Para qué sirve la vista.                                                   |          |
 | pii      | Qué hace la vista con cada propiedad del dominio que tiene `pii`: `mask`, `hash` o `exclude`. |  |
 | entities | Las entidades que incluye la vista. Sin `entities`, todas las del dominio.  |          |
 | roles    | Los [roles](#role) de la vista. Con roles, una consulta tiene que nombrar uno (`vista.rol`). |   |
@@ -1104,14 +1125,21 @@ infrastructure:
     - name: admin
 ```
 
+Una vista puede darle su propia descripción a una entidad (`entities[].description`), a una propiedad (`description`
+de una propiedad de la vista, por su nombre) y a una relación (`entities[].relations: [{ name, description }]`); lo que
+no dice queda con la del dominio. Una vista que solo describe lee y escribe como el dominio. Vea
+[Descripciones](Views.md#descriptions).
+
 #### Vista de entidad {#entity-view}
 
 | Clave      | Descripción                                                                        | Requerido |
 |------------|------------------------------------------------------------------------------------|:--------:|
 | name       | Nombre de una entidad, o un patrón con `*` (`*`, `Device*`, `*Files`).             | sí       |
+| description | La descripción de la entidad en esta vista, en lugar de la del dominio.           |          |
 | childs     | `true`: incluye también las entidades hijas (las de destino de sus relaciones `manyToOne`; recursivamente por las composite). Sobre un patrón, las hijas de cada entidad que encuentra. |  |
 | filter     | Las filas de la entidad en la vista: una condición sobre sus propiedades y el [contexto](Context.md), agregada a toda sentencia sobre ella. |  |
 | properties | Las propiedades que incluye. Sin `properties`, todas las del dominio.              |          |
+| relations  | `[{ name, description }]`: la descripción de una relación de la entidad en esta vista. |      |
 
 Una entidad que la vista no lista no existe en ella: toda sentencia sobre ella es un `ViewError`.
 
@@ -1125,7 +1153,7 @@ Una entidad que la vista no lista no existe en ella: toda sentencia sobre ella e
 | readExp     | Expresión de lectura, resuelta en la fuente: enmascara una propiedad del dominio o calcula una nueva. |  |
 | type        | Tipo de una propiedad nueva (`string` por defecto).                                         |          |
 | length      | Largo de una propiedad nueva.                                                               |          |
-| description | Descripción de una propiedad nueva, para los metadatos.                                     |          |
+| description | Descripción de la propiedad en esta vista (de una del dominio, en lugar de la suya, o de una nueva). |  |
 
 Con `properties`, la entidad tiene solo las propiedades que lista; la clave primaria y las propiedades de las
 relaciones que la vista mantiene están siempre y no se pueden excluir.
@@ -1175,6 +1203,7 @@ Un rol de una vista dice qué entidades, filas y propiedades de la vista lee y e
 | Clave    | Descripción                                                                 | Requerido |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Nombre del rol (sin `.`). La vista `default` tiene que tener el rol `owner`. | sí      |
+| description | Para qué sirve el rol. Un rol no describe sus entidades ni sus propiedades: eso es de la vista (un `SchemaError`). |  |
 | extends  | Otro rol de la misma vista, cuyas entidades toma.                           |          |
 | entities | Las entidades de la vista a las que accede.                                 |          |
 

@@ -271,11 +271,7 @@ su [token](#jwt). Un `default: context.username` del esquema (un abstracto `Audi
 llena con él, y un cliente no puede reemplazarlo: su `options.context` se descarta, salvo las claves que el esquema le
 deja elegir.
 
-!!! warning "Todavía no disponible"
-    El gateway todavía no toma claves de `options.context`: el contexto es siempre el de la identidad. Lo que sigue
-    describe cómo está pensado que funcione.
-
-**Las claves que elige el cliente** (desde 6.0.0): algunas claves son de cada petición, no de la identidad. En `iot`
+**Las claves que elige el cliente** (desde 9.8.0): algunas claves son de cada petición, no de la identidad. En `iot`
 de Ilusor un usuario trabaja sobre **una** ubicación a la vez, que elige él. El gateway la toma de `options.context`
 **solo si el esquema la declara** y **solo si se verifica**:
 
@@ -335,6 +331,9 @@ entidad, y cada consulta se verifica entidad por entidad ([arriba](#views)). Las
 | --- | --- | --- |
 | `script` | un esquema | scripts (`POST /script`, `orm_execute_script`, `query.script`): un script puede hacer cualquier cosa dentro, por eso es una acción propia |
 | `queue` | un esquema | `execute-queued` (y `write` sobre lo que escribe la consulta) |
+| `transaction` | un esquema | las [transacciones interactivas](../usage/Transaction.md) (`POST /transactions`, `transaction.begin`, `transaction_begin`) |
+| `call` | un esquema | los procedimientos y funciones de las bases que declara el esquema (`POST /call/{name}`, `procedure.call`, `orm_call`) |
+| `metadata.read` | un esquema | (9.11.0) la [metadata](Rest.md#metadata) completa de una consulta: sus sources, el mapping, las expresiones que leen y escriben cada campo y los filtros de su view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | un esquema | exportar un stage (todas las filas, no las de un rol de λORM) |
 | `stage.import` | un esquema | importar un stage; los comandos `import` y `seed` |
 | `ddl` | un esquema | cambiar la estructura de las bases de un stage (`push`, `drop`, `migrate`) |
@@ -367,7 +366,8 @@ entidad, y cada consulta se verifica entidad por entidad ([arriba](#views)). Las
 - `GET /whoami` responde el nombre del usuario, su rol aquí, sus acciones (`permissions`) y lo que puede elegir, nunca
   su secreto.
 - Ningún usuario tiene una acción por sí mismo: son las de sus roles (`default`, todas las del esquema; el anónimo de
-  `adapter: none`, las de los datos: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`).
+  `adapter: none`, las de los datos: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`,
+  `transaction`, `call`, `metadata.read`).
 
 ## Escrituras que esperan a una persona {#approvals}
 
@@ -441,7 +441,7 @@ estándar, para que el recolector de logs (Loki, ELK, CloudWatch, …) pueda sep
 | Límite | Clave | Cuando se alcanza |
 | --- | --- | --- |
 | Peticiones por ventana y dirección del cliente (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (todavía no disponible; 600 por 30 s; `0` = desactivado); detrás de un balanceador, `transports.<t>.trustedProxies` | `429` |
-| Operaciones simultáneas por esquema | `server.maxConcurrent` | `429` con `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
+| Operaciones simultáneas por esquema | `server.maxConcurrent` (todavía no disponible) | `429` con `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tiempo de una operación | `server.timeout` | `504 TimeoutError`, la operación se abandona |
 | Tamaño de un cuerpo | `server.requestBodySize` | `413` |
 | Tamaño de una respuesta | `server.maxResponseBytes` | `413`: usar `.page(1, n)` o agregar en la consulta (desde 8.2.0 se comprueba mientras se serializa) |

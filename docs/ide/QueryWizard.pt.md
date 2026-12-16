@@ -156,7 +156,8 @@ diagrama.
 
 ### 8. Criar a consulta {#8-create-the-query}
 
-**criar a consulta** fecha a aba do assistente e abre uma nova aba de consulta com a consulta:
+**criar a consulta** fecha a aba do assistente e escreve a consulta na aba de consulta de onde ele foi aberto, com o
+seu nome, os seus dados e as suas opções (uma nova aba de consulta só quando aquela foi fechada):
 
 ```ts
 Orders
@@ -227,7 +228,8 @@ O que ele não pode mostrar é listado acima do formulário, em laranja, e fica 
 Uma consulta que não parte de uma entidade do esquema (vazia, um script, uma entidade de outro esquema) abre o assistente
 na primeira entidade, sem lê-la.
 
-**criar a consulta** sempre abre uma aba nova para uma consulta escrita à mão: a consulta da aba fica como estava.
+**criar a consulta** escreve a consulta na mesma aba, também para uma consulta escrita à mão ou uma nova: o que o
+assistente não pôde mostrar fica de fora, então copie-o antes se precisar.
 
 ## O que o assistente escreve, e o que não escreve {#what-the-wizard-writes-and-what-it-doesnt}
 

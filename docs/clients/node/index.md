@@ -36,10 +36,10 @@ what the gateway doesn't have answers an error, never a silent difference.
 | The functions of λORM typed for the lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
 | The admin client over the MCP of management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
 
-The gateway serves REST (`http://`), WebSocket (`ws://`) and MCP Streamable HTTP (`mcp+http://`); the schemes
-`mcp+sse://` and `mcp+ws://` of the client are not available yet in the gateway. What the gateway (9.7.0) doesn't do
-yet answers the status 501 (`NotImplementedError`): the subscriptions (`subscribe`), the queued queries
-(`executeQueued`), the approvals (`approval`) and the files (`files`).
+The gateway serves REST (`http://`), WebSocket (`ws://`) and MCP: Streamable HTTP (`mcp+http://`), the legacy
+HTTP+SSE (`mcp+sse://`) and MCP over WebSocket (`mcp+ws://`); the subscriptions (`subscribe`) and the files (`files`)
+since 9.8. What the gateway doesn't do yet answers the status 501 (`NotImplementedError`): the queued queries
+(`executeQueued`) and the approvals (`approval`).
 
 ## Step by step {#step-by-step}
 

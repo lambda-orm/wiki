@@ -1,10 +1,10 @@
 # Datenänderungen
 
 !!! note "Hinweis"
-    Die Abonnements (`subscribe`) und die Zustellung der Outbox sind noch nicht verfügbar: Das Gateway antwortet auf ein
-    Abonnement mit `501` und ignoriert den Abschnitt `outbox` mit einer Warnung (λORM schreibt die Ereignisse der Outbox
-    trotzdem, und die [Listener](../schema/SchemaExample-Listener.md) funktionieren). Diese Seite beschreibt, wie sie
-    funktionieren sollen ([Noch nicht verfügbar](Comparison.md#not-yet)).
+    Die Abonnements funktionieren über WebSocket und SSE. Die Zustellung der Outbox ist noch nicht verfügbar: Das
+    Gateway ignoriert den Abschnitt `outbox` mit einer Warnung (λORM schreibt die Ereignisse der Outbox trotzdem, und die
+    [Listener](../schema/SchemaExample-Listener.md) funktionieren). [Die Outbox](#the-outbox) beschreibt, wie sie
+    funktionieren soll ([Noch nicht verfügbar](Comparison.md#not-yet)).
 
 Zwei Wege zu erfahren, dass sich die Daten geändert haben, ohne immer wieder zu fragen:
 
@@ -93,8 +93,8 @@ await orders.unsubscribe()
   Mandant, ein Land), trägt ein `data.changed` nur die Schlüssel, die seine Rolle sieht, und es wird keines gesendet,
   wenn er keinen davon sieht. Ein Benutzer, dessen Rolle Deutschland sieht, erfährt von einem Schreibvorgang von `ALFKI`, nicht
   von einem von `BLONP`.
-- Bei mehreren Replikas meldet jede die Schreibvorgänge, die über sie laufen; seit 4.3.0 mit
-  [`cluster.valkey`](Configuration.md#cluster) die aller Replikas.
+- Bei mehreren Replikas meldet jede die Schreibvorgänge, die über sie laufen. Jeder Replika die Schreibvorgänge der
+  anderen zu melden, mit [`cluster.valkey`](Configuration.md#cluster), ist noch nicht verfügbar.
 
 ## Die Outbox {#the-outbox}
 

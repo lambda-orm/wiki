@@ -29,11 +29,11 @@ Desde a IDE 1.14.0 a barra de um diagrama salvo é feita de ícones, cada um com
 
 | Ícone | O que faz |
 | --- | --- |
-| **Salvar** (Ctrl+S) | guarda o diagrama; ao lado, **salvo** quando não tem alterações |
+| **Salvar** (Ctrl+S), **Salvar como…**, **Desfazer** (Ctrl+Z), **Refazer** (Ctrl+Y) | guardam o diagrama (ao lado, **salvo** quando não tem alterações), ou uma cópia como outro diagrama (seu nome e pasta); desfazem e refazem as suas alterações: caixas movidas, adicionadas ou removidas, as suas opções. Os mesmos ícones de uma [consulta](Queries.md#the-toolbar) |
 | **Entidades…** | as entidades do diagrama, para marcar ou desmarcar, como ao criá-lo |
 | **Buscar uma entidade** | a caixa que vai até uma entidade (não é um ícone) |
 | **Filtrar** | um formulário com **Filtrar entidades** e **Filtrar propriedades**, aplicado pelo seu **Aplicar**; o ícone fica marcado enquanto um filtro está aplicado |
-| **Opções** | **mostrar** (todas as propriedades, chaves, chave primária, ou só o nome da tabela) e **nomes das relações** |
+| **Opções** | **mostrar** (todas as propriedades, chaves, chave primária, ou só o nome da tabela), **nomes das relações** e **mostrar descrições** |
 | **selecionar** / **mover** | o que arrastar o fundo faz |
 | **afastar** / **aproximar** | o zoom; **ajustar** mostra tudo |
 | **outline** | o desenho inteiro em pequeno à direita |
@@ -68,8 +68,8 @@ Um filtro que não encontra nenhuma entidade o diz (`nenhuma entidade com esse n
 o filtro ou esvazie-o.
 
 **Salvar** (Ctrl+S) guarda as entidades, a posição de cada caixa e linha, o que ele mostra, os nomes das relações e os
-campos escolhidos de cada caixa (depois de **Organizar**, as posições que deixou); **salvo** diz que ele não tem
-alterações. Um diagrama ainda não salvo fica na sua aba depois de um recarregamento.
+campos escolhidos de cada caixa e **mostrar descrições** (depois de **Organizar**, as posições que deixou); **salvo**
+diz que ele não tem alterações. **Salvar como…** o guarda como outro diagrama, com o seu nome e a sua pasta. Um diagrama ainda não salvo fica na sua aba depois de um recarregamento.
 
 ### Os campos de uma caixa {#the-fields-of-a-box}
 
@@ -77,6 +77,14 @@ Desde a IDE 1.14.0 uma caixa selecionada (uma) num diagrama salvo abre um painel
 que a sua caixa mostra): uma marca por campo, com o ícone do seu tipo, e **todos / nenhum**. Um campo desmarcado sai da
 caixa; **Salvar** guarda essa escolha com o diagrama, por entidade. Um diagrama salvo antes mostra todos os campos. ×
 fecha o painel (como não selecionar nada).
+
+Abaixo dos seus campos, **Relações** lista as relações da entidade (`customer → Customers`, `details →
+OrderDetails[]`), cada uma marcada quando a entidade a que ela vai está no diagrama: marcá-la adiciona essa entidade,
+desmarcá-la a tira.
+
+**Mostrar descrições** (em **Opções**, desmarcada no início, salva com o diagrama) mostra as descrições do domínio: da
+entidade, das suas propriedades e das suas relações nesse painel, e ao passar o ponteiro sobre as caixas, as suas linhas
+e as linhas que as unem.
 
 ![Os campos de uma caixa](images/ide-diagram-fields.png)
 

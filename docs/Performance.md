@@ -206,7 +206,7 @@ Some advice:
 - **Use `bulkInsert` for loads**, not one `insert` per row.
 - **Index what you filter by.** λORM writes the filter as it is; the indexes of the schema (`indexes` of each entity)
   are created by `push`.
-- **Look at the plan.** `plan` shows the sentences before they run.
+- **Look at the plan.** `plan` shows the sentences before they run. The [trace](queries/Select.md#the-trace-of-an-execution) of an execution (`options.trace`) shows how long each one took, its rows and the wait for a connection.
 - **Prefer WebSocket for many small calls.** The connection stays open: in the JPA lab, a `find` one at a time costs
   half of what it costs over HTTP.
 

@@ -54,16 +54,17 @@ As mesmas operações, com os nomes de cada linguagem, e os mesmos resultados:
 | `http://host:8080/northwind`, `https://…` | REST |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP |
-| `mcp+sse://…`, `mcp+ws://…` | MCP HTTP+SSE e MCP sobre WebSocket: ainda não disponíveis |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, o antigo |
+| `mcp+ws://…`, `mcp+wss://…` | MCP sobre WebSocket |
 
 O caminho depois da porta é a **rota do schema** (`iot/v1` em um gateway com vários, `/` quando ele serve um na sua
 raiz). A URL pode levar `?timeout=<ms>` e `?stage=<stage>`; uma credencial nela é um erro. Os exemplos destas páginas
 usam o gateway de [Primeiros passos](../data-gateway/GettingStarted.md): REST na 8080, MCP na 8081, WebSocket na 8083,
 e as chaves `reader-demo-key` (lê) e `backend-demo-key` (também escreve).
 
-O que o gateway ainda não faz responde 501, e os clientes o dão como um erro: as assinaturas das
-mudanças dos dados (`subscribe`) e as notificações (`on`, `listen`), as consultas enfileiradas (`executeQueued`), as
-aprovações e os arquivos.
+As assinaturas das mudanças dos dados (`subscribe`) e as notificações (`on`, `listen`) vão por WebSocket; os
+arquivos, por REST e WebSocket. O que o gateway ainda não faz responde 501, e os clientes o dão como um erro: as
+consultas enfileiradas (`executeQueued`) e as aprovações.
 
 ### As opções de uma consulta {#options}
 
@@ -71,6 +72,10 @@ As opções de uma consulta são as do gateway: `stage` e `view` ([o papel e o s
 com que o usuário trabalha), `context` (só as [chaves que o schema deixa o cliente escolher](../data-gateway/Security.md#context)),
 `batchSize` para um stream, e `includeNull` e `includeEmpty`: uma leitura não responde as propriedades cujo valor é
 `null`, `""` ou `[]`, e elas as mantêm ([REST](../data-gateway/Rest.md#execute)).
+
+O gateway (≥ 9.15) também aceita `trace: true`: `execute` responde então `{ result, trace }`, seu resultado e o que o
+λORM fez para ele, como uma árvore de spans com seus tempos. Nenhum cliente o tem ainda entre os campos de suas opções;
+os que recebem as opções como um objeto (Node, um `dict` em Python) o enviam como está, e dão essa resposta.
 
 | Cliente | Uma leitura que mantém os `null` |
 | --- | --- |
@@ -90,7 +95,7 @@ com que o usuário trabalha), `context` (só as [chaves que o schema deixa o cli
 | **schemas** | os schemas do gateway e seu estado, em uma conexão à sua raiz (`http://localhost:8080`, sem a rota de um schema) | REST, WebSocket |
 | **typings** | as declarações TypeScript do domínio do schema, como texto | todos (WebSocket e MCP com um gateway ≥ 9.6) |
 | **whoami** | a credencial, seus papéis e suas permissões | todos (WebSocket e MCP com um gateway ≥ 9.6) |
-| **files** | as propriedades que guardam arquivos, e URLs assinadas para enviá-los e lê-los | REST, WebSocket (ainda não disponível: 501) |
+| **files** | as propriedades que guardam arquivos, e URLs assinadas para enviá-los e lê-los | REST, WebSocket |
 
 | Cliente | ping | schemas | typings |
 | --- | --- | --- | --- |

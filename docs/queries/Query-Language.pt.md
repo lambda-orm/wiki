@@ -52,6 +52,18 @@ isso que o diferencia de outros ORMs e linguagens de consulta:
 | **Onde é executada** | todos os [dialetos do λORM](../schema/Engines.md#dialects) (SQL relacional, também na nuvem, analíticos, embarcados, CQL, séries temporais, documentos, chave-valor, busca de texto, APIs REST e gRPC), vários ao mesmo tempo | geralmente uma única família de mecanismos |
 | **Onde você a escreve** | código TypeScript, uma string, a CLI, REST, WebSocket, MCP, a IDE: o mesmo texto | uma forma diferente para cada um |
 
+Dentro de uma arrow function, um caminho começa pela sua variável (`p.category.name`); um nome que não começa assim é
+uma variável da consulta, cujo valor vai nos dados. Um caminho que começa por uma propriedade ou uma relação da
+entidade mas esquece a variável é um erro, não uma variável, e o λORM o diz com a variável que espera:
+
+```typescript
+States.map(p => ({ name: p.name, country: country.name }))
+// SintaxisError: country.name: country is a member of States, not a variable; did you mean p.country.name?
+//   (a name that does not start with the variable of the arrow is a parameter)
+```
+
+Um nome sem ponto (`name`) continua sendo uma variável da consulta.
+
 ### Transparente em TypeScript e JavaScript {#transparent-in-typescript-and-javascript}
 
 Em uma aplicação, uma consulta pode ser código. `dgw build` gera o modelo do domínio (`Orders`, `Customers`…, veja

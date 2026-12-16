@@ -1,9 +1,10 @@
 # Data changes
 
 !!! note
-    The subscriptions (`subscribe`) and the delivery of the outbox are not available yet: the gateway answers `501` to
-    a subscription and ignores the `outbox` section with a warning (λORM still writes the events of the outbox, and the
-    [listeners](../schema/SchemaExample-Listener.md) work). This page describes how they are meant to work ([Not available yet](Comparison.md#not-yet)).
+    The subscriptions work over WebSocket and SSE. The delivery of the outbox is not available yet: the gateway ignores
+    the `outbox` section with a warning (λORM still writes the events of the outbox, and the
+    [listeners](../schema/SchemaExample-Listener.md) work). [The outbox](#the-outbox) describes how it is meant to work
+    ([Not available yet](Comparison.md#not-yet)).
 
 Two ways to learn that the data changed, without asking every so often:
 
@@ -87,8 +88,8 @@ await orders.unsubscribe()
 - **A change it can't see doesn't reach it:** when its role filters the rows of the entity (a tenant, a country), a
   `data.changed` carries only the keys its role sees, and none is sent if it sees none of them. A user whose role sees
   Germany is told of a write of `ALFKI`, not of one of `BLONP`.
-- With several replicas, each one tells of the writes made through it; since 4.3.0, with
-  [`cluster.valkey`](Configuration.md#cluster), of the writes of every replica.
+- With several replicas, each one tells of the writes made through it. Telling every replica of the writes of the
+  others, with [`cluster.valkey`](Configuration.md#cluster), is not available yet.
 
 ## The outbox {#the-outbox}
 

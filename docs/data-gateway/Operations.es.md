@@ -13,7 +13,7 @@ La imagen es [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/dat
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -43,10 +43,10 @@ El [IDE](../ide/index.md) es otra imagen, `flaviorita/data-gateway-ide`, junto a
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     # … as above, with transports.management.port: 9090 in its configuration, and no port 9090 published
   ide:
-    image: flaviorita/data-gateway-ide:1.15.0
+    image: flaviorita/data-gateway-ide:1.20.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -64,8 +64,9 @@ services:
 - **Configuración** en un `ConfigMap` montado en `/config`, y los secretos como variables de entorno desde un `Secret`
   (`value: $READER_KEY` en el archivo).
 - **Réplicas:** REST, WebSocket y MCP sin estado (`stateful: false`) no necesitan afinidad de sesión. Con un
-  [`state.source`](Configuration.md#state), las réplicas comparten las sesiones de `management`. El
-  [caché](Configuration.md#cache), las [suscripciones](Changes.md#subscriptions), la entrega del
+  [`state.source`](Configuration.md#state), las réplicas comparten las sesiones de `management`, el estado del IDE y
+  los usuarios y roles de la administración. Las [suscripciones](Changes.md#subscriptions) de una réplica oyen las
+  escrituras hechas a través de ella. El [caché](Configuration.md#cache), la entrega del
   [outbox](Changes.md#the-outbox) y [`cluster.valkey`](Configuration.md#cluster) todavía no están disponibles.
 - **Detrás de un ingress con una ruta:** `transports.<t>.basePath: /data-gateway`.
 - **Detrás de un balanceador:** `trustedProxies` y los límites de tasa todavía no están disponibles: el gateway ve la
@@ -128,6 +129,9 @@ La [auditoría](Security.md#audit) de las escrituras todavía no está disponibl
 !!! note "Nota"
     El gateway continúa el contexto de una traza W3C (`traceparent`, `traceresponse`, `trace=<id>` en sus líneas de
     log), pero la exportación de los spans todavía no está disponible: esta sección describe cómo está pensada.
+
+Para ver lo que λORM hizo para una consulta (su compilación, las conexiones, cada sentencia y sus includes, con sus
+tiempos), pídalo en la petición: [`options.trace`](Rest.md#trace). No necesita `observability`.
 
 Con la sección
 [`observability`](Configuration.md#observability) (o las variables `OTEL_*`):

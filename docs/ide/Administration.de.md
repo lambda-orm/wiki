@@ -140,7 +140,7 @@ geändert, sagt das Formular wer und zeigt, was es jetzt enthält.
 | Formular | Felder |
 | --- | --- |
 | **Entität** | extends, abstract, view, primaryKey, uniqueKey; dann die Tabs **Eigenschaften** (name, type, length, required, autoIncrement, default, enum, expressions), **Beziehungen** (name, type, from, entity, to, target, weak), **Indizes** (name, fields) und **Einschränkungen** (message, condition), jeder mit seiner Anzahl |
-| **Enum** | seine Werte (name, value) |
+| **Enum** | zwei Tabs: **Config** (zuerst), sein YAML mit seiner Beschreibung, und **Liste (n)**, seine Beschreibung (ein Feld so breit wie das Formular) und dann seine Werte (name, value, description) |
 | **Quelle** | dialect (PostgreSQL, MySQL, MariaDB, SqlServer, Oracle, MongoDB, SQLjs, Http, Grpc), mapping, connection: ein Formular je Dialekt, eine Variable (`${NORTHWIND_DB}`) oder ihr JSON, und **Testen** ([Sources](Sources.md#the-connection)) |
 | **Mapping** | extends (ein Mapping, oder mehrere durch Kommas getrennt); der Name jeder Entität in der Datenbank |
 | **Stage** | seine Quellen der Reihe nach, jede mit einer Bedingung: die erste, deren Bedingung wahr ist, nimmt die Anweisung; eine letzte ohne Bedingung nimmt den Rest |

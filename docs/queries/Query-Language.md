@@ -53,6 +53,18 @@ apart from other ORMs and query languages:
 | **Where it runs** | every [dialect of λORM](../schema/Engines.md#dialects) (relational SQL, in the cloud too, analytical, embedded, CQL, time series, documents, key-value, text search, REST and gRPC APIs), several at once | usually one family of engines |
 | **Where you write it** | TypeScript code, a string, the CLI, REST, WebSocket, MCP, the IDE: the same text | a different form for each |
 
+Inside an arrow function, a path starts with its variable (`p.category.name`); a name that doesn't is a variable
+of the query, whose value goes in the data. A path that starts with a property or a relation of the entity but
+forgets the variable is a mistake, not a variable, and λORM says so with the variable it expects:
+
+```typescript
+States.map(p => ({ name: p.name, country: country.name }))
+// SintaxisError: country.name: country is a member of States, not a variable; did you mean p.country.name?
+//   (a name that does not start with the variable of the arrow is a parameter)
+```
+
+A name without a dot (`name`) is still a variable of the query.
+
 ### Transparent in TypeScript and JavaScript
 
 In an application, a query can be code. `dgw build` generates the model of the domain (`Orders`, `Customers`…, see

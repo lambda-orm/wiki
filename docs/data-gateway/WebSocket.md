@@ -49,11 +49,11 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
 | `queries.list` (4.1.0) | — | `GET /queries` |
 | `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
-| `approvals.status` (4.3.0) | `id` | `GET /approvals/{id}` ([writes that wait](Security.md#approvals)) |
-| `files.list` / `files.upload` / `files.url` (4.3.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([files](Rest.md#files)) |
-| `query.executeQueued` | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
+| `approvals.status` (not available yet) | `id` | `GET /approvals/{id}` ([writes that wait](Security.md#approvals)) |
+| `files.list` / `files.upload` / `files.url` (9.8.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([files](Rest.md#files)) |
+| `query.executeQueued` (not available yet) | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
 | `query.plan` | `query`, `options?` | `POST /plan` |
-| `query.metadata` | `query`, `options?` | `POST /metadata` |
+| `query.metadata` | `query`, `options?` | `POST /metadata` (the action `metadata.read`) |
 | `query.model` | `query`, `options?` | `POST /model` |
 | `query.parameters` | `query`, `options?` | `POST /parameters` |
 | `query.constraints` | `query`, `options?` | `POST /constraints` |
@@ -71,12 +71,13 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
-| `subscribe.entity` (4.2.0) | `entity` | `GET /subscribe?entity=` ([Data changes](Changes.md#subscriptions)) |
-| `subscribe.query` (4.2.0) | `query` or `name`, `data?` | `GET /subscribe?query=` / `?name=` |
-| `unsubscribe` (4.2.0) | `subscription` | — |
+| `subscribe.entity` (9.8.0) | `entity` | `GET /subscribe?entity=` ([Data changes](Changes.md#subscriptions)) |
+| `subscribe.query` (9.8.0) | `query` or `name`, `data?` | `GET /subscribe?query=` / `?name=` |
+| `unsubscribe` (9.8.0) | `subscription` | — |
 
 The [permissions](Security.md#permissions) and the `options` are the same as in REST: `includeNull` and
-`includeEmpty` (6.0.0) keep the properties that are `null`, `""` or `[]` ([REST](Rest.md#execute)).
+`includeEmpty` (6.0.0) keep the properties that are `null`, `""` or `[]` ([REST](Rest.md#execute)), and `trace`
+(9.15.0) gives the [trace of the execution](Rest.md#trace): `query.execute` answers `{ result, trace }`.
 
 ## Notifications
 
@@ -91,6 +92,7 @@ Messages from the server without an `id`:
 | `query.changed` (4.2.0) | the result of a `subscribe.query` changed | `subscription`, `result` |
 | `subscription.failed` (4.2.0) | the query of a subscription can't run any more | `subscription`, `error`, `message` |
 | `query.rows` (8.2.0) | a batch of a `query.stream` of this connection | `id` (of its request), `rows` |
+| `query.trace` (9.15.0) | an event of the [trace](Rest.md#trace) of a `query.stream` with `options.trace`, as it happens | `id` (of its request), `event` (`start` with the span, or `end` with its `id`, `durationMs` and `attributes`) |
 | `workspace.changed` | something changed in the workspace of the schema (a connection to the root: in any): `added`, `removed`, `schema`, `env` or `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -122,6 +124,8 @@ there were.
   the one before left.
 - An error, before or after the first batch, is the error answer of the request, as `query.execute` would answer it
   (`TooManyRowsError`, `StreamNotSupportedError` for a write or a query λORM solves in memory).
+- With `options.trace: true`, the events of its [trace](Rest.md#trace) come as `query.trace` notifications among the
+  `query.rows`.
 - `query.cancel { id }` stops it: it answers `{ "cancelled": true }` (`false` when no stream has that `id`), and the
   stream answers `{ "rows": n, "cancelled": true }`. Closing the connection stops its streams.
 

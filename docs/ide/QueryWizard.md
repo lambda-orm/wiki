@@ -157,7 +157,8 @@ diagram.
 
 ### 8. Create the query
 
-**create the query** closes the tab of the wizard and opens a new query tab with the query:
+**create the query** closes the tab of the wizard and writes the query in the query tab it was opened from, with its
+name, its data and its options (a new query tab only when that one was closed):
 
 ```ts
 Orders
@@ -228,7 +229,8 @@ What it can't show is listed above the form, in orange, and left out of the quer
 A query that doesn't start from an entity of the schema (empty, a script, an entity of another schema) opens the wizard
 on the first entity, without reading it.
 
-**create the query** always opens a new tab for a query written by hand: the query of the tab stays as it was.
+**create the query** writes the query back in the same tab, also for a query written by hand or a new one: what the
+wizard couldn't show is left out, so copy it before if you need it.
 
 ## What the wizard writes, and what it doesn't
 

@@ -21,8 +21,8 @@ O esquema da URL escolhe o transporte:
 | `http://host:8080/northwind`, `https://…` | REST (`transports.http`) | `gateway.TransportHTTP` (`http`) |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket (`transports.webSocket`), com notificações | `gateway.TransportWebSocket` (`ws`) |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`transports.mcpHttp`) | `gateway.TransportMCPHTTP` (`mcp+http`) |
-| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, o antigo: ainda não disponível | `gateway.TransportMCPSSE` (`mcp+sse`) |
-| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, não padrão: ainda não disponível | `gateway.TransportMCPWebSocket` (`mcp+ws`) |
+| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, o antigo | `gateway.TransportMCPSSE` (`mcp+sse`) |
+| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, não padrão | `gateway.TransportMCPWebSocket` (`mcp+ws`) |
 
 - O **path** é a rota do schema (`iot/v1`, depois do `basePath` do gateway se ele tiver um). Uma URL sem schema
   (`http://localhost:8080`) é uma conexão à raiz do gateway: `General.Schemas` lista seus schemas.
@@ -32,9 +32,9 @@ O esquema da URL escolhe o transporte:
 - `Connect(ctx, "")` pega a URL de `DATA_GATEWAY_URL`.
 
 Como escolher: **REST** é o padrão, sem estado e fácil de pôr atrás de um balanceador; **WebSocket** mantém uma conexão
-para muitas requisições pequenas (e é o previsto para as notificações, ainda não disponíveis); **MCP** é o protocolo dos agentes de
-IA: o cliente também o fala, então um programa pode chamar as mesmas ferramentas que um agente vê. Cada operação desta
-seção funciona igual nos três, exceto onde uma página disser outra coisa ([Transportes](../../data-gateway/Transports.md)).
+para muitas requisições pequenas (e é o previsto para as notificações); **MCP** é o protocolo dos agentes de IA: o
+cliente também o fala, então um programa pode chamar as mesmas ferramentas que um agente vê. Cada operação desta seção
+funciona igual nos três, exceto onde uma página disser outra coisa ([Transportes](../../data-gateway/Transports.md)).
 
 ## Autenticação {#authentication}
 

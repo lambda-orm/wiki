@@ -33,22 +33,7 @@ await foreach (var batch in gw.StreamBatchesAsync("Products.sort(p => p.id)", nu
 A stream needs no transaction and doesn't keep the whole result in the gateway: use it for exports, reports and
 copies. A read of a few rows is simpler with `ExecuteAsync`.
 
-## Not available yet {#not-yet}
-
-The client has these operations, but the gateway doesn't serve them yet: it answers 501, and the client throws a
-`GatewayException` (with `ErrorCode.Internal` and `Status` 501, or `ErrorCode.Unsupported` on a transport that hasn't
-them).
-
-| Operation | What it is for |
-| --- | --- |
-| `Files` | the files of some properties, with signed URLs |
-| `SubscribeAsync` | the changes of an entity, or of the result of a query |
-| `On` | the notifications of the gateway |
-| `ExecuteQueuedAsync` | a query queued to run in the background |
-
-Their API, so that a program written today keeps working when the gateway serves them:
-
-### Files {#files}
+## Files {#files}
 
 `gw.Files` (REST and WebSocket) gives short-lived signed URLs: the bytes go between the program and the storage,
 never through the gateway ([files](../../data-gateway/Configuration.md#files)).
@@ -72,7 +57,7 @@ await gw.ExecuteAsync("Employees.updateAll(p => ({ photo: key })).filter(p => p.
 
 A file of a type its storage doesn't take is `ErrorCode.Invalid` (status 415).
 
-### Subscriptions and notifications {#notifications}
+## Subscriptions and notifications {#notifications}
 
 Over WebSocket only (on another transport, `ErrorCode.Unsupported`):
 
@@ -98,6 +83,12 @@ using var off = gw.On(Events.SchemaStatusChanged, p => Console.WriteLine($"schem
 `Events.SchemaStatusChanged`; disposing what it answers stops listening. The listeners of `On` and `SubscribeAsync`
 run on the thread that reads the socket: they must not block (hand the work to a `Channel` or a `Task`).
 
+## Not available yet {#not-yet}
+
+The client has these operations, but the gateway doesn't serve them yet: it answers 501, and the client throws a
+`GatewayException` (with `ErrorCode.Internal` and `Status` 501). They are the queued queries (`ExecuteQueuedAsync`,
+below) and the [approvals](Queries.md#approvals).
+
 ### Queued queries {#queued}
 
 ```csharp
@@ -107,4 +98,5 @@ Task<JsonNode?> ExecuteQueuedAsync(string query, string topic, object? data = nu
 Queues a query to a topic for the gateway to run in the background; on a WebSocket, `queue.completed` and
 `queue.failed` tell when it ends. A null `chunk` is the default of the gateway.
 
-To follow the writes of the data today, use the listeners of the schema ([data events](../../usage/DataEvents.md)).
+To follow the writes of the data, use [`SubscribeAsync`](#notifications) or the listeners of the schema
+([data events](../../usage/DataEvents.md)).

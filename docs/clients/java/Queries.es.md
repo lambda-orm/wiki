@@ -47,7 +47,7 @@ falta sea null (Jackson lo hace por defecto), o pídelas con `includeNull` e `in
 | --- | --- |
 | `.stage(stage)` | el stage donde corre la consulta (por defecto el de la conexión) |
 | `.view(view)` | la vista del esquema que ve la consulta: un `view.role` de la credencial ([Conexión](Connection.md#stage-view)) |
-| `.context(map)` | las claves del contexto que el esquema deja elegir a un cliente ([El contexto](../../data-gateway/Security.md#context)); el gateway todavía no las toma |
+| `.context(map)` | las claves del contexto que el esquema deja elegir a un cliente ([El contexto](../../data-gateway/Security.md#context)) (gateway ≥ 9.8) |
 | `.chunkSize(n)` | las filas de cada sentencia de un include |
 | `.maxRows(n)` | una consulta entre fuentes: las filas que puede traer para ordenar o agrupar en memoria ([Entre fuentes](../../queries/CrossSource.md)) |
 | `.tryAllCan(true)` | una escritura prueba todas las restricciones y responde todas las que fallan, no solo la primera |
@@ -209,7 +209,7 @@ System.out.println(me.name() + " " + me.permissions() + " " + me.other().get("vi
 
 ## Todavía no disponible {#not-yet}
 
-El cliente tiene estas operaciones, pero el gateway (9.x) les responde `501` (una `GatewayException` con `status()`
+El cliente tiene estas operaciones, pero el gateway les responde `501` (una `GatewayException` con `status()`
 501):
 
 - `executeQueued(query, topic, data, chunk, options)`: una consulta encolada para ejecutarse en segundo plano.

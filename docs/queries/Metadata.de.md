@@ -4,13 +4,14 @@ Diese Seite beschreibt die Methoden, die eine Abfrage analysieren, ohne sie ausz
 
 Diese Operationen greifen nicht auf die Datenbank zu: Das Gateway analysiert die Abfrage mit dem geladenen Schema und
 antwortet mit der [Rolle](../data-gateway/Security.md#roles) und dem Stage der Anfrage.
+`metadata` braucht die Aktion `metadata.read` der Rolle (`'*'` und `default` haben sie); die anderen `read`.
 
 | Operation | Beschreibung |
 |:--|:--|
 | `parameters` | Die Variablen, die die Abfrage verwendet (sie gehören in `data`), mit ihren Typen. |
 | `model` | Die Eigenschaften des Ergebnisses mit ihren Typen. |
 | `constraints` | Die Constraints, die für die Entitäten der Abfrage gelten. |
-| `metadata` | Der analysierte Baum der Abfrage: jede Anweisung mit ihrer Entität, ihren Spalten, Parametern und Constraints. |
+| `metadata` | Der analysierte Baum der Abfrage: jede Anweisung mit ihrer Entität, ihren Spalten, Parametern und Constraints, und was λORM im Stage und in der View damit macht: ihre Quelle, ihr Mapping und ihre Tabelle, ihre Anweisung, ihre Klauseln wie geschrieben und wie aufgelöst, die Filter, die es hinzufügt, und wie jedes Feld gelesen und geschrieben wird. |
 | `plan` | Wie die Abfrage ausgeführt wird: Dialekt, Quelle und Anweisung jedes Teils. `options.stage` wählt den Stage aus. |
 
 Es sind Routen der [REST-API](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
@@ -159,6 +160,44 @@ Eine Anweisung für die Bestellungen und, als deren Kind, eine für die Position
   ]
 }
 ```
+
+#### Was λORM damit macht {#what-lambdaorm-does-with-it}
+
+Neben dem Baum sagt jede Anweisung (die Wurzel und jedes Include, in `children`), was λORM mit der Abfrage im Stage und
+in der View der Anfrage macht:
+
+| Feld | Was |
+| --- | --- |
+| `stage`, `view` | In der Wurzel: der Stage und die View, mit denen sie aufgelöst wurde (`default.owner` ohne View). |
+| `source` | `{ name, dialect, mapping }`: die Quelle, an die die Anweisung im Stage geht. |
+| `mapping` | `{ name, entity, table, dbSchema }`: die Entität des Mappings. |
+| `sentence` | Das SQL oder die Pipeline (die von `plan`). |
+| `relation` | In einem Include: die Beziehung, über die es geholt wird. |
+| `clauses` | `{ name, pos, expression, resolved }`, in Reihenfolge (`insert`, `update`, `filter`, `map`, `groupBy`, `having`, `sort`, `page`, `lock`): wie geschrieben und, wenn sie sich ändert, wie vervollständigt. Ohne `expression`: eine Klausel, die λORM hinzugefügt hat (der Filter einer View). |
+| `filters` | `{ origin, entity, expression }`: was λORM hinzufügt, mit seinem Ursprung: `mapping.filter`, `mapping.keys`, `view.readFilter` (Lesevorgänge, auch der Entitäten ihrer Joins), `view.writeFilter` (Schreibvorgänge). |
+| `fields` | Jedes gelesene (select) oder geschriebene (insert, update, bulkInsert, upsert, merge) Feld: `type`, `required`, `enum`, `property` (`Entität.Eigenschaft`), `inheritedFrom`, `column`, `dbType`, `pii`, `expression`, `readMappingExp`, `readExp`, `viewReadExp` (die Maske der View), `writeExp`, `default`, `readValue`, `writeValue` und `resolved` (was bei der Anweisung ankommt, wenn es nicht `expression` ist). |
+| `context` | `{ required, check }`: die Variablen des [Kontexts](../schema/Context.md), die ihre Filter brauchen, und die Prüfung dessen, was eine View mit Filter schreibt. |
+| `inMemory` | In der Wurzel: die Schritte der Transformationen der Projekte. |
+
+Für `Categories.filter(p => p.id == id).map(p => p.name)` auf PostgreSQL (ein Auszug):
+
+```json
+{
+  "entity": "Categories",
+  "stage": "default",
+  "view": "default.owner",
+  "source": { "name": "Northwind", "dialect": "PostgreSQL" },
+  "mapping": { "entity": "Categories" },
+  "sentence": "SELECT c.CategoryName AS \"name\" FROM Categories c  WHERE c.CategoryID = $1 ",
+  "clauses": [{ "name": "filter", "expression": "c => c.id == id" }],
+  "fields": [{ "name": "name", "property": "Categories.name", "column": "CategoryName" }]
+}
+```
+
+Ohne eine Quelle für die Anweisung (ein Schema ohne Quellen) liefert es, was nicht von ihr abhängt: den Baum, die
+Klauseln und die Felder ohne ihr Mapping. Eine Abfrage, die die Rolle nicht ausführen darf, ist der
+Autorisierungsfehler, wie bei `plan`. Die Texte der Ausdrücke sind zum Lesen da, nicht zum erneuten Kompilieren: Ihre
+Aliase sind die von λORM (`c`, `o`), nicht die der Abfrage. Die [IDE](../ide/Queries.md) zeigt es in der Plan-Ansicht.
 
 ### Plan {#plan}
 

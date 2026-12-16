@@ -49,7 +49,8 @@ with any 9.x; some parts need a newer gateway:
 | `schema().entities(view)`, the `mapping` of a `Source` | ≥ 9.5 |
 | Interactive transactions (`begin`), `callProcedure` over MCP, `whoami`/`queries`/`typings` over WebSocket and MCP, the admin client over MCP, the `category` of a failure of the database, the trace continued | ≥ 9.6 |
 | Typed queries (the metamodels of `dgw build -l java`) | ≥ 9.6 |
-| `subscribe`, `executeQueued`, `approval`, `files()` | not available yet: the gateway answers `501` |
+| `subscribe`, `on`, `files()`, `mcp+sse://`, `mcp+ws://`, the keys of the context (`QueryOptions.context`) | ≥ 9.8 |
+| `executeQueued`, `approval` | not available yet: the gateway answers `501` |
 
 ## A first program {#first-program}
 

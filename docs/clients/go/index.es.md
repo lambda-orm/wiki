@@ -36,9 +36,9 @@ Algunas operaciones necesitan una versión del gateway:
 | `dgw build -l go`: el modelo y los repositorios | ≥ 9.3 (cliente ≥ 0.8.0) |
 | Transacciones interactivas, consultas tipadas (`metamodel.go`), `WithTraceparent`, `Whoami` por WebSocket y MCP, la administración por MCP | ≥ 9.6 (cliente ≥ 0.10.0) |
 
-Lo que el gateway todavía no hace responde 501, y el cliente lo da como error: las suscripciones y las
-notificaciones (`Subscribe`, `On`), las consultas encoladas (`ExecuteQueued`), las aprobaciones (`Approval`) y los
-archivos (`Files`). Sirve REST, WebSocket y MCP Streamable HTTP; `mcp+sse://` y `mcp+ws://` todavía no están disponibles.
+Desde la 9.8 el gateway sirve las suscripciones y las notificaciones (`Subscribe`, `On`, por WebSocket), los archivos
+(`Files`, por REST y WebSocket) y los cinco transportes, también `mcp+sse://` y `mcp+ws://`. Lo que todavía no hace
+responde 501, y el cliente lo da como error: las consultas encoladas (`ExecuteQueued`) y las aprobaciones (`Approval`).
 
 ## Un primer programa {#first-program}
 

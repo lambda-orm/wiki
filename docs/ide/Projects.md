@@ -37,8 +37,9 @@ the options and, when the [wizard](QueryWizard.md) wrote it, the wizard.
 - A saved query whose schema is changed in its tab is saved as a new one.
 - Opening a saved query that is already open goes to its tab.
 
-A diagram saves with **Save** in its bar ([Diagrams](Diagrams.md)); a diagram of a stage asks the first time for its
-name, description and folder, and has **Save as…** too.
+A diagram saves with **Save** in its bar, and **Save as…** keeps a copy as another diagram
+([Diagrams](Diagrams.md#in-a-diagram)); a diagram of a stage asks the first time for its name, description and folder,
+and has **Save as…** too.
 
 ## Editing, moving, deleting
 
@@ -53,6 +54,9 @@ here.`). The description shows when the pointer is over the item.
 | --- | --- | --- |
 | `workbench.write` | the `workbench/` folder of the workspace of the schema, in the gateway: one file per item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | everyone who uses that schema, from any browser or the desktop app |
 | no `workbench.write` | **this browser**, in its storage, apart for each gateway and credential | only this browser on this device, with that credential |
+
+Saving in the workspace needs data-gateway ≥ 9.12: the queries, scripts, diagrams and panels of `workbench/` are
+read and saved there.
 
 In the workspace, two people saving the same item at once is detected: the second is told that someone else changed it
 meanwhile, and the item is read again. What someone else saves shows at once. Files of `workbench/` that can't be read

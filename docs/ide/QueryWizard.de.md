@@ -164,7 +164,8 @@ Abfrage unter dem Diagramm.
 
 ### 8. Die Abfrage erstellen {#8-create-the-query}
 
-**Abfrage erstellen** schließt den Tab des Assistenten und öffnet einen neuen Abfrage-Tab mit der Abfrage:
+**Abfrage erstellen** schließt den Tab des Assistenten und schreibt die Abfrage in den Abfrage-Tab, aus dem er geöffnet
+wurde, mit seinem Namen, seinen Daten und seinen Optionen (einen neuen Abfrage-Tab nur, wenn jener geschlossen wurde):
 
 ```ts
 Orders
@@ -237,8 +238,8 @@ Was er nicht zeigen kann, wird über dem Formular in Orange aufgelistet und aus 
 Eine Abfrage, die nicht von einer Entität des Schemas ausgeht (leer, ein Skript, eine Entität eines anderen Schemas),
 öffnet den Assistenten auf der ersten Entität, ohne sie zu lesen.
 
-**Abfrage erstellen** öffnet für eine von Hand geschriebene Abfrage immer einen neuen Tab: Die Abfrage des Tabs bleibt,
-wie sie war.
+**Abfrage erstellen** schreibt die Abfrage in denselben Tab zurück, auch bei einer von Hand geschriebenen oder einer
+neuen Abfrage: Was der Assistent nicht zeigen konnte, fällt weg; kopiere es also vorher, wenn du es brauchst.
 
 ## Was der Assistent schreibt, und was nicht {#what-the-wizard-writes-and-what-it-doesnt}
 

@@ -72,10 +72,6 @@ Hochladen braucht `write` auf der Entität; Typ und Größe müssen in dem liege
 Typ ist der Code `invalid`, eine zu große Datei `too_large`). Die Dateien gibt es über REST und WebSocket; auf MCP
 schlagen sie mit dem Code `unsupported` fehl.
 
-!!! note
-    Die Dateien sind im Gateway (9.7.0) noch nicht verfügbar: Diese Methoden antworten mit dem Status 501
-    (`NotImplementedError`).
-
 ## Benachrichtigungen und Abonnements {#subscriptions}
 
 Über eine WebSocket-Verbindung (`ws://`) hat der Client zwei Wege, von einer Änderung zu erfahren, ohne immer wieder zu
@@ -114,8 +110,6 @@ off()
 Hintergrund ausführt; über WebSocket sagt `on('queue.completed')`, wann sie endete.
 
 !!! note
-    Die Abonnements, die Benachrichtigungen und die eingereihten Abfragen sind im Gateway (9.7.0) noch nicht verfügbar:
-    `subscribe`, `executeQueued` und ihre Routen antworten mit dem Status 501 (`NotImplementedError`). Die
-    [Listener](../../schema/SchemaExample-Listener.md) des Schemas funktionieren: Eine Anwendung, die auf eine Änderung
-    reagieren muss, kann es in einem Listener tun oder im selben Anwendungsfall, der schreibt
-    ([Transaktionen](Transactions.md)).
+    Die eingereihten Abfragen sind im Gateway noch nicht verfügbar: `executeQueued` antwortet mit dem Status 501
+    (`NotImplementedError`), daher kommen `queue.completed` und `queue.failed` nicht an. Die Abonnements und
+    `schema.statusChanged` funktionieren.

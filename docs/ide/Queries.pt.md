@@ -13,12 +13,12 @@ escreve uma a partir de um diagrama.
 
 | Controle | O que faz |
 | --- | --- |
+| **Salvar** (Ctrl+S), **Salvar como…**, **Desfazer** (Ctrl+Z), **Refazer** (Ctrl+Y) | ícones no início da barra, com as suas dicas, os mesmos de um [diagrama](Diagrams.md#in-a-diagram): guardam a consulta no [workbench](Projects.md) (**salvo** diz que ela não tem alterações), ou uma cópia com outro nome; desfazem e refazem as alterações do editor |
 | **esquema** | o esquema em que a consulta roda (só os que estão prontos; `/` é o da raiz) |
 | **consulta** / **script** | o modo: uma consulta, ou um [script](../data-gateway/Rest.md#script), várias consultas em uma transação (roda onde o esquema tem os scripts ativados). Cada modo mantém o seu próprio texto |
 | copiar | copia a consulta (ou o script) |
 | formatar | coloca cada cláusula da consulta em uma linha própria ([abaixo](#format)) |
 | **assistente** | abre o [assistente de consultas](QueryWizard.md) sobre esta consulta |
-| **Salvar** (Ctrl+S) / **Salvar como…** | guarda a consulta no [workbench](Projects.md); **salvo** diz que ela não tem alterações |
 
 ## O editor {#the-editor}
 
@@ -56,19 +56,21 @@ Orders
 	.page(1, 10)
 ```
 
-## dados, opções e executar {#the-tabs}
+## As abas da consulta {#the-tabs}
 
-Abaixo da consulta, quatro abas num painel: **dados**, **opções**, **executar** (a que ele abre) e, desde a IDE 1.12.0,
-**histórico** ([abaixo](#history)). O painel se recolhe às
-suas abas (▾, **recolher** / **expandir**) e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as duas. Um • em dados
-ou opções diz que tem algo.
+Abaixo da consulta, as abas de um painel: **dados**, **opções**, **executar** (a que ele abre), **plan**
+([abaixo](#plan)), **trace** quando a caixa **trace** de executar está marcada ([abaixo](#trace)), e **histórico**
+([abaixo](#history)). **plan** e **trace** existem só no modo consulta. O painel se recolhe às suas abas (▾,
+**recolher** / **expandir**) e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as
+duas. Um • em dados ou opções diz que tem algo.
 
 ## Dados {#data}
 
 Os valores dos parâmetros da consulta, como um objeto JSON: em `Orders.filter(p => p.customerId == customer)`,
 `customer` é um parâmetro, e **dados** o fornece, `{ "customer": "ALFKI" }`. Fica recolhido enquanto está vazio, com o
 seu texto em uma linha; abre quando algo o preenche. A ação **parameters** o preenche com os parâmetros da consulta,
-cada um com um valor do seu tipo (`0`, `""`, hoje…), mantendo os que já estão lá.
+cada um com um valor do seu tipo (`0`, `""`, hoje…), mantendo os que já estão lá. É um botão da aba (modo consulta)
+e precisa só de `read`.
 
 ## Opções {#options}
 
@@ -93,32 +95,70 @@ Um campo vazio não é enviado. As opções que o formulário não conhece são 
 
 ## Executar {#execute}
 
-Desde a IDE 1.10.0 a aba **executar** (antes **result**) tem as ações da consulta numa só barra:
-**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. À esquerda da linha, o que executa
-a consulta; à direita dela, as visões da aba, cada uma o que o λORM diz da consulta quando é escolhida.
+A aba **executar** tem numa barra o que executa a consulta, e abaixo dela o [resultado](#the-result) da última
+execução:
 
 ![A aba Executar](images/ide-query-execute.png)
 
-| Botão | O que faz | Precisa de |
+| Controle | O que faz | Precisa de |
 | --- | --- | --- |
-| **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas em **result** (antes **execute**) | `read`, ou `write` para uma consulta que escreve |
-| **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
+| **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas abaixo da barra | `read`, ou `write` para uma consulta que escreve |
 | **execute queued** | a envia à fila do **tópico**, para executar depois (ainda não disponível: o gateway responde 501) | `queue` |
+| **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
+| **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([abaixo](#trace)) | o mesmo que **run**; data-gateway ≥ 9.15 |
 | **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
-| **result** | as linhas da última execução de novo, sem executá-la | |
-| **plan** | as sentenças que executaria em cada source, sem executá-las | `read` |
-| **metadata** | o que a consulta lê e entrega: seus campos, tipos e parâmetros | `read` |
-| **model** | a forma do seu resultado | `read` |
-| **parameters** | os parâmetros que o λORM diz que ela pede; também completa **dados** com eles (sem sair desta aba) | `read` |
-| **constraints** | as restrições que ela verifica | `read` |
 
 Um botão que a credencial não pode usar fica desativado, e a sua dica diz por quê (`"reader" não tem a permissão
-queue`). **plan**, **metadata**, **model**, **parameters** e **constraints** leem apenas o texto da consulta: não
-enviam dados nem opções. Escolher um deles não perde as linhas da execução: **result** as mostra de novo.
+queue`). O que o λORM faz com a consulta sem executá-la está na aba [plan](#plan).
+
+## Plan {#plan}
+
+**plan** é uma aba da consulta, entre **executar** e **histórico** (só no modo consulta). Ao ser aberta, pede ao
+gateway o plano da consulta como ela está, com as suas opções; pede de novo quando a consulta ou as suas opções mudam,
+meio segundo depois de parar de digitar (não a cada tecla). Não envia dados nem executa nada. Precisa de `read`.
+
+Tem duas subabas (o navegador lembra a escolhida):
+
+- **Diagrama**: o que o λORM faz com a consulta, em swimlanes, da esquerda para a direita:
+
+    | Lane | O que tem |
+    | --- | --- |
+    | **domain** | uma tabela por sentença (a raiz e cada include, ligado ao seu pai pela sua relação), como o [assistente](QueryWizard.md) desenha uma consulta: as propriedades do seu map como linhas, com as suas expressões e o que se faz com elas além da consulta (`readExp`, uma máscara da view, `writeExp`, `default`); abaixo, o seu filtro (e os filtros que a view acrescenta, com a sua origem), sort e page |
+    | **mapping** | a tabela do seu mapping, cada propriedade ligada por uma linha à sua coluna; os filtros que o mapping acrescenta, com a sua origem |
+    | **dialect** | a sentença que é executada: o SQL quebrado nas suas cláusulas, ou o pipeline do MongoDB como JSON |
+    | **source** | a source onde é executada |
+    | **in memory** | o que o λORM faz em memória depois das sentenças |
+
+    Uma tabela, uma linha ou uma seção escolhida mostra o seu detalhe à direita; uma propriedade e a sua coluna se
+    iluminam juntas. A roda dá zoom, arrastar o move, e **afastar**, **aproximar** e **ajustar** estão na sua barra.
+
+- **YAML**: o mesmo, como YAML, com **copiar** e **baixar**.
+
+Os mappings, as expressões de cada campo e os filtros e máscaras da view são a metadata completa da consulta: precisam
+de `metadata.read` (data-gateway ≥ 9.11). Sem ela, ou com um gateway anterior, o plano mostra só as suas sentenças e
+sources, e uma linha acima diz por quê (`"reader" não tem metadata.read: mostra-se só o plano…`). Uma consulta com um
+erro o mostra como o [resultado](#the-result), com **use …** quando o gateway sugere um nome.
+
+## Trace {#trace}
+
+A caixa **trace** de **executar** (desmarcada por padrão) faz o **run** pedir o trace da consulta (`options.trace`;
+data-gateway ≥ 9.15): o que o λORM fez para ela, como spans com os seus tempos. Marcada, aparece uma aba **trace**
+entre **plan** e **histórico**; desmarcada, nada muda. Um gateway que não dá o trace o diz (`Este gateway não deu o
+trace (precisa de um data-gateway em Rust ≥ 9.15).`).
+
+| Parte | O que tem |
+| --- | --- |
+| a barra | **total** (o tempo do todo), quantas **sentenças** e **conexões**, os **erros** quando há; **expandir tudo**, **recolher tudo** e **copiar** (os spans como JSON) |
+| a árvore | uma linha por span: `execute` (a raiz), `compile`, `connection` (a espera por uma conexão de um pool), `sentence` (cada uma enviada a uma source, com os seus includes), `includes`, `transaction`, `cursor` e `fetch` (uma leitura em streaming); cada uma com o que diz (entidade, source, linhas…), o seu tempo como uma barra sobre o tempo do todo, e a sua duração. ▾ / ▸ recolhem um span com filhos |
+| o detalhe | um span escolhido: o seu início e a sua duração, o seu erro, a sua expressão ou a sua sentença, os seus parâmetros (de uma lista longa, os 20 primeiros e quantos mais há) e os seus outros atributos |
+
+É ao vivo: enquanto corre uma leitura em streaming, os spans chegam à medida que acontecem (`rastreando…`), e os que
+não terminaram crescem. O trace é `options.trace` do [execute](../data-gateway/Rest.md#trace); não muda nada no
+resultado.
 
 ## O resultado {#the-result}
 
-O que **result** (ou uma visão) mostra: o status, a operação, o seu tempo (em ms, s ou min; numa leitura em streaming,
+O que **executar** mostra abaixo da sua barra: o status, a operação, o seu tempo (em ms, s ou min; numa leitura em streaming,
 também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas e o tamanho; depois, quatro visões:
 
 | Visão | Mostra |
@@ -210,7 +250,7 @@ O resultado e o [histórico](#history) mostram o arquivo com um botão que o cop
 
 ## Histórico {#history}
 
-Desde a IDE 1.12.0, **histórico (N)** é uma aba ao lado de **executar** (antes era uma lista abaixo do resultado). Tem
+**histórico (N)** é a última aba do painel. Tem
 cada execução do esquema, as últimas 100, as mais recentes primeiro, também as que falharam:
 
 | Coluna | O que tem |

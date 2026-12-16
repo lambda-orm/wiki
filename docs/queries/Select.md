@@ -230,6 +230,64 @@ application holds the whole result. Over REST it is [`POST /execute`](../data-ga
   when it is stopped (`result` without the rows). With [traces](../schema/Observability.md), a span
   `lambdaorm.executeStream` holds the sentences of its batches.
 
+## The trace of an execution {#the-trace-of-an-execution}
+
+With `options.trace: true`, `execute` also gives what λORM did for it, as a tree of spans with their times: the
+expression, its compilation, the connections it took, each sentence it sent to a source with its includes, the
+transactions and, in streaming, the cursor and each batch. It is for whoever runs the query (the IDE, someone
+debugging it), not for a collector: it doesn't need [observability](../schema/Observability.md). Without
+`options.trace` nothing changes, and it costs nothing.
+
+```sh
+curl -s -X POST http://localhost:8080/northwind/execute -H 'Content-Type: application/json' -H "X-Api-Key: $GATEWAY_KEY" \
+  -d '{"query": "Orders.filter(p => p.id == id).include(p => p.details)", "data": {"id": 10248}, "options": {"trace": true}}'
+```
+
+The answer is `{ result, trace }` instead of the result; when the query fails, the trace is in `details.trace` of the
+error. Each span has `id`, `parent` (the span it ran in; none for the root), `name`, `startMs` (since the trace
+started), `durationMs`, `attributes` and, if it failed, `error`. For the query above (times and ids vary):
+
+```json
+[
+  { "id": 1, "name": "execute", "startMs": 0, "durationMs": 3.9,
+    "attributes": { "expression": "Orders.filter(p => p.id == id).include(p => p.details)", "stage": "default", "view": "default.owner", "rows": 1 } },
+  { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.4,
+    "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
+  { "id": 3, "parent": 1, "name": "connection", "startMs": 0.5, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
+  { "id": 4, "parent": 1, "name": "sentence", "startMs": 0.8, "durationMs": 2.9,
+    "attributes": { "entity": "Orders", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM Orders o WHERE o.OrderID = $1 ", "parameters": { "id": 10248 }, "rows": 1 } },
+  { "id": 5, "parent": 4, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
+    "attributes": { "includes": ["details"], "parents": 1, "mode": "sequential" } },
+  { "id": 6, "parent": 5, "name": "sentence", "startMs": 1.7, "durationMs": 1.8,
+    "attributes": { "entity": "Orders.details", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM \"Order Details\" o1 WHERE o1.OrderID IN ($1) ", "rows": 3 } }
+]
+```
+
+| Span | What | Attributes |
+| --- | --- | --- |
+| `execute` | the expression (one inside another when λORM solves another source first) | `expression`, `stage`, `view`, `rows` |
+| `compile` | the compilation, or the compiled query of the cache | `cacheHit`, `entity`, `action` |
+| `connection` | a connection of the pool (its time is the wait) | `source`, `parallel` |
+| `sentence` | a sentence on a source (with its includes inside) | `entity`, `action`, `source`, `dialect`, `sentence`, `parameters`, `rows` |
+| `includes` | the includes of the rows of one level | `includes`, `parents`, `mode` (`spread`, `parallel`, `sequential`) |
+| `transaction` | a transaction | `result` |
+| `cursor`, `fetch` | the cursor of a read in streaming and each batch | `cursor`, `size`, `rows` |
+
+Of a long list of `parameters` the trace keeps the first 20 values and how many more; of a text, its first 200
+characters. A read in [streaming](#in-batches-executestream) gives the trace live, as it happens: over REST as lines
+`{"@trace": event}` among the rows, over WebSocket as notifications `query.trace` (`{ id, event }`). An event is the
+start of a span (`"event": "start"` and the span) or its end (`"event": "end"`, its `id`, `durationMs`, the
+attributes known at the end and its `error`):
+
+```text
+{"@trace":{"event":"start","id":1,"name":"execute","startMs":0,"attributes":{…}}}
+{"@trace":{"event":"start","id":4,"parent":1,"name":"sentence","startMs":0.8,"attributes":{…}}}
+{"id":10248,…}
+{"@trace":{"event":"end","id":4,"durationMs":2.9,"attributes":{"rows":1}}}
+```
+
 ## Usage
 
 The same query, with the minimum price as a variable (`minPrice`), run in three ways.

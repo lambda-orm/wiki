@@ -4,6 +4,9 @@ Logs, metrics and traces with OpenTelemetry, configured by `infrastructure.obser
 does in production: which queries run, how long they take, how many rows they bring, and who changed the schema of a
 database and how. Without that section λORM behaves as before: logs in text on the console, no metrics, no traces.
 
+To see what λORM did for one query, without a collector, ask for its [trace](../queries/Select.md#the-trace-of-an-execution)
+(`options.trace`).
+
 ```yaml
 infrastructure:
   observability:

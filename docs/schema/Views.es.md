@@ -110,6 +110,42 @@ pueden excluir (para ocultar una relación, no se incluye la entidad a la que va
 `required` y no tiene `default` hace fallar en la base todo insert en la vista: dele un `default`. Una vista que nombra
 lo que no existe, un `readExp` que no compila o un `type` inválido es un `SchemaError` al cargar el esquema.
 
+## Descripciones {#descriptions}
+
+Los enums y sus valores, las entidades, las propiedades y las relaciones tienen `description` en el dominio (vea
+[Definición](SchemaDefinition.md#domain)). Una vista puede darle la suya a una entidad, a una propiedad (por su
+nombre) o a una relación (`relations: [{ name, description }]` de la entidad); lo que no dice queda con la del
+dominio.
+
+```yaml
+domain:
+  entities:
+    - name: Customers
+      description: A company that buys from us
+      properties:
+        - { name: segment, description: retail, wholesale or partner }
+      relations:
+        - { name: orders, from: id, entity: Orders, to: customerId, type: manyToOne, description: Its orders, newest first }
+infrastructure:
+  views:
+    - name: support
+      description: What the support team sees
+      entities:
+        - name: Customers
+          description: A customer that may call the support team
+          properties:
+            - { name: "*" }
+            - { name: segment, description: Decides the queue of its calls }
+          relations:
+            - { name: orders, description: The orders it may ask about }
+```
+
+El dominio de una vista las tiene, y también los typings del gateway (como JSDoc) y el código de `dgw build`. Una
+descripción no cambia nada de una consulta: una vista que solo describe lee y escribe como el dominio, y una
+propiedad con `pii` sigue enmascarada. La vista misma y un rol también tienen `description`, pero un rol no describe
+sus entidades ni sus propiedades: eso es un `SchemaError`, como la descripción de un patrón o de una relación que no
+existe.
+
 ## Datos personales (PII) {#personal-data-pii}
 
 Una propiedad del dominio dice qué tipo de dato personal es, y una vista enmascara, hashea o excluye **todas** sin

@@ -30,6 +30,8 @@ import '@lambdaorm/ui/styles.css'
 | `DomainDiagram` | ein Diagramm der Domäne (eine Entität und ihre Nachbarn, das ganze Modell oder gewählte Entitäten) |
 | `EntityView` | das Formular einer Entität |
 | `ResultViewer` | ein Ergebnis als Baum, Tabelle, JSON oder YAML, mit Kopieren und Exportieren |
+| `QueryPlanView` | der Plan einer Abfrage, als Diagramm in Swimlanes und als YAML ([Abfragen](Queries.md#plan)) |
+| `TraceView` | der Trace einer Ausführung: ihre Spans als Baum mit ihren Zeiten, live ([Abfragen](Queries.md#trace)) |
 | `ExecutionHistory` | die Ausführungen eines Schemas, wie der Tab **Verlauf** sie zeigt ([Abfragen](Queries.md#history)) |
 | `FilePath` | die Datei, in die ein Ergebnis gespeichert wurde: ihr Pfad (oder ihr Name), mit einer Schaltfläche, die ihn kopiert |
 | `ExpressionInput` | ein Editor für einen einzelnen Ausdruck von 3xpr, vom Gateway geprüft |
