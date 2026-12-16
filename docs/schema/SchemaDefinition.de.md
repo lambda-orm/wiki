@@ -24,9 +24,11 @@ domain:
     - name: string
       extends: string
       abstract: boolean
+      description: string
       values:
         - name: string
           value: any
+          description: string
   entities:
     - name: string
       abstract: boolean
@@ -36,6 +38,7 @@ domain:
       primaryKey: string[]
       uniqueKey: string[]
       required: string[]
+      description: string
       properties:
         - name: string
           type: string | integer | decimal | boolean | dateTime | date | time | json | point | vector
@@ -50,6 +53,7 @@ domain:
           readExp: expression
           readValue: expression
           writeValue: expression
+          description: string
       indexes:
         - name: string
           fields: string[]
@@ -65,6 +69,7 @@ domain:
           composite: boolean
           weak: boolean
           target: string
+          description: string
       constraints:
         - message: string
           condition: expression
@@ -109,10 +114,12 @@ infrastructure:
   views:
     - name: string
       pii: mask | hash | exclude
+      description: string
       entities:
         - name: string
           childs: boolean
           filter: expression
+          description: string
           properties:
             - name: string
               exclude: boolean
@@ -120,9 +127,14 @@ infrastructure:
               default: expression
               type: string
               length: number
+              description: string
+          relations:
+            - name: string
+              description: string
       roles:
         - name: string
           extends: string
+          description: string
           entities:
             - name: string
               read: boolean
@@ -135,7 +147,6 @@ infrastructure:
                   write: boolean
                   readExp: expression
                   writeExp: expression
-              description: string
   paths:
     src: string
     state: string
@@ -181,6 +192,11 @@ infrastructure:
 - Ein **Enum** kann als Typ einer Eigenschaft verwendet werden.
 - Eine **Entität** wird mit ihren Eigenschaften, Beziehungen, Schlüsseln, Indizes und Constraints definiert.
 
+Enums und ihre Werte, Entitäten, Eigenschaften und Beziehungen können eine `description` haben. λORM verwendet sie
+nicht, um Abfragen auszuführen: Sie wird mit der Domäne einer View geliefert, in den Typings des Gateways (als JSDoc,
+das der Abfrage-Editor beim Überfahren zeigt) und in dem Code, den `dgw build` erzeugt (als Doc-Kommentare jeder
+Sprache).
+
 ### Enum {#enum}
 
 Ein Enum definiert eine Menge von Werten, die anschließend als Typ einer Eigenschaft verwendet werden kann.
@@ -188,6 +204,7 @@ Ein Enum definiert eine Menge von Werten, die anschließend als Typ einer Eigens
 | Schlüssel | Beschreibung                                                | Erforderlich |
 |----------|-------------------------------------------------------------|:--------:|
 | name     | Name des Enums.                                             | ja       |
+| description | Was das Enum ist. Jeder seiner `values` kann auch eine eigene `description` haben. |  |
 | values   | Werte des Enums (`name` und `value`).                       | ja       |
 | extends  | Name eines anderen Enums, dessen Werte dieses Enum erbt.    |          |
 | abstract | Das Enum wird nur als Basis für andere Enums verwendet.     |          |
@@ -237,6 +254,7 @@ Eine Entität wird mit ihren Eigenschaften, Beziehungen und Constraints definier
 | Schlüssel     | Beschreibung                                                                                      | Erforderlich |
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
 | name        | Name der Entität. Ein Name mit Punkt (`Orders.details`) definiert eine [Komposit-Entität](SchemaDefinition-Composite.md). | ja |
+| description   | Was die Entität ist. Eine Entität, die sie erweitert, erbt sie nicht.                              |          |
 | properties  | Eigenschaften der Entität.                                                                        | ja       |
 | abstract    | Die Entität wird nur als Basis für andere Entitäten verwendet (für sie wird keine Tabelle erstellt). Eine Entität aus `domain.abstracts` ist abstrakt, ohne es anzugeben. |       |
 | extends     | Name der Entität (abstrakt oder nicht), von der sie erbt, oder eine Liste davon (`[Audited, Located]`). |          |
@@ -334,6 +352,7 @@ domain:
 | Schlüssel     | Beschreibung                                                                        | Erforderlich | Standard   |
 |---------------|-------------------------------------------------------------------------------------|:--------:|:----------:|
 | name          | Name der Eigenschaft.                                                               | ja       |            |
+| description   | Was die Eigenschaft ist. Eine geerbte Eigenschaft behält ihre eigene.               |          |            |
 | type          | Typ der Eigenschaft (siehe [Eigenschaftstypen](#property-types)).                   |          | string     |
 | length        | Länge einer String-Eigenschaft oder die Dimensionen eines `vector`.                 |          | siehe unten |
 | required      | Die Eigenschaft darf nicht null sein.                                               |          | false      |
@@ -580,6 +599,7 @@ domain:
 | Schlüssel | Beschreibung                                                                                        | Erforderlich | Standard  |
 |-----------|-----------------------------------------------------------------------------------------------------|:--------:|:---------:|
 | name      | Name der Beziehung.                                                                                 | ja       |           |
+| description | Was die Beziehung ist. Eine geerbte Beziehung behält ihre eigene.                                   |          |           |
 | from      | Eigenschaft dieser Entität oder eine Liste von Eigenschaften für eine Beziehung über mehrere Felder. | ja       |           |
 | entity    | Verknüpfte Entität.                                                                                 | ja       |           |
 | to        | Eigenschaft der verknüpften Entität oder eine Liste mit ebenso vielen Eigenschaften wie `from`.     | ja       |           |
@@ -1077,6 +1097,7 @@ Rolle `owner` an. [Sichten](Views.md) und [Rollen](Roles.md) erklären sie ausf�
 | Schlüssel | Beschreibung                                                               | Erforderlich |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Name der Sicht (ohne `.`).                                                  | ja       |
+| description | Wofür die View da ist.                                                     |          |
 | pii      | Was die Sicht mit jeder Eigenschaft der Domäne macht, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
 | entities | Die Entitäten, die die Sicht enthält. Ohne `entities` alle der Domäne.      |          |
 | roles    | Die [Rollen](#role) der Sicht. Mit Rollen muss eine Abfrage eine nennen (`view.role`). |  |
@@ -1108,14 +1129,21 @@ infrastructure:
     - name: admin
 ```
 
+Eine View kann einer Entität (`entities[].description`), einer Eigenschaft (`description` einer Eigenschaft der View,
+über ihren Namen) und einer Beziehung (`entities[].relations: [{ name, description }]`) eine eigene Beschreibung geben;
+was sie nicht angibt, behält die der Domäne. Eine View, die nur beschreibt, liest und schreibt wie die Domäne. Siehe
+[Beschreibungen](Views.md#descriptions).
+
 #### Entitäts-View {#entity-view}
 
 | Schlüssel  | Beschreibung                                                                       | Erforderlich |
 |------------|------------------------------------------------------------------------------------|:--------:|
 | name       | Name einer Entität oder ein Muster mit `*` (`*`, `Device*`, `*Files`).             | ja       |
+| description | Die Beschreibung der Entität in dieser View, anstelle der der Domäne.             |          |
 | childs     | `true`: enthält auch die Kind-Entitäten (die Ziele ihrer `manyToOne`-Beziehungen; rekursiv über die composite). Auf einem Muster die Kinder jeder Entität, die es findet. |  |
 | filter     | Die Zeilen der Entität in der Sicht: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md), die jedem Satz über sie hinzugefügt wird. |  |
 | properties | Die Eigenschaften, die sie enthält. Ohne `properties` alle der Domäne.             |          |
+| relations  | `[{ name, description }]`: die Beschreibung einer Beziehung der Entität in dieser View. |     |
 
 Eine Entität, die die Sicht nicht auflistet, existiert in ihr nicht: jeder Satz über sie ist ein `ViewError`.
 
@@ -1129,7 +1157,7 @@ Eine Entität, die die Sicht nicht auflistet, existiert in ihr nicht: jeder Satz
 | readExp     | Leseausdruck, in der Quelle aufgelöst: maskiert eine Eigenschaft der Domäne oder berechnet eine neue. |  |
 | type        | Typ einer neuen Eigenschaft (standardmäßig `string`).                                       |          |
 | length      | Länge einer neuen Eigenschaft.                                                              |          |
-| description | Beschreibung einer neuen Eigenschaft, für die Metadaten.                                    |          |
+| description | Beschreibung der Eigenschaft in dieser View (einer der Domäne, anstelle ihrer eigenen, oder einer neuen). |  |
 
 Mit `properties` hat die Entität nur die aufgelisteten Eigenschaften; der Primärschlüssel und die Eigenschaften der
 Beziehungen, die die Sicht behält, sind immer da und können nicht ausgeschlossen werden.
@@ -1179,6 +1207,7 @@ nicht nennt, existiert für sie nicht. Siehe [Rollen](Roles.md).
 | Schlüssel | Beschreibung                                                               | Erforderlich |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Name der Rolle (ohne `.`). Die Sicht `default` muss die Rolle `owner` haben. | ja      |
+| description | Wofür die Rolle da ist. Eine Rolle beschreibt ihre Entitäten und Eigenschaften nicht: das ist Sache der View (ein `SchemaError`). |  |
 | extends  | Eine andere Rolle derselben Sicht, deren Entitäten sie übernimmt.           |          |
 | entities | Die Entitäten der Sicht, auf die sie zugreift.                              |          |
 

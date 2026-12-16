@@ -13,7 +13,7 @@ A imagem é [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -43,10 +43,10 @@ ela, e ela alcança a porta `management`, que não é publicada para mais ningu�
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     # … como acima, com transports.management.port: 9090 na sua configuração, e sem publicar a porta 9090
   ide:
-    image: flaviorita/data-gateway-ide:1.15.0
+    image: flaviorita/data-gateway-ide:1.20.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -64,9 +64,10 @@ services:
 - **Configuração** em um `ConfigMap` montado em `/config`, segredos como variáveis de ambiente a partir de um `Secret`
   (`value: $READER_KEY` no arquivo).
 - **Réplicas:** REST, WebSocket e MCP sem estado (`stateful: false`) não precisam de afinidade de sessão. Com um
-  [`state.source`](Configuration.md#state), as réplicas compartilham as sessões do `management`. O
-  [cache](Configuration.md#cache), as [assinaturas](Changes.md#subscriptions), a entrega do
-  [outbox](Changes.md#the-outbox) e o [`cluster.valkey`](Configuration.md#cluster) ainda não estão disponíveis.
+  [`state.source`](Configuration.md#state), as réplicas compartilham as sessões do `management`, o estado da IDE e os
+  usuários e papéis da administração. As [assinaturas](Changes.md#subscriptions) de uma réplica ouvem as escritas
+  feitas por ela. O [cache](Configuration.md#cache), a entrega do [outbox](Changes.md#the-outbox) e o
+  [`cluster.valkey`](Configuration.md#cluster) ainda não estão disponíveis.
 - **Atrás de um ingress com um caminho:** `transports.<t>.basePath: /data-gateway`.
 - **Atrás de um balanceador:** `trustedProxies` e os limites de taxa ainda não estão disponíveis: o gateway vê o
   endereço do balanceador.
@@ -127,6 +128,9 @@ A [auditoria](Security.md#audit) das escritas ainda não está disponível.
 !!! note "Nota"
     O gateway continua o contexto de um trace W3C (`traceparent`, `traceresponse`, `trace=<id>` nas suas linhas de
     log), mas a exportação dos spans ainda não está disponível: esta seção descreve como deve funcionar.
+
+Para ver o que o λORM fez para uma consulta (a sua compilação, as conexões, cada sentença e os seus includes, com os
+seus tempos), peça-o na requisição: [`options.trace`](Rest.md#trace). Não precisa de `observability`.
 
 Com a seção [`observability`](Configuration.md#observability)
 (ou as variáveis `OTEL_*`):

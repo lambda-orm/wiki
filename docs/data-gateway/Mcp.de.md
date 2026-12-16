@@ -24,7 +24,7 @@ was es abfragen kann.
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destruktiv |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destruktiv |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | nur lesend |
-| `orm_metadata` | `query` | `POST /metadata` | `read` | nur lesend |
+| `orm_metadata` | `query` | `POST /metadata` | `metadata.read` | nur lesend |
 | `orm_model` | `query` | `POST /model` | `read` | nur lesend |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | nur lesend |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | nur lesend |
@@ -164,8 +164,9 @@ um ein Schema aus MCP herauszuhalten, `mcp.tools.exclude`, die Hinweise und die 
 | `GET {basePath}/status` | der Zustand des Transports, die Schemas und die offenen SSE-Sitzungen |
 
 Streamable HTTP ist standardmäßig zustandslos (`stateful: false`): Jeder `POST` steht für sich, und jede Replika kann ihn
-beantworten. Mit `stateful: true` hält der Server eine Sitzung pro Client (bis zu `maxConnections`), was bei mehreren
-Replikas Session-Affinität erfordert, wie bei HTTP+SSE. Die Zugangsdaten werden mit jeder Anfrage gesendet.
+beantworten. Mit `stateful: true` soll der Server eine Sitzung pro Client halten (`Mcp-Session-Id`, bis zu
+`maxConnections`), was bei mehreren Replikas Session-Affinität erfordert, wie bei HTTP+SSE: Das ist noch nicht
+verfügbar. Die Zugangsdaten werden mit jeder Anfrage gesendet.
 
 ### mcpWebSocket {#mcpwebsocket}
 

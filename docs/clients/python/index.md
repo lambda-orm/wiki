@@ -29,7 +29,8 @@ operations need a version or later, or a transport:
 | [Procedures](Queries.md#procedures) (`call_procedure`) | any over REST and WebSocket; MCP ≥ 9.6 |
 | [Interactive transactions](Transactions.md), [the admin client over MCP](Admin.md#mcp), `whoami`, `queries` and `typings` over WebSocket and MCP, the `category` of an error | ≥ 9.6 |
 | [`dgw build -l python`](Repositories.md#build): the model, the metamodel and the repositories | ≥ 9.6 (dgw ≥ 0.6) |
-| `mcp+sse://`, `mcp+ws://`, `subscribe`, `on`, `execute_queued`, `approval`, `files` | not available yet: the gateway doesn't serve them, or answers 501 ([Streams and files](Streams.md#not-yet)) |
+| `mcp+sse://`, `mcp+ws://`; [`files`](Streams.md#files) (REST and WebSocket); [`subscribe` and `on`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
+| `execute_queued`, `approval` | not available yet: the gateway answers 501 ([Streams and files](Streams.md#not-yet)) |
 
 `lambdaorm_gateway.__version__` is the version of the client (`"0.3.0"`); `gw.general.version()` asks the gateway for
 its own.

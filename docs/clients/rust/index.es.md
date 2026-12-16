@@ -37,9 +37,9 @@ necesitan una versión del gateway:
 | Transacciones interactivas, `dgw build -l rust` y las consultas tipadas, `traceparent`, `whoami` por WebSocket y MCP | ≥ 9.6 (cliente ≥ 0.6.0) |
 | La administración por MCP | ≥ 9.6 (cliente ≥ 0.8.0) |
 
-Lo que el gateway todavía no hace responde 501, y el cliente lo da como error: las suscripciones y las notificaciones
-(`subscribe`, `on`), las consultas encoladas (`execute_queued`), las aprobaciones (`approval`) y los archivos
-(`files()`). Sirve REST, WebSocket y MCP Streamable HTTP; `mcp+sse://` y `mcp+ws://` todavía no están disponibles.
+Desde la 9.8 el gateway sirve las suscripciones y las notificaciones (`subscribe`, `on`, por WebSocket), los archivos
+(`files()`, por REST y WebSocket) y los cinco transportes, también `mcp+sse://` y `mcp+ws://`. Lo que todavía no hace
+responde 501, y el cliente lo da como error: las consultas encoladas (`execute_queued`) y las aprobaciones (`approval`).
 
 ## Un primer programa {#first-program}
 

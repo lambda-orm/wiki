@@ -239,18 +239,19 @@ Lesevorgang läuft als Stream mit dem Speicher eines Batches. Siehe [Performance
 
 ## Noch nicht verfügbar {#not-yet}
 
-Was das Data Gateway (9.7.0) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
+Was das Data Gateway (9.15.0) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
 Start im Log gewarnt, nie still ignoriert.
 
 | Bereich | Noch nicht verfügbar |
 | --- | --- |
-| Transporte | `mcpWebSocket`, das alte SSE von MCP und zustandsbehaftetes MCP; `subscribe`, die Abonnements der Datenänderungen (antwortet 501); `/metrics` (antwortet einen leeren Text) und der Export der Traces (der Kontext eines Traces wird fortgesetzt, nicht exportiert); `trustedProxies`, `rateLimit`, `server.maxStreams` und Kompression |
-| Sicherheit | die Audit-Zeilen der Schreibvorgänge; der Ablauf von Schlüsseln (`expiresAt`); die Verwaltung von Rollen und Benutzern (`/admin/roles`) |
-| Administration | die Formulare der Projekte der Anwendung; der Verlauf; das Speichern der Workbench; das Schreiben von Dateien in `data/` und `src/` |
-| Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `files`, `cache`, `cluster`, `observability`, `metrics` |
+| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`); `/metrics` (antwortet einen leeren Text) und der Export der Traces (der Kontext eines Traces wird fortgesetzt, nicht exportiert); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` und Kompression |
+| Sicherheit | die Audit-Zeilen der Schreibvorgänge; der Ablauf von Schlüsseln (`expiresAt`) |
+| Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`; das Routing einer Stage; das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
+| Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
 
-CQRS mit einem [Listener](../schema/SchemaExample-Listener.md) funktioniert. [CQRS mit Kafka](../usage/CqrsKafka.md)
-und die [Abonnements](Changes.md) sind noch nicht verfügbar: die Clients haben `subscribe`, und das Gateway lehnt es ab.
+CQRS mit einem [Listener](../schema/SchemaExample-Listener.md) funktioniert. [CQRS mit Kafka](../usage/CqrsKafka.md) ist
+noch nicht verfügbar. Die [Abonnements](Changes.md#subscriptions) funktionieren: Jede Replika meldet die
+Schreibvorgänge, die über sie laufen.
 
 ## Wann etwas anderes wählen {#choose}
 

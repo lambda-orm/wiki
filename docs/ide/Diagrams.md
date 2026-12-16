@@ -28,11 +28,11 @@ Since the IDE 1.14.0 the bar of a saved diagram is made of icons, each one with 
 
 | Icon | What it does |
 | --- | --- |
-| **Save** (Ctrl+S) | keeps the diagram; next to it, **saved** when it has no changes |
+| **Save** (Ctrl+S), **Save as…**, **Undo** (Ctrl+Z), **Redo** (Ctrl+Y) | keep the diagram (next to them, **saved** when it has no changes), or a copy as another diagram (its name and folder); undo and redo its changes: boxes moved, added or removed, its options. The same icons as in a [query](Queries.md#the-toolbar) |
 | **Entities…** | the entities of the diagram, to tick or untick, as when it was created |
 | **Find an entity** | the box that goes to an entity (not an icon) |
 | **Filter** | a form with **Filter entities** and **Filter properties**, applied by its **Apply**; the icon is marked while a filter is applied |
-| **Options** | **show** (all properties, keys, primary key, or the table name only) and **relation names** |
+| **Options** | **show** (all properties, keys, primary key, or the table name only), **relation names** and **show descriptions** |
 | **select** / **move** | what dragging the background does |
 | **zoom out** / **zoom in** | the zoom, with the zoom between them (5 % to 300 %); **fit** shows it all |
 | **outline** | the whole drawing small on the right |
@@ -66,8 +66,9 @@ The bar ends with how many entities and relations it shows (`entities: 6 · rela
 A filter that no entity matches says so (`no entity with that name`), with `entities: 0` in the bar: change the filter
 or empty it.
 
-**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows, the names of the relations and
-the fields chosen of each box (after **Arrange**, the places it left); **saved** says it has no changes. A diagram not
+**Save** (Ctrl+S) keeps the entities, the place of every box and line, what it shows, the names of the relations,
+the fields chosen of each box and **show descriptions** (after **Arrange**, the places it left); **saved** says it has
+no changes. **Save as…** keeps it as another diagram, with its name and folder. A diagram not
 saved yet stays in its tab after a reload.
 
 ### The fields of a box {#the-fields-of-a-box}
@@ -76,6 +77,12 @@ Since the IDE 1.14.0 a box selected (one) in a saved diagram opens a panel on it
 its box shows): a check for each field, with the icon of its type, and **all / none**. A field unticked leaves the box;
 **Save** keeps that choice with the diagram, by entity. A diagram saved before shows every field. × closes the panel
 (as does selecting nothing).
+
+Under its fields, **Relations** lists the relations of the entity (`customer → Customers`, `details → OrderDetails[]`),
+each checked when the entity it goes to is in the diagram: checking it adds that entity, unchecking it takes it out.
+
+**Show descriptions** (in **Options**, off at first, saved with the diagram) shows the descriptions of the domain: of
+the entity, its properties and its relations in that panel, and on hover of the boxes, their rows and the lines.
 
 ![The fields of a box](images/ide-diagram-fields.png)
 

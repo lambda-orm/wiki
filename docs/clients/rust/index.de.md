@@ -37,10 +37,10 @@ Operationen brauchen eine bestimmte Version des Gateways:
 | Interaktive Transaktionen, `dgw build -l rust` und die typisierten Abfragen, `traceparent`, `whoami` über WebSocket und MCP | ≥ 9.6 (Client ≥ 0.6.0) |
 | Die Administration über MCP | ≥ 9.6 (Client ≥ 0.8.0) |
 
-Was das Gateway noch nicht kann, beantwortet es mit 501, und der Client gibt es als Fehler zurück: die Abonnements und
-Benachrichtigungen (`subscribe`, `on`), die eingereihten Abfragen (`execute_queued`), die Freigaben (`approval`) und
-die Dateien (`files()`). Es bedient REST, WebSocket und MCP Streamable HTTP; `mcp+sse://` und `mcp+ws://` sind noch
-nicht verfügbar.
+Seit 9.8 bedient das Gateway die Abonnements und die Benachrichtigungen (`subscribe`, `on`, über WebSocket), die Dateien
+(`files()`, über REST und WebSocket) und die fünf Transporte, auch `mcp+sse://` und `mcp+ws://`. Was es noch nicht kann,
+beantwortet es mit 501, und der Client gibt es als Fehler zurück: die eingereihten Abfragen (`execute_queued`) und die
+Freigaben (`approval`).
 
 ## Ein erstes Programm {#first-program}
 

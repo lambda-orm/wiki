@@ -278,11 +278,7 @@ Claims seines [Tokens](#jwt). Ein `default: context.username` des Schemas (etwa 
 `createdBy`) wird damit gefüllt, und ein Client kann ihn nicht ersetzen: sein `options.context` wird verworfen, außer
 für die Schlüssel, die das Schema ihn wählen lässt.
 
-!!! warning "Noch nicht verfügbar"
-    Das Gateway übernimmt noch keine Schlüssel aus `options.context`: Der Kontext ist immer der der Identität. Das
-    Folgende beschreibt, wie es funktionieren soll.
-
-**Die Schlüssel, die der Client wählt** (seit 6.0.0): manche Schlüssel gehören zu jeder Anfrage, nicht zur Identität.
+**Die Schlüssel, die der Client wählt** (seit 9.8.0): manche Schlüssel gehören zu jeder Anfrage, nicht zur Identität.
 In `iot` von Ilusor arbeitet ein Benutzer an **einem** Standort zur Zeit, den er wählt. Das Gateway nimmt ihn aus
 `options.context` **nur, wenn das Schema ihn deklariert**, und **nur, wenn er die Prüfung besteht**:
 
@@ -343,6 +339,9 @@ Administration.
 | --- | --- | --- |
 | `script` | einem Schema | Skripte (`POST /script`, `orm_execute_script`, `query.script`): Ein Skript kann intern alles tun, daher ist es eine eigene Aktion |
 | `queue` | einem Schema | `execute-queued` (und `write` auf dem, was die Abfrage schreibt) |
+| `transaction` | einem Schema | die [interaktiven Transaktionen](../usage/Transaction.md) (`POST /transactions`, `transaction.begin`, `transaction_begin`) |
+| `call` | einem Schema | die Prozeduren und Funktionen der Datenbanken, die das Schema deklariert (`POST /call/{name}`, `procedure.call`, `orm_call`) |
+| `metadata.read` | einem Schema | (9.11.0) die vollständigen [Metadaten](Rest.md#metadata) einer Abfrage: ihre Sources, das Mapping, die Ausdrücke, die jedes Feld lesen und schreiben, und die Filter ihrer View (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | einem Schema | das Exportieren einer Stage (jede Zeile, nicht die einer Rolle von λORM) |
 | `stage.import` | einem Schema | das Importieren einer Stage; die Befehle `import` und `seed` |
 | `ddl` | einem Schema | die Struktur der Datenbanken einer Stage ändern (`push`, `drop`, `migrate`) |
@@ -375,7 +374,8 @@ Administration.
 - `GET /whoami` liefert den Namen des Benutzers, seine Rolle hier, seine Aktionen (`permissions`) und was er wählen darf,
   nie sein Secret.
 - Kein Benutzer hat eine Aktion von sich aus: es sind die seiner Rollen (`default`, jede des Schemas; die anonymen von
-  `adapter: none`, die der Daten: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`).
+  `adapter: none`, die der Daten: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`, `transaction`,
+  `call`, `metadata.read`).
 
 ## Schreibvorgänge, die auf eine Person warten {#approvals}
 
@@ -452,7 +452,7 @@ Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Ei
 | Limit | Schlüssel | Wenn es erreicht wird |
 | --- | --- | --- |
 | Anfragen pro Zeitfenster und Adresse des Clients (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (noch nicht verfügbar; 600 pro 30 s; `0` = aus); hinter einem Load Balancer `transports.<t>.trustedProxies` | `429` |
-| Gleichzeitige Operationen pro Schema | `server.maxConcurrent` | `429` mit `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
+| Gleichzeitige Operationen pro Schema | `server.maxConcurrent` (noch nicht verfügbar) | `429` mit `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Dauer einer Operation | `server.timeout` | `504 TimeoutError`, die Operation wird abgebrochen |
 | Größe eines Bodys | `server.requestBodySize` | `413` |
 | Größe einer Antwort | `server.maxResponseBytes` | `413`: Verwenden Sie `.page(1, n)` oder aggregieren Sie in der Abfrage (seit 8.2.0 während der Serialisierung geprüft) |

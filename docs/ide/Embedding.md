@@ -29,6 +29,8 @@ import '@lambdaorm/ui/styles.css'
 | `DomainDiagram` | a diagram of the domain (an entity and its neighbours, the whole model, or chosen entities) |
 | `EntityView` | the form of an entity |
 | `ResultViewer` | a result as tree, table, JSON or YAML, with copy and export |
+| `QueryPlanView` | the plan of a query, as a diagram in swimlanes and as YAML ([Queries](Queries.md#plan)) |
+| `TraceView` | the trace of an execution: its spans as a tree with their times, live ([Queries](Queries.md#trace)) |
 | `ExecutionHistory` | the executions of a schema, as the tab **history** shows them ([Queries](Queries.md#history)) |
 | `FilePath` | the file a result was saved to: its path (or its name), with a button that copies it |
 | `ExpressionInput` | an editor of one expression of 3xpr, checked by the gateway |

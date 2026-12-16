@@ -41,9 +41,6 @@ try (RowStream s = gw.stream("Products.filter(p => p.price > min)", Map.of("min"
 
 ## Archivos de propiedades {#files}
 
-!!! note "Todavía no disponible"
-    El gateway (9.x) responde `501` a los archivos de propiedades. El cliente ya tiene su API, descrita aquí.
-
 Una propiedad puede guardar un archivo en un almacenamiento (`files.properties` del gateway): el gateway firma URLs de
 vida corta y los bytes van entre quien llama y el almacenamiento ([Archivos](../../data-gateway/Rest.md#files)). REST
 y WebSocket.
@@ -68,8 +65,9 @@ Un archivo de un tipo que su almacenamiento no acepta es `INVALID` (status 415).
 ## Notificaciones y suscripciones {#notifications}
 
 !!! note "Todavía no disponible"
-    El gateway (9.x) responde `501` a las suscripciones y a las ejecuciones encoladas, así que estas notificaciones
-    todavía no llegan ([Cambios de datos](../../data-gateway/Changes.md)). El cliente ya tiene su API, descrita aquí.
+    El gateway responde `501` a las ejecuciones encoladas (`executeQueued`), así que `QUEUE_COMPLETED` y `QUEUE_FAILED`
+    todavía no llegan. Las suscripciones ([Cambios de datos](../../data-gateway/Changes.md)) y `SCHEMA_STATUS_CHANGED`
+    funcionan.
 
 Por un WebSocket (`ws://`, `wss://`) el gateway puede enviar notificaciones; en los demás transportes `on` y
 `subscribe` son `UNSUPPORTED`. Los listeners corren en el hilo que lee el socket: no deben bloquear (pasa el trabajo a

@@ -5,6 +5,9 @@ faz em produção: quais consultas são executadas, quanto tempo levam, quantas 
 um banco de dados e como. Sem essa seção o λORM se comporta como antes: logs em texto no console, sem métricas, sem
 traces.
 
+Para ver o que o λORM fez para uma consulta, sem um coletor, peça o seu [trace](../queries/Select.md#the-trace-of-an-execution)
+(`options.trace`).
+
 ```yaml
 infrastructure:
   observability:

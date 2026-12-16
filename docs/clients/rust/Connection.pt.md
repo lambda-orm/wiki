@@ -20,8 +20,8 @@ O esquema da URL escolhe o transporte:
 | `http://host:8080/northwind`, `https://…` | REST (`transports.http`) | `Transport::Http` (`http`) |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 sobre WebSocket (`transports.webSocket`), com notificações | `Transport::WebSocket` (`ws`) |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`transports.mcpHttp`) | `Transport::McpHttp` (`mcp+http`) |
-| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, o antigo: ainda não disponível | `Transport::McpSse` (`mcp+sse`) |
-| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, não padrão: ainda não disponível | `Transport::McpWebSocket` (`mcp+ws`) |
+| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, o antigo | `Transport::McpSse` (`mcp+sse`) |
+| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP sobre WebSocket, não padrão | `Transport::McpWebSocket` (`mcp+ws`) |
 
 `transport.as_str()` (e `Display`) dão o nome entre parênteses, como os outros clientes o escrevem.
 
@@ -33,7 +33,7 @@ O esquema da URL escolhe o transporte:
 - `Client::connect("", …)` pega a URL de `DATA_GATEWAY_URL`.
 
 Como escolher: **REST** é o padrão, sem estado e fácil de pôr atrás de um balanceador; **WebSocket** mantém uma conexão
-para muitas requisições pequenas (e é o previsto para as notificações, ainda não disponíveis); **MCP** é o protocolo
+para muitas requisições pequenas (e é o previsto para as notificações); **MCP** é o protocolo
 dos agentes de IA: o cliente também o fala, então um programa pode chamar as mesmas ferramentas que um agente vê. Cada
 operação desta seção funciona igual nos três, exceto onde uma página disser outra coisa
 ([Transportes](../../data-gateway/Transports.md)).

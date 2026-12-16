@@ -37,8 +37,9 @@ script, os dados, as opções e, quando o [assistente](QueryWizard.md) a escreve
 - Uma consulta salva cujo esquema é mudado na sua aba é salva como uma nova.
 - Abrir uma consulta salva que já está aberta vai para a sua aba.
 
-Um diagrama é salvo com **Salvar** na sua barra ([Diagramas](Diagrams.md)); um diagrama de um stage pede na primeira
-vez o seu nome, descrição e pasta, e também tem **Salvar como…**.
+Um diagrama é salvo com **Salvar** na sua barra, e **Salvar como…** guarda uma cópia como outro diagrama
+([Diagramas](Diagrams.md#in-a-diagram)); um diagrama de um stage pede na primeira vez o seu nome, descrição e pasta, e
+também tem **Salvar como…**.
 
 ## Editar, mover, excluir {#editing-moving-deleting}
 
@@ -53,6 +54,9 @@ aqui.`). A descrição aparece quando o ponteiro está sobre o item.
 | --- | --- | --- |
 | `workbench.write` | a pasta `workbench/` do workspace do esquema, no gateway: um arquivo por item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todos que usam esse esquema, de qualquer navegador ou do aplicativo de desktop |
 | sem `workbench.write` | **este navegador**, no seu armazenamento, separado para cada gateway e credencial | só este navegador neste dispositivo, com essa credencial |
+
+Salvar no workspace precisa de data-gateway ≥ 9.12: as consultas, scripts, diagramas e painéis de `workbench/` são
+lidos e salvos ali.
 
 No workspace, duas pessoas salvando o mesmo item ao mesmo tempo é detectado: a segunda é avisada de que outra pessoa o
 alterou enquanto isso, e o item é lido de novo. O que outra pessoa salva aparece na hora. Os arquivos de `workbench/`

@@ -31,9 +31,9 @@ en Rust (imagen `flaviorita/data-gateway`); **Probar** de un source necesita dat
 | [Explorador](Explorer.md) | el árbol de las conexiones y sus esquemas, su filtro, las pestañas |
 | [Entidades](Entities.md) | la vista de una entidad: propiedades, relaciones, claves, restricciones, sus filas, su diagrama y su historial |
 | [Sources](Sources.md) | la vista de un source: su conexión (un formulario por dialecto, una variable o JSON) y **Probar**, los stages que le envían entidades, el diagrama de su base comparado con el modelo, push, pull y drop solo sobre él |
-| [Consultas](Queries.md) | el editor de consultas, sus sugerencias, datos y opciones, sus acciones, el resultado y cuántas filas muestra, resultados grandes, grabar en archivo(s), el historial |
+| [Consultas](Queries.md) | el editor de consultas, sus sugerencias, datos y opciones, sus acciones, el resultado y cuántas filas muestra, su plan, su trace, resultados grandes, grabar en archivo(s), el historial |
 | [Asistente de consultas](QueryWizard.md) | una consulta escrita desde un diagrama, tabla por tabla: campos y etiquetas, columnas, filtro y orden de cada tabla, la página |
-| [Diagramas](Diagrams.md) | los diagramas del dominio: guardados, editados, filtrados, los campos de cada caja, exportados |
+| [Diagramas](Diagrams.md) | los diagramas del dominio: guardados, editados, deshechos, filtrados, los campos y relaciones de cada caja, las descripciones, exportados |
 | [Aplicación](Application.md) | los proyectos de la application: sus consultas, scripts, listeners, tareas y funciones, sus formularios, tests y nombres, la ayuda de los editores |
 | [Workbench](Projects.md) | proyectos, carpetas, consultas y diagramas guardados; dónde se guardan, exportar e importar |
 | [Administración](Administration.md) | los esquemas editados desde el IDE: YAML y formularios, variables, comandos, stages, código, historial, esquemas nuevos |

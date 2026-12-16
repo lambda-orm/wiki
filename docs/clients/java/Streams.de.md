@@ -41,10 +41,6 @@ try (RowStream s = gw.stream("Products.filter(p => p.price > min)", Map.of("min"
 
 ## Dateien von Eigenschaften {#files}
 
-!!! note "Noch nicht verfügbar"
-    Das Gateway (9.x) antwortet `501` auf die Dateien von Eigenschaften. Der Client hat ihre API bereits, hier
-    beschrieben.
-
 Eine Eigenschaft kann eine Datei in einem Speicher halten (`files.properties` des Gateways): das Gateway signiert
 kurzlebige URLs, und die Bytes gehen zwischen Aufrufer und Speicher ([Dateien](../../data-gateway/Rest.md#files)).
 REST und WebSocket.
@@ -69,9 +65,9 @@ Eine Datei eines Typs, den ihr Speicher nicht annimmt, ist `INVALID` (Status 415
 ## Benachrichtigungen und Abonnements {#notifications}
 
 !!! note "Noch nicht verfügbar"
-    Das Gateway (9.x) antwortet `501` auf Abonnements und auf eingereihte Ausführungen, daher kommen diese
-    Benachrichtigungen noch nicht an ([Datenänderungen](../../data-gateway/Changes.md)). Der Client hat ihre API
-    bereits, hier beschrieben.
+    Das Gateway antwortet `501` auf eingereihte Ausführungen (`executeQueued`), daher kommen `QUEUE_COMPLETED` und
+    `QUEUE_FAILED` noch nicht an. Die Abonnements ([Datenänderungen](../../data-gateway/Changes.md)) und
+    `SCHEMA_STATUS_CHANGED` funktionieren.
 
 Über einen WebSocket (`ws://`, `wss://`) kann das Gateway Benachrichtigungen senden; auf den anderen Transporten sind
 `on` und `subscribe` `UNSUPPORTED`. Die Listener laufen im Thread, der den Socket liest: sie dürfen nicht blockieren

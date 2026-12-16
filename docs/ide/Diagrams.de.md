@@ -29,11 +29,11 @@ Seit der IDE 1.14.0 besteht die Leiste eines gespeicherten Diagramms aus Symbole
 
 | Symbol | Was es tut |
 | --- | --- |
-| **Speichern** (Strg+S) | bewahrt das Diagramm; daneben **gespeichert**, wenn es keine Änderungen hat |
+| **Speichern** (Strg+S), **Speichern unter…**, **Rückgängig** (Strg+Z), **Wiederholen** (Strg+Y) | bewahren das Diagramm (daneben **gespeichert**, wenn es keine Änderungen hat) oder eine Kopie als anderes Diagramm (sein Name und Ordner); machen seine Änderungen rückgängig und wiederholen sie: verschobene, hinzugefügte oder entfernte Boxen, seine Optionen. Dieselben Symbole wie in einer [Abfrage](Queries.md#the-toolbar) |
 | **Entitäten…** | die Entitäten des Diagramms, zum An- oder Abhaken, wie beim Erstellen |
 | **Entität suchen** | das Feld, das zu einer Entität geht (kein Symbol) |
 | **Filtern** | ein Formular mit **Entitäten filtern** und **Eigenschaften filtern**, angewendet mit seinem **Anwenden**; das Symbol ist markiert, solange ein Filter angewendet ist |
-| **Optionen** | **anzeigen** (alle Eigenschaften, Schlüssel, Primärschlüssel oder nur der Tabellenname) und **Beziehungsnamen** |
+| **Optionen** | **anzeigen** (alle Eigenschaften, Schlüssel, Primärschlüssel oder nur der Tabellenname), **Beziehungsnamen** und **Beschreibungen anzeigen** |
 | **auswählen** / **verschieben** | was das Ziehen des Hintergrunds tut |
 | **verkleinern** / **vergrößern** | der Zoom; **einpassen** zeigt es ganz |
 | **Übersicht** | die ganze Zeichnung klein rechts |
@@ -67,9 +67,10 @@ Die Leiste endet damit, wie viele Entitäten und Beziehungen es zeigt (`Entität
 Ein Filter, den keine Entität erfüllt, sagt es (`keine Entität mit diesem Namen`), mit `Entitäten: 0` in der Leiste:
 Ändere den Filter oder leere ihn.
 
-**Speichern** (Strg+S) bewahrt die Entitäten auf, den Platz jeder Box und Linie, was es zeigt, die Namen der Beziehungen
-und die gewählten Felder jeder Box (nach **Anordnen** die Plätze, die es hinterließ); **gespeichert** sagt, dass es keine
-Änderungen hat. Ein noch nicht gespeichertes Diagramm bleibt nach einem Neuladen in seinem Tab.
+**Speichern** (Strg+S) bewahrt die Entitäten auf, den Platz jeder Box und Linie, was es zeigt, die Namen der
+Beziehungen, die gewählten Felder jeder Box und **Beschreibungen anzeigen** (nach **Anordnen** die Plätze, die es hinterließ);
+**gespeichert** sagt, dass es keine Änderungen hat. **Speichern unter…** bewahrt es als anderes Diagramm auf, mit
+seinem Namen und Ordner. Ein noch nicht gespeichertes Diagramm bleibt nach einem Neuladen in seinem Tab.
 
 ### Die Felder einer Box {#the-fields-of-a-box}
 
@@ -77,6 +78,14 @@ Seit der IDE 1.14.0 öffnet eine ausgewählte Box (eine) in einem gespeicherten 
 Orders** (die, die sein Kasten zeigt): ein Häkchen pro Feld, mit dem Symbol seines Typs, und **alle / keine**. Ein
 abgehaktes Feld verlässt die Box; **Speichern** bewahrt diese Wahl mit dem Diagramm, pro Entität. Ein vorher
 gespeichertes Diagramm zeigt alle Felder. × schließt das Panel (wie nichts auszuwählen).
+
+Unter seinen Feldern listet **Beziehungen** die Beziehungen der Entität auf (`customer → Customers`, `details →
+OrderDetails[]`), jede abgehakt, wenn die Entität, zu der sie geht, im Diagramm ist: Abhaken fügt diese Entität hinzu,
+das Häkchen zu entfernen nimmt sie heraus.
+
+**Beschreibungen anzeigen** (in **Optionen**, anfangs aus, mit dem Diagramm gespeichert) zeigt die Beschreibungen der
+Domäne: der Entität, ihrer Eigenschaften und ihrer Beziehungen in diesem Panel, und beim Überfahren der Boxen, ihrer
+Zeilen und der Linien.
 
 ![Die Felder einer Box](images/ide-diagram-fields.png)
 

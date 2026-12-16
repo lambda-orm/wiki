@@ -112,6 +112,42 @@ eingeschlossen). Eine verborgene Eigenschaft, die `required` ist und keinen `def
 Sicht in der Datenbank fehlschlagen: geben Sie ihr einen `default`. Eine Sicht, die etwas nennt, das nicht existiert,
 ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim Laden des Schemas ein `SchemaError`.
 
+## Beschreibungen {#descriptions}
+
+Enums und ihre Werte, Entitäten, Eigenschaften und Beziehungen haben in der Domäne `description` (siehe
+[Definition](SchemaDefinition.md#domain)). Eine Sicht kann einer Entität, einer Eigenschaft (über ihren Namen) oder
+einer Beziehung (`relations: [{ name, description }]` der Entität) eine eigene geben; was sie nicht angibt, behält
+die der Domäne.
+
+```yaml
+domain:
+  entities:
+    - name: Customers
+      description: A company that buys from us
+      properties:
+        - { name: segment, description: retail, wholesale or partner }
+      relations:
+        - { name: orders, from: id, entity: Orders, to: customerId, type: manyToOne, description: Its orders, newest first }
+infrastructure:
+  views:
+    - name: support
+      description: What the support team sees
+      entities:
+        - name: Customers
+          description: A customer that may call the support team
+          properties:
+            - { name: "*" }
+            - { name: segment, description: Decides the queue of its calls }
+          relations:
+            - { name: orders, description: The orders it may ask about }
+```
+
+Die Domäne einer Sicht hat sie, ebenso die Typings des Gateways (als JSDoc) und der Code von `dgw build`. Eine
+Beschreibung ändert nichts an einer Abfrage: Eine Sicht, die nur beschreibt, liest und schreibt wie die Domäne, und
+eine Eigenschaft mit `pii` bleibt maskiert. Auch eine Sicht selbst und eine Rolle haben `description`, aber eine
+Rolle beschreibt ihre Entitäten und Eigenschaften nicht: Das ist ein `SchemaError`, ebenso die Beschreibung eines
+Musters oder einer Beziehung, die nicht existiert.
+
 ## Personenbezogene Daten (PII) {#personal-data-pii}
 
 Eine Eigenschaft der Domäne sagt, welche Art personenbezogener Daten sie ist, und eine Sicht maskiert, hasht oder

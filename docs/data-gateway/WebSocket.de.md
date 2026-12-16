@@ -50,11 +50,11 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
 | `queries.list` (4.1.0) | — | `GET /queries` |
 | `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
-| `approvals.status` (4.3.0) | `id` | `GET /approvals/{id}` ([wartende Schreibvorgänge](Security.md#approvals)) |
-| `files.list` / `files.upload` / `files.url` (4.3.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([Dateien](Rest.md#files)) |
-| `query.executeQueued` | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
+| `approvals.status` (noch nicht verfügbar) | `id` | `GET /approvals/{id}` ([wartende Schreibvorgänge](Security.md#approvals)) |
+| `files.list` / `files.upload` / `files.url` (9.8.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([Dateien](Rest.md#files)) |
+| `query.executeQueued` (noch nicht verfügbar) | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
 | `query.plan` | `query`, `options?` | `POST /plan` |
-| `query.metadata` | `query`, `options?` | `POST /metadata` |
+| `query.metadata` | `query`, `options?` | `POST /metadata` (die Aktion `metadata.read`) |
 | `query.model` | `query`, `options?` | `POST /model` |
 | `query.parameters` | `query`, `options?` | `POST /parameters` |
 | `query.constraints` | `query`, `options?` | `POST /constraints` |
@@ -72,12 +72,13 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
-| `subscribe.entity` (4.2.0) | `entity` | `GET /subscribe?entity=` ([Datenänderungen](Changes.md#subscriptions)) |
-| `subscribe.query` (4.2.0) | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
-| `unsubscribe` (4.2.0) | `subscription` | — |
+| `subscribe.entity` (9.8.0) | `entity` | `GET /subscribe?entity=` ([Datenänderungen](Changes.md#subscriptions)) |
+| `subscribe.query` (9.8.0) | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
+| `unsubscribe` (9.8.0) | `subscription` | — |
 
 Die [Berechtigungen](Security.md#permissions) und die `options` sind dieselben wie bei REST: `includeNull` und
-`includeEmpty` (6.0.0) behalten die Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)).
+`includeEmpty` (6.0.0) behalten die Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)), und
+`trace` (9.15.0) liefert den [Trace der Ausführung](Rest.md#trace): `query.execute` antwortet mit `{ result, trace }`.
 
 ## Benachrichtigungen {#notifications}
 
@@ -92,6 +93,7 @@ Nachrichten des Servers ohne `id`:
 | `query.changed` (4.2.0) | das Ergebnis eines `subscribe.query` hat sich geändert | `subscription`, `result` |
 | `subscription.failed` (4.2.0) | die Abfrage eines Abonnements kann nicht mehr laufen | `subscription`, `error`, `message` |
 | `query.rows` (8.2.0) | ein Batch eines `query.stream` dieser Verbindung | `id` (seiner Anfrage), `rows` |
+| `query.trace` (9.15.0) | ein Ereignis des [Traces](Rest.md#trace) eines `query.stream` mit `options.trace`, sobald es geschieht | `id` (seiner Anfrage), `event` (`start` mit dem Span, oder `end` mit seiner `id`, `durationMs` und `attributes`) |
 | `workspace.changed` | im Workspace des Schemas hat sich etwas geändert (eine Verbindung zur Wurzel: in jedem): `added`, `removed`, `schema`, `env` oder `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -123,6 +125,8 @@ waren.
   gelesen, wenn der vorherige hinausgegangen ist.
 - Ein Fehler, vor oder nach dem ersten Batch, ist die Fehlerantwort der Anfrage, wie `query.execute` sie geben würde
   (`TooManyRowsError`, `StreamNotSupportedError` für einen Schreibvorgang oder eine Abfrage, die λORM im Speicher löst).
+- Mit `options.trace: true` kommen die Ereignisse seines [Traces](Rest.md#trace) als Benachrichtigungen `query.trace`
+  zwischen den `query.rows`.
 - `query.cancel { id }` stoppt ihn: Es antwortet `{ "cancelled": true }` (`false`, wenn kein Stream diese `id` hat), und
   der Stream antwortet `{ "rows": n, "cancelled": true }`. Das Schließen der Verbindung stoppt ihre Streams.
 

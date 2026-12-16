@@ -21,8 +21,8 @@ await gateway.close()
 | `http://`, `https://` | REST | `transports.http` |
 | `ws://`, `wss://` | JSON-RPC 2.0 sobre WebSocket | `transports.webSocket` |
 | `mcp+http://`, `mcp+https://` | MCP Streamable HTTP | `transports.mcpHttp` |
-| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, o antigo | ainda não disponível no gateway |
-| `mcp+ws://`, `mcp+wss://` | MCP sobre WebSocket (não padrão) | ainda não disponível no gateway |
+| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, o antigo | `transports.mcpHttp` (com `legacySse`) |
+| `mcp+ws://`, `mcp+wss://` | MCP sobre WebSocket (não padrão) | `transports.mcpWebSocket` |
 
 - **O caminho** é a rota do esquema (`northwind`, `iot/v1`), depois do `basePath` do gateway se ele tiver um. Um
   gateway que serve um esquema na sua raiz recebe `http://localhost:8080/`. Uma conexão à raiz de um gateway com vários
@@ -40,14 +40,14 @@ timeout, o stage) sem conectar: útil para verificar uma configuração em um te
 
 A API é a mesma em todos os transportes; o que muda é o que cada um pode fazer:
 
-| | REST `http://` | WebSocket `ws://` | MCP `mcp+http://` |
+| | REST `http://` | WebSocket `ws://` | MCP `mcp+http://`, `mcp+sse://`, `mcp+ws://` |
 | --- | --- | --- | --- |
 | `execute`, scripts, consultas nomeadas, plano, metadados, esquema, stages | sim | sim | sim |
 | `stream()` | sim (NDJSON) | sim (`query.stream`) | não: `unsupported` |
 | Transações interativas | sim | sim | sim |
 | `whoami()`, `typings()`, `queries()` | sim | gateway ≥ 9.6 | gateway ≥ 9.6 |
 | `general.schemas()`, `files` | sim | sim | não: `unsupported` |
-| Notificações, `on()`, `subscribe()` | não | ainda não disponível (501) | não |
+| Notificações, `on()`, `subscribe()` | não | sim | não |
 | Uma lista de mais de `mcp.maxRows` linhas | inteira | inteira | cortada: o erro `truncated` |
 | Conexão | uma requisição por operação | um socket, aberto por `connect` | `initialize` do MCP, enviado por `connect` |
 

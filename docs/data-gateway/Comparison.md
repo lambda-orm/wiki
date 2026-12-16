@@ -235,18 +235,18 @@ See [Performance](../Performance.md).
 
 ## Not available yet {#not-yet}
 
-What the Data Gateway (9.7.0) doesn't do yet. A section of the configuration it doesn't support is warned about in its
+What the Data Gateway (9.15.0) doesn't do yet. A section of the configuration it doesn't support is warned about in its
 log when it starts, never silently ignored.
 
 | Area | Not available yet |
 | --- | --- |
-| Transports | `mcpWebSocket`, the legacy SSE of MCP and stateful MCP; `subscribe`, the subscriptions to the changes of the data (it answers 501); `/metrics` (it answers an empty text) and exporting the traces (the context of a trace is continued, not exported); `trustedProxies`, `rateLimit`, `server.maxStreams` and compression |
-| Security | the audit lines of the writes; the expiry of keys (`expiresAt`); the administration of roles and users (`/admin/roles`) |
-| Administration | the forms of the projects of the application; the history; saving the workbench; writing files of `data/` and `src/` |
-| Runtime | `queue` (queued executions, Kafka: 501), the dispatcher of the `outbox` (λORM still writes its events, and listeners work), approvals of writes, `files`, `cache`, `cluster`, `observability`, `metrics` |
+| Transports | stateful MCP (`Mcp-Session-Id`); `/metrics` (it answers an empty text) and exporting the traces (the context of a trace is continued, not exported); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` and compression |
+| Security | the audit lines of the writes; the expiry of keys (`expiresAt`) |
+| Administration | writing files of `data/` and `src/`; `files.zip`; the routing of a stage; moving the state to another database or mapping (`persist`); the observability and the outbox from the administration; reloading a schema when its files change on disk (only a write through the administration reloads it) |
+| Runtime | `queue` (queued executions, Kafka: 501), the dispatcher of the `outbox` (λORM still writes its events, and listeners work), approvals of writes, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
 
-CQRS with a [listener](../schema/SchemaExample-Listener.md) works. [CQRS with Kafka](../usage/CqrsKafka.md) and the
-[subscriptions](Changes.md) are not available yet: the clients have `subscribe`, and the gateway refuses it.
+CQRS with a [listener](../schema/SchemaExample-Listener.md) works. [CQRS with Kafka](../usage/CqrsKafka.md) is not
+available yet. The [subscriptions](Changes.md#subscriptions) work: each replica tells of the writes made through it.
 
 ## When to choose something else {#choose}
 

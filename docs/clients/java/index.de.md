@@ -49,7 +49,8 @@ API funktioniert mit jedem 9.x; einige Teile brauchen ein neueres Gateway:
 | `schema().entities(view)`, das `mapping` einer `Source` | ≥ 9.5 |
 | Interaktive Transaktionen (`begin`), `callProcedure` über MCP, `whoami`/`queries`/`typings` über WebSocket und MCP, der Admin-Client über MCP, die `category` eines Datenbankfehlers, die fortgesetzte Trace | ≥ 9.6 |
 | Typisierte Abfragen (die Metamodelle von `dgw build -l java`) | ≥ 9.6 |
-| `subscribe`, `executeQueued`, `approval`, `files()` | noch nicht verfügbar: das Gateway antwortet `501` |
+| `subscribe`, `on`, `files()`, `mcp+sse://`, `mcp+ws://`, die Schlüssel des Kontexts (`QueryOptions.context`) | ≥ 9.8 |
+| `executeQueued`, `approval` | noch nicht verfügbar: das Gateway antwortet `501` |
 
 ## Ein erstes Programm {#first-program}
 

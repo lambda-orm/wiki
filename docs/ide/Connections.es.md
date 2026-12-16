@@ -99,7 +99,7 @@ northwind  http://data-gateway:9090
 Un clic en el nombre de un nodo con página la abre; su chevron lo despliega. Un esquema ya no tiene un nodo
 **Seguridad** propio: sus roles están en **Roles por schema**, y sus roles de λORM en sus views
 ([Administración](Administration.md#views-and-roles)). Todo lo que está bajo **Usuarios** y **Seguridad** necesita
-`roles`; un cambio vale enseguida, y nadie da un rol o una acción que no tiene. Lo que viene de la configuración del
+`roles` (y data-gateway ≥ 9.14); un cambio vale enseguida, y nadie da un rol o una acción que no tiene. Lo que viene de la configuración del
 gateway y se cambia acá se guarda en su estado y prevalece sobre la configuración; **Volver a la configuración** lo
 deshace. Cada página tiene **Sus cambios**: quién cambió qué y cuándo. Ver [Seguridad](../data-gateway/Security.md).
 
@@ -137,7 +137,9 @@ Un token de un proveedor de identidad trae su usuario y sus roles en sus claims:
   **Acciones** (una casilla cada una; el puntero encima de una dice qué permite:
   [los permisos de administración](Administration.md)), **Máximo de filas**, *Sus escrituras esperan que una persona
   las apruebe* y **Por qué (opcional)**. Lo que el rol lee y escribe está en el `lambdaORM.yaml` del esquema
-  ([Roles](../schema/Roles.md)), y se edita en su view.
+  ([Roles](../schema/Roles.md)), y se edita en su view. Entre las acciones, `metadata.read` (data-gateway ≥ 9.11) deja
+  al rol ver la metadata completa de una consulta en su [plan](Queries.md#plan): las sources y los mappings que toca,
+  las expresiones que leen y escriben cada campo y los filtros y máscaras de su view.
 - **Permisos**: las acciones que hay, **De la gateway (roles de administración)**, cada una con lo que hace y los
   **Roles que la tienen**, y **De un schema (roles de un schema)**.
 

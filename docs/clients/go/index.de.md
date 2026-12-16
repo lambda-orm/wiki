@@ -36,10 +36,10 @@ Engine. Manche Operationen brauchen eine bestimmte Version des Gateways:
 | `dgw build -l go`: das Modell und die Repositories | ≥ 9.3 (Client ≥ 0.8.0) |
 | Interaktive Transaktionen, typisierte Abfragen (`metamodel.go`), `WithTraceparent`, `Whoami` über WebSocket und MCP, die Administration über MCP | ≥ 9.6 (Client ≥ 0.10.0) |
 
-Was das Gateway noch nicht kann, beantwortet es mit 501, und der Client gibt es als Fehler zurück: die
-Abonnements und Benachrichtigungen (`Subscribe`, `On`), die eingereihten Abfragen (`ExecuteQueued`), die Freigaben
-(`Approval`) und die Dateien (`Files`). Es bedient REST, WebSocket und MCP Streamable HTTP; `mcp+sse://` und `mcp+ws://`
-sind noch nicht verfügbar.
+Seit 9.8 bedient das Gateway die Abonnements und die Benachrichtigungen (`Subscribe`, `On`, über WebSocket), die Dateien
+(`Files`, über REST und WebSocket) und die fünf Transporte, auch `mcp+sse://` und `mcp+ws://`. Was es noch nicht kann,
+beantwortet es mit 501, und der Client gibt es als Fehler zurück: die eingereihten Abfragen (`ExecuteQueued`) und die
+Freigaben (`Approval`).
 
 ## Ein erstes Programm {#first-program}
 

@@ -42,21 +42,7 @@ with open("orders.ndjson", "w") as out, gw.stream("Orders", options=QueryOptions
         out.write(json.dumps(order) + "\n")
 ```
 
-## Noch nicht verfügbar {#not-yet}
-
-Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
-einen `GatewayError` (den Code `INTERNAL` mit `status` 501, oder `UNSUPPORTED` auf einem Transport, der sie nicht hat).
-
-| Operation | Wofür |
-| --- | --- |
-| `files` | die Dateien einiger Eigenschaften, mit signierten URLs |
-| `subscribe` | die Änderungen einer Entität oder des Ergebnisses einer Abfrage |
-| `on` | die Benachrichtigungen des Gateways |
-| `execute_queued` | eine Abfrage, die in einer Warteschlange im Hintergrund läuft |
-
-Ihre API, damit ein heute geschriebenes Programm weiter funktioniert, wenn das Gateway sie anbietet:
-
-### Dateien {#files}
+## Dateien {#files}
 
 `gw.files` (REST und WebSocket) liefert kurzlebige signierte URLs: Die Bytes gehen zwischen Programm und Speicher, nie
 durch das Gateway ([Dateien](../../data-gateway/Configuration.md#files)).
@@ -80,7 +66,7 @@ gw.execute("Employees.updateAll(p => ({ photo: key })).filter(p => p.id == id)",
 
 Eine Datei eines Typs, den ihr Speicher nicht annimmt, ist der Code `INVALID` (Status 415).
 
-### Abonnements und Benachrichtigungen {#notifications}
+## Abonnements und Benachrichtigungen {#notifications}
 
 Nur über WebSocket (auf einem anderen Transport der Code `UNSUPPORTED`):
 
@@ -111,6 +97,12 @@ with connect("ws://localhost:8083/northwind", api_key=key) as gw:
 `subscribe` laufen auf dem Thread, der den Socket liest: Sie dürfen nicht blockieren (geben Sie die Arbeit an eine
 `queue.Queue` oder einen Thread weiter).
 
+## Noch nicht verfügbar {#not-yet}
+
+Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
+einen `GatewayError` (den Code `INTERNAL` mit `status` 501). Es sind die Abfragen in der Warteschlange
+(`execute_queued`, unten) und die [Freigaben](Queries.md#approvals).
+
 ### Abfragen in der Warteschlange {#queued}
 
 ```python
@@ -120,5 +112,5 @@ gw.execute_queued(query: str, topic: str, data=None, chunk: int = 0, options=Non
 Stellt eine Abfrage in ein Topic, damit das Gateway sie im Hintergrund ausführt; auf einem WebSocket melden
 `queue.completed` und `queue.failed`, wann sie fertig ist. `chunk` 0 ist der Standard des Gateways.
 
-Um die Schreibvorgänge der Daten heute zu verfolgen, nutzen Sie die Listener des Schemas
+Um die Schreibvorgänge der Daten zu verfolgen, nutzen Sie [`subscribe`](#notifications) oder die Listener des Schemas
 ([Datenereignisse](../../usage/DataEvents.md)).

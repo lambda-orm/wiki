@@ -70,10 +70,6 @@ Enviar precisa de `write` na entidade; o tipo e o tamanho devem estar dentro do 
 errado é o código `invalid`, um arquivo grande demais `too_large`). Os arquivos estão em REST e WebSocket; no MCP
 falham com o código `unsupported`.
 
-!!! note
-    Os arquivos ainda não estão disponíveis no gateway (9.7.0): estes métodos respondem o status 501
-    (`NotImplementedError`).
-
 ## Notificações e assinaturas {#subscriptions}
 
 Sobre uma conexão WebSocket (`ws://`) o cliente tem duas formas de saber de uma mudança sem perguntar de tempos em
@@ -111,7 +107,6 @@ off()
 executá-la em segundo plano; sobre WebSocket, `on('queue.completed')` diz quando terminou.
 
 !!! note
-    As assinaturas, as notificações e as consultas enfileiradas ainda não estão disponíveis no gateway (9.7.0):
-    `subscribe`, `executeQueued` e suas rotas respondem o status 501 (`NotImplementedError`). Os
-    [listeners](../../schema/SchemaExample-Listener.md) do esquema funcionam: uma aplicação que precisa reagir a uma
-    mudança pode fazê-lo em um listener, ou no mesmo caso de uso que escreve ([Transações](Transactions.md)).
+    As consultas enfileiradas ainda não estão disponíveis no gateway: `executeQueued` responde o status 501
+    (`NotImplementedError`), então `queue.completed` e `queue.failed` não chegam. As assinaturas e
+    `schema.statusChanged` funcionam.

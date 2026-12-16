@@ -22,8 +22,8 @@ await gateway.close()
 | `http://`, `https://` | REST | `transports.http` |
 | `ws://`, `wss://` | JSON-RPC 2.0 über WebSocket | `transports.webSocket` |
 | `mcp+http://`, `mcp+https://` | MCP Streamable HTTP | `transports.mcpHttp` |
-| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, das alte | im Gateway noch nicht verfügbar |
-| `mcp+ws://`, `mcp+wss://` | MCP über WebSocket (nicht standardisiert) | im Gateway noch nicht verfügbar |
+| `mcp+sse://`, `mcp+sses://` | MCP HTTP+SSE, das alte | `transports.mcpHttp` (mit `legacySse`) |
+| `mcp+ws://`, `mcp+wss://` | MCP über WebSocket (nicht standardisiert) | `transports.mcpWebSocket` |
 
 - **Der Pfad** ist die Route des Schemas (`northwind`, `iot/v1`), nach dem `basePath` des Gateways, falls es einen hat.
   Ein Gateway, das ein Schema an seiner Wurzel bedient, nimmt `http://localhost:8080/`. Eine Verbindung zur Wurzel
@@ -42,14 +42,14 @@ das Timeout, die Stage), ohne zu verbinden: nützlich, um eine Konfiguration in 
 
 Die API ist auf jedem Transport dieselbe; was sich ändert, ist, was jeder kann:
 
-| | REST `http://` | WebSocket `ws://` | MCP `mcp+http://` |
+| | REST `http://` | WebSocket `ws://` | MCP `mcp+http://`, `mcp+sse://`, `mcp+ws://` |
 | --- | --- | --- | --- |
 | `execute`, Skripte, benannte Abfragen, Plan, Metadaten, Schema, Stages | ja | ja | ja |
 | `stream()` | ja (NDJSON) | ja (`query.stream`) | nein: `unsupported` |
 | Interaktive Transaktionen | ja | ja | ja |
 | `whoami()`, `typings()`, `queries()` | ja | Gateway ≥ 9.6 | Gateway ≥ 9.6 |
 | `general.schemas()`, `files` | ja | ja | nein: `unsupported` |
-| Benachrichtigungen, `on()`, `subscribe()` | nein | noch nicht verfügbar (501) | nein |
+| Benachrichtigungen, `on()`, `subscribe()` | nein | ja | nein |
 | Eine Liste mit mehr als `mcp.maxRows` Zeilen | ganz | ganz | abgeschnitten: der Fehler `truncated` |
 | Verbindung | eine Anfrage pro Operation | ein Socket, geöffnet von `connect` | `initialize` von MCP, gesendet von `connect` |
 

@@ -1,9 +1,10 @@
 # Cambios de los datos
 
 !!! note "Nota"
-    Las suscripciones (`subscribe`) y la entrega del outbox todavía no están disponibles: el gateway responde `501` a una
-    suscripción e ignora la sección `outbox` con una advertencia (λORM igual escribe los eventos del outbox, y los
-    [listeners](../schema/SchemaExample-Listener.md) funcionan). Esta página describe cómo están pensadas ([Todavía no disponible](Comparison.md#not-yet)).
+    Las suscripciones funcionan por WebSocket y SSE. La entrega del outbox todavía no está disponible: el gateway ignora
+    la sección `outbox` con una advertencia (λORM igual escribe los eventos del outbox, y los
+    [listeners](../schema/SchemaExample-Listener.md) funcionan). [El outbox](#the-outbox) describe cómo está pensada
+    ([Todavía no disponible](Comparison.md#not-yet)).
 
 Dos formas de enterarse de que los datos cambiaron, sin preguntar cada tanto:
 
@@ -87,8 +88,8 @@ await orders.unsubscribe()
 - **Un cambio que no puede ver no le llega:** cuando su rol filtra las filas de la entidad (un tenant, un país), un
   `data.changed` lleva solo las claves que su rol ve, y no se manda ninguno si no ve ninguna. A un usuario cuyo rol ve
   Alemania se le avisa de una escritura de `ALFKI`, no de una de `BLONP`.
-- Con varias réplicas, cada una avisa de las escrituras hechas a través de ella; desde 4.3.0, con
-  [`cluster.valkey`](Configuration.md#cluster), de las escrituras de todas.
+- Con varias réplicas, cada una avisa de las escrituras hechas a través de ella. Avisar a cada réplica de las escrituras
+  de las otras, con [`cluster.valkey`](Configuration.md#cluster), todavía no está disponible.
 
 ## El outbox {#the-outbox}
 

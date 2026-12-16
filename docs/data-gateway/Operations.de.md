@@ -14,7 +14,7 @@ angibt (per Konvention `/workspace`). Es hat kein `EXPOSE`: Die Ports stehen nur
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -44,10 +44,10 @@ mit ihr, und sie erreicht den `management`-Port, der für niemanden sonst veröf
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.7.0
+    image: flaviorita/data-gateway:9.15.0
     # … wie oben, mit transports.management.port: 9090 in seiner Konfiguration und ohne veröffentlichten Port 9090
   ide:
-    image: flaviorita/data-gateway-ide:1.15.0
+    image: flaviorita/data-gateway-ide:1.20.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081"
     ports: [ "127.0.0.1:8090:8080" ]
@@ -65,8 +65,9 @@ services:
 - **Konfiguration** in einer `ConfigMap`, die unter `/config` eingebunden wird, Secrets als Umgebungsvariablen aus einem
   `Secret` (`value: $READER_KEY` in der Datei).
 - **Replikas:** REST, WebSocket und zustandsloses MCP (`stateful: false`) brauchen keine Session-Affinität. Mit einer
-  [`state.source`](Configuration.md#state) teilen sich die Replikas die Sitzungen von `management`. Der
-  [Cache](Configuration.md#cache), die [Abonnements](Changes.md#subscriptions), die Zustellung der
+  [`state.source`](Configuration.md#state) teilen sich die Replikas die Sitzungen von `management`, den Zustand der IDE
+  und die Benutzer und Rollen der Administration. Die [Abonnements](Changes.md#subscriptions) einer Replika hören die
+  Schreibvorgänge, die über sie laufen. Der [Cache](Configuration.md#cache), die Zustellung der
   [Outbox](Changes.md#the-outbox) und [`cluster.valkey`](Configuration.md#cluster) sind noch nicht verfügbar.
 - **Hinter einem Ingress mit Pfad:** `transports.<t>.basePath: /data-gateway`.
 - **Hinter einem Load Balancer:** `trustedProxies` und die Rate Limits sind noch nicht verfügbar: Das Gateway sieht die
@@ -131,6 +132,10 @@ Das [Audit](Security.md#audit) der Schreibvorgänge ist noch nicht verfügbar.
     Das Gateway setzt den Kontext einer W3C-Trace fort (`traceparent`, `traceresponse`, `trace=<id>` in seinen
     Logzeilen), aber der Export der Spans ist noch nicht verfügbar: Dieser Abschnitt beschreibt, wie er funktionieren
     soll.
+
+Um zu sehen, was λORM für eine Abfrage getan hat (ihre Kompilierung, die Verbindungen, jede Anweisung und ihre
+Includes, mit ihren Zeiten), fragt man in der Anfrage danach: [`options.trace`](Rest.md#trace). Es braucht keine
+`observability`.
 
 Mit dem Abschnitt [`observability`](Configuration.md#observability)
 (oder den Variablen `OTEL_*`):

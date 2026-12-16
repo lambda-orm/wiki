@@ -28,7 +28,8 @@ transport:
 | [Reads in streaming](Streams.md) (`StreamAsync`) | any, REST and WebSocket |
 | [Repositories](Repositories.md) and `dgw build -l csharp` | ≥ 9.3 |
 | [Interactive transactions](Transactions.md), [typed queries](Repositories.md#typed) (`Metamodel.cs`), [the admin client over MCP](Admin.md#mcp), `WhoamiAsync`, `QueriesAsync` and `TypingsAsync` over WebSocket and MCP, the `Category` of an error | ≥ 9.6 |
-| `mcp+sse://`, `mcp+ws://`, `SubscribeAsync`, `On`, `ExecuteQueuedAsync`, `ApprovalAsync`, `Files` | not available yet: the gateway doesn't serve them, or answers 501 ([Streams and files](Streams.md#not-yet)) |
+| `mcp+sse://`, `mcp+ws://`; [`Files`](Streams.md#files) (REST and WebSocket); [`SubscribeAsync` and `On`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
+| `ExecuteQueuedAsync`, `ApprovalAsync` | not available yet: the gateway answers 501 ([Streams and files](Streams.md#not-yet)) |
 
 `GatewayClient.Version` is the version of the client (`"0.8.0"`); `await gw.General.VersionAsync()` asks the gateway
 for its own.

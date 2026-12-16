@@ -49,10 +49,6 @@ des Gateways, [Dateien von Eigenschaften](../../data-gateway/Configuration.md#fi
 URLs, und die Bytes gehen zwischen Programm und Speicher, nie über das Gateway. REST und WebSocket (über MCP
 `unsupported`).
 
-!!! note
-    Die Dateien sind im Gateway noch nicht verfügbar: Diese Methoden antworten mit 501 (der Code `internal`,
-    Status 501).
-
 | Methode | Liefert |
 | --- | --- |
 | `Files.List(ctx)` | `[]FileProperty{Entity, Property, Storage, MaxBytes, Types}`: die Eigenschaften mit Dateien, die die Anmeldedaten sehen |
@@ -67,10 +63,6 @@ link, err := gw.Files.URL(ctx, "Products", "photo", up.Key)
 ```
 
 ## Benachrichtigungen und Abonnements {#on}
-
-!!! note
-    Die Abonnements auf Datenänderungen und die Benachrichtigungen sind im Gateway noch nicht verfügbar: Es antwortet
-    mit 501 ([Änderungen](../../data-gateway/Changes.md)). Die API des Clients ist schon da, über WebSocket.
 
 Sie brauchen eine `ws://`- oder `wss://`-Verbindung; auf jedem anderen Transport schlagen sie mit dem Code
 `unsupported` fehl.

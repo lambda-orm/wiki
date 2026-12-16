@@ -109,6 +109,40 @@ não podem ser excluídas (para ocultar uma relação, não inclua a entidade pa
 que é `required` e não tem `default` faz falhar no banco todo insert na visão: dê a ela um `default`. Uma visão que
 nomeia o que não existe, um `readExp` que não compila ou um `type` inválido é um `SchemaError` ao carregar o esquema.
 
+## Descrições {#descriptions}
+
+Os enums e os seus valores, as entidades, as propriedades e as relações têm `description` no domínio (veja
+[Definição](SchemaDefinition.md#domain)). Uma view pode dar a sua a uma entidade, a uma propriedade (pelo seu nome)
+ou a uma relação (`relations: [{ name, description }]` da entidade); o que ela não diz fica com a do domínio.
+
+```yaml
+domain:
+  entities:
+    - name: Customers
+      description: A company that buys from us
+      properties:
+        - { name: segment, description: retail, wholesale or partner }
+      relations:
+        - { name: orders, from: id, entity: Orders, to: customerId, type: manyToOne, description: Its orders, newest first }
+infrastructure:
+  views:
+    - name: support
+      description: What the support team sees
+      entities:
+        - name: Customers
+          description: A customer that may call the support team
+          properties:
+            - { name: "*" }
+            - { name: segment, description: Decides the queue of its calls }
+          relations:
+            - { name: orders, description: The orders it may ask about }
+```
+
+O domínio de uma view as tem, e também os typings do gateway (como JSDoc) e o código do `dgw build`. Uma descrição
+não muda nada de uma consulta: uma view que só descreve lê e escreve como o domínio, e uma propriedade com `pii`
+continua mascarada. A própria view e um papel também têm `description`, mas um papel não descreve as suas entidades
+nem as suas propriedades: isso é um `SchemaError`, como a descrição de um padrão ou de uma relação que não existe.
+
 ## Dados pessoais (PII) {#personal-data-pii}
 
 Uma propriedade do domínio diz que tipo de dado pessoal ela é, e uma visão mascara, faz hash ou exclui **todas** sem

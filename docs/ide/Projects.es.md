@@ -38,8 +38,9 @@ asistente.
 - Una consulta guardada cuyo esquema se cambia en su pestaña se guarda como una nueva.
 - Abrir una consulta guardada que ya está abierta lleva a su pestaña.
 
-Un diagrama se guarda con **Guardar** en su barra ([Diagramas](Diagrams.md)); un diagrama de un stage pide la primera
-vez su nombre, descripción y carpeta, y también tiene **Guardar como…**.
+Un diagrama se guarda con **Guardar** en su barra, y **Guardar como…** conserva una copia como otro diagrama
+([Diagramas](Diagrams.md#in-a-diagram)); un diagrama de un stage pide la primera vez su nombre, descripción y carpeta,
+y también tiene **Guardar como…**.
 
 ## Editar, mover, eliminar {#editing-moving-deleting}
 
@@ -54,6 +55,9 @@ la raíz, dentro del mismo esquema. Dos elementos del mismo tipo no pueden tener
 | --- | --- | --- |
 | `workbench.write` | la carpeta `workbench/` del workspace del esquema, en el gateway: un archivo por elemento (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todo el que usa ese esquema, desde cualquier navegador o la aplicación de escritorio |
 | sin `workbench.write` | **este navegador**, en su almacenamiento, aparte para cada gateway y credencial | solo este navegador en este dispositivo, con esa credencial |
+
+Guardar en el workspace necesita data-gateway ≥ 9.12: las consultas, scripts, diagramas y paneles de `workbench/` se
+leen y se guardan allí.
 
 En el workspace, se detecta que dos personas guardan el mismo elemento a la vez: a la segunda se le dice que otra
 persona lo cambió mientras tanto, y el elemento se vuelve a leer. Lo que guarda otra persona se ve enseguida. Los

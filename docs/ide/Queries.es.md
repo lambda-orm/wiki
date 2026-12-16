@@ -13,12 +13,12 @@ con el [asistente de consultas](QueryWizard.md), que escribe una desde un diagra
 
 | Control | Qué hace |
 | --- | --- |
+| **Guardar** (Ctrl+S), **Guardar como…**, **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) | íconos al principio de la barra, con sus tooltips, los mismos que en un [diagrama](Diagrams.md#in-a-diagram): guardan la consulta en el [workbench](Projects.md) (**guardado** dice que no tiene cambios), o una copia con otro nombre; deshacen y rehacen los cambios del editor |
 | **esquema** | el esquema en el que se ejecuta la consulta (solo los que están listos; `/` es el de la raíz) |
 | **consulta** / **script** | el modo: una consulta, o un [script](../data-gateway/Rest.md#script), varias consultas en una transacción (se ejecuta donde el esquema tiene los scripts habilitados). Cada modo conserva su propio texto |
 | copiar | copia la consulta (o el script) |
 | formatear | pone cada cláusula de la consulta en su propia línea ([abajo](#format)) |
 | **asistente** | abre el [asistente de consultas](QueryWizard.md) sobre esta consulta |
-| **Guardar** (Ctrl+S) / **Guardar como…** | guarda la consulta en el [workbench](Projects.md); **guardado** dice que no tiene cambios |
 
 ## El editor {#the-editor}
 
@@ -56,18 +56,21 @@ Orders
 	.page(1, 10)
 ```
 
-## datos, opciones y ejecutar {#the-tabs}
+## Las pestañas de la consulta {#the-tabs}
 
-Debajo de la consulta, cuatro pestañas en un panel: **datos**, **opciones**, **ejecutar** (la que abre) y, desde el IDE
-1.12.0, **historial** ([abajo](#history)). El panel se pliega a sus pestañas (▾) y su altura se arrastra (o se ajusta
-con las flechas del teclado); el navegador recuerda ambas. Un • en datos u opciones dice que tiene algo.
+Debajo de la consulta, las pestañas de un panel: **datos**, **opciones**, **ejecutar** (la que abre), **plan**
+([abajo](#plan)), **trace** cuando la casilla **trace** de ejecutar está marcada ([abajo](#trace)), e **historial**
+([abajo](#history)). **plan** y **trace** están solo en modo consulta. El panel se pliega a sus pestañas (▾) y su
+altura se arrastra (o se ajusta con las flechas del teclado); el navegador recuerda ambas. Un • en datos u opciones
+dice que tiene algo.
 
 ## Datos {#data}
 
 Los valores de los parámetros de la consulta, como un objeto JSON: en `Orders.filter(p => p.customerId == customer)`,
 `customer` es un parámetro, y **datos** le da su valor, `{ "customer": "ALFKI" }`. Está plegado mientras está vacío,
 con su texto en una línea; se abre cuando algo lo llena. La acción **parameters** lo llena con los parámetros de la
-consulta, cada uno con un valor de su tipo (`0`, `""`, hoy…), conservando los que ya estaban.
+consulta, cada uno con un valor de su tipo (`0`, `""`, hoy…), conservando los que ya estaban. Es un botón de la
+pestaña (modo consulta) y necesita solo `read`.
 
 ## Opciones {#options}
 
@@ -93,33 +96,73 @@ mensaje.
 
 ## Ejecutar {#execute}
 
-Desde el IDE 1.10.0 la pestaña **ejecutar** (antes **result**) tiene las acciones de la consulta en una barra:
-**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. A la izquierda de la línea, lo que
-ejecuta la consulta; a su derecha, las vistas de la pestaña, cada una lo que λORM dice de la consulta cuando se elige.
+La pestaña **ejecutar** tiene en una barra lo que ejecuta la consulta, y debajo el [resultado](#the-result) de la última
+ejecución:
 
 ![La pestaña Ejecutar](images/ide-query-execute.png)
 
-| Botón | Qué hace | Necesita |
+| Control | Qué hace | Necesita |
 | --- | --- | --- |
-| **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas en **result** (antes era **execute**) | `read`, o `write` para una consulta que escribe |
-| **grabar en archivo…** | ejecuta la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
+| **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas debajo de la barra | `read`, o `write` para una consulta que escribe |
 | **execute queued** | la envía a la cola de **tópico**, para ejecutarla después (todavía no disponible: el gateway responde 501) | `queue` |
+| **grabar en archivo…** | ejecuta la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
+| **trace** | una casilla, desmarcada por defecto: **run** pide también el trace de la consulta, y aparece la pestaña **trace** ([abajo](#trace)) | lo mismo que **run**; data-gateway ≥ 9.15 |
 | **execute script** | ejecuta el script (modo script; el único allí) | `script`, y los scripts habilitados en el esquema |
-| **result** | las filas de la última ejecución otra vez, sin ejecutarla | |
-| **plan** | las sentencias que ejecutaría en cada source, sin ejecutarlas | `read` |
-| **metadata** | lo que la consulta lee y devuelve: sus campos, tipos y parámetros | `read` |
-| **model** | la forma de su resultado | `read` |
-| **parameters** | los parámetros que λORM dice que pide; también completa **datos** con ellos (sin salir de esta pestaña) | `read` |
-| **constraints** | las restricciones que verifica | `read` |
 
 Un botón que la credencial no puede usar está deshabilitado, y su tooltip dice por qué
-(`"reader" no tiene el permiso queue`). **plan**, **metadata**, **model**, **parameters** y **constraints** leen solo
-el texto de la consulta: no envían datos ni opciones. Elegir uno de ellos no pierde las filas de la ejecución:
-**result** las muestra otra vez.
+(`"reader" no tiene el permiso queue`). Lo que λORM hace con la consulta sin ejecutarla está en la pestaña
+[plan](#plan).
+
+## Plan {#plan}
+
+**plan** es una pestaña de la consulta, entre **ejecutar** e **historial** (solo en modo consulta). Al abrirla, pide al
+gateway el plan de la consulta tal como está, con sus opciones; lo pide otra vez cuando cambian la consulta o sus
+opciones, medio segundo después de dejar de escribir (no en cada tecla). No envía datos ni ejecuta nada. Necesita
+`read`.
+
+Tiene dos subpestañas (el navegador recuerda la elegida):
+
+- **Diagrama**: lo que λORM hace con la consulta, en swimlanes, de izquierda a derecha:
+
+    | Lane | Qué tiene |
+    | --- | --- |
+    | **domain** | una tabla por sentencia (la raíz y cada include, unido a su padre por su relación), como el [asistente](QueryWizard.md) dibuja una consulta: las propiedades de su map como filas, con sus expresiones y lo que se les hace más allá de la consulta (`readExp`, una máscara de la view, `writeExp`, `default`); debajo su filtro (y los filtros que agrega la view, con su origen), sort y page |
+    | **mapping** | la tabla de su mapping, cada propiedad unida por una línea a su columna; los filtros que agrega el mapping, con su origen |
+    | **dialect** | la sentencia que se ejecuta: el SQL cortado en sus cláusulas, o el pipeline de MongoDB como JSON |
+    | **source** | la source donde se ejecuta |
+    | **in memory** | lo que λORM hace en memoria después de las sentencias |
+
+    Una tabla, una fila o una sección elegida muestra su detalle a la derecha; una propiedad y su columna se iluminan
+    juntas. La rueda hace zoom, arrastrar lo mueve, y **alejar**, **acercar** y **ajustar** están en su barra.
+
+- **YAML**: lo mismo, como YAML, con **copiar** y **descargar**.
+
+Los mappings, las expresiones de cada campo y los filtros y máscaras de la view son la metadata completa de la
+consulta: necesitan `metadata.read` (data-gateway ≥ 9.11). Sin él, o con un gateway anterior, el plan muestra solo sus
+sentencias y sources, y una línea arriba dice por qué (`"reader" no tiene metadata.read: se muestra solo el plan…`).
+Una consulta con un error lo muestra como el [resultado](#the-result), con **use …** cuando el gateway sugiere un
+nombre.
+
+## Trace {#trace}
+
+La casilla **trace** de **ejecutar** (desmarcada por defecto) hace que **run** pida el trace de la consulta
+(`options.trace`; data-gateway ≥ 9.15): lo que λORM hizo para ella, como spans con sus tiempos. Marcada, aparece una
+pestaña **trace** entre **plan** e **historial**; desmarcada, nada cambia. Un gateway que no da el trace lo dice (`Este
+gateway no dio el trace (necesita un data-gateway en Rust ≥ 9.15).`).
+
+| Parte | Qué tiene |
+| --- | --- |
+| la barra | **total** (el tiempo del todo), cuántas **sentencias** y **conexiones**, los **errores** cuando los hay; **expandir todo**, **contraer todo** y **copiar** (los spans como JSON) |
+| el árbol | una fila por span: `execute` (la raíz), `compile`, `connection` (la espera de una conexión de un pool), `sentence` (cada una enviada a una source, con sus includes), `includes`, `transaction`, `cursor` y `fetch` (una lectura en streaming); cada una con lo que dice (entidad, source, filas…), su tiempo como una barra sobre el tiempo del todo, y su duración. ▾ / ▸ pliegan un span con hijos |
+| el detalle | un span elegido: su inicio y su duración, su error, su expresión o su sentencia, sus parámetros (de una lista larga, los primeros 20 y cuántos más hay) y sus demás atributos |
+
+Es en vivo: mientras corre una lectura en streaming, los spans llegan a medida que ocurren (`trazando…`), y los que no
+terminaron crecen. El trace es `options.trace` de [execute](../data-gateway/Rest.md#trace); no cambia nada del
+resultado.
 
 ## El resultado {#the-result}
 
-Lo que muestra **result** (o una vista): el estado, la operación, su tiempo (en ms, s o min; en una lectura en
+Lo que muestra **ejecutar** debajo de su barra: el estado, la operación, su tiempo (en ms, s o min; en una lectura en
 streaming, también el tiempo hasta las primeras filas, `primeras filas 120 ms`), las filas y el tamaño; luego cuatro
 vistas:
 
@@ -214,8 +257,8 @@ El resultado y el [historial](#history) muestran el archivo con un botón que lo
 
 ## Historial {#history}
 
-Desde el IDE 1.12.0, **historial (N)** es una pestaña junto a **ejecutar** (antes era una lista debajo del resultado).
-Tiene cada ejecución del esquema, las últimas 100, la más reciente primero, también las que fallaron:
+**historial (N)** es la última pestaña del panel. Tiene cada ejecución del esquema, las últimas 100, la más reciente
+primero, también las que fallaron:
 
 | Columna | Qué tiene |
 | --- | --- |

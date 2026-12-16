@@ -328,16 +328,13 @@ state:
   quando o gateway inicia, e uma versão nova adiciona o que precisa (nunca apaga).
 - **Várias réplicas** (`cluster.valkey`) com o estado em SQLite são um erro: perderiam dados.
 - **Sem seu banco ao iniciar,** o gateway inicia só com os usuários e papéis da configuração (nunca uma ação a mais) e
-  tenta de novo; com `required: true`, não inicia.
-- **`state.mapping`** (5.0.0) diz as tabelas e colunas do esquema de sistema num banco, por entidade
+  tenta de novo; `required: true` (não inicia) ainda não está disponível.
+- **`state.mapping`** (ainda não disponível) diz as tabelas e colunas do esquema de sistema num banco, por entidade
   (`{ AccessItems: { table: gw_access, columns: { updatedBy: updated_by } } }`); sem ele, `dg_` e seus nomes.
-- **A partir da administração** (5.0.0, permissão `persist`): [outro banco ou outro mapping](Admin.md#persist), com o
+- **A partir da administração** (ainda não disponível; permissão `persist`): [outro banco ou outro mapping](Admin.md#persist), com o
   estado copiado ali; guardado em `.data-gateway/persist.yaml`, sobre `state.source` e `state.mapping`.
 
 ## Arquivos de propriedades {#files}
-
-**Ainda não disponível**: o gateway avisa sobre esta seção e a ignora.
-O que segue descreve como deve funcionar.
 
 Uma propriedade pode guardar a chave de um arquivo num armazenamento (S3 — AWS ou outro
 com seu `endpoint` — ou Azure Blob): o gateway assina URLs de vida curta para enviá-lo e lê-lo, e os bytes vão direto
@@ -413,14 +410,15 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `orm.schemas[].view` | `default` | (4.1.0) o papel do λORM (`view.role`) de quem chama sem papéis (`adapter: none`) |
 | `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries), pelo seu nome `[namespace.]name` (8.0.0) |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **ainda não disponível**; (4.3.0) o Valkey das [réplicas](#cluster) |
-| `files.storages.<nome>` | — | **ainda não disponível**; (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) ou `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [arquivos](#files) |
-| `files.properties.<Entidade.propriedade>` | — | **ainda não disponível**; (4.3.0) o armazenamento dos seus arquivos |
+| `files.storages.<nome>` | — | (9.8.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) ou `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [arquivos](#files) |
+| `files.properties.<Entidade.propriedade>` | — | (9.8.0) o armazenamento dos seus arquivos; também `orm.schemas[].files` |
 | `authorization.roles.<name>` | — | (6.0.0) um papel da administração: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [papéis](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | (6.0.0) por `view.role` ou por view: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [papéis de um esquema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | (6.0.0) `query`, `ttl` (`60`): uma chave do contexto que o cliente escolhe, verificada — [o contexto](Security.md#context) |
 | `orm.schemas[].stage` | — | (4.4.0) o stage de um papel sem `stages` |
 | `state.source` | o SQLite do volume | (4.4.0) `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) e `connection` — [o estado](#state) |
-| `state.refresh` / `required` | `30s` / `false` | **ainda não disponível**; (4.4.0) a cada quanto os usuários e papéis são lidos de novo; se o gateway inicia sem seu banco |
+| `state.refresh` | `30s` | (9.14.0) a cada quanto uma réplica relê os usuários e papéis da administração |
+| `state.required` | `false` | **ainda não disponível**; se o gateway inicia sem seu banco |
 | `state.mapping.<Entity>` | `dg_…` | **ainda não disponível**; (5.0.0) `table`, `columns`: as tabelas do esquema de sistema num banco |
 | `observability.explore` | — | (5.0.0) `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [onde é visto](#observability) |
 | `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | **ainda não disponível**; (4.3.0) `writes`: toda escrita por MCP [aguarda uma pessoa](Security.md#approvals); também por schema |
@@ -452,7 +450,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `transports.management.sessions.maxPerCredential` | `0` | sessões simultâneas por usuário; `0` = sem limite; acima dele, um login fecha a mais antiga |
 | `transports.management.sessions.store` | `auto` | `auto`: `<orm.workspacePath>/.data-gateway/state.sqlite` (compartilhado pelas réplicas); `memory`: apenas esta réplica |
 | `transports.management.trustedProxies` | `[]` | **ainda não disponível**; endereços ou redes (CIDR) cujo `X-Forwarded-For` é aceito: a IDE, para que se veja o endereço do navegador |
-| `transports.mcpHttp.legacySse` | `true` | **ainda não disponível**; além do Streamable HTTP, o antigo HTTP+SSE para clientes antigos |
-| `transports.mcpHttp.stateful` | `false` | Streamable HTTP sem estado: qualquer réplica responde a qualquer requisição |
+| `transports.mcpHttp.legacySse` | `false` | (9.8.0) além do Streamable HTTP, o antigo HTTP+SSE para clientes antigos |
+| `transports.mcpHttp.stateful` | `false` | Streamable HTTP sem estado: qualquer réplica responde a qualquer requisição; `true` (MCP com estado) **ainda não está disponível** |
 | `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` e `/asyncapi.json` de `webSocket` e `mcpWebSocket` |
 | `observability` | — | **ainda não disponível**; OpenTelemetry, [acima](#observability); desde a 4.1.0 |

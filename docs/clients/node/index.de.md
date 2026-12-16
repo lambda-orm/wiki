@@ -36,10 +36,10 @@ spätere Version; was das Gateway nicht hat, antwortet mit einem Fehler, nie mit
 | Die Funktionen von λORM typisiert für die Lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
 | Der Admin-Client über das MCP von management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
 
-Das Gateway bedient REST (`http://`), WebSocket (`ws://`) und MCP Streamable HTTP (`mcp+http://`); die Schemas
-`mcp+sse://` und `mcp+ws://` des Clients sind im Gateway noch nicht verfügbar. Was das Gateway (9.7.0) noch nicht
-kann, antwortet mit dem Status 501 (`NotImplementedError`): die Abonnements (`subscribe`), die eingereihten Abfragen
-(`executeQueued`), die Freigaben (`approval`) und die Dateien (`files`).
+Das Gateway bedient REST (`http://`), WebSocket (`ws://`) und MCP: Streamable HTTP (`mcp+http://`), das ältere
+HTTP+SSE (`mcp+sse://`) und MCP über WebSocket (`mcp+ws://`); die Abonnements (`subscribe`) und die Dateien (`files`)
+seit 9.8. Was das Gateway noch nicht kann, antwortet mit dem Status 501 (`NotImplementedError`): die eingereihten
+Abfragen (`executeQueued`) und die Freigaben (`approval`).
 
 ## Schritt für Schritt {#step-by-step}
 

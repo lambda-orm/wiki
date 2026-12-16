@@ -70,10 +70,6 @@ Upload needs `write` on the entity; the type and size must be within what the st
 `invalid`, a file too large `too_large`). The files are on REST and WebSocket; on MCP they fail with the code
 `unsupported`.
 
-!!! note
-    The files are not available yet in the gateway (9.7.0): these methods answer the status 501
-    (`NotImplementedError`).
-
 ## Notifications and subscriptions {#subscriptions}
 
 Over a WebSocket connection (`ws://`) the client has two ways to learn of a change without asking every so often
@@ -111,7 +107,6 @@ off()
 background; over WebSocket, `on('queue.completed')` tells when it ended.
 
 !!! note
-    The subscriptions, the notifications and the queued queries are not available yet in the gateway (9.7.0):
-    `subscribe`, `executeQueued` and their routes answer the status 501 (`NotImplementedError`). The
-    [listeners](../../schema/SchemaExample-Listener.md) of the schema work: an application that must react to a change
-    can do it in a listener, or in the same use case that writes ([Transactions](Transactions.md)).
+    The queued queries are not available yet in the gateway: `executeQueued` answers the status 501
+    (`NotImplementedError`), so `queue.completed` and `queue.failed` don't arrive. The subscriptions and
+    `schema.statusChanged` work.

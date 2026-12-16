@@ -3,14 +3,15 @@
 This page describes the methods that analyse a query without running it: the parameters it needs, the shape of its result, the constraints that apply, its analysed tree and the statements it would execute. Use them to validate a query, to build a form or a type for its data, or to see the SQL that λORM generates.
 
 These operations do not access the database: the gateway analyses the query with the schema it loaded, and answers
-with the [role](../data-gateway/Security.md#roles) and the stage of the request.
+with the [role](../data-gateway/Security.md#roles) and the stage of the request. `metadata` needs the action
+`metadata.read` of the role (`'*'` and `default` have it); the others, `read`.
 
 | Operation | Description |
 |:--|:--|
 | `parameters` | The variables the query uses (which go in `data`), with their types. |
 | `model` | The properties of the result, with their types. |
 | `constraints` | The constraints that apply to the entities of the query. |
-| `metadata` | The analysed tree of the query: each statement with its entity, columns, parameters and constraints. |
+| `metadata` | The analysed tree of the query: each statement with its entity, columns, parameters and constraints, and what λORM does with it in the stage and the view: its source, mapping and table, its sentence, its clauses as written and as resolved, the filters it adds and how each field is read and written. |
 | `plan` | How the query is executed: the dialect, the source and the statement of each part. `options.stage` selects the stage. |
 
 They are routes of the [REST API](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
@@ -159,6 +160,44 @@ One statement for the orders and, as its child, one for the details (`pos` field
   ]
 }
 ```
+
+#### What λORM does with it {#what-lambdaorm-does-with-it}
+
+Besides the tree, each statement (the root and each include, in `children`) says what λORM does with the query in
+the stage and the view of the request:
+
+| Field | What |
+| --- | --- |
+| `stage`, `view` | At the root: the stage and the view it was resolved with (`default.owner` without a view). |
+| `source` | `{ name, dialect, mapping }`: the source the statement goes to in the stage. |
+| `mapping` | `{ name, entity, table, dbSchema }`: the entity of the mapping. |
+| `sentence` | The SQL or the pipeline (the one of `plan`). |
+| `relation` | In an include: the relation it is brought by. |
+| `clauses` | `{ name, pos, expression, resolved }`, in order (`insert`, `update`, `filter`, `map`, `groupBy`, `having`, `sort`, `page`, `lock`): as written and, when it changes, as completed. Without `expression`: a clause λORM added (the filter of a view). |
+| `filters` | `{ origin, entity, expression }`: what λORM adds, with its origin: `mapping.filter`, `mapping.keys`, `view.readFilter` (reads, also of the entities of their joins), `view.writeFilter` (writes). |
+| `fields` | Each field read (select) or written (insert, update, bulkInsert, upsert, merge): `type`, `required`, `enum`, `property` (`Entity.property`), `inheritedFrom`, `column`, `dbType`, `pii`, `expression`, `readMappingExp`, `readExp`, `viewReadExp` (the mask of the view), `writeExp`, `default`, `readValue`, `writeValue` and `resolved` (what reaches the statement, when it isn't `expression`). |
+| `context` | `{ required, check }`: the variables of the [context](../schema/Context.md) its filters need, and the check of what a view with a filter writes. |
+| `inMemory` | At the root: the steps of the transformations of the projects. |
+
+For `Categories.filter(p => p.id == id).map(p => p.name)` on PostgreSQL (an excerpt):
+
+```json
+{
+  "entity": "Categories",
+  "stage": "default",
+  "view": "default.owner",
+  "source": { "name": "Northwind", "dialect": "PostgreSQL" },
+  "mapping": { "entity": "Categories" },
+  "sentence": "SELECT c.CategoryName AS \"name\" FROM Categories c  WHERE c.CategoryID = $1 ",
+  "clauses": [{ "name": "filter", "expression": "c => c.id == id" }],
+  "fields": [{ "name": "name", "property": "Categories.name", "column": "CategoryName" }]
+}
+```
+
+Without a source for the statement (a schema without sources) it gives what doesn't depend on one: the tree, the
+clauses and the fields without their mapping. A query the role can't run is the authorization error, as with `plan`.
+The texts of the expressions are for reading, not for compiling again: their aliases are those of λORM (`c`, `o`),
+not those of the query. The [IDE](../ide/Queries.md) shows it in the Plan view.
 
 ### Plan
 

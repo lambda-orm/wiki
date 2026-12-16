@@ -230,6 +230,63 @@ nem o gateway nem a aplicação guardam o resultado inteiro. Por REST é [`POST 
   quando ela é parada (`result` sem as linhas). Com [traces](../schema/Observability.md), um span
   `lambdaorm.executeStream` contém as sentenças dos seus lotes.
 
+## O trace de uma execução {#the-trace-of-an-execution}
+
+Com `options.trace: true`, o `execute` também dá o que o λORM fez para ela, como uma árvore de spans com seus tempos: a
+expressão, sua compilação, as conexões que tomou, cada sentença que enviou a uma fonte com seus includes, as transações
+e, em streaming, o cursor e cada lote. É para quem executa a consulta (o IDE, quem a depura), não para um coletor: não
+precisa da [observabilidade](../schema/Observability.md). Sem `options.trace` nada muda, e não custa nada.
+
+```sh
+curl -s -X POST http://localhost:8080/northwind/execute -H 'Content-Type: application/json' -H "X-Api-Key: $GATEWAY_KEY" \
+  -d '{"query": "Orders.filter(p => p.id == id).include(p => p.details)", "data": {"id": 10248}, "options": {"trace": true}}'
+```
+
+A resposta é `{ result, trace }` em vez do resultado; se a consulta falha, o trace está em `details.trace` do erro.
+Cada span tem `id`, `parent` (o span dentro do qual rodou; nenhum na raiz), `name`, `startMs` (desde que o trace
+começou), `durationMs`, `attributes` e, se falhou, `error`. Para a consulta acima (os tempos e os ids variam):
+
+```json
+[
+  { "id": 1, "name": "execute", "startMs": 0, "durationMs": 3.9,
+    "attributes": { "expression": "Orders.filter(p => p.id == id).include(p => p.details)", "stage": "default", "view": "default.owner", "rows": 1 } },
+  { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.4,
+    "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
+  { "id": 3, "parent": 1, "name": "connection", "startMs": 0.5, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
+  { "id": 4, "parent": 1, "name": "sentence", "startMs": 0.8, "durationMs": 2.9,
+    "attributes": { "entity": "Orders", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM Orders o WHERE o.OrderID = $1 ", "parameters": { "id": 10248 }, "rows": 1 } },
+  { "id": 5, "parent": 4, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
+    "attributes": { "includes": ["details"], "parents": 1, "mode": "sequential" } },
+  { "id": 6, "parent": 5, "name": "sentence", "startMs": 1.7, "durationMs": 1.8,
+    "attributes": { "entity": "Orders.details", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
+                    "sentence": "SELECT … FROM \"Order Details\" o1 WHERE o1.OrderID IN ($1) ", "rows": 3 } }
+]
+```
+
+| Span | O quê | Atributos |
+| --- | --- | --- |
+| `execute` | a expressão (uma dentro de outra quando o λORM resolve antes outra fonte) | `expression`, `stage`, `view`, `rows` |
+| `compile` | a compilação, ou a consulta compilada do cache | `cacheHit`, `entity`, `action` |
+| `connection` | uma conexão do pool (seu tempo é a espera) | `source`, `parallel` |
+| `sentence` | uma sentença em uma fonte (com seus includes dentro) | `entity`, `action`, `source`, `dialect`, `sentence`, `parameters`, `rows` |
+| `includes` | os includes das linhas de um nível | `includes`, `parents`, `mode` (`spread`, `parallel`, `sequential`) |
+| `transaction` | uma transação | `result` |
+| `cursor`, `fetch` | o cursor de uma leitura em streaming e cada lote | `cursor`, `size`, `rows` |
+
+De uma lista longa de `parameters` o trace guarda os primeiros 20 valores e quantos mais; de um texto, seus primeiros
+200 caracteres. Uma leitura em [streaming](#in-batches-executestream) dá o trace ao vivo, à medida que acontece: por
+REST como linhas `{"@trace": event}` entre as linhas, por WebSocket como notificações `query.trace` (`{ id, event }`).
+Um evento é o início de um span (`"event": "start"` e o span) ou o seu fim (`"event": "end"`, seu `id`, `durationMs`,
+os atributos conhecidos ao terminar e seu `error`):
+
+```text
+{"@trace":{"event":"start","id":1,"name":"execute","startMs":0,"attributes":{…}}}
+{"@trace":{"event":"start","id":4,"parent":1,"name":"sentence","startMs":0.8,"attributes":{…}}}
+{"id":10248,…}
+{"@trace":{"event":"end","id":4,"durationMs":2.9,"attributes":{"rows":1}}}
+```
+
 ## Uso {#usage}
 
 A mesma consulta, com o preço mínimo como variável (`minPrice`), executada de três maneiras.

@@ -328,16 +328,13 @@ state:
   gateway starts, and a new version adds what it needs (it never removes).
 - **Several replicas** (`cluster.valkey`) with the state in SQLite are an error: they would lose data.
 - **Without its database when it starts,** the gateway starts with the users and roles of the configuration alone
-  (never an action more) and tries again; with `required: true`, it doesn't start.
-- **`state.mapping`** (5.0.0) says the tables and columns of the system schema in a database, by entity
+  (never an action more) and tries again; `required: true` (it doesn't start) is not available yet.
+- **`state.mapping`** (not available yet) says the tables and columns of the system schema in a database, by entity
   (`{ AccessItems: { table: gw_access, columns: { updatedBy: updated_by } } }`); without it, `dg_` and its names.
-- **From the administration** (5.0.0, permission `persist`): [another database or another mapping](Admin.md#persist),
+- **From the administration** (not available yet; permission `persist`): [another database or another mapping](Admin.md#persist),
   with the state copied there; kept in `.data-gateway/persist.yaml`, over `state.source` and `state.mapping`.
 
 ## Files of properties {#files}
-
-**Not available yet**: the gateway warns about this section and ignores it.
-What follows describes how it is meant to work.
 
 A property can keep the key of a file in a storage (S3 — AWS, or another with its
 `endpoint` — or Azure Blob): the gateway signs URLs of short life to upload it and to read it, and the bytes go
@@ -413,14 +410,15 @@ to upload and read.
 | `orm.schemas[].view` | `default` | (4.1.0) the role of λORM (`view.role`) of a caller without roles (`adapter: none`) |
 | `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` of a [named query](Rest.md#named-queries), by its name `[namespace.]name` (8.0.0) |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **not available yet**; (4.3.0) the Valkey of the [replicas](#cluster) |
-| `files.storages.<name>` | — | **not available yet**; (4.3.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
-| `files.properties.<Entity.property>` | — | **not available yet**; (4.3.0) the storage of its files |
+| `files.storages.<name>` | — | (9.8.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
+| `files.properties.<Entity.property>` | — | (9.8.0) the storage of its files; also `orm.schemas[].files` |
 | `authorization.roles.<name>` | — | (6.0.0) a role of the administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [roles](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | (6.0.0) by `view.role` or by view: `stages` (`'*'` every one), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [roles of a schema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | (6.0.0) `query`, `ttl` (`60`): a key of the context the client chooses, checked — [the context](Security.md#context) |
 | `orm.schemas[].stage` | — | (4.4.0) the stage of a role without `stages` |
 | `state.source` | the SQLite of the volume | (4.4.0) `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) and `connection` — [the state](#state) |
-| `state.refresh` / `required` | `30s` / `false` | **not available yet**; (4.4.0) how often the users and roles are read again; whether the gateway starts without its database |
+| `state.refresh` | `30s` | (9.14.0) how often a replica reads the users and roles of the administration again |
+| `state.required` | `false` | **not available yet**; whether the gateway starts without its database |
 | `state.mapping.<Entity>` | `dg_…` | **not available yet**; (5.0.0) `table`, `columns`: the tables of the system schema in a database |
 | `observability.explore` | — | (5.0.0) `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [where it is seen](#observability) |
 | `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | **not available yet**; (4.3.0) `writes`: every write by MCP [waits for a person](Security.md#approvals); also per schema |
@@ -452,7 +450,7 @@ to upload and read.
 | `transports.management.sessions.maxPerCredential` | `0` | sessions at a time per user; `0` = no limit; over it, a login closes the oldest |
 | `transports.management.sessions.store` | `auto` | `auto`: `<orm.workspacePath>/.data-gateway/state.sqlite` (shared by the replicas); `memory`: this replica only |
 | `transports.management.trustedProxies` | `[]` | **not available yet**; addresses or networks (CIDR) whose `X-Forwarded-For` is believed: the IDE, so the address of the browser is seen |
-| `transports.mcpHttp.legacySse` | `true` | **not available yet**; besides Streamable HTTP, the older HTTP+SSE for older clients |
-| `transports.mcpHttp.stateful` | `false` | stateless Streamable HTTP: any replica answers any request |
+| `transports.mcpHttp.legacySse` | `false` | (9.8.0) besides Streamable HTTP, the older HTTP+SSE for older clients |
+| `transports.mcpHttp.stateful` | `false` | stateless Streamable HTTP: any replica answers any request; `true` (stateful MCP) is **not available yet** |
 | `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` and `/asyncapi.json` of `webSocket` and `mcpWebSocket` |
 | `observability` | — | **not available yet**; OpenTelemetry, [above](#observability); since 4.1.0 |

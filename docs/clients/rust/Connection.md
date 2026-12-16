@@ -20,8 +20,8 @@ The scheme of the URL chooses the transport:
 | `http://host:8080/northwind`, `https://…` | REST (`transports.http`) | `Transport::Http` (`http`) |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 over WebSocket (`transports.webSocket`), with notifications | `Transport::WebSocket` (`ws`) |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP (`transports.mcpHttp`) | `Transport::McpHttp` (`mcp+http`) |
-| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, the legacy one: not available yet | `Transport::McpSse` (`mcp+sse`) |
-| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP over WebSocket, not standard: not available yet | `Transport::McpWebSocket` (`mcp+ws`) |
+| `mcp+sse://host:8081/northwind`, `mcp+sses://…` | MCP HTTP+SSE, the legacy one | `Transport::McpSse` (`mcp+sse`) |
+| `mcp+ws://host:8082/northwind`, `mcp+wss://…` | MCP over WebSocket, not standard | `Transport::McpWebSocket` (`mcp+ws`) |
 
 `transport.as_str()` (and `Display`) give the name in parentheses, as the other clients write it.
 
@@ -34,9 +34,9 @@ The scheme of the URL chooses the transport:
 - `Client::connect("", …)` takes the URL from `DATA_GATEWAY_URL`.
 
 How to choose: **REST** is the default, stateless and easy to put behind a balancer; **WebSocket** keeps one connection
-for many small requests (and is the one meant for notifications, not available yet); **MCP** is the protocol of the
-agents of AI: the client speaks it too, so a program can call the same tools an agent sees. Every operation of this
-section works the same on the three, except where a page says otherwise ([Transports](../../data-gateway/Transports.md)).
+for many small requests (and is the one meant for notifications); **MCP** is the protocol of the agents of AI: the
+client speaks it too, so a program can call the same tools an agent sees. Every operation of this section works the same
+on the three, except where a page says otherwise ([Transports](../../data-gateway/Transports.md)).
 
 ## Authentication {#authentication}
 

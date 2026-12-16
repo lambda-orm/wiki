@@ -158,7 +158,8 @@ del diagrama.
 
 ### 8. Crear la consulta {#8-create-the-query}
 
-**crear la consulta** cierra la pestaña del asistente y abre una nueva pestaña de consulta con la consulta:
+**crear la consulta** cierra la pestaña del asistente y escribe la consulta en la pestaña de consulta desde la que se
+abrió, con su nombre, sus datos y sus opciones (una pestaña de consulta nueva solo cuando esa se cerró):
 
 ```ts
 Orders
@@ -230,8 +231,8 @@ Lo que no puede mostrar se lista arriba del formulario, en naranja, y queda afue
 Una consulta que no parte de una entidad del esquema (vacía, un script, una entidad de otro esquema) abre el asistente
 en la primera entidad, sin leerla.
 
-**crear la consulta** siempre abre una pestaña nueva para una consulta escrita a mano: la consulta de la pestaña queda
-como estaba.
+**crear la consulta** escribe la consulta en la misma pestaña, también para una consulta escrita a mano o una nueva:
+lo que el asistente no pudo mostrar queda fuera, así que conviene copiarlo antes si hace falta.
 
 ## Lo que el asistente escribe, y lo que no {#what-the-wizard-writes-and-what-it-doesnt}
 

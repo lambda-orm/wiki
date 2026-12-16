@@ -190,7 +190,7 @@ const result = await gateway.execute('Products.deleteAll()')
 if (isApprovalPending(result)) console.log((await gateway.approval(result.approval)).status)
 ```
 
-Die Freigaben sind im Gateway (9.7.0) noch nicht verfügbar: `approval()` antwortet mit dem Status 501.
+Die Freigaben sind im Gateway noch nicht verfügbar: `approval()` antwortet mit dem Status 501.
 
 ## Das Schema {#schema}
 

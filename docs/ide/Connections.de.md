@@ -102,7 +102,7 @@ northwind  http://data-gateway:9090
 
 Ein Klick auf den Namen eines Knotens mit einer Seite öffnet sie; sein Chevron klappt ihn aus. Ein Schema hat keinen
 eigenen Knoten **Sicherheit** mehr: Seine Rollen sind in **Rollen nach Schema**, und seine Rollen von λORM in seinen
-Views ([Verwaltung](Administration.md#views-and-roles)). Alles unter **Benutzer** und **Sicherheit** braucht `roles`;
+Views ([Verwaltung](Administration.md#views-and-roles)). Alles unter **Benutzer** und **Sicherheit** braucht `roles` (und data-gateway ≥ 9.14);
 eine Änderung gilt sofort, und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des
 Gateways kommt und hier geändert wird, bleibt in seinem Zustand und hat Vorrang vor der Konfiguration; **Zurück zur
 Konfiguration** macht es rückgängig. Jede Seite hat **Seine Änderungen**: wer was wann geändert hat. Siehe
@@ -142,7 +142,10 @@ nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
   `alle Stages (*)`; keiner: der Stage des Schemas), ihre **Aktionen** (je ein Haken; der Mauszeiger darüber sagt, was
   sie erlaubt: [die Berechtigungen der Verwaltung](Administration.md)), **Höchstens Zeilen**, *Seine Schreibvorgänge
   warten, bis eine Person sie genehmigt* und **Warum (optional)**. Was die Rolle liest und schreibt, steht in der
-  `lambdaORM.yaml` des Schemas ([Rollen](../schema/Roles.md)) und wird in ihrer View bearbeitet.
+  `lambdaORM.yaml` des Schemas ([Rollen](../schema/Roles.md)) und wird in ihrer View bearbeitet. Unter den Aktionen
+  lässt `metadata.read` (data-gateway ≥ 9.11) die Rolle die ganzen Metadaten einer Abfrage in ihrem
+  [Plan](Queries.md#plan) sehen: die Quellen und Mappings, die sie berührt, die Ausdrücke, die jedes Feld lesen und
+  schreiben, und die Filter und Masken ihrer View.
 - **Berechtigungen**: die vorhandenen Aktionen, **Des Gateways (Rollen der Administration)**, jede mit dem, was sie tut,
   und den **Rollen, die sie haben**, und **Eines Schemas (Rollen eines Schemas)**.
 

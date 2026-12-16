@@ -33,22 +33,7 @@ await foreach (var batch in gw.StreamBatchesAsync("Products.sort(p => p.id)", nu
 Ein Stream braucht keine Transaktion und hält das ganze Ergebnis nicht im Gateway: Nutzen Sie ihn für Exporte,
 Berichte und Kopien. Ein Lesen weniger Zeilen ist mit `ExecuteAsync` einfacher.
 
-## Noch nicht verfügbar {#not-yet}
-
-Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
-eine `GatewayException` (mit `ErrorCode.Internal` und `Status` 501, oder `ErrorCode.Unsupported` auf einem Transport,
-der sie nicht hat).
-
-| Operation | Wofür |
-| --- | --- |
-| `Files` | die Dateien einiger Eigenschaften, mit signierten URLs |
-| `SubscribeAsync` | die Änderungen einer Entität oder des Ergebnisses einer Abfrage |
-| `On` | die Benachrichtigungen des Gateways |
-| `ExecuteQueuedAsync` | eine Abfrage, die in einer Warteschlange im Hintergrund läuft |
-
-Ihre API, damit ein heute geschriebenes Programm weiter funktioniert, wenn das Gateway sie anbietet:
-
-### Dateien {#files}
+## Dateien {#files}
 
 `gw.Files` (REST und WebSocket) liefert kurzlebige signierte URLs: Die Bytes gehen zwischen Programm und Speicher, nie
 durch das Gateway ([Dateien](../../data-gateway/Configuration.md#files)).
@@ -72,7 +57,7 @@ await gw.ExecuteAsync("Employees.updateAll(p => ({ photo: key })).filter(p => p.
 
 Eine Datei eines Typs, den ihr Speicher nicht annimmt, ist `ErrorCode.Invalid` (Status 415).
 
-### Abonnements und Benachrichtigungen {#notifications}
+## Abonnements und Benachrichtigungen {#notifications}
 
 Nur über WebSocket (auf einem anderen Transport `ErrorCode.Unsupported`):
 
@@ -100,6 +85,12 @@ und `Events.SchemaStatusChanged`; das Freigeben dessen, was es zurückgibt, been
 und `SubscribeAsync` laufen auf dem Thread, der den Socket liest: Sie dürfen nicht blockieren (geben Sie die Arbeit an
 einen `Channel` oder eine `Task` weiter).
 
+## Noch nicht verfügbar {#not-yet}
+
+Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
+eine `GatewayException` (mit `ErrorCode.Internal` und `Status` 501). Es sind die Abfragen in der Warteschlange
+(`ExecuteQueuedAsync`, unten) und die [Freigaben](Queries.md#approvals).
+
 ### Abfragen in der Warteschlange {#queued}
 
 ```csharp
@@ -109,5 +100,5 @@ Task<JsonNode?> ExecuteQueuedAsync(string query, string topic, object? data = nu
 Stellt eine Abfrage in ein Topic, damit das Gateway sie im Hintergrund ausführt; auf einem WebSocket melden
 `queue.completed` und `queue.failed`, wann sie fertig ist. Ein `chunk` null ist der Standard des Gateways.
 
-Um die Schreibvorgänge der Daten heute zu verfolgen, nutzen Sie die Listener des Schemas
-([Datenereignisse](../../usage/DataEvents.md)).
+Um die Schreibvorgänge der Daten zu verfolgen, nutzen Sie [`SubscribeAsync`](#notifications) oder die Listener des
+Schemas ([Datenereignisse](../../usage/DataEvents.md)).

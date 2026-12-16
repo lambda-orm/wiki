@@ -42,21 +42,7 @@ with open("orders.ndjson", "w") as out, gw.stream("Orders", options=QueryOptions
         out.write(json.dumps(order) + "\n")
 ```
 
-## Ainda não disponível {#not-yet}
-
-O cliente tem estas operações, mas o gateway ainda não as serve: responde 501, e o cliente lança um `GatewayError` (o
-código `INTERNAL` com `status` 501, ou `UNSUPPORTED` num transporte que não as tem).
-
-| Operação | Para que serve |
-| --- | --- |
-| `files` | os arquivos de algumas propriedades, com URLs assinadas |
-| `subscribe` | as mudanças de uma entidade, ou do resultado de uma consulta |
-| `on` | as notificações do gateway |
-| `execute_queued` | uma consulta enfileirada para rodar em segundo plano |
-
-Sua API, para que um programa escrito hoje continue funcionando quando o gateway as servir:
-
-### Arquivos {#files}
+## Arquivos {#files}
 
 `gw.files` (REST e WebSocket) dá URLs assinadas de vida curta: os bytes vão entre o programa e o armazenamento, nunca
 pelo gateway ([arquivos](../../data-gateway/Configuration.md#files)).
@@ -80,7 +66,7 @@ gw.execute("Employees.updateAll(p => ({ photo: key })).filter(p => p.id == id)",
 
 Um arquivo de um tipo que seu armazenamento não aceita é o código `INVALID` (status 415).
 
-### Assinaturas e notificações {#notifications}
+## Assinaturas e notificações {#notifications}
 
 Só sobre WebSocket (em outro transporte, o código `UNSUPPORTED`):
 
@@ -110,6 +96,12 @@ with connect("ws://localhost:8083/northwind", api_key=key) as gw:
 `EVENT_SCHEMA_STATUS_CHANGED`, e responde a função que para de escutar. Os listeners de `on` e `subscribe` rodam na
 thread que lê o socket: não devem bloquear (passe o trabalho para uma `queue.Queue` ou uma thread).
 
+## Ainda não disponível {#not-yet}
+
+O cliente tem estas operações, mas o gateway ainda não as serve: responde 501, e o cliente lança um `GatewayError` (o
+código `INTERNAL` com `status` 501). São as consultas enfileiradas (`execute_queued`, abaixo) e as
+[aprovações](Queries.md#approvals).
+
 ### Consultas enfileiradas {#queued}
 
 ```python
@@ -119,4 +111,5 @@ gw.execute_queued(query: str, topic: str, data=None, chunk: int = 0, options=Non
 Enfileira uma consulta num topic para que o gateway a rode em segundo plano; num WebSocket, `queue.completed` e
 `queue.failed` dizem quando termina. `chunk` 0 é o padrão do gateway.
 
-Para seguir hoje as escritas dos dados, use os listeners do schema ([eventos de dados](../../usage/DataEvents.md)).
+Para seguir as escritas dos dados, use [`subscribe`](#notifications) ou os listeners do schema
+([eventos de dados](../../usage/DataEvents.md)).

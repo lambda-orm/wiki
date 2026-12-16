@@ -266,11 +266,7 @@ defaults and `writeValue` read) is the one of **who calls**: the `context` of it
 [token](#jwt). A `default: context.username` of the schema (an abstract `Audited` with `createdBy`, say) is filled with
 it, and a client can't replace it: its `options.context` is dropped, but for the keys the schema lets it choose.
 
-!!! warning "Not available yet"
-    The gateway doesn't take keys from `options.context` yet: the context is always the one of the identity. What
-    follows describes how it is meant to work.
-
-**The keys the client chooses** (since 6.0.0): some keys are of each request, not of the identity. In `iot` of Ilusor
+**The keys the client chooses** (since 9.8.0): some keys are of each request, not of the identity. In `iot` of Ilusor
 a user works on **one** location at a time, which it chooses. The gateway takes it from `options.context` **only if the
 schema declares it** and **only if it checks**:
 
@@ -329,6 +325,9 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 | --- | --- | --- |
 | `script` | a schema | scripts (`POST /script`, `orm_execute_script`, `query.script`): a script can do anything inside, so it is an action of its own |
 | `queue` | a schema | `execute-queued` (and `write` on what the query writes) |
+| `transaction` | a schema | the [interactive transactions](../usage/Transaction.md) (`POST /transactions`, `transaction.begin`, `transaction_begin`) |
+| `call` | a schema | the procedures and functions of the databases the schema declares (`POST /call/{name}`, `procedure.call`, `orm_call`) |
+| `metadata.read` | a schema | (9.11.0) the whole [metadata](Rest.md#metadata) of a query: its sources, mapping, the expressions that read and write each field and the filters of its view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | a schema | exporting a stage (every row, not those of a role of λORM) |
 | `stage.import` | a schema | importing a stage; the commands `import` and `seed` |
 | `ddl` | a schema | changing the structure of the databases of a stage (`push`, `drop`, `migrate`) |
@@ -361,7 +360,8 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 - `GET /whoami` answers the name of the user, its role here, its actions (`permissions`) and what it may choose, never
   its secret.
 - No user gets an action by itself: they are those of its roles (`default`, every one of the schema; the anonymous of
-  `adapter: none`, those of the data: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`).
+  `adapter: none`, those of the data: `read`, `write`, `script`, `queue`, `stage.export`, `stage.import`, `transaction`,
+  `call`, `metadata.read`).
 
 ## Writes that wait for a person {#approvals}
 
@@ -436,7 +436,7 @@ output, so the log collector (Loki, ELK, CloudWatch, …) can keep it apart.
 | Limit | Key | When it is reached |
 | --- | --- | --- |
 | Requests per window and address of the client (`http`, `mcpHttp`) | `rateLimit.windowMs`, `rateLimit.max` (not available yet; 600 per 30 s; `0` = off); behind a balancer, `transports.<t>.trustedProxies` | `429` |
-| Simultaneous operations per schema | `server.maxConcurrent` | `429` with `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
+| Simultaneous operations per schema | `server.maxConcurrent` (not available yet) | `429` with `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Time of an operation | `server.timeout` | `504 TimeoutError`, the operation is abandoned |
 | Size of a body | `server.requestBodySize` | `413` |
 | Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query (since 8.2.0 checked while it is serialized) |

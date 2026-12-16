@@ -48,7 +48,7 @@ dass eine fehlende Eigenschaft null ist (Jackson tut das standardmäßig), oder 
 | --- | --- |
 | `.stage(stage)` | der Stage, auf dem die Abfrage läuft (standardmäßig der der Verbindung) |
 | `.view(view)` | die View des Schemas, die die Abfrage sieht: eine `view.role` der Anmeldedaten ([Verbindung](Connection.md#stage-view)) |
-| `.context(map)` | die Schlüssel des Kontexts, die das Schema einen Client wählen lässt ([Der Kontext](../../data-gateway/Security.md#context)); vom Gateway noch nicht angenommen |
+| `.context(map)` | die Schlüssel des Kontexts, die das Schema einen Client wählen lässt ([Der Kontext](../../data-gateway/Security.md#context)) (Gateway ≥ 9.8) |
 | `.chunkSize(n)` | die Zeilen jedes Satzes eines Include |
 | `.maxRows(n)` | eine Abfrage über mehrere Quellen: die Zeilen, die sie zum Sortieren oder Gruppieren in den Speicher holen darf ([Über Quellen hinweg](../../queries/CrossSource.md)) |
 | `.tryAllCan(true)` | ein Schreiben prüft alle Constraints und antwortet alle, die scheitern, nicht nur den ersten |
@@ -210,7 +210,7 @@ System.out.println(me.name() + " " + me.permissions() + " " + me.other().get("vi
 
 ## Noch nicht verfügbar {#not-yet}
 
-Der Client hat diese Operationen, aber das Gateway (9.x) antwortet auf sie mit `501` (eine `GatewayException` mit
+Der Client hat diese Operationen, aber das Gateway antwortet auf sie mit `501` (eine `GatewayException` mit
 `status()` 501):
 
 - `executeQueued(query, topic, data, chunk, options)`: eine Abfrage, die zur Ausführung im Hintergrund eingereiht wird.

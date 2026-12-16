@@ -215,7 +215,7 @@ Einige Ratschläge:
 - **`bulkInsert` für Ladevorgänge verwenden**, nicht ein `insert` pro Zeile.
 - **Indexieren, wonach Sie filtern.** λORM schreibt den Filter, wie er ist; die Indizes des Schemas (`indexes` jeder
   Entität) legt `push` an.
-- **Den Plan ansehen.** `plan` zeigt die Anweisungen, bevor sie laufen.
+- **Den Plan ansehen.** `plan` zeigt die Anweisungen, bevor sie laufen. Der [Trace](queries/Select.md#the-trace-of-an-execution) einer Ausführung (`options.trace`) zeigt, wie lange jede gedauert hat, ihre Zeilen und das Warten auf eine Verbindung.
 - **WebSocket für viele kleine Aufrufe bevorzugen.** Die Verbindung bleibt offen: im JPA-Lab kostet ein `find` nach
   dem anderen die Hälfte dessen, was es über HTTP kostet.
 

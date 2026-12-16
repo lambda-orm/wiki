@@ -13,12 +13,12 @@ Wechseln der Tabs geht nichts verloren. Ein Tab wird mit dem **+** der Tabs geö
 
 | Steuerelement | Was es tut |
 | --- | --- |
+| **Speichern** (Strg+S), **Speichern unter…**, **Rückgängig** (Strg+Z), **Wiederholen** (Strg+Y) | Symbole am Anfang der Leiste, mit ihren Tooltips, dieselben wie in einem [Diagramm](Diagrams.md#in-a-diagram): bewahren die Abfrage in der [Workbench](Projects.md) auf (**gespeichert** sagt, dass sie keine Änderungen hat) oder eine Kopie unter anderem Namen; machen die Änderungen des Editors rückgängig und wiederholen sie |
 | **Schema** | das Schema, auf dem die Abfrage läuft (nur die bereiten; `/` ist das an der Wurzel) |
 | **Abfrage** / **Skript** | der Modus: eine Abfrage oder ein [Skript](../data-gateway/Rest.md#script), mehrere Abfragen in einer Transaktion (sie läuft dort, wo das Schema Skripte aktiviert hat). Jeder Modus behält seinen eigenen Text |
 | kopieren | kopiert die Abfrage (oder das Skript) |
 | formatieren | setzt jede Klausel der Abfrage in eine eigene Zeile ([unten](#format)) |
 | **Assistent** | öffnet den [Abfrage-Assistenten](QueryWizard.md) auf dieser Abfrage |
-| **Speichern** (Strg+S) / **Speichern unter…** | bewahrt die Abfrage in der [Workbench](Projects.md) auf; **gespeichert** sagt, dass sie keine Änderungen hat |
 
 ## Der Editor {#the-editor}
 
@@ -57,18 +57,21 @@ Orders
 	.page(1, 10)
 ```
 
-## Daten, Optionen und ausführen {#the-tabs}
+## Die Tabs der Abfrage {#the-tabs}
 
-Unter der Abfrage vier Tabs in einem Panel: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet) und,
-seit der IDE 1.12.0, **Verlauf** ([unten](#history)). Das Panel lässt sich auf seine Tabs einklappen (▾), und seine
-Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der Browser merkt sich beides. Ein • auf Daten oder Optionen zeigt, dass dort etwas steht.
+Unter der Abfrage die Tabs eines Panels: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet), **plan**
+([unten](#plan)), **trace**, wenn das Häkchen **trace** von ausführen gesetzt ist ([unten](#trace)), und **Verlauf**
+([unten](#history)). **plan** und **trace** gibt es nur im Abfragemodus. Das Panel lässt sich auf seine Tabs
+einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der Browser merkt sich beides. Ein
+• auf Daten oder Optionen zeigt, dass dort etwas steht.
 
 ## Daten {#data}
 
 Die Werte der Parameter der Abfrage, als JSON-Objekt: in `Orders.filter(p => p.customerId == customer)` ist `customer`
 ein Parameter, und **Daten** gibt ihn an, `{ "customer": "ALFKI" }`. Solange es leer ist, ist es zugeklappt, mit seinem
 Text in einer Zeile; es öffnet sich, wenn etwas es füllt. Die Aktion **parameters** füllt es mit den Parametern der
-Abfrage, jeder mit einem Wert seines Typs (`0`, `""`, heute…), und behält die schon vorhandenen.
+Abfrage, jeder mit einem Wert seines Typs (`0`, `""`, heute…), und behält die schon vorhandenen. Sie ist eine
+Schaltfläche des Tabs (Abfragemodus) und braucht nur `read`.
 
 ## Optionen {#options}
 
@@ -94,33 +97,74 @@ Zeilen pro Nachricht.
 
 ## Ausführen {#execute}
 
-Seit der IDE 1.10.0 hat der Tab **ausführen** (er war **Ergebnis**) die Aktionen der Abfrage in einer Leiste:
-**run** | **result** **plan** **metadata** **model** **parameters** **constraints**. Links vom Strich, was die Abfrage
-ausführt; rechts davon die Ansichten des Tabs, jede das, was λORM über die Abfrage sagt, wenn sie gewählt wird.
+Der Tab **ausführen** hat in einer Leiste, was die Abfrage ausführt, und darunter das [Ergebnis](#the-result) der
+letzten Ausführung:
 
 ![Der Tab Ausführen](images/ide-query-execute.png)
 
-| Schaltfläche | Was sie tut | Braucht |
+| Element | Was es tut | Braucht |
 | --- | --- | --- |
-| **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen in **result** (sie war **execute**) | `read`, oder `write` für eine Abfrage, die schreibt |
-| **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
+| **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen unter der Leiste | `read`, oder `write` für eine Abfrage, die schreibt |
 | **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (noch nicht verfügbar: das Gateway antwortet 501) | `queue` |
+| **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
+| **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([unten](#trace)) | wie **run**; data-gateway ≥ 9.15 |
 | **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
-| **result** | die Zeilen der letzten Ausführung erneut, ohne sie auszuführen | |
-| **plan** | die Anweisungen, die sie auf jeder Quelle ausführen würde, ohne sie auszuführen | `read` |
-| **metadata** | was die Abfrage liest und liefert: ihre Felder, Typen und Parameter | `read` |
-| **model** | die Form ihres Ergebnisses | `read` |
-| **parameters** | die Parameter, nach denen sie laut λORM fragt; ergänzt damit auch **Daten** (ohne diesen Tab zu verlassen) | `read` |
-| **constraints** | die Einschränkungen, die sie prüft | `read` |
 
 Eine Schaltfläche, die die Zugangsdaten nicht nutzen können, ist deaktiviert, und ihr Tooltip sagt warum
-(`„reader“ hat die Berechtigung queue nicht`). **plan**, **metadata**, **model**, **parameters** und **constraints**
-lesen nur den Text der Abfrage: Sie senden keine Daten und keine Optionen. Eine davon zu wählen verliert die Zeilen der
-Ausführung nicht: **result** zeigt sie wieder.
+(`„reader“ hat die Berechtigung queue nicht`). Was λORM mit der Abfrage tut, ohne sie auszuführen, steht im Tab
+[plan](#plan).
+
+## Plan {#plan}
+
+**plan** ist ein Tab der Abfrage, zwischen **ausführen** und **Verlauf** (nur im Abfragemodus). Geöffnet, fragt er das
+Gateway nach dem Plan der Abfrage, wie sie ist, mit ihren Optionen; er fragt erneut, wenn sich die Abfrage oder ihre
+Optionen ändern, eine halbe Sekunde nachdem man aufhört zu tippen (nicht bei jeder Taste). Er sendet keine Daten und
+führt nichts aus. Er braucht `read`.
+
+Er hat zwei Unter-Tabs (der Browser merkt sich den gewählten):
+
+- **Diagramm**: was λORM mit der Abfrage tut, in Swimlanes, von links nach rechts:
+
+    | Lane | Was sie hat |
+    | --- | --- |
+    | **domain** | eine Tabelle pro Sentence (die Wurzel und jedes Include, mit seinem Elternteil über seine Relation verbunden), so wie der [Assistent](QueryWizard.md) eine Abfrage zeichnet: die Properties ihres map als Zeilen, mit ihren Ausdrücken und dem, was über die Abfrage hinaus mit ihnen geschieht (`readExp`, eine Maske der View, `writeExp`, `default`); darunter ihr Filter (und die Filter, die die View hinzufügt, nach ihrem Ursprung benannt), sort und page |
+    | **mapping** | die Tabelle ihres Mappings, jede Property durch eine Linie mit ihrer Spalte verbunden; die Filter, die das Mapping hinzufügt, nach ihrem Ursprung |
+    | **dialect** | die Sentence, die läuft: das SQL an seinen Klauseln umbrochen, oder die Pipeline von MongoDB als JSON |
+    | **source** | die Source, auf der sie läuft |
+    | **in memory** | was λORM nach den Sentences im Speicher tut |
+
+    Eine gewählte Tabelle, Zeile oder ein Abschnitt zeigt ihr Detail rechts; eine Property und ihre Spalte leuchten
+    zusammen auf. Das Mausrad zoomt, Ziehen verschiebt, **verkleinern**, **vergrößern** und **einpassen** sind in seiner
+    Leiste.
+
+- **YAML**: dasselbe als YAML, mit **kopieren** und **herunterladen**.
+
+Die Mappings, die Ausdrücke jedes Feldes und die Filter und Masken der View sind die ganzen Metadaten der Abfrage: Sie
+brauchen `metadata.read` (data-gateway ≥ 9.11). Ohne sie, oder mit einem älteren Gateway, zeigt der Plan nur seine
+Sentences und Sources, und eine Zeile darüber sagt warum (`„reader“ hat kein metadata.read: nur der Plan wird
+gezeigt…`). Eine Abfrage mit einem Fehler zeigt ihn wie das [Ergebnis](#the-result), mit **use …**, wenn das Gateway
+einen Namen vorschlägt.
+
+## Trace {#trace}
+
+Das Häkchen **trace** von **ausführen** (standardmäßig aus) lässt **run** nach dem Trace der Abfrage fragen
+(`options.trace`; data-gateway ≥ 9.15): was λORM für sie getan hat, als Spans mit ihren Zeiten. Gesetzt, erscheint ein
+Tab **trace** zwischen **plan** und **Verlauf**; nicht gesetzt, ändert sich nichts. Ein Gateway, das keinen Trace
+liefert, sagt es (`Dieses Gateway lieferte keinen Trace (es braucht ein data-gateway in Rust ≥ 9.15).`).
+
+| Teil | Was er hat |
+| --- | --- |
+| die Leiste | **gesamt** (die Zeit des Ganzen), wie viele **Sentences** und **Verbindungen**, die **Fehler**, wenn es welche gibt; **alle aufklappen**, **alle zuklappen** und **kopieren** (die Spans als JSON) |
+| der Baum | eine Zeile pro Span: `execute` (die Wurzel), `compile`, `connection` (das Warten auf eine Verbindung eines Pools), `sentence` (jede an eine Source gesendete, mit ihren Includes), `includes`, `transaction`, `cursor` und `fetch` (ein Lesen im Streaming); jede mit dem, was sie sagt (Entität, Source, Zeilen…), ihrer Zeit als Balken auf der Zeit des Ganzen und ihrer Dauer. ▾ / ▸ klappen einen Span mit Kindern zu |
+| das Detail | ein gewählter Span: sein Start und seine Dauer, sein Fehler, sein Ausdruck oder seine Sentence, seine Parameter (bei einer langen Liste die ersten 20 und wie viele mehr) und seine übrigen Attribute |
+
+Er ist live: Während ein Lesen im Streaming läuft, kommen die Spans, wie sie geschehen (`trace läuft…`), und die noch
+nicht beendeten wachsen. Der Trace ist `options.trace` von [execute](../data-gateway/Rest.md#trace); am Ergebnis
+ändert er nichts.
 
 ## Das Ergebnis {#the-result}
 
-Was **result** (oder eine Ansicht) zeigt: der Status, die Operation, ihre Zeit (in ms, s oder min; bei einem Lesen im
+Was **ausführen** unter seiner Leiste zeigt: der Status, die Operation, ihre Zeit (in ms, s oder min; bei einem Lesen im
 Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Zeilen und die Größe; dann vier Ansichten:
 
 | Ansicht | Zeigt |
@@ -213,7 +257,7 @@ Das Ergebnis und der [Verlauf](#history) zeigen die Datei mit einer Schaltfläch
 
 ## Verlauf {#history}
 
-Seit der IDE 1.12.0 ist **Verlauf (N)** ein Tab neben **ausführen** (er war eine Liste unter dem Ergebnis). Er hat jede
+**Verlauf (N)** ist der letzte Tab des Panels. Er hat jede
 Ausführung des Schemas, die letzten 100, die neuesten zuerst, auch die fehlgeschlagenen:
 
 | Spalte | Was sie hat |

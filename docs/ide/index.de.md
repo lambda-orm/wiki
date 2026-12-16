@@ -31,9 +31,9 @@ in Rust (Image `flaviorita/data-gateway`); **Testen** einer Source braucht data-
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
 | [Sources](Sources.md) | die Ansicht einer Source: ihre Verbindung (ein Formular je Dialekt, eine Variable oder JSON) und **Testen**, die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
-| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis und wie viele Zeilen es zeigt, große Ergebnisse, in Datei(en) speichern, der Verlauf |
+| [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis und wie viele Zeilen es zeigt, sein Plan, sein Trace, große Ergebnisse, in Datei(en) speichern, der Verlauf |
 | [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben, Tabelle für Tabelle: Felder und Bezeichnungen, Spalten, Filter und Reihenfolge jeder Tabelle, die Seite |
-| [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, gefiltert, die Felder jeder Box, exportiert |
+| [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, rückgängig gemacht, gefiltert, die Felder und Beziehungen jeder Box, die Beschreibungen, exportiert |
 | [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |
 | [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen und Diagramme; wo sie aufbewahrt werden, Export und Import |
 | [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: YAML und Formulare, Variablen, Befehle, Stages, Code, Verlauf, neue Schemas |

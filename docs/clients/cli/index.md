@@ -253,6 +253,6 @@ queries) for the clients of Node.js, Java, Kotlin, C#, Python, Go and Rust: [Bui
 ## Not available yet {#not-yet}
 
 A few commands of dgw are not available yet in the Data Gateway, which answers them with 501: `queued` (the queue),
-`approval` and the `--wait` of an approval, `subscribe` (data-change subscriptions), `files`, and `listen` of
-`queue.completed` / `queue.failed` (`listen schema.statusChanged` works over WebSocket). The details:
-[Data commands](Data.md#not-yet).
+`approval` and the `--wait` of an approval, and `listen` of `queue.completed` / `queue.failed`. The details:
+[Data commands](Data.md#not-yet). `subscribe`, `listen schema.statusChanged` ([over WebSocket](Data.md#subscribe)) and
+[`files`](Data.md#files) work.

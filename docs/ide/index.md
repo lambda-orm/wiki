@@ -30,9 +30,9 @@ Rust (image `flaviorita/data-gateway`); **Test** of a source needs data-gateway 
 | [Explorer](Explorer.md) | the tree of the connections and their schemas, its filter, the tabs |
 | [Entities](Entities.md) | the view of an entity: properties, relations, keys, constraints, its rows, its diagram and its history |
 | [Sources](Sources.md) | the view of a source: its connection (a form by dialect, a variable or JSON) and **Test**, the stages that send it entities, the diagram of its database compared with the model, push, pull and drop on it alone |
-| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result and how many rows it shows, large results, save to file(s), the history |
+| [Queries](Queries.md) | the query editor, its suggestions, data and options, its actions, the result and how many rows it shows, its plan, its trace, large results, save to file(s), the history |
 | [Query wizard](QueryWizard.md) | a query written from a diagram, table by table: fields and labels, columns, filter and order of each table, the page |
-| [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, filtered, the fields of each box, exported |
+| [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, undone, filtered, the fields and relations of each box, the descriptions, exported |
 | [Application](Application.md) | the projects of the application: their queries, scripts, listeners, tasks and functions, their forms, tests and names, the help of the editors |
 | [Workbench](Projects.md) | projects, folders, saved queries and diagrams; where they are kept, export and import |
 | [Administration](Administration.md) | the schemas edited from the IDE: YAML and forms, variables, commands, stages, code, history, new schemas |

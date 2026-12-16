@@ -23,7 +23,7 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destructive |
 | `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructive |
 | `orm_plan` | `query`, `options?` | `POST /plan` | `read` | read only |
-| `orm_metadata` | `query` | `POST /metadata` | `read` | read only |
+| `orm_metadata` | `query` | `POST /metadata` | `metadata.read` | read only |
 | `orm_model` | `query` | `POST /model` | `read` | read only |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | read only |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | read only |
@@ -161,8 +161,9 @@ and the permissions of the database user (the guarantee underneath). Every write
 | `GET {basePath}/status` | the state of the transport, the schemas and the open SSE sessions |
 
 Streamable HTTP is stateless by default (`stateful: false`): each `POST` stands alone and any replica answers it.
-With `stateful: true` the server keeps a session per client (up to `maxConnections`), which needs session affinity with
-several replicas, as HTTP+SSE does. The credential goes in every request.
+With `stateful: true` the server is meant to keep a session per client (`Mcp-Session-Id`, up to `maxConnections`),
+which needs session affinity with several replicas, as HTTP+SSE does: it is not available yet. The credential goes in
+every request.
 
 ### mcpWebSocket
 

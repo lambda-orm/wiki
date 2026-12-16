@@ -4,13 +4,14 @@ Esta página describe los métodos que analizan una consulta sin ejecutarla: los
 
 Estas operaciones no acceden a la base de datos: el gateway analiza la consulta con el esquema que cargó y responde con
 el [rol](../data-gateway/Security.md#roles) y el stage del pedido.
+`metadata` necesita la acción `metadata.read` del rol (`'*'` y `default` la tienen); las otras, `read`.
 
 | Operación | Descripción |
 |:--|:--|
 | `parameters` | Las variables que usa la consulta (que van en `data`), con sus tipos. |
 | `model` | Las propiedades del resultado, con sus tipos. |
 | `constraints` | Las restricciones que se aplican a las entidades de la consulta. |
-| `metadata` | El árbol analizado de la consulta: cada sentencia con su entidad, columnas, parámetros y restricciones. |
+| `metadata` | El árbol analizado de la consulta: cada sentencia con su entidad, columnas, parámetros y restricciones, y lo que λORM hace con ella en el stage y la vista: su fuente, mapping y tabla, su sentencia, sus cláusulas como se escribieron y como se resolvieron, los filtros que agrega y cómo se lee y se escribe cada campo. |
 | `plan` | Cómo se ejecuta la consulta: el dialecto, la fuente y la sentencia de cada parte. `options.stage` selecciona el stage. |
 
 Son rutas de la [API REST](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
@@ -159,6 +160,44 @@ Una sentencia para los pedidos y, como hija, una para los detalles (se omiten lo
   ]
 }
 ```
+
+#### Lo que λORM hace con ella {#what-lambdaorm-does-with-it}
+
+Además del árbol, cada sentencia (la raíz y cada include, en `children`) dice lo que λORM hace con la consulta en el
+stage y la vista del pedido:
+
+| Campo | Qué |
+| --- | --- |
+| `stage`, `view` | En la raíz: el stage y la vista con que se resolvió (`default.owner` sin vista). |
+| `source` | `{ name, dialect, mapping }`: la fuente a la que va la sentencia en el stage. |
+| `mapping` | `{ name, entity, table, dbSchema }`: la entidad del mapping. |
+| `sentence` | El SQL o el pipeline (el de `plan`). |
+| `relation` | En un include: la relación por la que se trae. |
+| `clauses` | `{ name, pos, expression, resolved }`, en orden (`insert`, `update`, `filter`, `map`, `groupBy`, `having`, `sort`, `page`, `lock`): como se escribió y, si cambia, como queda completada. Sin `expression`: una cláusula que agregó λORM (el filtro de una vista). |
+| `filters` | `{ origin, entity, expression }`: lo que agrega λORM, con su origen: `mapping.filter`, `mapping.keys`, `view.readFilter` (lecturas, también de las entidades de sus joins), `view.writeFilter` (escrituras). |
+| `fields` | Cada campo leído (select) o escrito (insert, update, bulkInsert, upsert, merge): `type`, `required`, `enum`, `property` (`Entidad.propiedad`), `inheritedFrom`, `column`, `dbType`, `pii`, `expression`, `readMappingExp`, `readExp`, `viewReadExp` (la máscara de la vista), `writeExp`, `default`, `readValue`, `writeValue` y `resolved` (lo que llega a la sentencia, si no es `expression`). |
+| `context` | `{ required, check }`: las variables del [contexto](../schema/Context.md) que necesitan sus filtros, y la verificación de lo que escribe una vista con filtro. |
+| `inMemory` | En la raíz: los pasos de las transformaciones de los proyectos. |
+
+Para `Categories.filter(p => p.id == id).map(p => p.name)` sobre PostgreSQL (un extracto):
+
+```json
+{
+  "entity": "Categories",
+  "stage": "default",
+  "view": "default.owner",
+  "source": { "name": "Northwind", "dialect": "PostgreSQL" },
+  "mapping": { "entity": "Categories" },
+  "sentence": "SELECT c.CategoryName AS \"name\" FROM Categories c  WHERE c.CategoryID = $1 ",
+  "clauses": [{ "name": "filter", "expression": "c => c.id == id" }],
+  "fields": [{ "name": "name", "property": "Categories.name", "column": "CategoryName" }]
+}
+```
+
+Sin una fuente para la sentencia (un esquema sin fuentes) da lo que no depende de ella: el árbol, las cláusulas y los
+campos sin su mapping. Una consulta que el rol no puede hacer da el error de autorización, como `plan`. Los textos de
+las expresiones son para leerlos, no para compilarlos de nuevo: sus alias son los de λORM (`c`, `o`), no los de la
+consulta. El [IDE](../ide/Queries.md) lo muestra en la vista Plan.
 
 ### Plan {#plan}
 

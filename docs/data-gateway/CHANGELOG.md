@@ -1,8 +1,331 @@
 # Change log
 
-The versions of the Docker image [`flaviorita/data-gateway-node`](https://hub.docker.com/r/flaviorita/data-gateway-node),
-the gateway on Node: up to 8.2.1 it was `flaviorita/data-gateway`, which from 9.0.0 is the
-[gateway on Rust](Comparison.md).
+The versions of the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway): the
+Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version is a tag of the image
+([Downloads](../Downloads.md#data-gateway)); what it doesn't do yet is in [Not available yet](Comparison.md#not-yet).
+
+## Versions
+
+### 9.15.0 (2026-12-16)
+
+- **The trace of an execution** (`options.trace`, docs/TRACE.md, λORM 0.1.11): `execute` also gives what λORM did for
+  it, as a tree of spans with their times (the expression, its compilation, the connections, each sentence with its
+  includes, the transactions, the cursor of a read in streaming): as JSON `{ result, trace }` (a failure, in
+  `details.trace`), in streaming the lines `{"@trace": event}` among the rows as they happen, by WebSocket the
+  notifications `query.trace`. Without `options.trace` nothing changes.
+
+### 9.14.0 (2026-12-15)
+
+- **The users and the roles from the administration** (docs/DATA_GATEWAY_AUTHORIZATION.md §8), as the IDE manages
+  them: `GET /admin/users`, `PUT /admin/users/{name}`, `POST …/keys` (a new API key, its value shown once),
+  `DELETE` and `POST …/revert`; the same for `/admin/roles/{name}` (of the administration) and
+  `/admin/schemas/{schema}/roles/{view.role}` (what the gateway adds to a role of λORM of a schema); `GET /admin/access`,
+  `/admin/scopes`, `/admin/changes` and `/admin/state`. They are kept in the state of the gateway over those of the
+  YAML (a removed one of the YAML stays removed, revert goes back to it), with passwords and keys only as their
+  hashes, every change recorded with who, when, before, after and its reason (never a secret). Nobody gives itself
+  what it doesn't have, and some role of the administration keeps the action `roles`. Every replica reads them again
+  when they change (`state.refresh`, 30 s by default). The creator of a workspace keeps `default` of it.
+- Fix: forgetting the state of the IDE of one credential (`PUT /admin/session` with `state: null`) removed the one
+  of every credential: the delete of the state of the gateway had no filter.
+
+### 9.13.0 (2026-12-15)
+
+- **The history of a schema**: every change of the administration (the whole `lambdaORM.yaml`, an element of it, the
+  `.env`, the file of a project, a new project, an element of a project) goes to `<paths.logs>/changes.jsonl` as an
+  event `schema.change` with who, the target, the element before and after, the JSON Patch and the versions, the
+  format of λORM and of the gateway of Node; `GET /admin/workspaces/{schema}/history` reads it, the newest first
+  (`since`, `target`, `kind`, `limit`, `cursor`), the changes the gateway of Node wrote too. A change of the
+  `lambdaORM.yaml` leaves its version in `schema.hash`, for λORM not to take it as a change from outside.
+- **The state of the IDE survives a restart**: `GET|PUT /admin/session` (the tabs of each credential, with their
+  drafts) keeps it in the state of the gateway (`dg_ui_states`, created by the push of the start), where the sessions
+  are: SQLite in the volume, or `state.source` shared by every replica. Without a state (sessions in memory), in
+  memory as before.
+- **The projects of the application** in the administration, as the explorer of the IDE uses them:
+  `GET|POST /admin/workspaces/{schema}/projects` (a new one in its file and in `application.projects`),
+  `GET|PUT …/projects/{name}` and `GET|PUT …/project-file?file=` (the file of a project, with `If-Match`: 412 when it
+  changed), `POST|PUT|DELETE …/project-elements` and `POST …/project-elements/rename` (a folder, a query, a script, a
+  listener, a task or a function added, changed, renamed or removed, keeping the comments of the file; a renamed one
+  takes the new name in its signature and in the calls of its tests) and `POST …/function-tests`. A change is kept
+  only if the schema starts with it and, of a function or a script, its tests pass: else the file is put back and the
+  answer is 422 (`SchemaStartError`, `FunctionTestsError` with the reports).
+
+### 9.12.0 (2026-12-15)
+
+- **The workbench**: `GET /admin/workbench` reads what is saved in each workspace (`workbench/`: folders, queries,
+  scripts, diagrams and panels, one file each) and `PUT /admin/workbench` and `POST /admin/workbench/remove` save, move,
+  rename and delete them, with the version of each item (412 when it changed since it was read) and the lock of the
+  workspace (`.lambdaorm.lock`, the one of the gateway of Node). The files are the ones the gateway of Node writes, so
+  the IDE shows the queries and diagrams saved with it. A new workspace has its `workbench/`.
+
+### 9.11.0 (2026-12-15)
+
+- **The whole metadata of a query** (λORM 0.1.10, `Orm::describe`): `POST /{schema}/metadata` (`query.metadata` of the
+  WebSocket, `orm_metadata` of MCP) gives, besides what it gave, by sentence its source, mapping and table, the sentence
+  it runs, its clauses as written and as resolved, the filters the mapping and the view add (with their origin), and
+  how each field is read and written (`column`, `readMappingExp`, `readExp`, the mask of the view, `writeExp`,
+  `default`), for reads and writes. It needs the new action **`metadata.read`** of a role (`'*'` and `default` have
+  it); `plan`, `model`, `parameters` and `constraints` stay as they were, with `read` (docs/pending/METADATA.md).
+
+### 9.10.2 (2026-12-15)
+
+- λORM 0.1.9: `push` on tables that already exist adds what the model has and they don't: their unique key (unless
+  the database has it as a unique index), their indexes and their foreign keys, compared by their columns as `fetch`
+  does; an entity with `constraints` no longer stops it. On PostgreSQL the reading of a database sees a unique index
+  that a foreign key of another table uses, and on MongoDB the indexes of an empty collection.
+
+### 9.10.1 (2026-12-15)
+
+- λORM 0.1.8: an enum and each of its values have `description` (an enum that extends another inherits its values, each
+  with its own, not the one of the enum). The typings (`/{schema}/typings`) and the `model.ts` of `build` have them as
+  JSDoc, and the models of the other languages as their doc comments.
+
+### 9.10.0 (2026-12-15)
+
+- The descriptions of the domain as JSDoc in the typings (`/{schema}/typings`): the editor of queries shows them on
+  hover over an entity, a property or a relation.
+- λORM 0.1.7: the code of `build` has them as the doc comments of each language: JSDoc in `model.ts` (the class, its
+  `Qry` interface and its `Queryable`), and the comments of Go, C#, Java, Kotlin, Rust and Python in their models.
+
+### 9.9.0 (2026-12-15)
+
+- λORM 0.1.6: **descriptions**. An entity, a property and a relation of the domain have `description`, and so do a view
+  and a role. A view gives its own to an entity (`entities[].description`), a property (by its name) or a relation
+  (`entities[].relations: [{ name, description }]`); what it doesn't say keeps the one of the domain. The domain of a
+  view (`/entities`, MCP `schema_domain`, `schema_entities`) has them. A role gives none (a schema error), and a view
+  that only describes reads and writes as the domain.
+
+### 9.8.2 (2026-12-15)
+
+- λORM 0.1.5: a member of the entity written without the variable of the arrow (`part.name` for `r.part.name`) is a
+  `SintaxisError` that suggests the variable (`did you mean r.part.name?`); before, it was a parameter that read null,
+  with no join.
+
+### 9.8.1 (2026-12-14)
+
+- λORM 0.1.4: the SQLite it bundles is 3.54 (rusqlite 0.41), without CVE-2026-119375 (a database file with its `-wal`
+  written by a less trusted party).
+
+### 9.8.0 (2026-12-14)
+
+- λORM 0.1.3 (lambdaorm, lambdaorm-base, expr3, h3lp, lambdaorm-cli): a to-one include is read once per query (a cache
+  in memory per read, `options.includeCacheSize`, default 200 000, 0 = off), and rows are decoded and joined with
+  fewer copies (tpch lab: C1 14.9 → 10.0 s, the same answers byte by byte).
+- The answer of a read (`execute`, `query`) is written in pieces of 1 MB and sent as they are, with its
+  `Content-Length`; its ETag is hashed while it is written and the result is freed after answering, not before (a read
+  of 2 M rows: seconds less).
+- It passes the conformance suite (`packages/conformance`) on its five transports, with the subscriptions and every
+  client; `data-gateway-image.yml` runs it before pushing the image.
+- **Files** (docs/FILES_AND_PANELS.md): `files` (global or `orm.schemas[].files`) with storages `s3` (SigV4 in the query
+  string: AWS, MinIO, R2…) and `azureBlob` (service SAS), and the properties that keep their keys. `GET /files`,
+  `POST /files/{entity}/{property}/upload` (`{ name, type, size }`: its type and its size within what the storage
+  takes, `FileTypeError` 415, `FileTooLargeError` 413; the key made by the gateway) and
+  `GET /files/{entity}/{property}/url?key=` (only a key a row of its view has); over WebSocket `files.list`,
+  `files.upload`, `files.url`.
+- **Subscriptions** (docs/SUBSCRIPTIONS.md): `GET /subscribe?entity=… | ?query=…&data=… | ?name=…` as Server-Sent
+  Events, and `subscribe.entity`, `subscribe.query`, `unsubscribe` over WebSocket: `data.changed` of an entity (its
+  keys, only those the view of who subscribed sees), `query.changed` with the new result (run again at most once per
+  200 ms, sent only when it changed), `subscription.failed`.
+- The transports `mcpWebSocket` (MCP on a WebSocket at `{schema}/mcp`) and, with `transports.mcpHttp.legacySse`, the
+  HTTP+SSE of MCP (`GET {schema}/sse`, `POST {schema}/messages?sessionId=`).
+- The keys of the context a client chooses (`orm.schemas[].authorization.context`: `{ query, ttl }`) in
+  `options.context`: checked by their query (as default.owner, with the context of the identity), kept ttl seconds;
+  403 `ForbiddenError` for a value that is not of who calls.
+- A write with a credential that only reads is 403 `ForbiddenError` (the permission it lacks), as in the Node gateway;
+  a refusal within its permission (a row out of its `writeExp`) stays λORM's `AuthorizationError`.
+- `options.batchSize` of a read in streaming out of 1..10000 is 400 `ValidationError` (it was clamped).
+- The named queries on an entity the view of who calls excludes are not listed (nor tools of MCP).
+
+### 9.7.0 (2026-12-13)
+
+- **Test of the connections** (docs/SOURCE.md §10), for the form of a source in the IDE:
+  `POST {basePath}/admin/workspaces/{schema}/sources/check` (`{ stage?, sources?, timeout? }`) opens a connection of
+  the sources of the schema with the pools it serves with (λORM's `check_connections`) and answers
+  `{ checks: [{ source, ok, ms, error? }] }` (`infrastructure.read`);
+  `POST {basePath}/admin/workspaces/{schema}/sources/test` (`{ dialect, connection, name?, timeout? }`) opens once a
+  connection that is not saved, with its `${VARIABLES}` solved as λORM solves those of the schema (and from the `.env`
+  of the schema, saying when the gateway doesn't have one yet), asks the server something (`SELECT 1`, MongoDB's
+  `ping`, a TCP connection to the host of an API) and closes it: `{ ok, ms, dialect, error?, note? }`
+  (`infrastructure.write`: it opens a connection where it is told). The timeout is 10 s by default, 60 s at most; a
+  missing SQLite file is not created. The MCP of management has them as `admin_sources_check` and
+  `admin_connection_test` (this one only with `mcp.adminWrites`).
+
+### 9.6.0 (2026-12-13)
+
+- `build -l java` writes the metamodel of each entity (`QProduct.java`: its properties as expressions of their type,
+  its relations as methods) for the typed queries of the Java client (`repository.query(QProduct::new)`); not with
+  `jpa`. `build -l csharp` writes `Metamodel.cs`, the metamodels of the C# client (`repository.Query(p => new
+  QProduct(p))`), and `build -l go` writes `metamodel.go`, those of the Go client (`gateway.Typed(repository,
+  NewQProduct)`).
+- `build -l kotlin` writes `Metamodel.kt` (not with `jpa`): the metamodels of the typed queries of the Java client
+  from Kotlin (`repository.query(::QProduct)`).
+- `build -l python`: the code of the Python client, `model.py` (a dataclass per entity, with `from_json` and `to_json`
+  for the names of the JSON, and its metamodel for the typed queries), a `<entity>_repository.py` per entity and
+  `__init__.py`.
+- `build -l rust`: the code of the Rust client, `model.rs` (a serde struct per entity and its metamodel for the typed
+  queries, the one of `lambdaorm build -l rust` on `lambdaorm_gateway::typed`), a `<entity>_repository.rs` per entity
+  on the `Repository` of the client, and `mod.rs`; the MCP of management (`admin_build`) takes it too.
+- The MCP of management: `POST {basePath}/admin/mcp` on the `management` port (with the session of `/sessions`), each
+  endpoint of `/admin` a tool with the same permissions (`admin_workspaces`, `admin_schema_get`, `admin_commands`,
+  `admin_command_preview`, `admin_build`, `admin_structure`, `admin_validate`, …). The tools that write
+  (`admin_schema_put`, `admin_schema_patch`, `admin_variables_set`, `admin_command_run`, the workspaces) only with
+  `mcp.adminWrites: true`: by default an agent proposes a change and a person applies it.
+
+- Every operation of a schema is a tool of its MCP: `orm_call` (the procedures), `transaction_begin`,
+  `transaction_commit`, `transaction_rollback` (and `transaction` in `orm_execute` and `orm_execute_script`, with
+  `transactions.enabled`), `queries_list`, `schema_typings`, `gateway_whoami`, `gateway_ping`. `general.whoami` over
+  WebSocket, as `GET /whoami`.
+
+- The procedures and functions of the databases the schema declares (G3, L10 of λORM): `POST /call/{name}`
+  (`{ parameters, options }` → `{ out, rows, value }`) and `procedure.call` over WebSocket, with the action `call` of a
+  role (a new one: the others don't change), on the source the stage says, by the names of its mapping. A declared
+  function is also usable in a query, by its name. No SQL of the client: only what the schema declares.
+
+- The schema a client generates (G10, for the schema generation of JPA): the command `generate`
+  (`POST /admin/workspaces/{schema}/commands/generate/preview` with `{ stage, view?, schema: { entities, mappings },
+  action }`, then its run with the `previewId`) puts the entities in the domain of the `lambdaORM.yaml` and their
+  mappings in the mapping of each source of the stage, and applies their DDL there (`create` push, `drop`,
+  `drop-and-create`); its preview gives the diff and the SQL (`create`, `drop`: the whole DDL of the entities; `push`,
+  `dropExisting`: what running it does). `action: none` only shows. Only the owner role of the schema
+  (`<schema>.default.owner`) runs it. A command added: the others don't change.
+
+- Interactive transactions (G1): with `transactions: { enabled: true }` (off by default; `idleTimeout` 30s,
+  `maxLifetime` 5m, `maxPerCredential` 5, `maxTotal` 100) and the action `transaction` of a role, `POST /transactions`
+  (`{ stage?, view? }` → `{ id, stage, view, expiresAt }`) opens one; `execute` and `script` run in it with the header
+  `X-Data-Gateway-Transaction` (on WebSocket, `params.transaction`; `transaction.begin`, `.commit`, `.rollback`), and
+  `POST /transactions/{id}/commit` or `/rollback` end it. Only the credential that opened it sees it (another: 404);
+  its stage and view are those of its begin (another: 400); one statement at a time (another meanwhile: 409); idle
+  or too old, rolled back. Not on MCP. On λORM's own transaction (L11).
+
+- The context of a trace of W3C (G9): each request is a span under the `traceparent` of who calls (the HTTP header,
+  also of the handshake of a WebSocket, or the `params._meta.traceparent` of a JSON-RPC or MCP message) or of a new
+  trace; HTTP answers it in `traceresponse`, and the log lines of the request end with `trace=<trace id>`. With
+  `logger.level: debug`, each HTTP request is a line with its method, path, status and time.
+
+- `GET /sources` (and `schema.sources`, `schema_sources`) gives what the engine of each source can do,
+  `capabilities: { transactions, locks, joins, sequences }` (from its dialect), and the `entities` the stage of who
+  calls reads from it: a client checks an operation the source can't do before sending it (the provider of JPA, a
+  pessimistic lock on MongoDB) and says why, instead of the opaque error of the source.
+
+- An error of the database has its `category`, the same for every dialect (`unique`, `foreign_key`, `not_null`,
+  `check`, `lock_timeout`, `deadlock`, `serialization`, `query_timeout`), and the `entity` and `action` (`insert`,
+  `update`, `delete`, `select`) of the sentence that failed: in the body of REST, the `data` of JSON-RPC and the
+  `structuredContent` of MCP. The category comes from the code of the database, or from its message when the code
+  doesn't say it (MySQL `23000`, SQLite) or there is none: an error inside a script, which λORM gives as text (L16),
+  is classified too, with the status of its category (409, 400 for `not_null` and `check`, 504 for `query_timeout`)
+  instead of 500.
+
+- `GET /sources` (and `schema.sources`, `schema_sources`) gives the `mapping` of each source with its name and dialect
+  (never its connection): with `/mappings/{mapping}/{entity}`, a client knows the tables and columns of the entities of
+  its stage (the provider of JPA maps classes of `@Table` and `@Column` to them).
+
+- `GET /entities`, `/entities/{entity}` and `/domain` (and `schema.entities`, `schema.entity`, `schema.domain` over
+  WebSocket) take a `view` (`?view=public.writer`): the domain of that view, if the credential may use it (the
+  entities it has, the properties it shows), not only the one of the connection. A client that works in a view (an
+  EntityManager of JPA) reads by it what it can include.
+
+### 9.4.0 (2026-12-11)
+
+- `build` with `jpa` (`dgw build -l java --jpa`, java and kotlin): the classes carry the annotations of JPA that
+  the providers `data-gateway-jpa-3.1` and `-3.2` read (`@Entity(name)`, `@Id`, `@GeneratedValue`, `@OneToMany`,
+  `@ManyToOne`, `@OneToOne`; a relation `composite` with `cascade = ALL` and `orphanRemoval`, EAGER if it is a list).
+  On lambdaorm-rust #5.
+- The wildcards of the actions of a role (`['*']`, `['stage.*']`) are expanded among the actions of its kind of role
+  (of the administration or of a schema): a role with `*` had none of them. `/admin/me` shows the actions they give.
+- A session of management opened by the anonymous (when management had no authentication) is revoked when it asks
+  for a credential: it kept working, with none of the actions of the administration.
+
+### 9.3.0 (2026-12-11)
+
+- `build` (and `dgw build -l`) generates the code for the clients of Go, C#, Java and Kotlin (`language` go, csharp,
+  java, kotlin): the model of the domain (a struct or a class per entity, with its relations, and the values of the
+  enums as constants) and a repository per entity on the `Repository` of the client, in the package or namespace of
+  `namespace` (by default, the one of `paths.domain`). On lambdaorm-rust #4.
+- A script that throws a status (`throw { status: 422, message: "…" }`) answers that status, its message and its
+  `name` (`ScriptError` by default): it was a 500 whose message was the JSON of the value.
+
+### 9.2.0 (2026-12-10)
+
+- `build` (and `dgw build`) generates the code of an application that consumes the gateway: `model.ts` imports from
+  `@lambdaorm/data-gateway-client-node`, the repositories take its `DataGatewayClient`
+  (`new CountryRepository(client)`) and the queries of `queries.ts` run by their name with `client.query`. It was the
+  code of `@lambdaorm/lib`, deprecated (lambdaorm-rust #3).
+
+### 9.1.1 (2026-12-10)
+
+On λORM in Rust with two fixes the labs of dgw found (lambdaorm-rust #2):
+
+- A query across sources lost the includes of a composite child: the details of an order in MongoDB came without
+  their product, in another database.
+- An import whose listeners write (`orm.execute`, such as the replication of a stage in another) failed with
+  "orm.execute runs inside a script or a transaction": they write in the transaction of the import now.
+
+### 9.1.0 (2026-12-10)
+
+- **The state of the gateway** (docs/GATEWAY_STATE.md): a schema of λORM of its own, `state.source` (`dialect`:
+  SQLite, PostgreSQL, MySQL, MariaDB, SqlServer, Oracle; `connection`), by default SQLite in
+  `<orm.workspacePath>/.data-gateway/state.sqlite`; its tables (`dg_…`) created on start by `push`.
+- **The sessions of management in the state**: they survive a restart, and every replica on the same database (a
+  PostgreSQL) shares them: a revocation is seen at once by HTTP in any replica, and by a WebSocket of events within
+  5 s; `connected` is a socket in any replica. `transports.management.sessions.store: memory` keeps them in the
+  replica as before (also without `state.source` nor `orm.workspacePath`).
+- **Passwords as scrypt hashes** (`scrypt$<salt>$<hash>`, the format of `@lambdaorm/data-gateway-node`), verified once
+  and remembered (Basic sends the password on every request).
+- Fixed: an `authentication` with `methods:` and without `adapter: methods` (as the documentation writes it) was read
+  as `adapter: none`, so every request came in as anonymous.
+- **Workspaces in management**: `POST /admin/workspaces` (template `empty` or `copyOf`, `name`, `description`)
+  creates one under `orm.workspacePath` and serves its schema at once; `DELETE /admin/workspaces/{schema}?confirm=`
+  moves it to `.trash` and stops serving it (the action `schema.admin`). Its creator gets the sections of its schema
+  until a restart.
+- **One element at a time**: `PATCH /admin/workspaces/{schema}/schema` (`set`, `add`, `remove`, `rename` with what
+  points to the element, `expected` for two people on one schema), `POST …/references`; the `lambdaORM.yaml` is written
+  only where it changed, keeping its comments, order and style (byte-identical when nothing changes).
+- `PUT /admin/workspaces/{schema}/variables`: sets and removes variables of the `.env` (never answers a value) and
+  reloads the schema.
+- **The commands of λORM as jobs** (docs/CLI.md §3.2): `GET /admin/workspaces/{schema}/commands`, `POST
+  …/commands/{command}/preview`, `POST …/commands/{command}` (202 and the job), `GET …/jobs`, `GET …/jobs/{id}`:
+  `version`, `fetch`, `export` (`save` in `data/`), `import`, `push`, `drop`, `migrations`, `migrate`, `seed`, `test`,
+  `pull` (`keep`, `columns`, `names`, `tablePrefix`), `introspect`, `incorporate`, with `source` and `entities` where
+  they apply. Those that change the databases or the `lambdaORM.yaml` run only what their preview showed (`previewId`,
+  once, 10 minutes, the same file); `allowDestructive` needs the action `destructive`. One at a time per schema (409
+  `BusyError`); `job.started` and `job.finished` on the events of management; the record of each one in
+  `orm_state/jobs/`. `pull`, `introspect` and `incorporate` write the `lambdaORM.yaml` only where it changed.
+- **The code of a schema**: `POST /admin/workspaces/{schema}/build` (`language: node`, `model`, `repositories`, `view`,
+  `allRoles`; `content`: the text of each file; `write`: in the workspace, the model rewritten and a repository only
+  when it is not there) and `GET …/build.zip`, under `<paths.src>/node/<paths.domain>`, as `lambdaorm build`
+  (`sourceCode.write`). No package is installed.
+- **`adapter: jwt`** (also among `methods`): the tokens of an identity provider, as `@lambdaorm/data-gateway-node`
+  (`issuer`, `audience`, `jwksUri` or its discovery, `secret` for HS256, `algorithms`, `clockTolerance`,
+  `principal.name`, `principal.roles.claim`, `context`); RS, PS, ES256/384, HS and EdDSA, the JWKS cached and read
+  again for a new `kid`; an issuer that doesn't answer is a 503. A session opened with a JWT lasts as long as the token;
+  `POST /sessions/current/renew` with a new token of the same user extends it (same id, token and sockets).
+- `GET /admin/workspaces/{schema}/sources/{source}/structure` and `GET …/structure` (every source of the stage): what
+  λORM reads of the databases, in a stage (`infrastructure.read`).
+
+### 9.0.1 (2026-12-10)
+
+- On lambdaorm-rust after its hexagonal architecture (ports and adapters by context, as `@lambdaorm/lib`): the same
+  behavior and API; the image is now built by `data-gateway-image.yml` from a checkout of lambdaorm-rust's `main`.
+
+### 9.0.0 (2026-12-10)
+
+The λORM Data Gateway on λORM in Rust (`lambdaorm`, `lambdaorm-base`, `expr3` 0.1.0 from a local checkout of
+lambdaorm-rust). It takes the name `data-gateway` (`packages/data-gateway`, image `flaviorita/data-gateway`) and
+continues its versions from 9.0.0; the gateway on Node, up to 8.2.1 published as `flaviorita/data-gateway`, becomes
+`packages/data-gateway-node` (`@lambdaorm/data-gateway-node`, image `flaviorita/data-gateway-node`).
+
+The configuration of `@lambdaorm/data-gateway-node` and its transports `http`, `webSocket`, `mcpHttp` and
+`management` (sessions, `/admin` for the data-gateway-ide, `/events`), authentication `none` and `local`, the
+authorization by roles and views of λORM. What is not done yet: docs/pending/DATA_GATEWAY.md.
+
+- The rows of a read go straight from λORM's values to JSON bytes (no `serde_json` tree in between), off the runtime.
+- A read in streaming serializes each batch in a task of its own while λORM reads the next one (two batches ahead).
+- mimalloc as the allocator: on a read of 270 000 rows, −120 ms, and freeing the result 149 → 62 ms.
+- Every port of a transport from a variable (`$DATA_GATEWAY_*_PORT`), as in `@lambdaorm/data-gateway-node`, so that
+  the two gateways run side by side (`lab/two-gateways`, `lab/tpch`).
+
+## Before 9.0.0 (history) {#before-9-0-0}
+
+The versions before 9.0.0, kept as the history of the project.
 
 ### 8.3.0 (2026-12-10)
 

@@ -55,7 +55,8 @@ Dieselben Operationen, mit den Namen der jeweiligen Sprache, und dieselben Ergeb
 | `http://host:8080/northwind`, `https://…` | REST |
 | `ws://host:8083/northwind`, `wss://…` | JSON-RPC 2.0 über WebSocket |
 | `mcp+http://host:8081/northwind`, `mcp+https://…` | MCP Streamable HTTP |
-| `mcp+sse://…`, `mcp+ws://…` | MCP HTTP+SSE und MCP über WebSocket: noch nicht verfügbar |
+| `mcp+sse://…`, `mcp+sses://…` | MCP HTTP+SSE, das ältere |
+| `mcp+ws://…`, `mcp+wss://…` | MCP über WebSocket |
 
 Der Pfad nach dem Port ist die **Route des Schemas** (`iot/v1` in einem Gateway mit mehreren, `/`, wenn es eines an
 seiner Wurzel bereitstellt). Die URL kann `?timeout=<ms>` und `?stage=<stage>` tragen; Zugangsdaten darin sind ein
@@ -63,9 +64,9 @@ Fehler. Die Beispiele dieser Seiten nutzen das Gateway aus [Erste Schritte](../d
 auf 8080, MCP auf 8081, WebSocket auf 8083, und die Schlüssel `reader-demo-key` (liest) und `backend-demo-key`
 (schreibt auch).
 
-Was das Gateway noch nicht kann, antwortet mit 501, und die Clients geben es als Fehler weiter: die
-Abonnements auf Datenänderungen (`subscribe`) und die Benachrichtigungen (`on`, `listen`), die eingereihten Abfragen
-(`executeQueued`), die Freigaben und die Dateien.
+Die Abonnements auf Datenänderungen (`subscribe`) und die Benachrichtigungen (`on`, `listen`) gehen über WebSocket;
+die Dateien über REST und WebSocket. Was das Gateway noch nicht kann, antwortet mit 501, und die Clients geben es als
+Fehler weiter: die eingereihten Abfragen (`executeQueued`) und die Freigaben.
 
 ### Die Optionen einer Abfrage {#options}
 
@@ -73,6 +74,10 @@ Die Optionen einer Abfrage sind die des Gateways: `stage` und `view` ([die Rolle
 mit denen der Benutzer arbeitet), `context` (nur die [Schlüssel, die das Schema den Client wählen lässt](../data-gateway/Security.md#context)),
 `batchSize` für einen Stream, und `includeNull` und `includeEmpty`: Ein Lesevorgang liefert die Eigenschaften nicht,
 deren Wert `null`, `""` oder `[]` ist, und diese Optionen behalten sie ([REST](../data-gateway/Rest.md#execute)).
+
+Das Gateway (≥ 9.15) nimmt auch `trace: true`: `execute` antwortet dann `{ result, trace }`, sein Ergebnis und was λORM
+dafür getan hat, als Baum von Spans mit ihren Zeiten. Noch kein Client hat es unter den Feldern seiner Optionen; die,
+die die Optionen als Objekt nehmen (Node, ein `dict` in Python), senden es, wie es ist, und geben diese Antwort.
 
 | Client | Ein Lesevorgang, der die `null` behält |
 | --- | --- |
@@ -92,7 +97,7 @@ deren Wert `null`, `""` oder `[]` ist, und diese Optionen behalten sie ([REST](.
 | **schemas** | die Schemas des Gateways und ihr Zustand, auf einer Verbindung zu seiner Wurzel (`http://localhost:8080`, ohne die Route eines Schemas) | REST, WebSocket |
 | **typings** | die TypeScript-Deklarationen der Domäne des Schemas, als Text | alle (WebSocket und MCP mit einem Gateway ≥ 9.6) |
 | **whoami** | die Zugangsdaten, ihre Rollen und ihre Berechtigungen | alle (WebSocket und MCP mit einem Gateway ≥ 9.6) |
-| **files** | die Eigenschaften, die Dateien speichern, und signierte URLs zum Hochladen und Lesen | REST, WebSocket (noch nicht verfügbar: 501) |
+| **files** | die Eigenschaften, die Dateien speichern, und signierte URLs zum Hochladen und Lesen | REST, WebSocket |
 
 | Client | ping | schemas | typings |
 | --- | --- | --- | --- |

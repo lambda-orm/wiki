@@ -48,9 +48,6 @@ return s.Err()
 [Files of properties](../../data-gateway/Configuration.md#files)). The gateway signs short-lived URLs and the bytes go
 between the program and the storage, never through the gateway. REST and WebSocket (on MCP, `unsupported`).
 
-!!! note
-    The files are not available yet in the gateway: these methods answer 501 (the code `internal`, status 501).
-
 | Method | Answers |
 | --- | --- |
 | `Files.List(ctx)` | `[]FileProperty{Entity, Property, Storage, MaxBytes, Types}`: the properties that keep files the credential sees |
@@ -65,10 +62,6 @@ link, err := gw.Files.URL(ctx, "Products", "photo", up.Key)
 ```
 
 ## Notifications and subscriptions {#on}
-
-!!! note
-    The subscriptions to the changes of the data and the notifications are not available yet in the gateway: it
-    answers 501 ([Changes](../../data-gateway/Changes.md)). The API of the client is already there, over WebSocket.
 
 They need a `ws://` or `wss://` connection; on any other transport they fail with the code `unsupported`.
 

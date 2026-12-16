@@ -40,10 +40,6 @@ while let Some(orders) = s.next_batch_as::<Order>().await? {
 [Arquivos de propriedades](../../data-gateway/Configuration.md#files)). O gateway assina URLs de vida curta e os bytes
 vão entre o programa e o armazenamento, nunca pelo gateway. REST e WebSocket (no MCP, `Unsupported`).
 
-!!! note
-    Os arquivos ainda não estão disponíveis no gateway: estes métodos respondem 501 (`ErrorCode::Internal`, status
-    501).
-
 | Método | Responde |
 | --- | --- |
 | `files().list()` | `Vec<FileProperty { entity, property, storage, max_bytes, types }>`: as propriedades que guardam arquivos que a credencial vê |
@@ -67,10 +63,6 @@ let link = gw.files().url("Products", "photo", &up.key).await?;
 ```
 
 ## Notificações e assinaturas {#on}
-
-!!! note
-    As assinaturas das mudanças dos dados e as notificações ainda não estão disponíveis no gateway: ele responde 501
-    ([Mudanças](../../data-gateway/Changes.md)). A API do cliente já está aí, por WebSocket.
 
 Precisam de uma conexão `ws://` ou `wss://`; em qualquer outro transporte falham com `ErrorCode::Unsupported`.
 

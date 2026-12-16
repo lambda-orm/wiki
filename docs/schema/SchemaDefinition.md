@@ -24,9 +24,11 @@ domain:
     - name: string
       extends: string
       abstract: boolean
+      description: string
       values:
         - name: string
           value: any
+          description: string
   entities:
     - name: string
       abstract: boolean
@@ -36,6 +38,7 @@ domain:
       primaryKey: string[]
       uniqueKey: string[]
       required: string[]
+      description: string
       properties:
         - name: string
           type: string | integer | decimal | boolean | dateTime | date | time | json | point | vector
@@ -50,6 +53,7 @@ domain:
           readExp: expression
           readValue: expression
           writeValue: expression
+          description: string
       indexes:
         - name: string
           fields: string[]
@@ -65,6 +69,7 @@ domain:
           composite: boolean
           weak: boolean
           target: string
+          description: string
       constraints:
         - message: string
           condition: expression
@@ -109,10 +114,12 @@ infrastructure:
   views:
     - name: string
       pii: mask | hash | exclude
+      description: string
       entities:
         - name: string
           childs: boolean
           filter: expression
+          description: string
           properties:
             - name: string
               exclude: boolean
@@ -120,9 +127,14 @@ infrastructure:
               default: expression
               type: string
               length: number
+              description: string
+          relations:
+            - name: string
+              description: string
       roles:
         - name: string
           extends: string
+          description: string
           entities:
             - name: string
               read: boolean
@@ -135,7 +147,6 @@ infrastructure:
                   write: boolean
                   readExp: expression
                   writeExp: expression
-              description: string
   paths:
     src: string
     state: string
@@ -181,6 +192,10 @@ infrastructure:
 - An **enum** can be used as the type of a property.
 - An **entity** is defined with its properties, relations, keys, indexes and constraints.
 
+Enums and their values, entities, properties and relations can have a `description`. λORM doesn't use it to run
+queries: it is given with the domain of a view, in the typings of the gateway (as JSDoc, which the editor of queries
+shows on hover) and in the code that `dgw build` generates (as the doc comments of each language).
+
 ### Enum
 
 An enum defines a set of values that can then be used as the type of a property.
@@ -188,6 +203,7 @@ An enum defines a set of values that can then be used as the type of a property.
 | Key      | Description                                                 | Required |
 |----------|-------------------------------------------------------------|:--------:|
 | name     | Name of the enum.                                           | yes      |
+| description | What the enum is. Each of its `values` can have its own `description` too. |  |
 | values   | Values of the enum (`name` and `value`).                    | yes      |
 | extends  | Name of another enum whose values this enum inherits.       |          |
 | abstract | The enum is only used as a base for other enums.            |          |
@@ -237,6 +253,7 @@ An entity is defined with its properties, relations and constraints.
 | Key           | Description                                                                                       | Required |
 |---------------|---------------------------------------------------------------------------------------------------|:--------:|
 | name          | Name of the entity. A name with a period (`Orders.details`) defines a [composite entity](SchemaDefinition-Composite.md). | yes |
+| description   | What the entity is. An entity that extends it doesn't inherit it.                               |          |
 | properties    | Properties of the entity.                                                                         | yes      |
 | abstract      | The entity is only used as a base for other entities (no table is created for it). An entity of `domain.abstracts` is abstract without saying it. |          |
 | extends       | Name of the entity (abstract or not) it inherits from, or a list of them (`[Audited, Located]`).  |          |
@@ -332,6 +349,7 @@ domain:
 | Key           | Description                                                                         | Required | Default    |
 |---------------|-------------------------------------------------------------------------------------|:--------:|:----------:|
 | name          | Name of the property.                                                               | yes      |            |
+| description   | What the property is. An inherited property keeps its own.                          |          |            |
 | type          | Type of the property (see [Property types](#property-types)).                       |          | string     |
 | length        | Length of a string property, or the dimensions of a `vector`.                       |          | see below  |
 | required      | The property cannot be null.                                                        |          | false      |
@@ -578,6 +596,7 @@ domain:
 | Key       | Description                                                                                         | Required | Default   |
 |-----------|-----------------------------------------------------------------------------------------------------|:--------:|:---------:|
 | name      | Name of the relation.                                                                               | yes      |           |
+| description | What the relation is. An inherited relation keeps its own.                                          |          |           |
 | from      | Property of this entity, or a list of properties for a relation of several fields.                  | yes      |           |
 | entity    | Related entity.                                                                                     | yes      |           |
 | to        | Property of the related entity, or a list with as many properties as `from`.                        | yes      |           |
@@ -1072,6 +1091,7 @@ whole domain. When the schema doesn't have the view `default`, λORM assumes it 
 | Key      | Description                                                                 | Required |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Name of the view (without `.`).                                             | yes      |
+| description | What the view is for.                                                      |          |
 | pii      | What the view does with every property of the domain that has `pii`: `mask`, `hash` or `exclude`. |  |
 | entities | The entities the view includes. Without `entities`, all those of the domain. |          |
 | roles    | The [roles](#role) of the view. With roles, a query must name one (`view.role`). |      |
@@ -1103,14 +1123,21 @@ infrastructure:
     - name: admin
 ```
 
+A view can give its own description to an entity (`entities[].description`), to a property (`description` of a
+property of the view, by its name) and to a relation (`entities[].relations: [{ name, description }]`); what it
+doesn't say keeps the one of the domain. A view that only describes reads and writes as the domain. See
+[Descriptions](Views.md#descriptions).
+
 #### Entity View
 
 | Key        | Description                                                                        | Required |
 |------------|------------------------------------------------------------------------------------|:--------:|
 | name       | Name of an entity, or a pattern with `*` (`*`, `Device*`, `*Files`).               | yes      |
+| description | The description of the entity in this view, instead of the one of the domain.     |          |
 | childs     | `true`: also includes the child entities (the targets of its `manyToOne` relations; recursively through the composite ones). On a pattern, the children of each entity it finds. |  |
 | filter     | The rows of the entity in the view: a condition on its properties and the [context](Context.md), added to every sentence on it. |  |
 | properties | The properties it includes. Without `properties`, all those of the domain.         |          |
+| relations  | `[{ name, description }]`: the description of a relation of the entity in this view. |       |
 
 An entity that the view doesn't list doesn't exist in it: any sentence on it is a `ViewError`.
 
@@ -1124,7 +1151,7 @@ An entity that the view doesn't list doesn't exist in it: any sentence on it is 
 | readExp     | Read expression, resolved in the source: masks a property of the domain, or computes a new one. |      |
 | type        | Type of a new property (`string` by default).                                               |          |
 | length      | Length of a new property.                                                                   |          |
-| description | Description of a new property, for the metadata.                                            |          |
+| description | Description of the property in this view (of the domain, instead of its own, or a new one). |       |
 
 With `properties`, the entity has only the properties it lists; the primary key and the properties of the relations
 the view keeps are always there and cannot be excluded.
@@ -1174,6 +1201,7 @@ doesn't exist for it. See [Roles](Roles.md).
 | Key      | Description                                                                 | Required |
 |----------|-----------------------------------------------------------------------------|:--------:|
 | name     | Name of the role (without `.`). The view `default` must have the role `owner`. | yes   |
+| description | What the role is for. A role doesn't describe its entities or properties: that is of the view (a `SchemaError`). |  |
 | extends  | Another role of the same view, whose entities it takes.                     |          |
 | entities | The entities of the view it accesses.                                       |          |
 

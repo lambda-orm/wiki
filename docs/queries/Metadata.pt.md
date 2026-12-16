@@ -4,13 +4,14 @@ Esta página descreve os métodos que analisam uma consulta sem executá-la: os 
 
 Essas operações não acessam o banco de dados: o gateway analisa a consulta com o esquema que carregou e responde com o
 [papel](../data-gateway/Security.md#roles) e o stage da requisição.
+`metadata` precisa da ação `metadata.read` do papel (`'*'` e `default` a têm); as outras, `read`.
 
 | Operação | Descrição |
 |:--|:--|
 | `parameters` | As variáveis que a consulta usa (que vão em `data`), com seus tipos. |
 | `model` | As propriedades do resultado, com seus tipos. |
 | `constraints` | As restrições que se aplicam às entidades da consulta. |
-| `metadata` | A árvore analisada da consulta: cada sentença com sua entidade, colunas, parâmetros e restrições. |
+| `metadata` | A árvore analisada da consulta: cada sentença com sua entidade, colunas, parâmetros e restrições, e o que o λORM faz com ela no stage e na view: sua fonte, mapping e tabela, sua sentença, suas cláusulas como foram escritas e como foram resolvidas, os filtros que adiciona e como cada campo é lido e escrito. |
 | `plan` | Como a consulta é executada: o dialeto, a fonte e a sentença de cada parte. `options.stage` seleciona o stage. |
 
 São rotas da [API REST](../data-gateway/Rest.md) (`POST /parameters`, `/model`, `/constraints`, `/metadata`,
@@ -159,6 +160,44 @@ Uma sentença para os pedidos e, como sua filha, uma para os detalhes (campos `p
   ]
 }
 ```
+
+#### O que o λORM faz com ela {#what-lambdaorm-does-with-it}
+
+Além da árvore, cada sentença (a raiz e cada include, em `children`) diz o que o λORM faz com a consulta no stage e na
+view da requisição:
+
+| Campo | O quê |
+| --- | --- |
+| `stage`, `view` | Na raiz: o stage e a view com que foi resolvida (`default.owner` sem view). |
+| `source` | `{ name, dialect, mapping }`: a fonte para onde vai a sentença no stage. |
+| `mapping` | `{ name, entity, table, dbSchema }`: a entidade do mapping. |
+| `sentence` | O SQL ou o pipeline (o do `plan`). |
+| `relation` | Em um include: a relação pela qual é trazido. |
+| `clauses` | `{ name, pos, expression, resolved }`, em ordem (`insert`, `update`, `filter`, `map`, `groupBy`, `having`, `sort`, `page`, `lock`): como foi escrita e, se muda, como fica completada. Sem `expression`: uma cláusula que o λORM adicionou (o filtro de uma view). |
+| `filters` | `{ origin, entity, expression }`: o que o λORM adiciona, com sua origem: `mapping.filter`, `mapping.keys`, `view.readFilter` (leituras, também das entidades dos seus joins), `view.writeFilter` (escritas). |
+| `fields` | Cada campo lido (select) ou escrito (insert, update, bulkInsert, upsert, merge): `type`, `required`, `enum`, `property` (`Entidade.propriedade`), `inheritedFrom`, `column`, `dbType`, `pii`, `expression`, `readMappingExp`, `readExp`, `viewReadExp` (a máscara da view), `writeExp`, `default`, `readValue`, `writeValue` e `resolved` (o que chega à sentença, se não for `expression`). |
+| `context` | `{ required, check }`: as variáveis do [contexto](../schema/Context.md) de que seus filtros precisam, e a verificação do que uma view com filtro escreve. |
+| `inMemory` | Na raiz: os passos das transformações dos projetos. |
+
+Para `Categories.filter(p => p.id == id).map(p => p.name)` no PostgreSQL (um trecho):
+
+```json
+{
+  "entity": "Categories",
+  "stage": "default",
+  "view": "default.owner",
+  "source": { "name": "Northwind", "dialect": "PostgreSQL" },
+  "mapping": { "entity": "Categories" },
+  "sentence": "SELECT c.CategoryName AS \"name\" FROM Categories c  WHERE c.CategoryID = $1 ",
+  "clauses": [{ "name": "filter", "expression": "c => c.id == id" }],
+  "fields": [{ "name": "name", "property": "Categories.name", "column": "CategoryName" }]
+}
+```
+
+Sem uma fonte para a sentença (um esquema sem fontes) dá o que não depende dela: a árvore, as cláusulas e os campos
+sem o seu mapping. Uma consulta que o papel não pode fazer dá o erro de autorização, como o `plan`. Os textos das
+expressões são para ler, não para compilar de novo: seus aliases são os do λORM (`c`, `o`), não os da consulta. O
+[IDE](../ide/Queries.md) mostra isso na visão Plan.
 
 ### Plano {#plan}
 
