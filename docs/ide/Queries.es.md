@@ -143,6 +143,8 @@ sentencias y sources, y una línea arriba dice por qué (`"reader" no tiene meta
 Una consulta con un error lo muestra como el [resultado](#the-result), con **use …** cuando el gateway sugiere un
 nombre.
 
+![La pestaña Plan: su diagrama, con una sentencia elegida](images/ide-query-plan.png)
+
 ## Trace {#trace}
 
 La casilla **trace** de **ejecutar** (desmarcada por defecto) hace que **run** pida el trace de la consulta
@@ -159,6 +161,8 @@ gateway no dio el trace (necesita un data-gateway en Rust ≥ 9.15).`).
 Es en vivo: mientras corre una lectura en streaming, los spans llegan a medida que ocurren (`trazando…`), y los que no
 terminaron crecen. El trace es `options.trace` de [execute](../data-gateway/Rest.md#trace); no cambia nada del
 resultado.
+
+![La pestaña Trace: los spans de una lectura con includes, uno elegido](images/ide-query-trace.png)
 
 ## El resultado {#the-result}
 

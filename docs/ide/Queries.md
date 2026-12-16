@@ -137,6 +137,8 @@ they need `metadata.read` (data-gateway ≥ 9.11). Without it, or with an older 
 sentences and sources, and a line above says why (`"reader" has no metadata.read: only the plan is shown…`). A query
 with an error shows it, as the [result](#the-result) does, with **use …** when the gateway suggests a name.
 
+![The tab Plan: its diagram, a sentence chosen](images/ide-query-plan.png)
+
 ## Trace {#trace}
 
 The check **trace** of **execute** (off by default) makes **run** ask for the trace of the query (`options.trace`;
@@ -152,6 +154,8 @@ trace (it needs a data-gateway in Rust ≥ 9.15).`).
 
 It is live: while a read in streaming runs, the spans come as they happen (`tracing…`), and those that have not ended
 grow. The trace is `options.trace` of [execute](../data-gateway/Rest.md#trace); it changes nothing in the result.
+
+![The tab Trace: the spans of a read with includes, one chosen](images/ide-query-trace.png)
 
 ## The result {#the-result}
 
