@@ -145,6 +145,8 @@ Sentences und Sources, und eine Zeile darüber sagt warum (`„reader“ hat kei
 gezeigt…`). Eine Abfrage mit einem Fehler zeigt ihn wie das [Ergebnis](#the-result), mit **use …**, wenn das Gateway
 einen Namen vorschlägt.
 
+![Der Tab Plan: sein Diagramm, ein Sentence ausgewählt](images/ide-query-plan.png)
+
 ## Trace {#trace}
 
 Das Häkchen **trace** von **ausführen** (standardmäßig aus) lässt **run** nach dem Trace der Abfrage fragen
@@ -161,6 +163,8 @@ liefert, sagt es (`Dieses Gateway lieferte keinen Trace (es braucht ein data-gat
 Er ist live: Während ein Lesen im Streaming läuft, kommen die Spans, wie sie geschehen (`trace läuft…`), und die noch
 nicht beendeten wachsen. Der Trace ist `options.trace` von [execute](../data-gateway/Rest.md#trace); am Ergebnis
 ändert er nichts.
+
+![Der Tab Trace: die Spans eines Lesens mit Includes, einer ausgewählt](images/ide-query-trace.png)
 
 ## Das Ergebnis {#the-result}
 

@@ -139,6 +139,8 @@ de `metadata.read` (data-gateway ≥ 9.11). Sem ela, ou com um gateway anterior,
 sources, e uma linha acima diz por quê (`"reader" não tem metadata.read: mostra-se só o plano…`). Uma consulta com um
 erro o mostra como o [resultado](#the-result), com **use …** quando o gateway sugere um nome.
 
+![A aba Plan: seu diagrama, com uma sentença escolhida](images/ide-query-plan.png)
+
 ## Trace {#trace}
 
 A caixa **trace** de **executar** (desmarcada por padrão) faz o **run** pedir o trace da consulta (`options.trace`;
@@ -155,6 +157,8 @@ trace (precisa de um data-gateway em Rust ≥ 9.15).`).
 É ao vivo: enquanto corre uma leitura em streaming, os spans chegam à medida que acontecem (`rastreando…`), e os que
 não terminaram crescem. O trace é `options.trace` do [execute](../data-gateway/Rest.md#trace); não muda nada no
 resultado.
+
+![A aba Trace: os spans de uma leitura com includes, um escolhido](images/ide-query-trace.png)
 
 ## O resultado {#the-result}
 
