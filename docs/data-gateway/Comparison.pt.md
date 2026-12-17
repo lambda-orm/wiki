@@ -64,6 +64,9 @@ stmt = (
 orders = session.scalars(stmt).all()
 ```
 
+!!! note "Nota"
+    `load_only` também carrega a chave primária do cliente e do produto, e o join com `Customer` é escrito à mão.
+
 **Entity Framework Core** (C#, [LINQ](https://learn.microsoft.com/ef/core/querying/related-data/eager))
 
 ```csharp
@@ -75,6 +78,11 @@ var orders = await db.Orders
     .Skip(0).Take(10)
     .ToListAsync();
 ```
+
+!!! note "Nota"
+    `Include` não pode escolher campos: carrega o cliente inteiro e o produto inteiro. Para trazer só o nome a
+    consulta tem que virar uma projeção com `Select`, que lista todos os campos do pedido e das suas linhas, e
+    devolve objetos sem rastreamento de mudanças.
 
 **Hasura** (GraphQL, [consultas](https://hasura.io/docs/2.0/queries/postgres/index/))
 
@@ -94,6 +102,10 @@ query ($country: String!, $since: timestamptz!) {
 }
 ```
 
+!!! note "Nota"
+    GraphQL não tem "todos os campos": cada campo do pedido e das suas linhas é listado, enquanto o `include` do
+    λORM traz todos.
+
 O que a comparação mostra:
 
 - **As relações são seguidas pelo nome** em todos menos no SQLAlchemy, que pede o join e como cada relação é
@@ -101,10 +113,6 @@ O que a comparação mostra:
 - **O LINQ do EF Core é o mais parecido** com o λORM: lambdas, `Where`, `Include`, `OrderBy`. Mas LINQ é C#: a
   consulta é compilada com a aplicação e roda só lá. A consulta do Prisma é um objeto de TypeScript, a do SQLAlchemy
   um de Python.
-- **Só os campos pedidos.** λORM, Prisma e SQLAlchemy (com `load_only`, que também carrega a chave primária) leem
-  só o nome do cliente e do produto. O `Include` do EF Core sempre carrega a entidade inteira: para escolher campos a
-  consulta vira uma projeção com `Select`, que lista todos os campos do pedido e das suas linhas, e devolve objetos
-  sem rastreamento de mudanças.
 - **Uma consulta do λORM é um texto**, curto e legível, que significa o mesmo em todo lugar: o corpo de
   `POST /execute`, o argumento de `dgw execute`, a ferramenta `orm_execute` do MCP, uma mensagem por WebSocket, e
   `execute` nos [clientes](../clients/index.md) de Node.js, Java, C#, Python, Go e Rust. Um agente de IA a escreve como

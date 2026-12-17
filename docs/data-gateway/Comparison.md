@@ -64,6 +64,10 @@ stmt = (
 orders = session.scalars(stmt).all()
 ```
 
+!!! note "Note"
+    `load_only` also loads the primary key of the customer and of the product, and the join with `Customer` is
+    written by hand.
+
 **Entity Framework Core** (C#, [LINQ](https://learn.microsoft.com/ef/core/querying/related-data/eager))
 
 ```csharp
@@ -75,6 +79,11 @@ var orders = await db.Orders
     .Skip(0).Take(10)
     .ToListAsync();
 ```
+
+!!! note "Note"
+    `Include` cannot choose fields: it loads the whole customer and the whole product. To bring only their name the
+    query has to become a projection with `Select`, which lists every field of the order and of its lines, and
+    returns objects that are not tracked.
 
 **Hasura** (GraphQL, [queries](https://hasura.io/docs/2.0/queries/postgres/index/))
 
@@ -94,6 +103,10 @@ query ($country: String!, $since: timestamptz!) {
 }
 ```
 
+!!! note "Note"
+    GraphQL has no "all the fields": every field of the order and of its lines is listed, while the `include` of
+    λORM brings all of them.
+
 What the comparison shows:
 
 - **The relations are followed by their name** in all of them but SQLAlchemy, which asks for the join and for how
@@ -101,10 +114,6 @@ What the comparison shows:
 - **EF Core's LINQ is the closest** to λORM: lambdas, `Where`, `Include`, `OrderBy`. But LINQ is C#: the query is
   compiled with the application and runs only there. Prisma's query is an object of TypeScript, SQLAlchemy's one of
   Python.
-- **Only the fields asked for.** λORM, Prisma and SQLAlchemy (with `load_only`, which also loads the primary key)
-  read only the name of the customer and of the product. EF Core's `Include` always loads the whole entity: to choose
-  fields the query becomes a projection with `Select`, which lists every field of the order and of its lines, and
-  returns objects that are not tracked.
 - **A λORM query is a text**, short and readable, that means the same everywhere: the body of `POST /execute`, the
   argument of `dgw execute`, the `orm_execute` tool of MCP, a message over WebSocket, and `execute` in the
   [clients](../clients/index.md) of Node.js, Java, C#, Python, Go and Rust. An AI agent writes it as a person does.

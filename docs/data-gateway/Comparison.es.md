@@ -64,6 +64,10 @@ stmt = (
 orders = session.scalars(stmt).all()
 ```
 
+!!! note "Nota"
+    `load_only` también carga la clave primaria del cliente y del producto, y el join con `Customer` se escribe a
+    mano.
+
 **Entity Framework Core** (C#, [LINQ](https://learn.microsoft.com/ef/core/querying/related-data/eager))
 
 ```csharp
@@ -75,6 +79,11 @@ var orders = await db.Orders
     .Skip(0).Take(10)
     .ToListAsync();
 ```
+
+!!! note "Nota"
+    `Include` no puede elegir campos: carga el cliente entero y el producto entero. Para traer solo su nombre la
+    consulta tiene que pasar a ser una proyección con `Select`, que lista todos los campos del pedido y de sus
+    líneas, y devuelve objetos sin seguimiento de cambios.
 
 **Hasura** (GraphQL, [consultas](https://hasura.io/docs/2.0/queries/postgres/index/))
 
@@ -94,6 +103,10 @@ query ($country: String!, $since: timestamptz!) {
 }
 ```
 
+!!! note "Nota"
+    GraphQL no tiene "todos los campos": se lista cada campo del pedido y de sus líneas, mientras que el `include`
+    de λORM los trae todos.
+
 Lo que muestra la comparación:
 
 - **Las relaciones se siguen por su nombre** en todos menos en SQLAlchemy, que pide el join y cómo se carga cada
@@ -101,10 +114,6 @@ Lo que muestra la comparación:
 - **El LINQ de EF Core es el más parecido** a λORM: lambdas, `Where`, `Include`, `OrderBy`. Pero LINQ es C#: la
   consulta se compila con la aplicación y corre solo ahí. La consulta de Prisma es un objeto de TypeScript, la de
   SQLAlchemy uno de Python.
-- **Solo los campos pedidos.** λORM, Prisma y SQLAlchemy (con `load_only`, que también carga la clave primaria)
-  leen solo el nombre del cliente y del producto. El `Include` de EF Core siempre carga la entidad entera: para elegir
-  campos la consulta pasa a ser una proyección con `Select`, que lista todos los campos del pedido y de sus líneas, y
-  devuelve objetos sin seguimiento de cambios.
 - **Una consulta de λORM es un texto**, corto y legible, que significa lo mismo en todas partes: el cuerpo de
   `POST /execute`, el argumento de `dgw execute`, la herramienta `orm_execute` de MCP, un mensaje por WebSocket, y
   `execute` en los [clientes](../clients/index.md) de Node.js, Java, C#, Python, Go y Rust. Un agente de IA la escribe
