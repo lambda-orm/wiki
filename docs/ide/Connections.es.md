@@ -218,4 +218,9 @@ actividad y cuándo vence. **Cerrar** cierra una; **Cerrar las otras**, todas me
 Con `session.admin`, **Sesiones activas** lista todas las sesiones del gateway por credencial: **Revocar** una, o
 **Revocar todas** las de una credencial (pregunta antes; en la tuya, esta sesión queda).
 
+Desde el IDE 1.27.0, con data-gateway 9.23.0, las dos listas tienen también **cada cliente que se conecta con su
+credencial** (REST, WebSocket, MCP: también los [agentes de IA](../ai/Sessions.md)), con su usuario, sus **roles**, su
+cliente y su clave (`claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`) y lo último que llamó. No tienen **Cerrar**:
+traen su clave en cada petición; para cortar uno, se deshabilita la clave.
+
 ![Sesiones](images/ide-connection-sessions.png)

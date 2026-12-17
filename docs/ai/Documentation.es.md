@@ -1,0 +1,71 @@
+# Documentación para el agente
+
+Un agente necesita más que las tools: cómo se escribe un `lambdaORM.yaml`, el lenguaje de consultas, los scripts, cómo
+trabajar con el gateway. **El gateway lo sirve él mismo**, a toda credencial, como resources MCP y dos tools: las guías
+escritas para un agente y las páginas en inglés de esta wiki, copiadas en el gateway al liberarlo.
+
+- Funciona **sin internet**, y el agente lee la documentación **de la versión que le responde**, nunca la de otra.
+- No hay una segunda documentación para agentes que pueda quedar atrás: las páginas son las de esta wiki.
+
+## Las guías
+
+Páginas cortas escritas para un agente, la puerta al resto; cada una enlaza las páginas que amplían.
+
+| Resource | Qué dice |
+| --- | --- |
+| `lambdaorm://guide/expressions` | el lenguaje de consultas: expresiones lambda, no SQL; select, filter, include, agrupar, insert, update, delete |
+| `lambdaorm://guide/work` | cómo trabajar como el IDE: leer y evaluar el modelo, guardar en el workbench, cambiar el modelo, correr comandos con vista previa, proyectos |
+| `lambdaorm://guide/schema` | las secciones del `lambdaORM.yaml` y qué `model_patch` cambia cada una |
+| `lambdaorm://guide/scripts` | los scripts 3xpr: varias consultas y lógica en una llamada |
+
+Las instrucciones que recibe el agente al conectarse lo mandan a `guide/expressions` y `guide/work`.
+
+## Las páginas de la wiki
+
+Cada página de las secciones *Data Gateway*, *Data Gateway IDE*, *Consultas*, *Esquema*, *Uso* y *Agentes de IA* (esta desde data-gateway
+9.24.0), en inglés, como `lambdaorm://docs/<sección>/<página>`:
+
+```text
+lambdaorm://docs/queries/Select
+lambdaorm://docs/schema/SchemaDefinition
+lambdaorm://docs/schema/Views
+lambdaorm://docs/data-gateway/Security
+lambdaorm://docs/ai/Roles
+```
+
+`resources/list` da cada una con su título y una línea de lo que dice.
+
+## Buscar y leer
+
+| Tool | Qué hace |
+| --- | --- |
+| `docs_search` `{ text }` | busca en las guías y las páginas (títulos, encabezados, texto) y da las mejores, cada una con su URI, su título y los fragmentos que coinciden |
+| `docs_read` `{ uri }` | lee una guía o una página entera, por su URI (`lambdaorm://docs/queries/Include`) o su nombre (`queries/Include`, `guide/schema`) |
+
+Las dos son para toda credencial. Muchos clientes no le muestran los resources al modelo; una tool siempre le llega, así
+que un agente puede contar con `docs_search` + `docs_read`.
+
+```json
+→ docs_search { "text": "include a relation with a filter" }
+← { "results": [ { "uri": "lambdaorm://docs/queries/Include", "title": "Include", "description": "…", "score": 12.5,
+                   "snippets": [ "…" ] }, … ], "total": 7 }
+```
+
+## El esquema como resource
+
+| Resource | Contenido |
+| --- | --- |
+| `lambdaorm://schema/domain` | el dominio entero del esquema, como lo ve su vista (JSON) |
+| `lambdaorm://entities/{entity}` | una entidad |
+
+En un esquema grande, `schema_search` y `schema_describe` leen solo lo necesario ([Tools](Tools.md#schema)).
+
+## Decirle al agente por dónde empezar
+
+Una línea en el prompt, o en el `CLAUDE.md` del proyecto, le ahorra adivinar:
+
+```markdown
+Trabaja el esquema `northwind` solo por su MCP. Empieza con gateway_whoami y lee lambdaorm://guide/work.
+Las consultas son expresiones lambda de λORM, no SQL (lambdaorm://guide/expressions). Antes de cambiar el modelo,
+ejecuta model_review y cuéntame los hallazgos.
+```

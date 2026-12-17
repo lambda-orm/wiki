@@ -227,4 +227,10 @@ ihrer letzten Aktivität und wann sie abläuft. **Schließen** schließt eine; *
 Mit `session.admin` listet **Aktive Sitzungen** jede Sitzung des Gateways nach Zugangsdaten: **Widerrufen** eine, oder
 **Alle widerrufen** von Zugangsdaten (vorher gefragt; bei deinen bleibt diese Sitzung).
 
+Seit IDE 1.27.0, mit data-gateway 9.23.0, enthalten beide Listen auch **jeden Client, der sich mit seinen
+Anmeldedaten verbindet** (REST, WebSocket, MCP: auch die [KI-Agenten](../ai/Sessions.md)), mit seinem Benutzer, seinen
+**Rollen**, seinem Client und seinem Schlüssel (`claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`) und dem, was er
+zuletzt aufgerufen hat. Sie haben kein **Schließen**: Sie senden ihren Schlüssel bei jeder Anfrage; um einen zu trennen,
+deaktivieren Sie den Schlüssel.
+
 ![Sitzungen](images/ide-connection-sessions.png)

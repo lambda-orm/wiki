@@ -130,6 +130,13 @@ plugins:
           build: true
           site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
+            AI agents: KI-Agenten
+            Connect an agent: Einen Agenten verbinden
+            Tools: Tools
+            Roles and users: Rollen und Benutzer
+            Sessions: Sitzungen
+            Documentation for the agent: Dokumentation für den Agenten
+            Working with an agent: Mit einem Agenten arbeiten
             Architecture: Architektur
             Connection: Verbindung
             Streams and files: Streams und Dateien
@@ -237,6 +244,13 @@ plugins:
           build: true
           site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
+            AI agents: Agentes de IA
+            Connect an agent: Conectar un agente
+            Tools: Tools
+            Roles and users: Roles y usuarios
+            Sessions: Sesiones
+            Documentation for the agent: Documentación para el agente
+            Working with an agent: Trabajar con un agente
             Architecture: Arquitectura
             Connection: Conexión
             Streams and files: Streams y archivos
@@ -347,6 +361,13 @@ plugins:
             locale: pt_BR
           site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
+            AI agents: Agentes de IA
+            Connect an agent: Conectar um agente
+            Tools: Tools
+            Roles and users: Papéis e usuários
+            Sessions: Sessões
+            Documentation for the agent: Documentação para o agente
+            Working with an agent: Trabalhar com um agente
             Architecture: Arquitetura
             Connection: Conexão
             Streams and files: Streams e arquivos
@@ -499,6 +520,14 @@ nav:
       - Administration: ide/Administration.md
       - Deploying: ide/Deploying.md
       - In your own application: ide/Embedding.md
+  - AI agents:
+      - Overview: ai/index.md
+      - Connect an agent: ai/Connect.md
+      - Tools: ai/Tools.md
+      - Roles and users: ai/Roles.md
+      - Sessions: ai/Sessions.md
+      - Documentation for the agent: ai/Documentation.md
+      - Working with an agent: ai/Workflows.md
   - Clients:
       - Overview: clients/index.md
       - Command line (dgw):
