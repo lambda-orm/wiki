@@ -64,6 +64,10 @@ stmt = (
 orders = session.scalars(stmt).all()
 ```
 
+!!! note "Hinweis"
+    `load_only` lädt auch den Primärschlüssel des Kunden und des Produkts, und der Join mit `Customer` wird von Hand
+    geschrieben.
+
 **Entity Framework Core** (C#, [LINQ](https://learn.microsoft.com/ef/core/querying/related-data/eager))
 
 ```csharp
@@ -75,6 +79,11 @@ var orders = await db.Orders
     .Skip(0).Take(10)
     .ToListAsync();
 ```
+
+!!! note "Hinweis"
+    `Include` kann keine Felder wählen: es lädt den ganzen Kunden und das ganze Produkt. Um nur ihren Namen zu
+    holen, muss die Abfrage zu einer Projektion mit `Select` werden, die jedes Feld der Bestellung und ihrer
+    Positionen aufzählt und Objekte ohne Änderungsverfolgung zurückgibt.
 
 **Hasura** (GraphQL, [Abfragen](https://hasura.io/docs/2.0/queries/postgres/index/))
 
@@ -94,6 +103,10 @@ query ($country: String!, $since: timestamptz!) {
 }
 ```
 
+!!! note "Hinweis"
+    GraphQL kennt kein "alle Felder": jedes Feld der Bestellung und ihrer Positionen wird aufgezählt, während das
+    `include` von λORM alle bringt.
+
 Was der Vergleich zeigt:
 
 - **Beziehungen werden über ihren Namen verfolgt**, bei allen außer SQLAlchemy, das den Join und die Ladeart jeder
@@ -101,10 +114,6 @@ Was der Vergleich zeigt:
 - **LINQ von EF Core kommt λORM am nächsten**: Lambdas, `Where`, `Include`, `OrderBy`. Aber LINQ ist C#: die Abfrage
   wird mit der Anwendung kompiliert und läuft nur dort. Die Abfrage von Prisma ist ein Objekt in TypeScript, die von
   SQLAlchemy eines in Python.
-- **Nur die verlangten Felder.** λORM, Prisma und SQLAlchemy (mit `load_only`, das auch den Primärschlüssel lädt)
-  lesen nur den Namen des Kunden und des Produkts. `Include` von EF Core lädt immer die ganze Entität: um Felder zu
-  wählen, wird die Abfrage zu einer Projektion mit `Select`, die jedes Feld der Bestellung und ihrer Positionen
-  aufzählt und Objekte ohne Änderungsverfolgung zurückgibt.
 - **Eine λORM-Abfrage ist ein Text**, kurz und lesbar, der überall dasselbe bedeutet: der Body von `POST /execute`,
   das Argument von `dgw execute`, das Tool `orm_execute` von MCP, eine Nachricht über WebSocket und `execute` in den
   [Clients](../clients/index.md) für Node.js, Java, C#, Python, Go und Rust. Ein KI-Agent schreibt sie wie ein Mensch.
