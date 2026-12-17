@@ -95,6 +95,11 @@ northwind  http://data-gateway:9090
 │  ├─ Persistenz               (roles oder persist)
 │  │  ├─ Config                sein lambdaORM.yaml, in Monaco
 │  │  └─ Verbindung            (persist)
+│  ├─ AI
+│  │  └─ MCP
+│  │     ├─ Tools             die Tools des MCP der Administration oder eines Schemas; jedes geöffnet, um es auszuführen
+│  │     └─ Resources         was ein MCP zu lesen gibt (die Domäne, eine Entität, die Dokumentation); jede geöffnet, mit ihrem Inhalt
+│  ├─ Endpoints                wo die Clients sie erreichen: REST, SSE, WebSocket, MCP
 │  └─ Werkzeuge                REST API · WebSocket · MCP
 └─ Schemas
    └─ /

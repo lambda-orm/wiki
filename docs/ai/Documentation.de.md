@@ -62,6 +62,11 @@ kann sich ein Agent auf `docs_search` + `docs_read` verlassen.
 
 In einem großen Schema lesen `schema_search` und `schema_describe` nur das Nötige ([Tools](Tools.md#schema)).
 
+In der IDE (1.28.0) listet *Administration › AI › MCP › Resources* alle Ressourcen des MCP eines Schemas, als Raster
+oder als Karten, gefiltert nach ihren Wörtern: URI, Titel, Beschreibung, Gruppe und Typ. Ein Klick öffnet eine mit
+ihrem Inhalt (Markdown oder JSON); eine Vorlage (`lambdaorm://entities/{entity}`) fragt zuerst nach ihren Parametern.
+Es ist, was der Agent liest, so wie er es liest.
+
 ## Dem Agenten sagen, wo er anfangen soll
 
 Eine Zeile im Prompt oder in der `CLAUDE.md` des Projekts erspart ihm das Raten:
