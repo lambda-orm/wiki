@@ -3,19 +3,108 @@
 [![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
 [![License: Elastic 2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
-**Ihre Daten, ein Modell, jeder Kanal: REST, MCP und WebSocket, per Konfiguration.**
+**Ein einziger Zugangspunkt zu den Daten der Organisation, für jeden Dienst und jeden KI-Agenten.**
 
-Das Data Gateway veröffentlicht die Schemas von [λORM](data-gateway/LambdaOrm.md) im Netzwerk. Sie beschreiben Ihre
-**Domäne** einmal (Entitäten, Beziehungen, Regeln) und wo ihre Daten liegen (eine oder mehrere Datenbanken
-verschiedener Engines); das Gateway stellt sie Anwendungen, KI-Agenten und Menschen bereit, mit Benutzern und Rollen und
-ohne ein Backend zu schreiben:
+Das Data Gateway ist ein **Dienst, der zwischen denen steht, die die Daten nutzen, und den Datenbanken, die sie
+halten**. Dienste in beliebigen Sprachen, KI-Agenten und Menschen verbinden sich nicht mit den Datenbanken: Sie rufen
+das Gateway auf, über REST, WebSocket oder [MCP](data-gateway/Mcp.md), und sehen **eine Domäne** (`Customers`,
+`Orders`, `Products`), ohne zu wissen, welche Datenbank jede Entität hält, welchen Dialekt sie spricht oder welche
+Zugangsdaten sie hat. Das Gateway entscheidet an einer Stelle, wer was sieht und ändert, übersetzt jede Abfrage für
+jede Quelle und liefert das Ergebnis zurück.
 
-- eine **Anwendung**, in jeder Sprache, fragt sie ab und schreibt sie über eine REST-API oder eine WebSocket-Verbindung,
-  mit den [Clients](clients/index.md) des Gateways (Node.js, Java, C#, Python, Go, Rust) oder mit einfachem HTTP;
-- ein **KI-Agent** erkundet die Domäne und fragt sie über [MCP](data-gateway/Mcp.md) ab, mit der Rolle seines
-  Benutzers, nie mehr;
-- ein **Mensch** erkundet die Schemas, liest jede Entität als Formular, schreibt Abfragen und zeichnet Diagramme in der
-  [IDE](ide/index.md) und führt sie mit [`dgw`](clients/cli/index.md) in einem Terminal oder einer Pipeline aus.
+![Das Data Gateway zwischen den Diensten und KI-Agenten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position.svg)
+
+Im Beispiel nutzen ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die REST- und WebSocket-APIs,
+und zwei KI-Agenten nutzen MCP. Keiner von ihnen hat eine Verbindung zu PostgreSQL, SQL Server, Oracle, MongoDB oder
+zur Versand-API: Nur das Gateway hat sie. Für sie ist es eine Blackbox mit einer Domäne darin.
+
+Intern läuft im Gateway [λORM](data-gateway/LambdaOrm.md), seine Engine: λORM macht aus jeder Abfrage der Domäne die
+Abfragen jeder Quelle, führt ihre Ergebnisse zusammen und wendet die Views und Rollen an. Seine Abfragesprache, seine
+Schemas und seine Dialekte sind in diesem Wiki dokumentiert: [Abfragen](queries/Query-Language.md) und
+[Schema](schema/Schema.md).
+
+## Warum ein Data Gateway {#why-the-data-gateway}
+
+### Eine Domäne für die ganze Organisation {#domain}
+
+- **Ein Modell über viele Datenbanken.** Die Entitäten von PostgreSQL, SQL Server, Oracle, MongoDB… und von REST- oder
+  gRPC-APIs erscheinen als eine Domäne, mit ihren Beziehungen, Enums und Regeln. Eine Abfrage liefert eine Bestellung
+  mit ihrem Kunden und dem Produkt jeder Position, auch wenn jedes in einer anderen Engine liegt: λORM teilt sie pro
+  Quelle auf und führt die Ergebnisse zusammen ([Eine Abfrage, drei Datenbanken](#one-query-three-databases)).
+- **Die Namen der Domäne, nicht die der Tabellen.** Eine Spalte umbenennen, eine Entität in eine andere Datenbank
+  verschieben oder eine Tabelle aufteilen ändert die Mappings und die [Stages](schema/SchemaExample-MultiplesStages.md)
+  des Schemas, nicht den Code jedes Verbrauchers. Dieselbe Domäne läuft auf einer SQLite in der Entwicklung und über
+  drei Engines in der Produktion.
+- **Eine Abfragesprache, aus jeder Sprache.** Dieselbe Abfrage aus den [Clients](clients/index.md) für Node.js, Java,
+  C#, Python, Go und Rust, aus [`dgw`](clients/cli/index.md), über HTTP und über MCP
+  ([Eine Abfragesprache](#query-language)).
+- **KI-Agenten ohne Backend.** Ein Agent entdeckt die Entitäten, ihre Beziehungen und die Abfragesprache über
+  [MCP](data-gateway/Mcp.md) und fragt die Daten mit der Rolle seines Benutzers ab, nie mit mehr.
+
+### Sicherheit {#security}
+
+- **Eine Sicht auf die Domäne für jede Rolle.** Jeder Benutzer hat in jedem Schema eine
+  [Rolle](data-gateway/Security.md#roles) einer [View](schema/Views.md): Der Bestelldienst liest und schreibt
+  `Orders`, der Support-Agent sieht `Customers` mit maskierten personenbezogenen Daten, die Berichte lesen und schreiben
+  nie. Was nicht in seiner View ist, existiert für diesen Benutzer nicht: weder in seinen Abfragen noch in den
+  Metadaten noch in dem, was ein KI-Agent über MCP entdeckt.
+- **Berechtigungen auf Entitäten, Eigenschaften und Zeilen.** Eine [Rolle](schema/Roles.md) sagt, welche Entitäten sie
+  liest und welche sie schreibt, welche Eigenschaften sie sieht und welche sie ändern darf, und filtert die Zeilen nach
+  dem [Kontext](data-gateway/Security.md#context) des Fragenden (sein Mandant, sein Land, seine ID): ein Filter, den
+  keine Anwendung vergessen kann.
+- **Masken und Verschlüsselung.** Eine View liest eine Eigenschaft durch eine Maske (`maskEmail`, `maskLeft`…) oder
+  maskiert, hasht oder entfernt alle [personenbezogenen Daten](schema/Views.md#personal-data-pii) auf einmal; der
+  maskierte Wert ist auch der, nach dem gefiltert und sortiert wird, sodass ein Filter ihn nicht verraten kann. Eine
+  Eigenschaft kann [verschlüsselt](schema/SchemaDefinition-Expressions.md) gespeichert werden, mit einem Schlüssel,
+  den nur das Gateway kennt, und nur in den Views entschlüsselt gelesen werden, die sie entschlüsseln.
+- **Die Zugangsdaten der Quellen verlassen nie das Gateway.** Die Dienste und Agenten haben einen Schlüssel oder ein
+  Token des Gateways oder Ihres Identitätsanbieters ([JWT / OIDC](data-gateway/Security.md#jwt)), nie Benutzer und
+  Passwort einer Datenbank. Ein Schlüssel wird im Gateway widerrufen, und kein Verbraucher kann eine Verbindung zu einer
+  Datenbank öffnen oder SQL auf ihr ausführen.
+- **Kein SQL von außen.** Das Gateway akzeptiert nur λORM-Abfragen: Jede wird vor der Ausführung gegen die Rolle
+  geprüft, und ihre Werte reisen als Parameter, nie im Satz.
+- **Limits pro Rolle.** Jede Rolle hat ihr `maxRows`, sodass kein Verbraucher versehentlich eine ganze Tabelle liest
+  ([Sicherheit](data-gateway/Security.md)).
+
+### Performance {#performance}
+
+Ein Gateway fügt einen Netzwerksprung hinzu: Zwischen einem Dienst und seiner Datenbank liegt ein HTTP-Aufruf mehr.
+Dieser Sprung ist klein und fest, während das, was das Gateway einspart, mit den Daten wächst:
+
+- **So wenige Abfragen wie möglich, parallel.** Eine Abfrage mit ihren Beziehungen ist ein Satz pro Ebene, nie einer
+  pro Zeile (kein „N+1"): eine Seite von 10 000 Bestellungen mit ihrem Kunden und ihren Positionen sind drei Sätze,
+  nicht 20 001. Die Lesevorgänge einer Ebene und die verschiedener Quellen laufen gleichzeitig.
+- **Ergebnisse, während sie gelesen werden.** Ein großer Lesevorgang geht als Stream (NDJSON über REST, `query.stream`
+  über WebSocket, die Streams jedes Clients): Das Gateway sendet die Zeilen in Batches, während es sie liest, und der
+  Verbraucher arbeitet mit den ersten, während die übrigen ankommen. Auf PostgreSQL liest es mit einem Cursor der
+  Datenbank, mit dem Speicher eines Batches.
+- **Das Gateway baut das JSON.** Die Zeilen jeder Ebene zusammenführen, sie unter ihre Eltern hängen (eine Bestellung,
+  ihre Positionen, das Produkt jeder Position, ihr Kunde) und das JSON schreiben übernimmt das Gateway, direkt von den
+  Zeilen zu den Bytes der Antwort. Jeder Dienst erhält das Dokument, das er braucht, fertig zur Verwendung, statt es in
+  seinem eigenen Prozess zu bauen.
+- **In Rust.** Das Gateway und λORM sind ein Binary in Rust, auf einer asynchronen Runtime über alle Kerne und ohne
+  Garbage Collector: Ein großer Lesevorgang belegt einen Thread, während die kleinen Abfragen anderer in anderen
+  weiterlaufen. Eine Abfrage wird einmal kompiliert und aufbewahrt; die folgenden Ausführungen binden nur ihre Werte.
+- **Ein Pool statt einem pro Dienst.** Zehn Dienste mit Pools von 10 sind 100 Verbindungen zur Datenbank; das Gateway
+  hat seinen Pool, einmal dimensioniert.
+- **Es skaliert horizontal.** REST, WebSocket und zustandsloses MCP brauchen keine Session-Affinität: Mehr Replikas
+  hinter einem Load Balancer bringen mehr Durchsatz ([Betrieb](data-gateway/Operations.md)).
+
+Was gemessen wurde, wie Sie es selbst messen und wie Sie es abstimmen: [Performance](Performance.md).
+
+### Ein Ort für den Betrieb {#operations}
+
+- **Mehrere Schemas pro Instanz**, jedes unter seiner eigenen Route (`/crm`, `/iot/v2`), mit eigenen Variablen und
+  Verbindungen: Zwei Versionen einer Domäne können nebeneinander bereitgestellt werden.
+- **Administration ohne Neustart.** Die Schemas werden in der [IDE](ide/index.md) oder mit `dgw` bearbeitet (als YAML
+  oder Element für Element), und die Befehle von λORM (`push`, `pull`, `import`, `migrate`…) laufen nach einer Vorschau
+  dessen, was sie tun werden.
+- **Observability in einer Komponente.** Health-Probes für Kubernetes, Metriken, Logs und der Trace jeder Abfrage
+  kommen aus einer Stelle ([Betrieb](data-gateway/Operations.md)).
+- **Datenänderungen für alle.** Ein Verbraucher abonniert die Schreibvorgänge einer Entität oder das Ergebnis einer
+  Abfrage ([Datenänderungen](data-gateway/Changes.md)).
+
+Siehe die [Funktionen](Features.md) für eine vollständige Liste.
 
 ## Eine Abfragesprache {#query-language}
 
@@ -63,31 +152,6 @@ Die Dialekte von λORM, nach Art (der `dialect:` einer Quelle):
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM darin.
 
 ![Data Gateway](data-gateway/images/architecture.svg)
-
-## Warum das Data Gateway {#why-the-data-gateway}
-
-- **Ein Modell, jede Datenbank.** Abfragen sprechen von `Orders` und `Customers`, nicht von Tabellen, Dialekten oder
-  davon, wo jede Entität gespeichert ist. Dieselbe Domäne auf einer SQLite in der Entwicklung und verteilt auf drei
-  Engines in der Produktion ist eine Frage der [Stages](schema/SchemaExample-MultiplesStages.md), nicht des Codes.
-- **Eine Abfrage über mehrere Datenbanken.** Bestellungen in MongoDB, Kunden in PostgreSQL, Produkte in MySQL: eine
-  Abfrage, ein Ergebnis. λORM teilt sie pro Quelle auf und führt die Ergebnisse zusammen, mit einer Abfrage pro
-  Beziehung, nie einer pro Zeile.
-- **Eine Abfragesprache, jeder Client.** Derselbe Text aus Node.js, Java, Python, Go, C# und Rust, aus `dgw`, über
-  HTTP und über MCP; die IDE und die typisierten Clients vervollständigen ihn
-  ([warum das zählt](queries/Query-Language.md#javascript-over-your-domain)).
-- **Jeder Kanal, ein Satz Rollen.** REST (mit OpenAPI), WebSocket (JSON-RPC) und MCP stellen dieselben Schemas mit
-  denselben [Rollen der Views von λORM](data-gateway/Security.md#roles) bereit: ein Agent, dessen Rolle nur liest, kann
-  abfragen, nie schreiben, über keinen Transport.
-- **Mehrere Schemas pro Instanz**, jedes unter seiner eigenen Route (`/crm`, `/iot/v2`), mit eigenen Variablen und
-  Verbindungen.
-- **Administration ohne Neustart.** Die Schemas werden in der IDE oder mit `dgw` bearbeitet (als YAML oder Element für
-  Element), und die Befehle von λORM (`push`, `pull`, `import`, `migrate`…) laufen nach einer Vorschau dessen, was sie
-  tun werden.
-- **Schnell, in Rust.** λORM und das Gateway sind in Rust geschrieben: eine Abfrage einmal kompiliert, die Arbeit
-  erledigt die Datenbank, eine Abfrage pro Beziehung, Streams mit dem Speicher eines Batches
-  ([Performance](Performance.md)).
-
-Die [Funktionen](Features.md) enthalten eine vollständige Liste.
 
 ## Architektur {#architecture}
 

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>The Data Gateway between those who use the data (services in several languages and AI agents) and the data sources (databases of several engines and APIs)</title>
+  <style>
+    .bg { fill: #ffffff }
+    .t { fill: #111827 } .s { fill: #4b5563 } .h { fill: #6b7280; letter-spacing: .08em }
+    .svc { fill: #eef2ff; stroke: #6366f1 }
+    .ai { fill: #f5f3ff; stroke: #8b5cf6 }
+    .box { fill: #111827; stroke: #111827 } .boxt { fill: #ffffff } .boxs { fill: #9ca3af } .chip { fill: #1f2937; stroke: #374151 } .chipt { fill: #e5e7eb }
+    .db { fill: #fff7ed; stroke: #ea580c } .dbtop { fill: #ffedd5; stroke: #ea580c }
+    .api { fill: #ecfdf5; stroke: #10b981 }
+    .ln { stroke: #9ca3af } .hd { fill: #9ca3af }
+    .tag { fill: #ffffff; stroke: #d1d5db }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a } .t { fill: #e5e7eb } .s { fill: #9ca3af } .h { fill: #9ca3af }
+      .svc { fill: #1e1b4b; stroke: #818cf8 }
+      .ai { fill: #2e1065; stroke: #a78bfa }
+      .box { fill: #000000; stroke: #60a5fa } .chip { fill: #111827; stroke: #374151 }
+      .db { fill: #431407; stroke: #fb923c } .dbtop { fill: #7c2d12; stroke: #fb923c }
+      .api { fill: #064e3b; stroke: #34d399 }
+      .ln { stroke: #6b7280 } .hd { fill: #6b7280 }
+      .tag { fill: #0f172a; stroke: #374151 }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="hd" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1000" height="520"/>
+
+  <!-- column headers -->
+  <text class="h" x="135" y="36" text-anchor="middle" font-size="12" font-weight="700">WHO USES THE DATA</text>
+  <text class="h" x="500" y="36" text-anchor="middle" font-size="12" font-weight="700">ONE ACCESS POINT</text>
+  <text class="h" x="865" y="36" text-anchor="middle" font-size="12" font-weight="700">WHERE THE DATA LIVES</text>
+
+  <!-- links: consumers -> gateway -->
+  <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M250,88 C315,88 315,150 378,150"/>
+    <path d="M250,154 C315,154 315,200 378,200"/>
+    <path d="M250,220 C315,220 315,250 378,250"/>
+    <path d="M250,286 C315,286 315,300 378,300"/>
+    <path d="M250,368 C315,368 315,350 378,350"/>
+    <path d="M250,434 C315,434 315,400 378,400"/>
+  </g>
+  <!-- links: gateway -> sources -->
+  <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M622,160 C685,160 685,96 748,96"/>
+    <path d="M622,215 C685,215 685,174 748,174"/>
+    <path d="M622,270 C685,270 685,252 748,252"/>
+    <path d="M622,325 C685,325 685,330 748,330"/>
+    <path d="M622,380 C685,380 685,408 748,408"/>
+  </g>
+
+  <!-- consumers: services -->
+  <rect class="svc" x="20" y="62" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="84" font-size="14" font-weight="700">Orders service</text>
+  <text class="s" x="36" y="103" font-size="12">Java · REST</text>
+  <rect class="svc" x="20" y="128" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="150" font-size="14" font-weight="700">Billing service</text>
+  <text class="s" x="36" y="169" font-size="12">Go · REST</text>
+  <rect class="svc" x="20" y="194" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="216" font-size="14" font-weight="700">Web app</text>
+  <text class="s" x="36" y="235" font-size="12">Node.js · WebSocket</text>
+  <rect class="svc" x="20" y="260" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="282" font-size="14" font-weight="700">Reports</text>
+  <text class="s" x="36" y="301" font-size="12">C# · REST, in streaming</text>
+  <!-- consumers: AI agents -->
+  <rect class="ai" x="20" y="342" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="364" font-size="14" font-weight="700">AI assistant</text>
+  <text class="s" x="36" y="383" font-size="12">Claude · MCP</text>
+  <rect class="ai" x="20" y="408" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="430" font-size="14" font-weight="700">Support agent</text>
+  <text class="s" x="36" y="449" font-size="12">Python · MCP</text>
+
+  <!-- the gateway: a black box -->
+  <rect class="box" x="380" y="110" width="240" height="320" rx="14" stroke-width="2"/>
+  <text class="boxt" x="500" y="160" text-anchor="middle" font-size="22" font-weight="700">Data Gateway</text>
+  <text class="boxs" x="500" y="184" text-anchor="middle" font-size="12">one domain, for everyone</text>
+  <rect class="chip" x="404" y="208" width="94" height="26" rx="13"/>
+  <text class="chipt" x="451" y="225" text-anchor="middle" font-size="12">Customers</text>
+  <rect class="chip" x="504" y="208" width="92" height="26" rx="13"/>
+  <text class="chipt" x="550" y="225" text-anchor="middle" font-size="12">Orders</text>
+  <rect class="chip" x="404" y="242" width="94" height="26" rx="13"/>
+  <text class="chipt" x="451" y="259" text-anchor="middle" font-size="12">Products</text>
+  <rect class="chip" x="504" y="242" width="92" height="26" rx="13"/>
+  <text class="chipt" x="550" y="259" text-anchor="middle" font-size="12">Invoices</text>
+  <text class="boxs" x="500" y="304" text-anchor="middle" font-size="12">roles · views · masks</text>
+  <text class="boxs" x="500" y="324" text-anchor="middle" font-size="12">credentials of the sources</text>
+  <text class="boxs" x="500" y="344" text-anchor="middle" font-size="12">queries in parallel · streaming</text>
+  <text class="boxs" x="500" y="400" text-anchor="middle" font-size="11">λORM inside · Rust</text>
+
+  <!-- what travels on each side -->
+  <rect class="tag" x="248" y="470" width="134" height="24" rx="12"/>
+  <text class="s" x="315" y="486" text-anchor="middle" font-size="11">REST · WebSocket · MCP</text>
+  <rect class="tag" x="618" y="470" width="134" height="24" rx="12"/>
+  <text class="s" x="685" y="486" text-anchor="middle" font-size="11">native drivers · pools</text>
+
+  <!-- sources: databases (cylinders) -->
+  <g stroke-width="1.5">
+    <path class="db" d="M750,80 v50 a115,8 0 0 0 230,0 v-50"/>
+    <ellipse class="dbtop" cx="865" cy="80" rx="115" ry="8"/>
+    <path class="db" d="M750,158 v50 a115,8 0 0 0 230,0 v-50"/>
+    <ellipse class="dbtop" cx="865" cy="158" rx="115" ry="8"/>
+    <path class="db" d="M750,236 v50 a115,8 0 0 0 230,0 v-50"/>
+    <ellipse class="dbtop" cx="865" cy="236" rx="115" ry="8"/>
+    <path class="db" d="M750,314 v50 a115,8 0 0 0 230,0 v-50"/>
+    <ellipse class="dbtop" cx="865" cy="314" rx="115" ry="8"/>
+  </g>
+  <text class="t" x="766" y="104" font-size="14" font-weight="700">PostgreSQL</text>
+  <text class="s" x="766" y="121" font-size="12">customers, orders</text>
+  <text class="t" x="766" y="182" font-size="14" font-weight="700">SQL Server</text>
+  <text class="s" x="766" y="199" font-size="12">invoices (the ERP)</text>
+  <text class="t" x="766" y="260" font-size="14" font-weight="700">Oracle</text>
+  <text class="s" x="766" y="277" font-size="12">products, prices</text>
+  <text class="t" x="766" y="338" font-size="14" font-weight="700">MongoDB</text>
+  <text class="s" x="766" y="355" font-size="12">reviews, events</text>
+  <!-- sources: an API -->
+  <rect class="api" x="750" y="384" width="230" height="52" rx="8"/>
+  <text class="t" x="766" y="406" font-size="14" font-weight="700">REST API</text>
+  <text class="s" x="766" y="425" font-size="12">shipping (a third party)</text>
+</svg>
