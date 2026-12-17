@@ -15,12 +15,14 @@ Kurze Seiten, für einen Agenten geschrieben, die Tür zum Rest; jede verlinkt d
 
 | Ressource | Was sie sagt |
 | --- | --- |
+| `lambdaorm://guide/start` | **der Einstieg** (data-gateway 9.25.0): was λORM und die Gateway sind, die ersten fünf Aufrufe, die Abfragesprache in einem Kasten mit SQL → λORM, wo alles andere steht, die Regeln |
 | `lambdaorm://guide/expressions` | die Abfragesprache: Lambda-Ausdrücke, nicht SQL; select, filter, include, gruppieren, insert, update, delete |
 | `lambdaorm://guide/work` | wie man wie die IDE arbeitet: das Modell lesen und bewerten, in der Workbench speichern, das Modell ändern, Befehle mit Vorschau ausführen, Projekte |
 | `lambdaorm://guide/schema` | die Abschnitte der `lambdaORM.yaml` und welches `model_patch` jeden ändert |
 | `lambdaorm://guide/scripts` | die 3xpr-Skripte: mehrere Abfragen und Logik in einem Aufruf |
 
-Die Anweisungen, die der Agent beim Verbinden bekommt, schicken ihn zu `guide/expressions` und `guide/work`.
+Die Anweisungen, die der Agent beim Verbinden bekommt, schicken ihn zuerst zu `guide/start` (vor 9.25.0 zu
+`guide/expressions` und `guide/work`). Ein Agent, der nichts von λORM oder der Gateway weiß, liest sie und weiß, wohin.
 
 ## Die Seiten des Wikis
 
@@ -67,12 +69,28 @@ oder als Karten, gefiltert nach ihren Wörtern: URI, Titel, Beschreibung, Gruppe
 ihrem Inhalt (Markdown oder JSON); eine Vorlage (`lambdaorm://entities/{entity}`) fragt zuerst nach ihren Parametern.
 Es ist, was der Agent liest, so wie er es liest.
 
+## Der Prompt `start` {#the-prompt-start}
+
+Seit data-gateway 9.25.0 hat das MCP jedes Schemas auch einen **Prompt**, `start`: die dritte Art von Dingen, die MCP
+anbietet, neben Tools und Ressourcen. Es ist eine fertige Nachricht für den Agenten: der Leitfaden `start`, die Namen der
+Entitäten des Schemas (damit er sie nicht rät) und, falls angegeben, die Aufgabe (Argument `task`). Der Agent muss nicht
+entscheiden, etwas zu lesen: er beginnt mit dem, was er braucht.
+
+In Claude Code ist ein Prompt ein Slash-Befehl: `/mcp__<server>__start`, mit der Aufgabe danach:
+
+```text
+/mcp__northwind__start wie viele Kunden gibt es pro Land, die ersten zehn
+```
+
+In der IDE listet *Administration › AI › MCP › Prompts* sie auf; einen öffnen, seine Argumente ausfüllen, und **Get**
+zeigt die Nachrichten so, wie der Agent sie bekommt.
+
 ## Dem Agenten sagen, wo er anfangen soll
 
 Eine Zeile im Prompt oder in der `CLAUDE.md` des Projekts erspart ihm das Raten:
 
 ```markdown
-Arbeite am Schema `northwind` nur über sein MCP. Beginne mit gateway_whoami und lies lambdaorm://guide/work.
+Arbeite am Schema `northwind` nur über sein MCP. Beginne mit lambdaorm://guide/start und gateway_whoami.
 Abfragen sind Lambda-Ausdrücke von λORM, nicht SQL (lambdaorm://guide/expressions). Bevor du das Modell änderst,
 führe model_review aus und nenne mir die Befunde.
 ```
