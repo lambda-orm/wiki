@@ -308,7 +308,7 @@ Orders
   ])
 ```
 
-e seu plano, no [IDE](ide/Queries.md#plan), mostra o que o λORM vai executar, sem executar: cada nível da consulta no
+e seu plano, no [IDE](ide/Plan.md), mostra o que o λORM vai executar, sem executar: cada nível da consulta no
 **domínio**, a tabela ou coleção do seu **mapping**, a sentença no **dialeto** da sua fonte (um pipeline de agregação
 do MongoDB, o SQL do PostgreSQL ou do MySQL) e a **fonte** onde roda:
 

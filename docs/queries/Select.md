@@ -253,11 +253,11 @@ started), `durationMs`, `attributes` and, if it failed, `error`. For the query a
     "attributes": { "expression": "Orders.filter(p => p.id == id).include(p => p.details)", "stage": "default", "view": "default.owner", "rows": 1 } },
   { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.4,
     "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
-  { "id": 3, "parent": 1, "name": "connection", "startMs": 0.5, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
-  { "id": 4, "parent": 1, "name": "sentence", "startMs": 0.8, "durationMs": 2.9,
+  { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.5, "durationMs": 2.9,
     "attributes": { "entity": "Orders", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
                     "sentence": "SELECT … FROM Orders o WHERE o.OrderID = $1 ", "parameters": { "id": 10248 }, "rows": 1 } },
-  { "id": 5, "parent": 4, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
+  { "id": 4, "parent": 3, "name": "connection", "startMs": 0.6, "durationMs": 0.2, "attributes": { "source": "Northwind" } },
+  { "id": 5, "parent": 3, "name": "includes", "startMs": 1.6, "durationMs": 2.0,
     "attributes": { "includes": ["details"], "parents": 1, "mode": "sequential" } },
   { "id": 6, "parent": 5, "name": "sentence", "startMs": 1.7, "durationMs": 1.8,
     "attributes": { "entity": "Orders.details", "action": "select", "source": "Northwind", "dialect": "PostgreSQL",
@@ -283,9 +283,9 @@ attributes known at the end and its `error`):
 
 ```text
 {"@trace":{"event":"start","id":1,"name":"execute","startMs":0,"attributes":{…}}}
-{"@trace":{"event":"start","id":4,"parent":1,"name":"sentence","startMs":0.8,"attributes":{…}}}
+{"@trace":{"event":"start","id":3,"parent":1,"name":"sentence","startMs":0.5,"attributes":{…}}}
 {"id":10248,…}
-{"@trace":{"event":"end","id":4,"durationMs":2.9,"attributes":{"rows":1}}}
+{"@trace":{"event":"end","id":3,"durationMs":2.9,"attributes":{"rows":1}}}
 ```
 
 ## Usage

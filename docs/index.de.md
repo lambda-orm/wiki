@@ -313,7 +313,7 @@ Orders
   ])
 ```
 
-und ihr Plan in der [IDE](ide/Queries.md#plan) zeigt, was λORM ausführen wird, ohne es auszuführen: jede Ebene der
+und ihr Plan in der [IDE](ide/Plan.md) zeigt, was λORM ausführen wird, ohne es auszuführen: jede Ebene der
 Abfrage in der **Domäne**, die Tabelle oder Collection ihres **Mappings**, den Satz im **Dialekt** ihrer Quelle (eine
 Aggregation-Pipeline von MongoDB, das SQL von PostgreSQL oder MySQL) und die **Quelle**, auf der er läuft:
 

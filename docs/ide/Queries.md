@@ -58,7 +58,7 @@ Orders
 ## The tabs of the query {#the-tabs}
 
 Under the query, the tabs of a panel: **data**, **options**, **execute** (the one it opens on), **plan**
-([below](#plan)), **trace** when the check **trace** of execute is on ([below](#trace)), and **history**
+([Plan](Plan.md)), **trace** when the check **trace** of execute is on ([Trace](Trace.md)), and **history**
 ([below](#history)). **plan** and **trace** are only in query mode. The panel folds to its tabs (▾) and its height is
 dragged (or set with the arrow keys); the browser remembers both. A • on data or options says it has something.
 
@@ -103,59 +103,21 @@ The tab **execute** has what executes the query in one bar, and under it the [re
 | **run** (Ctrl+Enter) | runs the query and shows its rows under the bar | `read`, or `write` for a query that writes |
 | **execute queued** | sends it to the queue of **topic**, to run later (not available yet: the gateway answers 501) | `queue` |
 | **save to file…** | runs the query into one or several JSON Lines files ([below](#save-to-file)); a query, not a script | as **run** |
-| **trace** | a check, off by default: **run** asks for the trace of the query too, and the tab **trace** appears ([below](#trace)) | as **run**; data-gateway ≥ 9.15 |
+| **trace** | a check, off by default: **run** asks for the trace of the query too, and the tab **trace** appears ([Trace](Trace.md)) | as **run**; data-gateway ≥ 9.15 |
 | **execute script** | runs the script (script mode; the only one there) | `script`, and scripts enabled in the schema |
 
 A button the credential can't use is disabled, and its tooltip says why (`"reader" has no queue permission`). What
-λORM does with the query without running it is in the tab [plan](#plan).
+λORM does with the query without running it is in the tab [plan](Plan.md).
 
 ## Plan {#plan}
 
-**plan** is a tab of the query, between **execute** and **history** (query mode only). Opened, it asks the gateway for
-the plan of the query as it is, with its options; it asks again when the query or its options change, half a second
-after you stop typing (not at every key). It sends no data and runs nothing. It needs `read`.
-
-It has two sub-tabs (the browser remembers the one chosen):
-
-- **Diagram**: what λORM does with the query, in swimlanes, left to right:
-
-    | Lane | What it has |
-    | --- | --- |
-    | **domain** | a table by sentence (the root and each include, joined to its parent by its relation), as the [wizard](QueryWizard.md) draws a query: the properties of its map as rows, with their expressions and what is done to them beyond the query (`readExp`, a mask of the view, `writeExp`, `default`); below them its filter (and the filters the view adds, named by their origin), sort and page |
-    | **mapping** | the table of its mapping, each property joined by a line to its column; the filters the mapping adds, by their origin |
-    | **dialect** | the sentence that runs: the SQL broken at its clauses, or the pipeline of MongoDB as JSON |
-    | **source** | the source it runs on |
-    | **in memory** | what λORM does after the sentences, in memory |
-
-    A table, a row or a section chosen shows its detail on the right; a property and its column are lit together. The
-    wheel zooms, dragging moves it, **zoom out**, **zoom in** and **fit** are in its bar.
-
-- **YAML**: the same, as YAML, with **copy** and **download**.
-
-The mappings, the expressions of each field and the filters and masks of the view are the whole metadata of the query:
-they need `metadata.read` (data-gateway ≥ 9.11). Without it, or with an older gateway, the plan shows only its
-sentences and sources, and a line above says why (`"reader" has no metadata.read: only the plan is shown…`). A query
-with an error shows it, as the [result](#the-result) does, with **use …** when the gateway suggests a name.
-
-![The tab Plan: its diagram, a sentence chosen](images/ide-query-plan.png)
+**plan** is a tab of the query, between **execute** and **history** (query mode only): what λORM does with the query,
+without running it. It has its own page: [Plan](Plan.md).
 
 ## Trace {#trace}
 
-The check **trace** of **execute** (off by default) makes **run** ask for the trace of the query (`options.trace`;
-data-gateway ≥ 9.15): what λORM did for it, as spans with their times. Checked, a tab **trace** appears between
-**plan** and **history**; unchecked, nothing changes. A gateway that gives no trace says so (`This gateway gave no
-trace (it needs a data-gateway in Rust ≥ 9.15).`).
-
-| Part | What it has |
-| --- | --- |
-| the bar | **total** (the time of the whole), how many **sentences** and **connections**, the **errors** when there are; **expand all**, **collapse all** and **copy** (the spans as JSON) |
-| the tree | a row per span: `execute` (the root), `compile`, `connection` (the wait for a connection of a pool), `sentence` (each one sent to a source, with its includes), `includes`, `transaction`, `cursor` and `fetch` (a read in streaming); each with what it says (entity, source, rows…), its time as a bar on the time of the whole, and its duration. ▾ / ▸ fold a span with children |
-| the detail | a span chosen: its start and duration, its error, its expression or its sentence, its parameters (of a long list, the first 20 and how many more) and its other attributes |
-
-It is live: while a read in streaming runs, the spans come as they happen (`tracing…`), and those that have not ended
-grow. The trace is `options.trace` of [execute](../data-gateway/Rest.md#trace); it changes nothing in the result.
-
-![The tab Trace: the spans of a read with includes, one chosen](images/ide-query-trace.png)
+**trace** is a tab of the query that appears when the check **trace** of **execute** is on: what λORM did for the
+query, as spans with their times. It has its own page: [Trace](Trace.md).
 
 ## The result {#the-result}
 

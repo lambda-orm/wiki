@@ -302,7 +302,7 @@ Orders
   ])
 ```
 
-and its plan, in the [IDE](ide/Queries.md#plan), shows what λORM will run, without running it: each level of the query
+and its plan, in the [IDE](ide/Plan.md), shows what λORM will run, without running it: each level of the query
 in the **domain**, the table or collection of its **mapping**, the sentence in the **dialect** of its source (an
 aggregation pipeline of MongoDB, the SQL of PostgreSQL or MySQL) and the **source** where it runs:
 
