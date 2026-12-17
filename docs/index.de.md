@@ -12,7 +12,7 @@ das Gateway auf, über REST, WebSocket oder [MCP](data-gateway/Mcp.md), und sehe
 Zugangsdaten sie hat. Das Gateway entscheidet an einer Stelle, wer was sieht und ändert, übersetzt jede Abfrage für
 jede Quelle und liefert das Ergebnis zurück.
 
-![Das Data Gateway zwischen den Diensten und KI-Agenten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position.svg)
+![Das Data Gateway zwischen den Diensten und KI-Agenten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position-v2.svg)
 
 Im Beispiel nutzen ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die REST- und WebSocket-APIs,
 und zwei KI-Agenten nutzen MCP. Keiner von ihnen hat eine Verbindung zu PostgreSQL, SQL Server, Oracle, MongoDB oder
