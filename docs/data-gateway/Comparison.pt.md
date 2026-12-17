@@ -54,8 +54,8 @@ stmt = (
     .join(Order.customer)
     .where(Customer.country == country, Order.order_date >= since)
     .options(
-        selectinload(Order.customer),
-        selectinload(Order.details).selectinload(OrderDetail.product),
+        selectinload(Order.customer).load_only(Customer.name),
+        selectinload(Order.details).selectinload(OrderDetail.product).load_only(Product.name),
     )
     .order_by(Order.order_date.desc())
     .offset(0)
@@ -101,12 +101,21 @@ O que a comparação mostra:
 - **O LINQ do EF Core é o mais parecido** com o λORM: lambdas, `Where`, `Include`, `OrderBy`. Mas LINQ é C#: a
   consulta é compilada com a aplicação e roda só lá. A consulta do Prisma é um objeto de TypeScript, a do SQLAlchemy
   um de Python.
+- **Só os campos pedidos.** λORM, Prisma e SQLAlchemy (com `load_only`, que também carrega a chave primária) leem
+  só o nome do cliente e do produto. O `Include` do EF Core sempre carrega a entidade inteira: para escolher campos a
+  consulta vira uma projeção com `Select`, que lista todos os campos do pedido e das suas linhas, e devolve objetos
+  sem rastreamento de mudanças.
 - **Uma consulta do λORM é um texto**, curto e legível, que significa o mesmo em todo lugar: o corpo de
   `POST /execute`, o argumento de `dgw execute`, a ferramenta `orm_execute` do MCP, uma mensagem por WebSocket, e
   `execute` nos [clientes](../clients/index.md) de Node.js, Java, C#, Python, Go e Rust. Um agente de IA a escreve como
   uma pessoa. GraphQL também é um texto, e qualquer linguagem o envia: essa é a força do Hasura e do GraphQL em geral.
   O λORM acrescenta expressões sobre o domínio (aritmética, funções, `groupBy`, `having`, campos calculados em `map`)
   e as escritas (`insert`, `update`, `delete`, `bulkInsert`, `upsert`) na mesma linguagem.
+- **Com a ajuda do editor.** No Node.js uma consulta pode ser escrita como uma lambda de JavaScript
+  (`gateway.execute(() => Orders.filter(…))`), tipada pelo modelo que o `dgw build` gera: o IntelliSense completa as
+  entidades, suas propriedades e relações e as funções do λORM, e um nome errado é um erro de compilação
+  ([em TypeScript e JavaScript](../queries/Query-Language.md#transparent-in-typescript-and-javascript)). O [editor de consultas do IDE](../ide/Queries.md) faz o mesmo enquanto você digita, a partir
+  do esquema, e marca os erros.
 - **Os valores viajam à parte**, como variáveis: o λORM sempre os envia como parâmetros da sentença, nunca dentro dela.
 
 A linguagem completa está em [Consultas](../queries/Query-Language.md).

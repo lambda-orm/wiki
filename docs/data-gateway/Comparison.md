@@ -54,8 +54,8 @@ stmt = (
     .join(Order.customer)
     .where(Customer.country == country, Order.order_date >= since)
     .options(
-        selectinload(Order.customer),
-        selectinload(Order.details).selectinload(OrderDetail.product),
+        selectinload(Order.customer).load_only(Customer.name),
+        selectinload(Order.details).selectinload(OrderDetail.product).load_only(Product.name),
     )
     .order_by(Order.order_date.desc())
     .offset(0)
@@ -101,12 +101,21 @@ What the comparison shows:
 - **EF Core's LINQ is the closest** to λORM: lambdas, `Where`, `Include`, `OrderBy`. But LINQ is C#: the query is
   compiled with the application and runs only there. Prisma's query is an object of TypeScript, SQLAlchemy's one of
   Python.
+- **Only the fields asked for.** λORM, Prisma and SQLAlchemy (with `load_only`, which also loads the primary key)
+  read only the name of the customer and of the product. EF Core's `Include` always loads the whole entity: to choose
+  fields the query becomes a projection with `Select`, which lists every field of the order and of its lines, and
+  returns objects that are not tracked.
 - **A λORM query is a text**, short and readable, that means the same everywhere: the body of `POST /execute`, the
   argument of `dgw execute`, the `orm_execute` tool of MCP, a message over WebSocket, and `execute` in the
   [clients](../clients/index.md) of Node.js, Java, C#, Python, Go and Rust. An AI agent writes it as a person does.
   GraphQL is a text too, and any language sends it: that is the strength of Hasura and of GraphQL in general. λORM
   adds expressions over the domain (arithmetic, functions, `groupBy`, `having`, computed fields in `map`) and the
   writes (`insert`, `update`, `delete`, `bulkInsert`, `upsert`) in the same language.
+- **With the help of the editor.** In Node.js a query can be written as a JavaScript lambda
+  (`gateway.execute(() => Orders.filter(…))`), typed by the model that `dgw build` generates: IntelliSense completes
+  the entities, their properties and relations and the functions of λORM, and a wrong name is a compile error
+  ([in TypeScript and JavaScript](../queries/Query-Language.md#transparent-in-typescript-and-javascript)). The [query editor of the IDE](../ide/Queries.md) does the same while you type, from the
+  schema, and marks the errors.
 - **The values travel apart**, as variables: λORM always sends them as parameters of the sentence, never inside it.
 
 The whole language is in [Queries](../queries/Query-Language.md).

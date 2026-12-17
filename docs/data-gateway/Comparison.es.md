@@ -54,8 +54,8 @@ stmt = (
     .join(Order.customer)
     .where(Customer.country == country, Order.order_date >= since)
     .options(
-        selectinload(Order.customer),
-        selectinload(Order.details).selectinload(OrderDetail.product),
+        selectinload(Order.customer).load_only(Customer.name),
+        selectinload(Order.details).selectinload(OrderDetail.product).load_only(Product.name),
     )
     .order_by(Order.order_date.desc())
     .offset(0)
@@ -101,12 +101,21 @@ Lo que muestra la comparación:
 - **El LINQ de EF Core es el más parecido** a λORM: lambdas, `Where`, `Include`, `OrderBy`. Pero LINQ es C#: la
   consulta se compila con la aplicación y corre solo ahí. La consulta de Prisma es un objeto de TypeScript, la de
   SQLAlchemy uno de Python.
+- **Solo los campos pedidos.** λORM, Prisma y SQLAlchemy (con `load_only`, que también carga la clave primaria)
+  leen solo el nombre del cliente y del producto. El `Include` de EF Core siempre carga la entidad entera: para elegir
+  campos la consulta pasa a ser una proyección con `Select`, que lista todos los campos del pedido y de sus líneas, y
+  devuelve objetos sin seguimiento de cambios.
 - **Una consulta de λORM es un texto**, corto y legible, que significa lo mismo en todas partes: el cuerpo de
   `POST /execute`, el argumento de `dgw execute`, la herramienta `orm_execute` de MCP, un mensaje por WebSocket, y
   `execute` en los [clientes](../clients/index.md) de Node.js, Java, C#, Python, Go y Rust. Un agente de IA la escribe
   como una persona. GraphQL también es un texto, y cualquier lenguaje lo envía: esa es la fortaleza de Hasura y de
   GraphQL en general. λORM agrega expresiones sobre el dominio (aritmética, funciones, `groupBy`, `having`, campos
   calculados en `map`) y las escrituras (`insert`, `update`, `delete`, `bulkInsert`, `upsert`) en el mismo lenguaje.
+- **Con la ayuda del editor.** En Node.js una consulta se puede escribir como una lambda de JavaScript
+  (`gateway.execute(() => Orders.filter(…))`), tipada por el modelo que genera `dgw build`: IntelliSense completa las
+  entidades, sus propiedades y relaciones y las funciones de λORM, y un nombre equivocado es un error de compilación
+  ([en TypeScript y JavaScript](../queries/Query-Language.md#transparent-in-typescript-and-javascript)). El [editor de consultas del IDE](../ide/Queries.md) hace lo mismo mientras escribes, a partir
+  del esquema, y marca los errores.
 - **Los valores viajan aparte**, como variables: λORM siempre los manda como parámetros de la sentencia, nunca dentro
   de ella.
 
