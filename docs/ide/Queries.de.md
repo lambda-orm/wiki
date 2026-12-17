@@ -60,7 +60,7 @@ Orders
 ## Die Tabs der Abfrage {#the-tabs}
 
 Unter der Abfrage die Tabs eines Panels: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet), **plan**
-([unten](#plan)), **trace**, wenn das Häkchen **trace** von ausführen gesetzt ist ([unten](#trace)), und **Verlauf**
+([Plan](Plan.md)), **trace**, wenn das Häkchen **trace** von ausführen gesetzt ist ([Trace](Trace.md)), und **Verlauf**
 ([unten](#history)). **plan** und **trace** gibt es nur im Abfragemodus. Das Panel lässt sich auf seine Tabs
 einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der Browser merkt sich beides. Ein
 • auf Daten oder Optionen zeigt, dass dort etwas steht.
@@ -107,64 +107,22 @@ letzten Ausführung:
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen unter der Leiste | `read`, oder `write` für eine Abfrage, die schreibt |
 | **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (noch nicht verfügbar: das Gateway antwortet 501) | `queue` |
 | **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
-| **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([unten](#trace)) | wie **run**; data-gateway ≥ 9.15 |
+| **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([Trace](Trace.md)) | wie **run**; data-gateway ≥ 9.15 |
 | **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
 
 Eine Schaltfläche, die die Zugangsdaten nicht nutzen können, ist deaktiviert, und ihr Tooltip sagt warum
 (`„reader“ hat die Berechtigung queue nicht`). Was λORM mit der Abfrage tut, ohne sie auszuführen, steht im Tab
-[plan](#plan).
+[plan](Plan.md).
 
 ## Plan {#plan}
 
-**plan** ist ein Tab der Abfrage, zwischen **ausführen** und **Verlauf** (nur im Abfragemodus). Geöffnet, fragt er das
-Gateway nach dem Plan der Abfrage, wie sie ist, mit ihren Optionen; er fragt erneut, wenn sich die Abfrage oder ihre
-Optionen ändern, eine halbe Sekunde nachdem man aufhört zu tippen (nicht bei jeder Taste). Er sendet keine Daten und
-führt nichts aus. Er braucht `read`.
-
-Er hat zwei Unter-Tabs (der Browser merkt sich den gewählten):
-
-- **Diagramm**: was λORM mit der Abfrage tut, in Swimlanes, von links nach rechts:
-
-    | Lane | Was sie hat |
-    | --- | --- |
-    | **domain** | eine Tabelle pro Sentence (die Wurzel und jedes Include, mit seinem Elternteil über seine Relation verbunden), so wie der [Assistent](QueryWizard.md) eine Abfrage zeichnet: die Properties ihres map als Zeilen, mit ihren Ausdrücken und dem, was über die Abfrage hinaus mit ihnen geschieht (`readExp`, eine Maske der View, `writeExp`, `default`); darunter ihr Filter (und die Filter, die die View hinzufügt, nach ihrem Ursprung benannt), sort und page |
-    | **mapping** | die Tabelle ihres Mappings, jede Property durch eine Linie mit ihrer Spalte verbunden; die Filter, die das Mapping hinzufügt, nach ihrem Ursprung |
-    | **dialect** | die Sentence, die läuft: das SQL an seinen Klauseln umbrochen, oder die Pipeline von MongoDB als JSON |
-    | **source** | die Source, auf der sie läuft |
-    | **in memory** | was λORM nach den Sentences im Speicher tut |
-
-    Eine gewählte Tabelle, Zeile oder ein Abschnitt zeigt ihr Detail rechts; eine Property und ihre Spalte leuchten
-    zusammen auf. Das Mausrad zoomt, Ziehen verschiebt, **verkleinern**, **vergrößern** und **einpassen** sind in seiner
-    Leiste.
-
-- **YAML**: dasselbe als YAML, mit **kopieren** und **herunterladen**.
-
-Die Mappings, die Ausdrücke jedes Feldes und die Filter und Masken der View sind die ganzen Metadaten der Abfrage: Sie
-brauchen `metadata.read` (data-gateway ≥ 9.11). Ohne sie, oder mit einem älteren Gateway, zeigt der Plan nur seine
-Sentences und Sources, und eine Zeile darüber sagt warum (`„reader“ hat kein metadata.read: nur der Plan wird
-gezeigt…`). Eine Abfrage mit einem Fehler zeigt ihn wie das [Ergebnis](#the-result), mit **use …**, wenn das Gateway
-einen Namen vorschlägt.
-
-![Der Tab Plan: sein Diagramm, ein Sentence ausgewählt](images/ide-query-plan.png)
+**plan** ist ein Tab der Abfrage, zwischen **ausführen** und **Verlauf** (nur im Abfragemodus): was λORM mit der Abfrage
+tut, ohne sie auszuführen. Er hat eine eigene Seite: [Plan](Plan.md).
 
 ## Trace {#trace}
 
-Das Häkchen **trace** von **ausführen** (standardmäßig aus) lässt **run** nach dem Trace der Abfrage fragen
-(`options.trace`; data-gateway ≥ 9.15): was λORM für sie getan hat, als Spans mit ihren Zeiten. Gesetzt, erscheint ein
-Tab **trace** zwischen **plan** und **Verlauf**; nicht gesetzt, ändert sich nichts. Ein Gateway, das keinen Trace
-liefert, sagt es (`Dieses Gateway lieferte keinen Trace (es braucht ein data-gateway in Rust ≥ 9.15).`).
-
-| Teil | Was er hat |
-| --- | --- |
-| die Leiste | **gesamt** (die Zeit des Ganzen), wie viele **Sentences** und **Verbindungen**, die **Fehler**, wenn es welche gibt; **alle aufklappen**, **alle zuklappen** und **kopieren** (die Spans als JSON) |
-| der Baum | eine Zeile pro Span: `execute` (die Wurzel), `compile`, `connection` (das Warten auf eine Verbindung eines Pools), `sentence` (jede an eine Source gesendete, mit ihren Includes), `includes`, `transaction`, `cursor` und `fetch` (ein Lesen im Streaming); jede mit dem, was sie sagt (Entität, Source, Zeilen…), ihrer Zeit als Balken auf der Zeit des Ganzen und ihrer Dauer. ▾ / ▸ klappen einen Span mit Kindern zu |
-| das Detail | ein gewählter Span: sein Start und seine Dauer, sein Fehler, sein Ausdruck oder seine Sentence, seine Parameter (bei einer langen Liste die ersten 20 und wie viele mehr) und seine übrigen Attribute |
-
-Er ist live: Während ein Lesen im Streaming läuft, kommen die Spans, wie sie geschehen (`trace läuft…`), und die noch
-nicht beendeten wachsen. Der Trace ist `options.trace` von [execute](../data-gateway/Rest.md#trace); am Ergebnis
-ändert er nichts.
-
-![Der Tab Trace: die Spans eines Lesens mit Includes, einer ausgewählt](images/ide-query-trace.png)
+**trace** ist ein Tab der Abfrage, der erscheint, wenn das Häkchen **trace** von **ausführen** gesetzt ist: was λORM für
+die Abfrage getan hat, als Spans mit ihren Zeiten. Er hat eine eigene Seite: [Trace](Trace.md).
 
 ## Das Ergebnis {#the-result}
 

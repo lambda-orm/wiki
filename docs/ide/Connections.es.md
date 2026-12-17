@@ -138,7 +138,7 @@ Un token de un proveedor de identidad trae su usuario y sus roles en sus claims:
   [los permisos de administración](Administration.md)), **Máximo de filas**, *Sus escrituras esperan que una persona
   las apruebe* y **Por qué (opcional)**. Lo que el rol lee y escribe está en el `lambdaORM.yaml` del esquema
   ([Roles](../schema/Roles.md)), y se edita en su view. Entre las acciones, `metadata.read` (data-gateway ≥ 9.11) deja
-  al rol ver la metadata completa de una consulta en su [plan](Queries.md#plan): las sources y los mappings que toca,
+  al rol ver la metadata completa de una consulta en su [plan](Plan.md): las sources y los mappings que toca,
   las expresiones que leen y escriben cada campo y los filtros y máscaras de su view.
 - **Permisos**: las acciones que hay, **De la gateway (roles de administración)**, cada una con lo que hace y los
   **Roles que la tienen**, y **De un schema (roles de un schema)**.

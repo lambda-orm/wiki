@@ -136,7 +136,7 @@ aqui. Ver [usuários](../data-gateway/Security.md#users).
   [as permissões de administração](Administration.md)), **Máximo de linhas**, *Suas escritas esperam que uma pessoa as
   aprove* e **Por quê (opcional)**. O que o papel lê e escreve está no `lambdaORM.yaml` do esquema
   ([Roles](../schema/Roles.md)), editado na sua view. Entre as ações, `metadata.read` (data-gateway ≥ 9.11) deixa o
-  papel ver a metadata completa de uma consulta no seu [plan](Queries.md#plan): as sources e os mappings que ela toca,
+  papel ver a metadata completa de uma consulta no seu [plan](Plan.md): as sources e os mappings que ela toca,
   as expressões que leem e escrevem cada campo e os filtros e máscaras da sua view.
 - **Permissões**: as ações que existem, **Do gateway (papéis de administração)**, cada uma com o que faz e os **Papéis
   que a têm**, e **De um schema (papéis de um schema)**.

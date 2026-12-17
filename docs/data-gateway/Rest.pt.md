@@ -211,7 +211,10 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
   "trace": [
     { "id": 1, "name": "execute", "startMs": 0, "durationMs": 12.4, "attributes": { "expression": "Orders.include(p => p.details)", "stage": "default", "rows": 830 } },
     { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.3, "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
-    { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.6, "durationMs": 11.2, "attributes": { "entity": "Orders", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT …", "rows": 830 } }
+    { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.6, "durationMs": 11.7, "attributes": { "entity": "Orders", "action": "select", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT o.OrderID AS \"id\", … FROM Orders o ", "rows": 830 } },
+    { "id": 4, "parent": 3, "name": "connection", "startMs": 0.6, "durationMs": 0.3, "attributes": { "source": "default" } },
+    { "id": 5, "parent": 3, "name": "includes", "startMs": 6.1, "durationMs": 6.2, "attributes": { "includes": ["details"], "parents": 830, "mode": "sequential" } },
+    { "id": 6, "parent": 5, "name": "sentence", "startMs": 6.2, "durationMs": 5.9, "attributes": { "entity": "Orders.details", "action": "select", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT o1.OrderID AS \"orderId\", … FROM \"Order Details\" o1  WHERE  o1.OrderID IN ($1) ", "parameters": { "LambdaOrmParentId": [10248, 10249, "…", "… 810 more"] }, "rows": 2155 } }
   ]
 }
 ```
@@ -228,14 +231,19 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 
 - Um span é `{ id, parent?, name, startMs, durationMs?, attributes, error? }`; `startMs` conta desde o início do
   trace. De uma lista longa de `parameters` (os ids de um include) vão só os 20 primeiros valores, e quantos mais há.
+- **A árvore:** um span é filho daquele em que rodou. A `connection` que uma sentença toma e os seus `includes` são
+  filhos dessa `sentence`; a sentença de cada include é filha dos seus `includes`; um `execute` pode estar dentro de
+  outro (o λORM roda uma consulta antes, entre sources). Os spans vêm na ordem em que começaram.
+- Um atributo sem valor não vai (`view` quando a consulta não tem); de um texto de `parameters` vão os seus 200
+  primeiros caracteres.
 - **Uma falha** é o erro de sempre, com o trace em `details.trace`.
 - **Em streaming** (NDJSON), uma linha por evento entre as linhas, conforme acontece: `{"@trace":{"event":"start", …span}}`
   e `{"@trace":{"event":"end","id":…,"durationMs":…,"attributes":{…}}}`, depois `{"@end":…}`. A raiz é um `execute`
   com `stream: true`.
 - Por [WebSocket](WebSocket.md#notifications), `query.execute` responde `{ result, trace }`, e `query.stream` envia os
   eventos como notificações `query.trace` entre os `query.rows`.
-- A [IDE](../ide/Queries.md) tem uma caixa **trace** ao lado de executar, e uma aba **Trace** com os spans como árvore,
-  ao vivo enquanto uma leitura em streaming roda.
+- A IDE tem uma caixa **trace** ao lado de executar, e uma aba **trace** com os spans como árvore, ao vivo enquanto
+  uma leitura em streaming roda ([Trace](../ide/Trace.md)).
 
 ### plan {#plan}
 
@@ -263,6 +271,18 @@ curl -X POST http://localhost:8080/plan -H "X-Api-Key: $KEY" -H "Content-Type: a
   ]
 }
 ```
+
+| Campo | O quê |
+| --- | --- |
+| `entity` | a entidade da sentença: a raiz, ou a entidade de um include (`Orders.details`, `Customers`) |
+| `dialect` | o dialeto da sua fonte (`PostgreSQL`, `MySQL`, `MongoDB`…) |
+| `source` | a fonte em que roda, no stage das opções |
+| `sentence` | o SQL (ou o pipeline do MongoDB) que envia, com os seus parâmetros como `$1`, `?`…; a de um include lê os ids dos seus pais (`IN ($1)`) |
+| `children` | um plano por include, na ordem da consulta; não vem quando não há includes |
+| `inMemory` | na raiz: os passos que o λORM roda em memória depois das sentenças, os de uma consulta entre fontes ou de uma transformação (`["map", "sort"]`); não vem quando tudo roda nas fontes |
+
+Precisa de `read`. Tudo o que o λORM faz com cada campo, mapping e filtro está em [metadata](#metadata); a
+[IDE](../ide/Plan.md) desenha os dois.
 
 ### model {#model}
 

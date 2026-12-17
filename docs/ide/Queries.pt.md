@@ -59,7 +59,7 @@ Orders
 ## As abas da consulta {#the-tabs}
 
 Abaixo da consulta, as abas de um painel: **dados**, **opções**, **executar** (a que ele abre), **plan**
-([abaixo](#plan)), **trace** quando a caixa **trace** de executar está marcada ([abaixo](#trace)), e **histórico**
+([Plan](Plan.md)), **trace** quando a caixa **trace** de executar está marcada ([Trace](Trace.md)), e **histórico**
 ([abaixo](#history)). **plan** e **trace** existem só no modo consulta. O painel se recolhe às suas abas (▾,
 **recolher** / **expandir**) e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as
 duas. Um • em dados ou opções diz que tem algo.
@@ -105,60 +105,21 @@ execução:
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas abaixo da barra | `read`, ou `write` para uma consulta que escreve |
 | **execute queued** | a envia à fila do **tópico**, para executar depois (ainda não disponível: o gateway responde 501) | `queue` |
 | **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
-| **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([abaixo](#trace)) | o mesmo que **run**; data-gateway ≥ 9.15 |
+| **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([Trace](Trace.md)) | o mesmo que **run**; data-gateway ≥ 9.15 |
 | **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
 
 Um botão que a credencial não pode usar fica desativado, e a sua dica diz por quê (`"reader" não tem a permissão
-queue`). O que o λORM faz com a consulta sem executá-la está na aba [plan](#plan).
+queue`). O que o λORM faz com a consulta sem executá-la está na aba [plan](Plan.md).
 
 ## Plan {#plan}
 
-**plan** é uma aba da consulta, entre **executar** e **histórico** (só no modo consulta). Ao ser aberta, pede ao
-gateway o plano da consulta como ela está, com as suas opções; pede de novo quando a consulta ou as suas opções mudam,
-meio segundo depois de parar de digitar (não a cada tecla). Não envia dados nem executa nada. Precisa de `read`.
-
-Tem duas subabas (o navegador lembra a escolhida):
-
-- **Diagrama**: o que o λORM faz com a consulta, em swimlanes, da esquerda para a direita:
-
-    | Lane | O que tem |
-    | --- | --- |
-    | **domain** | uma tabela por sentença (a raiz e cada include, ligado ao seu pai pela sua relação), como o [assistente](QueryWizard.md) desenha uma consulta: as propriedades do seu map como linhas, com as suas expressões e o que se faz com elas além da consulta (`readExp`, uma máscara da view, `writeExp`, `default`); abaixo, o seu filtro (e os filtros que a view acrescenta, com a sua origem), sort e page |
-    | **mapping** | a tabela do seu mapping, cada propriedade ligada por uma linha à sua coluna; os filtros que o mapping acrescenta, com a sua origem |
-    | **dialect** | a sentença que é executada: o SQL quebrado nas suas cláusulas, ou o pipeline do MongoDB como JSON |
-    | **source** | a source onde é executada |
-    | **in memory** | o que o λORM faz em memória depois das sentenças |
-
-    Uma tabela, uma linha ou uma seção escolhida mostra o seu detalhe à direita; uma propriedade e a sua coluna se
-    iluminam juntas. A roda dá zoom, arrastar o move, e **afastar**, **aproximar** e **ajustar** estão na sua barra.
-
-- **YAML**: o mesmo, como YAML, com **copiar** e **baixar**.
-
-Os mappings, as expressões de cada campo e os filtros e máscaras da view são a metadata completa da consulta: precisam
-de `metadata.read` (data-gateway ≥ 9.11). Sem ela, ou com um gateway anterior, o plano mostra só as suas sentenças e
-sources, e uma linha acima diz por quê (`"reader" não tem metadata.read: mostra-se só o plano…`). Uma consulta com um
-erro o mostra como o [resultado](#the-result), com **use …** quando o gateway sugere um nome.
-
-![A aba Plan: seu diagrama, com uma sentença escolhida](images/ide-query-plan.png)
+**plan** é uma aba da consulta, entre **executar** e **histórico** (só no modo consulta): o que o λORM faz com a
+consulta, sem executá-la. Tem a sua própria página: [Plan](Plan.md).
 
 ## Trace {#trace}
 
-A caixa **trace** de **executar** (desmarcada por padrão) faz o **run** pedir o trace da consulta (`options.trace`;
-data-gateway ≥ 9.15): o que o λORM fez para ela, como spans com os seus tempos. Marcada, aparece uma aba **trace**
-entre **plan** e **histórico**; desmarcada, nada muda. Um gateway que não dá o trace o diz (`Este gateway não deu o
-trace (precisa de um data-gateway em Rust ≥ 9.15).`).
-
-| Parte | O que tem |
-| --- | --- |
-| a barra | **total** (o tempo do todo), quantas **sentenças** e **conexões**, os **erros** quando há; **expandir tudo**, **recolher tudo** e **copiar** (os spans como JSON) |
-| a árvore | uma linha por span: `execute` (a raiz), `compile`, `connection` (a espera por uma conexão de um pool), `sentence` (cada uma enviada a uma source, com os seus includes), `includes`, `transaction`, `cursor` e `fetch` (uma leitura em streaming); cada uma com o que diz (entidade, source, linhas…), o seu tempo como uma barra sobre o tempo do todo, e a sua duração. ▾ / ▸ recolhem um span com filhos |
-| o detalhe | um span escolhido: o seu início e a sua duração, o seu erro, a sua expressão ou a sua sentença, os seus parâmetros (de uma lista longa, os 20 primeiros e quantos mais há) e os seus outros atributos |
-
-É ao vivo: enquanto corre uma leitura em streaming, os spans chegam à medida que acontecem (`rastreando…`), e os que
-não terminaram crescem. O trace é `options.trace` do [execute](../data-gateway/Rest.md#trace); não muda nada no
-resultado.
-
-![A aba Trace: os spans de uma leitura com includes, um escolhido](images/ide-query-trace.png)
+**trace** é uma aba da consulta que aparece quando a caixa **trace** de **executar** está marcada: o que o λORM fez
+para a consulta, como spans com os seus tempos. Tem a sua própria página: [Trace](Trace.md).
 
 ## O resultado {#the-result}
 

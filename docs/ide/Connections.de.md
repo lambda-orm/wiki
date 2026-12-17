@@ -144,7 +144,7 @@ nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
   warten, bis eine Person sie genehmigt* und **Warum (optional)**. Was die Rolle liest und schreibt, steht in der
   `lambdaORM.yaml` des Schemas ([Rollen](../schema/Roles.md)) und wird in ihrer View bearbeitet. Unter den Aktionen
   lässt `metadata.read` (data-gateway ≥ 9.11) die Rolle die ganzen Metadaten einer Abfrage in ihrem
-  [Plan](Queries.md#plan) sehen: die Quellen und Mappings, die sie berührt, die Ausdrücke, die jedes Feld lesen und
+  [Plan](Plan.md) sehen: die Quellen und Mappings, die sie berührt, die Ausdrücke, die jedes Feld lesen und
   schreiben, und die Filter und Masken ihrer View.
 - **Berechtigungen**: die vorhandenen Aktionen, **Des Gateways (Rollen der Administration)**, jede mit dem, was sie tut,
   und den **Rollen, die sie haben**, und **Eines Schemas (Rollen eines Schemas)**.

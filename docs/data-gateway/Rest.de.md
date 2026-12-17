@@ -214,7 +214,10 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
   "trace": [
     { "id": 1, "name": "execute", "startMs": 0, "durationMs": 12.4, "attributes": { "expression": "Orders.include(p => p.details)", "stage": "default", "rows": 830 } },
     { "id": 2, "parent": 1, "name": "compile", "startMs": 0.1, "durationMs": 0.3, "attributes": { "cacheHit": true, "entity": "Orders", "action": "select" } },
-    { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.6, "durationMs": 11.2, "attributes": { "entity": "Orders", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT …", "rows": 830 } }
+    { "id": 3, "parent": 1, "name": "sentence", "startMs": 0.6, "durationMs": 11.7, "attributes": { "entity": "Orders", "action": "select", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT o.OrderID AS \"id\", … FROM Orders o ", "rows": 830 } },
+    { "id": 4, "parent": 3, "name": "connection", "startMs": 0.6, "durationMs": 0.3, "attributes": { "source": "default" } },
+    { "id": 5, "parent": 3, "name": "includes", "startMs": 6.1, "durationMs": 6.2, "attributes": { "includes": ["details"], "parents": 830, "mode": "sequential" } },
+    { "id": 6, "parent": 5, "name": "sentence", "startMs": 6.2, "durationMs": 5.9, "attributes": { "entity": "Orders.details", "action": "select", "source": "default", "dialect": "PostgreSQL", "sentence": "SELECT o1.OrderID AS \"orderId\", … FROM \"Order Details\" o1  WHERE  o1.OrderID IN ($1) ", "parameters": { "LambdaOrmParentId": [10248, 10249, "…", "… 810 more"] }, "rows": 2155 } }
   ]
 }
 ```
@@ -232,14 +235,20 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 - Ein Span ist `{ id, parent?, name, startMs, durationMs?, attributes, error? }`; `startMs` zählt ab dem Start des
   Traces. Von einer langen Liste von `parameters` (die IDs eines Includes) gehen nur die ersten 20 Werte mit, und wie
   viele es mehr sind.
+- **Der Baum:** Ein Span ist ein Kind dessen, in dem er lief. Die `connection`, die eine Anweisung nimmt, und ihre
+  `includes` sind Kinder dieser `sentence`; die Anweisung jedes Includes ist ein Kind ihrer `includes`; ein `execute`
+  kann in einem anderen liegen (λORM führt zuerst eine Abfrage aus, über Sources hinweg). Die Spans kommen in der
+  Reihenfolge, in der sie begannen.
+- Ein Attribut ohne Wert fehlt (`view`, wenn die Abfrage keine hat); von einem Text in `parameters` gehen die ersten
+  200 Zeichen mit.
 - **Ein Fehler** ist der übliche Fehler, mit dem Trace in `details.trace`.
 - **Im Streaming** (NDJSON) eine Zeile pro Ereignis zwischen den Zeilen, sobald es geschieht:
   `{"@trace":{"event":"start", …span}}` und `{"@trace":{"event":"end","id":…,"durationMs":…,"attributes":{…}}}`, dann
   `{"@end":…}`. Die Wurzel ist ein `execute` mit `stream: true`.
 - Über [WebSocket](WebSocket.md#notifications) antwortet `query.execute` mit `{ result, trace }`, und `query.stream`
   sendet die Ereignisse als Benachrichtigungen `query.trace` zwischen den `query.rows`.
-- Die [IDE](../ide/Queries.md) hat neben Ausführen ein Häkchen **trace** und einen Tab **Trace** mit den Spans als Baum,
-  live, während ein Lesevorgang im Streaming läuft.
+- Die IDE hat neben Ausführen ein Häkchen **trace** und einen Tab **trace** mit den Spans als Baum, live, während ein
+  Lesevorgang im Streaming läuft ([Trace](../ide/Trace.md)).
 
 ### plan {#plan}
 
@@ -267,6 +276,18 @@ curl -X POST http://localhost:8080/plan -H "X-Api-Key: $KEY" -H "Content-Type: a
   ]
 }
 ```
+
+| Feld | Was |
+| --- | --- |
+| `entity` | die Entität der Anweisung: die Wurzel oder die Entität eines Includes (`Orders.details`, `Customers`) |
+| `dialect` | der Dialekt ihrer Quelle (`PostgreSQL`, `MySQL`, `MongoDB`…) |
+| `source` | die Quelle, auf der sie läuft, in der Stage der Optionen |
+| `sentence` | das SQL (oder die Pipeline von MongoDB), das sie sendet, mit ihren Parametern als `$1`, `?`…; die eines Includes liest die IDs ihrer Eltern (`IN ($1)`) |
+| `children` | ein Plan pro Include, in der Reihenfolge der Abfrage; fehlt, wenn sie keine Includes hat |
+| `inMemory` | an der Wurzel: die Schritte, die λORM nach den Anweisungen im Speicher ausführt, die einer Abfrage über Quellen hinweg oder einer Transformation (`["map", "sort"]`); fehlt, wenn alles in den Quellen läuft |
+
+Er braucht `read`. Alles, was λORM mit jedem Feld, Mapping und Filter tut, steht in [metadata](#metadata); die
+[IDE](../ide/Plan.md) zeichnet beides.
 
 ### model {#model}
 

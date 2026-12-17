@@ -169,6 +169,8 @@ plugins:
             Explorer: Explorer
             Entities: Entitäten
             Query wizard: Abfrage-Assistent
+            Plan: Plan
+            Trace: Trace
             Diagrams: Diagramme
             Workbench: Workbench
             Deploying: Bereitstellung
@@ -274,6 +276,8 @@ plugins:
             Explorer: Explorador
             Entities: Entidades
             Query wizard: Asistente de consultas
+            Plan: Plan
+            Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
             Deploying: Despliegue
@@ -382,6 +386,8 @@ plugins:
             Explorer: Explorador
             Entities: Entidades
             Query wizard: Assistente de consultas
+            Plan: Plan
+            Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
             Deploying: Implantação
@@ -485,6 +491,8 @@ nav:
       - Entities: ide/Entities.md
       - Sources: ide/Sources.md
       - Queries: ide/Queries.md
+      - Plan: ide/Plan.md
+      - Trace: ide/Trace.md
       - Query wizard: ide/QueryWizard.md
       - Diagrams: ide/Diagrams.md
       - Workbench: ide/Projects.md

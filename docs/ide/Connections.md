@@ -139,7 +139,7 @@ A token of an identity provider brings its user and its roles in its claims: its
   *Its writes wait for a person to approve them* and **Why (optional)**. What the role reads and writes is in the
   `lambdaORM.yaml` of the schema ([Roles](../schema/Roles.md)), edited in its view. Among the actions,
   `metadata.read` (data-gateway ≥ 9.11) lets the role see the whole metadata of a query in its
-  [plan](Queries.md#plan): the sources and mappings it touches, the expressions that read and write each field and
+  [plan](Plan.md): the sources and mappings it touches, the expressions that read and write each field and
   the filters and masks of its view.
 - **Permissions**: the actions there are, **Of the gateway (roles of the administration)**, each with what it does and
   the **Roles that have it**, and **Of a schema (roles of a schema)**.
