@@ -3,18 +3,102 @@
 [![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
 [![License: Elastic 2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
-**Your data, one model, every channel: REST, MCP and WebSocket, by configuration.**
+**One access point to the data of the organization, for every service and every AI agent.**
 
-The Data Gateway publishes the schemas of [λORM](data-gateway/LambdaOrm.md) over the network. You describe your
-**domain** once (entities, relations, rules) and where its data lives (one or several databases of different engines);
-the gateway serves it to applications, AI agents and people, with users and roles, and no backend to write:
+The Data Gateway is a **service that stands between those who use the data and the databases that hold it**. Services
+written in any language, AI agents and people don't connect to the databases: they call the gateway, over REST,
+WebSocket or [MCP](data-gateway/Mcp.md), and see **one domain** (`Customers`, `Orders`, `Products`) without knowing
+which database keeps each entity, its dialect or its credentials. The gateway decides, in one place, who sees and
+changes what, translates each query for each source and gives back the result.
 
-- an **application**, in any language, queries and writes it through a REST API or a WebSocket connection, with the
-  [clients](clients/index.md) of the gateway (Node.js, Java, C#, Python, Go, Rust) or plain HTTP;
-- an **AI agent** explores the domain and queries it through [MCP](data-gateway/Mcp.md), with the role of its user,
-  never more;
-- a **person** explores the schemas, reads each entity as a form, writes queries and draws diagrams in the
-  [IDE](ide/index.md), and runs them from a terminal or a pipeline with [`dgw`](clients/cli/index.md).
+![The Data Gateway between the services and AI agents that use the data and the databases and APIs that hold it](data-gateway/images/position.svg)
+
+In the example, a Java service, a Go service, a web app and a report in C# use the REST and WebSocket APIs, and two AI
+agents use MCP. None of them has a connection to PostgreSQL, SQL Server, Oracle, MongoDB or the shipping API: only the
+gateway does. For them it is a black box with a domain inside.
+
+Inside, the gateway runs [λORM](data-gateway/LambdaOrm.md), its engine: λORM turns each query of the domain into
+the queries of each source, joins their results and applies the views and roles. Its query language, its schemas and
+its dialects are documented in this wiki: [Queries](queries/Query-Language.md) and [Schema](schema/Schema.md).
+
+## Why a data gateway {#why-the-data-gateway}
+
+### One domain for the whole organization {#domain}
+
+- **One model over many databases.** The entities of PostgreSQL, SQL Server, Oracle, MongoDB… and of REST or gRPC
+  APIs are seen as one domain, with their relations, enums and rules. A query brings an order with its customer and
+  the product of each line even when each one is in a different engine: λORM splits it per source and joins the
+  results ([One query, three databases](#one-query-three-databases)).
+- **The names of the domain, not those of the tables.** Renaming a column, moving an entity to another database or
+  splitting a table changes the mappings and the [stages](schema/SchemaExample-MultiplesStages.md) of the schema, not
+  the code of each consumer. The same domain runs on one SQLite in development and over three engines in production.
+- **One query language, from any language.** The same query from the [clients](clients/index.md) of Node.js, Java, C#,
+  Python, Go and Rust, from [`dgw`](clients/cli/index.md), from plain HTTP and from MCP
+  ([One query language](#query-language)).
+- **AI agents without a backend.** An agent discovers the entities, their relations and the query language through
+  [MCP](data-gateway/Mcp.md), and queries the data with the role of its user, never more.
+
+### Security {#security}
+
+- **A view of the domain for each role.** Each user has, in each schema, a [role](data-gateway/Security.md#roles) of a
+  [view](schema/Views.md): the orders service reads and writes `Orders`, the support agent sees `Customers` with
+  their personal data masked, the reports read and never write. What isn't in its view doesn't exist for that user:
+  not in its queries, not in the metadata, not in what an AI agent discovers through MCP.
+- **Permissions on entities, properties and rows.** A [role](schema/Roles.md) says which entities it reads and which
+  it writes, which properties it sees and which it may change, and filters the rows by the
+  [context](data-gateway/Security.md#context) of who asks (its tenant, its country, its id): a filter no application
+  can forget.
+- **Masks and encryption.** A view reads a property through a mask (`maskEmail`, `maskLeft`…), or masks, hashes or
+  excludes all the [personal data](schema/Views.md#personal-data-pii) at once; a masked value is also what is filtered
+  and sorted, so a filter can't reveal it. A property can be stored [encrypted](schema/SchemaDefinition-Expressions.md),
+  with a key only the gateway knows, and be read decrypted only by the views that decrypt it.
+- **The credentials of the sources never leave the gateway.** The services and the agents hold a key or a token of the
+  gateway, or one of your identity provider ([JWT / OIDC](data-gateway/Security.md#jwt)), never the user and password
+  of a database. A key is revoked in the gateway, and no consumer can open a connection to a database nor run SQL on
+  it.
+- **No SQL from outside.** The gateway only accepts λORM queries: each one is checked against the role before it
+  runs, and its values travel as parameters, never inside the sentence.
+- **Limits per role.** Each role has its `maxRows`, so no consumer reads a whole table by mistake
+  ([Security](data-gateway/Security.md)).
+
+### Performance {#performance}
+
+A gateway adds a network hop: between a service and its database there is one HTTP call more. That hop is small and
+fixed, while what the gateway saves grows with the data:
+
+- **The fewest queries, in parallel.** A query with its relations is one sentence per level, never one per row (no
+  "N+1"): a page of 10 000 orders with their customer and their lines is three sentences, not 20 001. The reads of a
+  level, and those of different sources, run at the same time.
+- **Results as they are read.** A large read goes in streaming (NDJSON over REST, `query.stream` over WebSocket, the
+  streams of each client): the gateway sends the rows in batches as it reads them, and the consumer works on the first
+  ones while the rest arrive. On PostgreSQL it reads with a cursor of the database, with the memory of one batch.
+- **The gateway builds the JSON.** Joining the rows of each level, putting them under their parents (an order, its
+  lines, the product of each line, its customer) and writing the JSON is done by the gateway, straight from the rows
+  to the bytes of the answer. Each service receives the document it needs, ready to use, instead of building it in
+  its own process.
+- **In Rust.** The gateway and λORM are one binary in Rust, on an asynchronous runtime over all the cores and without
+  a garbage collector: a large read takes one thread while the small queries of other callers go on in others. A
+  query is compiled once and kept; the next executions only bind its values.
+- **One pool instead of one per service.** Ten services with pools of 10 are 100 connections to the database; the
+  gateway has its pool, sized once.
+- **It scales horizontally.** REST, WebSocket and stateless MCP need no session affinity: more replicas behind a load
+  balancer give more throughput ([Operations](data-gateway/Operations.md)).
+
+What was measured, how to measure it yourself and how to tune it: [Performance](Performance.md).
+
+### One place to operate {#operations}
+
+- **Several schemas per instance**, each at its own route (`/crm`, `/iot/v2`), with its own variables and
+  connections: two versions of a domain can be served side by side.
+- **Administration without a restart.** The schemas are edited from the [IDE](ide/index.md) or `dgw` (as YAML or
+  element by element), and the commands of λORM (`push`, `pull`, `import`, `migrate`…) run after a preview of what
+  they will do.
+- **Observability in one component.** Health probes for Kubernetes, metrics, logs and the trace of each query come
+  out of one place ([Operations](data-gateway/Operations.md)).
+- **Data changes for everyone.** A consumer subscribes to the writes of an entity or to the result of a query
+  ([Data changes](data-gateway/Changes.md)).
+
+See the [features](Features.md) for a complete list.
 
 ## One query language {#query-language}
 
@@ -60,26 +144,6 @@ The dialects of λORM, by kind (the `dialect:` of a source):
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with λORM inside.
 
 ![Data Gateway](data-gateway/images/architecture.svg)
-
-## Why the Data Gateway
-
-- **One model, any database.** Queries talk about `Orders` and `Customers`, not about tables, dialects or where each
-  entity is stored. The same domain on one SQLite in development and over three engines in production is a matter of
-  [stages](schema/SchemaExample-MultiplesStages.md), not of code.
-- **One query across several databases.** Orders in MongoDB, customers in PostgreSQL, products in MySQL: one query,
-  one result. λORM splits it per source and joins the results, with one query per relation, never one per row.
-- **One query language, every client.** The same text from Node.js, Java, Python, Go, C# and Rust, from `dgw`, from
-  HTTP and from MCP; the IDE and the typed clients complete it ([why it matters](queries/Query-Language.md#javascript-over-your-domain)).
-- **Every channel, one set of roles.** REST (with OpenAPI), WebSocket (JSON-RPC) and MCP serve the same schemas with
-  the same [roles of the views of λORM](data-gateway/Security.md#roles): an agent whose role only reads can query,
-  never write, by any transport.
-- **Several schemas per instance**, each at its own route (`/crm`, `/iot/v2`), with its own variables and connections.
-- **Administration without a restart.** The schemas are edited from the IDE or `dgw` (as YAML or element by element),
-  and the commands of λORM (`push`, `pull`, `import`, `migrate`…) run after a preview of what they will do.
-- **Fast, in Rust.** λORM and the gateway are written in Rust: a query compiled once, the work done by the database,
-  one query per relation, streams with the memory of one batch ([Performance](Performance.md)).
-
-See the [features](Features.md) for a complete list.
 
 ## Architecture
 
