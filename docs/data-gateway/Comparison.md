@@ -54,8 +54,8 @@ stmt = (
     .join(Order.customer)
     .where(Customer.country == country, Order.order_date >= since)
     .options(
-        selectinload(Order.customer),
-        selectinload(Order.details).selectinload(OrderDetail.product),
+        selectinload(Order.customer).load_only(Customer.name),
+        selectinload(Order.details).selectinload(OrderDetail.product).load_only(Product.name),
     )
     .order_by(Order.order_date.desc())
     .offset(0)
@@ -101,6 +101,10 @@ What the comparison shows:
 - **EF Core's LINQ is the closest** to λORM: lambdas, `Where`, `Include`, `OrderBy`. But LINQ is C#: the query is
   compiled with the application and runs only there. Prisma's query is an object of TypeScript, SQLAlchemy's one of
   Python.
+- **Only the fields asked for.** λORM, Prisma and SQLAlchemy (with `load_only`, which also loads the primary key)
+  read only the name of the customer and of the product. EF Core's `Include` always loads the whole entity: to choose
+  fields the query becomes a projection with `Select`, which lists every field of the order and of its lines, and
+  returns objects that are not tracked.
 - **A λORM query is a text**, short and readable, that means the same everywhere: the body of `POST /execute`, the
   argument of `dgw execute`, the `orm_execute` tool of MCP, a message over WebSocket, and `execute` in the
   [clients](../clients/index.md) of Node.js, Java, C#, Python, Go and Rust. An AI agent writes it as a person does.
