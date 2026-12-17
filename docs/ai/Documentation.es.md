@@ -13,12 +13,14 @@ Páginas cortas escritas para un agente, la puerta al resto; cada una enlaza las
 
 | Resource | Qué dice |
 | --- | --- |
+| `lambdaorm://guide/start` | **la entrada** (data-gateway 9.25.0): qué son λORM y la gateway, las primeras cinco llamadas, el lenguaje de consultas en un recuadro con SQL → λORM, dónde está todo lo demás, las reglas |
 | `lambdaorm://guide/expressions` | el lenguaje de consultas: expresiones lambda, no SQL; select, filter, include, agrupar, insert, update, delete |
 | `lambdaorm://guide/work` | cómo trabajar como el IDE: leer y evaluar el modelo, guardar en el workbench, cambiar el modelo, correr comandos con vista previa, proyectos |
 | `lambdaorm://guide/schema` | las secciones del `lambdaORM.yaml` y qué `model_patch` cambia cada una |
 | `lambdaorm://guide/scripts` | los scripts 3xpr: varias consultas y lógica en una llamada |
 
-Las instrucciones que recibe el agente al conectarse lo mandan a `guide/expressions` y `guide/work`.
+Las instrucciones que recibe el agente al conectarse lo mandan primero a `guide/start` (antes de la 9.25.0, a
+`guide/expressions` y `guide/work`). Un agente que no sabe nada de λORM ni de la gateway la lee y sabe adónde ir.
 
 ## Las páginas de la wiki
 
@@ -65,12 +67,28 @@ grilla o como tarjetas, filtrados por sus palabras: su URI, título, descripció
 contenido (Markdown o JSON); una plantilla (`lambdaorm://entities/{entity}`) pide antes sus parámetros. Es lo que lee el
 agente, como lo lee el agente.
 
+## El prompt `start` {#the-prompt-start}
+
+Desde data-gateway 9.25.0 el MCP de cada esquema tiene también un **prompt**, `start`: la tercera clase de cosa que ofrece
+MCP, además de tools y resources. Es un mensaje listo para el agente: la guía `start`, los nombres de las entidades del
+esquema (para que no los adivine) y, si se da, la tarea (argumento `task`). El agente no tiene que decidir leer nada:
+empieza con lo que necesita.
+
+En Claude Code un prompt es un comando con barra: `/mcp__<servidor>__start`, con la tarea después:
+
+```text
+/mcp__northwind__start cuántos clientes hay por país, los diez primeros
+```
+
+En el IDE, *Administración › AI › MCP › Prompts* los lista; se abre uno, se completan sus argumentos y **Obtener**
+muestra los mensajes como los recibe el agente.
+
 ## Decirle al agente por dónde empezar
 
 Una línea en el prompt, o en el `CLAUDE.md` del proyecto, le ahorra adivinar:
 
 ```markdown
-Trabaja el esquema `northwind` solo por su MCP. Empieza con gateway_whoami y lee lambdaorm://guide/work.
+Trabaja el esquema `northwind` solo por su MCP. Empieza con lambdaorm://guide/start y gateway_whoami.
 Las consultas son expresiones lambda de λORM, no SQL (lambdaorm://guide/expressions). Antes de cambiar el modelo,
 ejecuta model_review y cuéntame los hallazgos.
 ```

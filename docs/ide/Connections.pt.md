@@ -93,7 +93,8 @@ northwind  http://data-gateway:9090
 │  ├─ AI
 │  │  └─ MCP
 │  │     ├─ Tools             as tools do MCP da administração ou de um esquema; cada uma aberta, para executá-la
-│  │     └─ Resources         o que um MCP dá para ler (o domínio, uma entidade, a documentação); cada um aberto, com seu conteúdo
+│  │     ├─ Resources         o que um MCP dá para ler (o domínio, uma entidade, a documentação); cada um aberto, com seu conteúdo
+│  │     └─ Prompts           os prompts do MCP de um esquema (start); cada um aberto, com suas mensagens
 │  ├─ Endpoints                onde os clientes a alcançam: REST, SSE, WebSocket, MCP
 │  └─ Ferramentas              API REST · WebSocket · MCP
 └─ Esquemas
