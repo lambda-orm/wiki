@@ -60,6 +60,11 @@ que un agente puede contar con `docs_search` + `docs_read`.
 
 En un esquema grande, `schema_search` y `schema_describe` leen solo lo necesario ([Tools](Tools.md#schema)).
 
+En el IDE (1.28.0), *Administración › AI › MCP › Resources* lista todos los resources del MCP de un esquema, como
+grilla o como tarjetas, filtrados por sus palabras: su URI, título, descripción, grupo y tipo. Un clic abre uno con su
+contenido (Markdown o JSON); una plantilla (`lambdaorm://entities/{entity}`) pide antes sus parámetros. Es lo que lee el
+agente, como lo lee el agente.
+
 ## Decirle al agente por dónde empezar
 
 Una línea en el prompt, o en el `CLAUDE.md` del proyecto, le ahorra adivinar:
