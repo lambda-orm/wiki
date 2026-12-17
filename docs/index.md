@@ -302,15 +302,11 @@ Orders
   ])
 ```
 
-and `plan` shows what λORM will run, without running it (abridged):
+and its plan, in the [IDE](ide/Queries.md#plan), shows what λORM will run, without running it: each level of the query
+in the **domain**, the table or collection of its **mapping**, the sentence in the **dialect** of its source (an
+aggregation pipeline of MongoDB, the SQL of PostgreSQL or MySQL) and the **source** where it runs:
 
-```text
-Orders            MongoDB     Ordering   aggregate [{ $match: { CustomerID: … } }, { $project: … }]
-├─ Customers      PostgreSQL  Crm        SELECT c.CompanyName AS "name", … FROM Customers c WHERE c.CustomerID IN ($1)
-└─ Orders.details MongoDB     Ordering   aggregate [{ $unwind: … }, { $match: { OrderID: { $in: … } } }, …]
-   └─ Products    MySQL       Catalog    SELECT p.ProductName AS name, … FROM Products p WHERE p.ProductID IN (?)
-      └─ Categories MySQL     Catalog    SELECT c1.CategoryName AS name, … FROM Categories c1 WHERE c1.CategoryID IN (?)
-```
+![The plan of the query: domain, mapping, dialect and source of each level](data-gateway/images/plan-three-databases.svg)
 
 **One query per relation, never one per row:** each level reads the keys of the level above with an `IN`. The result
 is one JSON tree, as if everything were in one database. See [include](queries/Include.md) and the
