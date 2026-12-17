@@ -53,5 +53,5 @@ changelogs. Branch names follow Git Flow: `feature/<name>`, `bugfix/<name>`, `re
 
 ## Navigation
 
-The site navigation is defined in `mkdocs.yml` under `nav:` (tabs: Data Gateway, Data Gateway IDE, Clients, Queries, Schema, Usage).
+The site navigation is defined in `mkdocs.yml` under `nav:` (tabs: Data Gateway, Data Gateway IDE, AI agents, Clients, Queries, Schema, Usage).
 When adding a new doc page, register it there and add its title to the `nav_translations` of each language.

@@ -372,9 +372,10 @@ permissão `persist` é mudado:
 
 ## Por MCP {#over-mcp}
 
-O servidor MCP de cada esquema adiciona `admin_schema_get`, `admin_schema_validate` e `admin_stage_fetch` para
-usuários com `config.read`: um agente lê o esquema, verifica uma alteração e vê se os bancos estão de acordo.
-Escrever não é oferecido por MCP: um modelo faria isso sem a prévia nem a confirmação da UI.
+Um agente trabalha um esquema com as tools do seu MCP: lê e avalia o modelo, altera-o (`model_patch`), salva no
+workbench e roda os comandos com prévia (`command_preview`, `command_run`), com as permissões do seu papel; as tools
+que escrevem só com `mcp.workWrites: true`. Management tem seu próprio MCP, `POST /admin/mcp`, com as tools `admin_*`
+(as que escrevem com `mcp.adminWrites: true`). Veja [Agentes de IA](../ai/Tools.md).
 
 ## A API {#the-api}
 

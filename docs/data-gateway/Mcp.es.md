@@ -1,5 +1,8 @@
 # MCP {#mcp}
 
+!!! tip "Agentes de IA"
+    Cómo conectar un agente, todas las tools, los roles y usuarios de los agentes y las sesiones: [Agentes de IA](../ai/index.md).
+
 El gateway es un servidor [Model Context Protocol](https://modelcontextprotocol.io), de modo que los agentes de IA (Claude Code y cualquier
 cliente MCP) pueden explorar el dominio y consultar los datos con el lenguaje de λORM. Hay **un servidor MCP por esquema**
 (`/iot/v1/mcp`): sus herramientas describen el dominio de ese esquema, y cada versión se registra como un servidor distinto en el
@@ -48,7 +51,7 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | solo lectura |
 | `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | solo lectura |
 
-Las tools `admin_*` existen solo cuando el transporte `management` está expuesto ([Administración](Admin.md#over-mcp)); escribir no se ofrece por MCP.
+Las tools `admin_*` son las del MCP de `management` ([Tools](../ai/Tools.md#management)), y las tools de trabajo de un esquema (el workbench, el modelo, los proyectos, los comandos) están en [Tools](../ai/Tools.md).
 
 - **`tools/list` muestra a cada usuario solo las herramientas que puede usar.** Sin `script`, `orm_execute_script` no
   aparece; cuando su rol no escribe nada, `orm_execute` se describe como "read-only queries with this credential".

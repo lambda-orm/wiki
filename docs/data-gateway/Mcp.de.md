@@ -1,5 +1,8 @@
 # MCP {#mcp}
 
+!!! tip "KI-Agenten"
+    Wie man einen Agenten verbindet, alle Tools, die Rollen und Benutzer der Agenten und die Sitzungen: [KI-Agenten](../ai/index.md).
+
 Das Gateway ist ein [Model Context Protocol](https://modelcontextprotocol.io)-Server, sodass KI-Agenten (Claude Code und
 jeder MCP-Client) die Domäne erkunden und die Daten mit der Sprache von λORM abfragen können. Es gibt **einen MCP-Server
 pro Schema** (`/iot/v1/mcp`): Seine Tools beschreiben die Domäne dieses Schemas, und jede Version wird im Client als
@@ -49,7 +52,7 @@ was es abfragen kann.
 | `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | nur lesend |
 | `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | nur lesend |
 
-Die Tools `admin_*` gibt es nur, wenn der Transport `management` bereitgestellt wird ([Administration](Admin.md#over-mcp)); Schreiben wird über MCP nicht angeboten.
+Die Tools `admin_*` sind die des MCP von `management` ([Tools](../ai/Tools.md#management)); die Arbeits-Tools eines Schemas (Workbench, Modell, Projekte, Befehle) stehen unter [Tools](../ai/Tools.md).
 
 - **`tools/list` zeigt einem Benutzer nur die Tools, die er verwenden darf.** Ohne `script` erscheint
   `orm_execute_script` nicht; wenn seine Rolle nichts schreibt, wird `orm_execute` als „read-only queries with this credential“ beschrieben.

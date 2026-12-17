@@ -384,9 +384,10 @@ Verbindung ohne Geheimnisse. Mit der Berechtigung `persist` wird er geändert:
 
 ## Über MCP {#over-mcp}
 
-Der MCP-Server jedes Schemas ergänzt `admin_schema_get`, `admin_schema_validate` und `admin_stage_fetch` für
-Benutzer mit `config.read`: ein Agent liest das Schema, prüft eine Änderung und sieht, ob die Datenbanken zum
-Modell passen. Schreiben wird über MCP nicht angeboten: ein Modell täte es ohne die Vorschau und die Bestätigung der UI.
+Ein Agent arbeitet an einem Schema mit den Tools seines MCP: er liest und bewertet das Modell, ändert es
+(`model_patch`), speichert in der Workbench und führt die Befehle mit Vorschau aus (`command_preview`, `command_run`),
+mit den Rechten seiner Rolle; die schreibenden Tools nur mit `mcp.workWrites: true`. Management hat ein eigenes MCP,
+`POST /admin/mcp`, mit den Tools `admin_*` (schreibend mit `mcp.adminWrites: true`). Siehe [KI-Agenten](../ai/Tools.md).
 
 ## Die API {#the-api}
 
