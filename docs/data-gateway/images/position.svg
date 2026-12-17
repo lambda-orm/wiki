@@ -54,7 +54,7 @@
   <!-- consumers: services -->
   <rect class="svc" x="20" y="62" width="230" height="52" rx="8"/>
   <text class="t" x="36" y="84" font-size="14" font-weight="700">Orders service</text>
-  <text class="s" x="36" y="103" font-size="12">Java · REST</text>
+  <text class="s" x="36" y="103" font-size="12">Java · REST / JPA</text>
   <rect class="svc" x="20" y="128" width="230" height="52" rx="8"/>
   <text class="t" x="36" y="150" font-size="14" font-weight="700">Billing service</text>
   <text class="s" x="36" y="169" font-size="12">Go · REST</text>
