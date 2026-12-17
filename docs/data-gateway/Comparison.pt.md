@@ -111,6 +111,11 @@ O que a comparação mostra:
   uma pessoa. GraphQL também é um texto, e qualquer linguagem o envia: essa é a força do Hasura e do GraphQL em geral.
   O λORM acrescenta expressões sobre o domínio (aritmética, funções, `groupBy`, `having`, campos calculados em `map`)
   e as escritas (`insert`, `update`, `delete`, `bulkInsert`, `upsert`) na mesma linguagem.
+- **Com a ajuda do editor.** No Node.js uma consulta pode ser escrita como uma lambda de JavaScript
+  (`gateway.execute(() => Orders.filter(…))`), tipada pelo modelo que o `dgw build` gera: o IntelliSense completa as
+  entidades, suas propriedades e relações e as funções do λORM, e um nome errado é um erro de compilação
+  ([em TypeScript e JavaScript](../queries/Query-Language.md#transparent-in-typescript-and-javascript)). O [editor de consultas do IDE](../ide/Queries.md) faz o mesmo enquanto você digita, a partir
+  do esquema, e marca os erros.
 - **Os valores viajam à parte**, como variáveis: o λORM sempre os envia como parâmetros da sentença, nunca dentro dela.
 
 A linguagem completa está em [Consultas](../queries/Query-Language.md).

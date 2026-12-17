@@ -111,6 +111,11 @@ Was der Vergleich zeigt:
   GraphQL ist auch ein Text, und jede Sprache sendet ihn: das ist die Stärke von Hasura und von GraphQL allgemein.
   λORM fügt Ausdrücke über der Domäne hinzu (Arithmetik, Funktionen, `groupBy`, `having`, berechnete Felder in `map`)
   und die Schreibvorgänge (`insert`, `update`, `delete`, `bulkInsert`, `upsert`), in derselben Sprache.
+- **Mit Hilfe des Editors.** In Node.js lässt sich eine Abfrage als JavaScript-Lambda schreiben
+  (`gateway.execute(() => Orders.filter(…))`), typisiert durch das Modell, das `dgw build` erzeugt: IntelliSense
+  ergänzt die Entitäten, ihre Eigenschaften und Beziehungen und die Funktionen von λORM, und ein falscher Name ist ein
+  Kompilierfehler ([in TypeScript und JavaScript](../queries/Query-Language.md#transparent-in-typescript-and-javascript)). Der [Abfrage-Editor der IDE](../ide/Queries.md) tut dasselbe beim
+  Tippen, aus dem Schema, und markiert die Fehler.
 - **Die Werte reisen getrennt**, als Variablen: λORM sendet sie immer als Parameter der Anweisung, nie in ihr.
 
 Die ganze Sprache steht unter [Abfragen](../queries/Query-Language.md).
