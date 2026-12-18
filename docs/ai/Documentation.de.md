@@ -85,6 +85,27 @@ In Claude Code ist ein Prompt ein Slash-Befehl: `/mcp__<server>__start`, mit der
 In der IDE listet *Administration › AI › MCP › Prompts* sie auf; einen öffnen, seine Argumente ausfüllen, und **Get**
 zeigt die Nachrichten so, wie der Agent sie bekommt.
 
+## Prompts für Aufgaben {#prompts-for-a-task}
+
+Seit data-gateway 9.32.0 gibt es außerdem einen Prompt für jede Arbeit, die sich wiederholt. Sie gelten für jedes
+Schema: sie sagen, wie die Arbeit mit den Tools gemacht wird, und der Agent findet die Namen.
+
+| Prompt | Argumente | Was er verlangt | Was er ändert |
+| --- | --- | --- | --- |
+| `ask` | `question` | die Antwort auf eine Frage in einfachen Worten, mit der Abfrage, die sie liefert | nichts |
+| `explore-entity` | `entity` | eine Entität erklärt: ihre Felder, Beziehungen, Regeln und Daten | nichts |
+| `from-sql` | `sql` | die λORM-Abfrage zu einer SQL-Anweisung, verglichen mit dem SQL, das λORM ausführen würde | nichts |
+| `model-change` | `change` | der Entwurf einer Änderung des Modells: was sie berührt, die Datenbanken und die Daten | nichts ohne dein OK |
+| `case-queries` | `folder` (optional) | eine Abfrage für jeden Ordner der Workbench mit einem Diagramm und ohne Abfrage | die Workbench |
+| `mock-stage` | `name`, `dialect` und `rows` (optional) | eine Stage mit einer einzigen Datenbank und Beispielzeilen in jeder Entität | das Modell und die neue Datenbank, mit deinem OK |
+
+Ein Agent sieht nur die Prompts, deren Tools er hat: einer, der nicht in die Workbench schreibt, hat kein
+`case-queries`.
+
+```text
+/mcp__northwind__explore-entity Orders
+```
+
 ## Dem Agenten sagen, wo er anfangen soll
 
 Eine Zeile im Prompt oder in der `CLAUDE.md` des Projekts erspart ihm das Raten:

@@ -84,6 +84,26 @@ No Claude Code um prompt é um comando com barra: `/mcp__<servidor>__start`, com
 No IDE, *Administração › AI › MCP › Prompts* os lista; abre-se um, preenchem-se seus argumentos e **Get** mostra as
 mensagens como o agente as recebe.
 
+## Prompts para tarefas {#prompts-for-a-task}
+
+Desde a data-gateway 9.32.0 há também um prompt para cada trabalho que se repete. Servem para qualquer esquema: dizem
+como fazer o trabalho com as tools, e o agente encontra os nomes.
+
+| Prompt | Argumentos | O que pede | O que muda |
+| --- | --- | --- | --- |
+| `ask` | `question` | a resposta a uma pergunta em palavras comuns, com a consulta que a dá | nada |
+| `explore-entity` | `entity` | uma entidade explicada: seus campos, relações, regras e dados | nada |
+| `from-sql` | `sql` | a consulta λORM de uma instrução SQL, comparada com o SQL que o λORM executaria | nada |
+| `model-change` | `change` | o desenho de uma mudança do modelo: o que toca, os bancos e os dados | nada sem o seu OK |
+| `case-queries` | `folder` (opcional) | uma consulta para cada pasta do workbench que tem um diagrama e nenhuma consulta | o workbench |
+| `mock-stage` | `name`, `dialect` e `rows` (opcionais) | um stage com um único banco e linhas de exemplo em todas as entidades | o modelo e o banco novo, com o seu OK |
+
+Um agente só vê os prompts cujas tools ele tem: um que não escreve no workbench não tem `case-queries`.
+
+```text
+/mcp__northwind__explore-entity Orders
+```
+
 ## Dizer ao agente por onde começar
 
 Uma linha no prompt, ou no `CLAUDE.md` do projeto, poupa-lhe adivinhar:
