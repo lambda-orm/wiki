@@ -86,7 +86,7 @@ Por WebSocket o token é pedido uma vez, ao abrir o socket.
 | `WithTimeout(d)` | 30 s (`gateway.DefaultTimeout`), ou `?timeout=<ms>` | quanto cada operação pode durar antes de falhar com o código `timeout`; o `ctx` da chamada pode terminá-la antes |
 | `WithStage(stage)` | `?stage=` da URL | o stage de cada consulta, a menos que suas opções digam outro |
 | `WithHeader(name, value)` | | qualquer outro cabeçalho, em cada requisição (e no handshake de um WebSocket) |
-| `WithTraceparent(f)` | | o contexto W3C do trace de cada requisição ([abaixo](#traceparent)) |
+| `WithTraceparent(f)` | o span do OpenTelemetry no `ctx` | o contexto W3C do trace de cada requisição ([abaixo](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: uma lista cortada em `mcp.maxRows` dá suas linhas cortadas (`{ rows, truncated, … }`) em vez do erro `truncated` |
 
 ### Stage, view e contexto {#stage-view-context}
@@ -111,19 +111,9 @@ recebem. Todas as opções de uma consulta: [Consultas](Queries.md#options).
 `WithTraceparent(func(ctx context.Context) string)` dá o `traceparent` W3C de cada requisição, lido do `ctx` da
 operação; o gateway (≥ 9.6) continua o trace, e seu log e seu `traceresponse` levam seu id. Por HTTP (REST, MCP) vai no
 cabeçalho `traceparent`; por um WebSocket, no `params._meta.traceparent` de cada mensagem. `""` é nenhum, e um trace
-nunca faz uma requisição falhar. Com OpenTelemetry:
-
-```go
-import "go.opentelemetry.io/otel/trace"
-
-gw, err := gateway.Connect(ctx, url, gateway.WithTraceparent(func(ctx context.Context) string {
-	c := trace.SpanContextFromContext(ctx)
-	if !c.IsValid() {
-		return ""
-	}
-	return "00-" + c.TraceID().String() + "-" + c.SpanID().String() + "-" + c.TraceFlags().String()
-}))
-```
+nunca faz uma requisição falhar. **Com OpenTelemetry nada é escrito**: sem `WithTraceparent`, o cliente envia o span do
+OpenTelemetry no `ctx` de cada operação (`gateway.ActiveTraceparent(ctx)`), assim os spans do gateway ficam sob os da
+aplicação: passe o `ctx` do span.
 
 ## O endereço de management {#management}
 

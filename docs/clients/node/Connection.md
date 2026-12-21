@@ -125,7 +125,7 @@ const gateway = await connect()   // DATA_GATEWAY_URL and DATA_GATEWAY_API_KEY
 | `timeout` | `?timeout=`, or 30000 | the milliseconds an operation can take before it fails with the code `timeout` |
 | `stage` | `?stage=` | the stage of every query, unless the options of the query say another one |
 | `onTruncated` | `'error'` | MCP: a list cut at `mcp.maxRows` is the error `truncated`; `'return'` gives the cut result, `{ rows, truncated, … }` |
-| `traceparent` | | a function that gives the W3C context of the trace of each request ([the trace](#trace)) |
+| `traceparent` | the active span of OpenTelemetry | a function that gives the W3C context of the trace of each request ([the trace](#trace)) |
 
 The **stage** and the **view** (the role of the user) of each query go in its options too
 ([Queries](Queries.md#options)); a stage in `connect` is the default of every query, of a script, of a transaction and of
@@ -141,17 +141,10 @@ Context) goes in the header `traceparent` over HTTP (REST, MCP, the handshake of
 `params._meta.traceparent` of each message over a WebSocket. The gateway (≥ 9.6) continues the trace, and its log
 carries its trace id. When the function gives nothing, or throws, nothing is sent: a trace never fails a request.
 
-```ts
-import { trace, context } from '@opentelemetry/api'
-
-const gateway = await connect('http://localhost:8080/', {
-	apiKey: process.env.GATEWAY_KEY,
-	traceparent: () => {
-		const c = trace.getSpan(context.active())?.spanContext()
-		return c && trace.isSpanContextValid(c) ? `00-${c.traceId}-${c.spanId}-${c.traceFlags.toString(16).padStart(2, '0')}` : undefined
-	}
-})
-```
+**With OpenTelemetry nothing is written**: without `traceparent`, the client sends the one of the active span when
+`@opentelemetry/api` is installed (an optional peer dependency, the one of the application's SDK), so the spans of the
+gateway are under the application's. `activeTraceparent()` gives it; a function that gives nothing (`() => undefined`)
+sends none.
 
 ## The management address {#management}
 

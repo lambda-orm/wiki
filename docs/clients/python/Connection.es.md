@@ -93,7 +93,7 @@ gw = connect("https://gateway.example.com/northwind", token_fn=lambda: tokens.ac
 | `timeout=` | 30 s (`DEFAULT_TIMEOUT`), o `?timeout=<ms>` | los segundos que puede tardar cada operación: pasados, el código `TIMEOUT` |
 | `stage=` | `?stage=` de la URL | el stage de toda consulta, salvo que sus opciones digan otro |
 | `headers=` | | cualquier otro header de cada petición (y del handshake de un WebSocket) |
-| `traceparent=` | | una función que da el contexto W3C de la traza de cada petición; `""` para ninguno |
+| `traceparent=` | el span activo de OpenTelemetry | una función que da el contexto W3C de la traza de cada petición; `""` para ninguno |
 | `truncated_rows=True` | `False` | MCP: una lista cortada en `mcp.maxRows` da sus filas cortadas (`{ rows, truncated, … }`) en vez del error `TRUNCATED` |
 
 La **view** (el rol que ven las consultas) y el **contexto** van con cada consulta, en sus opciones
@@ -105,17 +105,10 @@ La **view** (el rol que ven las consultas) y el **contexto** van con cada consul
 El gateway (≥ 9.6) continúa la traza de quien llama: su log y su `traceresponse` llevan el mismo id de traza. El
 cliente pide `traceparent()` en cada petición y lo envía en el header `traceparent` sobre HTTP (REST y MCP, y el
 handshake de un WebSocket), y en `params._meta.traceparent` de cada mensaje sobre un WebSocket. Una traza nunca hace
-fallar una petición. Con OpenTelemetry:
-
-```python
-from opentelemetry import trace
-
-def traceparent() -> str:
-    c = trace.get_current_span().get_span_context()
-    return f"00-{c.trace_id:032x}-{c.span_id:016x}-{c.trace_flags:02x}" if c.is_valid else ""
-
-gw = connect("http://localhost:8080/northwind", traceparent=traceparent)
-```
+fallar una petición. **Con OpenTelemetry no se escribe nada**: sin `traceparent`, el cliente envía el del span activo
+cuando `opentelemetry-api` está instalado (`pip install "lambdaorm-data-gateway-client[opentelemetry]"`, o ya en la
+aplicación), así los spans del gateway quedan bajo los de la aplicación. `active_traceparent()` lo da; una función que
+da `""` no envía ninguno.
 
 ## La raíz del gateway {#root}
 

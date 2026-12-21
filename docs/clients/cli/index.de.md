@@ -153,6 +153,7 @@ Jeder Befehl nimmt sie:
 | `--timeout` | | wie lange eine Operation dauern darf (Standard `30s`; `2m`, `500ms`…) |
 | `--header`, `-H` | | ein weiterer Header der Anfragen, `"Name: value"` (wiederholbar) |
 | `--truncated` | | MCP: die Zeilen einer Liste, abgeschnitten bei `mcp.maxRows`, statt zu scheitern |
+| | `TRACEPARENT` | der W3C-Kontext des Traces dessen, der dgw ausführt (eine Pipeline, ein Skript: der Carrier von OpenTelemetry in der Umgebung), mit jeder Anfrage gesendet, damit das Gateway ihn fortsetzt |
 | `--compact` | | JSON in einer Zeile |
 | `--help`, `-h`; `--version` | | die Hilfe eines Befehls, mit seinen Flags und Beispielen; die Version von dgw |
 

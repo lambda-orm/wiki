@@ -127,7 +127,7 @@ const gateway = await connect()   // DATA_GATEWAY_URL und DATA_GATEWAY_API_KEY
 | `timeout` | `?timeout=` oder 30000 | die Millisekunden, die eine Operation dauern darf, bevor sie mit dem Code `timeout` fehlschlägt |
 | `stage` | `?stage=` | die Stage jeder Abfrage, sofern deren Optionen keine andere nennen |
 | `onTruncated` | `'error'` | MCP: eine bei `mcp.maxRows` abgeschnittene Liste ist der Fehler `truncated`; `'return'` gibt das abgeschnittene Ergebnis, `{ rows, truncated, … }` |
-| `traceparent` | | eine Funktion, die den W3C-Kontext des Traces jeder Anfrage gibt ([der Trace](#trace)) |
+| `traceparent` | der aktive Span von OpenTelemetry | eine Funktion, die den W3C-Kontext des Traces jeder Anfrage gibt ([der Trace](#trace)) |
 
 Die **Stage** und die **View** (die Rolle des Benutzers) jeder Abfrage stehen auch in ihren Optionen
 ([Abfragen](Queries.md#options)); eine Stage in `connect` ist der Standard jeder Abfrage, eines Skripts, einer
@@ -143,17 +143,10 @@ Context) geht über HTTP (REST, MCP, der Handshake eines WebSockets) im Header `
 `params._meta.traceparent` jeder Nachricht. Das Gateway (≥ 9.6) setzt den Trace fort, und sein Log trägt dessen Trace
 ID. Gibt die Funktion nichts oder wirft sie, wird nichts gesendet: Ein Trace lässt nie eine Anfrage fehlschlagen.
 
-```ts
-import { trace, context } from '@opentelemetry/api'
-
-const gateway = await connect('http://localhost:8080/', {
-	apiKey: process.env.GATEWAY_KEY,
-	traceparent: () => {
-		const c = trace.getSpan(context.active())?.spanContext()
-		return c && trace.isSpanContextValid(c) ? `00-${c.traceId}-${c.spanId}-${c.traceFlags.toString(16).padStart(2, '0')}` : undefined
-	}
-})
-```
+**Mit OpenTelemetry wird nichts geschrieben**: Ohne `traceparent` sendet der Client den des aktiven Spans, wenn
+`@opentelemetry/api` installiert ist (eine optionale Peer-Dependency, die des SDK der Anwendung), sodass die Spans des
+Gateways unter denen der Anwendung liegen. `activeTraceparent()` liefert ihn; eine Funktion, die nichts gibt
+(`() => undefined`), sendet keinen.
 
 ## Die Adresse von management {#management}
 

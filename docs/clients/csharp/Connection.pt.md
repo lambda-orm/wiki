@@ -95,7 +95,7 @@ var options = new GatewayOptions
 | `Timeout` | 30 s, ou `?timeout=<ms>` | quanto cada operação pode demorar: passado, `ErrorCode.Timeout` |
 | `Stage` | `?stage=` da URL | o stage de toda consulta, a não ser que suas opções digam outro |
 | `Headers` | | qualquer outro cabeçalho de cada requisição (e do handshake de um WebSocket) |
-| `Traceparent` | | um `Func<string?>`: o contexto W3C do trace de cada requisição |
+| `Traceparent` | `Activity.Current` | um `Func<string?>`: o contexto W3C do trace de cada requisição |
 | `TruncatedRows` | `false` | MCP: uma lista cortada em `mcp.maxRows` dá suas linhas cortadas em vez do erro `Truncated` |
 | `HttpClient` | um da conexão | o `HttpClient` de REST e de MCP sobre HTTP |
 
@@ -111,17 +111,9 @@ A **view** (o papel que as consultas veem) e o **contexto** vão com cada consul
 O gateway (≥ 9.6) continua o trace de quem chama: seu log e seu `traceresponse` levam o mesmo id de trace. O cliente
 consulta `Traceparent` a cada requisição e o envia no cabeçalho `traceparent` sobre HTTP (REST e MCP, e o handshake
 de um WebSocket), e em `params._meta.traceparent` de cada mensagem sobre um WebSocket. Null, vazio ou uma exceção não
-enviam nada: um trace nunca faz uma requisição falhar. Com `System.Diagnostics.Activity` (o OpenTelemetry .NET também
-está sobre ele) não é preciso nenhuma dependência:
-
-```csharp
-using System.Diagnostics;
-
-var options = new GatewayOptions
-{
-    Traceparent = () => Activity.Current is { IdFormat: ActivityIdFormat.W3C } a ? a.Id : null,
-};
-```
+enviam nada: um trace nunca faz uma requisição falhar. **Com OpenTelemetry nada é escrito**: sem `Traceparent`, o
+cliente envia o id de `Activity.Current` (`GatewayOptions.ActiveTraceparent()`), onde o OpenTelemetry .NET guarda seu
+span, sem nenhuma dependência; `Traceparent = () => null` não envia nenhum.
 
 ### Seu próprio HttpClient {#httpclient}
 

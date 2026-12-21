@@ -96,7 +96,7 @@ var options = new GatewayOptions
 | `Timeout` | 30 s, oder `?timeout=<ms>` | wie lange jede Operation dauern darf: danach `ErrorCode.Timeout` |
 | `Stage` | `?stage=` der URL | der Stage jeder Abfrage, außer ihre Optionen nennen einen anderen |
 | `Headers` | | jeder weitere Header jeder Anfrage (und des Handshakes eines WebSockets) |
-| `Traceparent` | | ein `Func<string?>`: der W3C-Kontext des Traces jeder Anfrage |
+| `Traceparent` | `Activity.Current` | ein `Func<string?>`: der W3C-Kontext des Traces jeder Anfrage |
 | `TruncatedRows` | `false` | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste gibt ihre Zeilen statt des Fehlers `Truncated` |
 | `HttpClient` | einer der Verbindung | der `HttpClient` von REST und MCP über HTTP |
 
@@ -112,17 +112,10 @@ Die **View** (die Rolle, die die Abfragen sehen) und der **Kontext** gehen mit j
 Das Gateway (≥ 9.6) setzt den Trace des Aufrufers fort: Sein Log und sein `traceresponse` tragen dieselbe Trace-ID.
 Der Client fragt `Traceparent` bei jeder Anfrage ab und sendet ihn über HTTP im Header `traceparent` (REST und MCP,
 und der Handshake eines WebSockets) und über einen WebSocket in `params._meta.traceparent` jeder Nachricht. Null, leer
-oder eine Ausnahme senden nichts: Ein Trace lässt nie eine Anfrage scheitern. Mit `System.Diagnostics.Activity`
-(OpenTelemetry .NET baut darauf auf) braucht es keine Abhängigkeit:
-
-```csharp
-using System.Diagnostics;
-
-var options = new GatewayOptions
-{
-    Traceparent = () => Activity.Current is { IdFormat: ActivityIdFormat.W3C } a ? a.Id : null,
-};
-```
+oder eine Ausnahme senden nichts: Ein Trace lässt nie eine Anfrage scheitern. **Mit OpenTelemetry wird nichts
+geschrieben**: Ohne `Traceparent` sendet der Client die ID von `Activity.Current`
+(`GatewayOptions.ActiveTraceparent()`), wo OpenTelemetry .NET seinen Span hält, ohne jede Abhängigkeit;
+`Traceparent = () => null` sendet keinen.
 
 ### Ein eigener HttpClient {#httpclient}
 

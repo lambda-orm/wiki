@@ -125,7 +125,7 @@ const gateway = await connect()   // DATA_GATEWAY_URL y DATA_GATEWAY_API_KEY
 | `timeout` | `?timeout=`, o 30000 | los milisegundos que puede tardar una operación antes de fallar con el código `timeout` |
 | `stage` | `?stage=` | el stage de cada consulta, salvo que las opciones de la consulta digan otro |
 | `onTruncated` | `'error'` | MCP: una lista cortada en `mcp.maxRows` es el error `truncated`; `'return'` da el resultado cortado, `{ rows, truncated, … }` |
-| `traceparent` | | una función que da el contexto W3C de la traza de cada petición ([la traza](#trace)) |
+| `traceparent` | el span activo de OpenTelemetry | una función que da el contexto W3C de la traza de cada petición ([la traza](#trace)) |
 
 El **stage** y la **view** (el rol del usuario) de cada consulta van también en sus opciones
 ([Consultas](Queries.md#options)); un stage en `connect` es el valor por defecto de cada consulta, de un script, de una
@@ -141,17 +141,10 @@ Context) va en la cabecera `traceparent` sobre HTTP (REST, MCP, el handshake de 
 `params._meta.traceparent` de cada mensaje sobre un WebSocket. El gateway (≥ 9.6) continúa la traza, y su log lleva su
 trace id. Cuando la función no da nada, o lanza un error, no se envía nada: una traza nunca hace fallar una petición.
 
-```ts
-import { trace, context } from '@opentelemetry/api'
-
-const gateway = await connect('http://localhost:8080/', {
-	apiKey: process.env.GATEWAY_KEY,
-	traceparent: () => {
-		const c = trace.getSpan(context.active())?.spanContext()
-		return c && trace.isSpanContextValid(c) ? `00-${c.traceId}-${c.spanId}-${c.traceFlags.toString(16).padStart(2, '0')}` : undefined
-	}
-})
-```
+**Con OpenTelemetry no se escribe nada**: sin `traceparent`, el cliente envía el del span activo cuando
+`@opentelemetry/api` está instalado (una peer dependency opcional, la del SDK de la aplicación), así los spans del
+gateway quedan bajo los de la aplicación. `activeTraceparent()` lo da; una función que no da nada (`() => undefined`) no
+envía ninguno.
 
 ## La dirección de management {#management}
 

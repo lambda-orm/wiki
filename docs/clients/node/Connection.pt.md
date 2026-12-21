@@ -124,7 +124,7 @@ const gateway = await connect()   // DATA_GATEWAY_URL e DATA_GATEWAY_API_KEY
 | `timeout` | `?timeout=`, ou 30000 | os milissegundos que uma operação pode levar antes de falhar com o código `timeout` |
 | `stage` | `?stage=` | o stage de cada consulta, a menos que as opções da consulta digam outro |
 | `onTruncated` | `'error'` | MCP: uma lista cortada em `mcp.maxRows` é o erro `truncated`; `'return'` dá o resultado cortado, `{ rows, truncated, … }` |
-| `traceparent` | | uma função que dá o contexto W3C do trace de cada requisição ([o trace](#trace)) |
+| `traceparent` | o span ativo do OpenTelemetry | uma função que dá o contexto W3C do trace de cada requisição ([o trace](#trace)) |
 
 O **stage** e a **view** (o papel do usuário) de cada consulta também vão nas suas opções
 ([Consultas](Queries.md#options)); um stage em `connect` é o padrão de cada consulta, de um script, de uma transação e
@@ -140,17 +140,9 @@ Context) vai no cabeçalho `traceparent` sobre HTTP (REST, MCP, o handshake de u
 `params._meta.traceparent` de cada mensagem sobre um WebSocket. O gateway (≥ 9.6) continua o trace, e seu log leva o
 trace id. Quando a função não dá nada, ou lança um erro, nada é enviado: um trace nunca faz uma requisição falhar.
 
-```ts
-import { trace, context } from '@opentelemetry/api'
-
-const gateway = await connect('http://localhost:8080/', {
-	apiKey: process.env.GATEWAY_KEY,
-	traceparent: () => {
-		const c = trace.getSpan(context.active())?.spanContext()
-		return c && trace.isSpanContextValid(c) ? `00-${c.traceId}-${c.spanId}-${c.traceFlags.toString(16).padStart(2, '0')}` : undefined
-	}
-})
-```
+**Com OpenTelemetry nada é escrito**: sem `traceparent`, o cliente envia o do span ativo quando `@opentelemetry/api`
+está instalado (uma peer dependency opcional, a do SDK da aplicação), assim os spans do gateway ficam sob os da
+aplicação. `activeTraceparent()` o dá; uma função que não dá nada (`() => undefined`) não envia nenhum.
 
 ## O endereço de management {#management}
 

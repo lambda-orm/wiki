@@ -111,7 +111,7 @@ GatewayOptions.builder().basic("ana", System.getenv("ANA_PASSWORD")).build()
 | `.timeout(duration)` | `?timeout=` da URL, senão 30 s (`GatewayOptions.DEFAULT_TIMEOUT`) | quanto cada operação pode demorar antes de falhar com `TIMEOUT` |
 | `.stage(stage)` | `?stage=` da URL, senão o que o gateway escolhe | o stage de cada consulta, a menos que suas opções digam outro |
 | `.truncatedRows()` | desligado | MCP: uma lista cortada no `mcp.maxRows` do gateway dá suas linhas (`{ rows, truncated, … }`) em vez do erro `TRUNCATED`. Desligado por padrão: um programa nunca recebe dados incompletos sem saber |
-| `.traceparent(supplier)` | nenhum | o contexto do trace de cada requisição ([abaixo](#trace)) |
+| `.traceparent(supplier)` | o span atual do OpenTelemetry | o contexto do trace de cada requisição ([abaixo](#trace)) |
 | `.httpClient(client)` | um da conexão, HTTP/1.1 | o `java.net.http.HttpClient` do REST, do MCP e dos WebSockets: um proxy, um `SSLContext`, um executor próprio |
 | `.build()` | | as opções |
 
@@ -139,17 +139,10 @@ lista as views que ela pode usar ([Consultas](Queries.md#gateway)).
 `traceparent(supplier)` envia o contexto W3C do trace com cada requisição: por HTTP no cabeçalho `traceparent` (e no
 handshake de um WebSocket), por um WebSocket no `params._meta.traceparent` de cada mensagem. O gateway (≥ 9.6) o
 continua: seu log e seu `traceresponse` levam o id do trace. O supplier é chamado na thread que chama; null ou vazio
-não envia nada, e um supplier que falha nunca faz a requisição falhar. Com OpenTelemetry:
-
-```java
-GatewayOptions.builder()
-	.apiKey(key)
-	.traceparent(() -> {
-		SpanContext c = Span.current().getSpanContext();
-		return c.isValid() ? "00-" + c.getTraceId() + "-" + c.getSpanId() + "-" + c.getTraceFlags().asHex() : null;
-	})
-	.build();
-```
+não envia nada, e um supplier que falha nunca faz a requisição falhar. **Com OpenTelemetry nada é escrito**: sem
+`traceparent(…)`, o cliente envia o de `Span.current()` quando `opentelemetry-api` está no class path (uma dependência
+opcional, a da aplicação), assim os spans do gateway ficam sob os da aplicação. `GatewayOptions.activeTraceparent()` o
+dá.
 
 ## Threads e ciclo de vida {#lifecycle}
 
