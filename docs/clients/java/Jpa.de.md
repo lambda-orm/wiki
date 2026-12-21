@@ -327,7 +327,7 @@ Das TCK von Jakarta Persistence 3.2.1 (Java SE, `RESOURCE_LOCAL`) auf dem Provid
 Entity Graphs, Callbacks, abgeleitete IDs, Enums, Vererbung, die Metamodel-API, Relationen, `se.entityManager` und
 `resource_local` bestehen vollständig. Die meisten Fehlschläge sind die Schemagenerierung aus SQL-Skripten des Clients
 (die das Gateway nicht ausführt), der Second-Level-Cache und einige Fälle von Criteria und JPQL. Der Stand je Bereich:
-[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/develop/packages/client-java/jpa/tck/TCK_STATUS.md).
+[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-java/jpa/tck/TCK_STATUS.md).
 
 ## Labs {#labs}
 

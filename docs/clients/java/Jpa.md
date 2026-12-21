@@ -321,7 +321,7 @@ The TCK of Jakarta Persistence 3.2.1 (Java SE, `RESOURCE_LOCAL`) on the provider
 the entity graphs, callbacks, derived ids, enums, inheritance, the metamodel API, relationships, `se.entityManager` and
 `resource_local` pass. Most of the failures are the schema generation from SQL scripts of the client (which the
 gateway doesn't run), the second-level cache, and some cases of Criteria and JPQL. The status by area:
-[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/develop/packages/client-java/jpa/tck/TCK_STATUS.md).
+[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-java/jpa/tck/TCK_STATUS.md).
 
 ## Labs {#labs}
 
