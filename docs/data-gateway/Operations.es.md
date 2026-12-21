@@ -90,60 +90,88 @@ Un esquema en `error` sigue así hasta que se carga de nuevo: un cambio de su sc
 
 ## Métricas {#metrics}
 
-!!! note "Nota"
-    Todavía no disponible: `/metrics` responde un texto vacío. Esta sección describe las métricas tal como están
-    pensadas ([Todavía no disponible](Comparison.md#not-yet)).
+`GET /metrics` responde las métricas en el texto de Prometheus (`GET /{schema}/metrics` también, el mismo texto: el
+gateway y sus esquemas comparten un SDK de OpenTelemetry), con los nombres de la compatibilidad OpenTelemetry →
+Prometheus (como los nombran el Collector y Prometheus 3), así un dashboard sirve para lo que se scrapea y para lo que
+va por OTLP:
 
-`GET /metrics` responde las métricas de todos los workers en formato Prometheus (`GET /{schema}/metrics`, las de un esquema),
-cada una con la etiqueta `worker` (`edge`, `schema:iot/v1`):
-
-| Métrica | Etiquetas |
+| Métrica | Atributos (etiquetas) |
 | --- | --- |
-| `data_gateway_requests_total` | `transport`, `schema`, `method`, `status`, `credential` |
-| `data_gateway_request_duration_seconds` | `transport`, `schema`, `method` |
-| `data_gateway_forbidden_total` | `credential`, `permission` |
-| `data_gateway_throttled_total` | `schema`, `transport` (respuestas `429` por `maxConcurrent`) |
-| `data_gateway_connections` | `transport` (conexiones WebSocket abiertas, streams SSE, sesiones MCP con estado) |
-| `data_gateway_schema_status` | `schema`, `status` |
-| `data_gateway_schema_restarts` | `schema` |
-| `data_gateway_management_sessions` | `state` (las sesiones de `management`, y las que tienen el IDE conectado) |
-| `data_gateway_cache_requests` | `schema`, `result` (`hit`, `miss`: el [caché](Configuration.md#cache), 4.2.0) |
-| `data_gateway_cache_invalidations` / `data_gateway_cache_entries` | `schema` |
-| `data_gateway_outbox_events` | `schema`, `result` (`delivered`, `failed`: el [outbox](Changes.md#the-outbox), 4.2.0) |
-| `data_gateway_cluster_connected` | `schema` (1: llega al [Valkey](Configuration.md#cluster) de las réplicas, 4.3.0) |
-| `data_gateway_outbox_leader` | `schema` (1: esta réplica despacha el outbox, 4.3.0) |
-| `http_request_duration_seconds` | `method`, `route`, `code`, `credential` (las peticiones HTTP) |
+| `http_server_request_duration_seconds` | `http_request_method`, `http_route` (la plantilla: `/{schema}/execute`), `http_response_status_code`, `url_scheme`, `error_type` (un 5xx) |
+| `db_client_operation_duration_seconds` | `db_system_name`, `db_operation_name`, `db_collection_name`, `db_namespace`, `server_address`, `lambdaorm_dialect`, `lambdaorm_source`, `lambdaorm_stage`, `error_type` (cada sentencia de λORM) |
+| `db_client_response_returned_rows` | las mismas (las filas de una lectura) |
+| `db_client_connection_wait_time_seconds`, `db_client_connection_count` | `db_client_connection_pool_name`, `db_client_connection_state` (los pools de λORM) |
+| `lambdaorm_query_duration_seconds`, `lambdaorm_query_compile_duration_seconds` | `lambdaorm_entity`, `lambdaorm_action`, `lambdaorm_category` (una expresión entera; su compilación) |
+| `lambdaorm_transaction_duration_seconds`, `lambdaorm_stage_operation_duration_seconds`, `lambdaorm_constraint_violations_total`, `lambdaorm_schema_load_duration_seconds`, `lambdaorm_schema_changes_total` | su stage, acción, entidad, constraint |
 
-`metrics.enabled: false` las desactiva.
+`observability.metrics.enabled: false` u `OTEL_SDK_DISABLED=true` las desactiva (`/metrics` responde vacío).
 
 ## Logs {#logs}
 
-El gateway escribe una línea por evento en la salida de error estándar, con su hora, su nivel y, para una petición,
-`trace=<id>`: el arranque, los transportes que sirve, los avisos de la configuración (una sección todavía no disponible
-se ignora con un aviso) y los estados de los esquemas. `logger.level`: `error`, `warn`, `info`, `debug`.
+El gateway escribe una línea por evento: su arranque, los transportes que sirve, los avisos de la configuración (una
+sección todavía no disponible se ignora con un aviso) y los estados de los esquemas. `logger.level`: `error`, `warn`,
+`info`, `debug` (con `debug`, una línea por petición con su estado y su tiempo).
 
-La [auditoría](Security.md#audit) de las escrituras todavía no está disponible.
+- `logger.format: text` (por defecto): una línea en la salida de error estándar con su hora, su nivel y, para una
+  petición, `trace=<id>`.
+- `logger.format: json`: el [modelo de datos de logs de OpenTelemetry](https://opentelemetry.io/docs/specs/otel/logs/data-model/)
+  en la salida estándar, un JSON por línea, para un collector que lee la salida de los contenedores:
+
+```json
+{ "Timestamp": "1797847200000000000", "TraceId": "4bf92f3577b34da6a3ce929d0e0e4736", "SpanId": "53995c3f42cd8ad8",
+  "TraceFlags": "01", "SeverityText": "WARN", "SeverityNumber": 13, "Body": "…",
+  "Resource": { "service.name": "data-gateway" },
+  "InstrumentationScope": { "Name": "lambdaorm-data-gateway", "Version": "9.37.0" } }
+```
+
+Con un endpoint OTLP cada línea también sale como un log record, enlazado al span de su petición.
+
+La [auditoría](Security.md#audit) de las escrituras es una línea JSON propia en la salida estándar (`"type": "audit"`)
+y, con un endpoint, un log record `audit` enlazado a la traza de su petición.
 
 ## OpenTelemetry {#opentelemetry}
-
-!!! note "Nota"
-    El gateway continúa el contexto de una traza W3C (`traceparent`, `traceresponse`, `trace=<id>` en sus líneas de
-    log), pero la exportación de los spans todavía no está disponible: esta sección describe cómo está pensada.
 
 Para ver lo que λORM hizo para una consulta (su compilación, las conexiones, cada sentencia y sus includes, con sus
 tiempos), pídalo en la petición: [`options.trace`](Rest.md#trace). No necesita `observability`.
 
-Con la sección
-[`observability`](Configuration.md#observability) (o las variables `OTEL_*`):
+Para un collector (Tempo, Jaeger, Grafana Alloy, un OpenTelemetry Collector), el gateway exporta trazas, métricas y
+logs por OTLP. Se configura con las variables estándar, como cualquier servicio con OpenTelemetry, y la sección
+[`observability`](Configuration.md#observability) es opcional (las variables mandan sobre ella):
 
-- **Trazas:** un span `SERVER` por petición HTTP (nombrado por la plantilla de su ruta, `POST /{schema}/execute`),
-  mensaje WebSocket y llamada MCP, hijo del `traceparent` de quien llama; la traza sigue en el worker del esquema y en
-  los spans de λORM (`lambdaorm.execute`, sus sentencias).
-- **El actor:** la credencial (y en `management` la sesión, el IDE y la dirección) llega a λORM, para sus reglas y sus
-  eventos; un `options.actor` enviado por un cliente se reemplaza.
-- **Las métricas de λORM en `/metrics`**, con los nombres de la compatibilidad OpenTelemetry → Prometheus
-  (`db_client_operation_duration_seconds`, `lambdaorm_query_duration_seconds`, …), y
-  `http_server_request_duration_seconds` (`http_request_method`, `http_route`, `http_response_status_code`); los
-  mismos nombres por OTLP.
-- **La auditoría** también sale como un log record de OpenTelemetry, enlazado a la traza de su petición, y cada cambio
-  de la administración como un evento `schema.change` (el [historial](Admin.md#since-4-1-0)).
+| Variable | |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | adónde van (`http://collector:4318`: `/v1/traces`, `/v1/metrics`, `/v1/logs`); sin ella, y sin la de una señal, **no se exporta nada** |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `…_METRICS_ENDPOINT`, `…_LOGS_ENDPOINT` | la URL de una señal, entera; una señal sin endpoint no se exporta |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (por defecto), `http/json`, `grpc` |
+| `OTEL_EXPORTER_OTLP_HEADERS` (y `…_TRACES_HEADERS`…) | las cabeceras del exportador (tokens): solo aquí, nunca en un archivo |
+| `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | el recurso (`data-gateway` por defecto) |
+| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | `parentbased_always_on` por defecto: manda la decisión de quien llama (si muestreó, el gateway también) |
+| `OTEL_METRIC_EXPORT_INTERVAL` | ms entre dos exportaciones de las métricas (60000) |
+| `OTEL_BSP_*`, `OTEL_BLRP_*` | las colas y los lotes de los spans y de los log records (los valores por defecto del SDK) |
+| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `none` desactiva una señal |
+| `OTEL_SDK_DISABLED=true` | sin SDK: no se exporta ni se mide nada |
+
+```bash
+docker run -e OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318 -e OTEL_SERVICE_NAME=data-gateway … flaviorita/data-gateway
+```
+
+- **Trazas:** un span `SERVER` por petición HTTP, nombrado por la plantilla de su ruta (`POST /{schema}/execute`, con
+  `http.request.method`, `http.route`, `http.response.status_code`), por mensaje WebSocket (`query.execute`, con
+  `rpc.system: jsonrpc`, `rpc.method`) y por llamada MCP (`tools/call orm_execute`, con `mcp.method.name`,
+  `gen_ai.tool.name`). Es hijo del `traceparent` de quien llama: la cabecera HTTP, o `params._meta.traceparent` de un
+  mensaje JSON-RPC (WebSocket, MCP), como lo envían los [clientes](../clients/index.md). `traceresponse` lo responde.
+- **Los spans de λORM** van debajo: `lambdaorm.execute` (la expresión, sin los valores escritos en ella), y un span
+  `CLIENT` por sentencia enviada a una base de datos (`SELECT Orders`), con `db.system.name`, `db.namespace`,
+  `db.operation.name`, `db.collection.name`, `db.query.summary` y `db.query.text` con sus parámetros como
+  placeholders: **nunca los valores de los parámetros**. Los includes que corren a la vez, y las lecturas en streaming,
+  quedan en la misma traza. Un esquema con su propio `infrastructure.observability` mantiene sus propias reglas (qué
+  expresiones se trazan); uno sin él se traza como dice el gateway.
+- **El actor:** la credencial (y en `management` la sesión, el IDE y la dirección) llega a λORM (`enduser.id`, la
+  variable `user` de sus reglas); un `options.actor` enviado por un cliente se reemplaza.
+- **Métricas** por OTLP, las mismas que [`/metrics`](#metrics), con sus nombres de OpenTelemetry
+  (`http.server.request.duration`, `db.client.operation.duration`, …).
+- **Logs** por OTLP: cada línea del [log](#logs) y la [auditoría](Security.md#audit) (`event: audit`), enlazados a la
+  traza de su petición.
+- **Exportar nunca retiene una consulta:** los spans y los records van en lotes desde hilos propios, por colas
+  acotadas (2048 spans por defecto, `OTEL_BSP_MAX_QUEUE_SIZE`); cuando una cola está llena se descartan y se cuentan,
+  y un collector caído no ralentiza las peticiones.
