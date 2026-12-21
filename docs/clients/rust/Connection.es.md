@@ -88,7 +88,7 @@ Por WebSocket el token se pide una vez, al abrir el socket.
 | `.timeout(Duration)` | 30 s (`lambdaorm_gateway::DEFAULT_TIMEOUT`), o `?timeout=<ms>` | cuánto puede durar cada operación antes de fallar con `ErrorCode::Timeout` |
 | `.stage(stage)` | `?stage=` de la URL | el stage de cada consulta, salvo que sus opciones digan otro |
 | `.header(name, value)` | | cualquier otra cabecera, en cada petición (y en el handshake de un WebSocket) |
-| `.traceparent(\|\| …)` | | el contexto W3C de la traza de cada petición ([abajo](#traceparent)) |
+| `.traceparent(\|\| …)` | el span de OpenTelemetry (feature `opentelemetry`) | el contexto W3C de la traza de cada petición ([abajo](#traceparent)) |
 | `.truncated_rows()` | | MCP: una lista cortada en `mcp.maxRows` da sus filas cortadas (`{ rows, truncated, … }`) en lugar del error `Truncated` |
 
 ### Stage, vista y contexto {#stage-view-context}
@@ -127,6 +127,10 @@ argumentos: lea en ella el span actual de su biblioteca de trazas.
 ```rust
 let options = Options::new().traceparent(|| std::env::var("TRACEPARENT").ok());
 ```
+
+**Con OpenTelemetry no se escribe nada** (la feature `opentelemetry` del crate, sobre `opentelemetry` 0.33): sin
+`.traceparent`, el cliente envía el span de `opentelemetry::Context::current()` (`active_traceparent()`): el de un
+future ejecutado con `.with_context(cx)`, o el de un span hecho actual.
 
 ## La dirección de management {#management}
 

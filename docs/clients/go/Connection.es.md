@@ -87,7 +87,7 @@ Por WebSocket el token se pide una vez, al abrir el socket.
 | `WithTimeout(d)` | 30 s (`gateway.DefaultTimeout`), o `?timeout=<ms>` | cuánto puede durar cada operación antes de fallar con el código `timeout`; el `ctx` de la llamada puede terminarla antes |
 | `WithStage(stage)` | `?stage=` de la URL | el stage de cada consulta, salvo que sus opciones digan otro |
 | `WithHeader(name, value)` | | cualquier otra cabecera, en cada petición (y en el handshake de un WebSocket) |
-| `WithTraceparent(f)` | | el contexto W3C de la traza de cada petición ([abajo](#traceparent)) |
+| `WithTraceparent(f)` | el span de OpenTelemetry en el `ctx` | el contexto W3C de la traza de cada petición ([abajo](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: una lista cortada en `mcp.maxRows` da sus filas cortadas (`{ rows, truncated, … }`) en lugar del error `truncated` |
 
 ### Stage, vista y contexto {#stage-view-context}
@@ -112,19 +112,9 @@ reciben. Todas las opciones de una consulta: [Consultas](Queries.md#options).
 `WithTraceparent(func(ctx context.Context) string)` da el `traceparent` W3C de cada petición, leído del `ctx` de la
 operación; el gateway (≥ 9.6) continúa la traza, y su log y su `traceresponse` llevan su id. Por HTTP (REST, MCP) va en
 la cabecera `traceparent`; por un WebSocket, en el `params._meta.traceparent` de cada mensaje. `""` es ninguna, y una
-traza nunca hace fallar una petición. Con OpenTelemetry:
-
-```go
-import "go.opentelemetry.io/otel/trace"
-
-gw, err := gateway.Connect(ctx, url, gateway.WithTraceparent(func(ctx context.Context) string {
-	c := trace.SpanContextFromContext(ctx)
-	if !c.IsValid() {
-		return ""
-	}
-	return "00-" + c.TraceID().String() + "-" + c.SpanID().String() + "-" + c.TraceFlags().String()
-}))
-```
+traza nunca hace fallar una petición. **Con OpenTelemetry no se escribe nada**: sin `WithTraceparent`, el cliente envía
+el span de OpenTelemetry del `ctx` de cada operación (`gateway.ActiveTraceparent(ctx)`), así los spans del gateway
+quedan bajo los de la aplicación: pase el `ctx` del span.
 
 ## La dirección de management {#management}
 

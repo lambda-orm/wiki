@@ -88,7 +88,7 @@ gw, err := gateway.Connect(ctx, "https://gw.example.com/northwind",
 | `WithTimeout(d)` | 30 s (`gateway.DefaultTimeout`) oder `?timeout=<ms>` | wie lange jede Operation dauern darf, bevor sie mit dem Code `timeout` fehlschlägt; der `ctx` des Aufrufs kann sie vorher beenden |
 | `WithStage(stage)` | `?stage=` der URL | die Stage jeder Abfrage, sofern ihre Optionen keine andere nennen |
 | `WithHeader(name, value)` | | jeder weitere Header, bei jeder Anfrage (und beim Handshake eines WebSockets) |
-| `WithTraceparent(f)` | | der W3C-Kontext des Traces jeder Anfrage ([unten](#traceparent)) |
+| `WithTraceparent(f)` | der Span von OpenTelemetry im `ctx` | der W3C-Kontext des Traces jeder Anfrage ([unten](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste liefert ihre abgeschnittenen Zeilen (`{ rows, truncated, … }`) statt des Fehlers `truncated` |
 
 ### Stage, View und Kontext {#stage-view-context}
@@ -113,19 +113,10 @@ auch. Alle Optionen einer Abfrage: [Abfragen](Queries.md#options).
 `WithTraceparent(func(ctx context.Context) string)` liefert den W3C-`traceparent` jeder Anfrage, gelesen aus dem `ctx`
 der Operation; das Gateway (≥ 9.6) setzt den Trace fort, und sein Log und sein `traceresponse` tragen dessen ID. Über
 HTTP (REST, MCP) geht er im Header `traceparent`; über einen WebSocket im `params._meta.traceparent` jeder Nachricht.
-`""` heißt keiner, und ein Trace lässt nie eine Anfrage fehlschlagen. Mit OpenTelemetry:
-
-```go
-import "go.opentelemetry.io/otel/trace"
-
-gw, err := gateway.Connect(ctx, url, gateway.WithTraceparent(func(ctx context.Context) string {
-	c := trace.SpanContextFromContext(ctx)
-	if !c.IsValid() {
-		return ""
-	}
-	return "00-" + c.TraceID().String() + "-" + c.SpanID().String() + "-" + c.TraceFlags().String()
-}))
-```
+`""` heißt keiner, und ein Trace lässt nie eine Anfrage fehlschlagen. **Mit OpenTelemetry wird nichts geschrieben**:
+Ohne `WithTraceparent` sendet der Client den Span von OpenTelemetry im `ctx` jeder Operation
+(`gateway.ActiveTraceparent(ctx)`), sodass die Spans des Gateways unter denen der Anwendung liegen: Übergeben Sie den
+`ctx` des Spans.
 
 ## Die Adresse von management {#management}
 

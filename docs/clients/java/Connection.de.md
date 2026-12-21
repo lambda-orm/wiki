@@ -111,7 +111,7 @@ GatewayOptions.builder().basic("ana", System.getenv("ANA_PASSWORD")).build()
 | `.timeout(duration)` | `?timeout=` der URL, sonst 30 s (`GatewayOptions.DEFAULT_TIMEOUT`) | wie lange jede Operation dauern darf, bevor sie mit `TIMEOUT` scheitert |
 | `.stage(stage)` | `?stage=` der URL, sonst der, den das Gateway wählt | der Stage jeder Abfrage, sofern ihre Optionen keinen anderen nennen |
 | `.truncatedRows()` | aus | MCP: eine bei `mcp.maxRows` des Gateways abgeschnittene Liste gibt ihre Zeilen (`{ rows, truncated, … }`) statt des Fehlers `TRUNCATED`. Standardmäßig aus: ein Programm bekommt nie unvollständige Daten, ohne es zu wissen |
-| `.traceparent(supplier)` | keiner | der Kontext der Trace jeder Anfrage ([unten](#trace)) |
+| `.traceparent(supplier)` | der aktuelle Span von OpenTelemetry | der Kontext der Trace jeder Anfrage ([unten](#trace)) |
 | `.httpClient(client)` | einer der Verbindung, HTTP/1.1 | der `java.net.http.HttpClient` von REST, MCP und den WebSockets: ein Proxy, ein `SSLContext`, ein eigener Executor |
 | `.build()` | | die Optionen |
 
@@ -138,17 +138,10 @@ die erste Rolle nach Namen und den ersten Stage dieser Rolle. Um andere zu verla
 `traceparent(supplier)` sendet den W3C-Kontext der Trace mit jeder Anfrage: über HTTP im Header `traceparent` (und im
 Handshake eines WebSockets), über einen WebSocket in `params._meta.traceparent` jeder Nachricht. Das Gateway (≥ 9.6)
 setzt sie fort: sein Log und sein `traceresponse` tragen die Trace-ID. Der Supplier wird im aufrufenden Thread gefragt;
-null oder leer sendet nichts, und ein scheiternder Supplier lässt die Anfrage nie scheitern. Mit OpenTelemetry:
-
-```java
-GatewayOptions.builder()
-	.apiKey(key)
-	.traceparent(() -> {
-		SpanContext c = Span.current().getSpanContext();
-		return c.isValid() ? "00-" + c.getTraceId() + "-" + c.getSpanId() + "-" + c.getTraceFlags().asHex() : null;
-	})
-	.build();
-```
+null oder leer sendet nichts, und ein scheiternder Supplier lässt die Anfrage nie scheitern. **Mit OpenTelemetry wird
+nichts geschrieben**: Ohne `traceparent(…)` sendet der Client den von `Span.current()`, wenn `opentelemetry-api` im
+Class Path ist (eine optionale Abhängigkeit, die der Anwendung), sodass die Spans des Gateways unter denen der Anwendung
+liegen. `GatewayOptions.activeTraceparent()` liefert ihn.
 
 ## Threads und Lebenszyklus {#lifecycle}
 

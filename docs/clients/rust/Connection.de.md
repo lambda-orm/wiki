@@ -90,7 +90,7 @@ let gw = Client::connect("https://gw.example.com/northwind", Options::new().toke
 | `.timeout(Duration)` | 30 s (`lambdaorm_gateway::DEFAULT_TIMEOUT`) oder `?timeout=<ms>` | wie lange jede Operation dauern darf, bevor sie mit `ErrorCode::Timeout` fehlschlägt |
 | `.stage(stage)` | `?stage=` der URL | die Stage jeder Abfrage, sofern ihre Optionen keine andere nennen |
 | `.header(name, value)` | | jeder weitere Header, bei jeder Anfrage (und beim Handshake eines WebSockets) |
-| `.traceparent(\|\| …)` | | der W3C-Kontext des Traces jeder Anfrage ([unten](#traceparent)) |
+| `.traceparent(\|\| …)` | der Span von OpenTelemetry (Feature `opentelemetry`) | der W3C-Kontext des Traces jeder Anfrage ([unten](#traceparent)) |
 | `.truncated_rows()` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste liefert ihre abgeschnittenen Zeilen (`{ rows, truncated, … }`) statt des Fehlers `Truncated` |
 
 ### Stage, View und Kontext {#stage-view-context}
@@ -129,6 +129,10 @@ fehlschlagen. Die Funktion nimmt keine Argumente: Lesen Sie darin den aktuellen 
 ```rust
 let options = Options::new().traceparent(|| std::env::var("TRACEPARENT").ok());
 ```
+
+**Mit OpenTelemetry wird nichts geschrieben** (das Feature `opentelemetry` des Crates, auf `opentelemetry` 0.33): Ohne
+`.traceparent` sendet der Client den Span von `opentelemetry::Context::current()` (`active_traceparent()`): den eines
+Futures, das mit `.with_context(cx)` läuft, oder den eines aktuell gemachten Spans.
 
 ## Die Adresse von management {#management}
 

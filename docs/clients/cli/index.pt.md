@@ -150,6 +150,7 @@ Todos os comandos as aceitam:
 | `--timeout` | | quanto uma operação pode demorar (padrão `30s`; `2m`, `500ms`…) |
 | `--header`, `-H` | | outro header das requisições, `"Name: value"` (repetível) |
 | `--truncated` | | MCP: as linhas de uma lista cortadas em `mcp.maxRows` em vez de falhar |
+| | `TRACEPARENT` | o contexto W3C do trace de quem executa o dgw (um pipeline, um script: o carrier do OpenTelemetry no ambiente), enviado com cada requisição para que o gateway o continue |
 | `--compact` | | JSON em uma linha |
 | `--help`, `-h`; `--version` | | a ajuda de um comando, com suas flags e exemplos; a versão do dgw |
 

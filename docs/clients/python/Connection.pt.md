@@ -93,7 +93,7 @@ gw = connect("https://gateway.example.com/northwind", token_fn=lambda: tokens.ac
 | `timeout=` | 30 s (`DEFAULT_TIMEOUT`), ou `?timeout=<ms>` | os segundos que cada operação pode demorar: passados, o código `TIMEOUT` |
 | `stage=` | `?stage=` da URL | o stage de toda consulta, a não ser que suas opções digam outro |
 | `headers=` | | qualquer outro cabeçalho de cada requisição (e do handshake de um WebSocket) |
-| `traceparent=` | | uma função que dá o contexto W3C do trace de cada requisição; `""` para nenhum |
+| `traceparent=` | o span ativo do OpenTelemetry | uma função que dá o contexto W3C do trace de cada requisição; `""` para nenhum |
 | `truncated_rows=True` | `False` | MCP: uma lista cortada em `mcp.maxRows` dá suas linhas cortadas (`{ rows, truncated, … }`) em vez do erro `TRUNCATED` |
 
 A **view** (o papel que as consultas veem) e o **contexto** vão com cada consulta, nas suas opções
@@ -105,17 +105,10 @@ A **view** (o papel que as consultas veem) e o **contexto** vão com cada consul
 O gateway (≥ 9.6) continua o trace de quem chama: seu log e seu `traceresponse` levam o mesmo id de trace. O cliente
 consulta `traceparent()` a cada requisição e o envia no cabeçalho `traceparent` sobre HTTP (REST e MCP, e o handshake
 de um WebSocket), e em `params._meta.traceparent` de cada mensagem sobre um WebSocket. Um trace nunca faz uma
-requisição falhar. Com OpenTelemetry:
-
-```python
-from opentelemetry import trace
-
-def traceparent() -> str:
-    c = trace.get_current_span().get_span_context()
-    return f"00-{c.trace_id:032x}-{c.span_id:016x}-{c.trace_flags:02x}" if c.is_valid else ""
-
-gw = connect("http://localhost:8080/northwind", traceparent=traceparent)
-```
+requisição falhar. **Com OpenTelemetry nada é escrito**: sem `traceparent`, o cliente envia o do span ativo quando
+`opentelemetry-api` está instalado (`pip install "lambdaorm-data-gateway-client[opentelemetry]"`, ou já na aplicação),
+assim os spans do gateway ficam sob os da aplicação. `active_traceparent()` o dá; uma função que dá `""` não envia
+nenhum.
 
 ## A raiz do gateway {#root}
 

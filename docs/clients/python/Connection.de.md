@@ -94,7 +94,7 @@ gw = connect("https://gateway.example.com/northwind", token_fn=lambda: tokens.ac
 | `timeout=` | 30 s (`DEFAULT_TIMEOUT`), oder `?timeout=<ms>` | die Sekunden, die jede Operation dauern darf: danach der Code `TIMEOUT` |
 | `stage=` | `?stage=` der URL | der Stage jeder Abfrage, außer ihre Optionen nennen einen anderen |
 | `headers=` | | jeder weitere Header jeder Anfrage (und des Handshakes eines WebSockets) |
-| `traceparent=` | | eine Funktion, die den W3C-Kontext des Traces jeder Anfrage liefert; `""` für keinen |
+| `traceparent=` | der aktive Span von OpenTelemetry | eine Funktion, die den W3C-Kontext des Traces jeder Anfrage liefert; `""` für keinen |
 | `truncated_rows=True` | `False` | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste gibt ihre Zeilen (`{ rows, truncated, … }`) statt des Fehlers `TRUNCATED` |
 
 Die **View** (die Rolle, die die Abfragen sehen) und der **Kontext** gehen mit jeder Abfrage, in ihren Optionen
@@ -106,17 +106,11 @@ und [Rolle und Stage](../../data-gateway/Security.md#choice).
 Das Gateway (≥ 9.6) setzt den Trace des Aufrufers fort: Sein Log und sein `traceresponse` tragen dieselbe Trace-ID.
 Der Client fragt `traceparent()` bei jeder Anfrage ab und sendet ihn über HTTP im Header `traceparent` (REST und MCP,
 und der Handshake eines WebSockets) und über einen WebSocket in `params._meta.traceparent` jeder Nachricht. Ein Trace
-lässt nie eine Anfrage scheitern. Mit OpenTelemetry:
-
-```python
-from opentelemetry import trace
-
-def traceparent() -> str:
-    c = trace.get_current_span().get_span_context()
-    return f"00-{c.trace_id:032x}-{c.span_id:016x}-{c.trace_flags:02x}" if c.is_valid else ""
-
-gw = connect("http://localhost:8080/northwind", traceparent=traceparent)
-```
+lässt nie eine Anfrage scheitern. **Mit OpenTelemetry wird nichts geschrieben**: Ohne `traceparent` sendet der Client
+den des aktiven Spans, wenn `opentelemetry-api` installiert ist
+(`pip install "lambdaorm-data-gateway-client[opentelemetry]"`, oder schon in der Anwendung), sodass die Spans des
+Gateways unter denen der Anwendung liegen. `active_traceparent()` liefert ihn; eine Funktion, die `""` gibt, sendet
+keinen.
 
 ## Die Wurzel des Gateways {#root}
 

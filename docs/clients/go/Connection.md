@@ -86,7 +86,7 @@ Over WebSocket the token is asked once, on opening the socket.
 | `WithTimeout(d)` | 30 s (`gateway.DefaultTimeout`), or `?timeout=<ms>` | how long each operation can take before it fails with the code `timeout`; the `ctx` of the call can end it before |
 | `WithStage(stage)` | `?stage=` of the URL | the stage of every query, unless its options say another one |
 | `WithHeader(name, value)` | | any other header, on every request (and on the handshake of a WebSocket) |
-| `WithTraceparent(f)` | | the W3C context of the trace of each request ([below](#traceparent)) |
+| `WithTraceparent(f)` | the span of OpenTelemetry in the `ctx` | the W3C context of the trace of each request ([below](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: a list cut at `mcp.maxRows` gives its cut rows (`{ rows, truncated, … }`) instead of the error `truncated` |
 
 ### Stage, view and context {#stage-view-context}
@@ -111,19 +111,9 @@ too. All the options of a query: [Queries](Queries.md#options).
 `WithTraceparent(func(ctx context.Context) string)` gives the W3C `traceparent` of each request, read from the `ctx`
 of the operation; the gateway (≥ 9.6) continues the trace, and its log and its `traceresponse` carry its id. Over HTTP
 (REST, MCP) it goes in the header `traceparent`; over a WebSocket, in the `params._meta.traceparent` of each message.
-`""` is none, and a trace never fails a request. With OpenTelemetry:
-
-```go
-import "go.opentelemetry.io/otel/trace"
-
-gw, err := gateway.Connect(ctx, url, gateway.WithTraceparent(func(ctx context.Context) string {
-	c := trace.SpanContextFromContext(ctx)
-	if !c.IsValid() {
-		return ""
-	}
-	return "00-" + c.TraceID().String() + "-" + c.SpanID().String() + "-" + c.TraceFlags().String()
-}))
-```
+`""` is none, and a trace never fails a request. **With OpenTelemetry nothing is written**: without `WithTraceparent`,
+the client sends the span of OpenTelemetry in the `ctx` of each operation (`gateway.ActiveTraceparent(ctx)`), so the
+spans of the gateway are under the application's: pass the `ctx` of the span.
 
 ## The management address {#management}
 
