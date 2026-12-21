@@ -407,29 +407,28 @@ authentication:
 
 ## Auditoria {#audit}
 
-!!! warning "Ainda não disponível"
-    O gateway ainda não escreve linhas de auditoria. O que segue descreve como devem funcionar.
-
 Toda operação que altera dados, ou pode alterar, deixa um registro de auditoria: uma linha JSON com `"type": "audit"` na saída
-padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-la.
+padrão, para que o coletor de logs (Loki, ELK, CloudWatch, …) possa separá-la, e, com um
+[endpoint OTLP](Operations.md#opentelemetry), um log record `audit` ligado ao trace da sua requisição.
 
 | Operação | Auditada |
 | --- | --- |
-| `execute` | quando alguma sentença não é `select` |
-| `executeScript` | sempre |
-| `executeQueued` | sempre (quando enfileirada) |
-| `stageImport` | sempre, também o comando `import` da [administração](Admin.md#the-commands) |
-| `stagePush`, `stageDrop` | os comandos `push` e `drop` da administração |
-| `stageMigrate`, `stageSeed` | os comandos `migrate` e `seed` da administração (4.1.0) |
-| `login`, `logout`, `sessionExpired`, `sessionRevoked`, `loginRejected` | as [sessões](Transports.md#sessions) de `management`, com o id da sessão (nunca seu token), o endereço e quem a revogou |
+| `execute` | quando alguma sentença não é `select`: em todo transporte, uma [consulta nomeada](Rest.md#named-queries) (com o seu `name`) e numa transação interativa (com a sua `transaction`) |
+| `executeScript` | sempre (numa transação também) |
+| `stageImport` | sempre (`POST /{schema}/stages/{stage}/import`, `stage_import`), com o seu `stage` e as suas `entities` |
+
+Os comandos `push`, `drop` e `import` da [administração](Admin.md#the-commands) ficam nos seus jobs; as sessões de
+`management` (login, logout) e a fila (`executeQueued`) ainda não são auditadas.
 
 ```json
 { "type": "audit", "time": "2026-11-17T14:03:22.114Z", "schema": "iot/v1", "transport": "mcpHttp",
   "credential": "agent", "operation": "execute", "actions": ["insert"], "entities": ["Devices"],
-  "query": "Devices.insert()", "rows": 1, "durationMs": 42, "result": "ok" }
+  "query": "Devices.insert()", "rows": 1, "durationMs": 42, "result": "ok",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "spanId": "53995c3f42cd8ad8" }
 ```
 
 - É gravada após a execução, inclusive quando ela falha (`"result": "error"` com a mensagem).
+- `traceId` e `spanId` são os da sua requisição: a auditoria, o log e o trace de uma escrita são encontrados juntos.
 - Uma [consulta nomeada](Rest.md#named-queries) é auditada com seu `name` (4.1.0): desde a 8.0.0, o que diz sua assinatura, `[namespace.]name`.
 - Contém o nome do usuário (`credential`), nunca seu segredo. Os parâmetros (`data`) são adicionados apenas com
   `audit.includeData: true`, porque podem conter dados pessoais. `audit.enabled: false` a desativa.

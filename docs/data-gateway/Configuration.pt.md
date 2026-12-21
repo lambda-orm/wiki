@@ -162,7 +162,7 @@ server:
   compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
   keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
-logger: { adapter: console, level: info }
+logger: { level: info, format: text }   # format json: the log data model of OpenTelemetry on stdout
 metrics: { enabled: true }
 audit: { enabled: true, includeData: false }
 
@@ -212,28 +212,29 @@ transports:
 
 ## Observabilidade (OpenTelemetry) {#observability}
 
-**Ainda não disponível**: o gateway avisa sobre esta seção e a ignora (exceto `explore`).
-O que segue descreve como deve funcionar.
-
-A seção `observability` tem a forma de
-`infrastructure.observability` de um `lambdaORM.yaml` ([Observabilidade](../schema/Observability.md)), e as variáveis
-padrão `OTEL_*` a substituem. O gateway inicia o SDK do OpenTelemetry em cada worker antes do λORM, de modo que uma
-requisição, seu worker e as sentenças do λORM formam um único trace.
+O gateway exporta traces, métricas e logs por OTLP assim que há um endpoint: as variáveis padrão `OTEL_*` bastam
+([Operações](Operations.md#opentelemetry) tem todas), e a seção `observability` é opcional. Ela tem a forma de
+`infrastructure.observability` de um `lambdaORM.yaml` ([Observabilidade](../schema/Observability.md)); as variáveis
+prevalecem sobre ela. Um único SDK serve o gateway e os seus esquemas, de modo que uma requisição e as sentenças do λORM
+formam um único trace; um esquema com o seu próprio `infrastructure.observability` mantém as suas regras de traces.
 
 ```yaml
 observability:
-  serviceName: data-gateway                              # o padrão; OTEL_SERVICE_NAME o substitui
-  exporter: { type: otlp, endpoint: http://alloy:4318 }  # http/protobuf (ou http/json); sem gRPC
+  serviceName: data-gateway                              # o padrão; OTEL_SERVICE_NAME prevalece
+  resource: { deployment.environment.name: production }  # OTEL_RESOURCE_ATTRIBUTES acrescenta
+  exporter: { type: otlp, endpoint: http://alloy:4318 }  # OTEL_EXPORTER_OTLP_ENDPOINT prevalece; http/protobuf (ou http/json, grpc)
   traces:
-    enabled: true
-    sampler: { ratio: 1, parentBased: true }
-  metrics: { enabled: true }                             # também por OTLP; /metrics as tem de qualquer forma
+    enabled: true                                        # o padrão
+    sampler: { ratio: 1, parentBased: true }             # o padrão; OTEL_TRACES_SAMPLER prevalece
+    queryText: sanitized                                 # db.query.text sem valores (none: sem ele)
+  metrics: { enabled: true }                             # o padrão: por OTLP e em /metrics
   logs:
-    adapters: [ { type: opentelemetry } ]                # a auditoria e o histórico dos esquemas
+    adapters: [ { type: opentelemetry } ]                # o padrão: o log e a auditoria por OTLP
 ```
 
-Os headers do exportador carregam tokens: vão apenas em `OTEL_EXPORTER_OTLP_HEADERS` (`exporter.headers` no arquivo
-impede a inicialização). O que ela oferece está em [Operações](Operations.md#opentelemetry).
+Sem um endpoint nada é exportado (as métricas continuam em `/metrics`); `OTEL_SDK_DISABLED=true` desativa tudo. Os
+headers do exportador carregam tokens: vão apenas em `OTEL_EXPORTER_OTLP_HEADERS` (`exporter.headers` no arquivo impede
+a inicialização).
 
 **Onde é visto** (`explore`, desde a 5.0.0): o Grafana da instalação, para que o IDE abra ali os traces de uma
 entidade, suas métricas e seus logs. `management` o diz em `GET /observability` (sem credencial); não chega ao SDK do
@@ -249,8 +250,8 @@ observability:
     orgId: 1
 ```
 
-Desde a 5.0.0 a observabilidade também pode ser mudada a partir da [administração](Admin.md#observability) (permissão
-`observability`): o que é salvo ali fica no estado, sobre esta seção, e é aplicado na hora.
+Mudar a observabilidade a partir da [administração](Admin.md#observability) (`/admin/observability`) ainda não
+está disponível neste gateway: ela é lida desta seção e das variáveis na inicialização.
 
 ## O cache das leituras {#cache}
 
@@ -397,10 +398,11 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `server.maxResponseBytes` | `256MB` | **ainda não disponível**; acima disso, `413`; `0` = sem limite. Desde a 8.2.0 verificado enquanto o resultado é serializado, linha a linha |
 | `server.compression.enabled` / `threshold` | `true` / `8KB` | **ainda não disponível**; (8.2.0) as respostas de `http` e `management` a partir desse tamanho vão comprimidas quando o cliente envia `Accept-Encoding`: `br`, senão `gzip`, no seu nível mais rápido |
 | `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | **ainda não disponível**; (8.2.0) ms que uma conexão ociosa fica aberta (mais que a de um balanceador); ms que os cabeçalhos de uma requisição podem levar (mais que `keepAliveTimeout`); para os servidores de todos os transportes |
-| `logger.adapter` / `logger.level` | `console` / `info` | `console` ou `winston`; `error`, `warn`, `info`, `debug` |
+| `logger.level` | `info` | `error`, `warn`, `info`, `debug` |
+| `logger.format` | `text` | `text` (uma linha no stderr) ou `json` (o modelo de dados de logs do OpenTelemetry no stdout): [Logs](Operations.md#logs) |
 | `metrics.enabled` | `true` | **ainda não disponível** |
-| `audit.enabled` | `true` | **ainda não disponível**; a auditoria das escritas ([Segurança](Security.md#audit)) |
-| `audit.includeData` | `false` | **ainda não disponível**; `true` adiciona os parâmetros (`data`), que podem conter dados pessoais |
+| `audit.enabled` | `true` | a auditoria das escritas ([Segurança](Security.md#audit)); `false` a desativa |
+| `audit.includeData` | `false` | `true` adiciona os parâmetros (`data`), que podem conter dados pessoais |
 | `authentication` | `{ adapter: none }` | [Segurança](Security.md) |
 | `authentication.header` | `X-Api-Key` | o header de `type: apikey` |
 | `authentication.adapter: jwt` | — | (4.1.0) os tokens de um provedor de identidade: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (6.0.0, padrão `roles`), `context` ([Segurança](Security.md#jwt)) |
@@ -453,4 +455,4 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `transports.mcpHttp.legacySse` | `false` | (9.8.0) além do Streamable HTTP, o antigo HTTP+SSE para clientes antigos |
 | `transports.mcpHttp.stateful` | `false` | Streamable HTTP sem estado: qualquer réplica responde a qualquer requisição; `true` (MCP com estado) **ainda não está disponível** |
 | `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` e `/asyncapi.json` de `webSocket` e `mcpWebSocket` |
-| `observability` | — | **ainda não disponível**; OpenTelemetry, [acima](#observability); desde a 4.1.0 |
+| `observability` | — | OpenTelemetry, [acima](#observability); as variáveis `OTEL_*` prevalecem sobre ela |

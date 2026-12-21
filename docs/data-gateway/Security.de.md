@@ -419,29 +419,29 @@ authentication:
 
 ## Audit {#audit}
 
-!!! warning "Noch nicht verfügbar"
-    Das Gateway schreibt noch keine Audit-Zeilen. Das Folgende beschreibt, wie sie funktionieren sollen.
-
 Jede Operation, die Daten ändert oder ändern kann, hinterlässt einen Audit-Eintrag: eine JSON-Zeile mit
-`"type": "audit"` auf der Standardausgabe, damit der Log-Collector (Loki, ELK, CloudWatch, …) sie getrennt ablegen kann.
+`"type": "audit"` auf der Standardausgabe, damit der Log-Collector (Loki, ELK, CloudWatch, …) sie getrennt ablegen kann,
+und, mit einem [OTLP-Endpoint](Operations.md#opentelemetry), einen Log-Record `audit`, verknüpft mit der Trace seiner
+Anfrage.
 
 | Operation | Protokolliert |
 | --- | --- |
-| `execute` | wenn irgendeine Anweisung kein `select` ist |
-| `executeScript` | immer |
-| `executeQueued` | immer (beim Einreihen) |
-| `stageImport` | immer, auch der Befehl `import` der [Administration](Admin.md#the-commands) |
-| `stagePush`, `stageDrop` | die Befehle `push` und `drop` der Administration |
-| `stageMigrate`, `stageSeed` | die Befehle `migrate` und `seed` der Administration (4.1.0) |
-| `login`, `logout`, `sessionExpired`, `sessionRevoked`, `loginRejected` | die [Sitzungen](Transports.md#sessions) von `management`, mit der ID der Sitzung (nie ihr Token), der Adresse und wer sie widerrufen hat |
+| `execute` | wenn irgendeine Anweisung kein `select` ist: auf jedem Transport, eine [benannte Abfrage](Rest.md#named-queries) (mit ihrem `name`) und in einer interaktiven Transaktion (mit ihrer `transaction`) |
+| `executeScript` | immer (auch in einer Transaktion) |
+| `stageImport` | immer (`POST /{schema}/stages/{stage}/import`, `stage_import`), mit seiner `stage` und seinen `entities` |
+
+Die Befehle `push`, `drop` und `import` der [Administration](Admin.md#the-commands) werden in ihren Jobs festgehalten;
+die Sitzungen von `management` (Login, Logout) und die Warteschlange (`executeQueued`) werden noch nicht auditiert.
 
 ```json
 { "type": "audit", "time": "2026-11-17T14:03:22.114Z", "schema": "iot/v1", "transport": "mcpHttp",
   "credential": "agent", "operation": "execute", "actions": ["insert"], "entities": ["Devices"],
-  "query": "Devices.insert()", "rows": 1, "durationMs": 42, "result": "ok" }
+  "query": "Devices.insert()", "rows": 1, "durationMs": 42, "result": "ok",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "spanId": "53995c3f42cd8ad8" }
 ```
 
 - Er wird nach der Ausführung geschrieben, auch wenn sie fehlschlägt (`"result": "error"` mit der Meldung).
+- `traceId` und `spanId` sind die seiner Anfrage: Audit, Log und Trace eines Schreibvorgangs finden sich zusammen.
 - Eine [benannte Abfrage](Rest.md#named-queries) wird mit ihrem `name` auditiert (4.1.0): seit 8.0.0 dem, den ihre Signatur nennt, `[namespace.]name`.
 - Er enthält den Namen des Benutzers (`credential`), nie dessen Secret. Die Parameter (`data`) werden nur mit
   `audit.includeData: true` hinzugefügt, da sie personenbezogene Daten enthalten können. `audit.enabled: false`
