@@ -87,7 +87,7 @@ rodam na thread que lê o socket: não devem bloquear (passe o trabalho para um 
 ## Ainda não disponível {#not-yet}
 
 O cliente tem estas operações, mas o gateway ainda não as serve: responde 501, e o cliente lança uma
-`GatewayException` (com `ErrorCode.Internal` e `Status` 501). São as consultas enfileiradas (`ExecuteQueuedAsync`,
+`GatewayException` (com `ErrorCode.Unsupported` e `Status` 501). São as consultas enfileiradas (`ExecuteQueuedAsync`,
 abaixo) e as [aprovações](Queries.md#approvals).
 
 ### Consultas enfileiradas {#queued}

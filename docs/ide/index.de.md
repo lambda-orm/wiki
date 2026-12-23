@@ -16,8 +16,10 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 - **Die Web-IDE**, das Image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   neben den Gateways bereitgestellt und im Browser genutzt ([In einem Container](#in-a-container)).
 
-Die aktuelle Version ist **1.15.0** ([Download](Download.md), [was neu ist](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Sie arbeitet mit dem Data Gateway
-in Rust (Image `flaviorita/data-gateway`); **Testen** einer Source braucht data-gateway ≥ 9.7.
+Die aktuelle Version ist **1.38.0** ([Download](Download.md), [was neu
+ist](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Sie arbeitet mit dem Data
+Gateway (Image `flaviorita/data-gateway`); der [Assistent einer neuen Source](SourceWizard.md) und das Diagramm
+eines Stage brauchen data-gateway ≥ 9.38.0.
 
 ![Der Abfrage-Assistent](images/ide-wizard.png)
 
@@ -27,16 +29,17 @@ in Rust (Image `flaviorita/data-gateway`); **Testen** einer Source braucht data-
 | --- | --- |
 | [Herunterladen](Download.md) | die Desktop-App für jedes System und wie man sie installiert |
 | [Erste Schritte](GettingStarted.md) | von der ersten Verbindung zu einer Abfrage, einer Abfrage des Assistenten und einem Diagramm, mit Northwind |
-| [Verbindungen](Connections.md) | eine Verbindung zu einem Gateway, ihre Zugangsdaten, ihre Sitzung, ihre Rollen, ihr REST, WebSocket und MCP |
+| [Verbindungen](Connections.md) | eine Verbindung zu einem Gateway, ihre Zugangsdaten und ihre Administration: Benutzer, Rollen, Sitzungen, wo der Zustand liegt, die Tools ihres MCP und ihre Endpoints |
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
-| [Sources](Sources.md) | die Ansicht einer Source: ihre Verbindung (ein Formular je Dialekt, eine Variable oder JSON) und **Testen**, die Stages, die ihr Entitäten schicken, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
+| [Sources](Sources.md) | die Ansicht einer Source: ihre Verbindung (ein Formular je Dialekt, eine Variable oder JSON) und **Testen**, ihre Tabellen, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
+| [Neue Source](SourceWizard.md) | der Assistent, der eine Source hinzufügt: aus einem bekannten Produkt, jeder anderen Datenbank oder einer REST-API, mit der Wahl ihrer Entitäten und Eigenschaften |
 | [Abfragen](Queries.md) | der Abfrage-Editor, seine Vorschläge, Daten und Optionen, seine Aktionen, das Ergebnis und wie viele Zeilen es zeigt, sein Plan, sein Trace, große Ergebnisse, in Datei(en) speichern, der Verlauf |
 | [Abfrage-Assistent](QueryWizard.md) | eine Abfrage, aus einem Diagramm geschrieben, Tabelle für Tabelle: Felder und Bezeichnungen, Spalten, Filter und Reihenfolge jeder Tabelle, die Seite |
 | [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, rückgängig gemacht, gefiltert, die Felder und Beziehungen jeder Box, die Beschreibungen, exportiert |
 | [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |
-| [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen und Diagramme; wo sie aufbewahrt werden, Export und Import |
-| [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: YAML und Formulare, Variablen, Befehle, Stages, Code, Verlauf, neue Schemas |
+| [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen, Skripte, Diagramme und Panels; wo sie aufbewahrt werden, Export und Import |
+| [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: ihre Tabs, YAML und Formulare, Stages und ihre Befehle, Mappings, Views und Rollen, Variablen, Code, Verlauf, neue Schemas |
 | [Bereitstellen](Deploying.md) | die Web-IDE in einem Container, ihre Ziele, wo sie läuft und wie sie ein Gateway erreicht |
 | [In deiner eigenen Anwendung](Embedding.md) | die Komponenten von `@lambdaorm/ui` in einer React-Anwendung |
 
@@ -44,10 +47,38 @@ in Rust (Image `flaviorita/data-gateway`); **Testen** einer Source braucht data-
 
 | Teil | Wo | Was er enthält |
 | --- | --- | --- |
-| **Das Menü λORM Data Gateway ▾** | oben links, über dem Explorer | **Einstellungen**, **Wiki** (diese Dokumentation, in der Sprache der IDE), **Aktualisieren** und **Über** |
-| **Verbindungen** | neben dem Menü | wie viele Verbindungen es gibt, ⟳ (alles neu lesen) und **+** (**Neue Verbindung**) |
-| **Der Explorer** | links | die Verbindungen und für jede ihre Schemas: application, domain, infrastructure und workbench ([Explorer](Explorer.md)) |
+| [**Die Leiste**](#the-bar) | oben, über allem | das Menü der App, was erstellt, was mit dem aktiven Tab getan wird, die Suche und die Hilfe |
+| **Der Explorer** | links | die Verbindungen und für jede ihre Administration und ihre Schemas: application, domain, infrastructure und workbench ([Explorer](Explorer.md)) |
 | **Die Tabs** | rechts | Abfragen, Entitäten, Diagramme, Schemas, Verbindungen und Einstellungen nebeneinander; mehrere Verbindungen gleichzeitig |
+
+**Informationen ist der erste Tab von allem**, was sich öffnet: der Name, die Beschreibung und was man über ein Schema,
+eine Entität, eine Source, eine Abfrage, ein Diagramm… wissen sollte. Die Tabs danach sind das, was es ist (seine
+**Abfrage**, sein **Diagramm**, seine **Eigenschaften**), und **Aktionen**, wo es welche gibt, ist das, was darauf
+ausgeführt werden kann.
+
+### Die Leiste {#the-bar}
+
+Eine Leiste für das ganze Fenster. Ihre Schaltflächen sind immer an derselben Stelle und wirken auf den **aktiven Tab**;
+die, die für ihn nicht gelten, sind deaktiviert. Passen sie nicht, nimmt sie eine zweite Zeile.
+
+![Das + der Leiste](images/ide-create-menu.png)
+
+| Von links nach rechts | Was es tut |
+| --- | --- |
+| **λORM Data Gateway ▾** | das Menü der App: **Einstellungen**, **Wiki** (diese Dokumentation, in der Sprache der IDE), **Aktualisieren** und **Über** |
+| ◫ | zeigt oder verbirgt den Explorer |
+| **+** | erstellt: eine Verbindung, ein Schema und, im Schema des aktiven Tabs, alles aus seiner Administration, application, domain, infrastructure und workbench. Es ist nur da, was die Zugangsdaten schreiben dürfen |
+| bearbeiten, speichern (Strg+S), speichern unter…, alles speichern, abbrechen, umbenennen, löschen | von dem, was der Tab zeigt: eine Abfrage, ein Diagramm, ein Element des Schemas, ein Benutzer… |
+| rückgängig, wiederholen | von dem, was bearbeitet wird |
+| kopieren, formatieren, Assistent | bei einer Abfrage |
+| die Werkzeuge eines Diagramms | auswählen, verschieben, Zoom, filtern… ([Diagramme](Diagrams.md#in-a-diagram)) |
+| **Ansicht** (das Auge) | wie das, was der Tab zeigt, zu sehen ist: eine Liste als Raster oder als Karten, die Details und die Anordnung eines Diagramms, die Form eines Ergebnisses |
+| **Importieren**, **Exportieren** | was der Tab aufnehmen kann oder als was er gespeichert werden kann: das YAML eines Elements, ein Text, ein Diagramm als Bild, ein Ergebnis, die Zeilen einer Entität, die workbench der Schemas |
+| **das Suchfeld** | sucht in dem, was der Tab zeigt: in den Entitäten eines Diagramms, den Zeilen einer Liste oder dem Text einer Abfrage, eines Skripts oder eines YAML (Enter und Umschalt+Enter gehen durch die Treffer) |
+| **Hilfe** (?) | die Seiten dieses Wikis über das, was der Tab zeigt: wie es in der IDE geht, und was es in λORM ist |
+
+**Alles speichern** speichert die Tabs mit Änderungen, einen nach dem anderen. Einer, der fehlschlägt, behält seine
+Änderungen und wird genannt; bei einem, der noch keinen Namen hat, wird am Ende danach gefragt.
 
 ![Das Menü der App](images/ide-app-menu.png)
 

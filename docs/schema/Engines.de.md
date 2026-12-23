@@ -9,7 +9,9 @@ Dasselbe Modell liefert auf jeder Engine dieselben Ergebnisse, mit Ausnahme der 
 
 Die Treiber sind im Gateway (dem Image `flaviorita/data-gateway`): Eine Anwendung installiert nur einen [Client](../clients/index.md). Die Oracle-Quellen brauchen den Instant Client von Oracle, den das Image hat. MongoDB Atlas bietet außerdem `$vectorSearch`.
 
-Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine REST-API als Quelle](HttpSource.md). Ebenso eine gRPC-API, mit dem Dialekt `Grpc`: siehe [Eine gRPC-API als Quelle](GrpcSource.md).
+Auch eine REST-API kann eine Quelle sein, mit dem Dialekt `Http`: siehe [Eine REST-API als Quelle](HttpSource.md).
+Ebenso eine gRPC-API, mit dem Dialekt `Grpc`: siehe [Eine gRPC-API als Quelle](GrpcSource.md). Und ein MCP-Server,
+mit dem Dialekt `Mcp`: siehe [Ein MCP-Server als Quelle](McpSource.md).
 
 ## Dialekte {#dialects}
 
@@ -28,7 +30,7 @@ Der Wert von `dialect` einer [Quelle](SchemaDefinition.md), nach Art:
 | Dokumente, über HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Key-Value | Redis, Valkey, Etcd |
 | Textsuche | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc |
+| APIs | Http (REST), Grpc, Mcp (die Tools eines MCP-Servers) |
 
 ## Zusammenfassung {#summary}
 
@@ -144,4 +146,5 @@ Verbindungen, die die Datenbank annimmt. Siehe [Performance](../Performance.md).
 - Auf jeder SQL-Datenbank-Engine verwendet eine Transaktion eine Verbindung pro Quelle und führt Commit oder Rollback Quelle für Quelle aus (es gibt kein Two-Phase-Commit).
 - SQLite hat echte Transaktionen (`BEGIN`, `COMMIT`, `ROLLBACK`). Alle seine Verbindungen teilen sich dieselbe Datenbank: die Datei von `file` in der `connection` (jeder Schreibvorgang außerhalb einer Transaktion und jeder Commit werden in sie geschrieben) oder ohne sie eine im Speicher.
 - MongoDB-Transaktionen erfordern ein Replica Set.
-- Eine Http- oder Grpc-Quelle hat kein Rollback: Innerhalb einer Transaktion warten ihre Schreibvorgänge auf den Commit, den sie vor den Datenbanken ausführt (siehe [Eine REST-API als Quelle](HttpSource.md)).
+- Eine Http-, Grpc- oder Mcp-Quelle hat kein Rollback: Innerhalb einer Transaktion warten ihre Schreibvorgänge auf
+  den Commit, den sie vor den Datenbanken ausführt (siehe [Eine REST-API als Quelle](HttpSource.md)).

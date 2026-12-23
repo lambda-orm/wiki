@@ -47,9 +47,9 @@ try {
 | `TOO_LARGE` | `too_large` | 413 |
 | `RATE_LIMITED` | `rate_limited` | 429 |
 | `UNAVAILABLE` | `unavailable` | 503: el esquema no está listo |
-| `INTERNAL` | `internal` | cualquier otro status (también un `501` de lo que todavía no está disponible) |
+| `INTERNAL` | `internal` | cualquier otro status |
 | `TRUNCATED` | `truncated` | solo MCP: la lista se cortó en `mcp.maxRows` (ver `GatewayOptions.truncatedRows()`) |
-| `UNSUPPORTED` | `unsupported` | la operación no existe en ese transporte (`stream` en MCP, `on` y `subscribe` fuera de WebSocket, `schemas` y `files()` en MCP, `AdminClient.request` por MCP) |
+| `UNSUPPORTED` | `unsupported` | la operación no existe en ese transporte (`stream` en MCP, `on` y `subscribe` fuera de WebSocket, `schemas` y `files()` en MCP, `AdminClient.request` por MCP); cualquier 501, de lo que el gateway todavía no tiene |
 | `TRANSPORT` | `transport` | falló la conexión: rechazada, cerrada, un handshake rechazado, un stream cortado, un supplier de token que lanzó |
 
 `code().text()` es el código como lo escriben los demás clientes. `ErrorCode.of(status, dbCode)` y

@@ -1,6 +1,6 @@
 # Features
 
-An overview of what the Data Gateway does today (gateway 9.15.0), with links to the pages that describe each feature.
+An overview of what the Data Gateway does today (gateway 9.38.1), with links to the pages that describe each feature.
 The Data Gateway and λORM, its engine, are written in Rust: one binary in a Docker image. What is not available yet is
 at the [end](#not-yet).
 
@@ -49,6 +49,9 @@ at the [end](#not-yet).
   `seed`, `test`) as jobs, each running only what its preview showed.
 - The code of a domain for the clients: Node, Java (also with the annotations of JPA), Kotlin, C#, Python, Go and Rust
   (`dgw build -l <language>`).
+- [A source added step by step](ide/SourceWizard.md): from the database of a [known product](schema/KnownSchemas.md) (389 of
+  them: Keycloak, Grafana, Odoo…), any other database, or a REST API with its OpenAPI document, choosing its entities and
+  properties.
 - The connections of the sources tested before they are saved, and the structure of the databases as λORM reads it.
 - The [history of a schema](data-gateway/Admin.md#history): every change of the administration, with who, before, after
   and its JSON Patch.
@@ -61,8 +64,10 @@ at the [end](#not-yet).
 
 - One binary in the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with
   the client of Oracle inside; the configuration mounted, never baked in.
-- [Health probes](data-gateway/Operations.md) for Kubernetes, and the context of a W3C trace (`traceparent`) continued
-  in each request and written in its log lines.
+- [Health probes](data-gateway/Operations.md) for Kubernetes.
+- [OpenTelemetry](data-gateway/Operations.md#opentelemetry): traces, metrics (by OTLP and at `/metrics` for Prometheus) and
+  logs, with the standard `OTEL_*` variables; the trace of the caller (`traceparent`) goes on in the gateway and in λORM.
+- [The audit of the writes](data-gateway/Security.md#audit): a JSON line for each one, with who, what and its trace.
 - [The trace of an execution](data-gateway/Rest.md#trace) (`options.trace`): what λORM did for a query, as a tree of
   spans with their times (its compilation, the connections, each sentence and its includes).
 - A section of the configuration that it doesn't support yet is warned about when it starts, never silently ignored.
@@ -165,7 +170,8 @@ at the [end](#not-yet).
 ## Tools and clients
 
 - The [IDE](ide/index.md) of the Data Gateway, in a browser (Docker) or as a [desktop app](ide/Download.md):
-  connections, explorer, entity forms, queries with autocompletion, the query wizard, diagrams and administration; its
+  connections, explorer, entity forms, queries with autocompletion, the query wizard, the wizard of a new source,
+  diagrams and administration; its
   React components are [`@lambdaorm/ui`](ide/Embedding.md).
 - [`dgw`](clients/cli/index.md), the command line: queries, scripts, the schema, the commands of a stage and the code of a
   domain, for terminals and pipelines.
@@ -176,7 +182,6 @@ at the [end](#not-yet).
 
 ## Not available yet {#not-yet}
 
-The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, the Prometheus metrics and
-exporting the traces, the audit lines of the writes, writes that wait for a person, the cache of results, rate limits,
+The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, writes that wait for a person, the cache of results, rate limits,
 stateful MCP and the replicas together (Valkey). A queued execution or an approval is answered with `501`
 ([Not available yet](data-gateway/Comparison.md#not-yet)).

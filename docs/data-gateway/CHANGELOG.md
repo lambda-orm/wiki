@@ -6,6 +6,267 @@ Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version i
 
 ## Versions
 
+### 9.38.1 (2026-12-23)
+
+- **The `description` of a stage** in the `lambdaORM.yaml` stays when pull, introspect or incorporate write it, as that of
+  a source.
+
+### 9.38.0 (2026-12-23)
+
+- **A view with its roles in a file of its own** (`infrastructure.views: [{ name: crm, file: views/crm.yaml }]`, λORM ≥
+  0.1.23), as the projects have theirs. A schema whose view has no file, or a wrong one, doesn't load. The changes of
+  the model (`PATCH`, `model_patch`, `admin_schema_patch`) see each view complete and write it where it is: with a new
+  `file` it moves there, without it it goes back to the `lambdaORM.yaml`. `GET …/schema?complete=true` and `model_get`
+  give the views complete; `GET|PUT …/view-file?file=` is the text of one (`infrastructure.read`, `.write`). A copy of a
+  workspace takes the files of its views. A file is of one view or of one project only: who edits the queries of a
+  project can't change what a role reads.
+- **An entity or a property renamed is renamed in the roles of the views too** (and a property in the views): the change was
+  rejected, because the role named one that was not there. They are also in who uses it.
+- **An MCP server as a source** (the dialect `Mcp`, λORM ≥ 0.1.22): its tools are the operations of the entities, and 16 known
+  products are read that way (`gitea_mcp`, `grafana_mcp`, `netbox_mcp`…). A server by stdio needs `LAMBDAORM_MCP_STDIO=true`.
+- **A schema from a database** (docs/SOURCE.md §11), for the wizard of the IDE: `POST /admin/schema-wizard/structure`
+  (the tables of a connection that is not saved, or of a source) and `POST /admin/schema-wizard/preview` (the
+  `lambdaORM.yaml` with the tables and columns chosen; nothing is written). `POST /admin/workspaces` takes `text` and
+  `variables` (its `.env`).
+- **A source of a REST API from its OpenAPI document** (or Swagger 2.0; docs/SOURCE.md §11.2): `openapi: { url }` or
+  `{ text }` in the body of the wizard, also with emojis in its texts (that of GitHub). Its lists are the entities, with their fields, parameters, keys and routes (λORM ≥
+  0.1.22).
+- **A source of a known product** (docs/SOURCE.md §11): `GET /admin/known-schemas` and `/{name}`, `known` in the body of the
+  wizard (its structure comes from the known schema, and its connection may be left for later), and
+  `POST /admin/schema-wizard/project`: every query of its project planned on the entities and properties chosen, with why
+  one can't be. `POST …/projects` takes the `content` of the project.
+- **The command `test` also checks the queries** (`queries: true`): every query of the projects planned on the stage, without
+  its database; the result is then `{ functions, queries }`. Without it, it answers as before.
+- A copy of a schema (`copyOf`) has the files of its projects: without them it did not load.
+- **`entityPrefix`** in the wizard: what the names of all the entities of a new source start with.
+- **The `.env` of a schema without restarting**: a connection whose variable the gateway doesn't have in its environment
+  takes it from the `.env` of the schema when the schema loads. One the environment has still wins.
+- **`GET /admin/workspaces/{schema}/stages/{stage}/routing`** (it answered 501): each source of the stage with its
+  condition and the entities it takes. Without it the IDE did not know the stages of a source: its commands were off,
+  and there was no diagram of a stage.
+- **Several changes of a schema in one write**: `PATCH /admin/workspaces/{schema}/schema` takes `{ patches: [ … ] }`, applied
+  in order: all of them, or none.
+- **The `description` of a source** in the `lambdaORM.yaml` stays when pull, introspect or incorporate write it (λORM
+  does not have it and it was taken out).
+- λORM 0.1.23 (from 0.1.20): a view with its roles in a file of its own; 389 known products, of them 169 read by their API
+  and 16 by their MCP server; MySQL and SQLite quote more reserved words; in MySQL the date zero is read as null and only
+  `TINYINT(1)` is a boolean.
+
+### 9.37.1 (2026-12-21)
+
+- **The workbench with a copy of an item**: two files of `workbench/` with the same id (a copy, or a seed copied again
+  over a folder that was renamed) were two items with one id: the tree of the IDE showed them twice, brought back what
+  had been moved, and a click on one opened the other. The second is now a problem of the workbench, not an item (a
+  folder that is a copy, with what it holds).
+
+### 9.37.0 (2026-12-21)
+
+- **OpenTelemetry** (L73, L74), configured by the standard `OTEL_*` variables (the section `observability` is optional
+  and they win over it); without an endpoint nothing is exported, `OTEL_SDK_DISABLED=true` turns it all off:
+  - **traces by OTLP**: a `SERVER` span per HTTP request (`POST /{schema}/execute`, with `http.route`), WebSocket message
+    (`query.execute`) and MCP call (`tools/call orm_execute`), child of the caller's `traceparent` (the header, or
+    `params._meta.traceparent`); λORM's spans under it (`lambdaorm.execute` and a `CLIENT` span per sentence with
+    `db.system.name`, `db.namespace`, `db.operation.name`, `db.collection.name`, `db.query.summary`, never the values
+    of the parameters), the reads in streaming too. The sampler respects the caller's decision (`parentbased_*`);
+  - **metrics by OTLP** and at **`/metrics`** (it answered empty): `http.server.request.duration` and λORM's
+    (`db.client.operation.duration`, `lambdaorm.query.duration`…), in Prometheus as
+    `http_server_request_duration_seconds`, `db_client_operation_duration_seconds`…;
+  - **logs**: each line by OTLP linked to its span, and `logger.format: json`, the log data model of OpenTelemetry on
+    stdout;
+  - exporting never holds a query: bounded queues, sent from threads of their own; a collector that is down doesn't
+    slow the requests.
+- **The audit of the writes** (`audit.enabled`, now on by default; `audit.includeData`): a JSON line `type: audit` on
+  stdout for each `execute` that writes (named queries and interactive transactions too), script and stage import, with
+  the credential, the actions and entities, the rows, the time, the result and the `traceId`; with an endpoint, a log
+  record `audit` in the trace of its request.
+- `observability.exporter.headers` in the file stops the start: the tokens of the exporter go only in
+  `OTEL_EXPORTER_OTLP_HEADERS`.
+- **λORM 0.1.20**: the endpoint of each signal, the sampler, the resource and the interval of the metrics of the
+  configuration; `db.query.summary`; the names of Prometheus with the suffix of their unit.
+
+### 9.36.0 (2026-12-19)
+
+- **λORM 0.1.19**: a grouped query that sorts or filters by the alias of an aggregate of its map
+  (`map(p => ({ total: sum(p.total) })).sort(p => desc(p.total))`, `having(p => p.total > 10)`) works: the sort used the
+  property of the entity with the alias' name (an error in Postgres, the wrong order in SQLite), and the having named
+  the alias, which Postgres doesn't see there.
+
+### 9.35.0 (2026-12-19)
+
+- **λORM 0.1.18**: many queries with several includes at once no longer hang until they time out: with every connection
+  of the pool held by a query that waited for another to read its includes, none ended. A query now takes another
+  connection only if one is free, and reads its includes one after the other otherwise.
+
+### 9.34.0 (2026-12-19)
+
+- **λORM 0.1.17**: an `update` with an include inside an include of compositions
+  (`Properties.update().include(p => p.thresholdBands.include(b => b.values))`) saves the children of the children too;
+  it lost them without an error.
+
+### 9.33.0 (2026-12-18)
+
+- **Queries across sources**: a `map`, a `sort`, a `having` or a `filter` with a field of a relation of another source
+  (`p.country.name`) no longer fails with *Not exists entity* or *not found mapping*: the gateway built it as a JOIN to
+  know if it reads or writes, before λORM split it. `plan` gives the sentence of each source and `inMemory`.
+- The prompts `from-sql` and `mock-stage` ask for the mapping of one entity, not for all of them.
+
+### 9.32.0 (2026-12-18)
+
+- **Prompts of the MCP of a schema**, one for each job that repeats, for any schema: `ask`, `explore-entity`, `from-sql`,
+  `model-change`, `case-queries` and `mock-stage`, besides `start`. Each one is a file of `assets/prompts/` (a header and
+  a template): a new prompt is a new file. `prompts/list` gives the ones whose tools the credential has; `prompts/get`
+  answers `-32602` when a required argument or a tool is missing.
+
+### 9.31.0 (2026-12-18)
+
+- **λORM 0.1.16**: `stage import` leaves out the rows of an entity the schema doesn't have, as before 0.1.15 (it
+  failed with *Entity Employees not found*; 9.30.0 had no image because of it).
+
+### 9.30.0 (2026-12-18)
+
+- **λORM 0.1.15**: `stage import` (and the seed) inserts each entity in its own step, composite children too (taken
+  out of their parent's rows, once even when they come under two parents), ordered by what they reference, and only the
+  entities that bring rows; so a cycle through composite children is ordered or cut like a direct one (it failed with
+  *cannot be sorted by their relations*).
+- The example of the MCP tool `stage_import` gives the data as `stage_export` returns it
+  (`{ "entities": [{ "entity", "rows" }] }`; it said `{ "Countries": [] }`, which failed with *missing field entities*).
+
+### 9.29.0 (2026-12-18)
+
+- **λORM 0.1.14**: `stage import` (and the seed) imports entities whose relations make a cycle: the optional relations
+  that cut it are inserted null and set once every row is in (it failed with *cannot be sorted by their relations*); a
+  cycle of required relations fails naming each relation once. `stage delete` uses the same order.
+
+### 9.28.0 (2026-12-18)
+
+- **λORM 0.1.13**: a string in a `json` property that is not JSON text is written as the JSON string it is (`dry` →
+  `"dry"`; it failed in Postgres with *invalid input syntax for type json*), so what is read from a json column can be
+  written back; the check of the `enum` of an optional property with no value passes (it failed with *invalid value for
+  property*).
+
+### 9.27.0 (2026-12-18)
+
+- **`context.username` is the name of the user**: the context of λORM of every request carries `username` (who calls,
+  unless its identity already says it), as the documentation said: a `default: context.username` or
+  `writeValue: context.username` of the schema (the audited `createdBy` / `updatedBy`) was left null, and an insert
+  into an entity with `updatedBy` required failed (`Cannot be null property updatedBy`).
+
+### 9.26.0 (2026-12-17)
+
+- **A way in for an agent that knows nothing of λORM**: the guide `lambdaorm://guide/start` (what λORM and the gateway
+  are, the first five calls, the query language in one box with SQL → λORM, where everything else is, the rules), first
+  in the resources and in `docs_search`; the instructions of the MCP send the agent to it first.
+- **The prompt `start`** in the MCP of each schema (`prompts/list`, `prompts/get`; capability `prompts`): the guide, the
+  names of the entities of the schema and, with the argument `task`, the task. In Claude Code, `/mcp__<server>__start`.
+
+### 9.25.0 (2026-12-17)
+
+- The documentation for the agent synced with the wiki (the IDE's AI › MCP › Resources).
+
+### 9.24.0 (2026-12-17)
+
+- **The documentation of the AI agents** for the agent itself: the pages of the new section *AI agents* of the wiki
+  (connecting an agent, its tools, the roles and users of the agents, sessions, how to work) served as
+  `lambdaorm://docs/ai/<page>`, in `docs_search` and `docs_read` (`section: "ai"`).
+
+### 9.23.0 (2026-12-17)
+
+- **Every connection among the sessions** (docs/DATA_GATEWAY_SESSIONS_PLAN.md §7.1): besides the logins of management,
+  every client that connects with its credential to REST, WebSocket or MCP (an AI agent too) is listed in
+  `GET /sessions?all=true` while it is active, with its user, its roles, its transport, its client (the `clientInfo`
+  of MCP's initialize), its key and what it called last. Its token is random and never given; the limit of sessions
+  per credential doesn't count them.
+
+### 9.22.0 (2026-12-17)
+
+- **The AI agents come with every gateway** (docs/AI_MCP_TOOL_WORK.md §10, docs/DATA_GATEWAY_AUTHORIZATION.md §3.4.1):
+  in each schema the roles `agents.security`, `agents.modeler`, `agents.developer`, `agents.performance` and
+  `agents.analyst`; the role of the administration `agent_admin`; and the users `agent-<role>` and `agent-admin`,
+  without a key unless `DATA_GATEWAY_AGENT_<ROLE>_KEY` gives one (or it is created in the administration). The
+  configuration overrides one by naming it; `authorization.agents: false` and `orm.schemas[].authorization.agents:
+  false` turn them off. A schema created in management gets them.
+- **The view `agents`** (every entity, read only, `pii: mask`, one role per kind of agent): a new workspace is born with
+  it; `model_agents_view` and `POST /admin/workspaces/{path}/agents-view` add it to one without. A role of a view the
+  schema doesn't have reads nothing but keeps its actions (before: every call failed, "View: agents not found").
+- **`model_review` warns of a view that masks the personal data when no property is marked `pii`** (`piiUnmarked`).
+
+### 9.21.0 (2026-12-17)
+
+- **Every MCP tool in the permissions**: `GET /admin/access` gains `tools` (every tool of the MCP of a schema and of
+  management: its server, title, the permissions that show it, whether it writes and what the configuration must say
+  too: `mcp.workWrites`, `mcp.adminWrites`, `scripts.enabled`, `transactions.enabled`, `freeQueries`) and
+  `toolsByPermission`. The IDE lists them on its page of permissions.
+- **Roles for AI agents** (docs/AI_MCP_TOOL_WORK.md §10): the template of a view `agents` (`pii: mask`) and five
+  roles (security, modeler, developer, performance, analyst) with what each may do besides reading.
+- `command_preview` no longer says that `fetch` has a preview: its `command` lists only the ones that change the
+  databases or the model; the ones that only read (`fetch`, `version`, `export`, `migrations`, `test`) run with
+  `command_run`.
+
+### 9.20.0 (2026-12-17)
+
+- **The tools of work in the MCP of a schema** (docs/AI_MCP_TOOL_WORK.md): what the IDE does with a connection, for an
+  agent with only the schema's MCP (its key in a header, no session): its workbench (`workbench_list`, `workbench_get`,
+  `workbench_save`, `workbench_remove`: folders, queries, scripts, diagrams, panels), its model (`model_get`,
+  `model_patch`, `model_references`, `model_validate`, `model_history`), its projects (`project_list`, `project_get`,
+  `project_create`, `project_element_save`, `project_element_rename`, `project_element_remove`,
+  `project_function_test`) and the commands on its databases (`command_list`, `command_preview`, `command_run` with the
+  preview's `previewId`, `job_list`, `job_get`). They run the code of management: the same permissions, versions (412)
+  and audit. Each with examples and its `outputSchema`. The ones that write only with **`mcp.workWrites: true`** (off by
+  default).
+- **The documentation for an agent, in the MCP of a schema**: short guides (`lambdaorm://guide/work`, `…/schema`,
+  `…/scripts`, next to `…/expressions`) and the English pages of the wiki (`lambdaorm://docs/<section>/<page>`:
+  queries, schema, usage, gateway, IDE), embedded in the binary (offline, of the version that answers;
+  `scripts/sync-docs.py` copies them). As resources and as two read-only tools for every credential: `docs_search`
+  (the best pages for a text, with the lines where it is) and `docs_read` (a whole page).
+- **`model_review`**: a deterministic checklist of the domain, each finding with its place (`at`) and severity —
+  relations to entities or properties that don't exist, unknown enums (error); no primary key, empty enums (warning);
+  no description, texts without a length, relations without a target, unused enums (info).
+
+### 9.19.1 (2026-12-17)
+
+- **The output schemas of the MCP tools are flat**: every definition written in place (no `$ref` / `$defs`) and no
+  `anyOf` / `allOf`, so that any client reads every field without resolving references (the IDE showed none for
+  `schema_entities`, `schema_enums`, `schema_sources`, `schema_mappings`, `schema_stages`, `orm_plan`, `admin_job`,
+  `admin_command_run`, nor the fields of a list of definitions). A tool that answers all or one by name has both in
+  one object: the list under its key and the fields of one item. A test checks every schema is flat.
+
+### 9.19.0 (2026-12-17)
+
+- **Every tool of both MCPs (a schema's and the administration's) declares its `outputSchema`** in `tools/list`: what it
+  answers, each field described, with `examples`, so that an agent knows what it gets before it calls. A named query's
+  comes from its model (its fields and those of its includes). The schemas are open (never `additionalProperties:
+  false`) and require only what is always there.
+- A tool with an output schema always answers `structuredContent` in that shape, whatever its size (MCP asks for it): a
+  value that is not an object goes under a key of its own (`orm_execute` and named queries `{ rows }` / `{ row }`,
+  `orm_execute_script` `{ rows }` / `{ value }`, `orm_model` `{ fields }`, `schema_views` `{ views }`, a list of
+  `schema_entities` `{ entities }`, `admin_jobs` `{ jobs }`, …). The text content is unchanged (the value as REST gives
+  it): the clients keep reading it. Tests check that every tool has one and that its examples fit it.
+
+### 9.18.0 (2026-12-17)
+
+- **Every tool of both MCPs (a schema's and the administration's) has several examples** in its input schema: JSON
+  Schema `examples` (the requests) and `x-examples` (`[{ name, description, request }]`), over the entities of the schema
+  (its first entity, its key, a text field, a relation, an enum) and, in the administration, the first schema the
+  credential reads. A named query has one, with a value for each parameter. A test checks that every example fits the
+  input schema of its tool.
+
+### 9.17.0 (2026-12-17)
+
+- `GET /transports` tells `mcpWebSocket` too (as the gateway in Node) and, on `mcpHttp`, `legacySse`: the IDE lists
+  them in its Endpoints.
+- The OpenAPI documents `GET /{schema}/subscribe` (tag `subscriptions`): its parameters and its events
+  (`text/event-stream`); `GET /transports` says `ssePath` on `http`.
+
+### 9.16.0 (2026-12-16)
+
+- **The connections and the transaction of an execution** (λORM 0.1.12): `options.maxConnections` and
+  `options.maxConnectionsPerSource`, the connections it takes at once (of all its sources, of each one: the first of
+  each source always; more, to read the includes in parallel, only if they fit); `options.transactional`, `true` in a
+  transaction (a read too), `false` without one (each sentence commits on its own, a script too); without it, as
+  before.
+- **A script takes its `timeout`, `maxIterations` and `rollback`** from its options (`POST /script`): the first two
+  never more than `scripts.timeoutMs` / `scripts.maxIterations`; before, the gateway always used its limits.
+
 ### 9.15.0 (2026-12-16)
 
 - **The trace of an execution** (`options.trace`, docs/TRACE.md, λORM 0.1.11): `execute` also gives what λORM did for

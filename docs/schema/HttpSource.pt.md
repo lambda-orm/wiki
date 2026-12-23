@@ -44,8 +44,20 @@ O `mapping` da entidade é a sua rota, e a convenção é `GET /invoices`, `GET 
 | `get`, `insert`, `update`, `delete` | Outra rota para essa ação | `'PUT /invoices/{id}'` |
 | `items` | Onde estão as linhas de uma lista na resposta (por padrão a própria resposta, seu `data` ou seus `items`) | `'data.items'` |
 | `filters` | As propriedades pelas quais a API filtra como parâmetros de consulta; o resto do filtro é executado em memória | `[status, customerId]` |
+| `params` | As propriedades que são parâmetros da lista e não campos da sua resposta. São dadas no filtro, por igualdade e unidas com `&&`; a linha tem o valor que foi pedido | `[q, start]` |
+| `none` (o valor de `list`, `get`, `insert`, `update` ou `delete`) | A API não tem essa rota: escrever é um erro; sem `get`, a linha é procurada na lista; sem `list`, só é lida pela sua chave | `insert: none` |
+
+`list` pode ter um parâmetro na sua rota (`'GET /label/{label}/values'`): a sua propriedade também vai em `params`, e uma
+lista sem ela é um erro. Um campo dentro de um objeto da linha é `mapping: root.service`. `params`, `none` e esses campos
+precisam de data-gateway ≥ 9.38.0.
 
 A chave é gerada pela API: declare-a `autoIncrement`, e o `insert` retorna a chave que a API respondeu.
+
+## A partir do seu documento OpenAPI {#openapi}
+
+O [assistente de um source novo](../ide/SourceWizard.md#rest-api) da IDE escreve este mapeamento a partir do documento
+OpenAPI da API (ou Swagger 2.0), com as suas entidades, rotas, filtros e parâmetros. E 169 produtos já vêm com ele feito:
+[Produtos conhecidos](KnownSchemas.md).
 
 ## O que cada sentença faz {#what-each-sentence-does}
 

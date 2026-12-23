@@ -47,9 +47,9 @@ try {
 | `TOO_LARGE` | `too_large` | 413 |
 | `RATE_LIMITED` | `rate_limited` | 429 |
 | `UNAVAILABLE` | `unavailable` | 503: das Schema ist nicht bereit |
-| `INTERNAL` | `internal` | jeder andere Status (auch ein `501` von etwas noch nicht Verfügbarem) |
+| `INTERNAL` | `internal` | jeder andere Status |
 | `TRUNCATED` | `truncated` | nur MCP: die Liste wurde bei `mcp.maxRows` abgeschnitten (siehe `GatewayOptions.truncatedRows()`) |
-| `UNSUPPORTED` | `unsupported` | die Operation gibt es auf diesem Transport nicht (`stream` auf MCP, `on` und `subscribe` außerhalb von WebSocket, `schemas` und `files()` auf MCP, `AdminClient.request` über MCP) |
+| `UNSUPPORTED` | `unsupported` | die Operation gibt es auf diesem Transport nicht (`stream` auf MCP, `on` und `subscribe` außerhalb von WebSocket, `schemas` und `files()` auf MCP, `AdminClient.request` über MCP); jeder 501, für das, was das Gateway noch nicht hat |
 | `TRANSPORT` | `transport` | die Verbindung scheiterte: abgelehnt, geschlossen, ein abgewiesener Handshake, ein abgebrochener Stream, ein Token-Supplier, der warf |
 
 `code().text()` ist der Code, wie die anderen Clients ihn schreiben. `ErrorCode.of(status, dbCode)` und

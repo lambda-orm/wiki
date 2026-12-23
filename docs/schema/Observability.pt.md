@@ -68,6 +68,6 @@ nenhuma chave para eles no esquema.
 
 O λORM é executado dentro do [Data Gateway](../index.md), com o OpenTelemetry embutido: não há nada para instalar. O
 que a `observability` do esquema configura é exportado pelo processo do gateway (OTLP por `http/protobuf`, `http/json`
-ou `grpc`), e valem as variáveis `OTEL_*` desse processo. Os sinais próprios do gateway ainda não estão
-disponíveis: o seu `/metrics` ainda não serve as métricas do Prometheus, e as suas requisições não têm spans próprios. Veja
-[Operações](../data-gateway/Operations.md#opentelemetry).
+ou `grpc`), e valem as variáveis `OTEL_*` desse processo. O gateway acrescenta os seus próprios sinais: um
+span para cada requisição, com os do λORM abaixo dele; as suas métricas, com as do λORM, em `/metrics` e por OTLP; e o seu
+log. Veja [Operações](../data-gateway/Operations.md#opentelemetry).

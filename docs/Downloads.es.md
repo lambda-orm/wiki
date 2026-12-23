@@ -1,13 +1,13 @@
-# Descargas
+# Descargas {#downloads}
 
-Todo lo del Data Gateway que se instala o se descarga, en una página: el gateway, su IDE (la app de escritorio y
+<span id="descargas"></span>Todo lo del Data Gateway que se instala o se descarga, en una página: el gateway, su IDE (la app de escritorio y
 el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lenguaje.
 
 | Qué | Dónde | Instalar |
 | --- | --- | --- |
-| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.15.0` |
+| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.38.1` |
 | [IDE del Data Gateway, escritorio](#ide-desktop) | releases de GitHub `ide-v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
-| [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.20.0` |
+| [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.38.0` |
 | [dgw, la línea de comandos](#dgw) | releases de GitHub `packages/cli/v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=packages%2Fcli&expanded=true) | un binario, o `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` |
 | [Los clientes](#clients) | npm, Maven Central, NuGet, PyPI, el proxy de Go, crates.io | Node.js, Java, C#, Python, Go, Rust |
 
@@ -15,11 +15,11 @@ el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lengua
 
 El gateway es la imagen de Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), para
 `linux/amd64`: un binario, `data-gateway`, con [λORM](data-gateway/LambdaOrm.md) adentro, y el cliente de Oracle. Cada
-versión es un tag (`flaviorita/data-gateway:9.15.0`) y `latest` es la última; fija una versión en un despliegue. Su
+versión es un tag (`flaviorita/data-gateway:9.38.1`) y `latest` es la última; fija una versión en un despliegue. Su
 [registro de cambios](data-gateway/CHANGELOG.md) las lista.
 
 ```sh
-docker pull flaviorita/data-gateway:9.15.0
+docker pull flaviorita/data-gateway:9.38.1
 ```
 
 [Primeros pasos](data-gateway/GettingStarted.md) lo levanta con Docker Compose sobre una base de datos, paso a paso;
@@ -45,7 +45,7 @@ La imagen [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), con las mismas versiones que la app de escritorio:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.20.0
+docker pull flaviorita/data-gateway-ide:1.38.0
 ```
 
 Sirve el IDE y llega a los gateways listados en `DATA_GATEWAY_IDE_TARGETS`: [Despliegue](ide/Deploying.md#the-web-ide).
@@ -55,7 +55,7 @@ Sirve el IDE y llega a los gateways listados en `DATA_GATEWAY_IDE_TARGETS`: [Des
 [`dgw`](clients/cli/index.md) ejecuta las consultas y las operaciones de un gateway desde una terminal, un script o un
 pipeline: un binario estático para Linux, macOS y Windows (amd64 y arm64), cada uno en un `.tar.gz` (un `.zip` para
 Windows) con su `README.md` y su `LICENSE`, y `checksums.txt` con el SHA-256 de cada uno. Sus versiones son los
-releases `packages/cli/v<versión>` del repositorio del Data Gateway (0.6.0 es la última).
+releases `packages/cli/v<versión>` del repositorio del Data Gateway (0.7.0 es la última).
 
 <div id="dgw-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="packages/cli/v"
   data-labels='{"loading": "Leyendo las versiones…", "latest": "Última versión: {version} · {date}", "downloadFor": "Descargar para {os}", "linux": "Linux", "windows": "Windows", "macos": "macOS", "appleSilicon": "Apple Silicon", "intel": "Intel", "bothArchs": "x64 y arm64", "allVersions": "Todas las versiones", "testVersions": "Versiones de prueba", "version": "Versión", "date": "Fecha", "notes": "Qué hay de nuevo", "noReleases": "Todavía no hay ninguna versión publicada.", "openReleases": "Las versiones en GitHub", "error": "No se pudieron leer las versiones de GitHub.", "rateLimit": "GitHub limita los pedidos sin cuenta: prueba de nuevo después de las {time}, o abre las versiones en GitHub."}'>
@@ -77,25 +77,25 @@ mismos códigos de error ([Clientes](clients/index.md)):
 
 | Lenguaje | Paquete | Versión | Instalar | Necesita |
 | --- | --- | --- | --- | --- |
-| [Node.js](clients/node/index.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.11.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
-| [Java](clients/java/index.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.8.0 | abajo | Java 17 |
-| [C#](clients/csharp/index.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.8.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
-| [Python](clients/python/index.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.3.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
-| [Go](clients/go/index.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.11.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
-| [Rust](clients/rust/index.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.8.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
+| [Node.js](clients/node/index.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.12.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
+| [Java](clients/java/index.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.9.0 | abajo | Java 17 |
+| [C#](clients/csharp/index.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.9.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
+| [Python](clients/python/index.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.4.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
+| [Go](clients/go/index.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.12.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
+| [Rust](clients/rust/index.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.9.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
 
 ```xml
 <!-- Maven -->
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-client</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.lambda-orm:data-gateway-client:0.8.0")
+implementation("io.github.lambda-orm:data-gateway-client:0.9.0")
 ```
 
 Para Java, además los proveedores de JPA sobre el gateway (0.2.2, groupId `io.github.lambda-orm`):

@@ -67,7 +67,7 @@ O token é secreto: o gateway guarda só seu hash. Um programa que roda com freq
 | Método | |
 | --- | --- |
 | `read_schema(schema)` | `SchemaFile { text, version }`: inteiro com `config.read`, senão as seções que a sessão lê |
-| `write_schema(schema, text, if_version)` | o escreve se ainda for a versão lida; responde a nova versão. Se mudou, o gateway responde 412 (`error.status == 412`) |
+| `write_schema(schema, text, if_version)` | o escreve se ainda for a versão lida; responde a nova versão. Se mudou, seu código é `Conflict` (412), com a versão e o texto que há agora em `details` |
 | `patch_schema(schema, &Patch { op, at, value, to, expected })` | uma mudança de um elemento, mantendo o resto do arquivo (`op`: `set`, `add`, `remove`, `rename`; `at`: seus nomes, `["domain","entities","Products"]`; `expected`: o elemento como foi lido) |
 | `references(schema, &[…])` | os elementos que usam um: o que um `remove` deixaria apontando para nada |
 | `validate(text)` | os problemas de um `lambdaORM.yaml`, com sua linha |
@@ -206,5 +206,5 @@ então o crate precisa de `reqwest` como dependência para usá-lo. Uma rota que
 
 Uma falha é um `lambdaorm_gateway::Error`, igual às operações dos dados ([Erros](Errors.md)), com o `status` da
 resposta e o `name` do erro do seu corpo: uma sessão que expirou é `Unauthorized`; uma ação que falta, `Forbidden`; um
-schema que não é válido, `Invalid`. Um arquivo que mudou desde que foi lido responde 412: seu código é `Internal`,
-então verifique `status == 412`.
+schema que não é válido, `Invalid`. Um arquivo que mudou desde que foi lido responde 412: seu código é `Conflict`,
+com a versão e o texto que há agora em seus `details`.

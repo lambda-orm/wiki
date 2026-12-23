@@ -1,7 +1,7 @@
 # Cliente Java {#java}
 
 [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client)
-(0.8.0, paquete `io.github.lambdaorm.gateway`) es el cliente Java del Data Gateway: la misma API que los demás
+(0.9.0, paquete `io.github.lambdaorm.gateway`) es el cliente Java del Data Gateway: la misma API que los demás
 clientes, sobre cualquier transporte, para Java 17 o posterior y para Kotlin. HTTP y WebSocket son los de
 `java.net.http`; su única dependencia es [Jackson](https://github.com/FasterXML/jackson-databind). Sobre él, los
 [proveedores JPA](Jpa.md) permiten que una aplicación de Jakarta Persistence o de [Spring Data JPA](Spring.md) use el
@@ -15,11 +15,11 @@ Con Maven:
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-client</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
 </dependency>
 ```
 
-Con Gradle: `implementation("io.github.lambda-orm:data-gateway-client:0.8.0")`.
+Con Gradle: `implementation("io.github.lambda-orm:data-gateway-client:0.9.0")`.
 
 El jar tiene un nombre de módulo estable, `io.github.lambdaorm.gateway` (`Automatic-Module-Name`), para el module path.
 `GatewayClient.VERSION` dice la versión del cliente.
@@ -28,11 +28,11 @@ El jar tiene un nombre de módulo estable, `io.github.lambdaorm.gateway` (`Autom
 
 | Artefacto | Versión | Qué |
 | --- | --- | --- |
-| `io.github.lambda-orm:data-gateway-client` | 0.8.0 | El cliente: consultas, scripts, transacciones, streams, repositorios, consultas tipadas, el cliente de administración |
-| `io.github.lambda-orm:data-gateway-jpa-3.1` | 0.2.1 | Un proveedor de Jakarta Persistence 3.1 sobre el cliente ([JPA](Jpa.md)) |
-| `io.github.lambda-orm:data-gateway-jpa-3.2` | 0.2.1 | Un proveedor de Jakarta Persistence 3.2 sobre el cliente ([JPA](Jpa.md)) |
-| `io.github.lambda-orm:data-gateway-jpa-spring-boot-3-starter` | 0.2.1 | Spring Boot 3 y Spring Data JPA sobre el proveedor 3.1 ([Spring Boot](Spring.md)) |
-| `io.github.lambda-orm:data-gateway-jpa-spring-boot-4-starter` | 0.2.1 | Spring Boot 4 y Spring Data JPA sobre el proveedor 3.2 ([Spring Boot](Spring.md)) |
+| `io.github.lambda-orm:data-gateway-client` | 0.9.0 | El cliente: consultas, scripts, transacciones, streams, repositorios, consultas tipadas, el cliente de administración |
+| `io.github.lambda-orm:data-gateway-jpa-3.1` | 0.2.2 | Un proveedor de Jakarta Persistence 3.1 sobre el cliente ([JPA](Jpa.md)) |
+| `io.github.lambda-orm:data-gateway-jpa-3.2` | 0.2.2 | Un proveedor de Jakarta Persistence 3.2 sobre el cliente ([JPA](Jpa.md)) |
+| `io.github.lambda-orm:data-gateway-jpa-spring-boot-3-starter` | 0.2.2 | Spring Boot 3 y Spring Data JPA sobre el proveedor 3.1 ([Spring Boot](Spring.md)) |
+| `io.github.lambda-orm:data-gateway-jpa-spring-boot-4-starter` | 0.2.2 | Spring Boot 4 y Spring Data JPA sobre el proveedor 3.2 ([Spring Boot](Spring.md)) |
 
 Todos están en [Maven Central](https://central.sonatype.com/namespace/io.github.lambda-orm). El código fuente está en
 [`packages/client-java`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java) del repositorio

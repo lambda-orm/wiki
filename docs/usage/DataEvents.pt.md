@@ -2,16 +2,17 @@
 
 Cada escrita que passa pelo λORM pode ser anunciada como uma **mudança dos dados**: qual entidade mudou, como, e as
 chaves das linhas. Serve para invalidar um cache, avisar outros serviços ou alimentar um índice de busca. Há três
-formas, e nem todas estão disponíveis ainda:
+formas; a entrega do outbox é a que ainda não está disponível:
 
 | Forma | No Data Gateway 9.x |
 | --- | --- |
 | [Listeners](#listeners) do schema | sim |
 | [Outbox](#outbox): os eventos escritos em `LambdaOrmOutbox` | sim, escritos |
 | A entrega do outbox (webhook, Kafka) | ainda não disponível: a seção `outbox` da configuração é ignorada com um aviso |
-| [Assinaturas](#subscriptions) (WebSocket, SSE) | ainda não disponíveis: recusadas com `501` |
+| [Assinaturas](#subscriptions) (WebSocket, SSE) | sim |
 
-[Mudanças de dados](../data-gateway/Changes.md) descreve como as assinaturas e a entrega do outbox devem funcionar ([Ainda não disponível](../data-gateway/Comparison.md#not-yet)).
+[Mudanças de dados](../data-gateway/Changes.md) explica as assinaturas, e como a entrega do outbox deve
+funcionar ([Ainda não disponível](../data-gateway/Comparison.md#not-yet)).
 
 ## Listeners {#listeners}
 
@@ -87,5 +88,5 @@ const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => c
 dgw subscribe --entity Orders
 ```
 
-As assinaturas **ainda não estão disponíveis**: o gateway responde a elas com `501` (não implementado). Enquanto isso,
-use um listener ou o outbox, ou leia de novo o que mudou.
+Elas avisam das escritas feitas pelo mesmo gateway: com várias réplicas, cada uma avisa das suas. Veja
+[Assinaturas](../data-gateway/Changes.md#subscriptions).

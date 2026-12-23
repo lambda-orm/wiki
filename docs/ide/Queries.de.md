@@ -1,24 +1,38 @@
 # Abfragen
 
 In einem Abfrage-Tab wird eine Abfrage in der [Sprache](../queries/Query-Language.md) von λORM geschrieben, geprüft
-und auf einem Schema des Gateways ausgeführt, mit ihren Daten und Optionen, und ihr Ergebnis als Baum, Tabelle, JSON
-oder YAML angesehen. Jeder Tab hat sein eigenes Schema, seinen Text, seine Daten, Optionen und sein Ergebnis; beim
-Wechseln der Tabs geht nichts verloren. Ein Tab wird mit dem **+** der Tabs geöffnet, mit **Abfragen** einer
-[Entität](Entities.md), aus einer gespeicherten Abfrage, mit **Abfrage des Diagramms** eines
+und auf einem Schema des Gateways ausgeführt, mit ihren Daten und Optionen, und ihr Ergebnis als Baum, Tabelle,
+JSON oder YAML angesehen. Jeder Tab hat seinen eigenen Text, seine Daten, Optionen und sein Ergebnis; beim Wechseln
+der Tabs geht nichts verloren. Ein Tab wird mit dem **+** der [Leiste](index.md#the-bar) geöffnet, mit **Abfragen**
+einer [Entität](Entities.md), aus einer gespeicherten Abfrage, mit **Abfrage des Diagramms** eines
 [Diagramms](Diagrams.md) oder vom [Abfrage-Assistenten](QueryWizard.md), der eine aus einem Diagramm schreibt.
 
 ![Eine Abfrage und ihr Ergebnis](images/ide-query.png)
 
+## Eine neue Abfrage, ein neues Skript {#new}
+
+Das **+** der Leiste hat **Neue Abfrage** und **Neues Skript**, für das Schema des aktiven Tabs. Beide fragen nach
+**Name**, **Beschreibung** und **Ordner** der [Workbench](Projects.md), und **Erstellen** öffnet sie. Ein
+[Skript](../data-gateway/Rest.md#script) sind mehrere Abfragen in einer Transaktion; es läuft dort, wo das Schema
+Skripte aktiviert hat.
+
+Ihr Tab hat zwei Tabs: **Informationen** (ihr Name, ihre Beschreibung, ihr Schema, wann sie erstellt und geändert
+wurde) und **Abfrage** (oder **Skript**). Eine gespeicherte öffnet sich auf Informationen; eine aus einer Entität
+geöffnete Abfrage hat nur ihren Text, bis sie gespeichert wird.
+
 ## Die Werkzeugleiste {#the-toolbar}
+
+Was mit der Abfrage getan wird, ist in der [Leiste](index.md#the-bar) des Fensters:
 
 | Steuerelement | Was es tut |
 | --- | --- |
-| **Speichern** (Strg+S), **Speichern unter…**, **Rückgängig** (Strg+Z), **Wiederholen** (Strg+Y) | Symbole am Anfang der Leiste, mit ihren Tooltips, dieselben wie in einem [Diagramm](Diagrams.md#in-a-diagram): bewahren die Abfrage in der [Workbench](Projects.md) auf (**gespeichert** sagt, dass sie keine Änderungen hat) oder eine Kopie unter anderem Namen; machen die Änderungen des Editors rückgängig und wiederholen sie |
-| **Schema** | das Schema, auf dem die Abfrage läuft (nur die bereiten; `/` ist das an der Wurzel) |
-| **Abfrage** / **Skript** | der Modus: eine Abfrage oder ein [Skript](../data-gateway/Rest.md#script), mehrere Abfragen in einer Transaktion (sie läuft dort, wo das Schema Skripte aktiviert hat). Jeder Modus behält seinen eigenen Text |
+| **speichern** (Strg+S), **speichern unter…**, **rückgängig** (Strg+Z), **wiederholen** (Strg+Y) | bewahren die Abfrage in der [Workbench](Projects.md) auf (ein **•** in ihrem Tab sagt, dass sie Änderungen hat) oder eine Kopie unter anderem Namen; machen die Änderungen des Editors rückgängig und wiederholen sie |
 | kopieren | kopiert die Abfrage (oder das Skript) |
 | formatieren | setzt jede Klausel der Abfrage in eine eigene Zeile ([unten](#format)) |
 | **Assistent** | öffnet den [Abfrage-Assistenten](QueryWizard.md) auf dieser Abfrage |
+| **Ansicht** | die Form des Ergebnisses: Baum, Tabelle, JSON oder YAML |
+| **Exportieren** | der Text der Abfrage, oder ihr Ergebnis |
+| **Im Text suchen** | sucht in der Abfrage; Enter und Umschalt+Enter gehen durch die Treffer |
 
 ## Der Editor {#the-editor}
 
@@ -59,11 +73,11 @@ Orders
 
 ## Die Tabs der Abfrage {#the-tabs}
 
-Unter der Abfrage die Tabs eines Panels: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet), **plan**
-([Plan](Plan.md)), **trace**, wenn das Häkchen **trace** von ausführen gesetzt ist ([Trace](Trace.md)), und **Verlauf**
-([unten](#history)). **plan** und **trace** gibt es nur im Abfragemodus. Das Panel lässt sich auf seine Tabs
-einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten eingestellt); der Browser merkt sich beides. Ein
-• auf Daten oder Optionen zeigt, dass dort etwas steht.
+Unter der Abfrage die Tabs eines Panels: **Daten**, **Optionen**, **ausführen** (der, mit dem es sich öffnet),
+**plan** ([Plan](Plan.md)), **trace**, wenn das Häkchen **trace** von ausführen gesetzt ist ([Trace](Trace.md)),
+und **Verlauf** ([unten](#history)). **plan** und **trace** gibt es nur bei einer Abfrage, nicht bei einem Skript.
+Das Panel lässt sich auf seine Tabs einklappen (▾), und seine Höhe wird gezogen (oder mit den Pfeiltasten
+eingestellt); der Browser merkt sich beides. Ein • auf Daten oder Optionen zeigt, dass dort etwas steht.
 
 ## Daten {#data}
 
@@ -71,21 +85,29 @@ Die Werte der Parameter der Abfrage, als JSON-Objekt: in `Orders.filter(p => p.c
 ein Parameter, und **Daten** gibt ihn an, `{ "customer": "ALFKI" }`. Solange es leer ist, ist es zugeklappt, mit seinem
 Text in einer Zeile; es öffnet sich, wenn etwas es füllt. Die Aktion **parameters** füllt es mit den Parametern der
 Abfrage, jeder mit einem Wert seines Typs (`0`, `""`, heute…), und behält die schon vorhandenen. Sie ist eine
-Schaltfläche des Tabs (Abfragemodus) und braucht nur `read`.
+Schaltfläche des Tabs (nicht bei einem Skript) und braucht nur `read`.
 
 ## Optionen {#options}
 
-Die Optionen, mit denen die Abfrage läuft, in einer Zeile (`keine: die Standardwerte`, oder `stage: default · view:
-sales`), und **bearbeiten**, das sie als **Formular** oder als **JSON** öffnet; **fertig** schließt sie:
+Die Optionen, mit denen die Abfrage läuft, als **Formular** oder als **JSON**:
 
 | Option | Was sie ist |
 | --- | --- |
-| **Stage** | wo sie läuft: ein Stage des Schemas, zur Auswahl (mit data-gateway 4.4 die, die die Rollen der Zugangsdaten erlauben); leer, sein Standard-Stage |
-| **View** | mit data-gateway 4.4, wenn die Rollen der Zugangsdaten mehr als eine ergeben: welche davon; leer, die ihrer Rollen |
-| **Blockgröße** | Zeilen pro Block einer Massenoperation |
-| **so viel wie möglich versuchen** | weitermachen, wenn eine Anweisung fehlschlägt: (Standard), ja oder nein |
-| **Zeitlimit (ms)** | eines Skripts: es stoppt nach dieser Zeit (Skriptmodus) |
-| **max. Iterationen** | eines Skripts: seine Schleifen, alle zusammen (Skriptmodus) |
+| **Stage** | wo sie läuft: ein Stage des Schemas. Anfangs der des Schemas (`default (Standard)`); einen anderen zu wählen wählt ihn auch im [Schema](Administration.md#the-schema-tab) |
+| **View** | was sie von der Domäne sieht: eine der Views deiner Rollen |
+| **Rolle** | was sie in dieser View lesen und schreiben kann: eine deiner Rollen darin |
+| **max. Zeilen** | ein Lesen gibt höchstens diese Zeilen, und eine mehr ist ein Fehler; leer, das Limit deiner Rolle |
+| **null behalten** / **Leere behalten** | ein Lesen behält die Eigenschaften, deren Wert null ist / `""` oder `[]` ist (ein include ohne Zeilen); leer, sie werden weggelassen |
+| **Include-Cache** | wie viele Kinder von Includes zu einem ein Lesen behält, um sie nicht erneut zu lesen (0, keine); leer, 200 000 |
+| **Trace** | **run** gibt auch ihren Trace: dasselbe wie das Häkchen daneben |
+| **Blockgröße** | Zeilen pro Block einer Massenoperation; leer, alle auf einmal |
+| **so viel wie möglich versuchen** | weitermachen, wenn eine Anweisung fehlschlägt; leer, sie stoppt |
+| **transaktional** | in einer Transaktion, oder ohne eine (jede Anweisung committet für sich); leer, λORM entscheidet: ein Schreiben eines Aggregats und ein Skript, ja; ein Lesen, nein |
+| **max. Verbindungen** | wie viele Verbindungen sie gleichzeitig nimmt, von allen ihren Sources (mehr lesen die Includes parallel); leer, die, die die Pools frei haben |
+| **max. Verbindungen pro Quelle** | dasselbe, von jeder Source (1: ihre Includes nacheinander) |
+| **Zeitlimit (ms)** | eines Skripts: es stoppt nach dieser Zeit |
+| **max. Iterationen** | eines Skripts: seine Schleifen, alle zusammen |
+| **Rollback** | eines Skripts: was es getan hat, wird rückgängig gemacht, wenn es seinen Wert gibt, um es zu testen |
 | **Header** | Paare aus Name und Wert, die mit der Abfrage gesendet werden (**Header hinzufügen**) |
 
 Ein leeres Feld wird nicht gesendet. Optionen, die das Formular nicht kennt, bleiben im JSON, wie sie sind.
@@ -107,8 +129,8 @@ letzten Ausführung:
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen unter der Leiste | `read`, oder `write` für eine Abfrage, die schreibt |
 | **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (noch nicht verfügbar: das Gateway antwortet 501) | `queue` |
 | **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
-| **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([Trace](Trace.md)) | wie **run**; data-gateway ≥ 9.15 |
-| **execute script** | führt das Skript aus (Skriptmodus; dort die einzige) | `script`, und Skripte im Schema aktiviert |
+| **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([Trace](Trace.md)) | wie **run** |
+| **execute script** | führt das Skript aus (dort die einzige) | `script`, und Skripte im Schema aktiviert |
 
 Eine Schaltfläche, die die Zugangsdaten nicht nutzen können, ist deaktiviert, und ihr Tooltip sagt warum
 (`„reader“ hat die Berechtigung queue nicht`). Was λORM mit der Abfrage tut, ohne sie auszuführen, steht im Tab
@@ -116,8 +138,8 @@ Eine Schaltfläche, die die Zugangsdaten nicht nutzen können, ist deaktiviert, 
 
 ## Plan {#plan}
 
-**plan** ist ein Tab der Abfrage, zwischen **ausführen** und **Verlauf** (nur im Abfragemodus): was λORM mit der Abfrage
-tut, ohne sie auszuführen. Er hat eine eigene Seite: [Plan](Plan.md).
+**plan** ist ein Tab der Abfrage, zwischen **ausführen** und **Verlauf** (nicht bei einem Skript): was λORM mit der
+Abfrage tut, ohne sie auszuführen. Er hat eine eigene Seite: [Plan](Plan.md).
 
 ## Trace {#trace}
 
@@ -137,9 +159,9 @@ Streaming auch die Zeit bis zu den ersten Zeilen, `erste Zeilen 120 ms`), die Ze
 
 ### Wie viele Zeilen es zeigt {#rows-to-show}
 
-Seit der IDE 1.15.0 zeigen die Ansichten **die ersten 20 Zeilen** einer längeren Liste. Die Auswahl in der Leiste des
-Ergebnisses, neben Kopieren und Exportieren, zeigt mehr: **20**, **50**, **100**, **500**, **1.000**, **5.000** oder
-**alle**. Das Ergebnis behält alle gelesenen Zeilen: Die Auswahl ändert nur, was die Ansichten zeichnen.
+Die Ansichten zeigen **die ersten 20 Zeilen** einer längeren Liste. Die Auswahl über dem Ergebnis, neben Kopieren,
+zeigt mehr: **20**, **50**, **100**, **500**, **1.000**, **5.000** oder **alle**. Das Ergebnis behält alle
+gelesenen Zeilen: Die Auswahl ändert nur, was die Ansichten zeichnen.
 
 Zeigen die Ansichten weniger Zeilen, als das Ergebnis hat, sagt es ein Hinweis darüber, mit dem, was dir alle gibt:
 
@@ -160,7 +182,8 @@ Zeigen die Ansichten weniger Zeilen, als das Ergebnis hat, sagt es ein Hinweis d
   Ergebnis frei.
 - **kopieren** kopiert, was angezeigt wird; die Tabelle als tabulatorgetrennter Text, bereit zum Einfügen in eine
   Tabellenkalkulation.
-- **exportieren** lädt das ganze Ergebnis als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter.
+- **Exportieren**, in der Leiste, lädt das ganze Ergebnis als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)**
+  herunter.
 - **Ein Fehler** zeigt seinen Namen, Code und seine Meldung. Wenn das Gateway einen Namen vorschlägt (`entity Area not
   found; did you mean Areas?`), ersetzt **Areas verwenden** ihn in der Abfrage.
 
@@ -180,7 +203,7 @@ kommen (`lese… 35000 Zeilen`), und das Ergebnis wartet nicht auf die letzte.
 
 **in Datei speichern…**, neben **run** (oder **in Datei(en) speichern…** im Hinweis eines Ergebnisses), führt die
 Abfrage im Streaming in [JSON-Lines](https://jsonlines.org/)-Dateien aus: eine Zeile pro Datensatz, so wie das Gateway
-sie sendet, ohne sie in der IDE zu behalten. Seit der IDE 1.14.0 öffnet es zuerst einen Dialog:
+sie sendet, ohne sie in der IDE zu behalten. Es öffnet zuerst einen Dialog:
 
 ![In Datei speichern](images/ide-save-to-file.png)
 

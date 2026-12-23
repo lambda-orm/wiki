@@ -5,10 +5,8 @@ y sus elementos: consultas, scripts, listeners, tareas y funciones. En el [explo
 despliega en sus proyectos, cada uno en sus carpetas y elementos; cada elemento se abre en un formulario propio, en una
 pestaña, donde se escribe, se prueba, se renombra y se elimina.
 
-Desde IDE 1.8.0 (data-gateway 7, λORM 6) los proyectos están en el árbol; desde IDE 1.9.0 (data-gateway 8.0, λORM 7)
-sus elementos tienen formularios, los scripts también son elementos, y una consulta, un script o una función se llama
-por el nombre que dice su firma. Leer necesita `application.read`; crear, guardar, renombrar y eliminar,
-`application.write`.
+Una consulta, un script o una función se llama por el nombre que dice su firma. Leer necesita `application.read`; crear,
+guardar, renombrar y eliminar, `application.write`.
 
 ## En el explorador {#in-the-explorer}
 
@@ -25,8 +23,8 @@ application  +                    su YAML; sus proyectos
 
 | Fila | Un clic | Su **+** |
 | --- | --- | --- |
-| **application** | abre la application como YAML, solo lectura hasta **Editar**: con data-gateway 8.0 completa los proyectos (`projects`, sus elementos por tipo), y su **Ayuda** abre la [página de la application](../schema/SchemaDefinition-Application.md) en esta wiki | **Nuevo proyecto**: su **Nombre**, su **Archivo** (`projects/<nombre>.yaml` si queda vacío) y su **Descripción**; se crea en su propio archivo |
-| un proyecto | abre su archivo, en YAML, editado como el `lambdaORM.yaml` (con la versión leída; necesita data-gateway 8.0); un proyecto escrito en el `lambdaORM.yaml` abre la application | una carpeta o un elemento |
+| **application** | abre la application: **Información** y **Config**, su YAML, solo lectura hasta **Editar**: completa los proyectos (`projects`, sus elementos por tipo) | **Nuevo proyecto**: su **Nombre**, su **Archivo** (`projects/<nombre>.yaml` si queda vacío) y su **Descripción**; se crea en su propio archivo |
+| un proyecto | abre su archivo: **Información** y **Config**, en YAML, editado como el `lambdaORM.yaml`; un proyecto escrito en el `lambdaORM.yaml` abre la application | una carpeta o un elemento |
 | una carpeta | la despliega | una carpeta o un elemento |
 | un elemento | abre su [formulario](#forms) | |
 
@@ -34,7 +32,7 @@ El **+** de un proyecto o de una carpeta lista **folder**, **query**, **script**
 tipos de función, cada uno con su icono: **expressionFunction** (ƒ), **dialectFunction** (una base de datos) y
 **transformationFunction**. Pide un **Nombre** y una **Descripción** (`Nuevo query en crm / geo`): una carpeta se crea
 enseguida; cualquier otro elemento abre su formulario en una pestaña, con lo que su tipo necesita, y se crea con su
-**Crear**.
+**Crear**. El **+** de la [barra](index.md#the-bar) también los tiene, en **application**.
 
 Una consulta, un script y una función se muestran en el árbol por el nombre con que se llaman ([abajo](#names)), una
 función con el icono de su tipo. El archivo de cada proyecto también está en **infrastructure → out → config**
@@ -42,18 +40,17 @@ función con el icono de su tipo. El archivo de cada proyecto también está en 
 
 ## Nombres {#names}
 
-Con data-gateway 8.0 (λORM 7), la **firma** de una consulta, un script o una función dice el nombre con que se llama:
-con un namespace, `geo.distance(a:number, b:number):number` se llama `geo.distance`; sin él,
-`distance(a:number, b:number):number` es global, `distance`. Una consulta sin firma es global, por su nombre. Los tests
-se ejecutan por ese nombre, y el placeholder de un test lo dice (`geo.distance(a, b)`). Antes de λORM 7 todo elemento
-se llamaba `<proyecto>.<nombre>`.
+La **firma** de una consulta, un script o una función dice el nombre con que se llama: con un namespace,
+`geo.distance(a:number, b:number):number` se llama `geo.distance`; sin él, `distance(a:number, b:number):number` es
+global, `distance`. Una consulta sin firma es global, por su nombre. Los tests se ejecutan por ese nombre, y el
+placeholder de un test lo dice (`geo.distance(a, b)`).
 
 ## Formularios {#forms}
 
 La cabecera de un formulario tiene el proyecto y el nombre del elemento (`crm.customersOf`), su tipo y, dentro de
-carpetas, dónde está (`En crm / geo`). Se abre en solo lectura; **Editar** lo vuelve editable, luego **Guardar** o
-**Cancelar** (uno nuevo tiene **Crear**). Al lado de **Editar**, **Renombrar** y **Eliminar**
-([abajo](#rename-and-delete)). La descripción tiene una caja más grande.
+carpetas, dónde está (`En crm / geo`). **Información** es su primera pestaña: su nombre, su descripción y lo que vale la
+pena saber de él. Se abre en solo lectura; la [barra](index.md#the-bar) tiene **Editar**, luego **Guardar** o **Cancelar**
+(uno nuevo tiene **Crear**), deshacer y rehacer, y **Renombrar** y **Eliminar** ([abajo](#rename-and-delete)).
 
 | Tipo | Su formulario |
 | --- | --- |
@@ -64,24 +61,23 @@ carpetas, dónde está (`En crm / geo`). Se abre en solo lectura; **Editar** lo 
 | **expressionFunction**, **transformationFunction** | **Definición**: su **Firma**, **Determinista** a su derecha, y su **Cuerpo** (3xpr), que llena la ventana hasta abajo. **Tests**: cada uno con su **Nombre**, lo que **Ejecuta** (`geo.distance(1, 2)`), lo que se **Espera** que dé y una **Tolerancia** |
 | **dialectFunction** | **Definición**: su **Firma** y **Determinista**; su **Base** (3xpr de funciones existentes, comprobado, sus parámetros como variables: lo que hace en todo dialecto) y una tarjeta por cada **Dialecto** con su **Plantilla**, que sugiere `{param}` y `{param.propiedad}`; **Agregar un dialecto**, y × quita uno. **Tests**, como los de una función de expresión |
 
-**Una consulta** (IDE 1.10.0, data-gateway 8.1): su **Cuerpo** completa como lo hace el [editor de consultas](Queries.md#the-editor)
-(las entidades, sus propiedades y relaciones, las cláusulas y las funciones) y también los parámetros de su firma. Su
-formulario tiene dos pestañas, **Definición** (la firma y el cuerpo) y **Ejecutar**: sus **Datos** (sus parámetros, como
-JSON), la **Vista** con que se ejecuta (la de la sesión, u otra de la credencial) y **Ejecutar**, que la llama por el
-nombre que dice su firma (`POST /{schema}/queries/{name}`, una [consulta con nombre](../data-gateway/Rest.md#named-queries))
-y muestra el resultado como lo hace el editor de consultas. Se ejecuta tal como está guardada: una consulta nueva o
-cambiada dice `Guardala para ejecutarla`. Antes de guardarla, su firma avisa de lo que λORM 7 rechaza: un tipo de
-resultado que no es una entidad del dominio, un namespace que es el nombre de una entidad, un enum u `orm`, y tipos que
-no son de λORM, ni de las entidades, ni de los enums.
+**Una consulta**: su **Cuerpo** completa como lo hace el [editor de consultas](Queries.md#the-editor) (las entidades, sus
+propiedades y relaciones, las cláusulas y las funciones) y también los parámetros de su firma; formatear y el asistente
+están en la barra. Su formulario tiene tres pestañas, **Información**, **Definición** (la firma y el cuerpo) y **Test**,
+que la ejecuta con lo que tiene el [workbench](Queries.md#the-tabs): **datos** (sus parámetros, como JSON), **opciones**,
+**ejecutar**, **plan** e **historial**. **run** la llama por el nombre que dice su firma
+(`POST /{schema}/queries/{name}`, una [consulta con nombre](../data-gateway/Rest.md#named-queries)), tal como está guardada; si tiene cambios sin guardar, ejecuta el texto como está ahora, y lo dice. Antes de guardarla, su firma avisa de lo que λORM rechaza: un tipo de resultado que no es una entidad del
+dominio, un namespace que es el nombre de una entidad, un enum u `orm`, y tipos que no son de λORM, ni de las entidades,
+ni de los enums.
 
-![La pestaña Ejecutar de una consulta de un proyecto](images/ide-app-query-run.png)
+![La pestaña Test de una consulta de un proyecto](images/ide-app-query-run.png)
 
 La **firma** sugiere los tipos de λORM, las entidades, las entidades abstractas y los enums del dominio; una que no se
 puede leer dice `No es una firma: [namespace.]nombre(param:tipo, …):tipo`.
 
-**Un esquema con un error** (IDE 1.9.0): cuando el esquema no arrancó por un elemento, el elemento y los nodos sobre él
-se marcan con ⚠ en el árbol, y su formulario dice `El esquema no inició por este elemento`, con lo que encontró λORM,
-debajo de la parte donde está (su firma, su cuerpo, un dialecto, sus tests), para corregirlo desde ahí.
+**Un esquema con un error**: cuando el esquema no arrancó por un elemento, el elemento y los nodos sobre él se marcan con
+⚠ en el árbol, y su formulario dice `El esquema no inició por este elemento`, con lo que encontró λORM, debajo de la parte
+donde está (su firma, su cuerpo, un dialecto, sus tests), para corregirlo desde ahí.
 
 ## Tests {#tests}
 
@@ -91,12 +87,15 @@ que se deshace: sus datos no cambian nada.
 
 **Ejecutar los tests** los ejecuta como están guardados (un elemento nuevo o cambiado dice `Guardalo para ejecutar sus
 tests`). El resultado se agrupa por test: su nombre, luego una línea por cada motor (dialecto) con ✓ o ✗ y su resultado
-o su error. El comando **test** de la [pestaña del esquema](Administration.md#the-schema-tab) ejecuta los tests de todas
-las funciones de los proyectos.
+o su error.
+
+**test**, en las **Acciones** del [esquema](Administration.md#the-schema-tab), ejecuta los tests de todas las funciones de
+los proyectos y comprueba que cada consulta se pueda planificar en el stage, sin ejecutarla: una entidad renombrada o una
+propiedad quitada muestra ahí qué consultas rompió.
 
 ## Renombrar y eliminar {#rename-and-delete}
 
-Desde IDE 1.9.0, con data-gateway 8.0, al lado de **Editar**:
+En la barra:
 
 - **Renombrar** pide el nombre nuevo en un diálogo. También cambia el nombre de su firma (conservando su namespace) y
   las llamadas de sus propios tests; la pestaña toma el nombre nuevo.
@@ -107,9 +106,9 @@ tests), el proyecto vuelve a quedar como estaba y el formulario dice por qué.
 
 ## La ayuda del editor {#the-help-of-the-editor}
 
-Desde IDE 1.9.0 los editores ayudan como VSCode: sobre un nombre, un tooltip con su firma y lo que hace; mientras se
-escriben los argumentos de una llamada, sus parámetros, con el que se está escribiendo marcado. Lo hacen en todo editor
-con sugerencias: los cuerpos de 3xpr, las expresiones de los formularios, el YAML del esquema y las firmas.
+Los editores ayudan como VSCode: sobre un nombre, un tooltip con su firma y lo que hace; mientras se escriben los
+argumentos de una llamada, sus parámetros, con el que se está escribiendo marcado. Lo hacen en todo editor con
+sugerencias: los cuerpos de 3xpr, las expresiones de los formularios, el YAML del esquema y las firmas.
 
 En un cuerpo de 3xpr (una función, un script, una tarea, un listener), las sugerencias (también con Ctrl+Space):
 

@@ -37,7 +37,8 @@ import '@lambdaorm/ui/styles.css'
 | `ExpressionInput` | un editor de una expresión de 3xpr, verificada por el gateway |
 | `SchemaEditor` | el `lambdaORM.yaml` de un esquema, verificado mientras se escribe ([Administración](Administration.md#the-yaml)) |
 | `SchemaForms` | los formularios de los elementos de un esquema ([Administración](Administration.md#forms)) |
-| `CommandsPanel` | los comandos de un esquema sobre sus stages, con sus vistas previas y sus trabajos |
+| `CommandsPanel` | las acciones de un esquema, un stage o un source, con sus vistas previas y sus trabajos |
+| `SourceView` | la vista de un source: su conexión, sus tablas, su diagrama y sus acciones ([Sources](Sources.md)) |
 | `StageDiagram` | el diagrama de un stage ([Administración](Administration.md#the-diagram-of-a-stage)) |
 | `HistoryView` | el historial de un esquema, o de uno de sus elementos |
 
@@ -48,8 +49,7 @@ las preferencias) como pestañas.
 
 ## Resultados grandes y archivos {#large-results-and-files}
 
-Desde `@lambdaorm/ui` 0.10.0 (el IDE 1.11.0 a 1.13.0), el workbench lee una consulta en streaming y la graba en un
-archivo ([Consultas](Queries.md#large-results)):
+El workbench lee una consulta en streaming y la graba en un archivo ([Consultas](Queries.md#large-results)):
 
 | Nombre | Qué es |
 | --- | --- |

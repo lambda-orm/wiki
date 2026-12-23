@@ -32,9 +32,9 @@ match gw.execute("Categories.insert()", json!({ "name": "Beverages" }), None).aw
 | `TooLarge` | `too_large` | 413 |
 | `RateLimited` | `rate_limited` | 429: requisições demais, ou transações abertas demais |
 | `Unavailable` | `unavailable` | 503: o schema não está pronto (está carregando, ou falhou ao carregar) |
-| `Internal` | `internal` | qualquer outro status (um 500, um 412, um 501 do que ainda não está disponível); um resultado que não se decodifica em `T` |
+| `Internal` | `internal` | qualquer outro status (um 500); um resultado que não se decodifica em `T` |
 | `Truncated` | `truncated` | MCP: a lista foi cortada em `mcp.maxRows` ([`.truncated_rows()`](Connection.md#options)) |
-| `Unsupported` | `unsupported` | a operação não existe nesse transporte (`stream` e `files()` no MCP, `subscribe` e `on` fora do WebSocket, `general().schemas()` no MCP); no `admin`, `send` por MCP ou uma rota de management que responde 501 |
+| `Unsupported` | `unsupported` | a operação não existe nesse transporte (`stream` e `files()` no MCP, `subscribe` e `on` fora do WebSocket, `general().schemas()` no MCP); no `admin`, `send` por MCP ou uma rota de management que responde 501; qualquer 501, do que o gateway ainda não tem |
 | `Transport` | `transport` | a conexão falhou: recusada, fechada, um handshake recusado, um stream cortado |
 
 `ErrorCode::of(status, db_code)` dá o código de um status (e, para um 409, do código do banco de dados), como o cliente

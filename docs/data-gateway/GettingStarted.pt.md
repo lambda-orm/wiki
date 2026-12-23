@@ -44,7 +44,7 @@ domain:
     - { name: id, type: integer, required: true, autoIncrement: true }
     - { name: name, required: true }
     - { name: categoryId, type: integer }
-    - { name: price, type: decimal, default: 0 }
+    - { name: price, type: decimal, default: "0" }
     relations:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
@@ -137,7 +137,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.15.0
+    image: flaviorita/data-gateway:9.38.1
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -154,7 +154,7 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.20.0
+    image: flaviorita/data-gateway-ide:1.38.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -314,28 +314,30 @@ Abra `http://localhost:8090`: a IDE abre em uma **Nova conexão**. Preencha-a:
 - **Autenticação:** API key, o header `X-Api-Key` e a chave `reader-demo-key` (**Mostrar** mostra o que foi digitado).
 
 **Testar** diz quem é a chave; **Conectar** adiciona a conexão. Sua página mostra quem é a chave ali: seu papel no
-esquema, o que lê e grava e suas ações. Sua API REST, seu WebSocket e seu MCP são testados em **Administração › Ferramentas** no explorador.
+esquema, o que lê e grava e suas ações. Sua API REST, seu WebSocket e seu MCP são
+testados em **Administração › Endpoints** no explorador.
 
-À esquerda, o **explorador**: a conexão, seu esquema, o domínio, suas entidades com suas propriedades e relações. Escolha o
-esquema `/`, escreva uma consulta (o editor completa as entidades e propriedades enquanto você digita), seus dados, e clique em **execute**
+À esquerda, o **explorador**: a conexão, seu esquema, o domínio, suas entidades com suas propriedades e relações. O
+**+** da barra → **Nova consulta** pede seu nome e a abre, no esquema `/`: escreva-a (o editor completa as entidades e propriedades enquanto você digita), seus dados, e clique em **execute**
 (Ctrl+Enter). O resultado pode ser visto como tabela, árvore, JSON ou YAML, copiado e exportado:
 
 ![Uma consulta](../ide/images/ide-query.png)
 
 ![Autocompletar](../ide/images/ide-autocomplete.png)
 
-**Salve-a** com Ctrl+S: um nome, uma descrição e uma pasta (as pastas são criadas com o **+** do esquema):
+**Salve-a** com Ctrl+S. A que ainda não tem nome o pede, com uma descrição e uma pasta (as pastas também são criadas
+com o **+** da barra):
 
 ![Salvar uma consulta](../ide/images/ide-save-query.png)
 
-Um duplo clique em uma entidade (ou seu botão **Abrir**) mostra seu **formulário**: propriedades, relações, chaves e índices, suas
+Um clique em uma entidade mostra seu **formulário**: sua informação, propriedades, relações, chaves e índices, suas
 linhas e seu diagrama.
 
 ![Formulário da entidade](../ide/images/ide-entity-properties.png)
 
 ![Relações de uma entidade](../ide/images/ide-entity-relations.png)
 
-**Um diagrama:** o **+** de uma pasta → **Novo diagrama**, escolha `Orders` e **Adicionar as vizinhas**:
+**Um diagrama:** o **+** da barra → **Novo diagrama**, escolha `Orders` e **Adicionar as vizinhas**:
 
 ![Novo diagrama](../ide/images/ide-new-diagram.png)
 

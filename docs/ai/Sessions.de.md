@@ -1,21 +1,21 @@
 # Sitzungen
 
-Alles, was sich mit seinen Anmeldedaten mit dem Gateway verbindet, erscheint in der IDE auf der Seite der Verbindung
-unter **Administration › Aktivität › Sitzungen** (data-gateway ≥ 9.23.0, IDE ≥ 1.27.0): die Personen in der IDE und jeder
+Alles, was sich mit seinen Anmeldedaten mit dem Gateway verbindet, erscheint in der IDE unter
+**Administration › Aktivität › Sitzungen** (data-gateway ≥ 9.23.0, IDE ≥ 1.27.0): die Personen in der IDE und jeder
 Agent, mit seinem Benutzer und seinen Rollen.
 
 ## Was eine Sitzung eines Agenten zeigt
 
 | Spalte | Beispiel |
 | --- | --- |
-| **Sitzungen** (sein Client) | `claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`, ein grüner ●, solange ein WebSocket offen ist |
-| **Rollen** | `northwind.agents.analyst` |
+| **Client-Verbindungen** (sein Client) | `claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`, ein grüner ●, solange ein WebSocket offen ist |
+| **Rollen** (einmal, über seinen Verbindungen) | `northwind.agents.analyst` |
 | **IP** | woher er kommt |
 | *rief auf* | sein Schema und das, was er zuletzt aufgerufen hat: `northwind · tools/call model_review`, `GET /whoami`, `mcp socket` |
 | **Letzte Aktivität** / **Endet** | wann er zuletzt gesehen wurde, und wann die Sitzung endet, wenn er nichts mehr sagt |
 
-- **Meine Sitzungen** enthält die derselben Anmeldedaten; **Aktive Sitzungen** (mit `session.admin`) alle Sitzungen des
-  Gateways, nach Benutzer gruppiert.
+- **Meine Sitzungen** enthält die derselben Anmeldedaten; **Nach Benutzer** (mit `session.admin`) alle Sitzungen des
+  Gateways. In beiden stehen die Sitzungen der IDE getrennt von den **Client-Verbindungen**, wo die Agenten sind.
 - Der Client ist die `clientInfo`, die der Agent beim Verbinden sendet (`initialize`); ein REST-Client wird an seinem
   `User-Agent` erkannt. Der Transport: `REST`, `WebSocket`, `MCP (HTTP)`, `MCP (WebSocket)`.
 
@@ -51,10 +51,8 @@ Schlüssel wieder mitbringt. Um einen Agenten zu trennen:
   eine andere Person speichert.
 - **Traces**: Seine Anfragen werden wie jede andere getraced ([Observability](../data-gateway/Admin.md#observability)).
 - **Die Befehle**, die er auf den Datenbanken ausgeführt hat, sind Jobs: `job_list`, `job_get`, mit ihrem Ergebnis.
-
-!!! warning "Audit: noch nicht verfügbar"
-    Die [Audit-Zeilen](../data-gateway/Security.md#audit) (jeder Schreibvorgang mit seinem Benutzer und
-    `"transport": "mcpHttp"`) schreibt das Gateway noch nicht.
+- **Das Audit:** Jeder Schreibvorgang eines Agenten hinterlässt eine Zeile mit seinem Benutzer und
+  `"transport": "mcpHttp"` ([das Audit](../data-gateway/Security.md#audit)).
 
 ## Schreibvorgänge, die auf eine Person warten
 

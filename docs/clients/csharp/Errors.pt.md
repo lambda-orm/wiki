@@ -54,9 +54,9 @@ catch (GatewayException e)
 | `TooLarge` | `too_large` | 413 |
 | `RateLimited` | `rate_limited` | 429: requisições demais, ou transações abertas demais |
 | `Unavailable` | `unavailable` | 503: o schema não está pronto (está carregando, ou falhou) |
-| `Internal` | `internal` | qualquer outro status (500, 501 do que [ainda não está disponível](Streams.md#not-yet)), ou um resultado que não decodifica em `T` |
+| `Internal` | `internal` | qualquer outro status (500), ou um resultado que não decodifica em `T` |
 | `Truncated` | `truncated` | MCP: a lista foi cortada em `mcp.maxRows` (veja [`TruncatedRows`](Connection.md#options)) |
-| `Unsupported` | `unsupported` | a operação não existe nesse transporte: um stream no MCP, `On` e `SubscribeAsync` fora do WebSocket, `SchemasAsync` e `Files` no MCP, `RequestAsync` de um cliente de administração sobre MCP |
+| `Unsupported` | `unsupported` | a operação não existe nesse transporte: um stream no MCP, `On` e `SubscribeAsync` fora do WebSocket, `SchemasAsync` e `Files` no MCP, `RequestAsync` de um cliente de administração sobre MCP; qualquer 501, do que o gateway ainda não tem |
 | `Transport` | `transport` | a conexão falhou: recusada, fechada, um handshake rejeitado, um stream cortado antes do fim |
 
 `Unique` e `ForeignKey` saem da `Category` que o gateway dá; sem ela, dos códigos dos bancos de dados

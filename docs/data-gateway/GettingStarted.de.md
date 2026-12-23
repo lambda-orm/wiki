@@ -44,7 +44,7 @@ domain:
     - { name: id, type: integer, required: true, autoIncrement: true }
     - { name: name, required: true }
     - { name: categoryId, type: integer }
-    - { name: price, type: decimal, default: 0 }
+    - { name: price, type: decimal, default: "0" }
     relations:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
@@ -137,7 +137,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.15.0
+    image: flaviorita/data-gateway:9.38.1
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -154,7 +154,7 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.20.0
+    image: flaviorita/data-gateway-ide:1.38.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -317,10 +317,10 @@ Client zu generieren, ist `http://localhost:8080/openapi.json`.
 
 **Testen** sagt, wer der Key ist; **Verbinden** fügt die Verbindung hinzu. Ihre Seite zeigt, wer der Key dort ist:
 seine Rolle im Schema, was sie liest und schreibt, und seine Aktionen. Seine REST API, sein WebSocket und sein MCP lassen sich unter
-**Administration › Werkzeuge** im Explorer ausprobieren.
+**Administration › Endpoints** im Explorer ausprobieren.
 
-Links der **Explorer**: die Verbindung, ihr Schema, die Domäne, ihre Entitäten mit ihren Eigenschaften und Beziehungen. Wählen Sie
-das Schema `/`, schreiben Sie eine Abfrage (der Editor vervollständigt beim Tippen Entitäten und Eigenschaften), ihre
+Links der **Explorer**: die Verbindung, ihr Schema, die Domäne, ihre Entitäten mit ihren Eigenschaften und Beziehungen. Das
+**+** der Leiste → **Neue Abfrage** fragt nach ihrem Namen und öffnet sie auf dem Schema `/`: Schreiben Sie sie (der Editor vervollständigt beim Tippen Entitäten und Eigenschaften), ihre
 Daten, und klicken Sie auf **execute** (Strg+Enter). Das Ergebnis kann als Tabelle, Baum, JSON oder YAML angezeigt,
 kopiert und exportiert werden:
 
@@ -328,19 +328,19 @@ kopiert und exportiert werden:
 
 ![Autovervollständigung](../ide/images/ide-autocomplete.png)
 
-**Speichern Sie sie** mit Strg+S: ein Name, eine Beschreibung und ein Ordner (Ordner werden mit dem **+** des Schemas
-erstellt):
+**Speichern Sie sie** mit Strg+S. Eine, die noch keinen Namen hat, fragt danach, mit einer Beschreibung und einem Ordner
+(auch Ordner werden mit dem **+** der Leiste erstellt):
 
 ![Eine Abfrage speichern](../ide/images/ide-save-query.png)
 
-Ein Doppelklick auf eine Entität (oder ihre Schaltfläche **Öffnen**) zeigt ihr **Formular**: Eigenschaften,
+Ein Klick auf eine Entität zeigt ihr **Formular**: ihre Informationen, Eigenschaften,
 Beziehungen, Schlüssel und Indizes, ihre Zeilen und ihr Diagramm.
 
 ![Entitätsformular](../ide/images/ide-entity-properties.png)
 
 ![Beziehungen einer Entität](../ide/images/ide-entity-relations.png)
 
-**Ein Diagramm:** das **+** eines Ordners → **Neues Diagramm**, wählen Sie `Orders` und **Nachbarn hinzufügen**:
+**Ein Diagramm:** das **+** der Leiste → **Neues Diagramm**, wählen Sie `Orders` und **Nachbarn hinzufügen**:
 
 ![Neues Diagramm](../ide/images/ide-new-diagram.png)
 

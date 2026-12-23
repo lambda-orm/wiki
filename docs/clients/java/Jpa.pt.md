@@ -1,6 +1,6 @@
 # JPA {#jpa}
 
-Os provedores JPA (0.2.1, em [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
+Os provedores JPA (0.2.2, em [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
 são provedores de Jakarta Persistence sobre o cliente Java: o `EntityManager` de uma aplicação executa consultas e
 scripts do λORM através do gateway, no lugar de um provedor sobre JDBC como Hibernate ou EclipseLink, e sem JDBC,
 driver nem `DataSource`. O gateway não sabe nada de JPA: o schema, suas fontes, views e permissões são os do seu
@@ -21,7 +21,7 @@ Um artefato para cada versão de Jakarta Persistence; o mesmo código dentro, a 
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-jpa-3.2</artifactId>
-  <version>0.2.1</version>
+  <version>0.2.2</version>
 </dependency>
 ```
 

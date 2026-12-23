@@ -67,7 +67,7 @@ Das Token ist geheim: Das Gateway speichert nur seinen Hash. Ein Programm, das o
 | Methode | |
 | --- | --- |
 | `read_schema(schema)` | `SchemaFile { text, version }`: ganz mit `config.read`, sonst die Abschnitte, die die Sitzung liest |
-| `write_schema(schema, text, if_version)` | schreibt sie, wenn sie noch die gelesene Version ist; liefert die neue Version. Hat sie sich geändert, antwortet das Gateway mit 412 (`error.status == 412`) |
+| `write_schema(schema, text, if_version)` | schreibt sie, wenn sie noch die gelesene Version ist; liefert die neue Version. Hat sie sich geändert, ist ihr Code `Conflict` (412), mit der Version und dem Text, die es jetzt gibt, in `details` |
 | `patch_schema(schema, &Patch { op, at, value, to, expected })` | eine Änderung eines Elements, der Rest der Datei bleibt (`op`: `set`, `add`, `remove`, `rename`; `at`: seine Namen, `["domain","entities","Products"]`; `expected`: das Element, wie es gelesen wurde) |
 | `references(schema, &[…])` | die Elemente, die eines verwenden: was ein `remove` ins Leere zeigen ließe |
 | `validate(text)` | die Probleme einer `lambdaORM.yaml`, mit ihrer Zeile |
@@ -207,4 +207,4 @@ noch nicht hat, antwortet mit 501: `ErrorCode::Unsupported`.
 Ein Fehlschlag ist ein `lambdaorm_gateway::Error`, wie bei den Operationen der Daten ([Fehler](Errors.md)), mit dem
 `status` der Antwort und dem `name` des Fehlers aus ihrem Body: Eine abgelaufene Sitzung ist `Unauthorized`; eine
 fehlende Aktion `Forbidden`; ein ungültiges Schema `Invalid`. Eine seit dem Lesen geänderte Datei antwortet mit 412: Ihr
-Code ist `Internal`, also `status == 412` prüfen.
+Code ist `Conflict`, mit der Version und dem Text, die es jetzt gibt, in ihren `details`.

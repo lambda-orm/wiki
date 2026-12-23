@@ -17,9 +17,9 @@ Er ist gedacht für:
 
 ## Ihn öffnen {#opening-it}
 
-Die Schaltfläche **Assistent** eines Abfrage-Tabs öffnet ihn in einem eigenen Tab, neben seiner Abfrage
-(`Abfrage-Assistent · Abfrage 3`; einer pro Abfrage: erneut geöffnet, wird sein Tab gezeigt), auf dem Schema dieses
-Tabs. Er öffnet sich immer mit dem, was der Tab hat:
+Die Schaltfläche **Assistent** der [Leiste](index.md#the-bar), auf einer Abfrage, öffnet ihn in einem eigenen Tab,
+neben seiner Abfrage (`Abfrage-Assistent · Abfrage 3`; einer pro Abfrage: erneut geöffnet, wird sein Tab gezeigt),
+auf dem Schema dieses Tabs. Er öffnet sich immer mit dem, was der Tab hat:
 
 | Der Tab hat | Der Assistent öffnet sich |
 | --- | --- |
@@ -28,12 +28,11 @@ Tabs. Er öffnet sich immer mit dem, was der Tab hat:
 | eine Abfrage, die der Assistent geschrieben hat | wie er verlassen wurde: dieselben Tabellen, was jede liest, die Seite, und die Kästen, wo sie waren |
 | eine Abfrage, die der Assistent geschrieben hat, seitdem von Hand bearbeitet | mit dem, was die Abfrage jetzt hat (wie bei einer von Hand geschriebenen), die Kästen, wo sie waren |
 
-Der Tab braucht ein Schema; der Assistent liest dessen Domäne vom Gateway. Ein vor der IDE 1.14.0 gespeicherter
-Assistent (oder der Assistent-Tab einer Sitzung der IDE 1.13) öffnet sich als dieselbe Abfrage.
+Der Tab braucht ein Schema; der Assistent liest dessen Domäne vom Gateway.
 
 ## Die Teile des Assistenten {#the-parts-of-the-wizard}
 
-Seit der IDE 1.14.0 arbeitet der Assistent **Tabelle für Tabelle**: Ein Klick auf einen Kasten seines Diagramms öffnet
+Der Assistent arbeitet **Tabelle für Tabelle**: Ein Klick auf einen Kasten seines Diagramms öffnet
 rechts das Formular dieser Tabelle.
 
 | Teil | Wo | Was er tut |
@@ -88,6 +87,10 @@ Tabelle des Assistenten eine Beziehung zur gewählten Tabelle, wird sie nicht hi
 (`<Entität> kann nicht verbunden werden: keine Tabelle des Assistenten hat eine Beziehung zu ihr`): Füge zuerst die
 Tabelle hinzu, die diese Beziehung hat.
 
+**Eine Entität mehrmals.** Eine Entität, die schon in der Abfrage ist, kann über eine andere Beziehung noch einmal
+verbunden werden, auch über eine Beziehung zu sich selbst: Das **+** bietet sie als `relation/Entity` an
+(`customer/Customers`), und sie ist ein eigener Kasten, mit eigenen Feldern, Bezeichnungen, Filter und Reihenfolge.
+
 **Eine Tabelle herausnehmen.** Das **×** eines Kastens nimmt diese Tabelle heraus, zusammen mit jeder über sie
 erreichten Tabelle und dem, was von ihnen gewählt war. Die Entität, von der die Abfrage ausgeht, hat kein ×: Um von
 einer anderen auszugehen, ändere **ausgehend von**. Mehrere Kästen lassen sich auswählen (Umschalt oder Strg und Klick,
@@ -103,6 +106,8 @@ Tabelle, mit dem Symbol seines Typs, und die **Bezeichnung**, die es im Ergebnis
   Reihenfolge der Domäne.
 - **alle Felder** abgehakt lässt nur den Primärschlüssel, um dann nur die gewünschten Felder anzuhaken; wieder angehakt,
   liest sie alle.
+- Die Felder kommen alphabetisch, oder in der Reihenfolge, in der die Entität sie deklariert: **Ansicht** →
+  **Reihenfolge der Felder**.
 - Eine **Bezeichnung** benennt das Feld im Ergebnis um (`segment: q.mktSegment`): ein Name (Buchstaben, Ziffern und
   `_`, nicht mit einer Ziffer beginnend), den kein anderes Feld und keine andere Spalte der Tabelle hat.
 

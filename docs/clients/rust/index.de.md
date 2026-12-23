@@ -18,7 +18,7 @@ use lambdaorm_gateway::{Client, ErrorCode, Options};
 
 - **Rust 1.80 oder neuer**, auf tokio. Seine Abhängigkeiten: `reqwest` und `tokio-tungstenite` (mit rustls), `serde`,
   `serde_json`, `url`, `futures-util`.
-- **Version 0.8.0** (`lambdaorm_gateway::VERSION`), auf [crates.io](https://crates.io/crates/lambdaorm-data-gateway-client),
+- **Version 0.9.0** (`lambdaorm_gateway::VERSION`), auf [crates.io](https://crates.io/crates/lambdaorm-data-gateway-client),
   seine API auf [docs.rs](https://docs.rs/lambdaorm-data-gateway-client).
 - Das Crate hat den Client (`Client`, `Repository`, `Transaction`, `RowStream`, `Error`…) und zwei Module:
   `lambdaorm_gateway::typed` (die [typisierten Abfragen](Repositories.md#typed)) und `lambdaorm_gateway::admin` (die

@@ -208,8 +208,10 @@ Wo die anderen stärker sind:
 - **Reife, Hosting und Community.** Hasura und Supabase werden von vielen Teams produktiv genutzt, mit verwalteten
   Cloud-Angeboten, großen Communitys und Integrationen. Data API builder wird von Microsoft getragen und ist in Azure
   integriert.
-- **Echtzeit.** Hasura hat GraphQL-Subscriptions und Event Triggers, Supabase hat Realtime. Das Data Gateway hat noch
-  keine Abonnements der Datenänderungen ([unten](#not-yet)).
+- **Echtzeit.** Hasura hat GraphQL-Subscriptions und Event Triggers, und das Realtime von Supabase sieht auch, was
+  andere Anwendungen in die Datenbank schreiben. Die [Abonnements](Changes.md#subscriptions) des Data Gateway sehen
+  nur die Schreibvorgänge, die über es laufen, und es stellt die Änderungen anderen Systemen (Webhook, Kafka) noch
+  nicht zu ([unten](#not-yet)).
 - **Das Ökosystem von GraphQL.** Client-Bibliotheken mit Caches, Code-Generatoren und Werkzeuge funktionieren mit
   jeder GraphQL-API.
 - **Sicherheit in der Datenbank.** PostgREST und Supabase stützen sich auf die Rollen und die Row Level Security von
@@ -232,7 +234,10 @@ mehrerer davon lesen.
 | Dokumente | mit dem MongoDB-Protokoll: `MongoDB`, `FerretDB`, `CosmosDB` (seine MongoDB-API); über HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Key-Value | `Redis`, `Valkey`, `Etcd` |
 | Textsuche | `Elasticsearch`, `OpenSearch`, `Solr` |
-| APIs | `Http` (REST), `Grpc` |
+| APIs | `Http` (REST), `Grpc`, `Mcp` (die Tools eines MCP-Servers) |
+
+Und 389 [bekannte Produkte](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) kommen mit ihrem Schema: ihren
+Entitäten, ihrem Mapping und Beispielabfragen, um sie zu lesen, ohne ihre Tabellen zu modellieren.
 
 Siehe [λORM](LambdaOrm.md#dialects) und [Engines](../schema/Engines.md).
 
@@ -257,15 +262,15 @@ Lesevorgang läuft als Stream mit dem Speicher eines Batches. Siehe [Performance
 
 ## Noch nicht verfügbar {#not-yet}
 
-Was das Data Gateway (9.15.0) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
+Was das Data Gateway (9.38.1) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
 Start im Log gewarnt, nie still ignoriert.
 
 | Bereich | Noch nicht verfügbar |
 | --- | --- |
-| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`); `/metrics` (antwortet einen leeren Text) und der Export der Traces (der Kontext eines Traces wird fortgesetzt, nicht exportiert); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` und Kompression |
-| Sicherheit | die Audit-Zeilen der Schreibvorgänge; der Ablauf von Schlüsseln (`expiresAt`) |
-| Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`; das Routing einer Stage; das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
-| Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
+| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`);  `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` und Kompression |
+| Sicherheit | der Ablauf von Schlüsseln (`expiresAt`); das Audit der An- und Abmeldungen von `management` |
+| Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`;  das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
+| Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `cache`, `cluster` (Valkey), `runtime` |
 
 CQRS mit einem [Listener](../schema/SchemaExample-Listener.md) funktioniert. [CQRS mit Kafka](../usage/CqrsKafka.md) ist
 noch nicht verfügbar. Die [Abonnements](Changes.md#subscriptions) funktionieren: Jede Replika meldet die

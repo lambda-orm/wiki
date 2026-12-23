@@ -32,9 +32,9 @@ es `<code> (<Name>): <message>`.
 | `too_large` | `CodeTooLarge` | 413 |
 | `rate_limited` | `CodeRateLimited` | 429: demasiadas peticiones, o demasiadas transacciones abiertas |
 | `unavailable` | `CodeUnavailable` | 503: el esquema no está listo (se está cargando, o falló al cargar) |
-| `internal` | `CodeInternal` | cualquier otro status (un 500, un 501 de lo que todavía no está disponible); un resultado que no se decodifica en `T` |
+| `internal` | `CodeInternal` | cualquier otro status (un 500); un resultado que no se decodifica en `T` |
 | `truncated` | `CodeTruncated` | MCP: la lista se cortó en `mcp.maxRows` ([`WithTruncatedRows`](Connection.md#options)) |
-| `unsupported` | `CodeUnsupported` | la operación no está en ese transporte (`Stream` y `Files` en MCP, `Subscribe` y `On` fuera de WebSocket, `General.Schemas` en MCP); en `admin`, un método sin herramienta o una ruta de management que responde 501 |
+| `unsupported` | `CodeUnsupported` | la operación no está en ese transporte (`Stream` y `Files` en MCP, `Subscribe` y `On` fuera de WebSocket, `General.Schemas` en MCP); en `admin`, un método sin herramienta o una ruta de management que responde 501; cualquier 501, de lo que el gateway todavía no tiene |
 | `transport` | `CodeTransport` | falló la conexión: rechazada, cerrada, un handshake rechazado, un stream cortado |
 
 `gateway.CodeOf(status, dbCode)` da el código de un status (y, para un 409, del código de la base de datos), tal como lo

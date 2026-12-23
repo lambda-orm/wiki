@@ -16,9 +16,9 @@ Sirve para:
 
 ## Abrirlo {#opening-it}
 
-El botón **asistente** de una pestaña de consulta lo abre en una pestaña propia, junto a su consulta (`Asistente de
-consultas · Consulta 3`; uno por consulta: abierto otra vez, se muestra su pestaña), sobre el esquema de esa pestaña.
-Siempre se abre con lo que tiene la pestaña:
+El botón **asistente** de la [barra](index.md#the-bar), en una consulta, lo abre en una pestaña propia, junto a su consulta
+(`Asistente de consultas · Consulta 3`; uno por consulta: abierto otra vez, se muestra su pestaña), sobre el esquema de
+esa pestaña. Siempre se abre con lo que tiene la pestaña:
 
 | La pestaña tiene | El asistente se abre |
 | --- | --- |
@@ -27,13 +27,12 @@ Siempre se abre con lo que tiene la pestaña:
 | una consulta que escribió el asistente | como quedó: las mismas tablas, lo que lee cada una, la página, y las cajas donde estaban |
 | una consulta que escribió el asistente, editada a mano después | con lo que tiene ahora la consulta (como una escrita a mano), las cajas donde estaban |
 
-La pestaña necesita un esquema; el asistente lee su dominio del gateway. Un asistente guardado antes del IDE 1.14.0 (o
-la pestaña de asistente de una sesión del IDE 1.13) se abre como la misma consulta.
+La pestaña necesita un esquema; el asistente lee su dominio del gateway.
 
 ## Las partes del asistente {#the-parts-of-the-wizard}
 
-Desde el IDE 1.14.0 el asistente trabaja **tabla por tabla**: un clic en una caja de su diagrama abre, a la derecha,
-el formulario de esa tabla.
+El asistente trabaja **tabla por tabla**: un clic en una caja de su diagrama abre, a la derecha, el formulario de esa
+tabla.
 
 | Parte | Dónde | Qué hace |
 | --- | --- | --- |
@@ -84,6 +83,10 @@ El resultado conserva la forma del dominio: cada pedido tiene su `customer` aden
 asistente tiene una relación con la tabla elegida, no se agrega, y el asistente lo dice (`<Entidad> no se puede unir:
 ninguna tabla del asistente tiene una relación con ella`): agrega primero la tabla que tiene esa relación.
 
+**Una entidad más de una vez.** Una entidad que ya está en la consulta puede unirse otra vez por otra relación, también
+una relación consigo misma: el **+** la ofrece como `relación/Entidad` (`customer/Customers`), y es una caja propia, con
+sus propios campos, etiquetas, filtro y orden.
+
 **Sacar una tabla.** La **×** de una caja saca esa tabla, junto con cada tabla alcanzada a través de ella y lo elegido
 de ellas. La entidad de la que parte la consulta no tiene ×: para partir de otra, cambia **partir de**. Se pueden
 seleccionar varias cajas (Shift o Ctrl y clic, o Shift y arrastrar el fondo) y sacarlas juntas con Supr.
@@ -98,6 +101,8 @@ el ícono de su tipo, y la **etiqueta** que tiene en el resultado (vacía: su no
   dominio.
 - **todos los campos** desmarcado deja solo la clave primaria, para marcar después solo los campos que quieres; marcado
   otra vez, los lee todos.
+- Los campos vienen alfabéticamente, o en el orden en que los declara la entidad: **Visualización** → **Orden de los
+  campos**.
 - Una **etiqueta** renombra el campo en el resultado (`segment: q.mktSegment`): un nombre (letras, dígitos y `_`, que
   no empiece con un dígito) que ningún otro campo ni columna de la tabla tenga.
 

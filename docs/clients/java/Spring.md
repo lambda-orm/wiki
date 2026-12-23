@@ -12,7 +12,7 @@ The starters run Spring Data JPA on the gateway: the [JPA provider](Jpa.md), Spr
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-jpa-spring-boot-4-starter</artifactId>
-  <version>0.2.1</version>
+  <version>0.2.2</version>
 </dependency>
 ```
 

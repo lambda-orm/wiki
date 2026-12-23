@@ -34,14 +34,15 @@ Mit der [Desktop-App](Download.md) statt der Web-IDE veröffentlichst du diesen 
 
 ![Neue Verbindung](images/ide-new-connection.png)
 
-Die Seite der Verbindung öffnet sich. Ihr Tab **Rollen** zeigt, was `reader` darf: `read`, nichts weiter. Damit liest
+Die Seite der Verbindung öffnet sich. **Wer ich hier bin** zeigt, was `reader` darf: `read`, nichts weiter. Damit liest
 und fragst du ab; was du speicherst, bleibt in deinem Browser ([Workbench](Projects.md#where-it-is-saved)).
 
 ## 3. Der Explorer {#3-the-explorer}
 
-Links die Verbindung und ihr Schema (`/`, das einzige dieses Gateways). Klappe **domain → Entitäten** auf:
-die Entitäten von Northwind. Ein Klick auf `Orders` öffnet seine Ansicht: seine Eigenschaften, seine Beziehungen, seine
-Schlüssel, seine Zeilen und sein Diagramm ([Entitäten](Entities.md)).
+Links die Verbindung und ihr Schema (`/`, das einzige dieses Gateways). Ein Klick darauf öffnet seine
+**Informationen**: was es hat, und die View, die Rolle und den Stage, mit denen du arbeitest. Klappe **domain →
+Entitäten** auf: die Entitäten von Northwind. Ein Klick auf `Orders` öffnet seine Ansicht: seine Eigenschaften,
+seine Beziehungen, seine Schlüssel, seine Zeilen und sein Diagramm ([Entitäten](Entities.md)).
 
 ![Die Ansicht von Orders](images/ide-entity-properties.png)
 
@@ -64,7 +65,7 @@ Der Editor macht beim Tippen Vorschläge: nach `Customers.` die Klauseln, nach `
 
 ## 5. Eine Abfrage des Assistenten {#5-a-query-of-the-wizard}
 
-Ein neuer Tab (**+**), dann **Assistent**:
+Das **+** der Leiste → **Neue Abfrage**, ein Name und **Erstellen**; dann **Assistent**, in der Leiste:
 
 1. **ausgehend von** `Orders`;
 2. das **+** von `Orders`: `Customers` und `Orders.details` anhaken, **hinzufügen (2)**; das **+** von `Orders.details`:
@@ -83,15 +84,16 @@ Jede Bestellung kommt mit ihrem Kunden und ihren Positionen, jede Position mit i
 
 ## 6. Speichere sie {#6-save-it}
 
-**Speichern** (Strg+S) fragt nach einem Namen, einer Beschreibung und einem Ordner. Ein Ordner wird zuerst mit dem
-**+** von **workbench** → **Neues Projekt** angelegt. Die gespeicherte Abfrage behält ihren Assistenten: Ihre
-Schaltfläche **Assistent** öffnet ihn so, wie er verlassen wurde.
+**speichern** (Strg+S) bewahrt sie auf. Die Abfrage von `Orders`, die noch keinen Namen hat, fragt nach einem, mit
+einer Beschreibung und einem Ordner. Ein Ordner wird zuerst mit dem **+** → **Neuer Ordner** angelegt. Die
+gespeicherte Abfrage behält ihren Assistenten: Ihre Schaltfläche **Assistent** öffnet ihn so, wie er verlassen
+wurde.
 
 ![Die Abfrage speichern](images/ide-save-query.png)
 
 ## 7. Ein Diagramm {#7-a-diagram}
 
-Das **+** des Ordners → **Neues Diagramm**: ein Name, hake `Orders` an und **Nachbarn hinzufügen** (sein Kunde und
+Das **+** → **Neues Diagramm**: ein Name, hake `Orders` an und **Nachbarn hinzufügen** (sein Kunde und
 seine Positionen), **Erstellen**. Die Boxen ordnen sich von selbst an; ziehe sie, und **Speichern** behält sie dort, wo
 sie gelassen wurden ([Diagramme](Diagrams.md)).
 
@@ -99,8 +101,10 @@ sie gelassen wurden ([Diagramme](Diagrams.md)).
 
 ## Weiter {#next}
 
-- Die Seite der Verbindung: ihre Sitzungen und die REST API, WebSocket und MCP des Gateways in Tabs
-  ([Verbindungen](Connections.md)).
+- Die Administration der Verbindung: ihre Benutzer, Rollen und Sitzungen, die Tools ihres MCP und ihre Endpoints
+  ([Verbindungen](Connections.md#administration)).
+- Eine Source aus einer Datenbank, die du schon hast, oder aus einem Produkt, das λORM kennt
+  ([Neue Source](SourceWizard.md)).
 - Die Verwaltung der Schemas aus der IDE braucht Zugangsdaten mit den Berechtigungen ihrer Abschnitte (`config.read`,
   `domain.write`…) ([Verwaltung](Administration.md)).
 - Eine Web-IDE für ein Team, neben den Gateways ([Bereitstellen](Deploying.md)).

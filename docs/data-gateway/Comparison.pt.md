@@ -1,4 +1,6 @@
-# Comparação
+# Comparação {#comparison}
+
+<span id="comparacao"></span>
 
 O λORM e o Data Gateway são escritos em **Rust**. O λORM é o motor: uma linguagem de consultas sobre um domínio, e a
 sua tradução para cada banco de dados. O Data Gateway publica os esquemas do λORM por REST, WebSocket e MCP, com
@@ -207,8 +209,10 @@ Onde os outros são mais fortes:
 - **Maturidade, hospedagem e comunidade.** Hasura e Supabase são usados em produção por muitas equipes, com ofertas
   gerenciadas na nuvem, comunidades grandes e integrações. O Data API builder tem o respaldo da Microsoft e é integrado
   ao Azure.
-- **Tempo real.** O Hasura tem subscriptions de GraphQL e event triggers, o Supabase tem realtime. O Data Gateway
-  ainda não tem assinaturas das mudanças dos dados ([abaixo](#not-yet)).
+- **Tempo real.** O Hasura tem subscriptions de GraphQL e event triggers, e o realtime do Supabase também vê o que
+  outras aplicações escrevem no banco de dados. As [assinaturas](Changes.md#subscriptions) do Data Gateway só veem as
+  escritas feitas por meio dele, e ele ainda não entrega as mudanças a outros sistemas (webhook, Kafka)
+  ([abaixo](#not-yet)).
 - **O ecossistema de GraphQL.** Bibliotecas cliente com caches, geradores de código e ferramentas funcionam com
   qualquer API GraphQL.
 - **A segurança no banco de dados.** PostgREST e Supabase se apoiam nos papéis e na row level security do PostgreSQL:
@@ -231,7 +235,10 @@ vários deles.
 | Documentos | com o protocolo do MongoDB: `MongoDB`, `FerretDB`, `CosmosDB` (a sua API do MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Chave-valor | `Redis`, `Valkey`, `Etcd` |
 | Busca de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
-| APIs | `Http` (REST), `Grpc` |
+| APIs | `Http` (REST), `Grpc`, `Mcp` (as ferramentas de um servidor MCP) |
+
+E 389 [produtos conhecidos](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) vêm com o seu esquema: as suas
+entidades, o seu mapping e consultas de exemplo, para lê-los sem modelar as suas tabelas.
 
 Veja [λORM](LambdaOrm.md#dialects) e [Motores](../schema/Engines.md).
 
@@ -256,15 +263,15 @@ com a memória de um lote. Veja [Desempenho](../Performance.md).
 
 ## Ainda não disponível {#not-yet}
 
-O que o Data Gateway (9.15.0) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
+O que o Data Gateway (9.38.1) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
 iniciar, nunca ignorada em silêncio.
 
 | Área | Ainda não disponível |
 | --- | --- |
-| Transportes | o MCP com estado (`Mcp-Session-Id`); `/metrics` (responde um texto vazio) e exportar os traces (o contexto de um trace é continuado, não exportado); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` e a compressão |
-| Segurança | as linhas de auditoria das escritas; a expiração das chaves (`expiresAt`) |
-| Administração | escrever arquivos de `data/` e `src/`; `files.zip`; o roteamento de um stage; levar o estado a outro banco de dados ou mapping (`persist`); a observabilidade e o outbox pela administração; recarregar um schema quando os seus arquivos mudam no disco (só uma escrita pela administração o recarrega) |
-| Runtime | `queue` (execuções enfileiradas, Kafka: 501), o despachante do `outbox` (o λORM ainda escreve os seus eventos, e os listeners funcionam), aprovações de escritas, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
+| Transportes | o MCP com estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` e a compressão |
+| Segurança | a expiração das chaves (`expiresAt`); auditar os logins e logouts de `management` |
+| Administração | escrever arquivos de `data/` e `src/`; `files.zip`; levar o estado a outro banco de dados ou mapping (`persist`); a observabilidade e o outbox pela administração; recarregar um schema quando os seus arquivos mudam no disco (só uma escrita pela administração o recarrega) |
+| Runtime | `queue` (execuções enfileiradas, Kafka: 501), o despachante do `outbox` (o λORM ainda escreve os seus eventos, e os listeners funcionam), aprovações de escritas, `cache`, `cluster` (Valkey), `runtime` |
 
 CQRS com um [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS com Kafka](../usage/CqrsKafka.md) ainda
 não está disponível. As [assinaturas](Changes.md#subscriptions) funcionam: cada réplica avisa das escritas feitas por

@@ -68,6 +68,6 @@ Schema gibt es keinen Schlüssel dafür.
 
 λORM läuft im [Data Gateway](../index.md), mit eingebautem OpenTelemetry: Es muss nichts installiert werden. Was die
 `observability` des Schemas konfiguriert, exportiert der Prozess des Gateways (OTLP über `http/protobuf`, `http/json`
-oder `grpc`), und es gelten die `OTEL_*`-Variablen dieses Prozesses. Die eigenen Signale des Gateways sind noch
-nicht verfügbar: Sein `/metrics` liefert die Metriken für Prometheus noch nicht, und seine Anfragen haben noch
-keine eigenen Spans. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).
+oder `grpc`), und es gelten die `OTEL_*`-Variablen dieses Prozesses. Das Gateway fügt seine eigenen
+Signale hinzu: einen Span für jede Anfrage, mit denen von λORM darunter; seine Metriken, mit denen von λORM, unter
+`/metrics` und über OTLP; und sein Log. Siehe [Betrieb](../data-gateway/Operations.md#opentelemetry).

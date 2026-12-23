@@ -7,7 +7,7 @@ transporte, em `{basePath}/{schema}/mcp`; com um só esquema na raiz, em `{baseP
 
 | | De onde vem |
 | --- | --- |
-| **A URL** | a porta de `transports.mcpHttp` (ou `mcpWebSocket`) do gateway, seu `basePath` e a rota do esquema: `http://localhost:8081/northwind/mcp`. A IDE a mostra na página da conexão, *Ferramentas › MCP* |
+| **A URL** | a porta de `transports.mcpHttp` (ou `mcpWebSocket`) do gateway, seu `basePath` e a rota do esquema: `http://localhost:8081/northwind/mcp`. A IDE a mostra em *Administração › Endpoints › MCP HTTP* |
 | **Uma chave** | a chave de um usuário, de preferência um dos [agentes](Roles.md) (`agent-analyst`, `agent-developer`, …): de uma variável do gateway ou criada na IDE ([Chaves](Roles.md#keys)) |
 | **O header** | `X-Api-Key: <chave>`. Com um gateway que aceita tokens de um provedor de identidade: `Authorization: Bearer <JWT>` ([Segurança](../data-gateway/Security.md#authentication)) |
 
@@ -63,8 +63,8 @@ stage.
 ```
 
 A partir daí a conexão aparece na IDE, *Administração › Atividade › Sessões* ([Sessões](Sessions.md)). Para testar as
-tools sem um agente: a página da conexão na IDE, *Ferramentas › MCP*: um esquema, **Conectar**, uma tool, seus
-argumentos e **Chamar** ([IDE](../ide/Connections.md#tools)).
+tools sem um agente: *Administração › AI › MCP › Tools* na IDE: um esquema, uma tool, seu **Request** e
+**Execute** ([IDE](../ide/Connections.md#mcp)).
 
 ## O que o agente recebe ao se conectar
 

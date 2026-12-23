@@ -16,9 +16,9 @@ Serve para:
 
 ## Abri-lo {#opening-it}
 
-O botão **assistente** de uma aba de consulta o abre numa aba própria, ao lado da sua consulta (`Assistente de
-consultas · Consulta 3`; um por consulta: aberto de novo, a sua aba é mostrada), sobre o esquema dessa aba. Ele sempre
-abre com o que a aba tem:
+O botão **assistente** da [barra](index.md#the-bar), numa consulta, o abre numa aba própria, ao lado da sua consulta
+(`Assistente de consultas · Consulta 3`; um por consulta: aberto de novo, a sua aba é mostrada), sobre o esquema dessa
+aba. Ele sempre abre com o que a aba tem:
 
 | A aba tem | O assistente abre |
 | --- | --- |
@@ -27,12 +27,11 @@ abre com o que a aba tem:
 | uma consulta que o assistente escreveu | como ficou: as mesmas tabelas, o que cada uma lê, a página, e as caixas onde estavam |
 | uma consulta que o assistente escreveu, editada à mão depois | com o que a consulta tem agora (como uma escrita à mão), as caixas onde estavam |
 
-A aba precisa de um esquema; o assistente lê o seu domínio do gateway. Um assistente salvo antes da IDE 1.14.0 (ou a
-aba de assistente de uma sessão da IDE 1.13) abre como a mesma consulta.
+A aba precisa de um esquema; o assistente lê o seu domínio do gateway.
 
 ## As partes do assistente {#the-parts-of-the-wizard}
 
-Desde a IDE 1.14.0 o assistente trabalha **tabela por tabela**: um clique numa caixa do seu diagrama abre, à direita, o
+O assistente trabalha **tabela por tabela**: um clique numa caixa do seu diagrama abre, à direita, o
 formulário dessa tabela.
 
 | Parte | Onde | O que faz |
@@ -84,6 +83,10 @@ a sua `part`. Nada é achatado em colunas do pedido.
 assistente tem uma relação com a tabela escolhida, ela não é adicionada, e o assistente o diz (`<Entidade> não pode ser
 unida: nenhuma tabela do assistente tem uma relação com ela`): adicione primeiro a tabela que tem essa relação.
 
+**Uma entidade mais de uma vez.** Uma entidade que já está na consulta pode se unir de novo por outra relação, também uma
+relação consigo mesma: o **+** a oferece como `relação/Entidade` (`customer/Customers`), e ela é uma caixa própria, com os
+seus próprios campos, rótulos, filtro e ordem.
+
 **Remover uma tabela.** O **×** de uma caixa remove essa tabela, junto com cada tabela alcançada por ela e o que foi
 escolhido delas. A entidade da qual a consulta parte não tem ×: para partir de outra, mude **partir de**. Várias caixas
 podem ser selecionadas (Shift ou Ctrl e clique, ou Shift e arrastar o fundo) e removidas juntas com Delete.
@@ -97,6 +100,7 @@ com o ícone do seu tipo, e o **rótulo** que ele tem no resultado (vazio: o seu
 - **Desmarcar um campo** deixa os outros: a tabela recebe um `map` com os campos ainda marcados, na ordem do domínio.
 - **todos os campos** desmarcado deixa só a chave primária, para marcar depois só os campos que você quer; marcado de
   novo, lê todos.
+- Os campos vêm em ordem alfabética, ou na ordem em que a entidade os declara: **Visualização** → **Ordem dos campos**.
 - Um **rótulo** renomeia o campo no resultado (`segment: q.mktSegment`): um nome (letras, dígitos e `_`, sem começar
   com um dígito) que nenhum outro campo ou coluna da tabela tenha.
 

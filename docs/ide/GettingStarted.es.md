@@ -34,14 +34,15 @@ conexión**:
 
 ![Nueva conexión](images/ide-new-connection.png)
 
-Se abre la página de la conexión. Su pestaña **Roles** muestra lo que puede hacer `reader`: `read`, nada más. Con él
-lees y consultas; lo que guardas queda en tu navegador ([Workbench](Projects.md#where-it-is-saved)).
+Se abre la página de la conexión. **Quién soy acá** muestra lo que puede hacer `reader`: `read`, nada más. Con él lees y
+consultas; lo que guardas queda en tu navegador ([Workbench](Projects.md#where-it-is-saved)).
 
 ## 3. El explorador {#3-the-explorer}
 
-A la izquierda, la conexión y su esquema (`/`, el único de este gateway). Despliega **domain →
-Entidades**: las entidades de Northwind. Un clic en `Orders` abre su vista: sus propiedades, sus relaciones, sus
-claves, sus filas y su diagrama ([Entidades](Entities.md)).
+A la izquierda, la conexión y su esquema (`/`, el único de este gateway). Un clic en él abre su **Información**: lo que
+tiene, y la view, el rol y el stage con los que trabajas. Despliega **domain → Entidades**: las entidades de Northwind.
+Un clic en `Orders` abre su vista: sus propiedades, sus relaciones, sus claves, sus filas y su diagrama
+([Entidades](Entities.md)).
 
 ![La vista de Orders](images/ide-entity-properties.png)
 
@@ -64,7 +65,7 @@ relaciones. **run** (Ctrl+Enter) la ejecuta; **table** muestra las filas como un
 
 ## 5. Una consulta del asistente {#5-a-query-of-the-wizard}
 
-Una pestaña nueva (**+**), luego **asistente**:
+El **+** de la barra → **Nueva consulta**, un nombre y **Crear**; luego **asistente**, en la barra:
 
 1. **partir de** `Orders`;
 2. el **+** de `Orders`: marca `Customers` y `Orders.details`, **agregar (2)**; el **+** de `Orders.details`: `Products`;
@@ -83,24 +84,25 @@ TPC-H).
 
 ## 6. Guárdala {#6-save-it}
 
-**Guardar** (Ctrl+S) pide un nombre, una descripción y una carpeta. Antes se crea una carpeta con el **+** de
-**workbench** → **Nuevo proyecto**. La consulta guardada conserva su asistente: su botón **asistente** lo abre como
-quedó.
+**Guardar** (Ctrl+S) la conserva. La consulta de `Orders`, que todavía no tiene nombre, lo pide, con una descripción y una
+carpeta. Antes se crea una carpeta con el **+** → **Nueva carpeta**. La consulta guardada conserva su asistente: su botón
+**asistente** lo abre como quedó.
 
 ![Guardar la consulta](images/ide-save-query.png)
 
 ## 7. Un diagrama {#7-a-diagram}
 
-El **+** de la carpeta → **Nuevo diagrama**: un nombre, marca `Orders` y **Agregar sus vecinas** (su cliente y sus
-líneas), **Crear**. Las cajas se acomodan solas; arrástralas y **Guardar** las conserva donde quedaron
-([Diagramas](Diagrams.md)).
+El **+** → **Nuevo diagrama**: un nombre, marca `Orders` y **Agregar sus vecinas** (su cliente y sus líneas), **Crear**.
+Las cajas se acomodan solas; arrástralas y **Guardar** las conserva donde quedaron ([Diagramas](Diagrams.md)).
 
 ![Un diagrama](images/ide-diagram.png)
 
 ## Siguiente {#next}
 
-- La página de la conexión: sus sesiones, y la API REST, el WebSocket y el MCP del gateway en pestañas
-  ([Conexiones](Connections.md)).
+- La administración de la conexión: sus usuarios, roles y sesiones, las tools de su MCP y sus endpoints
+  ([Conexiones](Connections.md#administration)).
+- Un source desde una base de datos que ya tienes, o desde un producto que λORM conoce
+  ([Source nuevo](SourceWizard.md)).
 - Administrar los esquemas desde el IDE necesita una credencial con los permisos de sus secciones (`config.read`,
   `domain.write`…) ([Administración](Administration.md)).
 - Un IDE web para un equipo, junto a los gateways ([Despliegue](Deploying.md)).

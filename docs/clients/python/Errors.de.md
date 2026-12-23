@@ -52,7 +52,7 @@ db_code)` ist die Regel von einem Status zu einem Code.
 | `TOO_LARGE` | `too_large` | 413 |
 | `RATE_LIMITED` | `rate_limited` | 429: zu viele Anfragen, oder zu viele offene Transaktionen |
 | `UNAVAILABLE` | `unavailable` | 503: das Schema ist nicht bereit (es lädt, oder es ist gescheitert) |
-| `INTERNAL` | `internal` | jeder andere Status (500, 501 dessen, was [noch nicht verfügbar](Streams.md#not-yet) ist) |
+| `INTERNAL` | `internal` | jeder andere Status (500) |
 | `TRUNCATED` | `truncated` | MCP: die Liste wurde bei `mcp.maxRows` abgeschnitten (siehe [`truncated_rows`](Connection.md#options)) |
 | `UNSUPPORTED` | `unsupported` | die Operation gibt es auf diesem Transport nicht (ein Stream bei MCP, `on` und `subscribe` außerhalb von WebSocket, `general.schemas()` und `files` bei MCP, `do` eines Admin-Clients über MCP), oder eine Route von management, die das Gateway noch nicht hat (501) |
 | `TRANSPORT` | `transport` | die Verbindung scheiterte: abgelehnt, geschlossen, ein abgelehnter Handshake, ein vor seinem Ende abgerissener Stream |
