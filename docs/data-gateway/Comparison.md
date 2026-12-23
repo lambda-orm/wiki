@@ -257,7 +257,7 @@ See [Performance](../Performance.md).
 
 ## Not available yet {#not-yet}
 
-What the Data Gateway (9.38.1) doesn't do yet. A section of the configuration it doesn't support is warned about in its
+What the Data Gateway (9.38.2) doesn't do yet. A section of the configuration it doesn't support is warned about in its
 log when it starts, never silently ignored.
 
 | Area | Not available yet |

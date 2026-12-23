@@ -64,8 +64,8 @@ seiner Sicht und seiner Stage.
 ```
 
 Ab dann erscheint die Verbindung in der IDE unter *Administration › Aktivität › Sitzungen* ([Sitzungen](Sessions.md)).
-Um die Tools ohne Agenten auszuprobieren: *Administration › AI › MCP › Tools* in der IDE: ein Schema,
-ein Tool, seine **Request** und **Execute** ([IDE](../ide/Connections.md#mcp)).
+Um die Tools ohne Agenten auszuprobieren: *Administration › KI › MCP › Tools* in der IDE: ein Schema,
+ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)).
 
 ## Was der Agent beim Verbinden bekommt
 

@@ -14,7 +14,7 @@ GatewayOptions options = GatewayOptions.builder()
 	.build();
 try (GatewayClient gw = GatewayClient.connect("http://localhost:8080/northwind", options)) {
 	System.out.println(gw.transport());          // http
-	System.out.println(gw.general().version());  // VersionInfo[version=9.38.1]
+	System.out.println(gw.general().version());  // VersionInfo[version=9.38.2]
 }
 ```
 

@@ -262,7 +262,7 @@ Lesevorgang läuft als Stream mit dem Speicher eines Batches. Siehe [Performance
 
 ## Noch nicht verfügbar {#not-yet}
 
-Was das Data Gateway (9.38.1) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
+Was das Data Gateway (9.38.2) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
 Start im Log gewarnt, nie still ignoriert.
 
 | Bereich | Noch nicht verfügbar |

@@ -5,9 +5,9 @@ el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lengua
 
 | Qué | Dónde | Instalar |
 | --- | --- | --- |
-| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.38.1` |
+| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.38.2` |
 | [IDE del Data Gateway, escritorio](#ide-desktop) | releases de GitHub `ide-v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
-| [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.38.0` |
+| [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.38.1` |
 | [dgw, la línea de comandos](#dgw) | releases de GitHub `packages/cli/v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=packages%2Fcli&expanded=true) | un binario, o `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` |
 | [Los clientes](#clients) | npm, Maven Central, NuGet, PyPI, el proxy de Go, crates.io | Node.js, Java, C#, Python, Go, Rust |
 
@@ -15,11 +15,11 @@ el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lengua
 
 El gateway es la imagen de Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), para
 `linux/amd64`: un binario, `data-gateway`, con [λORM](data-gateway/LambdaOrm.md) adentro, y el cliente de Oracle. Cada
-versión es un tag (`flaviorita/data-gateway:9.38.1`) y `latest` es la última; fija una versión en un despliegue. Su
+versión es un tag (`flaviorita/data-gateway:9.38.2`) y `latest` es la última; fija una versión en un despliegue. Su
 [registro de cambios](data-gateway/CHANGELOG.md) las lista.
 
 ```sh
-docker pull flaviorita/data-gateway:9.38.1
+docker pull flaviorita/data-gateway:9.38.2
 ```
 
 [Primeros pasos](data-gateway/GettingStarted.md) lo levanta con Docker Compose sobre una base de datos, paso a paso;
@@ -45,7 +45,7 @@ La imagen [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), con las mismas versiones que la app de escritorio:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.38.0
+docker pull flaviorita/data-gateway-ide:1.38.1
 ```
 
 Sirve el IDE y llega a los gateways listados en `DATA_GATEWAY_IDE_TARGETS`: [Despliegue](ide/Deploying.md#the-web-ide).
