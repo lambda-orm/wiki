@@ -7,7 +7,7 @@ código, qualquer que seja o usado.
 
 | | |
 | --- | --- |
-| Pacote | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) no NuGet, 0.8.0 |
+| Pacote | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) no NuGet, 0.9.0 |
 | Namespaces | `LambdaOrm.DataGateway` (o cliente, os repositórios, o cliente de administração), `LambdaOrm.DataGateway.Typed` (as consultas tipadas) |
 | Runtime | .NET 8 ou posterior |
 | Dependências | nenhuma: `HttpClient`, `ClientWebSocket` e `System.Text.Json` |
@@ -31,7 +31,7 @@ versão, ou de um transporte:
 | `mcp+sse://`, `mcp+ws://`; [`Files`](Streams.md#files) (REST e WebSocket); [`SubscribeAsync` e `On`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
 | `ExecuteQueuedAsync`, `ApprovalAsync` | ainda não disponíveis: o gateway responde 501 ([Streams e arquivos](Streams.md#not-yet)) |
 
-`GatewayClient.Version` é a versão do cliente (`"0.8.0"`); `await gw.General.VersionAsync()` pergunta ao gateway a
+`GatewayClient.Version` é a versão do cliente (`"0.9.0"`); `await gw.General.VersionAsync()` pergunta ao gateway a
 dele.
 
 ## Passo a passo {#step-by-step}

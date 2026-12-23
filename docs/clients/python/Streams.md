@@ -98,7 +98,7 @@ run on the thread that reads the socket: they must not block (hand the work to a
 ## Not available yet {#not-yet}
 
 The client has these operations, but the gateway doesn't serve them yet: it answers 501, and the client raises a
-`GatewayError` (the code `INTERNAL` with `status` 501). They are the queued queries (`execute_queued`, below) and the
+`GatewayError` (the code `UNSUPPORTED` with `status` 501). They are the queued queries (`execute_queued`, below) and the
 [approvals](Queries.md#approvals).
 
 ### Queued queries {#queued}

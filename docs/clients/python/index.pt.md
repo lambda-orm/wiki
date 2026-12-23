@@ -7,7 +7,7 @@ que seja o usado. É síncrono: scripts, notebooks, serviços com threads.
 
 | | |
 | --- | --- |
-| Pacote | [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) no PyPI, 0.3.0 |
+| Pacote | [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client) no PyPI, 0.4.0 |
 | Import | `lambdaorm_gateway` (o cliente, os repositórios), `lambdaorm_gateway.typed` (as consultas tipadas), `lambdaorm_gateway.admin` (o cliente de administração) |
 | Runtime | Python 3.10 ou posterior |
 | Dependências | [websockets](https://websockets.readthedocs.io) ≥ 12, para os transportes sobre WebSocket; o HTTP é o da biblioteca padrão |
@@ -32,7 +32,7 @@ operações precisam de uma versão ou posterior, ou de um transporte:
 | `mcp+sse://`, `mcp+ws://`; [`files`](Streams.md#files) (REST e WebSocket); [`subscribe` e `on`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
 | `execute_queued`, `approval` | ainda não disponíveis: o gateway responde 501 ([Streams e arquivos](Streams.md#not-yet)) |
 
-`lambdaorm_gateway.__version__` é a versão do cliente (`"0.3.0"`); `gw.general.version()` pergunta ao gateway a dele.
+`lambdaorm_gateway.__version__` é a versão do cliente (`"0.4.0"`); `gw.general.version()` pergunta ao gateway a dele.
 
 ## Passo a passo {#step-by-step}
 

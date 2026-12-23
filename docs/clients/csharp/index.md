@@ -7,7 +7,7 @@ same error the same code, whichever you use.
 
 | | |
 | --- | --- |
-| Package | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) on NuGet, 0.8.0 |
+| Package | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) on NuGet, 0.9.0 |
 | Namespaces | `LambdaOrm.DataGateway` (the client, the repositories, the admin client), `LambdaOrm.DataGateway.Typed` (the typed queries) |
 | Runtime | .NET 8 or later |
 | Dependencies | none: `HttpClient`, `ClientWebSocket` and `System.Text.Json` |
@@ -31,7 +31,7 @@ transport:
 | `mcp+sse://`, `mcp+ws://`; [`Files`](Streams.md#files) (REST and WebSocket); [`SubscribeAsync` and `On`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
 | `ExecuteQueuedAsync`, `ApprovalAsync` | not available yet: the gateway answers 501 ([Streams and files](Streams.md#not-yet)) |
 
-`GatewayClient.Version` is the version of the client (`"0.8.0"`); `await gw.General.VersionAsync()` asks the gateway
+`GatewayClient.Version` is the version of the client (`"0.9.0"`); `await gw.General.VersionAsync()` asks the gateway
 for its own.
 
 ## Step by step {#step-by-step}

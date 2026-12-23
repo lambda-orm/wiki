@@ -67,7 +67,7 @@ The token is secret: the gateway keeps only its hash. A program that runs often 
 | Method | |
 | --- | --- |
 | `read_schema(schema)` | `SchemaFile { text, version }`: all of it with `config.read`, else the sections the session reads |
-| `write_schema(schema, text, if_version)` | writes it if it is still the version read; answers the new version. If it changed, the gateway answers 412 (`error.status == 412`) |
+| `write_schema(schema, text, if_version)` | writes it if it is still the version read; answers the new version. If it changed, its code is `Conflict` (412), with the version and the text there are now in `details` |
 | `patch_schema(schema, &Patch { op, at, value, to, expected })` | one change of one element, keeping the rest of the file (`op`: `set`, `add`, `remove`, `rename`; `at`: its names, `["domain","entities","Products"]`; `expected`: the element as it was read) |
 | `references(schema, &[…])` | the elements that use one: what a `remove` would leave pointing to nothing |
 | `validate(text)` | the issues of a `lambdaORM.yaml`, with their line |
@@ -207,4 +207,4 @@ and reads its JSON into `T`: for the routes the client has no method for yet. On
 A failure is a `lambdaorm_gateway::Error`, the same as in the operations of the data ([Errors](Errors.md)), with the
 `status` of the answer and the `name` of the error of its body: a session that expired is `Unauthorized`; a missing
 action, `Forbidden`; a schema that is not valid, `Invalid`. A file that changed since it was read answers 412: its code
-is `Internal`, so check `status == 412`.
+is `Conflict`, with the version and the text there are now in its `details`.

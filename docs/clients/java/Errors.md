@@ -47,9 +47,9 @@ try {
 | `TOO_LARGE` | `too_large` | 413 |
 | `RATE_LIMITED` | `rate_limited` | 429 |
 | `UNAVAILABLE` | `unavailable` | 503: the schema is not ready |
-| `INTERNAL` | `internal` | any other status (a `501` of what is not available yet too) |
+| `INTERNAL` | `internal` | any other status |
 | `TRUNCATED` | `truncated` | MCP only: the list was cut at `mcp.maxRows` (see `GatewayOptions.truncatedRows()`) |
-| `UNSUPPORTED` | `unsupported` | the operation is not on that transport (`stream` on MCP, `on` and `subscribe` outside WebSocket, `schemas` and `files()` on MCP, `AdminClient.request` over MCP) |
+| `UNSUPPORTED` | `unsupported` | the operation is not on that transport (`stream` on MCP, `on` and `subscribe` outside WebSocket, `schemas` and `files()` on MCP, `AdminClient.request` over MCP); any 501, of what the gateway doesn't have yet |
 | `TRANSPORT` | `transport` | the connection failed: refused, closed, a handshake rejected, a stream cut, a token supplier that threw |
 
 `code().text()` is the code as the other clients write it. `ErrorCode.of(status, dbCode)` and

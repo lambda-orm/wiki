@@ -232,6 +232,9 @@ plugins:
             Observability: Observability
             REST API source: REST-API als Quelle
             gRPC API source: gRPC-API als Quelle
+            New source: Neue Source
+            MCP server source: MCP-Server als Quelle
+            Known products: Bekannte Produkte
             Read: Read
             Migrations: Migrationen
             Seed: Seed
@@ -346,6 +349,9 @@ plugins:
             Observability: Observabilidad
             REST API source: API REST como fuente
             gRPC API source: API gRPC como fuente
+            New source: Nuevo source
+            MCP server source: Servidor MCP como fuente
+            Known products: Productos conocidos
             Read: Read
             Migrations: Migraciones
             Seed: Seed
@@ -463,6 +469,9 @@ plugins:
             Observability: Observabilidade
             REST API source: API REST como fonte
             gRPC API source: API gRPC como fonte
+            New source: Novo source
+            MCP server source: Servidor MCP como fonte
+            Known products: Produtos conhecidos
             Read: Read
             Migrations: Migrações
             Seed: Seed
@@ -511,6 +520,7 @@ nav:
       - Application: ide/Application.md
       - Entities: ide/Entities.md
       - Sources: ide/Sources.md
+      - New source: ide/SourceWizard.md
       - Queries: ide/Queries.md
       - Plan: ide/Plan.md
       - Trace: ide/Trace.md
@@ -639,6 +649,8 @@ nav:
       - Observability: schema/Observability.md
       - REST API source: schema/HttpSource.md
       - gRPC API source: schema/GrpcSource.md
+      - MCP server source: schema/McpSource.md
+      - Known products: schema/KnownSchemas.md
       - Examples:
           - Basic: schema/SchemaExample-Basic.md
           - Extend Entity: schema/SchemaExample-Extend.md

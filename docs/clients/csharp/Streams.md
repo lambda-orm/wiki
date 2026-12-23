@@ -86,7 +86,7 @@ run on the thread that reads the socket: they must not block (hand the work to a
 ## Not available yet {#not-yet}
 
 The client has these operations, but the gateway doesn't serve them yet: it answers 501, and the client throws a
-`GatewayException` (with `ErrorCode.Internal` and `Status` 501). They are the queued queries (`ExecuteQueuedAsync`,
+`GatewayException` (with `ErrorCode.Unsupported` and `Status` 501). They are the queued queries (`ExecuteQueuedAsync`,
 below) and the [approvals](Queries.md#approvals).
 
 ### Queued queries {#queued}

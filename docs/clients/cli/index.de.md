@@ -1,6 +1,6 @@
 # Kommandozeile: dgw {#dgw}
 
-`dgw` (0.6.0) ist die Kommandozeile des Data Gateways: die Abfragen von λORM und die Operationen eines Gateways aus
+`dgw` (0.7.0) ist die Kommandozeile des Data Gateways: die Abfragen von λORM und die Operationen eines Gateways aus
 einem Terminal, einem Skript oder einer Pipeline, und die Arbeit an einem Schema (push, pull, import,
 export, build…), vom Gateway ausgeführt. Es ist ein einziges statisches Binary für Linux,
 macOS und Windows, ohne etwas, das daneben installiert werden muss. Es baut auf dem
@@ -42,8 +42,8 @@ laufen im Gateway als Jobs, zuerst mit einer Vorschau. Vom Befehl `lambdaorm` ko
 | Aus dem Quellcode | `cd packages/cli && go build -o dgw ./cmd/dgw` in einem Checkout von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway) |
 
 ```sh
-tar -xzf dgw_0.6.0_linux_amd64.tar.gz
-sudo install dgw_0.6.0_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.7.0_linux_amd64.tar.gz
+sudo install dgw_0.7.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -82,9 +82,9 @@ Verbindung.
 ```sh
 dgw version
 {
-  "dgw": "0.6.0",
-  "client": "0.10.0",
-  "gateway": "9.7.0"
+  "dgw": "0.7.0",
+  "client": "0.12.0",
+  "gateway": "9.38.1"
 }
 ```
 

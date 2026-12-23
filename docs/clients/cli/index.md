@@ -1,6 +1,6 @@
 # Command line: dgw {#dgw}
 
-`dgw` (0.6.0) is the command line of the Data Gateway: the queries of λORM and the operations of a gateway from a
+`dgw` (0.7.0) is the command line of the Data Gateway: the queries of λORM and the operations of a gateway from a
 terminal, a script or a pipeline, and the work on a schema (push, pull, import, export,
 build…), run by the gateway. It is one static binary for Linux, macOS and Windows, with nothing to install
 alongside it. It is built on the [Go client](../go/index.md): the same transports, operations and
@@ -41,8 +41,8 @@ jobs, with a preview first. Coming from the `lambdaorm` command: [Scripting](Scr
 | From the source | `cd packages/cli && go build -o dgw ./cmd/dgw` in a checkout of [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway) |
 
 ```sh
-tar -xzf dgw_0.6.0_linux_amd64.tar.gz
-sudo install dgw_0.6.0_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.7.0_linux_amd64.tar.gz
+sudo install dgw_0.7.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -67,6 +67,7 @@ dgw completion zsh > "${fpath[1]}/_dgw"      # every zsh
 
 | dgw | Gateway | What came |
 | --- | --- | --- |
+| 0.7.0 | ≥ 9.6 | `TRACEPARENT`: the context of the trace of who runs `dgw`, sent with each request |
 | 0.6.0 | ≥ 9.6 | `build -l python`, `build -l rust`; a user and its password (`DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD`) |
 | 0.5.0 | ≥ 9.3 | `build -l go\|csharp\|java\|kotlin`, `--namespace`, `--jpa` |
 | 0.4.1 | ≥ 9.1 | the commands of a stage say what they did in words |
@@ -81,9 +82,9 @@ connecting.
 ```sh
 dgw version
 {
-  "dgw": "0.6.0",
-  "client": "0.10.0",
-  "gateway": "9.7.0"
+  "dgw": "0.7.0",
+  "client": "0.12.0",
+  "gateway": "9.38.1"
 }
 ```
 

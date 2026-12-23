@@ -1,6 +1,6 @@
 # Cliente Node.js {#node}
 
-[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.10.0) é
+[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.12.0) é
 o cliente Node.js do Data Gateway: uma API sobre todos os transportes, escolhido pelo esquema da string de conexão, com
 as consultas, os repositórios e os tipos do modelo de λORM. A mesma consulta dá o mesmo resultado, e o mesmo erro o
 mesmo código, qualquer que seja o transporte. λORM e o Data Gateway são escritos em Rust: a aplicação não abre os bancos de

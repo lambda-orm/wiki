@@ -44,7 +44,7 @@ domain:
     - { name: id, type: integer, required: true, autoIncrement: true }
     - { name: name, required: true }
     - { name: categoryId, type: integer }
-    - { name: price, type: decimal, default: 0 }
+    - { name: price, type: decimal, default: "0" }
     relations:
     - { name: category, from: categoryId, entity: Categories, to: id, target: products }
   # … Categories, Customers, Orders, Orders.details
@@ -136,7 +136,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.15.0
+    image: flaviorita/data-gateway:9.38.1
     depends_on:
       postgres: { condition: service_healthy }
     environment:

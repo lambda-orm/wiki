@@ -1,6 +1,6 @@
 # Línea de comandos: dgw {#dgw}
 
-`dgw` (0.6.0) es la línea de comandos del Data Gateway: las consultas de λORM y las operaciones de un gateway desde una
+`dgw` (0.7.0) es la línea de comandos del Data Gateway: las consultas de λORM y las operaciones de un gateway desde una
 terminal, un script o un pipeline, y el trabajo sobre un schema (push, pull, import,
 export, build…), ejecutado por el gateway. Es un único binario estático para Linux, macOS y Windows, sin
 nada que instalar junto a él. Está construido sobre el [cliente de Go](../go/index.md): los mismos
@@ -42,8 +42,8 @@ gateway como jobs, con una vista previa primero. Viniendo del comando `lambdaorm
 | Desde el código | `cd packages/cli && go build -o dgw ./cmd/dgw` en un checkout de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway) |
 
 ```sh
-tar -xzf dgw_0.6.0_linux_amd64.tar.gz
-sudo install dgw_0.6.0_linux_amd64/dgw /usr/local/bin/
+tar -xzf dgw_0.7.0_linux_amd64.tar.gz
+sudo install dgw_0.7.0_linux_amd64/dgw /usr/local/bin/
 dgw version --client
 ```
 
@@ -82,9 +82,9 @@ conectarse.
 ```sh
 dgw version
 {
-  "dgw": "0.6.0",
-  "client": "0.10.0",
-  "gateway": "9.7.0"
+  "dgw": "0.7.0",
+  "client": "0.12.0",
+  "gateway": "9.38.1"
 }
 ```
 

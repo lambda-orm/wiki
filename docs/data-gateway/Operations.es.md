@@ -13,7 +13,7 @@ La imagen es [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/dat
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.15.0
+    image: flaviorita/data-gateway:9.38.1
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -43,7 +43,7 @@ El [IDE](../ide/index.md) es otra imagen, `flaviorita/data-gateway-ide`, junto a
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.15.0
+    image: flaviorita/data-gateway:9.38.1
     # … as above, with transports.management.port: 9090 in its configuration, and no port 9090 published
   ide:
     image: flaviorita/data-gateway-ide:1.20.0

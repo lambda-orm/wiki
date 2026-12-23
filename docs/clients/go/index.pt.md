@@ -16,9 +16,9 @@ import gateway "github.com/lambda-orm/data-gateway/packages/client-go"
 ```
 
 - **Go 1.22 ou posterior.** Sua única dependência é [`github.com/coder/websocket`](https://github.com/coder/websocket).
-- **Versão 0.11.0** (`gateway.Version`). Go não tem registro: o módulo é a pasta `packages/client-go` do repositório
+- **Versão 0.12.0** (`gateway.Version`). Go não tem registro: o módulo é a pasta `packages/client-go` do repositório
   [lambda-orm/data-gateway](https://github.com/lambda-orm/data-gateway), e uma versão é sua tag
-  `packages/client-go/v<versão>` (`go get github.com/lambda-orm/data-gateway/packages/client-go@v0.11.0`). Até a 0.5 o
+  `packages/client-go/v<versão>` (`go get github.com/lambda-orm/data-gateway/packages/client-go@v0.12.0`). Até a 0.5 o
   módulo era `github.com/lambda-orm/data-gateway-client-go`, que não tem versões novas.
 - Tem três pacotes: `gateway` (os dados: consultas, repositórios, transações, streams), `gateway/query` (as expressões
   das [consultas tipadas](Repositories.md#typed)) e `gateway/admin` (a [administração](Admin.md) do gateway, a API do

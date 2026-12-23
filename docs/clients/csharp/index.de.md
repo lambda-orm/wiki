@@ -7,7 +7,7 @@ Ergebnis, derselbe Fehler denselben Code, egal welchen man nutzt.
 
 | | |
 | --- | --- |
-| Paket | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) auf NuGet, 0.8.0 |
+| Paket | [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) auf NuGet, 0.9.0 |
 | Namespaces | `LambdaOrm.DataGateway` (der Client, die Repositories, der Admin-Client), `LambdaOrm.DataGateway.Typed` (die typisierten Abfragen) |
 | Laufzeit | .NET 8 oder neuer |
 | Abhängigkeiten | keine: `HttpClient`, `ClientWebSocket` und `System.Text.Json` |
@@ -31,7 +31,7 @@ Version oder einen bestimmten Transport:
 | `mcp+sse://`, `mcp+ws://`; [`Files`](Streams.md#files) (REST und WebSocket); [`SubscribeAsync` und `On`](Streams.md#notifications) (WebSocket) | ≥ 9.8 |
 | `ExecuteQueuedAsync`, `ApprovalAsync` | noch nicht verfügbar: Das Gateway antwortet 501 ([Streams und Dateien](Streams.md#not-yet)) |
 
-`GatewayClient.Version` ist die Version des Clients (`"0.8.0"`); `await gw.General.VersionAsync()` fragt das Gateway
+`GatewayClient.Version` ist die Version des Clients (`"0.9.0"`); `await gw.General.VersionAsync()` fragt das Gateway
 nach seiner eigenen.
 
 ## Schritt für Schritt {#step-by-step}

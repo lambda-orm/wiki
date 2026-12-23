@@ -49,10 +49,8 @@ an agent:
   person saves.
 - **Traces**: its requests are traced as any other ([Observability](../data-gateway/Admin.md#observability)).
 - **The commands** it ran on the databases are jobs: `job_list`, `job_get`, with their result.
-
-!!! warning "Audit: not available yet"
-    The [audit lines](../data-gateway/Security.md#audit) (every write with its user and `"transport": "mcpHttp"`) are
-    not written by the gateway yet.
+- **The audit:** every write of an agent leaves a line with its user and `"transport": "mcpHttp"`
+  ([the audit](../data-gateway/Security.md#audit)).
 
 ## Writes that wait for a person
 

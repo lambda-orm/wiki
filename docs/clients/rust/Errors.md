@@ -32,9 +32,9 @@ match gw.execute("Categories.insert()", json!({ "name": "Beverages" }), None).aw
 | `TooLarge` | `too_large` | 413 |
 | `RateLimited` | `rate_limited` | 429: too many requests, or too many transactions open |
 | `Unavailable` | `unavailable` | 503: the schema is not ready (it is loading, or failed to load) |
-| `Internal` | `internal` | any other status (a 500, a 412, a 501 of what is not available yet); a result that doesn't decode into `T` |
+| `Internal` | `internal` | any other status (a 500); a result that doesn't decode into `T` |
 | `Truncated` | `truncated` | MCP: the list was cut at `mcp.maxRows` ([`.truncated_rows()`](Connection.md#options)) |
-| `Unsupported` | `unsupported` | the operation is not on that transport (`stream` and `files()` on MCP, `subscribe` and `on` outside WebSocket, `general().schemas()` on MCP); in `admin`, `send` over MCP or a route of management answering 501 |
+| `Unsupported` | `unsupported` | the operation is not on that transport (`stream` and `files()` on MCP, `subscribe` and `on` outside WebSocket, `general().schemas()` on MCP); in `admin`, `send` over MCP or a route of management answering 501; any 501, of what the gateway doesn't have yet |
 | `Transport` | `transport` | the connection failed: refused, closed, a handshake rejected, a stream cut |
 
 `ErrorCode::of(status, db_code)` gives the code of a status (and, for a 409, of the code of the database), as the
