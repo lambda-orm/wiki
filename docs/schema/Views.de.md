@@ -55,6 +55,34 @@ infrastructure:
 - Sie kann anders geschrieben werden (eingeschränkt oder mit mehr Rollen); mit Rollen geschrieben, muss eine davon
   `owner` sein.
 
+## Eine eigene Datei {#file}
+
+Eine Sicht mit ihren Rollen kann lang sein. Mit `file` steht sie in einer Datei des Workspace, wie ein Projekt der
+application (data-gateway ≥ 9.38.0):
+
+```yaml
+infrastructure:
+  views:
+    - { name: crm, file: views/crm.yaml }
+```
+
+```yaml
+# views/crm.yaml
+name: crm
+description: What the applications of the CRM see
+entities:
+  - { name: Customers }
+  - { name: Order* }
+roles:
+  - name: company
+    entities:
+      - { name: "*", read: true }
+```
+
+Ein Schema, dessen Sicht eine Datei nennt, die nicht da ist, oder eine falsche, wird nicht geladen. Eine Datei
+gehört zu nur einer Sicht. In der [IDE](../ide/Administration.md#views-and-roles) verschiebt **Eigene Datei** im
+Formular der Sicht sie dorthin, oder zurück.
+
 ## Entitäten {#entities}
 
 `entities` listet **die Entitäten auf, die die Sicht enthält**. Eine Entität, die nicht aufgelistet ist (weder per

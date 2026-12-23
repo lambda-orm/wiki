@@ -9,7 +9,7 @@ gateway). El mismo modelo da los mismos resultados en todos los motores, salvo p
 
 Los drivers están dentro del gateway (la imagen `flaviorita/data-gateway`): una aplicación no instala más que un [cliente](../clients/index.md). Las fuentes Oracle necesitan el Instant Client de Oracle, que la imagen tiene. MongoDB Atlas da además `$vectorSearch`.
 
-Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API REST como fuente](HttpSource.md). Y una API gRPC, con el dialecto `Grpc`: ver [Una API gRPC como fuente](GrpcSource.md).
+Una API REST también puede ser una fuente, con el dialecto `Http`: ver [Una API REST como fuente](HttpSource.md). Y una API gRPC, con el dialecto `Grpc`: ver [Una API gRPC como fuente](GrpcSource.md). Y un servidor MCP, con el dialecto `Mcp`: ver [Un servidor MCP como fuente](McpSource.md).
 
 ## Dialectos {#dialects}
 
@@ -28,7 +28,7 @@ El valor de `dialect` de una [fuente](SchemaDefinition.md), por tipo:
 | Documentos, por HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Clave-valor | Redis, Valkey, Etcd |
 | Búsqueda de texto | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc |
+| APIs | Http (REST), Grpc, Mcp (las tools de un servidor MCP) |
 
 ## Resumen {#summary}
 
@@ -141,4 +141,4 @@ conexiones que acepta la base de datos. Ver [Rendimiento](../Performance.md).
 - En todos los motores SQL una transacción usa una conexión por fuente y confirma o revierte fuente por fuente (no hay commit en dos fases).
 - SQLite tiene transacciones reales (`BEGIN`, `COMMIT`, `ROLLBACK`). Todas sus conexiones comparten la misma base de datos: el archivo de `file` en la `connection` (cada escritura fuera de una transacción y cada commit se escriben en él), o una en memoria sin él.
 - Las transacciones de MongoDB necesitan un replica set.
-- Una fuente Http o Grpc no tiene rollback: dentro de una transacción sus escrituras esperan al commit, que hace antes que las bases de datos (ver [Una API REST como fuente](HttpSource.md)).
+- Una fuente Http, Grpc o Mcp no tiene rollback: dentro de una transacción sus escrituras esperan al commit, que hace antes que las bases de datos (ver [Una API REST como fuente](HttpSource.md)).

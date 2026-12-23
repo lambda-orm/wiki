@@ -2,22 +2,22 @@
 
 Uma conexão é um gateway com o qual a IDE trabalha: o endereço da sua porta `management` e uma credencial. A IDE não
 tem login nem página inicial: ela guarda as suas conexões e, na primeira vez, abre em uma **Nova conexão**. Várias
-conexões podem estar abertas ao mesmo tempo, cada uma uma árvore do [explorador](Explorer.md): sua **Administração** (o que sua credencial pode administrar do
-gateway) e seus **Esquemas**, com suas abas lado a lado.
+conexões podem estar abertas ao mesmo tempo, cada uma uma árvore do [explorador](Explorer.md): sua
+**Administração** (o que sua credencial pode administrar do gateway) e seus **Esquemas**, com suas abas lado a lado.
 
 Adicione uma conexão por gateway e credencial que você usa: uma local, a de um ambiente de testes, o mesmo gateway com
 uma credencial que só lê e outra que administra.
 
 ## Uma nova conexão {#a-new-connection}
 
-O **+** ao lado de **Conexões**, no topo do explorador:
+O **+** da [barra](index.md#the-bar) → **Nova conexão**:
 
 | Campo | O que é |
 | --- | --- |
 | **Nome** | como a conexão é mostrada (`local`, `production`…) |
 | **Protocolo** | `REST · http` ou `REST · https` |
 | **Endereço do management** | `host:porta/caminho base` do `management` do gateway, **como o servidor da IDE o alcança**: `data-gateway:9090` para uma IDE web no mesmo compose, `localhost:9090` para o aplicativo de desktop na máquina do gateway |
-| **Autenticação** | **API key** (seu **Header**, por padrão `X-Api-Key`, e sua **Chave**), **Token Bearer (JWT)** (seu **Token**: uma chave do gateway ou o [token de um provedor de identidade](../data-gateway/Security.md#jwt); quando expira, a conexão avisa e pede um novo), **Basic (usuário e senha)**, **OpenID Connect (entrar)** (IDE 1.3.0: seu **Emissor**, **Client ID** e **Scopes**; veja abaixo) ou **Nenhuma** |
+| **Autenticação** | **API key** (seu **Header**, por padrão `X-Api-Key`, e sua **Chave**), **Token Bearer (JWT)** (seu **Token**: uma chave do gateway ou o [token de um provedor de identidade](../data-gateway/Security.md#jwt); quando expira, a conexão avisa e pede um novo), **Basic (usuário e senha)**, **OpenID Connect (entrar)** (seu **Emissor**, **Client ID** e **Scopes**; veja abaixo) ou **Nenhuma** |
 | **Lembrar a chave neste navegador** | guardada com a conexão; caso contrário, só naquela aba do navegador, e pedida de novo depois de fechá-la |
 | **Outras URLs dos seus transportes** (recolhido) | a **URL do REST**, a **URL do WebSocket** e a **URL do MCP**, só quando a IDE não os alcança nas portas que o gateway informa (um proxy na frente, outra rede) |
 
@@ -28,7 +28,7 @@ PKCE cujas redirect URIs aceitem a IDE (`…/oidc-callback.html` da IDE, e `http
 servidor da IDE o alcança, então sua origem vai em `DATA_GATEWAY_IDE_TARGETS` ([Implantação](Deploying.md)).
 
 **Mostrar** mostra a chave digitada. **Testar** abre uma sessão e a fecha em seguida: `Conectado como admin ·
-data-gateway 4.0.0`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
+data-gateway 9.38.1`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
 
 ![Nova conexão](images/ide-new-connection.png)
 
@@ -55,64 +55,63 @@ Os problemas que ela informa, em vermelho sob o seu nome:
 
 ## Sua página {#its-page}
 
-Um clique no seu nome abre **Conexão: nome** (desde a IDE 1.5.0, só a conexão; suas ferramentas, papéis, sessões e
-escritas que aguardam estão na sua [Administração](#administration)):
+Um clique no seu nome abre **Conexão: nome**:
 
 - **O formulário** acima, com **Salvar** (salvá-la sem mudanças a conecta de novo, depois de uma revogação) e
   **Remover**, que pergunta antes e a remove só da IDE: nada é removido do gateway, e suas abas se fecham.
-- **Quem sou aqui** (data-gateway 5.0, `GET /admin/me`): o usuário da credencial (e como entrou), seu contexto e seus
-  **Papéis de administração**; depois, por esquema, a **Vista.papel** com que trabalha (`crm.company`, *vista crm,
-  papel company*, e seus outros papéis ali), o **Stage em uso**, seus **Stages** e suas **Ações**. Com data-gateway 6.0
-  a view.role e o stage são os escolhidos na [aba do esquema](Administration.md#the-schema-tab) (se não, seu primeiro
-  papel, por nome, e o primeiro stage desse papel). Um papel que o gateway não tem diz *desconhecido: não dá nada*. Com
-  um gateway anterior à 5.0, seu nome e suas permissões.
+- **Quem sou aqui** (`GET /admin/me`): o usuário da credencial (e como entrou), seu contexto e seus **Papéis de
+  administração**; depois, por esquema, a **Vista.papel** com que trabalha (`crm.company`, *vista crm, papel company*, e
+  seus outros papéis ali), o **Stage em uso**, seus **Stages** e suas **Ações**. A view.role e o stage são os escolhidos
+  na [aba do esquema](Administration.md#the-schema-tab) (se não, seu primeiro papel, por nome, e o primeiro stage desse
+  papel). Um papel que o gateway não tem diz *desconhecido: não dá nada*.
 
 ## Sua administração {#administration}
 
-**Desde a IDE 1.5.0, com data-gateway 5.0** (a árvore como abaixo desde a IDE 1.6.0, com data-gateway 6.0). No
-explorador, cada conexão tem o nó **Administração** sobre seus **Esquemas**, com o que sua credencial pode
+No explorador, cada conexão tem o nó **Administração** sobre seus **Esquemas**, com o que sua credencial pode
 administrar; o que precisa de uma permissão que ela não tem não aparece:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administração
-│  ├─ Usuários  +              (roles)        cada usuário um nó
+│  ├─ Usuários                 (roles)        cada usuário um nó
 │  ├─ Segurança                (roles)
 │  │  ├─ Autenticação          como se entra
 │  │  └─ Autorização
-│  │     ├─ Papéis  +          os papéis de administração, cada um um nó
-│  │     ├─ Papéis por schema  cada esquema: seus papéis do λORM, com o que o gateway lhes acrescenta  +
-│  │     └─ Permissões         as ações que existem e quem as tem
+│  │     ├─ Papéis             os papéis de administração, cada um um nó
+│  │     ├─ Papéis por schema  cada esquema: seus papéis do λORM, com o que o gateway lhes acrescenta
+│  │     └─ Permissões         as ações que existem, quem as tem e as ferramentas que mostram
 │  ├─ Atividade
-│  │  ├─ Sessões
+│  │  ├─ Sessões               quem está conectado
 │  │  └─ Escritas que aguardam
 │  ├─ Observabilidade          (observability)   Métricas · Logs · Traces
 │  ├─ Persistência             (roles ou persist)
-│  │  ├─ Config                seu lambdaORM.yaml, no Monaco
+│  │  ├─ Config                seu lambdaORM.yaml
 │  │  └─ Conexão               (persist)
 │  ├─ AI
-│  │  └─ MCP
-│  │     ├─ Tools             as tools do MCP da administração ou de um esquema; cada uma aberta, para executá-la
-│  │     ├─ Resources         o que um MCP dá para ler (o domínio, uma entidade, a documentação); cada um aberto, com seu conteúdo
-│  │     └─ Prompts           os prompts do MCP de um esquema (start); cada um aberto, com suas mensagens
-│  ├─ Endpoints                onde os clientes a alcançam: REST, SSE, WebSocket, MCP
-│  └─ Ferramentas              API REST · WebSocket · MCP
+│  │  └─ MCP                   Tools · Resources · Prompts
+│  └─ Endpoints                HTTP · HTTP SSE · WebSocket · MCP HTTP
 └─ Esquemas
-   └─ /
+   └─ northwind
 ```
 
-Um clique no nome de um nó com página a abre; sua seta o expande. Um esquema já não tem um nó **Segurança** próprio:
-seus papéis estão em **Papéis por schema**, e seus papéis do λORM nas suas views
-([Administração](Administration.md#views-and-roles)). Tudo sob **Usuários** e **Segurança** precisa de `roles` (e data-gateway ≥ 9.14); uma
-mudança vale na hora, e ninguém dá um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado
-aqui fica no seu estado e prevalece sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas
-alterações**: quem mudou o quê e quando. Ver [Segurança](../data-gateway/Security.md).
+Um clique no nome de um nó com página a abre; sua seta o expande. Suas páginas trabalham com a [barra](index.md#the-bar)
+como todo o resto: **Editar**, **Salvar**, **Cancelar**, **Excluir**, **Voltar à configuração**, recarregar, e a caixa de
+busca para filtrar uma lista. **Novo usuário**, **Nova API key**, **Novo papel de administração** e **Novo papel em** um
+esquema estão no **+**.
+
+Tudo sob **Usuários** e **Segurança** precisa de `roles` (e data-gateway ≥ 9.14); uma mudança vale na hora, e ninguém dá
+um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado aqui fica no seu estado e prevalece
+sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas alterações**: quem mudou o quê e quando.
+Ver [Segurança](../data-gateway/Security.md).
 
 ### Usuários {#users}
 
 **Usuários** lista os usuários do gateway: **Usuário**, **Papéis**, **Senha** e quantas **API keys**, e se cada um é
-*da configuração* ou *da administração*. **+ Adicionar um usuário** abre um novo; cada usuário é um nó próprio, com
-**Editar**, **Remover** e **Voltar à configuração**:
+*da configuração* ou *da administração*. Os marcados **Dos agentes de IA (o gateway)** (`agent-analyst`,
+`agent-developer`…) vêm com o gateway para os [agentes de IA](../ai/Roles.md), sem chave até que uma seja criada. Cada
+usuário é um nó próprio:
+
+![Os usuários](images/ide-users.png)
 
 - **Seus papéis em cada schema**: por esquema, seus papéis do λORM (`view.role`), ou *sem papel: nada neste schema*.
   Ao editar, cada esquema tem uma marca para cada um dos seus papéis do λORM, e para os curingas: `*` (todas as views
@@ -121,7 +120,7 @@ alterações**: quem mudou o quê e quando. Ver [Segurança](../data-gateway/Sec
 - **Papéis de administração**: uma marca para cada um.
 - **Contexto**: um por linha, `variável: valor` (o que leem os `readExp` e `writeExp` de seus papéis).
 - **Nova senha** (ou **Sem senha**), as **API keys** que mantém, e **Por quê (opcional)**.
-- **Criar uma key**: um nome, e seu valor, mostrado só uma vez: copie-o.
+- **Criar uma key** (ou **+** → **Nova API key**, que pede o usuário): um nome, e seu valor, mostrado só uma vez: copie-o.
 
 Um token de um provedor de identidade traz seu usuário e seus papéis nos seus claims: seu usuário não precisa estar
 aqui. Ver [usuários](../data-gateway/Security.md#users).
@@ -131,9 +130,9 @@ aqui. Ver [usuários](../data-gateway/Security.md#users).
 **Segurança › Autorização** tem três nós:
 
 - **Papéis**: os **Papéis de administração**, um papel por linha e uma ação do gateway por coluna (`roles`,
-  `observability`, `persist`, `schema.admin`, `session.admin`). **+ Adicionar um papel** abre um novo; cada papel é um
-  nó, com uma caixa por ação, **Editar**, **Remover** e **Voltar à configuração**. Não dão nada nos dados de um esquema.
-- **Papéis por schema**: um nó por esquema, com **+ Adicionar um papel** e seus papéis. Sua página lista, por papel do
+  `observability`, `persist`, `schema.admin`, `session.admin`). Cada papel é um nó, com uma caixa por ação. Não dão
+  nada nos dados de um esquema.
+- **Papéis por schema**: um nó por esquema, com seus papéis. Sua página lista, por papel do
   λORM (`view.role`, ou uma view para cada um dos seus papéis sem entrada), o que o gateway lhe acrescenta: seus
   **Stages**, suas **Ações** e seu **Máximo de linhas**; `default` (`default.owner`) tem tudo e não pode ser alterado.
   **Papéis do λORM sem entrada** trabalham no stage do esquema, sem ações; um clique em um o abre, e seu **Editar** lhe
@@ -145,7 +144,9 @@ aqui. Ver [usuários](../data-gateway/Security.md#users).
   papel ver a metadata completa de uma consulta no seu [plan](Plan.md): as sources e os mappings que ela toca,
   as expressões que leem e escrevem cada campo e os filtros e máscaras da sua view.
 - **Permissões**: as ações que existem, **Do gateway (papéis de administração)**, cada uma com o que faz e os **Papéis
-  que a têm**, e **De um schema (papéis de um schema)**.
+  que a têm**, e **De um schema (papéis de um schema)**; ao lado de cada uma, as ferramentas do MCP que ela mostra.
+  Depois, uma tabela com cada ferramenta: seu servidor, as permissões que a mostram, e o que mais a configuração
+  precisa dizer (✎ marca as que escrevem).
 
 ### Autenticação {#access}
 
@@ -166,39 +167,57 @@ o SQLite do volume*, *a administração*), a cada quanto as réplicas o releem, 
   com o λORM e o gateway reinicia com ele (as conexões abertas se reconectam); **Voltar à configuração** desfaz. Ver
   [onde o estado é guardado](../data-gateway/Admin.md#persist).
 
-### Ferramentas {#tools}
+### As ferramentas do seu MCP {#mcp}
 
-**API REST (Swagger)**, **WebSocket** e **MCP**: os transportes do gateway, cada um aberto em uma aba própria
-(`REST API · northwind`…), com a credencial da conexão. Um transporte que o gateway não expõe fica desativado
-(`esta data-gateway não o expõe`). A IDE descobre onde eles estão pelo gateway (`GET /transports` do seu
-`management`), ou por **Outras URLs dos seus transportes**.
+**AI › MCP** mostra o que um [agente de IA](../ai/index.md) recebe do gateway, em três páginas. Uma lista em cima escolhe
+o MCP: o da administração ou o de um esquema. Cada página é uma lista, como grade ou como cartões (**Visualização**), que
+a caixa de busca filtra.
 
-| Ferramenta | O que tem |
-| --- | --- |
-| **API REST (Swagger)** | o OpenAPI do gateway, cada método com **Try it out**; a credencial vai com cada requisição |
-| **WebSocket** | um **Esquema**, **Conectar** / **Desconectar**, seus **Métodos** (do seu AsyncAPI: um clique preenche a requisição), a **Requisição** (JSON-RPC) com **Enviar** (Ctrl+Enter) e as **Mensagens** enviadas e recebidas (as últimas 200) |
-| **MCP** | um **Esquema** e **Conectar**, depois as **Tools do esquema**: escolhida uma, seus **Argumentos** (preenchidos com os obrigatórios), **Chamar** (Ctrl+Enter) e seu **Resultado** |
+![As ferramentas de um MCP](images/ide-mcp-tools.png)
 
-![Ferramentas](images/ide-connection-tools.png)
+- **Tools:** cada uma diz se lê, altera ou pode destruir. Aberta, tem sua **Definition** (seus schemas de entrada e de
+  saída), seu **Request** (os argumentos, em YAML ou JSON, com seus **Examples** para começar) e seu **Response**.
+  **Execute** a executa, com a sua credencial, assim que a requisição é o que a ferramenta espera.
+- **Resources:** o que um agente pode ler: o domínio, cada entidade, os guias e as páginas da documentação. Aberto, seu
+  conteúdo; um com parâmetros os pede antes.
+- **Prompts:** os do MCP de um esquema (`start`, `ask`, `from-sql`…). Com seus argumentos preenchidos, **Get** mostra as
+  mensagens como o agente as recebe.
+
+![Uma ferramenta, executada](images/ide-mcp-tool.png)
+
+### Os endpoints {#tools}
+
+**Endpoints**: onde um cliente alcança o gateway, uma página para cada transporte (**HTTP**, **HTTP SSE**, **WebSocket**,
+**MCP HTTP**). A IDE os descobre pelo gateway (`GET /transports` do seu `management`), ou por **Outras URLs dos seus
+transportes**; um que não está exposto o diz.
+
+![O endpoint de HTTP](images/ide-endpoint-http.png)
+
+- **Connection:** sua URL, como se autentica, os esquemas que esta credencial pode usar, e um exemplo para copiar. Para
+  MCP, a configuração de um cliente.
+- **Definition:** o documento OpenAPI de **HTTP**, cada método com **Try it out**; o documento AsyncAPI de **HTTP SSE** e
+  de **WebSocket**.
+- **Try it** (▶ da barra), em **WebSocket** e **MCP HTTP**: um **Esquema** e **Conectar**, depois a requisição (JSON-RPC)
+  com **Enviar** (Ctrl+Enter) e as mensagens enviadas e recebidas (as últimas 200); em MCP, uma das suas ferramentas, seus
+  argumentos e **Chamar**.
 
 ### Observabilidade {#observability}
 
-Com `observability`: o que o gateway envia e para onde, em três nós, **Métricas** (*Enviar por OTLP*, *A cada (ms)*,
-*lambdaorm.entity nas métricas*; `/metrics` para o Prometheus é servido sempre), **Logs** (*Para o console*, seu
-**Nível**, por OTLP) e **Traces** (*Amostragem (0–1)*, *Seguir a decisão de quem chama*, *Texto das consultas nos
-spans*); **Para onde vai: o exportador OTLP** (seu **Endpoint**; seus headers só em `OTEL_EXPORTER_OTLP_HEADERS`) e
-**Onde se vê** (**URL do Grafana**, os datasources do **Tempo**, **Prometheus** e **Loki**, a **Organização do
-Grafana**), com **Abrir no Grafana**. **Salvar e aplicar** o guarda sobre a configuração e o aplica na hora (o edge
-reinicia e os esquemas cuja telemetria muda recarregam); **Voltar à configuração** desfaz. O link de uma entidade para
-seus traces ([Entidades](Entities.md)) vem daqui, não de cada IDE.
+!!! note "Ainda não disponível"
+    O gateway ainda não deixa ler nem mudar a observabilidade pela administração: estas páginas o dizem
+    (`not implemented`). As métricas, os logs e os traces em si funcionam: são configurados no gateway, com as variáveis
+    `OTEL_*` ou a sua seção `observability` ([Operações](../data-gateway/Operations.md#opentelemetry)).
+
+Com `observability`, três páginas são pensadas para mostrar e mudar o que o gateway envia e para onde: **Métricas**,
+**Logs** e **Traces**.
 
 ### Escritas que aguardam {#approvals}
 
-Desde a IDE 1.3.0, com uma credencial que tem `approve`: as
-[escritas de agentes que aguardam uma pessoa](../data-gateway/Security.md#approvals) em todos os schemas do gateway,
-cada uma com quem pediu e quando, sua consulta (ou script), **O que rodaria** (suas sentenças) e **Seus dados**.
-**Aprovar** a roda como quem pediu; **Recusar** pede um motivo (opcional). Quem pediu uma escrita não pode aprová-la. A
-lista é relida a cada 15 segundos.
+!!! note "Ainda não disponível"
+    O gateway ainda não tem aprovações: a página o diz.
+
+Com `approve`, esta página é pensada para listar as [escritas de agentes que aguardam uma
+pessoa](../data-gateway/Security.md#approvals), para **Aprovar** ou **Recusar** cada uma.
 
 ### Sessões {#sessions}
 
@@ -213,16 +232,19 @@ token naquela aba do navegador, e cada requisição o leva, nunca a chave.
   que muda, ou algo salvo por outra pessoa, aparece na hora. Uma mudança feita por outra sessão (outra pessoa, outra
   IDE, a CLI através do gateway) é anunciada sob a conexão, `modeler alterou Orders em /`, com **Atualizar**.
 
-**Minhas sessões** lista as sessões da mesma credencial: esta (**esta**) e as outras (outra aba, navegador ou
-computador), cada uma com seu cliente, seu endereço, o que está olhando (seu esquema e sua aba ativa), sua última
-atividade e quando expira. **Fechar** fecha uma; **Fechar as outras**, todas menos esta.
+**Atividade › Sessões** mostra quem está conectado, em duas abas. Um seletor deixa só as **Conectadas** ou **Todas**, e a
+caixa de busca filtra por usuário, cliente, endereço ou atividade.
 
-Com `session.admin`, **Sessões ativas** lista todas as sessões do gateway por credencial: **Revogar** uma, ou **Revogar
-todas** de uma credencial (com confirmação; na sua, esta sessão permanece).
+- **Minhas sessões (n):** as da sua credencial, esta marcada (**esta**).
+- **Por usuário (n)** (`session.admin`): as de todos, cada usuário com seus papéis.
 
-Desde a IDE 1.27.0, com data-gateway 9.23.0, as duas listas têm também **cada cliente que se conecta com sua
-credencial** (REST, WebSocket, MCP: também os [agentes de IA](../ai/Sessions.md)), com seu usuário, seus **papéis**, seu
-cliente e sua chave (`claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`) e o último que chamou. Não têm **Fechar**:
-trazem sua chave em cada requisição; para cortar um, desabilita-se a chave.
+Para cada usuário, duas listas:
+
+- **Sessões:** as da IDE, cada uma com seu cliente, o que está olhando (seu esquema e sua aba ativa), seu endereço, sua
+  última atividade e quando expira. **×** fecha uma; o ícone da barra fecha todas as outras, e pergunta antes. Fechar uma
+  de outro usuário a revoga.
+- **Conexões de clientes:** cada cliente que se conecta com sua credencial (REST, WebSocket, MCP: também os
+  [agentes de IA](../ai/Sessions.md)), com seu transporte, sua chave e o último que chamou. Não podem ser fechadas: trazem
+  sua chave em cada requisição; remova a chave para cortar uma.
 
 ![Sessões](images/ide-connection-sessions.png)

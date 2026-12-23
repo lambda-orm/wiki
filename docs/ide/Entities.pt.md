@@ -5,32 +5,31 @@ relações, suas chaves, suas restrições, suas linhas, seu diagrama e o histó
 linha no [explorador](Explorer.md) a abre em uma aba própria; um link para outra entidade (uma relação, uma
 referência) abre aquela.
 
-Seu cabeçalho tem o nome da entidade, o seu esquema, e **abstrata**, **visão** ou **estende Entidade** quando ela o é.
-Seus botões:
+Seu cabeçalho tem o nome da entidade, o seu esquema e **Consultar**, que abre uma aba de consulta com
+`Entity.page(1, 10)` (não em uma entidade abstrata). O resto está na [barra](index.md#the-bar), com `domain.write`:
+**Editar** abre o seu [formulário](Administration.md#forms), já em edição (**Cancelar** ou **Salvar** voltam a esta
+vista); **Renomear**; **Excluir** diz o que usa a entidade e, confirmado, a remove do esquema. **Exportar** salva a sua
+definição (YAML) ou as suas linhas.
 
-| Botão | Faz | Precisa de |
-| --- | --- | --- |
-| **Ver rastreamentos** | abre os rastreamentos desta entidade no Grafana (Tempo, filtrados por `lambdaorm.entity`) | `observability.explore` do gateway ([Observabilidade](Connections.md#observability); antes da IDE 1.5.0, da conexão) |
-| **Remover** | diz o que usa a entidade e, confirmado, a remove do esquema | `domain.write` |
-| **Editar** | abre o seu [formulário](Administration.md#forms), já em edição: **Cancelar** ou **Salvar** voltam a esta vista | `domain.write` |
-| **Consultar** | abre uma aba de consulta com `Entity.page(1, 10)` (não em uma entidade abstrata) | |
+Suas abas: **Informação**, **Propriedades (n)**, **Relações (n)**, **Chaves e índices**, **Restrições (n)**, **Dados**,
+**Diagrama** e **Histórico** (uma entidade abstrata: **Estendida por (n)** no lugar de **Dados**).
 
-Sob o cabeçalho, as suas abas: **Propriedades (n)**, **Relações (n)**, **Chaves e índices**, **Restrições (n)**,
-**Dados**, **Diagrama** e **Histórico** (uma entidade abstrata: **Estendida por (n)** no lugar de **Dados**, **Diagrama** e **Consulta**).
-A contagem de **Relações** inclui as relações de outras entidades que apontam para esta (**Referenciada por**), por isso pode ser maior do que a do explorador.
+## Informação {#information}
+
+Sua descrição, seu **Tipo** (uma entidade, abstrata, uma view, as que ela estende), seu esquema, suas chaves primária e
+única, quantas propriedades, relações, índices e restrições tem, e **Referenciada por**: as entidades com uma relação para
+esta, cada uma um link.
 
 ## Entidades abstratas e o que uma entidade herda {#abstract}
 
-**Desde a IDE 1.5.0.** Uma entidade abstrata é a base que outras entidades estendem (`extends: Audited`, ou várias bases
-desde o λORM 5: `extends: [Audited, Located]`): suas propriedades e relações chegam a elas. Desde a IDE 1.6.0, com
-data-gateway 6.0, é lida do domínio que o gateway dá (`domain.abstracts`, e `inheritedFrom` no que uma entidade herda),
-só com `read`; com um gateway mais antigo, do `lambdaORM.yaml`, com `domain.read`.
+Uma entidade abstrata é a base que outras entidades estendem (`extends: Audited`, ou várias bases: `extends: [Audited,
+Located]`): suas propriedades e relações chegam a elas. É vista só com `read`.
 
-- **No explorador** fica em **Abstratas**, e sua vista é a de uma entidade, com **Editar** e **Remover**, mais a aba
-  **Estendida por (n)**: cada entidade que a estende, também por meio de outra abstrata (`Areas → LocatedCatalog →
-  Located`), com a base que cada uma estende; um clique abre sua vista.
-- **Uma entidade que estende** diz `estende <base>` no seu cabeçalho (toda a cadeia no seu título; um clique abre a
-  base), e suas **Propriedades** e **Relações** têm a coluna **Herdado** com de onde vem cada uma.
+- **No explorador** fica em **Abstratas**, e sua vista é a de uma entidade, com a aba **Estendida por (n)**: cada
+  entidade que a estende, também por meio de outra abstrata (`Areas → LocatedCatalog → Located`), com a base que cada uma
+  estende; um clique abre sua vista.
+- **Uma entidade que estende** diz a base na sua **Informação** (um clique a abre), e suas **Propriedades** e
+  **Relações** têm a coluna **Herdado** com de onde vem cada uma.
 - **No seu formulário**, as propriedades e relações herdadas ficam à parte, pela base que as declara, somente leitura,
   com um link para essa base (aberta numa aba própria, mantendo o que está sendo editado); uma própria que redefine uma
   herdada o diz.
@@ -39,9 +38,12 @@ só com `read`; com um gateway mais antigo, do `lambdaORM.yaml`, com `domain.rea
 
 ## Propriedades {#properties}
 
+**Ordem dos campos** as mostra em ordem alfabética (no início) ou **como na entidade**, a ordem em que ela as declara (em
+alguns bancos a ordem das colunas importa para o desempenho); **#** é sempre a declarada.
+
 | Coluna | O que é |
 | --- | --- |
-| **#** | a sua posição |
+| **#** | a sua posição, como declarada |
 | **Nome** | em negrito, a chave primária |
 | **Tipo** | `string`, `integer`, `decimal`, `dateTime`…, ou o enum de onde ela tira os seus valores (`Status (enum)`) |
 | **Tamanho** | de uma string |
@@ -90,13 +92,11 @@ Suas linhas, 50 por página, **◀ Anterior** e **Próxima ▶**. Uma entidade a
 
 - **Ordenar** por uma coluna: um clique no seu cabeçalho (crescente ▲, decrescente ▼, nenhum). **Filtrar** com uma
   condição sobre `p` (`p.price > 18`) e **Aplicar** (ou Enter).
-- **Exportar** a página (**CSV**, **JSON**, **XLSX**) ou tudo (**CSV ∀**, **JSON ∀**, **XLSX ∀**): todas as páginas,
-  com a sua ordem e o seu filtro, até 100 000 linhas, com as linhas lidas até o momento e **Cancelar**. O `.xlsx` é um
-  arquivo do Excel de verdade (`Orders.xlsx`, `Orders-page-1.csv`). Desde a IDE 1.11.0, com um data-gateway ≥ 8.2,
-  tudo chega numa leitura em streaming em vez de página por página.
+- **Exportar**, na barra, salva **a página** ou **todas as linhas** como **CSV**, **JSON** ou **XLSX** (`Orders.xlsx`,
+  `Orders-page-1.csv`). Todas: cada página, com a sua ordem e o seu filtro, até 100 000 linhas, em uma leitura em
+  streaming, com as linhas lidas até o momento e **Cancelar**.
 
-Com uma credencial que tem `write` e uma entidade com chave primária, a tabela é também um **backoffice** (desde o
-IDE 1.2.0):
+Com uma credencial que tem `write` e uma entidade com chave primária, a tabela é também um **backoffice**:
 
 - **Alterar uma célula:** duplo clique, o novo valor, Enter (Escape a deixa). Ela muda só enquanto a célula ainda tem
   o que foi lido: se alguém a alterou nesse meio-tempo, nada é alterado e a tabela avisa e a mostra agora. A chave, o
@@ -108,31 +108,32 @@ IDE 1.2.0):
 Tudo passa pelo gateway com a credencial da connection: as suas permissões, a sua
 [view](../data-gateway/Security.md#views) e a auditoria. Sem `write`, a tabela é somente leitura.
 
-Desde a IDE 1.3.0:
-
 - Os **pontos** (`point`) aparecem como longitude, latitude com **↗** para um mapa, e são editados em dois campos; os
   **vetores** (`vector`) mostram os primeiros números e quantos (`[0.12, -0.03, 0.5, …] (1536)`), e são escritos como
   JSON no formulário da linha, conferidos contra as suas dimensões.
-- Uma propriedade que guarda [arquivos](../data-gateway/Configuration.md#files) (data-gateway 4.3.0) mostra seu
-  arquivo: um clique o abre (uma URL de vida curta); com `write`, **⤒** envia outro, direto ao armazenamento, e **✕** o
-  tira da linha.
+- Uma propriedade que guarda [arquivos](../data-gateway/Configuration.md#files) mostra seu arquivo: um clique o abre
+  (uma URL de vida curta); com `write`, **⤒** envia outro, direto ao armazenamento, e **✕** o tira da linha.
 
 ![Dados](images/ide-entity-data.png)
 
 ## Diagrama {#diagram}
 
-A entidade e as suas vizinhas, somente leitura. A caixa **entidade** centraliza o diagrama em outra, e a profundidade
-vai de **vizinhas** a **2 níveis** ou ao **modelo inteiro**. Suas **opções** (IDE 1.5.0), várias ao mesmo tempo: os **nomes das relações**, suas **entidades relacionadas**
-(sem elas, só a entidade) e as **entidades que estende** (as bases abstratas da sua cadeia, nunca as outras entidades
-da mesma base); no início só as entidades que estende estão marcadas. Um clique em uma caixa a centraliza; um duplo clique abre
-a sua vista. O resto do diagrama (zoom, mostrar, outline, exportar) é como em [Diagramas](Diagrams.md).
+A entidade no centro, com cada entidade com que se relaciona diretamente e os nomes das relações, somente leitura. Um
+clique em uma caixa a centraliza; um duplo clique abre uma consulta sobre ela. **Visualização**, na barra, tem:
+
+- **ao redor:** as **vizinhas** (no início), **2 níveis** ou o **modelo inteiro**;
+- **mostrar** e a **ordem dos campos**;
+- **opções**, várias ao mesmo tempo: os **nomes das relações**, as descrições, as **entidades relacionadas** e as
+  **entidades que estende** (as bases abstratas da sua cadeia, nunca as outras entidades da mesma base);
+- **Organizar:** a entidade no centro, ou uma das organizações de um [diagrama](Diagrams.md#in-a-diagram).
+
+O resto (zoom, outline, filtro, exportar) é como em [Diagramas](Diagrams.md).
 
 ![Diagrama](images/ide-entity-diagram.png)
 
 ## Histórico {#history}
 
-Com `config.read` (o gateway guarda o histórico dos seus esquemas desde o data-gateway 4.1.0): as alterações desta
-entidade, as mais novas primeiro, com **Quando**, **Quem** (a credencial e o seu cliente: a IDE, a CLI) e **O quê**.
-Um clique em uma alteração mostra as suas **Alterações** (`+` adicionado, `-` removido, `~` substituído) e a entidade
-**Antes** e **Depois**; **Alterações anteriores** lê mais. O esquema inteiro também tem o seu histórico
-([Administração](Administration.md#history)).
+Com `config.read`: as alterações desta entidade, as mais novas primeiro, com **Quando**, **Quem** (a credencial e o
+seu cliente: a IDE, a CLI) e **O quê**. Um clique em uma alteração mostra as suas **Alterações** (`+` adicionado, `-`
+removido, `~` substituído) e a entidade **Antes** e **Depois**; **Alterações anteriores** lê mais. O esquema inteiro
+também tem o seu histórico ([Administração](Administration.md#history)).

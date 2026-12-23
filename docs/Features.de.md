@@ -1,6 +1,6 @@
 # Funktionen {#features}
 
-Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.15.0), mit Links zu den Seiten, die jede Funktion
+Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.38.1), mit Links zu den Seiten, die jede Funktion
 beschreiben. Das Data Gateway und λORM, seine Engine, sind in Rust geschrieben: ein Binary in einem Docker-Image. Was
 noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
@@ -50,6 +50,9 @@ noch nicht verfügbar ist, steht am [Ende](#not-yet).
   `seed`, `test`) als Jobs, die jeweils nur das ausführen, was ihre Vorschau gezeigt hat.
 - Der Code einer Domäne für die Clients: Node, Java (auch mit den Annotationen von JPA), Kotlin, C#, Python, Go und Rust
   (`dgw build -l <Sprache>`).
+- [Eine Source, Schritt für Schritt hinzugefügt](ide/SourceWizard.md): aus der Datenbank eines [bekannten
+  Produkts](schema/KnownSchemas.md) (389 davon: Keycloak, Grafana, Odoo…), aus jeder anderen Datenbank oder aus
+  einer REST-API mit ihrem OpenAPI-Dokument, wobei ihre Entitäten und Eigenschaften gewählt werden.
 - Die Verbindungen der Quellen, getestet bevor sie gespeichert werden, und die Struktur der Datenbanken, wie λORM sie
   liest.
 - Der [Verlauf eines Schemas](data-gateway/Admin.md#history): jede Änderung der Administration, mit wer, vorher,
@@ -63,8 +66,12 @@ noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
 - Ein Binary im Docker-Image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit dem
   Oracle-Client darin; die Konfiguration wird eingebunden, nie ins Image gebacken.
-- [Health-Probes](data-gateway/Operations.md) für Kubernetes und der Kontext eines W3C-Traces (`traceparent`), in jeder
-  Anfrage fortgeführt und in ihre Logzeilen geschrieben.
+- [Health-Probes](data-gateway/Operations.md) für Kubernetes.
+- [OpenTelemetry](data-gateway/Operations.md#opentelemetry): Traces, Metriken (über OTLP und unter `/metrics` für
+  Prometheus) und Logs, mit den Standardvariablen `OTEL_*`; der Trace des Aufrufers (`traceparent`) geht im Gateway und
+  in λORM weiter.
+- [Das Audit der Schreibvorgänge](data-gateway/Security.md#audit): eine JSON-Zeile für jeden, mit wer, was und seinem
+  Trace.
 - [Der Trace einer Ausführung](data-gateway/Rest.md#trace) (`options.trace`): was λORM für eine Abfrage getan hat, als
   Baum von Spans mit ihren Zeiten (ihre Kompilierung, die Verbindungen, jede Anweisung und ihre Includes).
 - Ein Abschnitt der Konfiguration, den es noch nicht unterstützt, wird beim Start gemeldet, nie stillschweigend
@@ -171,9 +178,10 @@ noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
 ## Werkzeuge und Clients {#tools-and-clients}
 
-- Die [IDE](ide/index.md) des Data Gateway, im Browser (Docker) oder als [Desktop-App](ide/Download.md): Verbindungen,
-  Explorer, Entitätsformulare, Abfragen mit Autovervollständigung, der Abfrage-Assistent, Diagramme und Administration;
-  ihre React-Komponenten sind [`@lambdaorm/ui`](ide/Embedding.md).
+- Die [IDE](ide/index.md) des Data Gateway, im Browser (Docker) oder als [Desktop-App](ide/Download.md):
+  Verbindungen, Explorer, Entitätsformulare, Abfragen mit Autovervollständigung, der Abfrage-Assistent, der
+  Assistent einer neuen Source, Diagramme und Administration; ihre React-Komponenten sind
+  [`@lambdaorm/ui`](ide/Embedding.md).
 - [`dgw`](clients/cli/index.md), die Kommandozeile: Abfragen, Skripte, das Schema, die Befehle einer Stage und der Code einer
   Domäne, für Terminals und Pipelines.
 - [Clients](clients/index.md) in Node.js, Java, C#, Python, Go und Rust: eine API über REST, WebSocket und MCP,
@@ -183,8 +191,7 @@ noch nicht verfügbar ist, steht am [Ende](#not-yet).
 
 ## Noch nicht verfügbar {#not-yet}
 
-Das Gateway kann das noch nicht: Ausführungen in einer Warteschlange (Kafka) und die Zustellung der Outbox, die
-Prometheus-Metriken und der Export der Traces, die Audit-Zeilen der Schreiboperationen, Schreiboperationen, die auf
-eine Person warten, der Ergebnis-Cache, Ratenlimits, zustandsbehaftetes MCP und die Replikas zusammen (Valkey). Eine
-Ausführung in der Warteschlange oder eine Freigabe wird mit `501` beantwortet
+Das Gateway kann das noch nicht: Ausführungen in einer Warteschlange (Kafka) und die Zustellung der Outbox,
+Schreiboperationen, die auf eine Person warten, der Ergebnis-Cache, Ratenlimits, zustandsbehaftetes MCP und die
+Replikas zusammen (Valkey). Eine Ausführung in der Warteschlange oder eine Freigabe wird mit `501` beantwortet
 ([Noch nicht verfügbar](data-gateway/Comparison.md#not-yet)).

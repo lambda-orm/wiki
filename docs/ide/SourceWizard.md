@@ -135,7 +135,7 @@ which and doesn't go on: give the source a prefix, or that entity another name.
 
 ![Its columns](images/ide-source-wizard-properties.png)
 
-The columns of each table chosen, on the left: each one can be left out or given another name, except the primary key,
+The tables chosen are on the left, and the columns of one on the right: each column can be left out or given another name, except the primary key,
 which always goes.
 
 ### Review {#unknown-review}
@@ -167,7 +167,7 @@ with the URL of the document only when it is on the same server. How the entitie
 
 ## The rule of the stage {#stage}
 
-The sources of a [stage](Administration.md#forms) decide where each entity goes. A source alone in its stage takes
+The sources of a [stage](Administration.md#stages) decide where each entity goes. A source alone in its stage takes
 everything. With others, the wizard writes the rule of the new one, `entity.in([...])` with its entities, before the
 one that takes the rest. When the rule of a source has another form, it says so and leaves it to you.
 

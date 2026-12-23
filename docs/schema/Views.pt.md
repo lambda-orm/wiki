@@ -53,6 +53,33 @@ infrastructure:
 - Uma consulta sem `options.view`, ou com `view: 'default'`, usa `default.owner`: o domínio inteiro, sem restrições.
 - Pode ser escrita de outra forma (restrita, ou com mais papéis); escrita com papéis, um deles tem que ser `owner`.
 
+## Um arquivo próprio {#file}
+
+Uma view com seus papéis pode ser longa. Com `file`, ela é guardada em um arquivo do workspace, como um projeto da
+aplicação (data-gateway ≥ 9.38.0):
+
+```yaml
+infrastructure:
+  views:
+    - { name: crm, file: views/crm.yaml }
+```
+
+```yaml
+# views/crm.yaml
+name: crm
+description: What the applications of the CRM see
+entities:
+  - { name: Customers }
+  - { name: Order* }
+roles:
+  - name: company
+    entities:
+      - { name: "*", read: true }
+```
+
+Um esquema cuja view nomeia um arquivo que não existe, ou um errado, não carrega. Um arquivo é de uma só view. Na
+[IDE](../ide/Administration.md#views-and-roles), **Arquivo próprio** no formulário da view a leva para lá, ou de volta.
+
 ## Entidades {#entities}
 
 `entities` lista **as entidades que a visão inclui**. Uma entidade que não está listada (por nome, por padrão nem por

@@ -119,7 +119,7 @@ width is remembered.
 | a query, a script | the **+** of the bar, **Query** of an entity, a saved one, the wizard | the name it was given, or the entity |
 | an entity | a row of an entity | its name |
 | a diagram, a panel | a saved one, the **+** | its name |
-| the domain | a click on **domain** | `Domain` and its schema |
+| the domain | a click on **domain** | `Domain (YAML)` and its schema |
 | an element of a project, the file of a project | its row | `storefront.customersOf`, `storefront.yaml` |
 | the schemas, a schema | **Schemas**, a row of a schema | `Schemas`, `Schema northwind` |
 | its YAML, an element, a stage diagram | the [administration](Administration.md) rows | `lambdaORM.yaml`, `Orders`, `Stage default`… |

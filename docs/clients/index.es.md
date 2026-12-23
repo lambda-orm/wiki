@@ -1,6 +1,6 @@
-# Clientes
+# Clientes {#clients}
 
-Un Data Gateway es HTTP, WebSocket y MCP simples: cualquier lenguaje puede llamarlo. Las formas de consumirlo:
+<span id="clientes"></span>Un Data Gateway es HTTP, WebSocket y MCP simples: cualquier lenguaje puede llamarlo. Las formas de consumirlo:
 
 - **Librerías cliente**, la misma API en cada lenguaje: [Node.js](node/index.md), [Java](java/index.md) (también
   para Kotlin, y sus proveedores de JPA), [Python](python/index.md), [Go](go/index.md), [C#](csharp/index.md) y

@@ -349,7 +349,7 @@ plugins:
             Observability: Observabilidad
             REST API source: API REST como fuente
             gRPC API source: API gRPC como fuente
-            New source: Nuevo source
+            New source: Source nuevo
             MCP server source: Servidor MCP como fuente
             Known products: Productos conocidos
             Read: Read

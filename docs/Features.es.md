@@ -1,6 +1,6 @@
 # Características {#features}
 
-Un resumen de lo que el Data Gateway hace hoy (gateway 9.15.0), con enlaces a las páginas que describen cada
+Un resumen de lo que el Data Gateway hace hoy (gateway 9.38.1), con enlaces a las páginas que describen cada
 característica. El Data Gateway y λORM, su motor, están escritos en Rust: un binario en una imagen de Docker. Lo que
 todavía no está disponible está al [final](#not-yet).
 
@@ -51,6 +51,9 @@ todavía no está disponible está al [final](#not-yet).
   `seed`, `test`) como jobs, cada uno ejecutando solo lo que mostró su vista previa.
 - El código de un dominio para los clientes: Node, Java (también con las anotaciones de JPA), Kotlin, C#, Python, Go y
   Rust (`dgw build -l <lenguaje>`).
+- [Un source agregado paso a paso](ide/SourceWizard.md): desde la base de datos de un
+  [producto conocido](schema/KnownSchemas.md) (389: Keycloak, Grafana, Odoo…), cualquier otra base de datos, o una API
+  REST con su documento OpenAPI, eligiendo sus entidades y propiedades.
 - Las conexiones de las fuentes probadas antes de guardarlas, y la estructura de las bases de datos tal como λORM la
   lee.
 - El [historial de un esquema](data-gateway/Admin.md#history): cada cambio de la administración, con quién, antes,
@@ -64,8 +67,11 @@ todavía no está disponible está al [final](#not-yet).
 
 - Un binario en la imagen de Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), con
   el cliente de Oracle adentro; la configuración montada, nunca incluida en la imagen.
-- [Sondas de salud](data-gateway/Operations.md) para Kubernetes, y el contexto de una traza W3C (`traceparent`)
-  continuado en cada petición y escrito en sus líneas de log.
+- [Sondas de salud](data-gateway/Operations.md) para Kubernetes.
+- [OpenTelemetry](data-gateway/Operations.md#opentelemetry): trazas, métricas (por OTLP y en `/metrics` para Prometheus)
+  y logs, con las variables estándar `OTEL_*`; la traza de quien llama (`traceparent`) continúa en el gateway y en λORM.
+- [La auditoría de las escrituras](data-gateway/Security.md#audit): una línea JSON por cada una, con quién, qué y su
+  traza.
 - [La traza de una ejecución](data-gateway/Rest.md#trace) (`options.trace`): lo que λORM hizo para una consulta, como
   un árbol de spans con sus tiempos (su compilación, las conexiones, cada sentencia y sus includes).
 - Una sección de la configuración que todavía no soporta se advierte al arrancar, nunca se ignora en silencio.
@@ -169,8 +175,9 @@ todavía no está disponible está al [final](#not-yet).
 ## Herramientas y clientes {#tools-and-clients}
 
 - El [IDE](ide/index.md) del Data Gateway, en un navegador (Docker) o como [aplicación de escritorio](ide/Download.md):
-  conexiones, explorador, formularios de entidades, consultas con autocompletado, el asistente de consultas, diagramas
-  y administración; sus componentes de React son [`@lambdaorm/ui`](ide/Embedding.md).
+  conexiones, explorador, formularios de entidades, consultas con autocompletado, el asistente de consultas, el
+  asistente de un source nuevo, diagramas y administración; sus componentes de React son
+  [`@lambdaorm/ui`](ide/Embedding.md).
 - [`dgw`](clients/cli/index.md), la línea de comandos: consultas, scripts, el esquema, los comandos de un stage y el código
   de un dominio, para terminales y pipelines.
 - [Clientes](clients/index.md) en Node.js, Java, C#, Python, Go y Rust: una API sobre REST, WebSocket y MCP,
@@ -180,7 +187,6 @@ todavía no está disponible está al [final](#not-yet).
 
 ## Todavía no disponible {#not-yet}
 
-El gateway todavía no hace esto: ejecuciones encoladas (Kafka) y la entrega del outbox, las métricas de Prometheus y la
-exportación de las trazas, las líneas de auditoría de las escrituras, escrituras que esperan a una persona, la caché de
-resultados, los límites de tasa, MCP con estado y las réplicas juntas (Valkey). Una ejecución encolada o una aprobación
-se responden con `501` ([Todavía no disponible](data-gateway/Comparison.md#not-yet)).
+El gateway todavía no hace esto: ejecuciones encoladas (Kafka) y la entrega del outbox, escrituras que esperan a una
+persona, la caché de resultados, los límites de tasa, MCP con estado y las réplicas juntas (Valkey). Una ejecución
+encolada o una aprobación se responden con `501` ([Todavía no disponible](data-gateway/Comparison.md#not-yet)).

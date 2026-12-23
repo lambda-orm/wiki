@@ -153,7 +153,7 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.20.0
+    image: flaviorita/data-gateway-ide:1.38.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -313,28 +313,30 @@ Se abre `http://localhost:8090`: el IDE se abre en una **Nueva conexión**. Se c
 - **Autenticación:** API key, el header `X-Api-Key` y la clave `reader-demo-key` (**Mostrar** muestra lo que se escribió).
 
 **Probar** dice quién es la clave; **Conectar** agrega la conexión. Su página muestra quién es la clave ahí: su rol en el
-esquema, lo que lee y escribe y sus acciones. Su API REST, su WebSocket y su MCP se prueban desde **Administración › Herramientas** en el explorador.
+esquema, lo que lee y escribe y sus acciones. Su API REST, su WebSocket y su
+MCP se prueban desde **Administración › Endpoints** en el explorador.
 
-A la izquierda, el **explorador**: la conexión, su esquema, el dominio, sus entidades con sus propiedades y relaciones. Se elige el
-esquema `/`, se escribe una consulta (el editor completa las entidades y propiedades mientras se escribe), sus datos, y se pulsa **execute**
+A la izquierda, el **explorador**: la conexión, su esquema, el dominio, sus entidades con sus propiedades y relaciones. El
+**+** de la barra → **Nueva consulta** pide su nombre y la abre, en el esquema `/`: se escribe (el editor completa las entidades y propiedades mientras se escribe), sus datos, y se pulsa **execute**
 (Ctrl+Enter). El resultado se puede ver como tabla, árbol, JSON o YAML, copiar y exportar:
 
 ![Una consulta](../ide/images/ide-query.png)
 
 ![Autocompletado](../ide/images/ide-autocomplete.png)
 
-Se **guarda** con Ctrl+S: un nombre, una descripción y una carpeta (las carpetas se crean con el **+** del esquema):
+Se **guarda** con Ctrl+S. La que todavía no tiene nombre lo pide, con una descripción y una carpeta (las carpetas
+también se crean con el **+** de la barra):
 
 ![Guardar una consulta](../ide/images/ide-save-query.png)
 
-Un doble clic en una entidad (o su botón **Abrir**) muestra su **formulario**: propiedades, relaciones, claves e índices, sus
+Un clic en una entidad muestra su **formulario**: su información, propiedades, relaciones, claves e índices, sus
 filas y su diagrama.
 
 ![Formulario de entidad](../ide/images/ide-entity-properties.png)
 
 ![Relaciones de una entidad](../ide/images/ide-entity-relations.png)
 
-**Un diagrama:** el **+** de una carpeta → **Nuevo diagrama**, se elige `Orders` y **Agregar sus vecinas**:
+**Un diagrama:** el **+** de la barra → **Nuevo diagrama**, se elige `Orders` y **Agregar sus vecinas**:
 
 ![Nuevo diagrama](../ide/images/ide-new-diagram.png)
 

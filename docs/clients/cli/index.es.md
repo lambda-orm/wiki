@@ -68,6 +68,7 @@ dgw completion zsh > "${fpath[1]}/_dgw"      # every zsh
 
 | dgw | Gateway | Qué trajo |
 | --- | --- | --- |
+| 0.7.0 | ≥ 9.6 | `TRACEPARENT`: el contexto de la traza de quien ejecuta `dgw`, enviado con cada petición |
 | 0.6.0 | ≥ 9.6 | `build -l python`, `build -l rust`; un usuario y su contraseña (`DATA_GATEWAY_USER`, `DATA_GATEWAY_PASSWORD`) |
 | 0.5.0 | ≥ 9.3 | `build -l go\|csharp\|java\|kotlin`, `--namespace`, `--jpa` |
 | 0.4.1 | ≥ 9.1 | los comandos de un stage dicen en palabras lo que hicieron |

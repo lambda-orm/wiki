@@ -94,6 +94,7 @@ infrastructure:
           filter: expression
           http: object
           grpc: object
+          mcp: object
           properties:
             - name: string
               mapping: string
@@ -102,7 +103,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | Mcp | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -788,6 +789,7 @@ Nicht aufgeführte Entitäten und Eigenschaften werden auf eine Tabelle oder Spa
 | filter     | Ausdruck, der die Datensätze der Tabelle filtert, für jede Sicht. Er kann den [Kontext](Context.md) lesen. |  |  |
 | http       | Bei einer Http-Quelle, was von der REST-Konvention abweicht (siehe [Eine REST-API als Quelle](HttpSource.md)). |  |  |
 | grpc       | Bei einer Grpc-Quelle, was von der AIP-Konvention abweicht (siehe [Eine gRPC-API als Quelle](GrpcSource.md)). |  |  |
+| mcp        | Bei einer Mcp-Quelle die Tools der Entität (siehe [Ein MCP-Server als Quelle](McpSource.md)). |  |  |
 | properties | Eigenschafts-Mappings.                                       |          |                 |
 
 ##### Abstract und extends im Entitäts-Mapping {#abstract-and-extends-in-entity-mapping}
@@ -944,14 +946,15 @@ infrastructure:
 
 ### Quelle {#source}
 
-Eine Quelle ist eine Datenbank (oder eine REST- oder gRPC-API) und ihre Verbindung.
+Eine Quelle ist eine Datenbank (oder eine REST-API, eine gRPC-API oder ein MCP-Server) und ihre Verbindung.
 
 | Schlüssel  | Beschreibung                                                             | Erforderlich | Standard          |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Name der Quelle.                                                         | ja       |                   |
-| dialect    | Dialekt: einer der [Dialekte von λORM](Engines.md#dialects), nach Art (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | ja |  |
+| dialect    | Dialekt: einer der [Dialekte von λORM](Engines.md#dialects), nach Art (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`, `Mcp`…). | ja |  |
 | mapping    | Name des von der Quelle verwendeten Mappings.                            |          | das erste Mapping |
-| connection | Verbindung: ein Objekt, ein JSON-Text oder eine Umgebungsvariable, die sie enthält. | ja |                   |
+| connection | Verbindung: ein Objekt, ein JSON-Text oder eine Umgebungsvariable, die sie enthält. Ohne sie ist die Quelle *getrennt* (disconnected): Ihre Entitäten können modelliert und geplant, aber nicht ausgeführt werden. |  |                   |
+| description | Was sie ist, für Menschen (die IDE zeigt es).                             |          |                   |
 
 Die Verbindung ist die des Treibers der jeweiligen Datenbank-Engine:
 
@@ -965,6 +968,7 @@ Die Verbindung ist die des Treibers der jeweiligen Datenbank-Engine:
 | SQLjs (SQLite)   | Der Pfad der Datei oder `{ file }`; `{}` oder `":memory:"` für eine Datenbank im Speicher       |
 | Http             | `{ url, headers, timeout, auth, forward }` (siehe [Eine REST-API als Quelle](HttpSource.md))     |
 | Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (siehe [Eine gRPC-API als Quelle](GrpcSource.md)) |
+| Mcp              | `{ url, headers, timeout, auth, forward }`, oder `{ command, args, env }` (siehe [Ein MCP-Server als Quelle](McpSource.md)) |
 
 Jede Engine mit einem Server hält die Verbindungen einer Quelle in einem Pool, dessen Größe und Timeouts ebenfalls in
 der Verbindung stehen (`max`, `connectionTimeoutMillis`, `poolMax`, …): siehe
@@ -1026,6 +1030,7 @@ Eine Abfrage wird auf dem in ihren Optionen angegebenen Stage ausgeführt; ohne 
 | Schlüssel | Beschreibung                                                               | Erforderlich |
 |---------|------------------------------------------------------------------------------|:--------:|
 | name    | Name des Stages.                                                             | ja       |
+| description | Wofür der Stage da ist.                                                 |          |
 | sources | Quellenregeln.                                                               | ja       |
 | seed    | Datendateien, mit denen der Stage beginnt, relativ zum Schema, der Reihe nach angewendet (siehe [Seed](SchemaSynchronization-Seed.md)). |  |
 
@@ -1099,6 +1104,7 @@ Rolle `owner` an. [Sichten](Views.md) und [Rollen](Roles.md) erklären sie ausf�
 | name     | Name der Sicht (ohne `.`).                                                  | ja       |
 | description | Wofür die View da ist.                                                     |          |
 | pii      | Was die Sicht mit jeder Eigenschaft der Domäne macht, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
+| file     | Die Datei des Workspace, in der die Sicht und ihre Rollen stehen (`views/crm.yaml`), statt hier geschrieben zu sein ([Sichten](Views.md#file)). |  |
 | entities | Die Entitäten, die die Sicht enthält. Ohne `entities` alle der Domäne.      |          |
 | roles    | Die [Rollen](#role) der Sicht. Mit Rollen muss eine Abfrage eine nennen (`view.role`). |  |
 

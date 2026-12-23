@@ -5,33 +5,32 @@ Beziehungen, ihre Schlüssel, ihre Einschränkungen, ihre Zeilen, ihr Diagramm u
 Klick auf ihre Zeile im [Explorer](Explorer.md) öffnet sie in einem eigenen Tab; ein Link zu einer anderen Entität
 (eine Beziehung, ein Verweis) öffnet jene.
 
-Ihre Kopfzeile hat den Namen der Entität, ihr Schema und **abstrakt**, **Sicht** oder **erweitert Entity**, wenn sie
-das ist. Ihre Schaltflächen:
+Ihre Kopfzeile hat den Namen der Entität, ihr Schema und **Abfragen**, das einen Abfrage-Tab mit `Entity.page(1,
+10)` öffnet (nicht bei einer abstrakten Entität). Der Rest ist in der [Leiste](index.md#the-bar), mit
+`domain.write`: **Bearbeiten** öffnet ihr [Formular](Administration.md#forms), schon im Bearbeitungsmodus
+(**Abbrechen** oder **Speichern** kehren zu dieser Ansicht zurück); **Umbenennen**; **Löschen** sagt, was die
+Entität verwendet, und entfernt sie nach Bestätigung aus dem Schema. **Exportieren** speichert ihre Definition
+(YAML) oder ihre Zeilen.
 
-| Schaltfläche | Tut | Braucht |
-| --- | --- | --- |
-| **Traces anzeigen** | öffnet die Traces dieser Entität in Grafana (Tempo, gefiltert nach `lambdaorm.entity`) | `observability.explore` des Gateways ([Observability](Connections.md#observability); vor IDE 1.5.0 der Verbindung) |
-| **Entfernen** | sagt, was die Entität verwendet, und entfernt sie nach Bestätigung aus dem Schema | `domain.write` |
-| **Bearbeiten** | öffnet ihr [Formular](Administration.md#forms), schon im Bearbeitungsmodus: **Abbrechen** oder **Speichern** kehren zu dieser Ansicht zurück | `domain.write` |
-| **Abfragen** | öffnet einen Abfrage-Tab mit `Entity.page(1, 10)` (nicht bei einer abstrakten Entität) | |
+Ihre Tabs: **Informationen**, **Eigenschaften (n)**, **Beziehungen (n)**, **Schlüssel und Indizes**, **Einschränkungen
+(n)**, **Daten**, **Diagramm** und **Verlauf** (eine abstrakte Entität: **Erweitert von (n)** statt **Daten**).
 
-Unter der Kopfzeile ihre Tabs: **Eigenschaften (n)**, **Beziehungen (n)**, **Schlüssel und Indizes**,
-**Einschränkungen (n)**, **Daten**, **Diagramm** und **Verlauf** (eine abstrakte Entität: **Erweitert von (n)** statt **Daten**, **Diagramm** und **Abfrage**).
-Die Anzahl bei **Relationen** zählt auch die Relationen anderer Entitäten mit, die auf diese zeigen (**Referenziert von**), daher kann sie höher sein als im Explorer.
+## Informationen {#information}
+
+Ihre Beschreibung, ihre **Art** (eine Entität, abstrakt, eine Sicht, die, die sie erweitert), ihr Schema, ihr
+primärer und ihr eindeutiger Schlüssel, wie viele Eigenschaften, Beziehungen, Indizes und Einschränkungen sie hat,
+und **Referenziert von**: die Entitäten mit einer Beziehung zu dieser, jede ein Link.
 
 ## Abstrakte Entitäten und was eine Entität erbt {#abstract}
 
-**Seit IDE 1.5.0.** Eine abstrakte Entität ist die Basis, die andere Entitäten erweitern (`extends: Audited`, oder
-seit λORM 5 mehrere Basen: `extends: [Audited, Located]`): ihre Eigenschaften und Beziehungen erreichen sie. Seit IDE
-1.6.0, mit data-gateway 6.0, wird sie aus der Domäne gelesen, die das Gateway gibt (`domain.abstracts`, und
-`inheritedFrom` an dem, was eine Entität erbt), nur mit `read`; mit einem älteren Gateway aus der `lambdaORM.yaml`, mit
-`domain.read`.
+Eine abstrakte Entität ist die Basis, die andere Entitäten erweitern (`extends: Audited`, oder mehrere Basen:
+`extends: [Audited, Located]`): Ihre Eigenschaften und Beziehungen erreichen sie. Sie ist schon mit `read` zu sehen.
 
-- **Im Explorer** steht sie unter **Abstrakte**, und ihre Ansicht ist die einer Entität, mit **Bearbeiten** und
-  **Entfernen**, plus dem Tab **Erweitert von (n)**: jede Entität, die sie erweitert, auch über eine andere abstrakte
-  (`Areas → LocatedCatalog → Located`), mit der Basis, die jede erweitert; ein Klick öffnet ihre Ansicht.
-- **Eine erweiternde Entität** sagt `erweitert <base>` in ihrer Kopfzeile (die ganze Kette in ihrem Titel; ein Klick
-  öffnet die Basis), und ihre **Eigenschaften** und **Beziehungen** haben die Spalte **Geerbt** mit der Herkunft jeder.
+- **Im Explorer** steht sie unter **Abstrakte**, und ihre Ansicht ist die einer Entität, mit dem Tab **Erweitert
+  von (n)**: jede Entität, die sie erweitert, auch über eine andere abstrakte (`Areas → LocatedCatalog → Located`),
+  mit der Basis, die jede erweitert; ein Klick öffnet ihre Ansicht.
+- **Eine erweiternde Entität** nennt die Basis in ihren **Informationen** (ein Klick öffnet sie), und ihre
+  **Eigenschaften** und **Beziehungen** haben die Spalte **Geerbt** mit der Herkunft jeder.
 - **In ihrem Formular** stehen die geerbten Eigenschaften und Beziehungen getrennt, nach der Basis, die sie deklariert,
   nur lesbar, mit einem Link zu dieser Basis (in einem eigenen Tab geöffnet, das Bearbeitete bleibt); eine eigene, die
   eine geerbte neu definiert, sagt es.
@@ -40,9 +39,13 @@ seit λORM 5 mehrere Basen: `extends: [Audited, Located]`): ihre Eigenschaften u
 
 ## Eigenschaften {#properties}
 
+**Reihenfolge der Felder** zeigt sie alphabetisch (anfangs) oder **wie in der Entität**, in der Reihenfolge, in der
+sie sie deklariert (bei manchen Engines zählt die Reihenfolge der Spalten für die Leistung); **#** ist immer die
+deklarierte.
+
 | Spalte | Was sie ist |
 | --- | --- |
-| **#** | ihre Position |
+| **#** | ihre Position, wie deklariert |
 | **Name** | fett: der Primärschlüssel |
 | **Typ** | `string`, `integer`, `decimal`, `dateTime`…, oder das Enum, aus dem sie ihre Werte nimmt (`Status (enum)`) |
 | **Länge** | eines Strings |
@@ -91,13 +94,12 @@ Ihre Zeilen, 50 pro Seite, **◀ Zurück** und **Weiter ▶**. Eine abstrakte En
 
 - **Sortieren** nach einer Spalte: ein Klick auf ihre Überschrift (aufsteigend ▲, absteigend ▼, keine). **Filtern**
   mit einer Bedingung auf `p` (`p.price > 18`) und **Anwenden** (oder Enter).
-- **Exportieren** der Seite (**CSV**, **JSON**, **XLSX**) oder von allem (**CSV ∀**, **JSON ∀**, **XLSX ∀**): alle
-  Seiten, mit ihrer Sortierung und ihrem Filter, bis zu 100 000 Zeilen, mit den bisher gelesenen Zeilen und
-  **Abbrechen**. Die `.xlsx` ist eine echte Excel-Datei (`Orders.xlsx`, `Orders-page-1.csv`). Seit der IDE 1.11.0 kommt mit
-  einem data-gateway ≥ 8.2 alles in einem Lesen im Streaming statt Seite für Seite.
+- **Exportieren**, in der Leiste, speichert **die Seite** oder **alle Zeilen** als **CSV**, **JSON** oder **XLSX**
+  (`Orders.xlsx`, `Orders-page-1.csv`). Alle: jede Seite, mit ihrer Sortierung und ihrem Filter, bis zu 100 000
+  Zeilen, in einem Lesen im Streaming, mit den bisher gelesenen Zeilen und **Abbrechen**.
 
 Mit einer Berechtigung, die `write` hat, und einer Entität mit Primärschlüssel ist die Tabelle auch ein
-**Backoffice** (seit IDE 1.2.0):
+**Backoffice**:
 
 - **Eine Zelle ändern:** Doppelklick, der neue Wert, Enter (Escape verlässt sie). Sie ändert sich nur, solange die
   Zelle noch hat, was gelesen wurde: Hat sie inzwischen jemand geändert, wird nichts geändert, und die Tabelle sagt es
@@ -109,12 +111,10 @@ Mit einer Berechtigung, die `write` hat, und einer Entität mit Primärschlüsse
 Alles läuft über das Gateway mit der Berechtigung der Connection: ihre Berechtigungen, ihre
 [View](../data-gateway/Security.md#views) und das Audit. Ohne `write` ist die Tabelle nur lesbar.
 
-Seit IDE 1.3.0:
-
 - **Punkte** (`point`) werden als Längengrad, Breitengrad mit **↗** zu einer Karte gezeigt und in zwei Feldern
   bearbeitet; **Vektoren** (`vector`) zeigen ihre ersten Zahlen und wie viele (`[0.12, -0.03, 0.5, …] (1536)`) und
   werden im Formular der Zeile als JSON geschrieben, gegen ihre Dimensionen geprüft.
-- Eine Eigenschaft, die [Dateien](../data-gateway/Configuration.md#files) hält (data-gateway 4.3.0), zeigt ihre Datei:
+- Eine Eigenschaft, die [Dateien](../data-gateway/Configuration.md#files) hält, zeigt ihre Datei:
   ein Klick öffnet sie (eine kurzlebige URL); mit `write` lädt **⤒** eine andere direkt in den Speicher hoch, und **✕**
   entfernt sie aus der Zeile.
 
@@ -122,19 +122,23 @@ Seit IDE 1.3.0:
 
 ## Diagramm {#diagram}
 
-Die Entität und ihre Nachbarn, nur lesen. Das Feld **Entität** zentriert das Diagramm auf eine andere, und die Tiefe
-geht von **Nachbarn** zu **2 Ebenen** oder **ganzes Modell**. Ihre **Optionen** (IDE 1.5.0), mehrere zugleich: die **Namen der Beziehungen**, ihre **verbundenen Entitäten**
-(ohne sie nur die Entität) und die **Entitäten, die sie erweitert** (die abstrakten Basen ihrer Kette, nie die anderen
-Entitäten derselben Basis); anfangs sind nur die Entitäten angekreuzt, die sie erweitert. Ein Klick auf eine Box zentriert sie; ein Doppelklick
-öffnet ihre Ansicht. Der Rest des Diagramms (Zoom, anzeigen, Übersicht, exportieren) ist wie in
-[Diagramme](Diagrams.md).
+Die Entität in der Mitte, mit jeder Entität, mit der sie direkt verbunden ist, und den Namen der Beziehungen,
+schreibgeschützt. Ein Klick auf eine Box zentriert sie; ein Doppelklick öffnet eine Abfrage darauf. **Ansicht**, in der
+Leiste, hat:
+
+- **Umgebung:** die **Nachbarn** (anfangs), **2 Ebenen** oder das **ganze Modell**;
+- **anzeigen** und die **Reihenfolge der Felder**;
+- **Optionen**, mehrere zugleich: die **Beziehungsnamen**, die Beschreibungen, die **verbundenen Entitäten** und die
+  **Entitäten, die sie erweitert** (die abstrakten Basen ihrer Kette, nie die anderen Entitäten derselben Basis);
+- **Anordnen:** die Entität in der Mitte, oder eine der Anordnungen eines [Diagramms](Diagrams.md#in-a-diagram).
+
+Der Rest (Zoom, Übersicht, Filter, Export) ist wie in [Diagramme](Diagrams.md).
 
 ![Diagramm](images/ide-entity-diagram.png)
 
 ## Verlauf {#history}
 
-Mit `config.read` (das Gateway speichert den Verlauf seiner Schemas seit data-gateway 4.1.0): die Änderungen dieser
-Entität, die neuesten zuerst, mit **Wann**, **Wer** (die Zugangsdaten und ihr Client: die IDE, die CLI) und **Was**.
-Ein Klick auf eine Änderung zeigt ihre **Änderungen** (`+` hinzugefügt, `-` entfernt, `~` ersetzt) und die Entität
-**Vorher** und **Nachher**; **Ältere Änderungen** liest weitere. Auch das ganze Schema hat seinen Verlauf
-([Verwaltung](Administration.md#history)).
+Mit `config.read`: die Änderungen dieser Entität, die neuesten zuerst, mit **Wann**, **Wer** (die Zugangsdaten und
+ihr Client: die IDE, die CLI) und **Was**. Ein Klick auf eine Änderung zeigt ihre **Änderungen** (`+` hinzugefügt,
+`-` entfernt, `~` ersetzt) und die Entität **Vorher** und **Nachher**; **Ältere Änderungen** liest weitere. Auch
+das ganze Schema hat seinen Verlauf ([Verwaltung](Administration.md#history)).

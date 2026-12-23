@@ -99,7 +99,7 @@ thread que lê o socket: não devem bloquear (passe o trabalho para uma `queue.Q
 ## Ainda não disponível {#not-yet}
 
 O cliente tem estas operações, mas o gateway ainda não as serve: responde 501, e o cliente lança um `GatewayError` (o
-código `INTERNAL` com `status` 501). São as consultas enfileiradas (`execute_queued`, abaixo) e as
+código `UNSUPPORTED` com `status` 501). São as consultas enfileiradas (`execute_queued`, abaixo) e as
 [aprovações](Queries.md#approvals).
 
 ### Consultas enfileiradas {#queued}

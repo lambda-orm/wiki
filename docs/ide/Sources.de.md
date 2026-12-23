@@ -1,28 +1,41 @@
 # Sources {#sources}
 
-**Seit IDE 1.8.0, mit data-gateway 6.1.0.** Jede Source des Schemas hat eine Ansicht, wie eine Verbindung in einer
-Datenbank-IDE: ihr Formular, die Stages, die ihr Entitäten schicken, und das Diagramm ihrer Datenbank, mit dem Modell
-verglichen, von dem aus ihre Tabellen erstellt, ins Schema übernommen oder gelöscht werden. Ein Klick auf eine Source im
-[Explorer](Explorer.md) öffnet sie in einem eigenen Tab.
+Jede Source des Schemas hat eine Ansicht, wie eine Verbindung in einer Datenbank-IDE: ihre Verbindung, ihre
+Tabellen, das Diagramm ihrer Datenbank, mit dem Modell verglichen, und die Aktionen, die ihre Tabellen erstellen,
+ins Schema übernehmen oder löschen. Ein Klick auf eine Source im [Explorer](Explorer.md) öffnet sie in einem
+eigenen Tab.
 
-Ihr Kopf hat den Namen der Source und ihr Schema, und zwei Tabs: **Informationen** und **Diagramm**. Der Tab, die Stage
-und **Physisch**/**Logisch** werden mit dem Tab gespeichert.
+Eine neue wird mit einem [Assistenten](SourceWizard.md) hinzugefügt: aus einem Produkt, das λORM kennt, jeder anderen
+Datenbank oder einer REST-API.
 
-## Informationen
+| Tab | Was er hat |
+| --- | --- |
+| [**Informationen**](#information) | was sie ist, und wo sie ist |
+| [**Verbindung**](#the-connection) | wie sie sich verbindet, und **Testen** |
+| [**Liste (n)**](#list) | ihre Entitäten, mit ihren Tabellen und Spalten |
+| [**Diagramm**](#diagram) | dasselbe, gezeichnet und mit der Datenbank verglichen |
+| [**Aktionen**](#actions) | was auf ihrer Datenbank ausgeführt wird |
 
-Ihr [Formular](Administration.md#forms), mit **Hilfe**, **Umbenennen**, **Entfernen** und **Bearbeiten**
-(`infrastructure.write`), und **Wo er ist**: jede Stage, die die Source hat, die Bedingung ihrer Regel dort (leer: sie
-nimmt den Rest) und wie viele Entitäten sie erhält. Eine Source in keiner Stage sagt es: keine Regel schickt ihr
-Entitäten.
+**Bearbeiten** der Leiste bearbeitet den Tab, auf dem es steht. Der Tab, der Stage und **Physisch**/**Logisch** werden
+aufbewahrt.
 
-### Die Verbindung {#the-connection}
+## Informationen {#information}
 
-Seit der IDE 1.14.0 bearbeitet das Erstellen oder Bearbeiten einer Source (**Bearbeiten**, oder das **+** von
-**sources**) ihre Verbindung wie eine Datenbank-IDE, auf eine von drei Arten:
+<span id="informationen"></span>
+
+Ihr **Name**, ihr Dialekt, ihr **mapping** und ihre **Beschreibung**, und **Wo er ist**: jeder Stage, der die
+Source hat, die Bedingung ihrer Regel dort (leer: Sie nimmt den Rest) und wie viele Entitäten sie erhält. Eine
+Source in keinem Stage sagt es: Keine Regel schickt ihr Entitäten.
+
+![Eine Source](images/ide-source-information.png)
+
+## Verbindung {#the-connection}
+
+Sie wird wie in einer Datenbank-IDE bearbeitet, auf eine von drei Arten:
 
 | Modus | Was er hat |
 | --- | --- |
-| **Formular** | die Felder ihres Dialekts: Host, Port (der Standard des Dialekts: 5432, 3306, 1433, 1521, 27017), Datenbank, Benutzer, Passwort und ihre Optionen; bei MongoDB bilden ihre Teile die URL (auch `mongodb+srv`); bei SQLjs die Datei; bei Http und Grpc die URL, das Proto und der Service. Was das Formular nicht kennt, bleibt in **Zusätzliche Parameter (JSON)** |
+| **Formular** | die Felder ihres Dialekts: Host, Port (der Standard des Dialekts: 5432, 3306, 1433, 1521, 27017), Datenbank, Benutzer, Passwort und ihre Optionen; bei MongoDB bilden ihre Teile die URL (auch `mongodb+srv`); bei SQLjs die Datei; bei Http, Grpc und Mcp die URL, und was jeder braucht. Die Schaltfläche **${ }** eines Feldes nimmt es aus einer Variablen. Was das Formular nicht kennt, bleibt in **Zusätzliche Parameter (JSON)** |
 | **Variable** | eine Variable der `.env` des Workspace (`${ORM_TPCH_CNX}`): ihr Name, ob sie definiert ist, und **Wert setzen** mit dem Formular des Dialekts (**In der .env speichern**) |
 | **JSON** | die Verbindung, wie sie ist: ein Objekt oder `${VARIABLE}` |
 
@@ -32,25 +45,46 @@ Seit der IDE 1.14.0 bearbeitet das Erstellen oder Bearbeiten einer Source (**Bea
   ablegen** schreibt die Verbindung in die `.env` (ein Name wie `ORM_MAIN_CNX` wird vorgeschlagen) und lässt `${NAME}` in
   der Source.
 - **Testen** bittet das Gateway, die Verbindung zu öffnen, und sagt, in wie vielen ms (`Verbunden in 12 ms`), oder
-  warum nicht (`Fehlgeschlagen nach 30 ms: …`). Bei einer gespeicherten Source öffnet es die, die das Schema bedient;
-  bei einer Verbindung in Bearbeitung öffnet es sie einmal, ohne sie zu speichern. Es braucht data-gateway ≥ 9.7 und
-  `infrastructure.write`; mit einem älteren Gateway ist es deaktiviert und sagt es.
+  warum nicht (`Fehlgeschlagen nach 30 ms: …`). Bei einer Source, die so gespeichert ist, wie das Schema sie
+  bedient, öffnet es diese; bei einer Verbindung in Bearbeitung öffnet es sie einmal, ohne sie zu speichern. Es
+  braucht `infrastructure.write`.
 - **Eine Variable, die nicht in der `.env` ist**, ist eine Warnung (`nicht in der .env definiert`), außer Testen
   verbindet: Dann hat das Gateway sie aus seiner Umgebung, wie in einem Container, und die IDE sagt es
-  (`ORM_TPCH_CNX nicht in der .env: das Gateway hat sie aus seiner Umgebung`) (IDE 1.15.0).
+  (`ORM_TPCH_CNX nicht in der .env: das Gateway hat sie aus seiner Umgebung`).
 
-## Diagramm
+**Eine Source ohne Verbindung** <span id="disconnected"></span>ist *getrennt*: Der Assistent kann sie so lassen, um
+sie später zu ergänzen. Ihre Entitäten können modelliert, geplant und gezeichnet werden; kein Befehl läuft auf
+ihrer Datenbank, noch eine Abfrage auf ihren Entitäten. Der Explorer markiert sie, und ihre Ansicht sagt es, bis
+ihre Verbindung hier ergänzt ist.
 
-Die Entitäten, die die gewählte Stage an die Source schickt (**Stage**, wenn sie in mehreren ist), gezeichnet wie in
-den [Diagrammen](Diagrams.md) und als `<source>-diagram` exportiert:
+![Eine getrennte Source](images/ide-source-disconnected.png)
+
+## Liste {#list}
+
+Die Entitäten, die der gewählte Stage an die Source schickt (nach **Stage** wird gefragt, wenn sie in mehreren
+ist), jede mit ihrer Tabelle und, aufgeklappt, ihren Spalten: dasselbe Raster wie ein
+[Mapping](Administration.md#mappings). Beim Bearbeiten werden auch Entitäten und Eigenschaften aus dem Schema
+genommen und Eigenschaften hinzugefügt. **Liste** und **Diagramm** bearbeiten denselben Entwurf, und ein einziges
+**Speichern** schreibt ihn.
+
+## Diagramm {#diagram}
+
+<span id="diagramm"></span>
+
+Dieselben Entitäten, gezeichnet wie in den [Diagrammen](Diagrams.md), mit seinen Werkzeugen in der
+[Leiste](index.md#the-bar):
 
 - **Physisch**: jede Box ist eine Tabelle, mit ihren Spalten und ihrem nativen Typ (`varchar(80)`, `numeric(10,2)`,
   `timestamptz(3)`), wenn das Mapping ihn hat; die Suche findet eine Tabelle über ihren Namen oder den ihrer Entität.
 - **Logisch**: die Entitäten, mit ihren Eigenschaften und den Typen von λORM.
 
-Ein Doppelklick auf eine Box öffnet ihre Entität. Eine Source mit dem Dialekt `Http` oder `Grpc` ist eine API, ohne
-Tabellen: ihr Diagramm zeigt ihre Entitäten, und **Vergleichen**, **push**, **pull**, **drop** und **incorporate**
-gibt es dort nicht.
+Bearbeitet wird sein Modell auf der Zeichnung geändert: Entitäten und Eigenschaften werden herausgenommen, und eine
+Eigenschaft wird aus einer Spalte hinzugefügt, die die Tabelle hat, oder von Hand; das Gewählte steht rechts.
+
+![Das Diagramm einer Source](images/ide-source-diagram.png)
+
+Ein Doppelklick auf eine Box öffnet ihre Entität. Eine Source mit dem Dialekt `Http`, `Grpc` oder `Mcp` ist eine
+API, ohne Tabellen: ihr Diagramm zeigt ihre Entitäten, und **Vergleichen**, **push**, **pull**, **drop** und **incorporate** (ihr Tab **Aktionen**) gibt es dort nicht.
 
 ### Vergleichen {#compare}
 
@@ -69,6 +103,21 @@ Uhrzeit des Vergleichs (**✓ synchron**, wenn nichts abweicht). Die Tabellen de
 stehen unter dem Diagramm (**Nur in der Datenbank**); die Spalten, die eine Tabelle hat und das Modell nicht, beim
 Darüberfahren über ihre Box. Ändert sich das Schema, sagt der Vergleich, dass er veraltet ist: **Erneut vergleichen**.
 
+## Aktionen {#actions}
+
+Was nur auf der Datenbank dieser Source ausgeführt wird (auf allen eines Stage stehen sie im
+[Stage](Administration.md#stages)). Jede Aktion ist eine Schaltfläche mit dem, was sie tut; was sie fragt und was sie
+antwortet, erscheint darunter.
+
+| Aktion | Was sie tut |
+| --- | --- |
+| **Entitäten aus einer Datenbank** | der [Assistent](SourceWizard.md) auf dieser Source: wählt Tabellen ihrer Datenbank und fügt ihre Entitäten dem Schema hinzu |
+| [**Vergleichen**](#compare) | was sich zwischen dem Modell und der Datenbank unterscheidet |
+| [**push…**](#push) | erstellt und ändert ihre Tabellen |
+| [**pull…**](#pull) | übernimmt ihre Tabellen ins Schema und nimmt heraus, was nicht mehr da ist |
+| [**drop…**](#drop) | löscht ihre Tabellen |
+| [**introspect…**, **incorporate…**](#drop) | eine Entität aus einer Datendatei |
+
 ### push {#push}
 
 **push…** (`ddl`) erstellt oder ändert in der Datenbank dieser Source, was das Modell hat. Seine Vorschau hat die
@@ -79,8 +128,7 @@ muss erlaubt werden (`destructive`). push löscht nicht, was nur in der Datenban
 ### pull {#pull}
 
 **pull…** (`config.write`) übernimmt die Datenbank ins Schema, in drei Schritten (vorher wird verglichen, falls noch
-nicht geschehen); seit IDE 1.9.0 zeigt es das Schema der Datenbank, die es liest (`Schema der Datenbank: public`,
-λORM 6.1.0):
+nicht geschehen), und nennt das Schema der Datenbank, die es liest (`Schema der Datenbank: public`):
 
 1. **Entitäten**: die Tabellen der Datenbank und die Entitäten der Source nach ihrem Zustand: **neu** (nur in der
    Datenbank), **unterscheidet sich**, **nur im Schema** und, mit **Auch Übereinstimmendes zeigen**, **gleich**; ein Filter nach
@@ -93,14 +141,17 @@ nicht geschehen); seit IDE 1.9.0 zeigt es das Schema der Datenbank, die es liest
    Spalten zur Auswahl wird dieser Schritt übersprungen.
 3. **Prüfung**: der Diff der `lambdaORM.yaml`, die geschrieben wird (mit ihren Kommentaren). Ist die Regel der
    Source in der Stage `entity.in([...])`, fügt **Die neuen Entitäten zur Regel hinzufügen** sie dort ein; eine andere
-   Bedingung wird von Hand geändert ([Administration](Administration.md#the-diagram-of-a-stage)).
+   Bedingung wird von Hand geändert ([Verwaltung](Administration.md#stages)).
 
-### drop und incorporate {#drop}
+### drop, introspect und incorporate {#drop}
 
 **drop…** (`ddl`) löscht die Tabellen dieser Source, mit den Fremdschlüsseln, die die Datenbank hat: ihre Vorschau, und
-der Name der Source zur Bestätigung eingetippt. **incorporate…** (`config.write`, `ddl`, `stage.import`) liest eine
-JSON-Datei mit Daten: ihre Entitäten ins Schema dieser Source, ihre Tabellen erstellt und ihre Zeilen importiert, mit
-ihrer Vorschau.
+der Name der Source zur Bestätigung eingetippt.
 
-Jeder Befehl zeigt seinen Job unter der Werkzeugleiste (läuft, fertig, fehlgeschlagen) und vergleicht am Ende erneut,
+**introspect…** (`config.write`) erstellt eine Entität aus einer Datendatei (JSON): Es fragt nach der Datei und der
+Entität und zeigt dann, wie sich die `lambdaORM.yaml` ändert. **incorporate…** (`config.write`, `ddl`,
+`stage.import`) liest eine JSON-Datei mit Daten: ihre Entitäten ins Schema dieser Source, ihre Tabellen erstellt
+und ihre Zeilen importiert, mit ihrer Vorschau.
+
+Jeder Befehl zeigt seinen Job unter seiner Schaltfläche (läuft, fertig, fehlgeschlagen) und vergleicht am Ende erneut,
 wenn es einen Vergleich gab.

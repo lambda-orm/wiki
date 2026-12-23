@@ -54,9 +54,9 @@ catch (GatewayException e)
 | `TooLarge` | `too_large` | 413 |
 | `RateLimited` | `rate_limited` | 429: zu viele Anfragen, oder zu viele offene Transaktionen |
 | `Unavailable` | `unavailable` | 503: das Schema ist nicht bereit (es lädt, oder es ist gescheitert) |
-| `Internal` | `internal` | jeder andere Status (500, 501 dessen, was [noch nicht verfügbar](Streams.md#not-yet) ist), oder ein Ergebnis, das sich nicht in `T` dekodieren lässt |
+| `Internal` | `internal` | jeder andere Status (500), oder ein Ergebnis, das sich nicht in `T` dekodieren lässt |
 | `Truncated` | `truncated` | MCP: die Liste wurde bei `mcp.maxRows` abgeschnitten (siehe [`TruncatedRows`](Connection.md#options)) |
-| `Unsupported` | `unsupported` | die Operation gibt es auf diesem Transport nicht: ein Stream bei MCP, `On` und `SubscribeAsync` außerhalb von WebSocket, `SchemasAsync` und `Files` bei MCP, `RequestAsync` eines Admin-Clients über MCP |
+| `Unsupported` | `unsupported` | die Operation gibt es auf diesem Transport nicht: ein Stream bei MCP, `On` und `SubscribeAsync` außerhalb von WebSocket, `SchemasAsync` und `Files` bei MCP, `RequestAsync` eines Admin-Clients über MCP; jeder 501, für das, was das Gateway noch nicht hat |
 | `Transport` | `transport` | die Verbindung scheiterte: abgelehnt, geschlossen, ein abgelehnter Handshake, ein vor seinem Ende abgerissener Stream |
 
 `Unique` und `ForeignKey` ergeben sich aus der `Category`, die das Gateway liefert; ohne sie aus den Codes der

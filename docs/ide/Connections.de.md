@@ -10,14 +10,14 @@ Gateway mit Zugangsdaten, die nur lesen, und mit anderen, die verwalten.
 
 ## Eine neue Verbindung {#a-new-connection}
 
-Das **+** neben **Verbindungen**, oben im Explorer:
+Das **+** der [Leiste](index.md#the-bar) → **Neue Verbindung**:
 
 | Feld | Was es ist |
 | --- | --- |
 | **Name** | wie die Verbindung angezeigt wird (`local`, `production`…) |
 | **Protokoll** | `REST · http` oder `REST · https` |
 | **Management-Adresse** | `host:port/base path` des `management` des Gateways, **so wie der Server der IDE es erreicht**: `data-gateway:9090` für eine Web-IDE im selben Compose, `localhost:9090` für die Desktop-App auf dem Rechner des Gateways |
-| **Authentifizierung** | **API-Schlüssel** (sein **Header**, standardmäßig `X-Api-Key`, und sein **Schlüssel**), **Bearer-Token (JWT)** (sein **Token**: ein Schlüssel des Gateways oder das [Token eines Identitätsanbieters](../data-gateway/Security.md#jwt); wenn es abläuft, sagt die Verbindung es und fragt nach einem neuen), **Basic (Benutzer und Passwort)**, **OpenID Connect (Anmeldung)** (IDE 1.3.0: sein **Aussteller**, **Client-ID** und **Scopes**; siehe unten) oder **Keine** |
+| **Authentifizierung** | **API-Schlüssel** (sein **Header**, standardmäßig `X-Api-Key`, und sein **Schlüssel**), **Bearer-Token (JWT)** (sein **Token**: ein Schlüssel des Gateways oder das [Token eines Identitätsanbieters](../data-gateway/Security.md#jwt); wenn es abläuft, sagt die Verbindung es und fragt nach einem neuen), **Basic (Benutzer und Passwort)**, **OpenID Connect (Anmeldung)** (sein **Aussteller**, **Client-ID** und **Scopes**; siehe unten) oder **Keine** |
 | **Schlüssel in diesem Browser merken** | mit der Verbindung aufbewahrt; sonst nur in diesem Tab des Browsers, und nach dem Schließen erneut abgefragt |
 | **Andere URLs seiner Transporte** (eingeklappt) | die **REST-URL**, **WebSocket-URL** und **MCP-URL**, nur wenn die IDE sie nicht an den Ports erreicht, die das Gateway nennt (ein Proxy davor, ein anderes Netzwerk) |
 
@@ -29,7 +29,7 @@ braucht einen öffentlichen Client mit PKCE, dessen Redirect-URIs die IDE annehm
 `DATA_GATEWAY_IDE_TARGETS` ([Bereitstellung](Deploying.md)).
 
 **Anzeigen** zeigt den eingegebenen Schlüssel. **Testen** öffnet eine Sitzung und schließt sie sofort wieder: `Verbunden
-als admin · data-gateway 4.0.0`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
+als admin · data-gateway 9.38.1`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
 Seite.
 
 ![Neue Verbindung](images/ide-new-connection.png)
@@ -58,67 +58,66 @@ Die Probleme, die sie meldet, in Rot unter ihrem Namen:
 
 ## Ihre Seite {#its-page}
 
-Ein Klick auf ihren Namen öffnet **Verbindung: Name** (seit IDE 1.5.0 nur die Verbindung; ihre Werkzeuge, Rollen,
-Sitzungen und wartenden Schreibvorgänge sind in ihrer [Administration](#administration)):
+Ein Klick auf ihren Namen öffnet **Verbindung: Name**:
 
 - **Das Formular** oben, mit **Speichern** (unverändert gespeichert verbindet es erneut, nach einem Widerruf) und
   **Entfernen**, das vorher fragt und sie nur aus der IDE entfernt: im Gateway wird nichts entfernt, und ihre Tabs
   schließen sich.
-- **Wer ich hier bin** (data-gateway 5.0, `GET /admin/me`): der Benutzer der Zugangsdaten (und wie er hereinkam), sein
-  Kontext und seine **Rollen der Administration**; dann, pro Schema, die **Sicht.Rolle**, mit der er arbeitet
-  (`crm.company`, *Sicht crm, Rolle company*, und seine anderen Rollen dort), die **Stage in Verwendung**, seine
-  **Stages** und seine **Aktionen**. Mit data-gateway 6.0 sind View.Rolle und Stage die im
-  [Tab des Schemas](Administration.md#the-schema-tab) gewählten (sonst seine erste Rolle, nach Name, und der erste Stage
-  dieser Rolle). Eine Rolle, die das Gateway nicht hat, sagt *unbekannt: gibt nichts*. Mit einem Gateway vor 5.0 sein
-  Name und seine Berechtigungen.
+- **Wer ich hier bin** (`GET /admin/me`): der Benutzer der Zugangsdaten (und wie er hereinkam), sein Kontext und
+  seine **Rollen der Administration**; dann, pro Schema, die **Sicht.Rolle**, mit der er arbeitet (`crm.company`,
+  *Sicht crm, Rolle company*, und seine anderen Rollen dort), die **Stage in Verwendung**, seine **Stages** und
+  seine **Aktionen**. Sicht.Rolle und Stage sind die im [Tab des Schemas](Administration.md#the-schema-tab)
+  gewählten (sonst seine erste Rolle, nach Name, und der erste Stage dieser Rolle). Eine Rolle, die das Gateway
+  nicht hat, sagt *unbekannt: gibt nichts*.
 
 ## Ihre Administration {#administration}
 
-**Seit IDE 1.5.0, mit data-gateway 5.0** (der Baum wie unten seit IDE 1.6.0, mit data-gateway 6.0). Im Explorer hat
-jede Verbindung den Knoten **Administration** über ihren **Schemas**, mit dem, was ihre Zugangsdaten verwalten dürfen;
-was eine fehlende Berechtigung braucht, wird nicht gezeigt:
+Im Explorer hat jede Verbindung den Knoten **Administration** über ihren **Schemas**, mit dem, was ihre
+Zugangsdaten verwalten dürfen; was eine fehlende Berechtigung braucht, wird nicht gezeigt:
 
 ```text
 northwind  http://data-gateway:9090
 ├─ Administration
-│  ├─ Benutzer  +              (roles)        jeder Benutzer ein Knoten
+│  ├─ Benutzer                 (roles)        jeder Benutzer ein Knoten
 │  ├─ Sicherheit               (roles)
 │  │  ├─ Authentifizierung     wie man hereinkommt
 │  │  └─ Autorisierung
-│  │     ├─ Rollen  +          die Rollen der Administration, jede ein Knoten
-│  │     ├─ Rollen nach Schema jedes Schema: seine Rollen von λORM, mit dem, was das Gateway ihnen hinzufügt  +
-│  │     └─ Berechtigungen     die vorhandenen Aktionen und wer sie hat
+│  │     ├─ Rollen             die Rollen der Administration, jede ein Knoten
+│  │     ├─ Rollen nach Schema jedes Schema: seine Rollen von λORM, mit dem, was das Gateway ihnen hinzufügt
+│  │     └─ Berechtigungen     die vorhandenen Aktionen, wer sie hat und die Tools, die sie zeigen
 │  ├─ Aktivität
-│  │  ├─ Sitzungen
+│  │  ├─ Sitzungen             wer verbunden ist
 │  │  └─ Wartende Schreibvorgänge
 │  ├─ Observability            (observability)   Metriken · Logs · Traces
 │  ├─ Persistenz               (roles oder persist)
-│  │  ├─ Config                sein lambdaORM.yaml, in Monaco
+│  │  ├─ Config                ihre lambdaORM.yaml
 │  │  └─ Verbindung            (persist)
 │  ├─ AI
-│  │  └─ MCP
-│  │     ├─ Tools             die Tools des MCP der Administration oder eines Schemas; jedes geöffnet, um es auszuführen
-│  │     ├─ Resources         was ein MCP zu lesen gibt (die Domäne, eine Entität, die Dokumentation); jede geöffnet, mit ihrem Inhalt
-│  │     └─ Prompts           die Prompts des MCP eines Schemas (start); jeder geöffnet, mit seinen Nachrichten
-│  ├─ Endpoints                wo die Clients sie erreichen: REST, SSE, WebSocket, MCP
-│  └─ Werkzeuge                REST API · WebSocket · MCP
+│  │  └─ MCP                   Tools · Resources · Prompts
+│  └─ Endpoints                HTTP · HTTP SSE · WebSocket · MCP HTTP
 └─ Schemas
-   └─ /
+   └─ northwind
 ```
 
-Ein Klick auf den Namen eines Knotens mit einer Seite öffnet sie; sein Chevron klappt ihn aus. Ein Schema hat keinen
-eigenen Knoten **Sicherheit** mehr: Seine Rollen sind in **Rollen nach Schema**, und seine Rollen von λORM in seinen
-Views ([Verwaltung](Administration.md#views-and-roles)). Alles unter **Benutzer** und **Sicherheit** braucht `roles` (und data-gateway ≥ 9.14);
-eine Änderung gilt sofort, und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des
-Gateways kommt und hier geändert wird, bleibt in seinem Zustand und hat Vorrang vor der Konfiguration; **Zurück zur
-Konfiguration** macht es rückgängig. Jede Seite hat **Seine Änderungen**: wer was wann geändert hat. Siehe
+Ein Klick auf den Namen eines Knotens mit einer Seite öffnet sie; sein Chevron klappt ihn aus. Seine Seiten
+funktionieren mit der [Leiste](index.md#the-bar) wie alles andere: **Bearbeiten**, **Speichern**, **Abbrechen**,
+**Löschen**, **Zurück zur Konfiguration**, neu lesen, und das Suchfeld, um eine Liste zu filtern. **Neuer Benutzer**,
+**Neuer API-Schlüssel**, **Neue Rolle der Administration** und **Neue Rolle in** einem Schema sind im **+**.
+
+Alles unter **Benutzer** und **Sicherheit** braucht `roles` (und data-gateway ≥ 9.14); eine Änderung gilt sofort,
+und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des Gateways kommt und hier
+geändert wird, bleibt in seinem Zustand und hat Vorrang vor der Konfiguration; **Zurück zur Konfiguration** macht
+es rückgängig. Jede Seite hat **Seine Änderungen**: wer was wann geändert hat. Siehe
 [Sicherheit](../data-gateway/Security.md).
 
 ### Benutzer {#users}
 
-**Benutzer** listet die Benutzer des Gateways: **Benutzer**, **Rollen**, **Passwort** und wie viele **API-Schlüssel**,
-und ob jeder *der Konfiguration* oder *der Administration* ist. **+ Benutzer hinzufügen** öffnet einen neuen; jeder
-Benutzer ist ein eigener Knoten, mit **Bearbeiten**, **Entfernen** und **Zurück zur Konfiguration**:
+**Benutzer** listet die Benutzer des Gateways: **Benutzer**, **Rollen**, **Passwort** und wie viele
+**API-Schlüssel**, und ob jeder *der Konfiguration* oder *der Administration* ist. Die mit **Der KI-Agenten (das
+Gateway)** markierten (`agent-analyst`, `agent-developer`…) kommen mit dem Gateway für die
+[KI-Agenten](../ai/Roles.md), ohne Schlüssel, bis einer erstellt wird. Jeder Benutzer ist ein eigener Knoten:
+
+![Die Benutzer](images/ide-users.png)
 
 - **Seine Rollen in jedem Schema**: pro Schema seine Rollen von λORM (`view.role`), oder *keine Rolle: nichts in
   diesem Schema*. Beim Bearbeiten hat jedes Schema einen Haken für jede seiner Rollen von λORM und für die Platzhalter:
@@ -127,7 +126,8 @@ Benutzer ist ein eigener Knoten, mit **Bearbeiten**, **Entfernen** und **Zurück
 - **Rollen der Administration**: ein Haken für jede.
 - **Kontext**: eine pro Zeile, `variable: value` (was die `readExp` und `writeExp` seiner Rollen lesen).
 - **Neues Passwort** (oder **Ohne Passwort**), die **API-Schlüssel**, die er behält, und **Warum (optional)**.
-- **Schlüssel erstellen**: ein Name, und sein Wert, nur einmal gezeigt: kopiere ihn.
+- **Schlüssel erstellen** (oder **+** → **Neuer API-Schlüssel**, das nach dem Benutzer fragt): ein Name, und sein
+  Wert, nur einmal gezeigt: kopiere ihn.
 
 Ein Token eines Identitätsanbieters bringt seinen Benutzer und seine Rollen in seinen Claims mit: Sein Benutzer muss
 nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
@@ -137,23 +137,24 @@ nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
 **Sicherheit › Autorisierung** hat drei Knoten:
 
 - **Rollen**: die **Rollen der Administration**, eine Rolle pro Zeile und eine Aktion des Gateways pro Spalte
-  (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`). **+ Rolle hinzufügen** öffnet eine neue;
-  jede Rolle ist ein Knoten, mit einem Kästchen pro Aktion, **Bearbeiten**, **Entfernen** und **Zurück zur
-  Konfiguration**. Sie geben nichts in den Daten eines Schemas.
-- **Rollen nach Schema**: ein Knoten pro Schema, mit **+ Rolle hinzufügen** und seinen Rollen. Seine Seite listet pro
-  Rolle von λORM (`view.role`, oder eine View für jede ihrer Rollen ohne Eintrag), was das Gateway ihr hinzufügt: ihre
-  **Stages**, ihre **Aktionen** und ihre **Höchstens Zeilen**; `default` (`default.owner`) hat alles und kann nicht
-  geändert werden. **Rollen von λORM ohne Eintrag** arbeiten im Stage des Schemas, ohne Aktionen; ein Klick auf eine
-  öffnet sie, und ihr **Bearbeiten** gibt ihr einen Eintrag. Die Seite einer Rolle: ihre **Stages** (Haken;
-  `alle Stages (*)`; keiner: der Stage des Schemas), ihre **Aktionen** (je ein Haken; der Mauszeiger darüber sagt, was
-  sie erlaubt: [die Berechtigungen der Verwaltung](Administration.md)), **Höchstens Zeilen**, *Seine Schreibvorgänge
+  (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`). Jede Rolle ist ein
+  Knoten, mit einem Kästchen pro Aktion. Sie geben nichts in den Daten eines Schemas.
+- **Rollen nach Schema**: ein Knoten pro Schema, mit seinen Rollen. Seine Seite listet pro Rolle von λORM
+  (`view.role`, oder eine View für jede ihrer Rollen ohne Eintrag), was das Gateway ihr hinzufügt: ihre **Stages**,
+  ihre **Aktionen** und ihre **Höchstens Zeilen**; `default` (`default.owner`) hat alles und kann nicht geändert
+  werden. **Rollen von λORM ohne Eintrag** arbeiten im Stage des Schemas, ohne Aktionen; ein Klick auf eine öffnet
+  sie, und ihr **Bearbeiten** gibt ihr einen Eintrag. Die Seite einer Rolle: ihre **Stages** (Haken; `alle Stages
+  (*)`; keiner: der Stage des Schemas), ihre **Aktionen** (je ein Haken; der Mauszeiger darüber sagt, was sie
+  erlaubt: [die Berechtigungen der Verwaltung](Administration.md)), **Höchstens Zeilen**, *Seine Schreibvorgänge
   warten, bis eine Person sie genehmigt* und **Warum (optional)**. Was die Rolle liest und schreibt, steht in der
   `lambdaORM.yaml` des Schemas ([Rollen](../schema/Roles.md)) und wird in ihrer View bearbeitet. Unter den Aktionen
-  lässt `metadata.read` (data-gateway ≥ 9.11) die Rolle die ganzen Metadaten einer Abfrage in ihrem
-  [Plan](Plan.md) sehen: die Quellen und Mappings, die sie berührt, die Ausdrücke, die jedes Feld lesen und
-  schreiben, und die Filter und Masken ihrer View.
-- **Berechtigungen**: die vorhandenen Aktionen, **Des Gateways (Rollen der Administration)**, jede mit dem, was sie tut,
-  und den **Rollen, die sie haben**, und **Eines Schemas (Rollen eines Schemas)**.
+  lässt `metadata.read` (data-gateway ≥ 9.11) die Rolle die ganzen Metadaten einer Abfrage in ihrem [Plan](Plan.md)
+  sehen: die Quellen und Mappings, die sie berührt, die Ausdrücke, die jedes Feld lesen und schreiben, und die
+  Filter und Masken ihrer View.
+- **Berechtigungen**: die vorhandenen Aktionen, **Des Gateways (Rollen der Administration)**, jede mit dem, was sie
+  tut, und den **Rollen, die sie haben**, und **Eines Schemas (Rollen eines Schemas)**; neben jeder die Tools des
+  MCP, die sie zeigt. Dann eine Tabelle mit allen Tools: ihr Server, die Berechtigungen, die sie zeigen, und was
+  die Konfiguration außerdem sagen muss (✎ markiert die, die schreiben).
 
 ### Authentifizierung {#access}
 
@@ -176,41 +177,59 @@ sie neu lesen, ob sie Pflicht ist und ob sie jetzt lesbar ist.
   und umziehen** kopiert ihn mit λORM dorthin, und das Gateway startet damit neu (offene Verbindungen verbinden sich
   neu); **Zurück zur Konfiguration** macht es rückgängig. Siehe [wo der Zustand liegt](../data-gateway/Admin.md#persist).
 
-### Werkzeuge {#tools}
+### Die Tools ihres MCP {#mcp}
 
-**REST-API (Swagger)**, **WebSocket** und **MCP**: die Transporte des Gateways, jeder in einem eigenen Tab geöffnet
-(`REST API · northwind`…), mit den Zugangsdaten der Verbindung. Ein Transport, den das Gateway nicht anbietet, ist
-deaktiviert (`von diesem data-gateway nicht angeboten`). Die IDE erfährt vom Gateway, wo sie sind (`GET /transports`
-seines `management`), oder aus **Andere URLs seiner Transporte**.
+**AI › MCP** zeigt, was ein [KI-Agent](../ai/index.md) vom Gateway bekommt, auf drei Seiten. Eine Auswahl oben
+wählt das MCP: das der Administration oder das eines Schemas. Jede Seite ist eine Liste, als Raster oder als Karten
+(**Ansicht**), die das Suchfeld filtert.
 
-| Werkzeug | Was es enthält |
-| --- | --- |
-| **REST-API (Swagger)** | die OpenAPI des Gateways, jede Methode mit **Try it out**; die Zugangsdaten gehen mit jeder Anfrage mit |
-| **WebSocket** | ein **Schema**, **Verbinden** / **Trennen**, seine **Methoden** (aus seiner AsyncAPI: ein Klick füllt die Anfrage), die **Anfrage** (JSON-RPC) mit **Senden** (Strg+Enter) und die gesendeten und empfangenen **Nachrichten** (die letzten 200) |
-| **MCP** | ein **Schema** und **Verbinden**, dann die **Tools des Schemas**: wenn eines gewählt ist, seine **Argumente** (mit den erforderlichen gefüllt), **Aufrufen** (Strg+Enter) und sein **Ergebnis** |
+![Die Tools eines MCP](images/ide-mcp-tools.png)
 
-![Werkzeuge](images/ide-connection-tools.png)
+- **Tools:** jedes sagt, ob es liest, ändert oder zerstören kann. Geöffnet hat es seine **Definition** (seine
+  Eingabe- und Ausgabeschemas), seinen **Request** (die Argumente, in YAML oder JSON, mit seinen **Examples** als
+  Ausgangspunkt) und seine **Response**. **Execute** führt es mit deinen Zugangsdaten aus, sobald der Request dem
+  entspricht, was das Tool erwartet.
+- **Resources:** was ein Agent lesen kann: die Domäne, jede Entität, die Leitfäden und die Seiten der Dokumentation.
+  Geöffnet ihr Inhalt; eine mit Parametern fragt zuerst danach.
+- **Prompts:** die des MCP eines Schemas (`start`, `ask`, `from-sql`…). Mit ausgefüllten Argumenten zeigt **Get** die
+  Nachrichten so, wie der Agent sie bekommt.
+
+![Ein Tool, ausgeführt](images/ide-mcp-tool.png)
+
+### Die Endpoints {#tools}
+
+**Endpoints**: wo ein Client das Gateway erreicht, eine Seite für jeden Transport (**HTTP**, **HTTP SSE**,
+**WebSocket**, **MCP HTTP**). Die IDE erfährt sie vom Gateway (`GET /transports` seines `management`) oder aus
+**Andere URLs seiner Transporte**; einer, der nicht angeboten wird, sagt es.
+
+![Der Endpoint von HTTP](images/ide-endpoint-http.png)
+
+- **Connection:** seine URL, wie man sich authentifiziert, die Schemas, die diese Zugangsdaten nutzen dürfen, und ein
+  Beispiel zum Kopieren. Bei MCP die Konfiguration eines Clients.
+- **Definition:** das OpenAPI-Dokument von **HTTP**, jede Methode mit **Try it out**; das AsyncAPI-Dokument von
+  **HTTP SSE** und **WebSocket**.
+- **Try it** (▶ der Leiste), bei **WebSocket** und **MCP HTTP**: ein **Schema** und **Verbinden**, dann die Anfrage
+  (JSON-RPC) mit **Senden** (Strg+Enter) und die gesendeten und empfangenen Nachrichten (die letzten 200); bei MCP eines
+  seiner Tools, dessen Argumente und **Aufrufen**.
 
 ### Observability {#observability}
 
-Mit `observability`: was das Gateway sendet und wohin, in drei Knoten, **Metriken** (*Per OTLP senden*, *Alle (ms)*,
-*lambdaorm.entity in den Metriken*; `/metrics` für Prometheus wird immer bereitgestellt), **Logs** (*Auf die Konsole*,
-ihre **Stufe**, per OTLP) und **Traces** (*Sampling (0–1)*, *Der Entscheidung des Aufrufers folgen*, *Text der Abfragen
-in den Spans*); **Wohin es geht: der OTLP-Exporter** (sein **Endpoint**; seine Header nur in
-`OTEL_EXPORTER_OTLP_HEADERS`) und **Wo man es sieht** (**Grafana-URL**, die Datasources von **Tempo**, **Prometheus**
-und **Loki**, die **Organisation in Grafana**), mit **In Grafana öffnen**. **Speichern und anwenden** speichert es über
-der Konfiguration und wendet es sofort an (der Edge startet neu, und die Schemas, deren Telemetrie sich ändert, laden
-neu); **Zurück zur Konfiguration** macht es rückgängig. Der Link einer Entität zu ihren Traces ([Entitäten](Entities.md))
-kommt von hier, nicht aus jeder IDE.
+!!! note "Noch nicht verfügbar"
+    Das Gateway lässt die Observability noch nicht aus der Administration lesen oder ändern: Diese Seiten sagen es
+    (`not implemented`). Die Metriken, die Logs und die Traces selbst funktionieren: Sie werden im Gateway konfiguriert,
+    mit den Variablen `OTEL_*` oder seinem Abschnitt `observability`
+    ([Betrieb](../data-gateway/Operations.md#opentelemetry)).
+
+Mit `observability` sind drei Seiten dafür gedacht, zu zeigen und zu ändern, was das Gateway sendet und wohin:
+**Metriken**, **Logs** und **Traces**.
 
 ### Wartende Schreibvorgänge {#approvals}
 
-Seit IDE 1.3.0, mit Anmeldedaten, die `approve` haben: die
-[Schreibvorgänge von Agenten, die auf eine Person warten](../data-gateway/Security.md#approvals), in allen Schemas
-des Gateways, jeder mit dem Anfragenden und wann, seiner Abfrage (oder seinem Skript), **Was ausgeführt würde** (seine
-Anweisungen) und **Ihre Daten**. **Genehmigen** führt ihn als der Anfragende aus; **Ablehnen** fragt nach einem Grund
-(optional). Wer einen Schreibvorgang angefragt hat, kann ihn nicht genehmigen. Die Liste wird alle 15 Sekunden neu
-gelesen.
+!!! note "Noch nicht verfügbar"
+    Das Gateway hat noch keine Freigaben: Die Seite sagt es.
+
+Mit `approve` ist diese Seite dafür gedacht, die [Schreibvorgänge von Agenten, die auf eine Person
+warten](../data-gateway/Security.md#approvals), aufzulisten, um jeden zu **Genehmigen** oder **Ablehnen**.
 
 ### Sitzungen {#sessions}
 
@@ -226,17 +245,20 @@ behält das Token in diesem Tab des Browsers, und jede Anfrage trägt es, nie de
   einer anderen Sitzung (eine andere Person, eine andere IDE, die CLI über das Gateway) wird unter der Verbindung
   angekündigt, `modeler hat Orders in / geändert`, mit **Aktualisieren**.
 
-**Meine Sitzungen** listet die Sitzungen derselben Zugangsdaten: diese (**diese**) und die anderen (ein anderer Tab,
-Browser oder Computer), jede mit ihrem Client, ihrer Adresse, was sie gerade ansieht (ihr Schema und ihr aktiver Tab),
-ihrer letzten Aktivität und wann sie abläuft. **Schließen** schließt eine; **Die anderen schließen** alle außer dieser.
+**Aktivität › Sitzungen** zeigt, wer verbunden ist, in zwei Tabs. Ein Schalter behält nur die **Verbundenen** oder
+**Alle**, und das Suchfeld filtert nach Benutzer, Client, Adresse oder Aktivität.
 
-Mit `session.admin` listet **Aktive Sitzungen** jede Sitzung des Gateways nach Zugangsdaten: **Widerrufen** eine, oder
-**Alle widerrufen** von Zugangsdaten (vorher gefragt; bei deinen bleibt diese Sitzung).
+- **Meine Sitzungen (n):** die deiner Zugangsdaten, diese markiert (**diese**).
+- **Nach Benutzer (n)** (`session.admin`): die von allen, jeder Benutzer mit seinen Rollen.
 
-Seit IDE 1.27.0, mit data-gateway 9.23.0, enthalten beide Listen auch **jeden Client, der sich mit seinen
-Anmeldedaten verbindet** (REST, WebSocket, MCP: auch die [KI-Agenten](../ai/Sessions.md)), mit seinem Benutzer, seinen
-**Rollen**, seinem Client und seinem Schlüssel (`claude-code 2.1.0 · MCP (HTTP) · key agent-analyst`) und dem, was er
-zuletzt aufgerufen hat. Sie haben kein **Schließen**: Sie senden ihren Schlüssel bei jeder Anfrage; um einen zu trennen,
-deaktivieren Sie den Schlüssel.
+Für jeden Benutzer zwei Listen:
+
+- **Sitzungen:** die der IDE, jede mit ihrem Client, was sie gerade ansieht (ihr Schema und ihr aktiver Tab), ihrer
+  Adresse, ihrer letzten Aktivität und wann sie abläuft. **×** schließt eine; das Symbol der Leiste schließt alle
+  anderen und fragt vorher. Eine eines anderen Benutzers zu schließen widerruft sie.
+- **Client-Verbindungen:** jeder Client, der sich mit seinen Zugangsdaten verbindet (REST, WebSocket, MCP: auch die
+  [KI-Agenten](../ai/Sessions.md)), mit seinem Transport, seinem Schlüssel und dem, was er zuletzt aufgerufen hat. Sie
+  lassen sich nicht schließen: Sie bringen ihren Schlüssel bei jeder Anfrage mit; entferne den Schlüssel, um eine zu
+  trennen.
 
 ![Sitzungen](images/ide-connection-sessions.png)

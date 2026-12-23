@@ -94,6 +94,7 @@ infrastructure:
           filter: expression
           http: object
           grpc: object
+          mcp: object
           properties:
             - name: string
               mapping: string
@@ -102,7 +103,7 @@ infrastructure:
               previousMapping: string
   sources:
     - name: string
-      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | …   # every dialect: Engines
+      dialect: MySQL | PostgreSQL | SQLjs | MongoDB | Http | Grpc | Mcp | …   # every dialect: Engines
       mapping: string
       connection: object | string | environment variable
   stages:
@@ -787,6 +788,7 @@ Entidades e propriedades que não estão listadas são mapeadas para uma tabela 
 | filter     | Expressão que filtra os registros da tabela, para todas as views. Pode ler o [contexto](Context.md). |  |  |
 | http       | Em uma fonte Http, o que difere da convenção REST (veja [Uma API REST como fonte](HttpSource.md)). |  |  |
 | grpc       | Em uma fonte Grpc, o que difere da convenção AIP (veja [Uma API gRPC como fonte](GrpcSource.md)). |  |  |
+| mcp        | Em uma fonte Mcp, as ferramentas da entidade (veja [Um servidor MCP como fonte](McpSource.md)). |  |  |
 | properties | Mapeamentos de propriedade.                                  |          |                 |
 
 ##### Abstract e extends no mapeamento de entidade {#abstract-and-extends-in-entity-mapping}
@@ -942,14 +944,15 @@ infrastructure:
 
 ### Fonte {#source}
 
-Uma fonte é um banco de dados (ou uma API REST ou gRPC) e sua conexão.
+Uma fonte é um banco de dados (ou uma API REST, uma API gRPC ou um servidor MCP) e sua conexão.
 
 | Chave        | Descrição                                                                | Obrigatória | Padrão            |
 |------------|--------------------------------------------------------------------------|:--------:|:-----------------:|
 | name       | Nome da fonte.                                                           | sim      |                   |
-| dialect    | Dialeto: um dos [dialetos do λORM](Engines.md#dialects), por tipo (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`…). | sim |  |
+| dialect    | Dialeto: um dos [dialetos do λORM](Engines.md#dialects), por tipo (`MySQL`, `PostgreSQL`, `SQLjs`, `MongoDB`, `Http`, `Grpc`, `Mcp`…). | sim |  |
 | mapping    | Nome do mapeamento usado pela fonte.                                     |          | o primeiro mapeamento |
-| connection | Conexão: um objeto, um texto JSON ou uma variável de ambiente que a contém. | sim   |                   |
+| connection | Conexão: um objeto, um texto JSON ou uma variável de ambiente que a contém. Sem ela, a fonte fica *desconectada*: suas entidades podem ser modeladas e planejadas, não executadas. |  |                   |
+| description | O que é, para as pessoas (a IDE a mostra).                              |          |                   |
 
 A conexão é a do driver de cada mecanismo:
 
@@ -963,6 +966,7 @@ A conexão é a do driver de cada mecanismo:
 | SQLjs (SQLite)   | O caminho do arquivo, ou `{ file }`; `{}` ou `":memory:"` para um banco de dados em memória      |
 | Http             | `{ url, headers, timeout, auth, forward }` (veja [Uma API REST como fonte](HttpSource.md))       |
 | Grpc             | `{ url, proto, includeDirs, service, tls, metadata, timeout, auth, forward }` (veja [Uma API gRPC como fonte](GrpcSource.md)) |
+| Mcp              | `{ url, headers, timeout, auth, forward }`, ou `{ command, args, env }` (veja [Um servidor MCP como fonte](McpSource.md)) |
 
 Cada mecanismo com servidor mantém as conexões de uma fonte em um pool, cujo tamanho e tempos limite também vão na
 conexão (`max`, `connectionTimeoutMillis`, `poolMax`, …): veja [Conexões e pools](Engines.md#connections-and-pools).
@@ -1023,6 +1027,7 @@ Uma consulta é executada no stage indicado em suas opções; sem ele, é execut
 | Chave   | Descrição                                                                    | Obrigatória |
 |---------|------------------------------------------------------------------------------|:--------:|
 | name    | Nome do stage.                                                               | sim      |
+| description | Para que serve o stage.                                                  |          |
 | sources | Regras de fonte.                                                             | sim      |
 | seed    | Arquivos de dados com que o stage começa, relativos ao esquema, aplicados em ordem (veja [Seed](SchemaSynchronization-Seed.md)). |  |
 
@@ -1095,6 +1100,7 @@ inteiro. Se o schema não tem a view `default`, o λORM a assume com todas as en
 | name     | Nome da view (sem `.`).                                                     | sim      |
 | description | Para que serve a view.                                                     |          |
 | pii      | O que a view faz com cada propriedade do domínio que tem `pii`: `mask`, `hash` ou `exclude`. |  |
+| file     | O arquivo do workspace onde a view e seus papéis são guardados (`views/crm.yaml`), em vez de serem escritos aqui ([Views](Views.md#file)). |  |
 | entities | As entidades que a view inclui. Sem `entities`, todas as do domínio.        |          |
 | roles    | Os [papéis](#role) da view. Com papéis, uma consulta tem que nomear um (`view.papel`). |  |
 

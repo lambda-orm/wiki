@@ -1,6 +1,6 @@
-# Comparación
+# Comparación {#comparison}
 
-λORM y el Data Gateway están escritos en **Rust**. λORM es el motor: un lenguaje de consultas sobre un dominio, y su
+<span id="comparacion"></span>λORM y el Data Gateway están escritos en **Rust**. λORM es el motor: un lenguaje de consultas sobre un dominio, y su
 traducción a cada base de datos. El Data Gateway publica los esquemas de λORM por REST, WebSocket y MCP, con usuarios
 y roles. Juntos se ubican entre dos familias de productos:
 
@@ -208,8 +208,10 @@ Dónde los otros son más fuertes:
 
 - **Madurez, hosting y comunidad.** Hasura y Supabase los usan en producción muchos equipos, con ofertas gestionadas
   en la nube, comunidades grandes e integraciones. Data API builder lo respalda Microsoft y está integrado con Azure.
-- **Tiempo real.** Hasura tiene subscriptions de GraphQL y event triggers, Supabase tiene realtime. El Data Gateway
-  todavía no tiene suscripciones a los cambios de los datos ([abajo](#not-yet)).
+- **Tiempo real.** Hasura tiene subscriptions de GraphQL y event triggers, y el realtime de Supabase ve también lo que
+  otras aplicaciones escriben en la base de datos. Las [suscripciones](Changes.md#subscriptions) del Data Gateway ven
+  solo las escrituras hechas a través de él, y todavía no entrega los cambios a otros sistemas (webhook, Kafka)
+  ([abajo](#not-yet)).
 - **El ecosistema de GraphQL.** Librerías cliente con cachés, generadores de código y herramientas funcionan con
   cualquier API GraphQL.
 - **La seguridad en la base de datos.** PostgREST y Supabase se apoyan en los roles y la row level security de
@@ -232,7 +234,10 @@ varios de ellos.
 | Documentos | con el protocolo de MongoDB: `MongoDB`, `FerretDB`, `CosmosDB` (su API de MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Clave-valor | `Redis`, `Valkey`, `Etcd` |
 | Búsqueda de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
-| APIs | `Http` (REST), `Grpc` |
+| APIs | `Http` (REST), `Grpc`, `Mcp` (las tools de un servidor MCP) |
+
+Y 389 [productos conocidos](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) vienen con su schema: sus entidades,
+su mapping y consultas de ejemplo, para leerlos sin modelar sus tablas.
 
 Ver [λORM](LambdaOrm.md#dialects) y [Motores](../schema/Engines.md).
 
@@ -257,15 +262,15 @@ memoria de un lote. Ver [Rendimiento](../Performance.md).
 
 ## Todavía no disponible {#not-yet}
 
-Lo que el Data Gateway (9.15.0) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
+Lo que el Data Gateway (9.38.1) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
 arrancar, nunca se ignora en silencio.
 
 | Área | Todavía no disponible |
 | --- | --- |
-| Transportes | MCP con estado (`Mcp-Session-Id`); `/metrics` (responde un texto vacío) y exportar las trazas (el contexto de una traza se continúa, no se exporta); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` y la compresión |
-| Seguridad | las líneas de auditoría de las escrituras; el vencimiento de las claves (`expiresAt`) |
-| Administración | escribir archivos de `data/` y `src/`; `files.zip`; el routing de un stage; mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
-| Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `cache`, `cluster` (Valkey), `observability`, `metrics`, `runtime` |
+| Transportes | MCP con estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` y la compresión |
+| Seguridad | el vencimiento de las claves (`expiresAt`); auditar los inicios y cierres de sesión de `management` |
+| Administración | escribir archivos de `data/` y `src/`; `files.zip`; mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
+| Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `cache`, `cluster` (Valkey), `runtime` |
 
 CQRS con un [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS con Kafka](../usage/CqrsKafka.md) todavía
 no está disponible. Las [suscripciones](Changes.md#subscriptions) funcionan: cada réplica avisa de las escrituras hechas

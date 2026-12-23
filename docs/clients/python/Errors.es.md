@@ -52,7 +52,7 @@ la regla de un status a un código.
 | `TOO_LARGE` | `too_large` | 413 |
 | `RATE_LIMITED` | `rate_limited` | 429: demasiadas peticiones, o demasiadas transacciones abiertas |
 | `UNAVAILABLE` | `unavailable` | 503: el schema no está listo (está cargando, o falló) |
-| `INTERNAL` | `internal` | cualquier otro status (500, 501 de lo que [todavía no está disponible](Streams.md#not-yet)) |
+| `INTERNAL` | `internal` | cualquier otro status (500) |
 | `TRUNCATED` | `truncated` | MCP: la lista se cortó en `mcp.maxRows` (ver [`truncated_rows`](Connection.md#options)) |
 | `UNSUPPORTED` | `unsupported` | la operación no está en ese transporte (un stream en MCP, `on` y `subscribe` fuera de WebSocket, `general.schemas()` y `files` en MCP, `do` de un cliente de administración sobre MCP), o una ruta de management que el gateway todavía no tiene (501) |
 | `TRANSPORT` | `transport` | falló la conexión: rechazada, cerrada, un handshake rechazado, un stream cortado antes de su fin |

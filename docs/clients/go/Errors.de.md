@@ -32,9 +32,9 @@ if errors.As(err, &e) {
 | `too_large` | `CodeTooLarge` | 413 |
 | `rate_limited` | `CodeRateLimited` | 429: zu viele Anfragen, oder zu viele offene Transaktionen |
 | `unavailable` | `CodeUnavailable` | 503: Das Schema ist nicht bereit (es lädt oder das Laden schlug fehl) |
-| `internal` | `CodeInternal` | jeder andere Status (ein 500, ein 501 für noch nicht Verfügbares); ein Ergebnis, das sich nicht in `T` dekodieren lässt |
+| `internal` | `CodeInternal` | jeder andere Status (ein 500); ein Ergebnis, das sich nicht in `T` dekodieren lässt |
 | `truncated` | `CodeTruncated` | MCP: Die Liste wurde bei `mcp.maxRows` abgeschnitten ([`WithTruncatedRows`](Connection.md#options)) |
-| `unsupported` | `CodeUnsupported` | die Operation gibt es auf diesem Transport nicht (`Stream` und `Files` über MCP, `Subscribe` und `On` außerhalb von WebSocket, `General.Schemas` über MCP); in `admin` eine Methode ohne Tool oder eine Route von management, die 501 antwortet |
+| `unsupported` | `CodeUnsupported` | die Operation gibt es auf diesem Transport nicht (`Stream` und `Files` über MCP, `Subscribe` und `On` außerhalb von WebSocket, `General.Schemas` über MCP); in `admin` eine Methode ohne Tool oder eine Route von management, die 501 antwortet; jeder 501, für das, was das Gateway noch nicht hat |
 | `transport` | `CodeTransport` | die Verbindung schlug fehl: abgelehnt, geschlossen, ein abgelehnter Handshake, ein abgebrochener Stream |
 
 `gateway.CodeOf(status, dbCode)` liefert den Code eines Status (und bei einem 409 des Codes der Datenbank), so wie der

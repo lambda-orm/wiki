@@ -64,7 +64,7 @@ new one has **Create**), undo and redo, and **Rename** and **Delete** ([below](#
 signature; format and the wizard are in the bar. Its form has three tabs, **Information**, **Definition** (the signature and
 the body) and **Test**, which runs it with what the [workbench](Queries.md#the-tabs) has: **data** (its parameters, as
 JSON), **options**, **execute**, **plan** and **history**. **run** calls it by the name its signature says
-(`POST /{schema}/queries/{name}`, a [named query](../data-gateway/Rest.md#named-queries)), as it is saved.
+(`POST /{schema}/queries/{name}`, a [named query](../data-gateway/Rest.md#named-queries)), as it is saved; one with changes not saved runs the text as it is now, and says so.
 Before it is saved, its signature warns of what λORM refuses: a result type that is not an entity of the domain, a
 namespace that is the name of an entity, an enum or `orm`, and types that are none of λORM's, the entities' or the
 enums'.

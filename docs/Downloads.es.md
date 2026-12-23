@@ -1,6 +1,6 @@
-# Descargas
+# Descargas {#downloads}
 
-Todo lo del Data Gateway que se instala o se descarga, en una página: el gateway, su IDE (la app de escritorio y
+<span id="descargas"></span>Todo lo del Data Gateway que se instala o se descarga, en una página: el gateway, su IDE (la app de escritorio y
 el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lenguaje.
 
 | Qué | Dónde | Instalar |

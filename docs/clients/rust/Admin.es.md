@@ -67,7 +67,7 @@ El token es secreto: el gateway guarda solo su hash. Un programa que se ejecuta 
 | Método | |
 | --- | --- |
 | `read_schema(schema)` | `SchemaFile { text, version }`: entero con `config.read`, si no las secciones que lee la sesión |
-| `write_schema(schema, text, if_version)` | lo escribe si sigue siendo la versión leída; responde la nueva versión. Si cambió, el gateway responde 412 (`error.status == 412`) |
+| `write_schema(schema, text, if_version)` | lo escribe si sigue siendo la versión leída; responde la nueva versión. Si cambió, su código es `Conflict` (412), con la versión y el texto que hay ahora en `details` |
 | `patch_schema(schema, &Patch { op, at, value, to, expected })` | un cambio de un elemento, conservando el resto del archivo (`op`: `set`, `add`, `remove`, `rename`; `at`: sus nombres, `["domain","entities","Products"]`; `expected`: el elemento tal como se leyó) |
 | `references(schema, &[…])` | los elementos que usan uno: lo que un `remove` dejaría apuntando a nada |
 | `validate(text)` | los problemas de un `lambdaORM.yaml`, con su línea |
@@ -207,4 +207,4 @@ tiene responde 501: `ErrorCode::Unsupported`.
 Un fallo es un `lambdaorm_gateway::Error`, igual que en las operaciones de los datos ([Errores](Errors.md)), con el
 `status` de la respuesta y el `name` del error de su cuerpo: una sesión que expiró es `Unauthorized`; una acción que
 falta, `Forbidden`; un esquema que no es válido, `Invalid`. Un archivo que cambió desde que se leyó responde 412: su
-código es `Internal`, así que compruebe `status == 412`.
+código es `Conflict`, con la versión y el texto que hay ahora en sus `details`.

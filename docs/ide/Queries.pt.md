@@ -2,23 +2,36 @@
 
 Uma aba de consulta é onde uma consulta da [linguagem](../queries/Query-Language.md) do λORM é escrita, verificada e
 executada sobre um esquema do gateway, com os seus dados e opções, e o seu resultado visto como árvore, tabela, JSON ou
-YAML. Cada aba tem o seu próprio esquema, texto, dados, opções e resultado; trocar de aba não perde nada. Uma aba é
-aberta com o **+** das abas, com **Consultar** de uma [entidade](Entities.md), a partir de uma consulta salva, a partir
-de **consulta do diagrama** de um [diagrama](Diagrams.md), ou pelo [assistente de consultas](QueryWizard.md), que
-escreve uma a partir de um diagrama.
+YAML. Cada aba tem o seu próprio texto, dados, opções e resultado; trocar de aba não perde nada. Uma aba é
+aberta com o **+** da [barra](index.md#the-bar), com **Consultar** de uma [entidade](Entities.md), a partir de uma
+consulta salva, a partir de **consulta do diagrama** de um [diagrama](Diagrams.md), ou pelo [assistente de
+consultas](QueryWizard.md), que escreve uma a partir de um diagrama.
 
 ![Uma consulta e seu resultado](images/ide-query.png)
 
+## Uma nova consulta, um novo script {#new}
+
+O **+** da barra tem **Nova consulta** e **Novo script**, para o esquema da aba ativa. Cada um pede o seu **Nome**, a sua
+**Descrição** e a sua **Pasta** do [workbench](Projects.md), e **Criar** o abre. Um
+[script](../data-gateway/Rest.md#script) é várias consultas em uma transação; roda onde o esquema tem os scripts ativados.
+
+Sua aba tem duas abas: **Informação** (o seu nome, a sua descrição, o seu esquema, quando foi criado e alterado) e
+**Consulta** (ou **Script**). Um salvo abre em Informação; uma consulta aberta a partir de uma entidade tem só o seu texto
+até ser salva.
+
 ## A barra de ferramentas {#the-toolbar}
+
+O que se faz com a consulta está na [barra](index.md#the-bar) da janela:
 
 | Controle | O que faz |
 | --- | --- |
-| **Salvar** (Ctrl+S), **Salvar como…**, **Desfazer** (Ctrl+Z), **Refazer** (Ctrl+Y) | ícones no início da barra, com as suas dicas, os mesmos de um [diagrama](Diagrams.md#in-a-diagram): guardam a consulta no [workbench](Projects.md) (**salvo** diz que ela não tem alterações), ou uma cópia com outro nome; desfazem e refazem as alterações do editor |
-| **esquema** | o esquema em que a consulta roda (só os que estão prontos; `/` é o da raiz) |
-| **consulta** / **script** | o modo: uma consulta, ou um [script](../data-gateway/Rest.md#script), várias consultas em uma transação (roda onde o esquema tem os scripts ativados). Cada modo mantém o seu próprio texto |
+| **Salvar** (Ctrl+S), **Salvar como…**, **Desfazer** (Ctrl+Z), **Refazer** (Ctrl+Y) | guardam a consulta no [workbench](Projects.md) (um **•** na sua aba diz que tem alterações), ou uma cópia com outro nome; desfazem e refazem as alterações do editor |
 | copiar | copia a consulta (ou o script) |
 | formatar | coloca cada cláusula da consulta em uma linha própria ([abaixo](#format)) |
 | **assistente** | abre o [assistente de consultas](QueryWizard.md) sobre esta consulta |
+| **Visualização** | a forma do resultado: árvore, tabela, JSON ou YAML |
+| **Exportar** | o texto da consulta, ou o seu resultado |
+| **Buscar no texto** | procura na consulta; Enter e Shift+Enter percorrem as ocorrências |
 
 ## O editor {#the-editor}
 
@@ -60,31 +73,39 @@ Orders
 
 Abaixo da consulta, as abas de um painel: **dados**, **opções**, **executar** (a que ele abre), **plan**
 ([Plan](Plan.md)), **trace** quando a caixa **trace** de executar está marcada ([Trace](Trace.md)), e **histórico**
-([abaixo](#history)). **plan** e **trace** existem só no modo consulta. O painel se recolhe às suas abas (▾,
-**recolher** / **expandir**) e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as
-duas. Um • em dados ou opções diz que tem algo.
+([abaixo](#history)). **plan** e **trace** são só de uma consulta, não de um script. O painel se recolhe às suas abas (▾)
+e a sua altura é arrastada (ou ajustada com as setas do teclado); o navegador lembra as duas. Um • em dados ou opções diz
+que tem algo.
 
 ## Dados {#data}
 
 Os valores dos parâmetros da consulta, como um objeto JSON: em `Orders.filter(p => p.customerId == customer)`,
 `customer` é um parâmetro, e **dados** o fornece, `{ "customer": "ALFKI" }`. Fica recolhido enquanto está vazio, com o
-seu texto em uma linha; abre quando algo o preenche. A ação **parameters** o preenche com os parâmetros da consulta,
-cada um com um valor do seu tipo (`0`, `""`, hoje…), mantendo os que já estão lá. É um botão da aba (modo consulta)
+seu texto em uma linha; abre quando algo o preenche. A ação **parâmetros** o preenche com os parâmetros da consulta,
+cada um com um valor do seu tipo (`0`, `""`, hoje…), mantendo os que já estão lá. É um botão da aba (não em um script)
 e precisa só de `read`.
 
 ## Opções {#options}
 
-As opções com que a consulta roda, em uma linha (`nenhuma: as padrão`, ou `stage: default · view: sales`), e
-**editar**, que as abre como **formulário** ou como **JSON**; **pronto** as fecha:
+As opções com que a consulta roda, como **formulário** ou como **JSON**:
 
 | Opção | O que é |
 | --- | --- |
-| **stage** | onde roda: um stage do esquema, a escolher (com data-gateway 4.4, os que os papéis da credencial permitem); vazio, o padrão |
-| **view** | com data-gateway 4.4, quando os papéis da credencial dão mais de uma: qual delas; vazio, a dos seus papéis |
-| **tamanho do lote** | linhas por lote de uma operação em massa |
-| **tentar tudo o possível** | continuar quando uma sentença falha: (padrão), sim ou não |
-| **tempo máximo (ms)** | de um script: ele para depois desse tempo (modo script) |
-| **iterações máximas** | de um script: os seus laços, todos juntos (modo script) |
+| **stage** | onde roda: um stage do esquema. No início, o do esquema (`default (padrão)`); escolher outro o escolhe também no [esquema](Administration.md#the-schema-tab) |
+| **view** | o que vê do domínio: uma das views dos seus papéis |
+| **papel** | o que pode ler e escrever nessa view: um dos seus papéis nela |
+| **máximo de linhas** | uma leitura dá no máximo estas linhas, e uma a mais é um erro; vazio, o limite do seu papel |
+| **manter null** / **manter vazios** | uma leitura mantém as propriedades cujo valor é null / é `""` ou `[]` (um include sem linhas); vazio, são omitidas |
+| **cache de includes** | quantos filhos dos includes de um uma leitura guarda, para não lê-los de novo (0, nenhum); vazio, 200 000 |
+| **trace** | **run** dá também o seu trace: o mesmo que a caixa ao lado dele |
+| **tamanho do lote** | linhas por lote de uma operação em massa; vazio, tudo de uma vez |
+| **tentar tudo o possível** | continuar quando uma sentença falha; vazio, para |
+| **transacional** | em uma transação, ou sem ela (cada sentença faz commit sozinha); vazio, o λORM decide: uma escrita de um agregado e um script, sim; uma leitura, não |
+| **máximo de conexões** | quantas conexões toma ao mesmo tempo, de todos os seus sources (com mais, lê os includes em paralelo); vazio, as que os pools têm livres |
+| **máximo de conexões por fonte** | o mesmo, de cada source (1: os seus includes um após o outro) |
+| **tempo máximo (ms)** | de um script: ele para depois desse tempo |
+| **iterações máximas** | de um script: os seus laços, todos juntos |
+| **rollback** | de um script: o que fez é desfeito quando dá o seu valor, para testá-lo |
 | **cabeçalhos** | pares de nome e valor que vão com a consulta (**adicionar um cabeçalho**) |
 
 Um campo vazio não é enviado. As opções que o formulário não conhece são mantidas como estão no JSON.
@@ -105,15 +126,15 @@ execução:
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas abaixo da barra | `read`, ou `write` para uma consulta que escreve |
 | **execute queued** | a envia à fila do **tópico**, para executar depois (ainda não disponível: o gateway responde 501) | `queue` |
 | **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
-| **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([Trace](Trace.md)) | o mesmo que **run**; data-gateway ≥ 9.15 |
-| **execute script** | executa o script (modo script; o único ali) | `script`, e os scripts ativados no esquema |
+| **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([Trace](Trace.md)) | o mesmo que **run** |
+| **execute script** | executa o script (o único ali) | `script`, e os scripts ativados no esquema |
 
 Um botão que a credencial não pode usar fica desativado, e a sua dica diz por quê (`"reader" não tem a permissão
 queue`). O que o λORM faz com a consulta sem executá-la está na aba [plan](Plan.md).
 
 ## Plan {#plan}
 
-**plan** é uma aba da consulta, entre **executar** e **histórico** (só no modo consulta): o que o λORM faz com a
+**plan** é uma aba da consulta, entre **executar** e **histórico** (não de um script): o que o λORM faz com a
 consulta, sem executá-la. Tem a sua própria página: [Plan](Plan.md).
 
 ## Trace {#trace}
@@ -134,8 +155,8 @@ também o tempo até as primeiras linhas, `primeiras linhas 120 ms`), as linhas 
 
 ### Quantas linhas mostra {#rows-to-show}
 
-Desde a IDE 1.15.0 as visões mostram **as primeiras 20 linhas** de uma lista mais longa. A escolha na barra do
-resultado, ao lado de copiar e exportar, mostra mais: **20**, **50**, **100**, **500**, **1.000**, **5.000** ou
+As visões mostram **as primeiras 20 linhas** de uma lista mais longa. A escolha sobre o resultado, ao lado de copiar,
+mostra mais: **20**, **50**, **100**, **500**, **1.000**, **5.000** ou
 **todas**. O resultado guarda todas as linhas que leu: a escolha muda só o que as visões desenham.
 
 Quando as visões mostram menos linhas do que o resultado tem, um aviso acima delas o diz, com o que dá todas:
@@ -156,7 +177,7 @@ Quando as visões mostram menos linhas do que o resultado tem, um aviso acima de
   grande ocupa centenas de MB até outra a substituir. Uma nova execução solta o resultado anterior ao começar.
 - **copiar** copia o que está sendo mostrado; a tabela, como texto separado por tabulações, pronto para colar em uma
   planilha.
-- **exportar** baixa o resultado inteiro como **JSON**, **YAML** ou **TXT (separado por tabulações)**.
+- **Exportar**, na barra, baixa o resultado inteiro como **JSON**, **YAML** ou **TXT (separado por tabulações)**.
 - **Um erro** mostra o seu nome, código e mensagem. Quando o gateway sugere um nome (`entity Area not found; did you
   mean Areas?`), **usar Areas** o substitui na consulta.
 
@@ -176,7 +197,7 @@ chegam (`lendo… 35000 linhas`), e o resultado não espera a última.
 
 **gravar em arquivo…**, ao lado de **run** (ou **gravar em arquivo(s)…** no aviso de um resultado), executa a consulta
 em streaming para arquivos [JSON Lines](https://jsonlines.org/): uma linha por registro, como o gateway as envia, sem
-guardá-las na IDE. Desde a IDE 1.14.0 ele abre antes um diálogo:
+guardá-las na IDE. Ele abre antes um diálogo:
 
 ![Gravar em arquivo](images/ide-save-to-file.png)
 

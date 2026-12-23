@@ -1,18 +1,18 @@
 # Datenänderungen und Outbox {#changes-of-the-data-and-outbox}
 
-Jeder Schreibvorgang über λORM kann als **Datenänderung** angekündigt werden: welche Entität sich geändert hat, wie,
-und die Schlüssel der Zeilen. Damit lässt sich ein Cache invalidieren, andere Dienste benachrichtigen oder ein
-Suchindex füttern. Es gibt drei Wege, und noch nicht alle sind verfügbar:
+Jeder Schreibvorgang über λORM kann als **Datenänderung** angekündigt werden: welche Entität sich geändert hat,
+wie, und die Schlüssel der Zeilen. Damit lässt sich ein Cache invalidieren, andere Dienste benachrichtigen oder ein
+Suchindex füttern. Es gibt drei Wege; nur die Zustellung der Outbox ist noch nicht verfügbar:
 
 | Weg | Im Data Gateway 9.x |
 | --- | --- |
 | [Listener](#listeners) des Schemas | ja |
 | [Outbox](#outbox): die in `LambdaOrmOutbox` geschriebenen Ereignisse | ja, geschrieben |
 | Die Zustellung der Outbox (Webhook, Kafka) | noch nicht verfügbar: Der Abschnitt `outbox` der Konfiguration wird mit einer Warnung ignoriert |
-| [Abonnements](#subscriptions) (WebSocket, SSE) | noch nicht verfügbar: mit `501` abgelehnt |
+| [Abonnements](#subscriptions) (WebSocket, SSE) | ja |
 
-[Datenänderungen](../data-gateway/Changes.md) beschreibt, wie die Abonnements und die Zustellung der Outbox
-funktionieren sollen ([Noch nicht verfügbar](../data-gateway/Comparison.md#not-yet)).
+[Datenänderungen](../data-gateway/Changes.md) erklärt die Abonnements, und wie die Zustellung der Outbox
+funktionieren soll ([Noch nicht verfügbar](../data-gateway/Comparison.md#not-yet)).
 
 ## Listener {#listeners}
 
@@ -90,5 +90,5 @@ const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => c
 dgw subscribe --entity Orders
 ```
 
-Die Abonnements sind **noch nicht verfügbar**: Das Gateway beantwortet sie mit `501` (nicht implementiert). Bis dahin
-verwenden Sie einen Listener oder die Outbox, oder lesen Sie das Geänderte erneut.
+Sie melden die Schreibvorgänge, die über dasselbe Gateway laufen: Mit mehreren Replikas meldet jede ihre eigenen. Siehe
+[Abonnements](../data-gateway/Changes.md#subscriptions).

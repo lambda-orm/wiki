@@ -32,9 +32,9 @@ match gw.execute("Categories.insert()", json!({ "name": "Beverages" }), None).aw
 | `TooLarge` | `too_large` | 413 |
 | `RateLimited` | `rate_limited` | 429: zu viele Anfragen, oder zu viele offene Transaktionen |
 | `Unavailable` | `unavailable` | 503: Das Schema ist nicht bereit (es lädt oder das Laden schlug fehl) |
-| `Internal` | `internal` | jeder andere Status (ein 500, ein 412, ein 501 für noch nicht Verfügbares); ein Ergebnis, das sich nicht in `T` dekodieren lässt |
+| `Internal` | `internal` | jeder andere Status (ein 500); ein Ergebnis, das sich nicht in `T` dekodieren lässt |
 | `Truncated` | `truncated` | MCP: Die Liste wurde bei `mcp.maxRows` abgeschnitten ([`.truncated_rows()`](Connection.md#options)) |
-| `Unsupported` | `unsupported` | die Operation gibt es auf diesem Transport nicht (`stream` und `files()` über MCP, `subscribe` und `on` außerhalb von WebSocket, `general().schemas()` über MCP); in `admin` `send` über MCP oder eine Route von management, die 501 antwortet |
+| `Unsupported` | `unsupported` | die Operation gibt es auf diesem Transport nicht (`stream` und `files()` über MCP, `subscribe` und `on` außerhalb von WebSocket, `general().schemas()` über MCP); in `admin` `send` über MCP oder eine Route von management, die 501 antwortet; jeder 501, für das, was das Gateway noch nicht hat |
 | `Transport` | `transport` | die Verbindung schlug fehl: abgelehnt, geschlossen, ein abgelehnter Handshake, ein abgebrochener Stream |
 
 `ErrorCode::of(status, db_code)` liefert den Code eines Status (und bei einem 409 des Codes der Datenbank), so wie der

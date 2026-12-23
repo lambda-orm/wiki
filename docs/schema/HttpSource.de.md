@@ -45,9 +45,21 @@ deklariert, was abweicht:
 | `get`, `insert`, `update`, `delete` | Eine andere Route für diese Aktion | `'PUT /invoices/{id}'` |
 | `items` | Wo die Zeilen einer Liste in der Antwort stehen (standardmäßig die Antwort selbst, ihr `data` oder ihr `items`) | `'data.items'` |
 | `filters` | Die Eigenschaften, nach denen die API als Query-Parameter filtert; der Rest des Filters wird im Speicher ausgeführt | `[status, customerId]` |
+| `params` | Die Eigenschaften, die Parameter der Liste und keine Felder ihrer Antwort sind. Sie werden im Filter angegeben, mit Gleichheit und durch `&&` verbunden; die Zeile hat den Wert, der angefragt wurde | `[q, start]` |
+| `none` (der Wert von `list`, `get`, `insert`, `update` oder `delete`) | Die API hat diese Route nicht: Schreiben ist ein Fehler; ohne `get` wird die Zeile in der Liste gesucht; ohne `list` wird nur nach ihrem Schlüssel gelesen | `insert: none` |
+
+`list` kann einen Parameter in seiner Route haben (`'GET /label/{label}/values'`): Seine Eigenschaft kommt auch in
+`params`, und eine Liste ohne ihn ist ein Fehler. Ein Feld in einem Objekt der Zeile ist `mapping: root.service`.
+`params`, `none` und diese Felder brauchen data-gateway ≥ 9.38.0.
 
 Der Schlüssel wird von der API generiert: Deklarieren Sie ihn als `autoIncrement`, und `insert` gibt den Schlüssel
 zurück, den die API geantwortet hat.
+
+## Aus ihrem OpenAPI-Dokument {#openapi}
+
+Der [Assistent einer neuen Source](../ide/SourceWizard.md#rest-api) der IDE schreibt dieses Mapping aus dem
+OpenAPI-Dokument der API (oder Swagger 2.0), mit ihren Entitäten, Routen, Filtern und Parametern. Und 169 Produkte
+bringen es fertig mit: [Bekannte Produkte](KnownSchemas.md).
 
 ## Was jede Anweisung tut {#what-each-sentence-does}
 

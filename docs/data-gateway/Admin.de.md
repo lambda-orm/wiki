@@ -116,7 +116,10 @@ Zwei Personen, oder eine Person und ein Agent, überschreiben sich nicht:
   gespeichert mit Strg+S.
 - **Als Formulare:** jeder Abschnitt (Entitäten, Enums, Sources, Mappings, Stages) und jedes Element in einem
   Formular; Eigenschaften, Beziehungen, Indizes und Werte in Tabellen. **Umbenennen** benennt auch um, was das Element
-  nennt (Beziehungen, Schlüssel, Indizes, Mappings, Stages); **Entfernen** zeigt zuerst, wer es verwendet.
+  nennt (Beziehungen, Schlüssel, Indizes, Mappings, Stages, Views und ihre Rollen); **Entfernen** zeigt zuerst, wer es
+  verwendet.
+- **Eine View mit eigener Datei** ([`file`](../schema/Views.md#file)) wird wie die anderen geändert: Das Gateway
+  schreibt sie dorthin, wo sie ist. Ihr Text wird mit `GET` / `PUT …/view-file?file=` gelesen und geschrieben.
 - Was das Gateway schreibt, behält **die Kommentare, die Reihenfolge und den Stil** der Datei: neu ist nur, was sich
   geändert hat.
 - Ein ungültiges Schema wird nicht geschrieben: die Prüfung umfasst das YAML, die Form, einen doppelten Namen in einer
@@ -128,12 +131,32 @@ Zwei Personen, oder eine Person und ein Agent, überschreiben sich nicht:
 Die Variablen, die ein Schema nennt (`connection: ${SHOP_CNX}`), werden in der `.env` seines Workspace über die UI
 (oder die API) gesetzt; sie zeigt, welche das Schema nennt, welche die `.env` definiert und welche Sources sie
 verwenden. **Ein Wert wird nie angezeigt**, sobald er gesetzt ist. Eine Änderung lädt das Schema neu. Eine Variable
-kann auch aus der Konfiguration des Gateways (`orm.schemas[].env`) oder seiner Umgebung kommen.
+kann auch aus der Konfiguration des Gateways (`orm.schemas[].env`) oder seiner Umgebung kommen, die Vorrang vor der
+`.env` hat.
+
+## Eine Source aus einer Datenbank {#schema-wizard}
+
+Der [Assistent einer neuen Source](../ide/SourceWizard.md) der IDE arbeitet mit diesen Routen. Jede antwortet, was sie
+tun würde, und schreibt nichts: Das Schema wird danach geschrieben, wie jede andere Änderung.
+
+| Methode | Route | | Berechtigung |
+| --- | --- | --- | --- |
+| `GET` | `/admin/known-schemas` | die [bekannten Produkte](../schema/KnownSchemas.md), jede Version eines Produkts für sich (`name`, `version`, `category`, `description`, `license`…) | eine Sitzung von `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | eines: seine Datenbanken, jede mit ihren Entitäten; ohne `version` die neueste | eine Sitzung von `management` |
+| `POST` | `/admin/schema-wizard/structure` | die Tabellen einer Source, mit ihren Spalten: aus ihrer Verbindung, oder aus `known: { name, version?, dialect? }`, oder aus `openapi: { url }` oder `{ text }` | `infrastructure.write` (ein neues Schema, `schema.admin`) |
+| `POST` | `/admin/schema-wizard/preview` | die `lambdaORM.yaml` mit den gewählten Tabellen und Spalten, ihr Diff und ihre Warnungen | `config.write`, und `infrastructure.write` mit einer neuen Verbindung (ein neues Schema, `schema.admin`) |
+| `POST` | `/admin/schema-wizard/project` | die Abfragen eines bekannten Produkts, jede auf dem Gewählten geplant, mit dem Grund, warum eine es nicht sein kann | wie `preview` |
+
+`structure` und `preview` nehmen das `schema`, in das sie gehen, und die `source` (`{ name, dialect?, connection?
+}`, mit den `variables`, die sie verwendet), oder `known` oder `openapi`; `preview` außerdem `stage`, `entities`,
+`columns`, `names`, `tablePrefix` (aus den Namen der Entitäten weggelassen) und `entityPrefix` (ihnen
+vorangestellt).
 
 ## Die Befehle {#the-commands}
 
-Die Befehle der [CLI](../clients/cli/index.md) laufen im Worker des Schemas, mit seinen Verbindungen, als **Jobs** (einer
-nach dem anderen pro Schema), aus dem Bereich **Befehle** der UI:
+Die Befehle der [CLI](../clients/cli/index.md) laufen im Worker des Schemas, mit seinen Verbindungen, als **Jobs**
+(einer nach dem anderen pro Schema), über die **Aktionen** eines [Schemas, eines
+Stage](../ide/Administration.md#the-schema-tab) oder einer [Source](../ide/Sources.md#actions) in der IDE:
 
 | Befehl | Vor dem Ausführen zeigt die UI | Berechtigung |
 | --- | --- | --- |
@@ -150,7 +173,7 @@ nach dem anderen pro Schema), aus dem Bereich **Befehle** der UI:
 | `migrations` (4.1.0) | — (die [Historie der Migrations](../schema/SchemaSynchronization-Migrations.md) der Stage) | `read` |
 | `migrate` (4.1.0) | das Rückgängigmachen jeder Migration nach der `version` und was davon Daten verlieren kann | `ddl` |
 | `seed` (4.1.0) | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stage.import` |
-| `test` (7.0.0) | — (die Tests der Funktionen und Skripte der [Projekte](#projects); `{ functions? }`) | `config.write` |
+| `test` | — (die Tests der Funktionen und Skripte der [Projekte](#projects); `{ functions? }`; mit `queries: true` auch, dass jede Abfrage der Projekte auf dem Stage geplant werden kann, und die Antwort ist `{ functions, queries }`) | `config.write` |
 
 Ein Befehl, der die Datenbanken oder das Schema ändert, führt **genau die gezeigte Vorschau** aus, einmal, innerhalb
 von 10 Minuten, und nur solange die `lambdaORM.yaml` die ist, mit der sie erstellt wurde (sonst
@@ -277,13 +300,11 @@ Es braucht `config.read`.
 
 ## Seit 4.1.0 {#since-4-1-0}
 
-!!! note "Hinweis"
-    Noch nicht verfügbar: Das Routing einer Stage antwortet mit `501`.
-
-Seit data-gateway 4.1.0: die Befehle `migrations`, `migrate` und `seed` sowie die Änderungen, die Daten verlieren können,
-in `push` (oben); der [Verlauf eines Schemas](#history); das **Routing einer Stage** (wohin jede Entität geht, `…/stages/{stage}/routing`) und `build` pro Sprache
-(`src/<language>/domain/`), mit nur dem Modell oder nur den Repositories, ein generierter Code als Zip heruntergeladen
-oder entfernt.
+Seit data-gateway 4.1.0: die Befehle `migrations`, `migrate` und `seed` sowie die Änderungen, die Daten verlieren
+können, in `push` (oben); der [Verlauf eines Schemas](#history); das **Routing einer Stage**
+(`…/stages/{stage}/routing`: jede Source mit ihrer Bedingung und den Entitäten, die sie nimmt, und die, die keine
+Source nimmt) und `build` pro Sprache (`src/<language>/domain/`), mit nur dem Modell oder nur den Repositories, ein
+generierter Code als Zip heruntergeladen oder entfernt.
 
 ## Seit 4.2.0 {#since-4-2-0}
 

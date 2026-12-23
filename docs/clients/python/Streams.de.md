@@ -100,7 +100,7 @@ with connect("ws://localhost:8083/northwind", api_key=key) as gw:
 ## Noch nicht verfügbar {#not-yet}
 
 Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
-einen `GatewayError` (den Code `INTERNAL` mit `status` 501). Es sind die Abfragen in der Warteschlange
+einen `GatewayError` (den Code `UNSUPPORTED` mit `status` 501). Es sind die Abfragen in der Warteschlange
 (`execute_queued`, unten) und die [Freigaben](Queries.md#approvals).
 
 ### Abfragen in der Warteschlange {#queued}

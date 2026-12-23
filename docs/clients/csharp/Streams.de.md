@@ -88,7 +88,7 @@ einen `Channel` oder eine `Task` weiter).
 ## Noch nicht verfügbar {#not-yet}
 
 Der Client hat diese Operationen, aber das Gateway bietet sie noch nicht an: Es antwortet 501, und der Client wirft
-eine `GatewayException` (mit `ErrorCode.Internal` und `Status` 501). Es sind die Abfragen in der Warteschlange
+eine `GatewayException` (mit `ErrorCode.Unsupported` und `Status` 501). Es sind die Abfragen in der Warteschlange
 (`ExecuteQueuedAsync`, unten) und die [Freigaben](Queries.md#approvals).
 
 ### Abfragen in der Warteschlange {#queued}

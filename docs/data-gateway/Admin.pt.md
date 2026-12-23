@@ -114,7 +114,9 @@ Duas pessoas, ou uma pessoa e um agente, não se sobrescrevem:
   com Ctrl+S.
 - **Como formulários:** cada seção (entidades, enums, sources, mappings, stages) e cada elemento em um formulário; as
   propriedades, relações, índices e valores em tabelas. **Renomear** renomeia também o que nomeia o elemento (relações,
-  chaves, índices, mappings, stages); **Remover** mostra antes quem o usa.
+  chaves, índices, mappings, stages, views e seus papéis); **Remover** mostra antes quem o usa.
+- **Uma view com um arquivo próprio** ([`file`](../schema/Views.md#file)) é alterada como as outras: o gateway a grava
+  onde ela está. Seu texto é lido e gravado com `GET` / `PUT …/view-file?file=`.
 - O que a gateway grava mantém **os comentários, a ordem e o estilo** do arquivo: só é novo o que mudou.
 - Um esquema inválido não é gravado: a validação verifica o YAML, a forma, um nome repetido em uma lista, os tipos (um
   que o λORM não conhece é um aviso) e o λORM completando o esquema, sem conectar e sem executar nada dele.
@@ -124,12 +126,30 @@ Duas pessoas, ou uma pessoa e um agente, não se sobrescrevem:
 As variáveis que um esquema nomeia (`connection: ${SHOP_CNX}`) são definidas no `.env` do seu workspace pela UI (ou
 pela API), que mostra quais o esquema nomeia, quais o `.env` define e as sources que as usam. **Um valor nunca é
 mostrado** depois de definido. Alterá-las recarrega o esquema. Uma variável também pode vir da configuração da gateway
-(`orm.schemas[].env`) ou do seu ambiente.
+(`orm.schemas[].env`) ou do seu ambiente, que prevalece sobre o `.env`.
+
+## Um source a partir de um banco de dados {#schema-wizard}
+
+O [assistente de um source novo](../ide/SourceWizard.md) da IDE trabalha com estas rotas. Cada uma responde o que faria, e
+não grava nada: o esquema é gravado depois, como qualquer outra alteração.
+
+| Método | Rota | | Permissão |
+| --- | --- | --- | --- |
+| `GET` | `/admin/known-schemas` | os [produtos conhecidos](../schema/KnownSchemas.md), cada versão de um à parte (`name`, `version`, `category`, `description`, `license`…) | uma sessão de `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | um: seus bancos de dados, cada um com suas entidades; sem `version`, a mais nova | uma sessão de `management` |
+| `POST` | `/admin/schema-wizard/structure` | as tabelas de um source, com suas colunas: da sua conexão, ou de `known: { name, version?, dialect? }`, ou de `openapi: { url }` ou `{ text }` | `infrastructure.write` (um esquema novo, `schema.admin`) |
+| `POST` | `/admin/schema-wizard/preview` | o `lambdaORM.yaml` com as tabelas e colunas escolhidas, seu diff e seus avisos | `config.write`, e `infrastructure.write` com uma conexão nova (um esquema novo, `schema.admin`) |
+| `POST` | `/admin/schema-wizard/project` | as consultas de um produto conhecido, cada uma planejada sobre o que foi escolhido, com o motivo quando uma não pode ser | como `preview` |
+
+`structure` e `preview` recebem o `schema` para onde vão e o `source` (`{ name, dialect?, connection? }`, com as
+`variables` que ele usa), ou `known` ou `openapi`; `preview` também `stage`, `entities`, `columns`, `names`, `tablePrefix`
+(retirado dos nomes das entidades) e `entityPrefix` (colocado antes deles).
 
 ## Os comandos {#the-commands}
 
 Os comandos da [CLI](../clients/cli/index.md) rodam no worker do esquema, com suas conexões, como **jobs** (um de cada vez por
-esquema), pelo painel **Comandos** da UI:
+esquema), pelas **Ações** de um [esquema, um stage](../ide/Administration.md#the-schema-tab) ou um
+[source](../ide/Sources.md#actions) na IDE:
 
 | Comando | Antes de executá-lo, a UI mostra | Permissão |
 | --- | --- | --- |
@@ -146,7 +166,7 @@ esquema), pelo painel **Comandos** da UI:
 | `migrations` (4.1.0) | — (o [histórico das migrations](../schema/SchemaSynchronization-Migrations.md) do stage) | `read` |
 | `migrate` (4.1.0) | o desfazer de cada migration posterior à `version`, e o que dele pode perder dados | `ddl` |
 | `seed` (4.1.0) | os arquivos do [seed](../schema/SchemaSynchronization-Seed.md) do stage | `stage.import` |
-| `test` (7.0.0) | — (os testes das funções e dos scripts dos [projetos](#projects); `{ functions? }`) | `config.write` |
+| `test` | — (os testes das funções e dos scripts dos [projetos](#projects); `{ functions? }`; com `queries: true`, também que cada consulta dos projetos possa ser planejada no stage, e responde `{ functions, queries }`) | `config.write` |
 
 Um comando que altera os bancos ou o esquema executa **exatamente a prévia que foi mostrada**, uma vez, dentro de 10
 minutos, e só enquanto o `lambdaORM.yaml` for o mesmo com que ela foi feita (caso contrário, `409
@@ -266,13 +286,11 @@ curl "http://data-gateway:9090/admin/workspaces/~/history?target=domain/entities
 
 ## Desde a 4.1.0 {#since-4-1-0}
 
-!!! note "Nota"
-    Ainda não disponível: o roteamento de um stage responde `501`.
-
 Desde o data-gateway 4.1.0: os comandos `migrations`, `migrate` e `seed`, e as alterações que podem perder dados em `push`
-(acima); o [histórico de um esquema](#history); o **roteamento de um stage** (para onde vai cada entidade,
-`…/stages/{stage}/routing`), e o `build` por linguagem (`src/<language>/domain/`), com apenas o modelo ou apenas os
-repositórios, e um código gerado baixado como zip ou removido.
+(acima); o [histórico de um esquema](#history); o **roteamento de um stage** (`…/stages/{stage}/routing`: cada source
+com sua condição e as entidades que leva, e as que nenhum source leva), e o `build` por linguagem
+(`src/<language>/domain/`), com apenas o modelo ou apenas os repositórios, e um código gerado baixado como zip ou
+removido.
 
 ## Desde a 4.2.0 {#since-4-2-0}
 

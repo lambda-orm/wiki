@@ -54,7 +54,7 @@ the rule from a status to a code.
 | `UNAVAILABLE` | `unavailable` | 503: the schema is not ready (it is loading, or it failed) |
 | `INTERNAL` | `internal` | any other status (500) |
 | `TRUNCATED` | `truncated` | MCP: the list was cut at `mcp.maxRows` (see [`truncated_rows`](Connection.md#options)) |
-| `UNSUPPORTED` | `unsupported` | the operation is not on that transport (a stream on MCP, `on` and `subscribe` outside WebSocket, `general.schemas()` and `files` on MCP, `do` of an admin client over MCP), or a route of management the gateway doesn't have yet (501); any 501, of what the gateway doesn't have yet |
+| `UNSUPPORTED` | `unsupported` | the operation is not on that transport (a stream on MCP, `on` and `subscribe` outside WebSocket, `general.schemas()` and `files` on MCP, `do` of an admin client over MCP), or a route of management the gateway doesn't have yet (501) |
 | `TRANSPORT` | `transport` | the connection failed: refused, closed, a handshake rejected, a stream cut before its end |
 
 `UNIQUE` and `FOREIGN_KEY` come from the `category` the gateway gives; without it, from the codes of the databases.

@@ -1,6 +1,8 @@
-# Descargar
+# Descargar {#download}
 
-La versión actual es la **1.15.0**; el cuadro de abajo lee las versiones publicadas en GitHub.
+<span id="descargar"></span>La versión actual es la **1.38.0**; el cuadro de abajo lee las versiones publicadas en GitHub. Una versión puede salir
+primero sin los archivos de algún sistema (la 1.38.0 tiene los de Linux y Windows, todavía no los de macOS): **Todas las
+versiones** tiene la última que los trae.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
   data-labels='{"loading": "Leyendo las versiones…", "latest": "Última versión: {version} · {date}", "downloadFor": "Descargar para {os}", "linux": "Linux", "windows": "Windows", "macos": "macOS", "appleSilicon": "Apple Silicon", "intel": "Intel", "bothArchs": "x64 y arm64", "allVersions": "Todas las versiones", "testVersions": "Versiones de prueba", "version": "Versión", "date": "Fecha", "notes": "Qué hay de nuevo", "noReleases": "Todavía no hay ninguna versión publicada.", "openReleases": "Las versiones en GitHub", "error": "No se pudieron leer las versiones de GitHub.", "rateLimit": "GitHub limita los pedidos sin cuenta: prueba de nuevo después de las {time}, o abre las versiones en GitHub."}'>

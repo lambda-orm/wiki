@@ -87,7 +87,7 @@ en el hilo que lee el socket: no deben bloquear (pasa el trabajo a un `Channel` 
 ## Todavía no disponible {#not-yet}
 
 El cliente tiene estas operaciones, pero el gateway todavía no las sirve: responde 501, y el cliente lanza una
-`GatewayException` (con `ErrorCode.Internal` y `Status` 501). Son las consultas encoladas (`ExecuteQueuedAsync`,
+`GatewayException` (con `ErrorCode.Unsupported` y `Status` 501). Son las consultas encoladas (`ExecuteQueuedAsync`,
 abajo) y las [aprobaciones](Queries.md#approvals).
 
 ### Consultas encoladas {#queued}

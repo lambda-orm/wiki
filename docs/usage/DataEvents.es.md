@@ -2,16 +2,17 @@
 
 Cada escritura que pasa por λORM se puede anunciar como un **cambio de los datos**: qué entidad cambió, cómo, y las
 claves de las filas. Sirve para invalidar una caché, avisar a otros servicios o alimentar un índice de búsqueda. Hay tres
-formas, y no todas están disponibles todavía:
+formas; la entrega del outbox es la que todavía no está disponible:
 
 | Forma | En la Data Gateway 9.x |
 | --- | --- |
 | [Listeners](#listeners) del schema | sí |
 | [Outbox](#outbox): los eventos escritos en `LambdaOrmOutbox` | sí, se escriben |
 | La entrega del outbox (webhook, Kafka) | todavía no disponible: la sección `outbox` de la configuración se ignora con un aviso |
-| [Suscripciones](#subscriptions) (WebSocket, SSE) | todavía no disponibles: se rechazan con `501` |
+| [Suscripciones](#subscriptions) (WebSocket, SSE) | sí |
 
-[Cambios de datos](../data-gateway/Changes.md) describe cómo están pensadas las suscripciones y la entrega del outbox ([Todavía no disponible](../data-gateway/Comparison.md#not-yet)).
+[Cambios de datos](../data-gateway/Changes.md) explica las suscripciones, y cómo está pensada la entrega del outbox
+([Todavía no disponible](../data-gateway/Comparison.md#not-yet)).
 
 ## Listeners {#listeners}
 
@@ -88,5 +89,5 @@ const { unsubscribe } = await gateway.subscribe({ entity: 'Orders' }, event => c
 dgw subscribe --entity Orders
 ```
 
-Las suscripciones **todavía no están disponibles**: la gateway las responde con `501` (no implementado). Mientras tanto,
-use un listener o el outbox, o vuelva a leer lo que cambió.
+Avisan de las escrituras hechas a través de la misma gateway: con varias réplicas, cada una avisa de las suyas. Ver
+[Suscripciones](../data-gateway/Changes.md#subscriptions).

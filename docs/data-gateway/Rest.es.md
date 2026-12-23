@@ -135,6 +135,17 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
   -d '{"query": "Customers.map(p => ({ id: p.id, region: p.region }))", "options": {"includeNull": true}}'
 ```
 
+Otras dicen cómo se ejecuta:
+
+| `options` | Qué hace |
+| --- | --- |
+| `maxRows` | una lectura da como máximo estas filas; una más es un error |
+| `includeCacheSize` | cuántos hijos de includes de uno guarda una lectura, para no volver a leerlos (200 000; `0`, ninguno) |
+| `maxConnections`, `maxConnectionsPerSource` | cuántas conexiones toma la consulta a la vez, en total y de cada source; con más, sus includes se leen en paralelo. Sin ellas, las que los pools tienen libres |
+| `transactional` | `true` en una transacción, `false` sin ella (cada sentencia hace su propio commit). Sin ella, λORM decide: una escritura de un agregado y un script, sí; una lectura, no |
+| `chunkSize`, `tryAllCan` | las filas de cada lote de una operación bulk; seguir cuando falla una sentencia |
+| `timeout`, `maxIterations`, `rollback` | de un [script](#script): cuándo se detiene (ms), sus vueltas de bucle en total, y si lo que hizo se deshace cuando da su valor |
+
 Llegan a λORM como las envía el cliente, y el [caché](Configuration.md#cache) las distingue. Las demás opciones
 también, salvo las que decide el gateway: `view` y `stage` entre las del rol, `context` (solo las
 [claves que declara el esquema](Security.md#context)), `maxRows` hasta el del rol, `actor`.
@@ -606,9 +617,13 @@ En el [transporte `management`](Transports.md#management) ([Administración](Adm
 | Método | Ruta | | Permiso |
 | --- | --- | --- | --- |
 | `GET` | `/admin` | `{ enabled, can }`: lo que puede hacer este usuario | — |
-| `GET` / `POST` | `/admin/workspaces` | los workspaces / uno nuevo (`{ path, template?, copyOf?, name?, description? }`) | un `.read` de una sección / `schema.admin` |
+| `GET` / `POST` | `/admin/workspaces` | los workspaces / uno nuevo (`{ path, template?, copyOf?, name?, description?, text?, variables? }`: `text` su `lambdaORM.yaml`, `variables` su `.env`) | un `.read` de una sección / `schema.admin` |
 | `DELETE` | `/admin/workspaces/{route}?confirm={route}` | a `.trash` | `schema.admin` |
-| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | el `lambdaORM.yaml`; reemplazado; un elemento cambiado (`{ op, at, value?, to?, expected? }`) | un `.read` de una sección (el archivo entero, `config.read`) / `config.write`; un elemento, el `.write` de su sección |
+| `GET` / `PUT` / `PATCH` | `/admin/workspaces/{route}/schema` | el `lambdaORM.yaml`; reemplazado; un elemento cambiado (`{ op, at, value?, to?, expected? }`), o varios a la vez (`{ patches: [ … ] }`: todos, o ninguno). `?complete=true` da completas las views con archivo propio | un `.read` de una sección (el archivo entero, `config.read`) / `config.write`; un elemento, el `.write` de su sección |
+| `GET` / `PUT` | `/admin/workspaces/{route}/view-file?file=` | el archivo de una [view](../schema/Views.md#file) / reemplazado | `infrastructure.read` / `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/stages/{stage}/routing` | cada source de un stage, con su condición y las entidades que toma | `infrastructure.read` |
+| `GET` | `/admin/known-schemas[/{name}]` | los [productos conocidos](Admin.md#schema-wizard) | cualquiera |
+| `POST` | `/admin/schema-wizard/structure`, `…/preview`, `…/project` | las tablas de un source, y el esquema con las elegidas ([un source desde una base de datos](Admin.md#schema-wizard)); no se escribe nada | `infrastructure.write`, `config.write` |
 | `POST` | `/admin/workspaces/{route}/references` | quién usa un elemento | el `.read` de su sección |
 | `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |
 | `GET` / `PUT` | `/admin/workspaces/{route}/variables` | las variables de las conexiones (nunca su valor) / definidas o quitadas (`{ set?, remove? }`) | `infrastructure.read` / `infrastructure.write` |
@@ -623,9 +638,8 @@ En el [transporte `management`](Transports.md#management) ([Administración](Adm
 | `POST` / `GET` | `/admin/workspaces/{route}/build`, `…/build.zip` | el código del dominio en `src/` / como zip | `sourceCode.write` |
 
 El [historial de un esquema](Admin.md#history): `GET /admin/workspaces/{route}/history` (`since`, `target`, `kind`,
-`limit`, `cursor`; `config.read`). Todavía no disponible: `GET /admin/workspaces/{route}/stages/{stage}/routing` (el
-source de cada entidad de un stage), `GET …/files.zip?dir=` (una carpeta de `data/` o `src/` como zip) y
-`DELETE …/files?dir=src/…` (quita un código generado).
+`limit`, `cursor`; `config.read`). Todavía no disponible: `GET …/files.zip?dir=` (una carpeta de `data/` o `src/` como
+zip) y `DELETE …/files?dir=src/…` (quita un código generado).
 
 Los [usuarios y roles](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`, `…/keys`,
 `…/revert`, `/admin/changes`, `/admin/access`, `/admin/scopes` (`roles`) y `/admin/state` (`roles` o `persist`); y de

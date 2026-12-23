@@ -16,8 +16,10 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 - **A IDE web**, a imagem [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   implantada junto aos gateways e usada pelo navegador ([Em um contêiner](#in-a-container)).
 
-A versão atual é a **1.15.0** ([Download](Download.md), [o que há de novo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona com o Data Gateway em
-Rust (imagem `flaviorita/data-gateway`); **Testar** de um source precisa de data-gateway ≥ 9.7.
+A versão atual é a **1.38.0** ([Download](Download.md), [o que há de
+novo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona com o Data Gateway
+(imagem `flaviorita/data-gateway`); o [assistente de um source novo](SourceWizard.md) e o diagrama de um stage
+precisam de data-gateway ≥ 9.38.0.
 
 ![O assistente de consultas](images/ide-wizard.png)
 
@@ -27,16 +29,17 @@ Rust (imagem `flaviorita/data-gateway`); **Testar** de um source precisa de data
 | --- | --- |
 | [Baixar](Download.md) | o aplicativo de desktop para cada sistema, e como instalá-lo |
 | [Primeiros passos](GettingStarted.md) | da primeira conexão a uma consulta, uma consulta do assistente e um diagrama, no Northwind |
-| [Conexões](Connections.md) | uma conexão a um gateway, sua credencial, sua sessão, seus papéis, seu REST, WebSocket e MCP |
+| [Conexões](Connections.md) | uma conexão a um gateway, sua credencial, e sua administração: usuários, papéis, sessões, onde o estado é guardado, as ferramentas do seu MCP e seus endpoints |
 | [Explorador](Explorer.md) | a árvore das conexões e seus esquemas, seu filtro, as abas |
 | [Entidades](Entities.md) | a vista de uma entidade: propriedades, relações, chaves, restrições, suas linhas, seu diagrama e seu histórico |
-| [Sources](Sources.md) | a vista de um source: a sua conexão (um formulário por dialeto, uma variável ou JSON) e **Testar**, os stages que lhe enviam entidades, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
+| [Sources](Sources.md) | a vista de um source: a sua conexão (um formulário por dialeto, uma variável ou JSON) e **Testar**, suas tabelas, o diagrama do seu banco comparado com o modelo, push, pull e drop só sobre ele |
+| [Novo source](SourceWizard.md) | o assistente que adiciona um source: de um produto conhecido, de qualquer outro banco de dados ou de uma API REST, escolhendo suas entidades e propriedades |
 | [Consultas](Queries.md) | o editor de consultas, suas sugestões, dados e opções, suas ações, o resultado e quantas linhas mostra, seu plan, seu trace, resultados grandes, gravar em arquivo(s), o histórico |
 | [Assistente de consultas](QueryWizard.md) | uma consulta escrita a partir de um diagrama, tabela por tabela: campos e rótulos, colunas, filtro e ordem de cada tabela, a página |
 | [Diagramas](Diagrams.md) | os diagramas do domínio: salvos, editados, desfeitos, filtrados, os campos e relações de cada caixa, as descrições, exportados |
 | [Aplicação](Application.md) | os projetos da application: as suas consultas, scripts, listeners, tarefas e funções, os seus formulários, testes e nomes, a ajuda dos editores |
-| [Workbench](Projects.md) | projetos, pastas, consultas e diagramas salvos; onde ficam guardados, exportação e importação |
-| [Administração](Administration.md) | os esquemas editados a partir da IDE: YAML e formulários, variáveis, comandos, stages, código, histórico, novos esquemas |
+| [Workbench](Projects.md) | projetos, pastas, consultas, scripts, diagramas e painéis salvos; onde ficam guardados, exportação e importação |
+| [Administração](Administration.md) | os esquemas editados a partir da IDE: suas abas, YAML e formulários, stages e seus comandos, mappings, views e papéis, variáveis, código, histórico, novos esquemas |
 | [Implantação](Deploying.md) | a IDE web em um contêiner, seus destinos, onde ela roda e como alcança um gateway |
 | [Na sua própria aplicação](Embedding.md) | os componentes de `@lambdaorm/ui` em uma aplicação React |
 
@@ -44,10 +47,37 @@ Rust (imagem `flaviorita/data-gateway`); **Testar** de um source precisa de data
 
 | Parte | Onde | O que tem |
 | --- | --- | --- |
-| **O menu λORM Data Gateway ▾** | em cima à esquerda, sobre o explorador | **Preferências**, **Wiki** (esta documentação, no idioma da IDE), **Atualizar** e **Sobre** |
-| **Conexões** | ao lado do menu | quantas conexões existem, ⟳ (ler tudo de novo) e **+** (**Nova conexão**) |
-| **O explorador** | à esquerda | as conexões e, para cada uma, seus esquemas: application, domain, infrastructure e workbench ([Explorador](Explorer.md)) |
+| [**A barra**](#the-bar) | em cima, sobre tudo | o menu do aplicativo, o que cria, o que se faz com a aba ativa, a busca e a ajuda |
+| **O explorador** | à esquerda | as conexões e, para cada uma, sua administração e seus esquemas: application, domain, infrastructure e workbench ([Explorador](Explorer.md)) |
 | **As abas** | à direita | consultas, entidades, diagramas, esquemas, conexões e preferências, lado a lado; várias conexões ao mesmo tempo |
+
+**Informação é a primeira aba de tudo** o que se abre: o nome, a descrição e o que vale a pena saber de um esquema, uma
+entidade, um source, uma consulta, um diagrama… As abas depois dela são o que ele é (sua **Consulta**, seu **Diagrama**,
+suas **Propriedades**), e **Ações**, onde há alguma, é o que se pode executar sobre ele.
+
+### A barra {#the-bar}
+
+Uma só barra para toda a janela. Seus botões estão sempre no mesmo lugar, e agem sobre a **aba ativa**; os que não se
+aplicam a ela ficam desativados. Quando não cabem, a barra ocupa uma segunda linha.
+
+![O + da barra](images/ide-create-menu.png)
+
+| Da esquerda para a direita | O que faz |
+| --- | --- |
+| **λORM Data Gateway ▾** | o menu do aplicativo: **Preferências**, **Wiki** (esta documentação, no idioma da IDE), **Atualizar** e **Sobre** |
+| ◫ | mostra ou oculta o explorador |
+| **+** | cria: uma conexão, um esquema e, no esquema da aba ativa, qualquer coisa da sua administração, application, domain, infrastructure e workbench. Só aparece o que a credencial pode escrever |
+| editar, salvar (Ctrl+S), salvar como…, salvar tudo, cancelar, renomear, excluir | do que a aba mostra: uma consulta, um diagrama, um elemento do esquema, um usuário… |
+| desfazer, refazer | do que se está editando |
+| copiar, formatar, assistente | com uma consulta |
+| as ferramentas de um diagrama | selecionar, mover, zoom, filtrar… ([Diagramas](Diagrams.md#in-a-diagram)) |
+| **Visualização** (o olho) | como se vê o que a aba mostra: uma lista como grade ou como cartões, o detalhe e a organização de um diagrama, a forma de um resultado |
+| **Importar**, **Exportar** | o que a aba pode receber ou como pode ser salva: o YAML de um elemento, um texto, um diagrama como imagem, um resultado, as linhas de uma entidade, o workbench dos esquemas |
+| **a caixa de busca** | procura no que a aba mostra: as entidades de um diagrama, as linhas de uma lista, ou o texto de uma consulta, um script ou um YAML (Enter e Shift+Enter percorrem as ocorrências) |
+| **Ajuda** (?) | as páginas desta wiki sobre o que a aba mostra: como se faz na IDE, e o que é no λORM |
+
+**Salvar tudo** salva as abas com alterações, uma de cada vez. A que falha mantém suas alterações e é nomeada; a que ainda
+não tem nome o pede no final.
 
 ![O menu do aplicativo](images/ide-app-menu.png)
 

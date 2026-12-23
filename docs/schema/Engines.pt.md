@@ -9,7 +9,9 @@ mesmo modelo produz os mesmos resultados em todos os mecanismos, exceto pelas di
 
 Os drivers estão dentro do gateway (a imagem `flaviorita/data-gateway`): uma aplicação não instala nada além de um [cliente](../clients/index.md). As fontes Oracle precisam do Instant Client da Oracle, que a imagem tem. O MongoDB Atlas também oferece o `$vectorSearch`.
 
-Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API REST como fonte](HttpSource.md). E uma API gRPC, com o dialeto `Grpc`: veja [Uma API gRPC como fonte](GrpcSource.md).
+Uma API REST também pode ser uma fonte, com o dialeto `Http`: veja [Uma API REST como fonte](HttpSource.md). E uma API
+gRPC, com o dialeto `Grpc`: veja [Uma API gRPC como fonte](GrpcSource.md). E um servidor MCP, com o dialeto `Mcp`:
+veja [Um servidor MCP como fonte](McpSource.md).
 
 ## Dialetos {#dialects}
 
@@ -28,7 +30,7 @@ O valor de `dialect` de uma [fonte](SchemaDefinition.md), por tipo:
 | Documentos, por HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Chave-valor | Redis, Valkey, Etcd |
 | Busca de texto | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc |
+| APIs | Http (REST), Grpc, Mcp (as ferramentas de um servidor MCP) |
 
 ## Resumo {#summary}
 
@@ -141,4 +143,5 @@ que o banco de dados aceita. Veja [Desempenho](../Performance.md).
 - Em todos os mecanismos SQL, uma transação usa uma conexão por fonte e faz commit ou rollback fonte por fonte (não há commit em duas fases).
 - O SQLite tem transações reais (`BEGIN`, `COMMIT`, `ROLLBACK`). Todas as suas conexões compartilham o mesmo banco de dados: o arquivo de `file` na `connection` (cada escrita fora de uma transação e cada commit são gravados nele), ou um em memória sem ele.
 - As transações do MongoDB exigem um replica set.
-- Uma fonte Http ou Grpc não tem rollback: dentro de uma transação, suas gravações esperam o commit, que ela faz antes dos bancos de dados (veja [Uma API REST como fonte](HttpSource.md)).
+- Uma fonte Http, Grpc ou Mcp não tem rollback: dentro de uma transação, suas gravações esperam o commit, que ela faz
+  antes dos bancos de dados (veja [Uma API REST como fonte](HttpSource.md)).

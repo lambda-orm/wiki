@@ -114,7 +114,6 @@ is created. Each user is a node of its own:
 
 ![The users](images/ide-users.png)
 
-
 - **Its roles in each schema**: by schema, its roles of λORM (`view.role`), or *no role: nothing in this schema*.
   Editing, each schema has a check for each of its roles of λORM, and for the wildcards: `*` (every view and every role
   of the schema, `default.owner` too) and `<view>.*` (every role of that view). With several, it works with the first

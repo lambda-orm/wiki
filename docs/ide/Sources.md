@@ -72,7 +72,7 @@ the table has, or by hand; what is chosen is on the right.
 ![The diagram of a source](images/ide-source-diagram.png)
 
 A double click on a box opens its entity. A source of dialect `Http`, `Grpc` or `Mcp` is an API, without tables: its diagram
-shows its entities, and **Compare**, **push**, **pull**, **drop** and **incorporate** are not there.
+shows its entities, and **Compare**, **push**, **pull**, **drop** and **incorporate** (its tab **Actions**) are not there.
 
 ### Compare {#compare}
 

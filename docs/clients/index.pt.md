@@ -1,4 +1,6 @@
-# Clientes
+# Clientes {#clients}
+
+<span id="clientes"></span>
 
 Um Data Gateway é HTTP, WebSocket e MCP comuns: qualquer linguagem pode chamá-lo. As formas de consumi-lo:
 
