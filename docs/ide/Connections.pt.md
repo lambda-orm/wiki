@@ -28,7 +28,7 @@ PKCE cujas redirect URIs aceitem a IDE (`…/oidc-callback.html` da IDE, e `http
 servidor da IDE o alcança, então sua origem vai em `DATA_GATEWAY_IDE_TARGETS` ([Implantação](Deploying.md)).
 
 **Mostrar** mostra a chave digitada. **Testar** abre uma sessão e a fecha em seguida: `Conectado como admin ·
-data-gateway 9.38.1`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
+data-gateway 9.38.2`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
 
 ![Nova conexão](images/ide-new-connection.png)
 
@@ -82,8 +82,8 @@ northwind  http://data-gateway:9090
 │  │     └─ Permissões         as ações que existem, quem as tem e as ferramentas que mostram
 │  ├─ Atividade
 │  │  ├─ Sessões               quem está conectado
-│  │  └─ Escritas que aguardam
-│  ├─ Observabilidade          (observability)   Métricas · Logs · Traces
+│  │  └─ Escritas que aguardam (se o gateway o tiver)
+│  ├─ Observabilidade          (observability)   Métricas · Logs · Traces (se o gateway o tiver)
 │  ├─ Persistência             (roles ou persist)
 │  │  ├─ Config                seu lambdaORM.yaml
 │  │  └─ Conexão               (persist)
@@ -169,18 +169,18 @@ o SQLite do volume*, *a administração*), a cada quanto as réplicas o releem, 
 
 ### As ferramentas do seu MCP {#mcp}
 
-**AI › MCP** mostra o que um [agente de IA](../ai/index.md) recebe do gateway, em três páginas. Uma lista em cima escolhe
+**IA › MCP** mostra o que um [agente de IA](../ai/index.md) recebe do gateway, em três páginas. Uma lista em cima escolhe
 o MCP: o da administração ou o de um esquema. Cada página é uma lista, como grade ou como cartões (**Visualização**), que
 a caixa de busca filtra.
 
 ![As ferramentas de um MCP](images/ide-mcp-tools.png)
 
-- **Tools:** cada uma diz se lê, altera ou pode destruir. Aberta, tem sua **Definition** (seus schemas de entrada e de
-  saída), seu **Request** (os argumentos, em YAML ou JSON, com seus **Examples** para começar) e seu **Response**.
-  **Execute** a executa, com a sua credencial, assim que a requisição é o que a ferramenta espera.
+- **Tools:** cada uma diz se lê, altera ou pode destruir. Aberta, tem sua **Definição** (seus schemas de entrada e de
+  saída), seu **Request** (os argumentos, em YAML ou JSON, com seus **exemplos** para começar) e seu **Response**.
+  **Executar** a executa, com a sua credencial, assim que a requisição é o que a ferramenta espera.
 - **Resources:** o que um agente pode ler: o domínio, cada entidade, os guias e as páginas da documentação. Aberto, seu
   conteúdo; um com parâmetros os pede antes.
-- **Prompts:** os do MCP de um esquema (`start`, `ask`, `from-sql`…). Com seus argumentos preenchidos, **Get** mostra as
+- **Prompts:** os do MCP de um esquema (`start`, `ask`, `from-sql`…). Com seus argumentos preenchidos, **Obter** mostra as
   mensagens como o agente as recebe.
 
 ![Uma ferramenta, executada](images/ide-mcp-tool.png)
@@ -193,20 +193,23 @@ transportes**; um que não está exposto o diz.
 
 ![O endpoint de HTTP](images/ide-endpoint-http.png)
 
-- **Connection:** sua URL, como se autentica, os esquemas que esta credencial pode usar, e um exemplo para copiar. Para
+![A definição do WebSocket](images/ide-endpoint-websocket.png)
+
+- **Conexão:** sua URL, como se autentica, os esquemas que esta credencial pode usar, e um exemplo para copiar. Para
   MCP, a configuração de um cliente.
-- **Definition:** o documento OpenAPI de **HTTP**, cada método com **Try it out**; o documento AsyncAPI de **HTTP SSE** e
-  de **WebSocket**.
-- **Try it** (▶ da barra), em **WebSocket** e **MCP HTTP**: um **Esquema** e **Conectar**, depois a requisição (JSON-RPC)
+- **Definição:** o documento OpenAPI de **HTTP** e de **HTTP SSE**, cada método com **Try it out**; o documento AsyncAPI de
+  **WebSocket**: seus servidores, suas operações e as mensagens delas.
+- **Testar** (▶ da barra), em **WebSocket** e **MCP HTTP**: um **Esquema** e **Conectar**, depois a requisição (JSON-RPC)
   com **Enviar** (Ctrl+Enter) e as mensagens enviadas e recebidas (as últimas 200); em MCP, uma das suas ferramentas, seus
   argumentos e **Chamar**.
 
 ### Observabilidade {#observability}
 
 !!! note "Ainda não disponível"
-    O gateway ainda não deixa ler nem mudar a observabilidade pela administração: estas páginas o dizem
-    (`not implemented`). As métricas, os logs e os traces em si funcionam: são configurados no gateway, com as variáveis
-    `OTEL_*` ou a sua seção `observability` ([Operações](../data-gateway/Operations.md#opentelemetry)).
+    O gateway ainda não deixa ler nem mudar a observabilidade pela administração, por isso as suas páginas não estão na
+    árvore (IDE ≥ 1.38.1; uma anterior as mostra e elas dizem `not implemented`). As métricas, os logs e os traces em si
+    funcionam: são configurados no gateway, com as variáveis `OTEL_*` ou a sua seção `observability`
+    ([Operações](../data-gateway/Operations.md#opentelemetry)).
 
 Com `observability`, três páginas são pensadas para mostrar e mudar o que o gateway envia e para onde: **Métricas**,
 **Logs** e **Traces**.
@@ -214,7 +217,7 @@ Com `observability`, três páginas são pensadas para mostrar e mudar o que o g
 ### Escritas que aguardam {#approvals}
 
 !!! note "Ainda não disponível"
-    O gateway ainda não tem aprovações: a página o diz.
+    O gateway ainda não tem aprovações, por isso esta página não está na árvore (IDE ≥ 1.38.1).
 
 Com `approve`, esta página é pensada para listar as [escritas de agentes que aguardam uma
 pessoa](../data-gateway/Security.md#approvals), para **Aprovar** ou **Recusar** cada uma.

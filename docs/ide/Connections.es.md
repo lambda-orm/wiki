@@ -29,7 +29,7 @@ sesión del proveedor. El proveedor necesita un cliente público con PKCE cuyas 
 que su origen va en `DATA_GATEWAY_IDE_TARGETS` ([Despliegue](Deploying.md)).
 
 **Mostrar** muestra la clave que se escribió. **Probar** abre una sesión y la cierra enseguida: `Conectado como admin ·
-data-gateway 9.38.1`, o por qué no pudo. **Conectar** agrega la conexión y abre su página.
+data-gateway 9.38.2`, o por qué no pudo. **Conectar** agrega la conexión y abre su página.
 
 ![Nueva conexión](images/ide-new-connection.png)
 
@@ -83,8 +83,8 @@ northwind  http://data-gateway:9090
 │  │     └─ Permisos           las acciones que hay, quién las tiene y las tools que muestran
 │  ├─ Actividad
 │  │  ├─ Sesiones              quién está conectado
-│  │  └─ Escrituras que esperan
-│  ├─ Observabilidad           (observability)   Métricas · Logs · Trazas
+│  │  └─ Escrituras que esperan (si el gateway lo tiene)
+│  ├─ Observabilidad           (observability)   Métricas · Logs · Trazas (si el gateway lo tiene)
 │  ├─ Persistencia             (roles o persist)
 │  │  ├─ Config                su lambdaORM.yaml
 │  │  └─ Conexión              (persist)
@@ -196,10 +196,12 @@ transportes**; uno que no está expuesto lo dice.
 
 ![El endpoint de HTTP](images/ide-endpoint-http.png)
 
+![La definición del WebSocket](images/ide-endpoint-websocket.png)
+
 - **Conexión:** su URL, cómo se autentica, los esquemas que puede usar esta credencial, y un ejemplo para copiar. En MCP,
   la configuración de un cliente.
-- **Definición:** el documento OpenAPI de **HTTP**, cada método con **Try it out**; el documento AsyncAPI de **HTTP SSE** y
-  de **WebSocket**.
+- **Definición:** el documento OpenAPI de **HTTP** y de **HTTP SSE**, cada método con **Try it out**; el documento AsyncAPI de
+  **WebSocket**: sus servidores, sus operaciones y los mensajes de cada una.
 - **Probar** (▶ de la barra), en **WebSocket** y **MCP HTTP**: un **Esquema** y **Conectar**, luego el pedido (JSON-RPC)
   con **Enviar** (Ctrl+Enter) y los mensajes enviados y recibidos (los últimos 200); en MCP, una de sus tools, sus
   argumentos y **Llamar**.
@@ -207,9 +209,10 @@ transportes**; uno que no está expuesto lo dice.
 ### Observabilidad {#observability}
 
 !!! note "Todavía no disponible"
-    El gateway todavía no deja leer ni cambiar la observabilidad desde la administración: estas páginas lo dicen
-    (`not implemented`). Las métricas, los logs y las trazas en sí funcionan: se configuran en el gateway, con las
-    variables `OTEL_*` o su sección `observability` ([Operación](../data-gateway/Operations.md#opentelemetry)).
+    El gateway todavía no deja leer ni cambiar la observabilidad desde la administración, así que sus páginas no están
+    en el árbol (IDE ≥ 1.38.1; uno anterior las muestra y dicen `not implemented`). Las métricas, los logs y las trazas
+    en sí funcionan: se configuran en el gateway, con las variables `OTEL_*` o su sección `observability`
+    ([Operación](../data-gateway/Operations.md#opentelemetry)).
 
 Con `observability`, tres páginas están pensadas para mostrar y cambiar lo que envía el gateway y a dónde: **Métricas**,
 **Logs** y **Trazas**.
@@ -217,7 +220,7 @@ Con `observability`, tres páginas están pensadas para mostrar y cambiar lo que
 ### Escrituras que esperan {#approvals}
 
 !!! note "Todavía no disponible"
-    El gateway todavía no tiene aprobaciones: la página lo dice.
+    El gateway todavía no tiene aprobaciones, así que esta página no está en el árbol (IDE ≥ 1.38.1).
 
 Con `approve`, esta página está pensada para listar las [escrituras de agentes que esperan a una
 persona](../data-gateway/Security.md#approvals), para **Aprobar** o **Rechazar** cada una.

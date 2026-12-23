@@ -16,7 +16,7 @@ Ela vem de duas formas, o mesmo app e a mesma versão:
 - **A IDE web**, a imagem [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   implantada junto aos gateways e usada pelo navegador ([Em um contêiner](#in-a-container)).
 
-A versão atual é a **1.38.0** ([Download](Download.md), [o que há de
+A versão atual é a **1.38.1** ([Download](Download.md), [o que há de
 novo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona com o Data Gateway
 (imagem `flaviorita/data-gateway`); o [assistente de um source novo](SourceWizard.md) e o diagrama de um stage
 precisam de data-gateway ≥ 9.38.0.

@@ -63,8 +63,8 @@ stage.
 ```
 
 A partir daí a conexão aparece na IDE, *Administração › Atividade › Sessões* ([Sessões](Sessions.md)). Para testar as
-tools sem um agente: *Administração › AI › MCP › Tools* na IDE: um esquema, uma tool, seu **Request** e
-**Execute** ([IDE](../ide/Connections.md#mcp)).
+tools sem um agente: *Administração › IA › MCP › Tools* na IDE: um esquema, uma tool, seu **Request** e
+**Executar** ([IDE](../ide/Connections.md#mcp)).
 
 ## O que o agente recebe ao se conectar
 
