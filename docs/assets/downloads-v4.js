@@ -2,8 +2,8 @@
 // starts with a prefix (ide-v<version> of lambda-orm/data-gateway, the IDE; v<version> of lambda-orm/data-gateway-cli,
 // dgw), read by the browser (no file of them is in this wiki). Each element with the class ide-downloads is one list:
 // data-repo, data-tag-prefix, data-labels. The files are recognized by their name: the installers of the IDE
-// (AppImage, deb, exe, dmg) and the archives of a Go binary (<name>_<version>_<linux|darwin|windows>_<arch>.tar.gz/.zip). The OS of the visitor is detected to recommend its download; every
-// version is listed with its files for Linux, Windows and macOS. The texts come from the page (its language), in
+// (AppImage, deb, exe, dmg) and the archives of a Go binary (<name>_<version>_<linux|darwin|windows>_<arch>.tar.gz/.zip). The OS of the visitor is detected to recommend its download; the
+// last SHOWN versions are listed with their files for Linux, Windows and macOS, and the rest are in GitHub. The texts come from the page (its language), in
 // data-labels. Without JavaScript, or if GitHub doesn't answer, the page still links to the releases.
 (function () {
 	'use strict'
@@ -21,6 +21,7 @@
 	var latestUrl = 'https://github.com/' + repo + '/releases/latest'
 	var CACHE = 'ide-downloads-v3:' + repo + ':' + prefix
 	var TEN_MINUTES = 10 * 60 * 1000
+	var SHOWN = 3
 
 	var escape = function (text) {
 		return String(text).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] })
@@ -210,6 +211,18 @@
 			}).join('') + '</tbody></table></div>'
 	}
 
+	// the last versions and, when none of them has files for a system (macOS may come later), the last one that has them
+	var lastOf = function (releases) {
+		var shown = releases.slice(0, SHOWN)
+		platforms.forEach(function (p) {
+			var has = function (r) { return filesOf({ assets: r.assets })[p[0]].length > 0 }
+			if (shown.some(has)) return
+			var found = releases.filter(has)[0]
+			if (found) shown.push(found)
+		})
+		return releases.filter(function (r) { return shown.indexOf(r) >= 0 })
+	}
+
 	var render = function (releases, visitor) {
 		var stable = releases.filter(function (r) { return !r.prerelease })
 		var tests = releases.filter(function (r) { return r.prerelease })
@@ -231,8 +244,8 @@
 		html.push('</div>')
 		html.push(renderFiles(files))
 		if (latest.notes) html.push('<details class="ide-dl-latest-notes"><summary>' + escape(t('notes')) + '</summary><div class="ide-dl-notes">' + markdown(latest.notes) + '</div></details>')
-		if (stable.length) html.push('<h3>' + escape(t('allVersions')) + '</h3>' + renderVersions(stable))
-		if (tests.length) html.push('<details class="ide-dl-tests"><summary>' + escape(t('testVersions')) + '</summary>' + renderVersions(tests) + '</details>')
+		if (stable.length) html.push('<h3>' + escape(t('allVersions')) + '</h3>' + renderVersions(lastOf(stable)))
+		if (tests.length) html.push('<details class="ide-dl-tests"><summary>' + escape(t('testVersions')) + '</summary>' + renderVersions(lastOf(tests)) + '</details>')
 		html.push('<p><a href="' + escape(releasesUrl) + '" rel="noopener noreferrer">' + escape(t('openReleases')) + '</a></p>')
 		root.innerHTML = html.join('')
 	}
