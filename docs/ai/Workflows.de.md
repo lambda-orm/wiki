@@ -92,8 +92,8 @@ Die anderen Befehle genauso: `pull` / `introspect`, um die Struktur der Datenban
 *„Markiere die personenbezogenen Daten der Domäne und sorge dafür, dass der Analyst die Vektoren nicht sieht“* —
 `agent-security`
 
-- `model_agents_view`, wenn das Schema keine Sicht `agents` hat → `model_review` (`piiUnmarked`) → `model_patch` jeder
-  Eigenschaft (`pii: email`, `name`, `phone`, `id`…) → die zu verbergenden Eigenschaften, `exclude: true` in der Sicht
+- `model_agents_view`, wenn das Schema keine View `agents` hat → `model_review` (`piiUnmarked`) → `model_patch` jeder
+  Eigenschaft (`pii: email`, `name`, `phone`, `id`…) → die zu verbergenden Eigenschaften, `exclude: true` in der View
   `agents` ([Rollen](Roles.md#the-view-agents)).
 
 ## Gute Praxis

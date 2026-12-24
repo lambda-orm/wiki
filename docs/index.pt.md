@@ -41,7 +41,7 @@ esquemas e seus dialetos estão documentados neste wiki: [Consultas](queries/Que
 
 ### Segurança {#security}
 
-- **Uma visão do domínio para cada role.** Cada usuário tem, em cada esquema, um
+- **Uma view do domínio para cada role.** Cada usuário tem, em cada esquema, um
   [role](data-gateway/Security.md#roles) de uma [view](schema/Views.md): o serviço de pedidos lê e escreve `Orders`,
   o agente de suporte vê `Customers` com os dados pessoais mascarados, os relatórios leem e nunca escrevem. O que não
   está na sua view não existe para esse usuário: nem nas suas consultas, nem nos metadados, nem no que um agente de IA
@@ -280,7 +280,7 @@ administrar os esquemas.
 
 ## Uma consulta, três bancos de dados {#one-query-three-databases}
 
-Um stage que guarda o catálogo no MySQL, os clientes no PostgreSQL e os pedidos no MongoDB:
+Outro exemplo, com uma divisão diferente da do diagrama acima. Um stage que guarda o catálogo no MySQL, os clientes no PostgreSQL e os pedidos no MongoDB:
 
 ```yaml
 stages:

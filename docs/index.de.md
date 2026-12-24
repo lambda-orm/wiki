@@ -43,7 +43,7 @@ Schemas und seine Dialekte sind in diesem Wiki dokumentiert: [Abfragen](queries/
 
 ### Sicherheit {#security}
 
-- **Eine Sicht auf die Domäne für jede Rolle.** Jeder Benutzer hat in jedem Schema eine
+- **Eine View auf die Domäne für jede Rolle.** Jeder Benutzer hat in jedem Schema eine
   [Rolle](data-gateway/Security.md#roles) einer [View](schema/Views.md): Der Bestelldienst liest und schreibt
   `Orders`, der Support-Agent sieht `Customers` mit maskierten personenbezogenen Daten, die Berichte lesen und schreiben
   nie. Was nicht in seiner View ist, existiert für diesen Benutzer nicht: weder in seinen Abfragen noch in den
@@ -285,7 +285,7 @@ Schemas administrieren.
 
 ## Eine Abfrage, drei Datenbanken {#one-query-three-databases}
 
-Eine Stage, die den Katalog in MySQL, die Kunden in PostgreSQL und die Bestellungen in MongoDB hält:
+Ein weiteres Beispiel, mit einer anderen Aufteilung als im Diagramm oben. Eine Stage, die den Katalog in MySQL, die Kunden in PostgreSQL und die Bestellungen in MongoDB hält:
 
 ```yaml
 stages:

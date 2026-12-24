@@ -103,7 +103,7 @@ WebSocket- und MCP-APIs des [Data Gateway](../index.md) oder zu einem KI-Agenten
 Eigenschaften und Beziehungen (`p.customer.` listet die Eigenschaften von `Customers` auf), und der
 [Abfrage-Assistent](../ide/QueryWizard.md) erstellt ihn für Sie.
 
-Dieselbe Sprache wird im Schema selbst verwendet: Die Filter der [Sichten](../schema/Views.md), die Bedingungen der
+Dieselbe Sprache wird im Schema selbst verwendet: Die Filter der [Views](../schema/Views.md), die Bedingungen der
 Stages, Constraints und Standardwerte sind ebenfalls Lambda-Ausdrücke.
 
 ## Abfragetypen {#query-types}

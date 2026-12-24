@@ -99,7 +99,7 @@ do [Data Gateway](../index.md), ou um agente de IA. Na [IDE do Data Gateway](../
 de consultas a completa enquanto você digita, a partir do esquema: entidades, propriedades e relações (`p.customer.`
 lista as propriedades de `Customers`), e o [assistente de consultas](../ide/QueryWizard.md) a monta para você.
 
-A mesma linguagem é usada no próprio esquema: os filtros das [visões](../schema/Views.md), as condições dos stages, as
+A mesma linguagem é usada no próprio esquema: os filtros das [views](../schema/Views.md), as condições dos stages, as
 restrições e os valores padrão também são expressões lambda.
 
 ## Tipos de consulta {#query-types}

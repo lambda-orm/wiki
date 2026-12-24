@@ -6,7 +6,7 @@ Alle diese Ausdrücke werden in der Sprache der Expression-Engine [3xpr](https:/
 
 | Von λORM im Gateway ausgewertet | In die Quelle übersetzt (SQL, MongoDB-Aggregation) |
 | --- | --- |
-| `default`, `readValue`, `writeValue`, `constraints`, Bedingungen der Stages, Tasks und Listener | `readExp`, `readMappingExp`, der `filter` von Mappings und Sichten |
+| `default`, `readValue`, `writeValue`, `constraints`, Bedingungen der Stages, Tasks und Listener | `readExp`, `readMappingExp`, der `filter` von Mappings und Views |
 
 Ein Ausdruck, der im Gateway ausgeführt wird, kann jede Funktion von 3xpr und die unten aufgeführten verwenden. Ein in die Quelle übersetzter Ausdruck kann nur die Funktionen verwenden, die λORM für diese Engine übersetzt (siehe [Operatoren und Funktionen](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); er wird beim Laden des Schemas validiert.
 
@@ -84,7 +84,7 @@ Siehe das [CLI-Lab „northwind CQRS“](https://github.com/lambda-orm/data-gate
 
 ## Maskierungsfunktionen {#mask-functions}
 
-Sie maskieren personenbezogene Daten; sie werden außerdem in jede Engine übersetzt, sodass sie in einem `readExp` einer [Sicht](Views.md#mask-functions) verwendet werden können.
+Sie maskieren personenbezogene Daten; sie werden außerdem in jede Engine übersetzt, sodass sie in einem `readExp` einer [View](Views.md#mask-functions) verwendet werden können.
 
 | Funktion                                  | Beschreibung                                                                  |
 |-------------------------------------------|-------------------------------------------------------------------------------|

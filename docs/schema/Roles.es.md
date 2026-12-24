@@ -20,8 +20,48 @@ El mismo dominio, visto por tres roles de tres vistas:
 - **`support.agent`**: su vista no tiene `Products` y enmascara el email; el rol solo lee.
 - **`reports.reader`**: su vista no tiene `Customers`; el rol solo lee.
 
+Las vistas y los roles de la imagen:
+
+```yaml
+infrastructure:
+  views:
+    - name: sales
+      entities:
+        - { name: "*" }                                        # todo el dominio
+      roles:
+        - name: clerk
+          entities:
+            - { name: Customers, readExp: 'country == context.country' }
+            - { name: Orders, write: true, readExp: 'country == context.country' }
+            - { name: Products, read: true }
+    - name: support
+      entities:                                                # sin Products
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: email, readExp: 'maskEmail(email)' }
+        - { name: Orders }
+      roles:
+        - name: agent
+          entities:
+            - { name: "*", read: true }
+    - name: reports
+      entities:                                                # sin Customers
+        - { name: Orders }
+        - { name: Products }
+      roles:
+        - name: reader
+          entities:
+            - { name: "*", read: true }
+```
+
+El país está en el [contexto](Context.md) del usuario. Como `clerk` no tiene `writeExp`, el `readExp` también filtra lo que
+escribe: un pedido de otro país es un `AuthorizationError`.
+
 Es el reparto más habitual, no el único: una vista también puede [filtrar filas](Views.md#entities), y un rol también puede
 dejar fuera o [enmascarar propiedades](#the-properties-of-a-role).
+
+Un esquema con más roles, uno que extiende a otro y otro que solo ve algunas propiedades:
 
 ```yaml
 infrastructure:

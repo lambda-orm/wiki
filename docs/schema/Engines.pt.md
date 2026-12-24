@@ -81,7 +81,7 @@ Veja [Tipos de propriedade](SchemaDefinition.md#property-types) e [JSON, vetores
 
 ## Mascaramento {#masking}
 
-As funções de máscara das [visões](Views.md#mask-functions) (`mask`, `maskLeft`, `maskRight`, `maskEmail`) são traduzidas para todos os mecanismos. `hash(x)` (SHA-256) existe no PostgreSQL, MySQL, MariaDB, SQL Server e Oracle; `hash(x, key)` (HMAC) apenas no PostgreSQL, com `pgcrypto`. Onde uma função não existe, a consulta falha quando é compilada, em vez de ser calculada em memória.
+As funções de máscara das [views](Views.md#mask-functions) (`mask`, `maskLeft`, `maskRight`, `maskEmail`) são traduzidas para todos os mecanismos. `hash(x)` (SHA-256) existe no PostgreSQL, MySQL, MariaDB, SQL Server e Oracle; `hash(x, key)` (HMAC) apenas no PostgreSQL, com `pgcrypto`. Onde uma função não existe, a consulta falha quando é compilada, em vez de ser calculada em memória.
 
 ## Comandos de stage {#stage-commands}
 

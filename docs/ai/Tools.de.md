@@ -12,7 +12,7 @@ den Tools, die es zeigt. Damit entscheidet man, was man einer Rolle gibt.
 
 Ein Tool wird gelistet, wenn **alles** davon gilt:
 
-1. **Seine Anmeldedaten haben eines seiner Rechte** (Spalte *Recht*) im Schema: `read` und `write` kommen aus der Sicht
+1. **Seine Anmeldedaten haben eines seiner Rechte** (Spalte *Recht*) im Schema: `read` und `write` kommen aus der View
    seiner Rolle (sie liest oder schreibt eine Entität), der Rest sind die `actions` seiner Rolle
    ([Aktionen](../data-gateway/Security.md#permissions)). *Alle Anmeldedaten*: `docs_search`, `docs_read`.
 2. **Die Konfiguration bietet es an** (Spalte *Braucht*):
@@ -20,7 +20,7 @@ Ein Tool wird gelistet, wenn **alles** davon gilt:
     - `freeQueries` (Standard `true`): mit `false` hat der Agent keine freien Abfragen, nur die benannten und das Schema;
     - `scripts.enabled`, `transactions.enabled` für Skripte und Transaktionen;
     - `mcp.tools.include` / `exclude` (global oder pro Schema) verkleinern die Liste nach Namen.
-3. Beim Aufruf wird **die Anfrage autorisiert** wie jede andere: die Aktion auf dieser Stage, der Zugriff seiner Sicht
+3. Beim Aufruf wird **die Anfrage autorisiert** wie jede andere: die Aktion auf dieser Stage, der Zugriff seiner View
    auf jede Entität, sein `maxRows`. Ein gelistetes Tool kann trotzdem `403` antworten für eine Entität oder Stage, die
    seine Rolle nicht hat.
 
@@ -65,7 +65,7 @@ kann; sie blockieren nichts.
 | `schema_enums` | die Enums | `read` |  |  |
 | `schema_sources` | die Sources | `read` |  |  |
 | `schema_mappings` | die Mappings | `read` |  |  |
-| `schema_views` | die Sichten | `read` |  |  |
+| `schema_views` | die Views | `read` |  |  |
 | `schema_stages` | die Stages | `read` |  |  |
 | `schema_version` | seine Version | `read` |  |  |
 
@@ -81,7 +81,7 @@ kann; sie blockieren nichts.
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
-| `gateway_whoami` | sein Benutzer, Rollen, Rechte, Sicht und Stage | `read` |  |  |
+| `gateway_whoami` | sein Benutzer, Rollen, Rechte, View und Stage | `read` |  |  |
 | `gateway_ping` | Ping | `read` |  |  |
 | `gateway_version` | die Version des Gateways | `read` |  |  |
 | `gateway_health` | sein Zustand | `read` |  |  |
@@ -112,7 +112,7 @@ kann; sie blockieren nichts.
 | `model_validate` | prüft eine `lambdaORM.yaml`, ohne sie zu speichern | `config.read` |  |  |
 | `model_history` | wer was am Schema geändert hat, und wann | `config.read` |  |  |
 | `model_patch` | eine Änderung eines Elements (`set`, `add`, `remove`, `rename`); nicht gespeichert, wenn ungültig | `domain.write`, `infrastructure.write`, `application.write`, `config.write` | ja | `mcp.workWrites` |
-| `model_agents_view` | fügt die Sicht `agents` hinzu ([Rollen](Roles.md#the-view-agents)) | `infrastructure.write` | ja | `mcp.workWrites` |
+| `model_agents_view` | fügt die View `agents` hinzu ([Rollen](Roles.md#the-view-agents)) | `infrastructure.write` | ja | `mcp.workWrites` |
 
 ### Projekte {#projects}
 

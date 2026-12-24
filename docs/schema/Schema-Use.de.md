@@ -124,7 +124,7 @@ export class CountryRepository extends Repository<Country, QryCountry> {
 }
 ```
 
-Mit `--view <name>` generiert `build` das Modell und die Repositories dieser [Sicht](Views.md) oder mit `--view <view>.<role>` die einer [Rolle](Roles.md): nur ihre Entitäten und Eigenschaften und Repositories, die sie verwenden.
+Mit `--view <name>` generiert `build` das Modell und die Repositories dieser [View](Views.md) oder mit `--view <view>.<role>` die einer [Rolle](Roles.md): nur ihre Entitäten und Eigenschaften und Repositories, die sie verwenden.
 Wenn die Projekte des Schemas [Abfragen](SchemaDefinition-Application.md#queries) haben, schreibt `build` außerdem `queries.ts` mit einer Klasse pro Namespace, dem Typ des Ergebnisses jeder Abfrage und einer Methode, die sie ausführt (siehe [Typisierte Abfragen](../usage/TypedQueries.md)).
 
 ## Schema festlegen {#set-schema}

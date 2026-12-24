@@ -20,6 +20,50 @@ mapeo, que da la tabla y las columnas:
   base de datos.
 - En `development`, una fuente sin condición toma todas las entidades: un SQLite con los nombres del dominio.
 
+La infraestructura de la imagen:
+
+```yaml
+infrastructure:
+  mappings:
+    - name: domain                                             # vacío: los nombres del dominio
+    - name: crm
+      entities:
+        - name: Customers
+          mapping: tbl_customers
+          properties:
+            - { name: id, mapping: customer_id }
+            - { name: name, mapping: full_name }
+    - name: erp
+      entities:
+        - name: Orders
+          mapping: ORDER_HEAD
+          properties:
+            - { name: id, mapping: ORDER_ID }
+            - { name: customerId, mapping: CUSTOMER_ID }
+            - { name: total, mapping: AMOUNT }
+    - name: catalog
+      entities:
+        - name: Products
+          mapping: PRODUCT
+          properties:
+            - { name: id, mapping: PRODUCT_ID }
+            - { name: name, mapping: TITLE }
+  sources:
+    - { name: local, dialect: SQLite, mapping: domain, connection: $CNN_LOCAL }
+    - { name: crm, dialect: PostgreSQL, mapping: crm, connection: $CNN_CRM }
+    - { name: erp, dialect: SqlServer, mapping: erp, connection: $CNN_ERP }
+    - { name: catalog, dialect: Oracle, mapping: catalog, connection: $CNN_CATALOG }
+  stages:
+    - name: production
+      sources:
+        - { name: crm, condition: 'entity == "Customers"' }
+        - { name: erp, condition: 'entity == "Orders"' }
+        - { name: catalog }                                    # el resto
+    - name: development
+      sources:
+        - { name: local }                                      # todas las entidades
+```
+
 Cambiar de stage no cambia la consulta ni el dominio. Cómo eligen la fuente las condiciones:
 [Stage con varias fuentes](SchemaExample-StageMultiplesSources.md).
 

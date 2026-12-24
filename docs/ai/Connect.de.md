@@ -56,7 +56,7 @@ Oder in der `.mcp.json` eines Projekts (Claude Code expandiert die Variablen, so
 ## Die Verbindung prüfen
 
 Den Agenten **`gateway_whoami`** aufrufen lassen: Er antwortet mit seinem Benutzer, seinen Rollen, seinen Rechten,
-seiner Sicht und seiner Stage.
+seiner View und seiner Stage.
 
 ```json
 { "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents", "stage": "default",
@@ -73,7 +73,7 @@ ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)
   `lambdaorm://guide/expressions` lesen, `lambdaorm://guide/work`, um wie die IDE zu arbeiten, `docs_search` für den
   Rest.
 - **Die Tools, die seine Anmeldedaten benutzen dürfen** ([Tools](Tools.md)), jedes mit Ein- und Ausgabeschema und
-  Beispielen. Die Beschreibung von `orm_execute` enthält die Domäne seiner Sicht (Entitäten, Eigenschaften, Relationen,
+  Beispielen. Die Beschreibung von `orm_execute` enthält die Domäne seiner View (Entitäten, Eigenschaften, Relationen,
   Enums); in einem großen Schema nur die Namen, mit `schema_search` und `schema_describe` für den Rest.
 - **Die Ressourcen**: die Leitfäden und die Dokumentation ([Dokumentation](Documentation.md)), die Domäne
   (`lambdaorm://schema/domain`) und jede Entität (`lambdaorm://entities/{entity}`).
@@ -85,6 +85,6 @@ ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)
 | `401` / der Client verbindet sich nicht | kein Schlüssel, ein falscher oder ein deaktivierter | den Header prüfen; in der IDE *Administration › Benutzer*, der Benutzer und seine Schlüssel |
 | Er verbindet sich, aber ein Tool fehlt | seiner Rolle fehlt das Recht, die Konfiguration verbirgt es (`mcp.workWrites`, `freeQueries`, `tools.exclude`) oder der Client hat eine alte Liste | [Tools](Tools.md#who-sees-a-tool); den Client neu verbinden |
 | `the credential "…" does not have the "…" permission` | das Tool wird gelistet, aber die Aktion fehlt für diese Stage oder Entität | der Rolle die Aktion geben oder eine andere Rolle benutzen |
-| `"…" may not read Customers` | seine Sicht gibt diese Entität nicht (die Sicht eines Agenten: `agents`) | [Die Sicht agents](Roles.md#the-view-agents) |
-| Jede Abfrage abgelehnt (`may not read`) mit den Agentenrollen | das Schema hat keine Sicht `agents`: seine Rollen geben keinen Zugriff | sie hinzufügen ([Die Sicht agents](Roles.md#the-view-agents)) |
+| `"…" may not read Customers` | seine View gibt diese Entität nicht (die View eines Agenten: `agents`) | [Die View agents](Roles.md#the-view-agents) |
+| Jede Abfrage abgelehnt (`may not read`) mit den Agentenrollen | das Schema hat keine View `agents`: seine Rollen geben keinen Zugriff | sie hinzufügen ([Die View agents](Roles.md#the-view-agents)) |
 | Personenbezogene Daten kommen als `null` | eine `pii`-Eigenschaft, die über `readValue` gelesen wird (verschlüsselt): die Maske wird auf die Spalte angewandt | bekannte Grenze; dass es einen Wert gibt, sieht der Agent nur mit `agent-admin` |

@@ -1,6 +1,6 @@
 # Uma API REST como fonte {#a-rest-api-as-a-source}
 
-O dialeto **`Http`** torna as entidades de uma API REST parte do domínio: relações, `include`, validações, visões e
+O dialeto **`Http`** torna as entidades de uma API REST parte do domínio: relações, `include`, validações, views e
 observabilidade, como com um banco de dados. Use-o quando parte dos dados está atrás de um serviço (faturamento, um CRM,
 a API de outra equipe) e você quer consultá-los e relacioná-los com as mesmas expressões que as tabelas dos seus bancos
 de dados.

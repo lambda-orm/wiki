@@ -180,7 +180,7 @@ infrastructure:
 | version        | Die Version des Schemas.                                                                     |
 | domain         | Das Geschäftsmodell: Enums und Entitäten.                                                    |
 | application    | Die Projekte der Anwendung: Abfragen, Skripte, Listener, Tasks und Funktionen (siehe [Application](SchemaDefinition-Application.md)). |
-| infrastructure | Wie und wo die Daten gespeichert werden: Mappings, Quellen, Stages, Sichten sowie die optionalen Dienste (Outbox, Migrationen, Observability). |
+| infrastructure | Wie und wo die Daten gespeichert werden: Mappings, Quellen, Stages, Views sowie die optionalen Dienste (Outbox, Migrationen, Observability). |
 
 ## Domäne {#domain}
 
@@ -327,7 +327,7 @@ Siehe [Mehrere Basen und domain.abstracts](SchemaExample-Extend.md#several-bases
 
 Dieses Beispiel definiert die Entität **Users** als View, da ihre Tabelle von einem externen System verwaltet wird.
 Push erstellt keine Tabelle für eine View-Entität, und die Stage-Befehle ändern sie nicht.
-(Gemeint ist eine Tabelle oder View der Datenbank; die [Sichten des Schemas](Views.md), `infrastructure.views`, sind etwas anderes.)
+(Gemeint ist eine Tabelle oder View der Datenbank; die [Views des Schemas](Views.md), `infrastructure.views`, sind etwas anderes.)
 
 ```yaml
 domain:
@@ -365,7 +365,7 @@ domain:
 | readValue     | Ausdruck, den λORM auf den aus der Quelle gelesenen Wert anwendet.                  |          |            |
 | writeValue    | Ausdruck, den λORM auf den Wert anwendet, bevor er geschrieben wird.                |          |            |
 | key           | Fester Wert, der zum Filtern von Lese- und Aktualisierungsvorgängen verwendet und beim Einfügen gesetzt wird. | |   |
-| pii           | Die Art personenbezogener Daten, die sie enthält (`email`, `phone`, `card`, `id`, `name` oder ein anderes Wort), damit eine Sicht sie maskieren, hashen oder ausschließen kann (siehe [Personenbezogene Daten](Views.md#personal-data-pii)). |  |  |
+| pii           | Die Art personenbezogener Daten, die sie enthält (`email`, `phone`, `card`, `id`, `name` oder ein anderes Wort), damit eine View sie maskieren, hashen oder ausschließen kann (siehe [Personenbezogene Daten](Views.md#personal-data-pii)). |  |  |
 
 #### Eigenschaftstypen {#property-types}
 
@@ -764,7 +764,7 @@ Werden einige davon weggelassen, ergänzt λORM sie:
 - Ohne `mappings` wird ein leeres Mapping erstellt (benannt nach der Quelle, wenn es nur eine Quelle gibt).
 - Eine Quelle ohne `mapping` verwendet das erste Mapping.
 - Ohne `stages` wird ein Stage namens `default` mit der ersten Quelle erstellt.
-- Die Sicht `default`, die die Domäne ohne Einschränkungen ist, existiert immer.
+- Die View `default`, die die Domäne ohne Einschränkungen ist, existiert immer.
 
 ### Mapping {#mapping}
 
@@ -786,7 +786,7 @@ Nicht aufgeführte Entitäten und Eigenschaften werden auf eine Tabelle oder Spa
 | abstract   | Das Entitäts-Mapping wird nur als Basis für andere verwendet. |         |                 |
 | extends    | Name des Entitäts-Mappings, von dem dieses erbt.             |          |                 |
 | sequence   | Name der Sequenz, mit der die Werte generiert werden.        |          |                 |
-| filter     | Ausdruck, der die Datensätze der Tabelle filtert, für jede Sicht. Er kann den [Kontext](Context.md) lesen. |  |  |
+| filter     | Ausdruck, der die Datensätze der Tabelle filtert, für jede View. Er kann den [Kontext](Context.md) lesen. |  |  |
 | http       | Bei einer Http-Quelle, was von der REST-Konvention abweicht (siehe [Eine REST-API als Quelle](HttpSource.md)). |  |  |
 | grpc       | Bei einer Grpc-Quelle, was von der AIP-Konvention abweicht (siehe [Eine gRPC-API als Quelle](GrpcSource.md)). |  |  |
 | mcp        | Bei einer Mcp-Quelle die Tools der Entität (siehe [Ein MCP-Server als Quelle](McpSource.md)). |  |  |
@@ -1092,25 +1092,25 @@ infrastructure:
 
 ### View {#view}
 
-Eine Sicht ist eine Art, die Domäne zu sehen: nur die Entitäten, die sie auflistet, und einige ihrer Eigenschaften,
+Eine View ist eine Art, die Domäne zu sehen: nur die Entitäten, die sie auflistet, und einige ihrer Eigenschaften,
 maskierte oder berechnete Eigenschaften, gefilterte Zeilen und optional Rollen, die festlegen, was jede liest und
 schreibt.
-Eine Abfrage verwendet die in der Option `view` angegebene Sicht (`view` oder `view.role`); ohne sie verwendet sie
-`default.owner`, die ganze Domäne. Hat das Schema die Sicht `default` nicht, nimmt λORM sie mit allen Entitäten und der
-Rolle `owner` an. [Sichten](Views.md) und [Rollen](Roles.md) erklären sie ausführlich.
+Eine Abfrage verwendet die in der Option `view` angegebene View (`view` oder `view.role`); ohne sie verwendet sie
+`default.owner`, die ganze Domäne. Hat das Schema die View `default` nicht, nimmt λORM sie mit allen Entitäten und der
+Rolle `owner` an. [Views](Views.md) und [Rollen](Roles.md) erklären sie ausführlich.
 
 | Schlüssel | Beschreibung                                                               | Erforderlich |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Name der Sicht (ohne `.`).                                                  | ja       |
+| name     | Name der View (ohne `.`).                                                  | ja       |
 | description | Wofür die View da ist.                                                     |          |
-| pii      | Was die Sicht mit jeder Eigenschaft der Domäne macht, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
-| file     | Die Datei des Workspace, in der die Sicht und ihre Rollen stehen (`views/crm.yaml`), statt hier geschrieben zu sein ([Sichten](Views.md#file)). |  |
-| entities | Die Entitäten, die die Sicht enthält. Ohne `entities` alle der Domäne.      |          |
-| roles    | Die [Rollen](#role) der Sicht. Mit Rollen muss eine Abfrage eine nennen (`view.role`). |  |
+| pii      | Was die View mit jeder Eigenschaft der Domäne macht, die `pii` hat: `mask`, `hash` oder `exclude`. |  |
+| file     | Die Datei des Workspace, in der die View und ihre Rollen stehen (`views/crm.yaml`), statt hier geschrieben zu sein ([Views](Views.md#file)). |  |
+| entities | Die Entitäten, die die View enthält. Ohne `entities` alle der Domäne.      |          |
+| roles    | Die [Rollen](#role) der View. Mit Rollen muss eine Abfrage eine nennen (`view.role`). |  |
 
-Im folgenden Beispiel enthält die Sicht **support** die Geräte und die Benutzer, maskiert `apiKey`, zeigt `created`
-ohne Uhrzeit und enthält `email` nicht; die Sicht **collector** enthält nur die Entitäten der Geräte (`Device*`), und
-die Sicht **admin**, ohne Entitäten, sieht die ganze Domäne.
+Im folgenden Beispiel enthält die View **support** die Geräte und die Benutzer, maskiert `apiKey`, zeigt `created`
+ohne Uhrzeit und enthält `email` nicht; die View **collector** enthält nur die Entitäten der Geräte (`Device*`), und
+die View **admin**, ohne Entitäten, sieht die ganze Domäne.
 
 ```yaml
 infrastructure:
@@ -1147,30 +1147,30 @@ was sie nicht angibt, behält die der Domäne. Eine View, die nur beschreibt, li
 | name       | Name einer Entität oder ein Muster mit `*` (`*`, `Device*`, `*Files`).             | ja       |
 | description | Die Beschreibung der Entität in dieser View, anstelle der der Domäne.             |          |
 | childs     | `true`: enthält auch die Kind-Entitäten (die Ziele ihrer `manyToOne`-Beziehungen; rekursiv über die composite). Auf einem Muster die Kinder jeder Entität, die es findet. |  |
-| filter     | Die Zeilen der Entität in der Sicht: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md), die jedem Satz über sie hinzugefügt wird. |  |
+| filter     | Die Zeilen der Entität in der View: eine Bedingung über ihre Eigenschaften und den [Kontext](Context.md), die jedem Satz über sie hinzugefügt wird. |  |
 | properties | Die Eigenschaften, die sie enthält. Ohne `properties` alle der Domäne.             |          |
 | relations  | `[{ name, description }]`: die Beschreibung einer Beziehung der Entität in dieser View. |     |
 
-Eine Entität, die die Sicht nicht auflistet, existiert in ihr nicht: jeder Satz über sie ist ein `ViewError`.
+Eine Entität, die die View nicht auflistet, existiert in ihr nicht: jeder Satz über sie ist ein `ViewError`.
 
 #### Eigenschafts-View {#property-view}
 
 | Schlüssel   | Beschreibung                                                                                | Erforderlich |
 |-------------|---------------------------------------------------------------------------------------------|:--------:|
 | name        | Name einer Eigenschaft der Domäne, ein Muster mit `*` (`"*"` für alle) oder eine neue Eigenschaft. | ja |
-| exclude     | Die Eigenschaft existiert in dieser Sicht nicht, auch wenn ein Muster sie enthält.          |          |
-| default     | Mit `exclude`: der Wert, den jeder Insert in der Sicht in die verborgene Eigenschaft schreibt. |       |
+| exclude     | Die Eigenschaft existiert in dieser View nicht, auch wenn ein Muster sie enthält.          |          |
+| default     | Mit `exclude`: der Wert, den jeder Insert in der View in die verborgene Eigenschaft schreibt. |       |
 | readExp     | Leseausdruck, in der Quelle aufgelöst: maskiert eine Eigenschaft der Domäne oder berechnet eine neue. |  |
 | type        | Typ einer neuen Eigenschaft (standardmäßig `string`).                                       |          |
 | length      | Länge einer neuen Eigenschaft.                                                              |          |
 | description | Beschreibung der Eigenschaft in dieser View (einer der Domäne, anstelle ihrer eigenen, oder einer neuen). |  |
 
 Mit `properties` hat die Entität nur die aufgelisteten Eigenschaften; der Primärschlüssel und die Eigenschaften der
-Beziehungen, die die Sicht behält, sind immer da und können nicht ausgeschlossen werden.
+Beziehungen, die die View behält, sind immer da und können nicht ausgeschlossen werden.
 
 ##### Exclude in der Eigenschafts-View {#exclude-in-property-view}
 
-Auf eine Eigenschaft mit **exclude** kann nicht zugegriffen werden, wenn diese Sicht verwendet wird.
+Auf eine Eigenschaft mit **exclude** kann nicht zugegriffen werden, wenn diese View verwendet wird.
 
 ```yaml
 infrastructure:
@@ -1207,24 +1207,24 @@ infrastructure:
 
 #### Rolle {#role}
 
-Eine Rolle einer Sicht legt fest, welche Entitäten, Zeilen und Eigenschaften der Sicht sie liest und schreibt. Was sie
+Eine Rolle einer View legt fest, welche Entitäten, Zeilen und Eigenschaften der View sie liest und schreibt. Was sie
 nicht nennt, existiert für sie nicht. Siehe [Rollen](Roles.md).
 
 | Schlüssel | Beschreibung                                                               | Erforderlich |
 |----------|-----------------------------------------------------------------------------|:--------:|
-| name     | Name der Rolle (ohne `.`). Die Sicht `default` muss die Rolle `owner` haben. | ja      |
+| name     | Name der Rolle (ohne `.`). Die View `default` muss die Rolle `owner` haben. | ja      |
 | description | Wofür die Rolle da ist. Eine Rolle beschreibt ihre Entitäten und Eigenschaften nicht: das ist Sache der View (ein `SchemaError`). |  |
-| extends  | Eine andere Rolle derselben Sicht, deren Entitäten sie übernimmt.           |          |
-| entities | Die Entitäten der Sicht, auf die sie zugreift.                              |          |
+| extends  | Eine andere Rolle derselben View, deren Entitäten sie übernimmt.           |          |
+| entities | Die Entitäten der View, auf die sie zugreift.                              |          |
 
 | Schlüssel einer Entität | Beschreibung |
 |------------|-------------|
-| name       | Name einer Entität der Sicht oder ein Muster mit `*`. |
+| name       | Name einer Entität der View oder ein Muster mit `*`. |
 | read       | `true`: sie kann sie lesen. |
 | write      | `true`: sie kann sie schreiben. |
 | readExp    | Die Zeilen, die sie liest: eine Bedingung über die Eigenschaften der Entität und den Kontext. Impliziert `read`. |
 | writeExp   | Die Zeilen, die sie schreibt. Impliziert `write`; ohne ihn wird der `readExp` verwendet. |
-| properties | Die Eigenschaften, auf die sie zugreift, jede mit `name` (oder einem Muster), `read`, `write`, `readExp` (die Maske der Rolle; impliziert `read`) und `writeExp` (die Zeilen, in denen sie die Eigenschaft schreibt; impliziert `write`). Ohne `properties` alle der Sicht. Siehe [Rollen](Roles.md#readexp-and-writeexp-of-a-property). |
+| properties | Die Eigenschaften, auf die sie zugreift, jede mit `name` (oder einem Muster), `read`, `write`, `readExp` (die Maske der Rolle; impliziert `read`) und `writeExp` (die Zeilen, in denen sie die Eigenschaft schreibt; impliziert `write`). Ohne `properties` alle der View. Siehe [Rollen](Roles.md#readexp-and-writeexp-of-a-property). |
 
 ```yaml
 infrastructure:
