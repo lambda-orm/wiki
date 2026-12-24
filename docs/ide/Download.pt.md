@@ -3,10 +3,10 @@
 <span id="baixar"></span>
 
 A versão atual é a **1.38.1**; o quadro abaixo lê as versões publicadas no GitHub. Uma versão pode sair primeiro sem os
-arquivos de algum sistema, em geral macOS: **Todas as versões** tem a última com eles.
+arquivos de algum sistema, em geral macOS: **As últimas versões** inclui a última com eles.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
-  data-labels='{"loading": "Lendo as versões…", "latest": "Última versão: {version} · {date}", "downloadFor": "Baixar para {os}", "linux": "Linux", "windows": "Windows", "macos": "macOS", "appleSilicon": "Apple Silicon", "intel": "Intel", "bothArchs": "x64 e arm64", "allVersions": "Todas as versões", "testVersions": "Versões de teste", "version": "Versão", "date": "Data", "notes": "O que há de novo", "noReleases": "Ainda não há nenhuma versão publicada.", "openReleases": "As versões no GitHub", "error": "Não foi possível ler as versões do GitHub.", "rateLimit": "O GitHub limita as requisições sem conta: tente de novo depois das {time}, ou abra as versões no GitHub."}'>
+  data-labels='{"loading": "Lendo as versões…", "latest": "Última versão: {version} · {date}", "downloadFor": "Baixar para {os}", "linux": "Linux", "windows": "Windows", "macos": "macOS", "appleSilicon": "Apple Silicon", "intel": "Intel", "bothArchs": "x64 e arm64", "allVersions": "As últimas versões", "testVersions": "Versões de teste", "version": "Versão", "date": "Data", "notes": "O que há de novo", "noReleases": "Ainda não há nenhuma versão publicada.", "openReleases": "As versões no GitHub", "error": "Não foi possível ler as versões do GitHub.", "rateLimit": "O GitHub limita as requisições sem conta: tente de novo depois das {time}, ou abra as versões no GitHub."}'>
 <noscript><p><a href="https://github.com/lambda-orm/data-gateway/releases?q=ide-v&amp;expanded=true">As versões no GitHub</a></p></noscript>
 </div>
 

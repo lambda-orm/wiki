@@ -1,10 +1,10 @@
 # Download
 
 The current version is **1.38.1**; the box below reads the versions published on GitHub. A version may come out first
-without the files of some system, usually macOS: **All the versions** has the last one with them.
+without the files of some system, usually macOS: **The latest versions** includes the last one with them.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
-  data-labels='{"loading":"Reading the versions…","latest":"Latest version: {version} · {date}","downloadFor":"Download for {os}","linux":"Linux","windows":"Windows","macos":"macOS","appleSilicon":"Apple Silicon","intel":"Intel","bothArchs":"x64 and arm64","allVersions":"All the versions","testVersions":"Test versions","version":"Version","date":"Date","notes":"What is new","noReleases":"No version is published yet.","openReleases":"The versions on GitHub","error":"The versions could not be read from GitHub.","rateLimit":"GitHub limits the requests without an account: try again after {time}, or open the versions on GitHub."}'>
+  data-labels='{"loading":"Reading the versions…","latest":"Latest version: {version} · {date}","downloadFor":"Download for {os}","linux":"Linux","windows":"Windows","macos":"macOS","appleSilicon":"Apple Silicon","intel":"Intel","bothArchs":"x64 and arm64","allVersions":"The latest versions","testVersions":"Test versions","version":"Version","date":"Date","notes":"What is new","noReleases":"No version is published yet.","openReleases":"The versions on GitHub","error":"The versions could not be read from GitHub.","rateLimit":"GitHub limits the requests without an account: try again after {time}, or open the versions on GitHub."}'>
 <noscript><p><a href="https://github.com/lambda-orm/data-gateway/releases?q=ide-v&amp;expanded=true">The versions on GitHub</a></p></noscript>
 </div>
 

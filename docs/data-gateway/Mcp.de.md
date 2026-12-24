@@ -31,7 +31,7 @@ was es abfragen kann.
 | `orm_model` | `query` | `POST /model` | `read` | nur lesend |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | nur lesend |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | nur lesend |
-| `query_[<namespace>__]<query>` (4.1.0) | die Parameter der Abfrage | `POST /queries/{name}` | `read` (oder `write`, wenn sie schreibt) | nur lesend oder destruktiv |
+| `query_[<namespace>__]<query>` | die Parameter der Abfrage | `POST /queries/{name}` | `read` (oder `write`, wenn sie schreibt) | nur lesend oder destruktiv |
 | `schema_get` | — | `GET /schema` | `read` | nur lesend |
 | `schema_version` | — | `GET /schema/version` | `read` | nur lesend |
 | `schema_domain` | — | `GET /domain` | `read` | nur lesend |
@@ -62,21 +62,21 @@ Die Tools `admin_*` sind die des MCP von `management` ([Tools](../ai/Tools.md#ma
   `orm_execute_queued`, wenn das Schema keine Warteschlange hat.
 - `mcp.tools.include` / `exclude` (global oder pro Schema) schränken die Liste weiter ein, zum Beispiel
   `exclude: [ orm_execute_script, stage_import ]` (oder `query_[<namespace>__]<query>`).
-- Die Beschreibungen und die Ressourcen tragen die Domäne **der [Rolle](Security.md#views) des Aufrufers** (4.1.0 seine
-  View, 6.0.0 seine Rolle von λORM): einem Agenten wird nichts von dem mitgeteilt, was er nicht sehen kann.
-- `options` von `orm_execute` und `orm_plan` sind die von REST: `includeNull` und `includeEmpty` (6.0.0) behalten die
+- Die Beschreibungen und die Ressourcen tragen die Domäne **der [Rolle](Security.md#views) des Aufrufers** (seine
+  Rolle von λORM): einem Agenten wird nichts von dem mitgeteilt, was er nicht sehen kann.
+- `options` von `orm_execute` und `orm_plan` sind die von REST: `includeNull` und `includeEmpty` behalten die
   Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)); `view` und `context` wie in
   [Sicherheit](Security.md#choice).
 
 ### Benannte Abfragen und kuratierte Tools {#named-queries}
 
-Seit data-gateway 4.1.0. Jede [benannte Abfrage](Rest.md#named-queries) des Schemas ist ein Tool
+Jede [benannte Abfrage](Rest.md#named-queries) des Schemas ist ein Tool
 `query_[<namespace>__]<query>`: ihre Beschreibung, ihre Parameter als typisierte Argumente und was sie zurückgibt. Ein
 Agent ruft eine kuratierte Abfrage auf, statt selbst eine zu schreiben.
 
 - **Der Name des Tools** ist der, den die Signatur der Abfrage nennt, sein Punkt als `__` (ein Tool-Name hat keinen
   Punkt): `Northwind.customersOf` ist `query_Northwind__customersOf`, und ein globales `customersOf` ist
-  `query_customersOf` (8.0.0, λORM 7; in 7.x `query_<project>__<query>`).
+  `query_customersOf` (λORM 7; in 7.x `query_<project>__<query>`).
 - Die Skripte der Projekte (`type: script`) sind noch keine Tools.
 
 ```yaml
@@ -117,7 +117,7 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  **Seit 8.2.0** liest `orm_execute` eine Lesung im Streaming und hört bei `mcp.maxRows + 1` Zeilen auf, ohne den Rest
+  `orm_execute` liest eine Lesung im Streaming und hört bei `mcp.maxRows + 1` Zeilen auf, ohne den Rest
   zu lesen: `total` ist dann, was es gelesen hat, mit `atLeast: true` (das Ergebnis hat mindestens so viele).
 
   ```json
@@ -128,7 +128,7 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
   Ein Schreibvorgang, eine Abfrage über Quellen hinweg und `orm_execute_script` werden nach ihrer Ausführung
   abgeschnitten, mit ihrem ganzen `total`. Dies gilt nur für MCP: Es schützt den Kontext des Modells. Die Datenbank wird
   durch das `maxRows` der [Rolle](Security.md#roles), `server.maxResponseBytes` und `server.timeout` geschützt.
-- **Seit 8.2.0** ist eine Lesung über dem `maxRows` der Rolle `TooManyRowsError` (`isError: true`, mit
+- Eine Lesung über dem `maxRows` der Rolle ist `TooManyRowsError` (`isError: true`, mit
   `details: { entity, maxRows }` und wie man weniger anfordert).
 - Ein Fehler von λORM (Syntax, eine unbekannte Entität, ein Constraint, ein deaktiviertes Skript) oder eine fehlende
   Aktion oder ein fehlender Zugriff liefert `isError: true` mit der Meldung, sodass das Modell sie lesen und die Abfrage korrigieren kann.
@@ -145,7 +145,7 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
 
 ## Was ein Agent tun kann {#what-an-agent-can-do}
 
-Seit 4.3.0 können die Schreibvorgänge eines Agenten [auf eine Person warten](Security.md#approvals)
+Die Schreibvorgänge eines Agenten können [auf eine Person warten](Security.md#approvals)
 (`mcp.approval: writes`): Das Werkzeug antwortet sofort, dass der Schreibvorgang aussteht, und `approval_status` sagt
 später, ob er genehmigt wurde, und sein Ergebnis.
 

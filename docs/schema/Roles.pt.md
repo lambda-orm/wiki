@@ -9,7 +9,7 @@ fazer** com ela:
 3. **quais propriedades** de cada entidade, e se cada uma é lida, escrita ou as duas coisas.
 
 O que o papel não nomeia **não existe para o papel**, como uma entidade que não está na view. As chaves estão na
-[Definição](SchemaDefinition.md#role).
+[Definição](SchemaDefinition-Infrastructure.md#role).
 
 O mesmo domínio, visto por três papéis de três views:
 

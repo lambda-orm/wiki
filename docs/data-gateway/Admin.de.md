@@ -39,8 +39,8 @@ authentication:
 
 Die Administration antwortet unter `/admin` des [`management`-Transports](Transports.md#management), mit dessen
 Authentifizierung; `http` hat sie nicht. Ihre Aktionen werden **nie standardmäßig vergeben**: ein Benutzer hat sie
-nur, wenn eine seiner [Rollen](Security.md#roles) sie gibt (`<schema>.default` hat jede seines Schemas). Seit 6.0.0 hat
-jeder Abschnitt des Schemas seine eigenen:
+nur, wenn eine seiner [Rollen](Security.md#roles) sie gibt (`<schema>.default` hat jede seines Schemas). Jeder
+Abschnitt des Schemas hat seine eigenen:
 
 | Aktion | Erlaubt |
 | --- | --- |
@@ -55,8 +55,8 @@ jeder Abschnitt des Schemas seine eigenen:
 | `schema.admin` | Workspaces anlegen und entfernen (eine Rolle der Administration) |
 | `session.admin` | jede [Sitzung](Transports.md#sessions) von `management` sehen (wer verbunden ist) und sie widerrufen (eine Rolle der Administration) |
 | `roles` | die [Benutzer und Rollen](#roles), und wer hereinkommt (`/admin/access`, `/admin/scopes`) (eine Rolle der Administration) |
-| `observability` | (5.0.0) die [Observability](#observability) des Gateways (eine Rolle der Administration) |
-| `persist` | (5.0.0) [wo der Zustand liegt](#persist) (eine Rolle der Administration) |
+| `observability` | die [Observability](#observability) des Gateways (eine Rolle der Administration) |
+| `persist` | [wo der Zustand liegt](#persist) (eine Rolle der Administration) |
 
 Ein `.write` gibt sein `.read`; mit irgendeinem `.read` wird das Schema gesehen, und die ganze `lambdaORM.yaml` nur mit
 `config.read` (ohne sie die Abschnitte, die er lesen darf). Die Namen von 5.0 (`schemaRead`, `schemaWrite`,
@@ -163,16 +163,16 @@ Stage](../ide/Administration.md#the-schema-tab) oder einer [Source](../ide/Sourc
 | `version` | — (die Versionen des Gateways und des Schemas) | `read` |
 | `fetch` | — (vergleicht die Datenbanken mit dem Modell) | `read` |
 | `export` | — (heruntergeladen oder in `data/` gespeichert, was `workbench.write` braucht) | `stage.export` |
-| `push` | die Befehle pro Source und die, die Daten verlieren können (4.1.0: sie laufen nur mit `allowDestructive`) | `ddl` |
+| `push` | die Befehle pro Source und die, die Daten verlieren können (sie laufen nur mit `allowDestructive`) | `ddl` |
 | `drop` | die Befehle; der Stage wird erneut eingegeben | `ddl` |
 | `import` | die Zeilen jeder Entität | `stage.import` |
 | `pull` | das Diff der `lambdaORM.yaml` | `config.write` |
 | `introspect` | das Diff und die Zeilen der Daten | `config.write` |
 | `incorporate` | das Diff und die Zeilen; danach lädt das Schema neu, `push` legt seine Tabellen an und die Zeilen werden importiert | `config.write`, `ddl`, `stage.import` |
 | `build` | — (in `src/` geschrieben oder als `.zip` heruntergeladen) | `sourceCode.write` |
-| `migrations` (4.1.0) | — (die [Historie der Migrations](../schema/SchemaSynchronization-Migrations.md) der Stage) | `read` |
-| `migrate` (4.1.0) | das Rückgängigmachen jeder Migration nach der `version` und was davon Daten verlieren kann | `ddl` |
-| `seed` (4.1.0) | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stage.import` |
+| `migrations` | — (die [Historie der Migrations](../schema/SchemaSynchronization-Migrations.md) der Stage) | `read` |
+| `migrate` | das Rückgängigmachen jeder Migration nach der `version` und was davon Daten verlieren kann | `ddl` |
+| `seed` | die Dateien des [Seeds](../schema/SchemaSynchronization-Seed.md) der Stage | `stage.import` |
 | `test` | — (die Tests der Funktionen und Skripte der [Projekte](#projects); `{ functions? }`; mit `queries: true` auch, dass jede Abfrage der Projekte auf dem Stage geplant werden kann, und die Antwort ist `{ functions, queries }`) | `config.write` |
 
 Ein Befehl, der die Datenbanken oder das Schema ändert, führt **genau die gezeigte Vorschau** aus, einmal, innerhalb
@@ -212,12 +212,12 @@ Administration lädt sein Schema neu.
   Ordner einen Ordner, eine Abfrage, ein Skript, einen Listener, einen Task oder eine Funktion hinzu (`409`, wenn sein
   Name im Projekt ist); `PUT` `{ project, folders?, element, expected? }` ersetzt eines, wenn es noch das gelesene ist
   (sonst `412` mit dem aktuellen), mit seinem Namen und seinem Typ. Die Kommentare der Datei bleiben erhalten.
-- **Umbenannt** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Eine Abfrage,
+- **Umbenannt**: `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Eine Abfrage,
   ein Skript oder eine Funktion ändert auch den Namen ihrer Signatur (ihr Namespace bleibt) und die Aufrufe ihrer
   eigenen Tests; was andere Elemente mit dem alten Namen aufrufen, ändert sich nicht. `412`, wenn es sich seit dem
   Lesen geändert hat, `409`, wenn `to` im Projekt vergeben ist. Die Antwort ist
   `{ project, file, version, element, called?, tests? }`.
-- **Entfernt** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (ein Ordner mit seinem
+- **Entfernt**: `DELETE …/project-elements` `{ project, folders?, name, expected? }` (ein Ordner mit seinem
   Inhalt; `412` wie oben).
 - Hinzufügen, Ändern, Umbenennen und Entfernen benötigen `application.write`.
 
@@ -298,24 +298,24 @@ curl "http://data-gateway:9090/admin/workspaces/~/history?target=domain/entities
 beginnt, `domain/entities/Orders`), `kind`, `limit` (standardmäßig 50, höchstens 500) und `cursor` (die nächste Seite).
 Es braucht `config.read`.
 
-## Seit 4.1.0 {#since-4-1-0}
+## Migrationen, Seed und Routing {#since-4-1-0}
 
-Seit data-gateway 4.1.0: die Befehle `migrations`, `migrate` und `seed` sowie die Änderungen, die Daten verlieren
+Auch über die Administration: die Befehle `migrations`, `migrate` und `seed` sowie die Änderungen, die Daten verlieren
 können, in `push` (oben); der [Verlauf eines Schemas](#history); das **Routing einer Stage**
 (`…/stages/{stage}/routing`: jede Source mit ihrer Bedingung und den Entitäten, die sie nimmt, und die, die keine
 Source nimmt) und `build` pro Sprache (`src/<language>/domain/`), mit nur dem Modell oder nur den Repositories, ein
 generierter Code als Zip heruntergeladen oder entfernt.
 
-## Seit 4.2.0 {#since-4-2-0}
+## Ereignisse der Outbox {#since-4-2-0}
 
 !!! note "Hinweis"
     Noch nicht verfügbar: Diese Routen antworten mit `501`.
 
 Die Ereignisse der [Outbox](Changes.md#retries-and-dead-events) eines Schemas: `GET /admin/workspaces/{route}/outbox?status=dead`
-listet die, die zu oft fehlgeschlagen sind, mit ihrem Fehler (`infrastructure.read`; vor 6.0.0 `schemaRead`), und
+listet die, die zu oft fehlgeschlagen sind, mit ihrem Fehler (`infrastructure.read`), und
 `POST …/outbox/{id}/retry` setzt eines wieder auf ausstehend (`infrastructure.read` und `ddl`).
 
-## Seit 4.3.0 {#since-4-3-0}
+## Schreibvorgänge, die auf eine Person warten {#since-4-3-0}
 
 !!! note "Hinweis"
     Noch nicht verfügbar: Diese Routen antworten mit `501`.
@@ -360,7 +360,7 @@ Rollen von λORM selbst werden in der `lambdaORM.yaml` geändert (`infrastructur
 
 - **`GET /admin/me`** (beliebige Zugangsdaten, über sich selbst): sein Benutzer, wie er hereingekommen ist, seine
   Rollen der Administration und, pro Schema, seine Rolle von λORM mit ihren Stages, was sie pro Entität liest und
-  schreibt, und seine Aktionen (6.0.0). Die Seite einer Verbindung der [IDE](../ide/Connections.md) zeigt es.
+  schreibt, und seine Aktionen. Die Seite einer Verbindung der [IDE](../ide/Connections.md) zeigt es.
 - **`GET /admin/access`** (Aktion `roles`): wie man hereinkommen kann, wie die Konfiguration es sagt: die Methoden der
   Authentifizierung jeder Ebene (global, Transport, Schema), Aussteller und Claims einer Methode `jwt`, und die
   Aktionen jeder Art von Rolle. **Nie ein Geheimnis.**
@@ -370,7 +370,7 @@ Rollen von λORM selbst werden in der `lambdaORM.yaml` geändert (`infrastructur
 !!! note "Hinweis"
     Noch nicht verfügbar: Diese Routen antworten mit `501`.
 
-**Seit data-gateway 5.0.0,** mit der Berechtigung `observability`: `GET /admin/observability` gibt die geltende
+Mit der Berechtigung `observability`: `GET /admin/observability` gibt die geltende
 [Observability](Configuration.md#observability) und woher sie kommt; `PUT /admin/observability` `{ config, reason }`
 ersetzt ganze Abschnitte (`exporter`, `traces`, `metrics`, `logs`, `explore`), geprüft wie das YAML (der Exporter trägt
 nie Header: sie gehören in `OTEL_EXPORTER_OTLP_HEADERS`); `DELETE` kehrt zum YAML zurück.

@@ -36,7 +36,7 @@ fragt, noch wo die Daten liegen.
 
 ![Das Data Gateway als Hexagon: die Domäne in der Mitte, die Anwendung um sie herum und außen die Infrastruktur: eingehend die Transporte, die Views und die Rollen; ausgehend die Stages, die Mappings und die Quellen](images/position-hexagonal.svg)
 
-- **Domäne.** Die [Entitäten](../schema/SchemaDefinition.md#domain), ihre Beziehungen, Enums und Regeln. Eine Abfrage
+- **Domäne.** Die [Entitäten](../schema/SchemaDefinition-Domain.md#domain), ihre Beziehungen, Enums und Regeln. Eine Abfrage
   nennt nur, was hier steht: `Orders`, `p.customer`, nie eine Tabelle oder eine Datenbank.
 - **Anwendung.** Was auf der Domäne aufbaut, in [Projekten](../schema/SchemaDefinition-Application.md): benannte
   Abfragen, Skripte, Listener, Aufgaben und Funktionen. Sie verwendet nur die Namen der Domäne.
@@ -44,9 +44,9 @@ fragt, noch wo die Daten liegen.
   des Schemas: ihre [View](../schema/Views.md) sagt, was existiert, und ihre [Rolle](../schema/Roles.md), was sie damit
   tun darf und mit welchen Zeilen.
 - **Infrastruktur, ausgehend.** Der Weg jeder Entität zu ihren Daten: die
-  [Stage](../schema/SchemaDefinition.md#stage) wählt ihre Quelle, das
-  [Mapping](../schema/SchemaDefinition.md#mapping) gibt ihre Tabelle und ihre Spalten an, und die
-  [Quelle](../schema/SchemaDefinition.md#source) ist der Port zu einer Datenbank oder einer API, mit ihrem Dialekt und
+  [Stage](../schema/SchemaDefinition-Infrastructure.md#stage) wählt ihre Quelle, das
+  [Mapping](../schema/SchemaDefinition-Infrastructure.md#mapping) gibt ihre Tabelle und ihre Spalten an, und die
+  [Quelle](../schema/SchemaDefinition-Infrastructure.md#source) ist der Port zu einer Datenbank oder einer API, mit ihrem Dialekt und
   ihrer Verbindung.
 
 Die Transporte gehören zum Gateway (`data-gateway.config.yaml`), der Rest zum Schema (`lambdaORM.yaml`). In dieser Datei
@@ -126,9 +126,9 @@ Jedes Schema ist ein Workspace (ein Ordner) mit seiner `lambdaORM.yaml`, geglied
 
 | Abschnitt | Was er sagt | Mehr |
 | --- | --- | --- |
-| `domain` | das Geschäftsmodell: Entitäten, ihre Eigenschaften, Beziehungen, Schlüssel, Indizes und Constraints; Enums; abstrakte Entitäten | [Domain](../schema/SchemaDefinition.md#domain) |
+| `domain` | das Geschäftsmodell: Entitäten, ihre Eigenschaften, Beziehungen, Schlüssel, Indizes und Constraints; Enums; abstrakte Entitäten | [Domain](../schema/SchemaDefinition-Domain.md#domain) |
 | `application` | die Projekte der Anwendung: benannte Abfragen, Skripte, Listener, Tasks und Funktionen | [Application](../schema/SchemaDefinition-Application.md) |
-| `infrastructure` | wo und wie die Daten gespeichert werden: Mappings, Quellen (mit Dialekt und Verbindung), Stages, Views und ihre Rollen, Migrationen, Outbox | [Infrastructure](../schema/SchemaDefinition.md#infrastructure) |
+| `infrastructure` | wo und wie die Daten gespeichert werden: Mappings, Quellen (mit Dialekt und Verbindung), Stages, Views und ihre Rollen, Migrationen, Outbox | [Infrastructure](../schema/SchemaDefinition-Infrastructure.md#infrastructure) |
 
 Die Domäne nennt nie eine Datenbank: eine Abfrage spricht von `Orders`, und die Infrastruktur sagt, dass in diesem
 Stage `Orders` eine Tabelle in PostgreSQL und `Customers` eine Collection in MongoDB ist.
@@ -148,3 +148,28 @@ welchen Benutzern und Rollen, und seine Grenzen.
 | `admin`, `state` | die Administration (Sitzungen, was sie schreiben darf) und wo das Gateway seinen Zustand hält |
 
 Die Details und jeder Schlüssel: [Konfiguration](Configuration.md) und [Sicherheit](Security.md).
+
+## Begriffe {#concepts}
+
+| Begriff | Was es ist |
+| --- | --- |
+| **Schema** | ein λORM-Workspace (ein Ordner mit `lambdaORM.yaml`): Domäne, Quellen, Mappings, Stages, Views; unter einer Route bereitgestellt |
+| **Route** | wo ein Schema erreicht wird: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; ein einzelnes Schema kann an der Wurzel liegen |
+| **Transport** | ein Zugang, auf seinem eigenen Port: `http`, `mcpHttp`, `webSocket` und `management` (die Administration, für die IDE und `dgw`) |
+| **Benutzer** | ein Name mit seinen **Rollen** und seinen Schlüsseln oder seinem Passwort (oder den Claims eines Tokens); der Client sendet seine Anmeldedaten in jeder Anfrage |
+| **Rolle** | in einem Schema eine Rolle einer View von λORM (`shop.reader`): was sie liest und schreibt; das Gateway fügt ihre Aktionen hinzu (`script`, `transaction`, `stage.import`, `ddl`, …) |
+| **Stage** | ein λORM-Szenario eines Schemas (welche Quellen welche Entitäten halten); gewählt mit `options.stage` |
+
+## Eine Anfrage, Schritt für Schritt {#a-request-step-by-step}
+
+1. Ein Client sendet `POST /iot/v1/execute` mit `X-Api-Key: …` und `{ "query": "Orders.filter(…)", "data": {…} }`.
+2. Der Transport `http` findet den Benutzer (`agent`, dessen Rolle in `iot/v1` `iot.reader` ist) und das Schema
+   `iot/v1`.
+3. Die Abfrage wählt nur `Orders` aus, das ihre Rolle liest.
+4. λORM übersetzt sie für jede Quelle der Stage, führt sie aus und führt die Ergebnisse zusammen.
+5. Die Antwort geht als JSON zurück (oder als NDJSON, im Streaming). Hätte sie Daten geschrieben, hätte ihre Rolle
+   `Orders` schreiben müssen.
+
+Was es nicht tut: Es nimmt kein SQL an, nur λORM-Abfragen, übersetzt für jede Quelle; und es ersetzt nicht Ihren
+Identitätsanbieter: ein Benutzer ist ein Schlüssel oder ein Passwort seiner Konfiguration oder ein Token Ihres Anbieters
+([JWT / OIDC](Security.md#jwt)).

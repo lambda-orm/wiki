@@ -15,7 +15,7 @@ Kurze Seiten, für einen Agenten geschrieben, die Tür zum Rest; jede verlinkt d
 
 | Ressource | Was sie sagt |
 | --- | --- |
-| `lambdaorm://guide/start` | **der Einstieg** (data-gateway 9.25.0): was λORM und die Gateway sind, die ersten fünf Aufrufe, die Abfragesprache in einem Kasten mit SQL → λORM, wo alles andere steht, die Regeln |
+| `lambdaorm://guide/start` | **der Einstieg**: was λORM und die Gateway sind, die ersten fünf Aufrufe, die Abfragesprache in einem Kasten mit SQL → λORM, wo alles andere steht, die Regeln |
 | `lambdaorm://guide/expressions` | die Abfragesprache: Lambda-Ausdrücke, nicht SQL; select, filter, include, gruppieren, insert, update, delete |
 | `lambdaorm://guide/work` | wie man wie die IDE arbeitet: das Modell lesen und bewerten, in der Workbench speichern, das Modell ändern, Befehle mit Vorschau ausführen, Projekte |
 | `lambdaorm://guide/schema` | die Abschnitte der `lambdaORM.yaml` und welches `model_patch` jeden ändert |
@@ -26,8 +26,7 @@ Die Anweisungen, die der Agent beim Verbinden bekommt, schicken ihn zuerst zu `g
 
 ## Die Seiten des Wikis
 
-Jede Seite der Abschnitte *Data Gateway*, *Data Gateway IDE*, *Abfragen*, *Schema*, *Verwendung* und *KI-Agenten* (diese seit
-data-gateway 9.24.0), auf Englisch, als `lambdaorm://docs/<Abschnitt>/<Seite>`:
+Jede Seite der Abschnitte *Data Gateway*, *Data Gateway IDE*, *Abfragen*, *Schema*, *Verwendung* und *KI-Agenten*, auf Englisch, als `lambdaorm://docs/<Abschnitt>/<Seite>`:
 
 ```text
 lambdaorm://docs/queries/Select
@@ -64,14 +63,14 @@ kann sich ein Agent auf `docs_search` + `docs_read` verlassen.
 
 In einem großen Schema lesen `schema_search` und `schema_describe` nur das Nötige ([Tools](Tools.md#schema)).
 
-In der IDE (1.28.0) listet *Administration › KI › MCP › Resources* alle Ressourcen des MCP eines Schemas, als Raster
+In der IDE listet *Administration › KI › MCP › Resources* alle Ressourcen des MCP eines Schemas, als Raster
 oder als Karten, gefiltert nach ihren Wörtern: URI, Titel, Beschreibung, Gruppe und Typ. Ein Klick öffnet eine mit
 ihrem Inhalt (Markdown oder JSON); eine Vorlage (`lambdaorm://entities/{entity}`) fragt zuerst nach ihren Parametern.
 Es ist, was der Agent liest, so wie er es liest.
 
 ## Der Prompt `start` {#the-prompt-start}
 
-Seit data-gateway 9.25.0 hat das MCP jedes Schemas auch einen **Prompt**, `start`: die dritte Art von Dingen, die MCP
+Das MCP jedes Schemas hat auch einen **Prompt**, `start`: die dritte Art von Dingen, die MCP
 anbietet, neben Tools und Ressourcen. Es ist eine fertige Nachricht für den Agenten: der Leitfaden `start`, die Namen der
 Entitäten des Schemas (damit er sie nicht rät) und, falls angegeben, die Aufgabe (Argument `task`). Der Agent muss nicht
 entscheiden, etwas zu lesen: er beginnt mit dem, was er braucht.
@@ -87,7 +86,7 @@ zeigt die Nachrichten so, wie der Agent sie bekommt.
 
 ## Prompts für Aufgaben {#prompts-for-a-task}
 
-Seit data-gateway 9.32.0 gibt es außerdem einen Prompt für jede Arbeit, die sich wiederholt. Sie gelten für jedes
+Es gibt außerdem einen Prompt für jede Arbeit, die sich wiederholt. Sie gelten für jedes
 Schema: sie sagen, wie die Arbeit mit den Tools gemacht wird, und der Agent findet die Namen.
 
 | Prompt | Argumente | Was er verlangt | Was er ändert |

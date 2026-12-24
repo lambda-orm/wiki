@@ -24,9 +24,8 @@ Os que têm um servidor MCP: `clickhouse`, `directus`, `gitea`, `grafana`, `kube
 Um produto pode ter várias versões (`keycloak` tem 14): contando-as, são 409 esquemas. Alguns não são de um produto, mas
 um modelo genérico de um negócio (controle de acesso, uma clínica, uma frota), para começar a partir dele.
 
-A lista inteira, com o que cada um tem, está no
-[README dos esquemas](https://github.com/lambda-orm/lambdaorm-rust/blob/main/crates/lambdaorm/schemas/README.md) do
-λORM, com uma página para cada categoria.
+A lista inteira, com o que cada um tem, está no assistente da IDE (abaixo), por categoria e com uma busca, e na resposta
+de `GET /admin/known-schemas` da administração.
 
 ## Adicionar um a um esquema {#adding}
 
@@ -41,6 +40,8 @@ e a conexão, passo a passo: [Novo source](../ide/SourceWizard.md#known).
 curl http://data-gateway:9090/admin/known-schemas -H "X-Data-Gateway-Session: $TOKEN"
 curl "http://data-gateway:9090/admin/known-schemas/keycloak?version=26.4.6" -H "X-Data-Gateway-Session: $TOKEN"
 ```
+
+Um exemplo completo, com uma view mascarada e um papel que só lê: [Um agente sobre o Keycloak](../ai/Keycloak.md).
 
 ## Antes de conectá-lo {#care}
 

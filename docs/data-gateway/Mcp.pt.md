@@ -30,7 +30,7 @@ credencial permitir**. As descrições e os esquemas de entrada são gerados qua
 | `orm_model` | `query` | `POST /model` | `read` | somente leitura |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | somente leitura |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | somente leitura |
-| `query_[<namespace>__]<query>` (4.1.0) | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
+| `query_[<namespace>__]<query>` | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
 | `schema_get` | — | `GET /schema` | `read` | somente leitura |
 | `schema_version` | — | `GET /schema/version` | `read` | somente leitura |
 | `schema_domain` | — | `GET /domain` | `read` | somente leitura |
@@ -61,21 +61,20 @@ As tools `admin_*` são as do MCP de `management` ([Tools](../ai/Tools.md#manage
   fila.
 - `mcp.tools.include` / `exclude` (global ou por esquema) restringem ainda mais a lista, por exemplo
   `exclude: [ orm_execute_script, stage_import ]` (ou `query_[<namespace>__]<query>`).
-- As descrições e os resources levam o domínio **do [papel](Security.md#views) de quem chama** (4.1.0 sua view,
-  6.0.0 seu papel do λORM): um agente não é informado do que não pode ver.
-- `options` de `orm_execute` e `orm_plan` são as do REST: `includeNull` e `includeEmpty` (6.0.0) mantêm as
+- As descrições e os resources levam o domínio **do [papel](Security.md#views) de quem chama** (seu papel do λORM): um agente não é informado do que não pode ver.
+- `options` de `orm_execute` e `orm_plan` são as do REST: `includeNull` e `includeEmpty` mantêm as
   propriedades que são `null`, `""` ou `[]` ([REST](Rest.md#execute)); `view` e `context` como em
   [Segurança](Security.md#choice).
 
 ### Consultas nomeadas e ferramentas curadas {#named-queries}
 
-Desde o data-gateway 4.1.0. Cada [consulta nomeada](Rest.md#named-queries) do esquema é uma ferramenta
+Cada [consulta nomeada](Rest.md#named-queries) do esquema é uma ferramenta
 `query_[<namespace>__]<query>`: sua descrição, seus parâmetros como argumentos tipados e o que ela retorna. Um agente
 chama uma consulta curada em vez de escrever uma.
 
 - **O nome da ferramenta** é o que diz a assinatura da consulta, seu ponto como `__` (o nome de uma ferramenta não tem
   ponto): `Northwind.customersOf` é `query_Northwind__customersOf`, e uma global `customersOf` é `query_customersOf`
-  (8.0.0, λORM 7; na 7.x, `query_<project>__<query>`).
+  (λORM 7; na 7.x, `query_<project>__<query>`).
 - Os scripts dos projetos (`type: script`) ainda não são ferramentas.
 
 ```yaml
@@ -115,7 +114,7 @@ descrição dá os nomes das entidades e aponta para duas ferramentas, para que 
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  **Desde a 8.2.0** `orm_execute` lê uma leitura em streaming e para em `mcp.maxRows + 1` linhas, sem ler o resto:
+  `orm_execute` lê uma leitura em streaming e para em `mcp.maxRows + 1` linhas, sem ler o resto:
   `total` é então o que leu, com `atLeast: true` (o resultado tem pelo menos essas).
 
   ```json
@@ -126,7 +125,7 @@ descrição dá os nomes das entidades e aponta para duas ferramentas, para que 
   Uma escrita, uma consulta entre fontes e `orm_execute_script` são cortadas depois de executadas, com seu `total`
   inteiro. Ele se aplica apenas ao MCP: protege o contexto do modelo. O banco de dados é protegido pelo `maxRows` do
   [papel](Security.md#roles), `server.maxResponseBytes` e `server.timeout`.
-- **Desde a 8.2.0** uma leitura acima do `maxRows` do papel é `TooManyRowsError` (`isError: true`, com
+- Uma leitura acima do `maxRows` do papel é `TooManyRowsError` (`isError: true`, com
   `details: { entity, maxRows }` e como pedir menos).
 - Um erro do λORM (sintaxe, uma entidade desconhecida, uma restrição, um script desabilitado) ou uma ação ou um acesso ausente responde
   `isError: true` com a mensagem, para que o modelo possa lê-la e corrigir a consulta.
@@ -143,7 +142,7 @@ descrição dá os nomes das entidades e aponta para duas ferramentas, para que 
 
 ## O que um agente pode fazer {#what-an-agent-can-do}
 
-Desde a 4.3.0, as escritas de um agente podem [aguardar uma pessoa](Security.md#approvals) (`mcp.approval: writes`):
+As escritas de um agente podem [aguardar uma pessoa](Security.md#approvals) (`mcp.approval: writes`):
 a ferramenta responde na hora que a escrita está pendente, e `approval_status` diz depois se foi aprovada e o
 resultado.
 

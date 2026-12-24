@@ -65,13 +65,13 @@ Lo que un esquema puede ajustar:
 | --- | --- | --- |
 | `transports` | los transportes que lo exponen; en los demás sus rutas no existen (`404`) | todos los transportes expuestos |
 | `authentication` | reemplaza la autenticación (cómo entra un usuario) para este esquema, en todos sus transportes | la del transporte, si no la global |
-| `authorization` (6.0.0) | `roles`: lo que el gateway agrega a sus [roles de λORM](Security.md#roles) (`stages`, `actions`, `maxRows`, `approval`); `context`: las [claves del contexto](Security.md#context) que elige el cliente | ninguna acción, el stage del esquema; ninguna clave |
+| `authorization` | `roles`: lo que el gateway agrega a sus [roles de λORM](Security.md#roles) (`stages`, `actions`, `maxRows`, `approval`); `context`: las [claves del contexto](Security.md#context) que elige el cliente | ninguna acción, el stage del esquema; ninguna clave |
 | `env` | las variables que recibe su worker (véase abajo) | su `.env` y las variables base |
 | `scripts` | `enabled` y los límites de los scripts | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | límite de filas y herramientas de su servidor MCP | `mcp` |
 | `server.timeout`, `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes` | timeout, operaciones simultáneas, lecturas en streaming a la vez y tamaño de respuesta | `server` |
-| `cache`, `outbox` (4.2.0) | el [caché](#cache) de sus lecturas; a dónde va su [outbox](Changes.md#the-outbox) | `cache`, `outbox` |
-| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` (8.2.0) | `thread` / `process`, memoria de su worker, si sus conexiones se comprueban al arrancar, cuántos workers tiene | **todavía no disponible**; `runtime` |
+| `cache`, `outbox` | el [caché](#cache) de sus lecturas; a dónde va su [outbox](Changes.md#the-outbox) | `cache`, `outbox` |
+| `runtime.mode`, `runtime.maxMemoryMb`, `runtime.checkConnections`, `runtime.workers` | `thread` / `process`, memoria de su worker, si sus conexiones se comprueban al arrancar, cuántos workers tiene | **todavía no disponible**; `runtime` |
 
 Siempre gana el más específico, que **reemplaza** a los demás: esquema → transporte → global.
 
@@ -166,7 +166,7 @@ logger: { level: info, format: text }   # format json: the log data model of Ope
 metrics: { enabled: true }
 audit: { enabled: true, includeData: false }
 
-authorization:                     # los usuarios y sus roles de λORM en cada esquema (desde 6.0.0)
+authorization:                     # los usuarios y sus roles de λORM en cada esquema
   roles:                           # los roles de la administración
     admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
   users:
@@ -236,7 +236,7 @@ Sin un endpoint no se exporta nada (las métricas siguen en `/metrics`); `OTEL_S
 cabeceras del exportador llevan tokens: van solo en `OTEL_EXPORTER_OTLP_HEADERS` (`exporter.headers` en el archivo
 detiene el arranque).
 
-**Dónde se ve** (`explore`, desde 5.0.0): el Grafana de la instalación, para que el IDE abra ahí las trazas de una
+**Dónde se ve** (`explore`): el Grafana de la instalación, para que el IDE abra ahí las trazas de una
 entidad, sus métricas y sus logs. `management` lo dice en `GET /observability` (sin credencial); no llega al SDK de
 λORM.
 
@@ -279,7 +279,7 @@ cache:                      # también orm.schemas[].cache
   identidades con otro rol u otro tenant nunca comparten uno; y `includeNull` / `includeEmpty`.
 - **Hasta cuándo:** una escritura que pasa por λORM borra al instante todos los resultados que leen su entidad (también
   por un `include` o una relación); lo que escribe otra aplicación se ve después de `ttl`, como mucho.
-- Con varias réplicas, cada una tiene su caché; desde 4.3.0, con [`cluster.valkey`](#cluster) una escritura en
+- Con varias réplicas, cada una tiene su caché; con [`cluster.valkey`](#cluster) una escritura en
   cualquier réplica borra los resultados de todas; sin él, cada una ve sus escrituras: usa un `ttl` corto ahí.
 - `/metrics` tiene `data_gateway_cache_requests{result="hit|miss"}`, `data_gateway_cache_invalidations` y
   `data_gateway_cache_entries`; REST responde [`ETag` y `304`](Rest.md#execute).
@@ -306,7 +306,7 @@ con sus escrituras (dicho en el log y en `data_gateway_cluster_connected`) y nad
 
 ## El estado de la gateway {#state}
 
-**Desde data-gateway 4.4.0.** Lo que la gateway guarda de sí misma (las sesiones de `management`, el estado de la UI de
+Lo que la gateway guarda de sí misma (las sesiones de `management`, el estado de la UI de
 cada credencial, las [escrituras que esperan](Security.md#approvals), los [usuarios y roles](Security.md#roles) cambiados desde la
 administración) vive en un solo lugar:
 
@@ -385,7 +385,7 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `runtime.transports` | `shared` | **todavía no disponible**; todos los transportes en un worker edge; `thread` y `process` se avisan y corren como `shared` |
 | `runtime.schemas` | `thread` | **todavía no disponible**; `thread` / `process` |
 | `runtime.maxMemoryMb` | `512` | **todavía no disponible**; por worker |
-| `runtime.workers` | `1` | **todavía no disponible**; (8.2.0) workers de cada esquema, de 1 a 64; también `orm.schemas[].runtime.workers` — [varios workers](#runtime) |
+| `runtime.workers` | `1` | **todavía no disponible**; workers de cada esquema, de 1 a 64; también `orm.schemas[].runtime.workers` — [varios workers](#runtime) |
 | `runtime.checkConnections` | `true` | **todavía no disponible**; una base de datos caída deja el esquema en `error`, con reintentos, en lugar de fallar en la primera consulta |
 | `runtime.threadpoolSize` | `auto` | **todavía no disponible**; `max(4, 2 × schemas in thread mode)`, como máximo 64 |
 | `runtime.heartbeat.intervalMs` / `timeoutMs` | `5000` / `30000` | **todavía no disponible** |
@@ -393,11 +393,11 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | **todavía no disponible** |
 | `server.timeout` | `120000` | por petición HTTP, mensaje WebSocket y llamada a herramienta MCP; por encima, `504` |
 | `server.maxConcurrent` | `64` | operaciones simultáneas por esquema; por encima, `429`; `0` = sin límite |
-| `server.maxStreams` | `0` | **todavía no disponible**; (8.3.0) lecturas en streaming abiertas a la vez en cada worker de un esquema; por encima, `429 TooManyRequestsError` con `Retry-After` enseguida, contadas en `data_gateway_throttled_total`; `0` = sin límite. Cada stream ocupa una conexión del pool mientras dura: conviene que quede por debajo del `max` del pool. También por esquema |
+| `server.maxStreams` | `0` | **todavía no disponible**; lecturas en streaming abiertas a la vez en cada worker de un esquema; por encima, `429 TooManyRequestsError` con `Retry-After` enseguida, contadas en `data_gateway_throttled_total`; `0` = sin límite. Cada stream ocupa una conexión del pool mientras dura: conviene que quede por debajo del `max` del pool. También por esquema |
 | `server.requestBodySize` | `14MB` | |
-| `server.maxResponseBytes` | `256MB` | **todavía no disponible**; por encima, `413`; `0` = sin límite. Desde 8.2.0 se comprueba mientras se serializa el resultado, fila a fila |
-| `server.compression.enabled` / `threshold` | `true` / `8KB` | **todavía no disponible**; (8.2.0) las respuestas de `http` y `management` desde ese tamaño van comprimidas cuando el cliente envía `Accept-Encoding`: `br`, si no `gzip`, en su nivel más rápido |
-| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | **todavía no disponible**; (8.2.0) ms que una conexión inactiva sigue abierta (más que la de un balanceador); ms que pueden tardar las cabeceras de una petición (más que `keepAliveTimeout`); para los servidores de todos los transportes |
+| `server.maxResponseBytes` | `256MB` | **todavía no disponible**; por encima, `413`; `0` = sin límite. Se comprueba mientras se serializa el resultado, fila a fila |
+| `server.compression.enabled` / `threshold` | `true` / `8KB` | **todavía no disponible**; las respuestas de `http` y `management` desde ese tamaño van comprimidas cuando el cliente envía `Accept-Encoding`: `br`, si no `gzip`, en su nivel más rápido |
+| `server.keepAliveTimeout` / `headersTimeout` | `65000` / `keepAliveTimeout + 1000` | **todavía no disponible**; ms que una conexión inactiva sigue abierta (más que la de un balanceador); ms que pueden tardar las cabeceras de una petición (más que `keepAliveTimeout`); para los servidores de todos los transportes |
 | `logger.level` | `info` | `error`, `warn`, `info`, `debug` |
 | `logger.format` | `text` | `text` (una línea en stderr) o `json` (el modelo de datos de logs de OpenTelemetry en stdout): [Logs](Operations.md#logs) |
 | `metrics.enabled` | `true` | **todavía no disponible** |
@@ -405,32 +405,32 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `audit.includeData` | `false` | `true` añade los parámetros (`data`), que pueden contener datos personales |
 | `authentication` | `{ adapter: none }` | [Seguridad](Security.md) |
 | `authentication.header` | `X-Api-Key` | el header de `type: apikey` |
-| `authentication.adapter: jwt` | — | (4.1.0) los tokens de un proveedor de identidad: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (6.0.0, por defecto `roles`), `context` ([Seguridad](Security.md#jwt)) |
-| `authentication.type` / `header` | — | `local`: `apikey`, `bearer` o `basic`; las claves y passwords son de `authorization.users` (6.0.0: `keys`, `tokens`, `users` en un método detienen el gateway) |
-| `authorization.users.<name>` | — | (6.0.0) `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, un rol de la administración), `context` (variable → un texto, un número o un booleano), `password`, `keys` (`{ name, value }`) — [usuarios](Security.md#users) |
-| `authentication.methods` | — | (4.1.0) varias autenticaciones en orden: `jwt` y `local` ([Seguridad](Security.md#jwt)) |
-| `orm.schemas[].view` | `default` | (4.1.0) el rol de λORM (`view.role`) de quien llama sin roles (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | (4.1.0) `maxRows`, `timeout` de una [consulta con nombre](Rest.md#named-queries), por su nombre `[namespace.]name` (8.0.0) |
-| `cluster.valkey.url` / `prefix` | — / `data-gateway` | **todavía no disponible**; (4.3.0) el Valkey de las [réplicas](#cluster) |
-| `files.storages.<nombre>` | — | (9.8.0) `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) o `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [archivos](#files) |
-| `files.properties.<Entidad.propiedad>` | — | (9.8.0) el almacenamiento de sus archivos; también `orm.schemas[].files` |
-| `authorization.roles.<nombre>` | — | (6.0.0) un rol de la administración: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [roles](Security.md#roles) |
-| `orm.schemas[].authorization.roles.<view.role>` | — | (6.0.0) por `view.role` o por vista: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [roles de un esquema](Security.md#roles) |
-| `orm.schemas[].authorization.context.<key>` | — | (6.0.0) `query`, `ttl` (`60`): una clave del contexto que elige el cliente, verificada — [el contexto](Security.md#context) |
-| `orm.schemas[].stage` | — | (4.4.0) el stage de un rol sin `stages` |
-| `state.source` | el SQLite del volumen | (4.4.0) `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) y `connection` — [el estado](#state) |
-| `state.refresh` | `30s` | (9.14.0) cada cuánto una réplica vuelve a leer los usuarios y roles de la administración |
+| `authentication.adapter: jwt` | — | los tokens de un proveedor de identidad: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (por defecto `roles`), `context` ([Seguridad](Security.md#jwt)) |
+| `authentication.type` / `header` | — | `local`: `apikey`, `bearer` o `basic`; las claves y passwords son de `authorization.users` (`keys`, `tokens`, `users` en un método detienen el gateway) |
+| `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, un rol de la administración), `context` (variable → un texto, un número o un booleano), `password`, `keys` (`{ name, value }`) — [usuarios](Security.md#users) |
+| `authentication.methods` | — | varias autenticaciones en orden: `jwt` y `local` ([Seguridad](Security.md#jwt)) |
+| `orm.schemas[].view` | `default` | el rol de λORM (`view.role`) de quien llama sin roles (`adapter: none`) |
+| `orm.schemas[].queries.<name>` | — | `maxRows`, `timeout` de una [consulta con nombre](Rest.md#named-queries), por su nombre `[namespace.]name` |
+| `cluster.valkey.url` / `prefix` | — / `data-gateway` | **todavía no disponible**; el Valkey de las [réplicas](#cluster) |
+| `files.storages.<nombre>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) o `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [archivos](#files) |
+| `files.properties.<Entidad.propiedad>` | — | el almacenamiento de sus archivos; también `orm.schemas[].files` |
+| `authorization.roles.<nombre>` | — | un rol de la administración: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [roles](Security.md#roles) |
+| `orm.schemas[].authorization.roles.<view.role>` | — | por `view.role` o por vista: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [roles de un esquema](Security.md#roles) |
+| `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): una clave del contexto que elige el cliente, verificada — [el contexto](Security.md#context) |
+| `orm.schemas[].stage` | — | el stage de un rol sin `stages` |
+| `state.source` | el SQLite del volumen | `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) y `connection` — [el estado](#state) |
+| `state.refresh` | `30s` | cada cuánto una réplica vuelve a leer los usuarios y roles de la administración |
 | `state.required` | `false` | **todavía no disponible**; si la gateway arranca sin su base |
-| `state.mapping.<Entity>` | `dg_…` | **todavía no disponible**; (5.0.0) `table`, `columns`: las tablas del esquema de sistema en una base |
-| `observability.explore` | — | (5.0.0) `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [dónde se ve](#observability) |
-| `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | **todavía no disponible**; (4.3.0) `writes`: toda escritura por MCP [espera a una persona](Security.md#approvals); también por schema |
-| `orm.schemas[].authorization.roles.<view.role>.approval` | — | **todavía no disponible**; (4.3.0) `writes`: las escrituras de ese rol esperan, en todo transporte (desde 6.0.0 en el rol de un esquema) |
-| `cache.enabled` | `false` | **todavía no disponible**; (4.2.0) el [caché de las lecturas](#cache); también por schema |
-| `cache.ttl` / `maxEntries` / `maxRowBytes` | `60s` / `10000` / `1MB` | **todavía no disponible**; (4.2.0) |
-| `cache.entities.<entity>` | — | **todavía no disponible**; (4.2.0) `{ ttl }` o `{ enabled: false }` para lo que la lee |
-| `outbox.destinations[]` | `[]` | **todavía no disponible**; (4.2.0) a dónde va el [outbox](Changes.md#the-outbox): `type: webhook` (`url`, `secret`, `timeout`, `entities`) o `type: kafka` (`topic`, `entities`); también por schema |
-| `outbox.interval` / `batch` | `1s` / `100` | **todavía no disponible**; (4.2.0) cada cuánto busca eventos pendientes; cuántos por vuelta |
-| `outbox.dispatch` | `true` | **todavía no disponible**; (4.2.0) esta réplica despacha; `false` (o `DATA_GATEWAY_OUTBOX_DISPATCH=false`) en todas las réplicas menos una |
+| `state.mapping.<Entity>` | `dg_…` | **todavía no disponible**; `table`, `columns`: las tablas del esquema de sistema en una base |
+| `observability.explore` | — | `grafana`, `tempo`, `prometheus`, `loki`, `orgId`: [dónde se ve](#observability) |
+| `mcp.approval` / `mcp.approvalExpires` | `none` / `1h` | **todavía no disponible**; `writes`: toda escritura por MCP [espera a una persona](Security.md#approvals); también por schema |
+| `orm.schemas[].authorization.roles.<view.role>.approval` | — | **todavía no disponible**; `writes`: las escrituras de ese rol esperan, en todo transporte |
+| `cache.enabled` | `false` | **todavía no disponible**; el [caché de las lecturas](#cache); también por schema |
+| `cache.ttl` / `maxEntries` / `maxRowBytes` | `60s` / `10000` / `1MB` | **todavía no disponible**; |
+| `cache.entities.<entity>` | — | **todavía no disponible**; `{ ttl }` o `{ enabled: false }` para lo que la lee |
+| `outbox.destinations[]` | `[]` | **todavía no disponible**; a dónde va el [outbox](Changes.md#the-outbox): `type: webhook` (`url`, `secret`, `timeout`, `entities`) o `type: kafka` (`topic`, `entities`); también por schema |
+| `outbox.interval` / `batch` | `1s` / `100` | **todavía no disponible**; cada cuánto busca eventos pendientes; cuántos por vuelta |
+| `outbox.dispatch` | `true` | **todavía no disponible**; esta réplica despacha; `false` (o `DATA_GATEWAY_OUTBOX_DISPATCH=false`) en todas las réplicas menos una |
 | `transports.<t>.authentication` | `authentication` | reemplaza la global para ese transporte |
 | `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | **todavía no disponible**; `http` y `mcpHttp`, por dirección del cliente; `max: 0` lo desactiva. Antes de 8.2.0 `max` era `30` |
 | `scripts.enabled` | `false` | `POST /script` y su herramienta y su método |
@@ -438,9 +438,9 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `mcp.name` | `data-gateway` | el nombre de los servidores MCP; cada uno añade su ruta |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | nombres de [herramientas](Mcp.md#tools) |
 | `mcp.pageSize` | `50` | página de `tools/list` y `resources/list` |
-| `mcp.maxRows` | `500` | filas de `orm_execute` / `orm_execute_script`; `0` = sin límite. Desde 8.2.0 `orm_execute` lee como mucho `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
-| `mcp.freeQueries` | `true` | (4.1.0) `false`: un agente solo con las [consultas con nombre](Mcp.md#named-queries); también por esquema |
-| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **todavía no disponible**; (8.2.0) direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree: el balanceador, para que el límite de tasa vaya por la dirección de cada cliente |
+| `mcp.maxRows` | `500` | filas de `orm_execute` / `orm_execute_script`; `0` = sin límite. `orm_execute` lee como mucho `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
+| `mcp.freeQueries` | `true` | `false`: un agente solo con las [consultas con nombre](Mcp.md#named-queries); también por esquema |
+| `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **todavía no disponible**; direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree: el balanceador, para que el límite de tasa vaya por la dirección de cada cliente |
 | `transports.<t>.port` | **ninguno** | sin un puerto, el transporte no se expone |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | un prefijo antes de la ruta del esquema (`/data-gateway`), detrás de un ingress con una ruta |
@@ -452,7 +452,7 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `transports.management.sessions.maxPerCredential` | `0` | sesiones a la vez por usuario; `0` = sin límite; por encima, un login cierra la más antigua |
 | `transports.management.sessions.store` | `auto` | `auto`: `<orm.workspacePath>/.data-gateway/state.sqlite` (compartido por las réplicas); `memory`: solo esta réplica |
 | `transports.management.trustedProxies` | `[]` | **todavía no disponible**; direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree: el IDE, para que se vea la dirección del navegador |
-| `transports.mcpHttp.legacySse` | `false` | (9.8.0) además de Streamable HTTP, el antiguo HTTP+SSE para clientes antiguos |
+| `transports.mcpHttp.legacySse` | `false` | además de Streamable HTTP, el antiguo HTTP+SSE para clientes antiguos |
 | `transports.mcpHttp.stateful` | `false` | Streamable HTTP sin estado: cualquier réplica responde cualquier petición; `true` (MCP con estado) **todavía no está disponible** |
 | `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` y `/asyncapi.json` de `webSocket` y `mcpWebSocket` |
 | `observability` | — | OpenTelemetry, [arriba](#observability); las variables `OTEL_*` mandan sobre ella |

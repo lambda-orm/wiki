@@ -10,9 +10,9 @@ Push lee las bases de datos del stage (como hace [fetch](SchemaSynchronization-F
 - Las tablas que no existen se crean con su clave primaria, clave única, claves foráneas e índices. Un índice con `unique: true` se crea como índice único (`CREATE UNIQUE INDEX`; en MongoDB, un índice único).
 - En las tablas existentes, se añaden las columnas que faltan (`ALTER TABLE … ADD`) y se modifican las columnas con otro tipo, longitud o nulabilidad, con la sintaxis de cada motor (en MySQL y MariaDB la definición completa, así se conserva `AUTO_INCREMENT`; en SQL Server el tipo con su nulabilidad).
 - Una tabla existente recibe también lo que el modelo tiene y ella no: su clave única (salvo que la base ya la tenga como un índice único), sus índices y sus claves foráneas, comparados por sus columnas como hace `fetch`. Así, un push sobre una base creada a mano, o con otra herramienta, la completa. Las `constraints` de una entidad son validaciones de λORM, no DDL: no detienen a push.
-- Una columna declarada con `previousMapping` en el mapping de su propiedad se renombra (`ALTER TABLE … RENAME COLUMN`, en SqlServer `sp_rename`) en lugar de añadirse. Ver [Renombrar una columna](SchemaDefinition.md#rename-a-column-with-previousmapping).
+- Una columna declarada con `previousMapping` en el mapping de su propiedad se renombra (`ALTER TABLE … RENAME COLUMN`, en SqlServer `sp_rename`) en lugar de añadirse. Ver [Renombrar una columna](SchemaDefinition-Infrastructure.md#rename-a-column-with-previousmapping).
 - **Push nunca elimina** nada que solo exista en la base de datos (tablas, columnas). `fetch` lo informa, para poder eliminarlo a mano si hace falta.
-- Los tipos de columna siguen los tipos de propiedad y el `dbType` del mapping de la propiedad. Ver [Tipos de propiedad](SchemaDefinition.md#property-types).
+- Los tipos de columna siguen los tipos de propiedad y el `dbType` del mapping de la propiedad. Ver [Tipos de propiedad](SchemaDefinition-Domain.md#property-types).
 - Cada entidad va a la fuente que eligen las reglas del stage; una fuente sin condición solo recibe las entidades que no tomó ninguna otra fuente.
 - Con `--source` o `--entities`, push cambia solo esa parte del stage, y escribe en `orm_state`
   solo sus entidades; la migración se registra con su fuente. Las claves foráneas de una entidad hacia una tabla fuera

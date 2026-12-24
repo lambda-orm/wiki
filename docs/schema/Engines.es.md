@@ -67,7 +67,7 @@ El valor de `dialect` de una [fuente](SchemaDefinition.md), por tipo:
 - **DATE en PostgreSQL**: llega como el instante de su día en UTC; un `TIMESTAMP` sin zona también es UTC.
 - **Cadena vacía**: `''`, `0` y `false` son valores, nunca NULL. Oracle es la excepción: no tiene cadena vacía y guarda `''` como NULL, por lo que un valor escrito como `''` se lee como `null` y un filtro `p.email == ""` no encuentra nada.
 
-Ver [Tipos de propiedad](SchemaDefinition.md#property-types) y [JSON, vectores y puntos](../queries/JsonVectorsPoints.md).
+Ver [Tipos de propiedad](SchemaDefinition-Domain.md#property-types) y [JSON, vectores y puntos](../queries/JsonVectorsPoints.md).
 
 ## Escrituras {#writes}
 

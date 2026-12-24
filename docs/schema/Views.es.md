@@ -8,7 +8,7 @@ datos no cambia.
 
 Use una vista para darle a cada tipo de usuario (soporte, analítica, un socio, una API pública) solo los datos que
 debe ver, sin un segundo modelo y sin vistas de la base de datos. Las claves de `infrastructure.views` están en la
-[Definición](SchemaDefinition.md#view).
+[Definición](SchemaDefinition-Infrastructure.md#view).
 
 ```yaml
 infrastructure:
@@ -141,7 +141,7 @@ lo que no existe, un `readExp` que no compila o un `type` inválido es un `Schem
 ## Descripciones {#descriptions}
 
 Los enums y sus valores, las entidades, las propiedades y las relaciones tienen `description` en el dominio (vea
-[Definición](SchemaDefinition.md#domain)). Una vista puede darle la suya a una entidad, a una propiedad (por su
+[Definición](SchemaDefinition-Domain.md#domain)). Una vista puede darle la suya a una entidad, a una propiedad (por su
 nombre) o a una relación (`relations: [{ name, description }]` de la entidad); lo que no dice queda con la del
 dominio.
 

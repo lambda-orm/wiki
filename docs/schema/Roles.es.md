@@ -9,7 +9,7 @@ con ella:
 3. **qué propiedades** de cada entidad, y si cada una se lee, se escribe o las dos.
 
 Lo que el rol no nombra **no existe para el rol**, como una entidad que no está en la vista. Las claves están en la
-[Definición](SchemaDefinition.md#role).
+[Definición](SchemaDefinition-Infrastructure.md#role).
 
 El mismo dominio, visto por tres roles de tres vistas:
 

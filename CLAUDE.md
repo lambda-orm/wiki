@@ -44,7 +44,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt
   `Page.pt.md`. A page without a translation is shown in English in that language.
 - A change to an English page must be carried to its translations in the same change.
 - The navigation titles are translated in `mkdocs.yml` (`plugins.i18n.languages[].nav_translations`).
-- The generated API references (`docs/source/`, `docs/cli/source/`) and the change logs are not translated.
+- The change logs are not translated.
 
 ## Commit conventions
 

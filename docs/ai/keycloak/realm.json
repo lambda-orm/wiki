@@ -1,0 +1,17 @@
+{
+  "id": "demo",
+  "realm": "demo",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "billing-admin", "description": "Changes invoices and payments" },
+      { "name": "billing-reader", "description": "Reads invoices" }
+    ]
+  },
+  "groups": [{ "name": "finance" }, { "name": "support" }],
+  "users": [
+    { "username": "ana", "firstName": "Ana", "lastName": "Example", "email": "ana@example.com", "emailVerified": true, "enabled": true, "realmRoles": ["billing-admin"], "groups": ["/finance"] },
+    { "username": "bruno", "firstName": "Bruno", "lastName": "Example", "email": "bruno@example.com", "emailVerified": true, "enabled": false, "realmRoles": ["billing-admin"], "groups": ["/finance"] },
+    { "username": "carla", "firstName": "Carla", "lastName": "Example", "email": "carla@example.com", "emailVerified": false, "enabled": true, "realmRoles": ["billing-reader"], "groups": ["/support"] }
+  ]
+}

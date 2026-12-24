@@ -9,7 +9,7 @@ Eine [View](Views.md) legt fest, **was existiert** für den, der sie verwendet. 
 3. **welche Eigenschaften** jeder Entität, und ob jede gelesen, geschrieben oder beides wird.
 
 Was die Rolle nicht nennt, **existiert für die Rolle nicht**, wie eine Entität, die nicht in der View ist. Die
-Schlüssel stehen in der [Definition](SchemaDefinition.md#role).
+Schlüssel stehen in der [Definition](SchemaDefinition-Infrastructure.md#role).
 
 Dieselbe Domäne, gesehen von drei Rollen dreier Views:
 

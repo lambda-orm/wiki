@@ -14,7 +14,7 @@ Short pages written for an agent, the door to the rest; each one links the pages
 
 | Resource | What it says |
 | --- | --- |
-| `lambdaorm://guide/start` | **the way in** (data-gateway 9.25.0): what λORM and the gateway are, the first five calls, the query language in one box with SQL → λORM, where everything else is, the rules |
+| `lambdaorm://guide/start` | **the way in**: what λORM and the gateway are, the first five calls, the query language in one box with SQL → λORM, where everything else is, the rules |
 | `lambdaorm://guide/expressions` | the query language: lambda expressions, not SQL; select, filter, include, group, insert, update, delete |
 | `lambdaorm://guide/work` | how to work as the IDE does: read and evaluate the model, save in the workbench, change the model, run commands with a preview, projects |
 | `lambdaorm://guide/schema` | the sections of the `lambdaORM.yaml` and which `model_patch` changes each |
@@ -25,7 +25,7 @@ and `guide/work`). An agent that knows nothing of λORM or the gateway reads it 
 
 ## The pages of the wiki
 
-Every page of the sections *Data Gateway*, *Data Gateway IDE*, *Queries*, *Schema*, *Usage* and *AI agents* (this one since data-gateway 9.24.0), in English,
+Every page of the sections *Data Gateway*, *Data Gateway IDE*, *Queries*, *Schema*, *Usage* and *AI agents*, in English,
 as `lambdaorm://docs/<section>/<page>`:
 
 ```text
@@ -63,14 +63,14 @@ can rely on `docs_search` + `docs_read`.
 
 For a large schema, `schema_search` and `schema_describe` read only what is needed ([Tools](Tools.md#schema)).
 
-In the IDE (1.28.0), *Administration › AI › MCP › Resources* lists every resource of the MCP of a schema, as a grid or as
+In the IDE, *Administration › AI › MCP › Resources* lists every resource of the MCP of a schema, as a grid or as
 cards, filtered by its words: its URI, title, description, group and type. A click opens one with its content
 (Markdown or JSON); a template (`lambdaorm://entities/{entity}`) asks for its parameters first. It is what the agent
 reads, as the agent reads it.
 
 ## The prompt `start` {#the-prompt-start}
 
-Since data-gateway 9.25.0 the MCP of each schema also has a **prompt**, `start`: the third kind of thing MCP offers,
+The MCP of each schema also has a **prompt**, `start`: the third kind of thing MCP offers,
 besides tools and resources. It is a message ready for the agent: the guide `start`, the names of the entities of the
 schema (so it doesn't guess them) and, if given, the task (argument `task`). The agent doesn't have to decide to read
 anything: it begins with what it needs.
@@ -86,7 +86,7 @@ messages as the agent gets them.
 
 ## Prompts for a task {#prompts-for-a-task}
 
-Since data-gateway 9.32.0 there is also a prompt for each job that repeats. They work on any schema: they say how to do
+There is also a prompt for each job that repeats. They work on any schema: they say how to do
 the job with the tools, and the agent finds the names.
 
 | Prompt | Arguments | What it asks for | Changes |

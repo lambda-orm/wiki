@@ -30,7 +30,7 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `orm_model` | `query` | `POST /model` | `read` | read only |
 | `orm_parameters` | `query` | `POST /parameters` | `read` | read only |
 | `orm_constraints` | `query` | `POST /constraints` | `read` | read only |
-| `query_[<namespace>__]<query>` (4.1.0) | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
+| `query_[<namespace>__]<query>` | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
 | `schema_get` | — | `GET /schema` | `read` | read only |
 | `schema_version` | — | `GET /schema/version` | `read` | read only |
 | `schema_domain` | — | `GET /domain` | `read` | read only |
@@ -61,21 +61,19 @@ The `admin_*` tools are those of the MCP of `management` ([Tools](../ai/Tools.md
   no queue.
 - `mcp.tools.include` / `exclude` (global or per schema) restrict the list further, for example
   `exclude: [ orm_execute_script, stage_import ]` (or `query_[<namespace>__]<query>`).
-- The descriptions and the resources carry the domain **of the [role](Security.md#views) of who calls** (4.1.0 its
-  view, 6.0.0 its role of λORM): an agent is not told of what it can't see.
-- `options` of `orm_execute` and `orm_plan` are those of REST: `includeNull` and `includeEmpty` (6.0.0) keep the
+- The descriptions and the resources carry the domain **of the [role](Security.md#views) of who calls** (its role of λORM): an agent is not told of what it can't see.
+- `options` of `orm_execute` and `orm_plan` are those of REST: `includeNull` and `includeEmpty` keep the
   properties that are `null`, `""` or `[]` ([REST](Rest.md#execute)); `view` and `context` as in
   [Security](Security.md#choice).
 
 ### Named queries and curated tools {#named-queries}
 
-Since data-gateway 4.1.0. Each [named query](Rest.md#named-queries) of the schema is a tool
+Each [named query](Rest.md#named-queries) of the schema is a tool
 `query_[<namespace>__]<query>`: its description, its parameters as typed arguments and what it returns. An agent calls
 a curated query instead of writing one.
 
 - **The name of the tool** is the one the signature of the query says, its dot as `__` (a tool name has no dot):
-  `Northwind.customersOf` is `query_Northwind__customersOf`, and a global `customersOf` is `query_customersOf` (8.0.0,
-  λORM 7; in 7.x, `query_<project>__<query>`).
+  `Northwind.customersOf` is `query_Northwind__customersOf`, and a global `customersOf` is `query_customersOf` (λORM 7; in 7.x, `query_<project>__<query>`).
 - The scripts of the projects (`type: script`) are not tools yet.
 
 ```yaml
@@ -115,7 +113,7 @@ description gives the names of the entities and points to two tools, so the mode
     "hint": "The result was cut to 500 rows. Use .page(1, 500) (or a smaller page), aggregate with map/count, or filter the query more." }
   ```
 
-  **Since 8.2.0** `orm_execute` reads a read in streaming and stops at `mcp.maxRows + 1` rows, without reading the
+  `orm_execute` reads a read in streaming and stops at `mcp.maxRows + 1` rows, without reading the
   rest: `total` is then what it read, with `atLeast: true` (the result has at least that many).
 
   ```json
@@ -126,7 +124,7 @@ description gives the names of the entities and points to two tools, so the mode
   A write, a query across sources and `orm_execute_script` are cut after they ran, with their whole `total`. It
   applies only to MCP: it protects the model's context. The database is protected by the `maxRows` of the
   [role](Security.md#roles), `server.maxResponseBytes` and `server.timeout`.
-- **Since 8.2.0** a read over the `maxRows` of the role is `TooManyRowsError` (`isError: true`, with
+- A read over the `maxRows` of the role is `TooManyRowsError` (`isError: true`, with
   `details: { entity, maxRows }` and how to ask for less).
 - An error of λORM (syntax, an unknown entity, a constraint, a disabled script) or a missing action or access answers
   `isError: true` with the message, so the model can read it and correct the query.
@@ -143,7 +141,7 @@ description gives the names of the entities and points to two tools, so the mode
 
 ## What an agent can do
 
-Since 4.3.0, an agent's writes can [wait for a person](Security.md#approvals) (`mcp.approval: writes`): the tool
+An agent's writes can [wait for a person](Security.md#approvals) (`mcp.approval: writes`): the tool
 answers at once that the write is pending, and `approval_status` tells, later, whether it was approved and its result.
 
 

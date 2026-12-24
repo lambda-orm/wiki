@@ -13,7 +13,7 @@ Páginas curtas escritas para um agente, a porta para o resto; cada uma liga as 
 
 | Resource | O que diz |
 | --- | --- |
-| `lambdaorm://guide/start` | **a entrada** (data-gateway 9.25.0): o que são o λORM e a gateway, as primeiras cinco chamadas, a linguagem de consultas num quadro com SQL → λORM, onde está todo o resto, as regras |
+| `lambdaorm://guide/start` | **a entrada**: o que são o λORM e a gateway, as primeiras cinco chamadas, a linguagem de consultas num quadro com SQL → λORM, onde está todo o resto, as regras |
 | `lambdaorm://guide/expressions` | a linguagem de consultas: expressões lambda, não SQL; select, filter, include, agrupar, insert, update, delete |
 | `lambdaorm://guide/work` | como trabalhar como a IDE: ler e avaliar o modelo, salvar no workbench, alterar o modelo, rodar comandos com prévia, projetos |
 | `lambdaorm://guide/schema` | as seções do `lambdaORM.yaml` e qual `model_patch` altera cada uma |
@@ -24,8 +24,7 @@ As instruções que o agente recebe ao se conectar o mandam primeiro para `guide
 
 ## As páginas da wiki
 
-Cada página das seções *Data Gateway*, *Data Gateway IDE*, *Consultas*, *Esquema*, *Uso* e *Agentes de IA* (esta desde
-data-gateway 9.24.0), em inglês,
+Cada página das seções *Data Gateway*, *Data Gateway IDE*, *Consultas*, *Esquema*, *Uso* e *Agentes de IA*, em inglês,
 como `lambdaorm://docs/<seção>/<página>`:
 
 ```text
@@ -63,14 +62,14 @@ agente pode contar com `docs_search` + `docs_read`.
 
 Em um esquema grande, `schema_search` e `schema_describe` leem só o necessário ([Tools](Tools.md#schema)).
 
-No IDE (1.28.0), *Administração › IA › MCP › Resources* lista todos os resources do MCP de um esquema, como grade ou
+No IDE, *Administração › IA › MCP › Resources* lista todos os resources do MCP de um esquema, como grade ou
 como cartões, filtrados por suas palavras: URI, título, descrição, grupo e tipo. Um clique abre um com seu conteúdo
 (Markdown ou JSON); um modelo (`lambdaorm://entities/{entity}`) pede antes seus parâmetros. É o que o agente lê, como o
 agente lê.
 
 ## O prompt `start` {#the-prompt-start}
 
-Desde a data-gateway 9.25.0 o MCP de cada esquema tem também um **prompt**, `start`: o terceiro tipo de coisa que o MCP
+O MCP de cada esquema tem também um **prompt**, `start`: o terceiro tipo de coisa que o MCP
 oferece, além de tools e resources. É uma mensagem pronta para o agente: o guia `start`, os nomes das entidades do
 esquema (para que não os adivinhe) e, se dada, a tarefa (argumento `task`). O agente não precisa decidir ler nada:
 começa com o que precisa.
@@ -86,7 +85,7 @@ mensagens como o agente as recebe.
 
 ## Prompts para tarefas {#prompts-for-a-task}
 
-Desde a data-gateway 9.32.0 há também um prompt para cada trabalho que se repete. Servem para qualquer esquema: dizem
+Há também um prompt para cada trabalho que se repete. Servem para qualquer esquema: dizem
 como fazer o trabalho com as tools, e o agente encontra os nomes.
 
 | Prompt | Argumentos | O que pede | O que muda |

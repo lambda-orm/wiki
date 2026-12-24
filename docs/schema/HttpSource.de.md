@@ -108,4 +108,4 @@ Eine API hat kein Rollback. Innerhalb einer Transaktion warten ihre Schreibvorg�
 **vor** den Datenbanken ausführt: Schlägt vorher etwas fehl, werden sie nicht gesendet; schlägt die API fehl, führen die
 Datenbanken ein Rollback aus. Ein `insert`, dessen Schlüssel die API generiert, wird sofort gesendet, weil seine Antwort
 benötigt wird. Die einzige verbleibende Lücke ist eine API, die erfolgreich antwortet, gefolgt von einer Datenbank,
-deren Commit fehlschlägt; für eine vollständige Garantie verwenden Sie die [Outbox](SchemaDefinition.md#outbox).
+deren Commit fehlschlägt; für eine vollständige Garantie verwenden Sie die [Outbox](SchemaDefinition-Infrastructure.md#outbox).

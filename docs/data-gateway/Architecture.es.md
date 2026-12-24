@@ -35,7 +35,7 @@ pregunta ni dónde están los datos.
 
 ![El Data Gateway como un hexágono: el dominio en el centro, la aplicación a su alrededor y, por fuera, la infraestructura: de entrada, los transportes, las vistas y los roles; de salida, los stages, los mapeos y las fuentes](images/position-hexagonal.svg)
 
-- **Dominio.** Las [entidades](../schema/SchemaDefinition.md#domain), sus relaciones, enums y reglas. Una consulta solo
+- **Dominio.** Las [entidades](../schema/SchemaDefinition-Domain.md#domain), sus relaciones, enums y reglas. Una consulta solo
   nombra lo que hay aquí: `Orders`, `p.customer`, nunca una tabla ni una base de datos.
 - **Aplicación.** Lo que se construye sobre el dominio, en [proyectos](../schema/SchemaDefinition-Application.md):
   consultas con nombre, scripts, listeners, tareas y funciones. Solo usa los nombres del dominio.
@@ -43,8 +43,8 @@ pregunta ni dónde están los datos.
   filtros del esquema: su [vista](../schema/Views.md) dice qué existe, y su [rol](../schema/Roles.md) qué puede hacer con
   ello y sobre qué filas.
 - **Infraestructura, de salida.** El camino de cada entidad hacia sus datos: el
-  [stage](../schema/SchemaDefinition.md#stage) elige su fuente, el [mapeo](../schema/SchemaDefinition.md#mapping) da su
-  tabla y sus columnas, y la [fuente](../schema/SchemaDefinition.md#source) es el puerto hacia una base de datos o una
+  [stage](../schema/SchemaDefinition-Infrastructure.md#stage) elige su fuente, el [mapeo](../schema/SchemaDefinition-Infrastructure.md#mapping) da su
+  tabla y sus columnas, y la [fuente](../schema/SchemaDefinition-Infrastructure.md#source) es el puerto hacia una base de datos o una
   API, con su dialecto y su conexión.
 
 Los transportes son del gateway (`data-gateway.config.yaml`); el resto, del esquema (`lambdaORM.yaml`). En ese archivo las
@@ -121,9 +121,9 @@ Cada esquema es un workspace (una carpeta) con su `lambdaORM.yaml`, organizado c
 
 | Sección | Qué dice | Más |
 | --- | --- | --- |
-| `domain` | el modelo del negocio: entidades, sus propiedades, relaciones, claves, índices y restricciones; enums; entidades abstractas | [Domain](../schema/SchemaDefinition.md#domain) |
+| `domain` | el modelo del negocio: entidades, sus propiedades, relaciones, claves, índices y restricciones; enums; entidades abstractas | [Domain](../schema/SchemaDefinition-Domain.md#domain) |
 | `application` | los proyectos de la aplicación: consultas con nombre, scripts, listeners, tareas y funciones | [Application](../schema/SchemaDefinition-Application.md) |
-| `infrastructure` | dónde y cómo se guardan los datos: mapeos, fuentes (con su dialecto y conexión), stages, vistas y sus roles, migraciones, outbox | [Infrastructure](../schema/SchemaDefinition.md#infrastructure) |
+| `infrastructure` | dónde y cómo se guardan los datos: mapeos, fuentes (con su dialecto y conexión), stages, vistas y sus roles, migraciones, outbox | [Infrastructure](../schema/SchemaDefinition-Infrastructure.md#infrastructure) |
 
 El dominio nunca nombra una base de datos: una consulta habla de `Orders`, y la infraestructura dice que, en este stage,
 `Orders` es una tabla de PostgreSQL y `Customers` una colección de MongoDB.
@@ -143,3 +143,27 @@ sus límites.
 | `admin`, `state` | la administración (sesiones, qué puede escribir) y dónde guarda el gateway su estado |
 
 El detalle y cada clave: [Configuración](Configuration.md) y [Seguridad](Security.md).
+
+## Conceptos {#concepts}
+
+| Concepto | Qué es |
+| --- | --- |
+| **Esquema** | un workspace de λORM (una carpeta con `lambdaORM.yaml`): dominio, fuentes, mappings, stages, views; servido en una ruta |
+| **Ruta** | dónde se llega a un esquema: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; un esquema único puede estar en la raíz |
+| **Transporte** | una entrada, en su propio puerto: `http`, `mcpHttp`, `webSocket`, y `management` (la administración, para el IDE y `dgw`) |
+| **Usuario** | un nombre con sus **roles** y sus claves o contraseña (o los claims de un token); el cliente envía su credencial en cada petición |
+| **Rol** | en un esquema, un rol de una view de λORM (`shop.reader`): qué lee y qué escribe; el gateway le agrega sus acciones (`script`, `transaction`, `stage.import`, `ddl`, …) |
+| **Stage** | un escenario de λORM de un esquema (qué fuentes guardan qué entidades); se elige con `options.stage` |
+
+## Una petición, paso a paso {#a-request-step-by-step}
+
+1. Un cliente envía `POST /iot/v1/execute` con `X-Api-Key: …` y `{ "query": "Orders.filter(…)", "data": {…} }`.
+2. El transporte `http` encuentra al usuario (`agent`, cuyo rol en `iot/v1` es `iot.reader`) y el esquema `iot/v1`.
+3. La consulta solo selecciona `Orders`, que su rol lee.
+4. λORM la traduce para cada fuente del stage, la ejecuta y une los resultados.
+5. La respuesta vuelve como JSON (o NDJSON, en streaming). Si hubiera escrito datos, su rol habría tenido que escribir
+   `Orders`.
+
+Lo que no hace: no acepta SQL, solo consultas de λORM, traducidas para cada fuente; y no reemplaza a tu proveedor de
+identidad: un usuario es una clave o una contraseña de su configuración, o un token de tu proveedor
+([JWT / OIDC](Security.md#jwt)).
