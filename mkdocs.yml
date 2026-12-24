@@ -137,6 +137,7 @@ plugins:
             Sessions: Sitzungen
             Documentation for the agent: Dokumentation für den Agenten
             Working with an agent: Mit einem Agenten arbeiten
+            "Example: Keycloak": "Beispiel: Keycloak"
             Architecture: Architektur
             Why a data gateway: Warum ein Data Gateway
             "Tests, versions and support": "Tests, Versionen und Support"
@@ -258,6 +259,7 @@ plugins:
             Sessions: Sesiones
             Documentation for the agent: Documentación para el agente
             Working with an agent: Trabajar con un agente
+            "Example: Keycloak": "Ejemplo: Keycloak"
             Architecture: Arquitectura
             Why a data gateway: Por qué un data gateway
             "Tests, versions and support": "Pruebas, versiones y soporte"
@@ -382,6 +384,7 @@ plugins:
             Sessions: Sessões
             Documentation for the agent: Documentação para o agente
             Working with an agent: Trabalhar com um agente
+            "Example: Keycloak": "Exemplo: Keycloak"
             Architecture: Arquitetura
             Why a data gateway: Por que um data gateway
             "Tests, versions and support": "Testes, versões e suporte"
@@ -552,6 +555,7 @@ nav:
       - Sessions: ai/Sessions.md
       - Documentation for the agent: ai/Documentation.md
       - Working with an agent: ai/Workflows.md
+      - "Example: Keycloak": ai/Keycloak.md
   - Clients:
       - Overview: clients/index.md
       - Command line (dgw):

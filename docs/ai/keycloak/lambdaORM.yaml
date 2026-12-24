@@ -1,0 +1,113 @@
+# The users, groups and roles of Keycloak 26.8: six entities of its schema in the catalogue of λORM (which has 101)
+name: Keycloak
+domain:
+  entities:
+    - name: Realms
+      primaryKey: [id]
+      uniqueKey: [name]
+      properties:
+        - { name: id, length: 36, required: true }
+        - { name: name, length: 255 }
+        - { name: enabled, type: boolean, required: true }
+    - name: Users
+      description: The people and service accounts of a realm
+      primaryKey: [id]
+      properties:
+        - { name: id, length: 36, required: true }
+        - { name: username, length: 255 }
+        - { name: email, length: 255 }
+        - { name: emailVerified, type: boolean, required: true }
+        - { name: enabled, type: boolean, required: true, description: Whether the user may sign in }
+        - { name: firstName, length: 255 }
+        - { name: lastName, length: 255 }
+        - { name: realmId, length: 255 }
+      relations:
+        - { name: realm, from: realmId, entity: Realms, to: id, weak: true, target: users }
+    - name: Groups
+      primaryKey: [id]
+      properties:
+        - { name: id, length: 36, required: true }
+        - { name: name, length: 255 }
+        - { name: realmId, length: 36 }
+      relations:
+        - { name: realm, from: realmId, entity: Realms, to: id, weak: true, target: groups }
+    - name: Roles
+      primaryKey: [id]
+      properties:
+        - { name: id, length: 36, required: true }
+        - { name: name, length: 255 }
+        - { name: description, length: 255 }
+        - { name: realmId, length: 255 }
+      relations:
+        - { name: realm, from: realmId, entity: Realms, to: id, weak: true, target: roles }
+    - name: UserGroups
+      description: Which users are in which groups
+      primaryKey: [groupId, userId]
+      properties:
+        - { name: groupId, length: 36, required: true }
+        - { name: userId, length: 36, required: true }
+      relations:
+        - { name: user, from: userId, entity: Users, to: id, target: groups }
+        - { name: group, from: groupId, entity: Groups, to: id, weak: true, target: members }
+    - name: UserRoles
+      description: Which roles each user is given directly (not through a group)
+      primaryKey: [roleId, userId]
+      properties:
+        - { name: roleId, length: 255, required: true }
+        - { name: userId, length: 36, required: true }
+      relations:
+        - { name: user, from: userId, entity: Users, to: id, target: roles }
+        - { name: role, from: roleId, entity: Roles, to: id, weak: true, target: users }
+infrastructure:
+  mappings:
+    - name: keycloak
+      entities:
+        - { name: Realms, mapping: realm }
+        - name: Users
+          mapping: user_entity
+          properties:
+            - { name: emailVerified, mapping: email_verified }
+            - { name: firstName, mapping: first_name }
+            - { name: lastName, mapping: last_name }
+            - { name: realmId, mapping: realm_id }
+        - name: Groups
+          mapping: keycloak_group
+          properties:
+            - { name: realmId, mapping: realm_id }
+        - name: Roles
+          mapping: keycloak_role
+          properties:
+            - { name: realmId, mapping: realm_id }
+        - name: UserGroups
+          mapping: user_group_membership
+          properties:
+            - { name: groupId, mapping: group_id }
+            - { name: userId, mapping: user_id }
+        - name: UserRoles
+          mapping: user_role_mapping
+          properties:
+            - { name: roleId, mapping: role_id }
+            - { name: userId, mapping: user_id }
+  sources:
+    - { name: keycloak, dialect: PostgreSQL, mapping: keycloak, connection: "${KEYCLOAK_DB}" }
+  stages:
+    - name: default
+      sources:
+        - { name: keycloak }
+  views:
+    - name: identity
+      entities:
+        - name: Users
+          properties:
+            - { name: "*" }
+            - { name: email, readExp: "maskEmail(email)" }     # the agent never sees a whole email
+        - { name: "*" }
+      roles:
+        - name: auditor                                        # it only reads, and only its realm
+          entities:
+            - { name: Realms, readExp: "id == context.realm" }
+            - { name: Users, readExp: "realmId == context.realm" }
+            - { name: Groups, readExp: "realmId == context.realm" }
+            - { name: Roles, readExp: "realmId == context.realm" }
+            - { name: UserGroups, read: true }
+            - { name: UserRoles, read: true }

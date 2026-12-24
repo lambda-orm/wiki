@@ -41,6 +41,8 @@ curl http://data-gateway:9090/admin/known-schemas -H "X-Data-Gateway-Session: $T
 curl "http://data-gateway:9090/admin/known-schemas/keycloak?version=26.4.6" -H "X-Data-Gateway-Session: $TOKEN"
 ```
 
+Un ejemplo completo, con una vista enmascarada y un rol que solo lee: [Un agente sobre Keycloak](../ai/Keycloak.md).
+
 ## Antes de conectarlo {#care}
 
 - **Elige la versión que tienes instalada.** Las tablas de un producto cambian entre versiones; cuando la tuya no está,

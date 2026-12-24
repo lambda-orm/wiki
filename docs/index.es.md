@@ -44,7 +44,8 @@ Un agente nunca hace más de lo que permite su rol, y se ve cada llamada que hac
 
 λORM trae los esquemas de **389 productos conocidos**, muchos de ellos open source: Keycloak, Grafana, Odoo, Moodle, Gitea… Con uno de ellos,
 un agente o un servicio consulta los datos de un producto que ya tienes instalado, con los roles que le des y sin
-modelar sus tablas: [Productos conocidos](schema/KnownSchemas.md).
+modelar sus tablas: [Productos conocidos](schema/KnownSchemas.md). Un ejemplo completo, paso a paso:
+[Un agente sobre Keycloak](ai/Keycloak.md).
 
 ## Un lenguaje de consultas {#query-language}
 

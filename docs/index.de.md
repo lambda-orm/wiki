@@ -46,7 +46,8 @@ Ein Agent tut nie mehr, als seine Rolle erlaubt, und jeder seiner Aufrufe ist si
 
 λORM bringt die Schemas von **389 bekannten Produkten** mit, viele davon Open Source: Keycloak, Grafana, Odoo, Moodle, Gitea… Mit einem davon
 fragt ein Agent oder ein Dienst die Daten eines Produkts ab, das Sie schon installiert haben, mit den Rollen, die Sie
-ihm geben, und ohne seine Tabellen zu modellieren: [Bekannte Produkte](schema/KnownSchemas.md).
+ihm geben, und ohne seine Tabellen zu modellieren: [Bekannte Produkte](schema/KnownSchemas.md). Ein vollständiges Beispiel, Schritt für
+Schritt: [Ein Agent auf Keycloak](ai/Keycloak.md).
 
 ## Eine Abfragesprache {#query-language}
 

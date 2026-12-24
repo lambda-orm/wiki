@@ -43,7 +43,8 @@ An agent never does more than its role allows, and every call it makes is seen. 
 
 λORM comes with the schemas of **389 known products**, many of them open source: Keycloak, Grafana, Odoo, Moodle, Gitea… With one of
 them, an agent or a service queries the data of a product you already have installed, with the roles you give it and
-without modelling its tables: [Known products](schema/KnownSchemas.md).
+without modelling its tables: [Known products](schema/KnownSchemas.md). A complete example, step by
+step: [An agent on Keycloak](ai/Keycloak.md).
 
 ## One query language {#query-language}
 

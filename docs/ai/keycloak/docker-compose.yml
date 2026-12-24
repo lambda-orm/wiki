@@ -1,0 +1,43 @@
+# Data Gateway: an agent that queries Keycloak (the guide "An agent on Keycloak"). Demo passwords: only for this example
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+      POSTGRES_DB: keycloak
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "keycloak" ]
+      interval: 2s
+      retries: 30
+
+  # it creates its tables when it starts, and the realm "demo" with invented users
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: [ start-dev, --import-realm ]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin        # in the realm "master", which the agent must not see
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-demo
+    volumes:
+      - ./realm.json:/opt/keycloak/data/import/realm.json:ro
+
+  data-gateway:
+    image: flaviorita/data-gateway:9.38.2
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      # a user of the database that only reads the tables of grants.sql
+      KEYCLOAK_DB: '{"host":"postgres","port":5432,"user":"gateway_reader","password":"gateway-demo","database":"keycloak"}'
+      AUDITOR_KEY: ${AUDITOR_KEY:-auditor-demo-key}
+    volumes:
+      - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
+      - ./workspace:/workspace
+    ports:                                  # only on this machine
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+      - "127.0.0.1:${MCP_PORT:-8081}:8081"

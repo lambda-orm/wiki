@@ -39,7 +39,7 @@ O en el `.mcp.json` de un proyecto (Claude Code expande las variables, así la c
   la lista de tools se lee cuando el cliente se conecta.
 - Las tools aparecen como `mcp__northwind__orm_execute`, `mcp__northwind__schema_describe`, …
 
-## Otros clientes
+## Otros clientes {#other-clients}
 
 - **Cualquier cliente con Streamable HTTP** (Claude Desktop, Cursor, VS Code, uno propio con un SDK de MCP): la misma
   URL y el mismo header.
