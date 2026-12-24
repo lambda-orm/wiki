@@ -11,6 +11,18 @@ fazer** com ela:
 O que o papel não nomeia **não existe para o papel**, como uma entidade que não está na visão. As chaves estão na
 [Definição](SchemaDefinition.md#role).
 
+O mesmo domínio, visto por três papéis de três visões:
+
+![O mesmo domínio para três papéis: sales.clerk escreve Orders e só vê as linhas do seu país; support.agent vê os emails mascarados e não tem Products; reports.reader não tem Customers](images/views-roles.svg)
+
+- **`sales.clerk`**: sua visão tem todo o domínio; o papel escreve `Orders`, lê o resto e só alcança os `Customers` e
+  `Orders` do seu país (`readExp: 'country == context.country'`).
+- **`support.agent`**: sua visão não tem `Products` e mascara o email; o papel só lê.
+- **`reports.reader`**: sua visão não tem `Customers`; o papel só lê.
+
+É a divisão mais comum, não a única: uma visão também pode [filtrar linhas](Views.md#entities), e um papel também pode deixar
+de fora ou [mascarar propriedades](#the-properties-of-a-role).
+
 ```yaml
 infrastructure:
   views:

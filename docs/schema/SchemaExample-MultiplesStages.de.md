@@ -9,6 +9,20 @@ Ein Stage ist ein Nutzungsszenario. Mehrere Stages können aus verschiedenen Gr�
 - Um einen Stage für Lesevorgänge und einen anderen für Schreibvorgänge zu verwenden.
 - Um einen Stage für die Entwicklungsumgebung und einen anderen für die QA-Umgebung zu verwenden.
 
+## Von der Entität zu ihrer Tabelle {#entity-to-table}
+
+Dieselbe Abfrage in zwei Stages. Die Stage wählt die Quelle jeder Entität; die Quelle hat ihren Dialekt, ihre Verbindung
+und ihr Mapping, das die Tabelle und die Spalten angibt:
+
+![Dieselbe Abfrage in zwei Stages: in production geht jede Entität in ihre eigene Datenbank, mit ihrem Mapping; in development gehen alle in eine SQLite, mit den Namen der Domäne](images/stages-sources-mappings.svg)
+
+- In `production` geht `Customers` zu PostgreSQL, `Orders` zu SQL Server und der Rest zu Oracle, jeweils mit den Namen der
+  eigenen Datenbank.
+- In `development` nimmt eine Quelle ohne Bedingung alle Entitäten auf: eine SQLite mit den Namen der Domäne.
+
+Ein Wechsel der Stage ändert weder die Abfrage noch die Domäne. Wie die Bedingungen die Quelle wählen:
+[Stage mit mehreren Quellen](SchemaExample-StageMultiplesSources.md).
+
 ## Schema-Beispiel {#schema-example}
 
 In diesem Schema verwendet `stage1` eine MySQL-Datenbank mit den Standardnamen (`mapping1` ist leer), und `stage2` verwendet eine PostgreSQL-Datenbank, deren Tabellen und Spalten andere Namen haben (`mapping2`).

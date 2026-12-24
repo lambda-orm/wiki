@@ -163,6 +163,8 @@ authentication:
 
 ## Die Rollen eines Schemas {#roles}
 
+Was drei Rollen von derselben Domäne sehen, in einem Bild: [Rollen](../schema/Roles.md).
+
 **Seit data-gateway 6.0.0.** Eine Rolle eines Schemas ist eine Rolle einer [View](../schema/Views.md) von λORM,
 definiert in seiner `lambdaORM.yaml` (`infrastructure.views[].roles`, [Rollen](../schema/Roles.md)): **λORM
 entscheidet**, welche Entitäten, Eigenschaften und Zeilen sie liest und schreibt ([unten](#views)). Was λORM nicht

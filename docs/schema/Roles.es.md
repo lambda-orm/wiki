@@ -11,6 +11,18 @@ con ella:
 Lo que el rol no nombra **no existe para el rol**, como una entidad que no está en la vista. Las claves están en la
 [Definición](SchemaDefinition.md#role).
 
+El mismo dominio, visto por tres roles de tres vistas:
+
+![El mismo dominio para tres roles: sales.clerk escribe Orders y solo ve las filas de su país; support.agent ve los emails enmascarados y no tiene Products; reports.reader no tiene Customers](images/views-roles.svg)
+
+- **`sales.clerk`**: su vista tiene todo el dominio; el rol escribe `Orders`, lee el resto y solo alcanza los `Customers`
+  y `Orders` de su país (`readExp: 'country == context.country'`).
+- **`support.agent`**: su vista no tiene `Products` y enmascara el email; el rol solo lee.
+- **`reports.reader`**: su vista no tiene `Customers`; el rol solo lee.
+
+Es el reparto más habitual, no el único: una vista también puede [filtrar filas](Views.md#entities), y un rol también puede
+dejar fuera o [enmascarar propiedades](#the-properties-of-a-role).
+
 ```yaml
 infrastructure:
   views:

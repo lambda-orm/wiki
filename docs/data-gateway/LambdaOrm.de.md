@@ -15,6 +15,9 @@ hat ein Binary, `data-gateway`, mit λORM und seinen Treibern darin. Es gibt nic
                      ◄──  ein JSON-Baum (oder NDJSON, im Streaming) ◄── die Ergebnisse zusammenführen
 ```
 
+Schritt für Schritt, mit einem Sequenzdiagramm: [Eine Abfrage, vom Client zu den Quellen](Architecture.md#query). Wo jeder
+Teil des Schemas wirkt: [Das Hexagon](Architecture.md#hexagon).
+
 ## Die Abfragesprache {#query-language}
 
 Eine Abfrage ist ein **Lambda-Ausdruck** über die Entitäten der Domäne, der Code, den Sie über ein Array von Objekten

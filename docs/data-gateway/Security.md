@@ -155,6 +155,8 @@ authentication:
 
 ## The roles of a schema {#roles}
 
+What three roles see of the same domain, in one image: [Roles](../schema/Roles.md).
+
 **Since data-gateway 6.0.0.** A role of a schema is a role of a [view](../schema/Views.md) of λORM, defined in its
 `lambdaORM.yaml` (`infrastructure.views[].roles`, [Roles](../schema/Roles.md)): **λORM decides** which entities,
 properties and rows it reads and writes ([below](#views)). What λORM doesn't know, the gateway adds to it in

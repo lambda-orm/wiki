@@ -9,6 +9,20 @@ Un stage es un escenario de uso. Se pueden definir varios stages por distintos m
 - Para usar un stage para las lecturas y otro para las escrituras.
 - Para usar un stage para el entorno de desarrollo y otro para el entorno de QA.
 
+## De la entidad a su tabla {#entity-to-table}
+
+La misma consulta en dos stages. El stage elige la fuente de cada entidad; la fuente tiene su dialecto, su conexión y su
+mapeo, que da la tabla y las columnas:
+
+![La misma consulta en dos stages: en production cada entidad va a su propia base de datos, con su mapeo; en development todas van a un SQLite, con los nombres del dominio](images/stages-sources-mappings.svg)
+
+- En `production`, `Customers` va a PostgreSQL, `Orders` a SQL Server y el resto a Oracle, cada una con los nombres de su
+  base de datos.
+- En `development`, una fuente sin condición toma todas las entidades: un SQLite con los nombres del dominio.
+
+Cambiar de stage no cambia la consulta ni el dominio. Cómo eligen la fuente las condiciones:
+[Stage con varias fuentes](SchemaExample-StageMultiplesSources.md).
+
 ## Ejemplo de esquema {#schema-example}
 
 En este esquema, `stage1` usa una base de datos MySQL con los nombres por defecto (`mapping1` está vacío), y `stage2` usa una base de datos PostgreSQL cuyas tablas y columnas tienen otros nombres (`mapping2`).

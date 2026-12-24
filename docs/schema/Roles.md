@@ -11,6 +11,18 @@ with it:
 What the role doesn't name **doesn't exist for the role**, like an entity that isn't in the view. The keys are in the
 [Definition](SchemaDefinition.md#role).
 
+The same domain, seen by three roles of three views:
+
+![The same domain for three roles: sales.clerk writes Orders and only sees the rows of its country; support.agent sees the emails masked and no Products; reports.reader has no Customers](images/views-roles.svg)
+
+- **`sales.clerk`**: its view has the whole domain; the role writes `Orders`, reads the rest and only reaches the
+  `Customers` and `Orders` of its country (`readExp: 'country == context.country'`).
+- **`support.agent`**: its view doesn't have `Products` and masks the email; the role only reads.
+- **`reports.reader`**: its view doesn't have `Customers`; the role only reads.
+
+It is the most common split, not the only one: a view can also [filter rows](Views.md#entities), and a role can also
+leave out or [mask properties](#the-properties-of-a-role).
+
 ```yaml
 infrastructure:
   views:

@@ -157,6 +157,8 @@ authentication:
 
 ## Os papéis de um esquema {#roles}
 
+O que três papéis veem do mesmo domínio, em uma imagem: [Papéis](../schema/Roles.md).
+
 **Desde o data-gateway 6.0.0.** Um papel de um esquema é um papel de uma [view](../schema/Views.md) do λORM, definido
 no seu `lambdaORM.yaml` (`infrastructure.views[].roles`, [Roles](../schema/Roles.md)): **o λORM decide** quais
 entidades, propriedades e linhas ele lê e escreve ([abaixo](#views)). O que o λORM não conhece, o gateway lhe acrescenta

@@ -15,6 +15,9 @@ binario, `data-gateway`, con λORM y sus drivers adentro. No hay nada más que i
                      ◄──  un árbol JSON (o NDJSON, en streaming) ◄── unir los resultados
 ```
 
+Paso a paso, con un diagrama de secuencia: [Una consulta, del cliente a las fuentes](Architecture.md#query). Dónde actúa
+cada parte del esquema: [El hexágono](Architecture.md#hexagon).
+
 ## El lenguaje de consultas {#query-language}
 
 Una consulta es una **expresión lambda** sobre las entidades del dominio, el código que escribirías sobre un array de

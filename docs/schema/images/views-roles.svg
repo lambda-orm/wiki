@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="668" viewBox="0 0 1180 668" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>The same domain seen by three roles: the view says what exists (an entity that isn't in it, a masked property) and its role what it can do (read or write, and which rows)</title>
+  <style>
+    .bg { fill: #ffffff }
+    .t { fill: #111827 } .s { fill: #4b5563 } .h { fill: #6b7280; letter-spacing: .08em }
+    .dom { fill: #111827 } .domt { fill: #ffffff } .doms { fill: #d1d5db }
+    .head { fill: #eef2ff; stroke: #6366f1 }
+    .card { fill: #ffffff; stroke: #9ca3af } .rule { stroke: #e5e7eb }
+    .v { fill: #7e22ce } .vb { fill: #faf5ff; stroke: #9333ea }
+    .r { fill: #0f766e } .rb { fill: #f0fdfa; stroke: #0d9488 }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a } .t { fill: #e5e7eb } .s { fill: #9ca3af } .h { fill: #9ca3af }
+      .dom { fill: #000000; stroke: #60a5fa }
+      .head { fill: #1e1b4b; stroke: #818cf8 }
+      .card { fill: #111827; stroke: #6b7280 } .rule { stroke: #374151 }
+      .v { fill: #d8b4fe } .vb { fill: #2e1065; stroke: #a855f7 }
+      .r { fill: #5eead4 } .rb { fill: #042f2e; stroke: #14b8a6 }
+    }
+  </style>
+  <rect class="bg" width="1180" height="668"/>
+  <text class="h" x="156.0" y="28" font-size="14" text-anchor="middle" font-weight="700">THE DOMAIN</text>
+  <rect class="dom" x="20" y="42" width="272" height="104" rx="8"/>
+  <text class="domt" x="34" y="70" font-size="18" font-weight="700">Domain</text>
+  <text class="doms" x="34" y="99" font-size="14.5">every entity, property and row,</text>
+  <text class="doms" x="34" y="121" font-size="14.5">as the sources hold them</text>
+  <rect class="card" x="20" y="166" width="272" height="146" rx="8"/>
+  <text class="t" x="34" y="191" font-size="16" font-weight="700">Customers</text>
+  <text class="s" x="34" y="216" font-size="13.5">id</text>
+  <text class="s" x="58" y="216" font-size="13.5">name</text>
+  <text class="s" x="118" y="216" font-size="13.5">email</text>
+  <text class="s" x="278" y="216" font-size="13.5" text-anchor="end">country</text>
+  <path class="rule" d="M30,224 H282"/>
+  <text class="t" x="34" y="243" font-size="14.5">1</text>
+  <text class="t" x="58" y="243" font-size="14.5">Acme</text>
+  <text class="t" x="118" y="243" font-size="14.5">ana@acme.com</text>
+  <text class="t" x="278" y="243" font-size="14.5" text-anchor="end">ES</text>
+  <text class="t" x="34" y="269" font-size="14.5">2</text>
+  <text class="t" x="58" y="269" font-size="14.5">Globex</text>
+  <text class="t" x="118" y="269" font-size="14.5">leo@globex.com</text>
+  <text class="t" x="278" y="269" font-size="14.5" text-anchor="end">PT</text>
+  <text class="t" x="34" y="295" font-size="14.5">3</text>
+  <text class="t" x="58" y="295" font-size="14.5">Initech</text>
+  <text class="t" x="118" y="295" font-size="14.5">mia@initech.com</text>
+  <text class="t" x="278" y="295" font-size="14.5" text-anchor="end">ES</text>
+  <rect class="card" x="20" y="326" width="272" height="146" rx="8"/>
+  <text class="t" x="34" y="351" font-size="16" font-weight="700">Orders</text>
+  <text class="s" x="34" y="376" font-size="13.5">id</text>
+  <text class="s" x="118" y="376" font-size="13.5">country</text>
+  <text class="s" x="278" y="376" font-size="13.5" text-anchor="end">total</text>
+  <path class="rule" d="M30,384 H282"/>
+  <text class="t" x="34" y="403" font-size="14.5">10</text>
+  <text class="t" x="118" y="403" font-size="14.5">ES</text>
+  <text class="t" x="278" y="403" font-size="14.5" text-anchor="end">120</text>
+  <text class="t" x="34" y="429" font-size="14.5">11</text>
+  <text class="t" x="118" y="429" font-size="14.5">PT</text>
+  <text class="t" x="278" y="429" font-size="14.5" text-anchor="end">80</text>
+  <text class="t" x="34" y="455" font-size="14.5">12</text>
+  <text class="t" x="118" y="455" font-size="14.5">ES</text>
+  <text class="t" x="278" y="455" font-size="14.5" text-anchor="end">45</text>
+  <rect class="card" x="20" y="486" width="272" height="120" rx="8"/>
+  <text class="t" x="34" y="511" font-size="16" font-weight="700">Products</text>
+  <text class="s" x="34" y="536" font-size="13.5">id</text>
+  <text class="s" x="118" y="536" font-size="13.5">name</text>
+  <text class="s" x="278" y="536" font-size="13.5" text-anchor="end">price</text>
+  <path class="rule" d="M30,544 H282"/>
+  <text class="t" x="34" y="563" font-size="14.5">7</text>
+  <text class="t" x="118" y="563" font-size="14.5">Keyboard</text>
+  <text class="t" x="278" y="563" font-size="14.5" text-anchor="end">60</text>
+  <text class="t" x="34" y="589" font-size="14.5">8</text>
+  <text class="t" x="118" y="589" font-size="14.5">Mouse</text>
+  <text class="t" x="278" y="589" font-size="14.5" text-anchor="end">20</text>
+  <text class="h" x="445.0" y="28" font-size="14" text-anchor="middle" font-weight="700">ORDERS SERVICE</text>
+  <rect class="head" x="309" y="42" width="272" height="104" rx="8"/>
+  <text class="t" x="323" y="70" font-size="18" font-weight="700">sales.clerk</text>
+  <text class="v" x="323" y="99" font-size="14.5" font-weight="700">View</text>
+  <text class="t" x="364" y="99" font-size="14.5">the whole domain</text>
+  <text class="r" x="323" y="124" font-size="14.5" font-weight="700">Role</text>
+  <text class="t" x="364" y="124" font-size="14">writes Orders; its country only</text>
+  <text class="h" x="734.0" y="28" font-size="14" text-anchor="middle" font-weight="700">SUPPORT AGENT (AI)</text>
+  <rect class="head" x="598" y="42" width="272" height="104" rx="8"/>
+  <text class="t" x="612" y="70" font-size="18" font-weight="700">support.agent</text>
+  <text class="v" x="612" y="99" font-size="14.5" font-weight="700">View</text>
+  <text class="t" x="653" y="99" font-size="14.5">no Products, email masked</text>
+  <text class="r" x="612" y="124" font-size="14.5" font-weight="700">Role</text>
+  <text class="t" x="653" y="124" font-size="14">only reads</text>
+  <text class="h" x="1023.0" y="28" font-size="14" text-anchor="middle" font-weight="700">REPORTS</text>
+  <rect class="head" x="887" y="42" width="272" height="104" rx="8"/>
+  <text class="t" x="901" y="70" font-size="18" font-weight="700">reports.reader</text>
+  <text class="v" x="901" y="99" font-size="14.5" font-weight="700">View</text>
+  <text class="t" x="942" y="99" font-size="14.5">no Customers</text>
+  <text class="r" x="901" y="124" font-size="14.5" font-weight="700">Role</text>
+  <text class="t" x="942" y="124" font-size="14">only reads</text>
+  <rect class="card" x="309" y="166" width="272" height="146" rx="8"/>
+  <text class="t" x="323" y="191" font-size="16" font-weight="700">Customers</text>
+  <rect class="rb" x="513" y="174" width="58" height="24" rx="12"/>
+  <text class="r" x="542.0" y="191" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="323" y="216" font-size="13.5">id</text>
+  <text class="s" x="347" y="216" font-size="13.5">name</text>
+  <text class="s" x="407" y="216" font-size="13.5">email</text>
+  <text class="s" x="567" y="216" font-size="13.5" text-anchor="end">country</text>
+  <path class="rule" d="M319,224 H571"/>
+  <text class="t" x="323" y="243" font-size="14.5">1</text>
+  <text class="t" x="347" y="243" font-size="14.5">Acme</text>
+  <text class="t" x="407" y="243" font-size="14.5">ana@acme.com</text>
+  <text class="t" x="567" y="243" font-size="14.5" text-anchor="end">ES</text>
+  <rect class="rb" stroke-dasharray="4 3" x="317" y="253" width="256" height="22" rx="5"/>
+  <text class="r" x="445.0" y="269" font-size="13.5" text-anchor="middle">hidden: another country</text>
+  <text class="t" x="323" y="295" font-size="14.5">3</text>
+  <text class="t" x="347" y="295" font-size="14.5">Initech</text>
+  <text class="t" x="407" y="295" font-size="14.5">mia@initech.com</text>
+  <text class="t" x="567" y="295" font-size="14.5" text-anchor="end">ES</text>
+  <rect class="card" x="309" y="326" width="272" height="146" rx="8"/>
+  <text class="t" x="323" y="351" font-size="16" font-weight="700">Orders</text>
+  <rect class="rb" x="471" y="334" width="100" height="24" rx="12"/>
+  <text class="r" x="521.0" y="351" font-size="14" text-anchor="middle" font-weight="600">read · write</text>
+  <text class="s" x="323" y="376" font-size="13.5">id</text>
+  <text class="s" x="407" y="376" font-size="13.5">country</text>
+  <text class="s" x="567" y="376" font-size="13.5" text-anchor="end">total</text>
+  <path class="rule" d="M319,384 H571"/>
+  <text class="t" x="323" y="403" font-size="14.5">10</text>
+  <text class="t" x="407" y="403" font-size="14.5">ES</text>
+  <text class="t" x="567" y="403" font-size="14.5" text-anchor="end">120</text>
+  <rect class="rb" stroke-dasharray="4 3" x="317" y="413" width="256" height="22" rx="5"/>
+  <text class="r" x="445.0" y="429" font-size="13.5" text-anchor="middle">hidden: another country</text>
+  <text class="t" x="323" y="455" font-size="14.5">12</text>
+  <text class="t" x="407" y="455" font-size="14.5">ES</text>
+  <text class="t" x="567" y="455" font-size="14.5" text-anchor="end">45</text>
+  <rect class="card" x="309" y="486" width="272" height="120" rx="8"/>
+  <text class="t" x="323" y="511" font-size="16" font-weight="700">Products</text>
+  <rect class="rb" x="513" y="494" width="58" height="24" rx="12"/>
+  <text class="r" x="542.0" y="511" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="323" y="536" font-size="13.5">id</text>
+  <text class="s" x="407" y="536" font-size="13.5">name</text>
+  <text class="s" x="567" y="536" font-size="13.5" text-anchor="end">price</text>
+  <path class="rule" d="M319,544 H571"/>
+  <text class="t" x="323" y="563" font-size="14.5">7</text>
+  <text class="t" x="407" y="563" font-size="14.5">Keyboard</text>
+  <text class="t" x="567" y="563" font-size="14.5" text-anchor="end">60</text>
+  <text class="t" x="323" y="589" font-size="14.5">8</text>
+  <text class="t" x="407" y="589" font-size="14.5">Mouse</text>
+  <text class="t" x="567" y="589" font-size="14.5" text-anchor="end">20</text>
+  <rect class="card" x="598" y="166" width="272" height="146" rx="8"/>
+  <text class="t" x="612" y="191" font-size="16" font-weight="700">Customers</text>
+  <rect class="rb" x="802" y="174" width="58" height="24" rx="12"/>
+  <text class="r" x="831.0" y="191" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="612" y="216" font-size="13.5">id</text>
+  <text class="s" x="636" y="216" font-size="13.5">name</text>
+  <text class="s" x="696" y="216" font-size="13.5">email</text>
+  <text class="s" x="856" y="216" font-size="13.5" text-anchor="end">country</text>
+  <path class="rule" d="M608,224 H860"/>
+  <text class="t" x="612" y="243" font-size="14.5">1</text>
+  <text class="t" x="636" y="243" font-size="14.5">Acme</text>
+  <text class="v" x="696" y="243" font-size="14.5" font-weight="600">a**@acme.com</text>
+  <text class="t" x="856" y="243" font-size="14.5" text-anchor="end">ES</text>
+  <text class="t" x="612" y="269" font-size="14.5">2</text>
+  <text class="t" x="636" y="269" font-size="14.5">Globex</text>
+  <text class="v" x="696" y="269" font-size="14.5" font-weight="600">l**@globex.com</text>
+  <text class="t" x="856" y="269" font-size="14.5" text-anchor="end">PT</text>
+  <text class="t" x="612" y="295" font-size="14.5">3</text>
+  <text class="t" x="636" y="295" font-size="14.5">Initech</text>
+  <text class="v" x="696" y="295" font-size="14.5" font-weight="600">m**@initech.com</text>
+  <text class="t" x="856" y="295" font-size="14.5" text-anchor="end">ES</text>
+  <rect class="card" x="598" y="326" width="272" height="146" rx="8"/>
+  <text class="t" x="612" y="351" font-size="16" font-weight="700">Orders</text>
+  <rect class="rb" x="802" y="334" width="58" height="24" rx="12"/>
+  <text class="r" x="831.0" y="351" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="612" y="376" font-size="13.5">id</text>
+  <text class="s" x="696" y="376" font-size="13.5">country</text>
+  <text class="s" x="856" y="376" font-size="13.5" text-anchor="end">total</text>
+  <path class="rule" d="M608,384 H860"/>
+  <text class="t" x="612" y="403" font-size="14.5">10</text>
+  <text class="t" x="696" y="403" font-size="14.5">ES</text>
+  <text class="t" x="856" y="403" font-size="14.5" text-anchor="end">120</text>
+  <text class="t" x="612" y="429" font-size="14.5">11</text>
+  <text class="t" x="696" y="429" font-size="14.5">PT</text>
+  <text class="t" x="856" y="429" font-size="14.5" text-anchor="end">80</text>
+  <text class="t" x="612" y="455" font-size="14.5">12</text>
+  <text class="t" x="696" y="455" font-size="14.5">ES</text>
+  <text class="t" x="856" y="455" font-size="14.5" text-anchor="end">45</text>
+  <rect class="vb" stroke-dasharray="6 5" x="598" y="486" width="272" height="120" rx="8"/>
+  <text class="v" x="734.0" y="542.0" font-size="16" text-anchor="middle" font-weight="700">Products</text>
+  <text class="v" x="734.0" y="563.0" font-size="14.5" text-anchor="middle">doesn't exist in this view</text>
+  <rect class="vb" stroke-dasharray="6 5" x="887" y="166" width="272" height="146" rx="8"/>
+  <text class="v" x="1023.0" y="235.0" font-size="16" text-anchor="middle" font-weight="700">Customers</text>
+  <text class="v" x="1023.0" y="256.0" font-size="14.5" text-anchor="middle">doesn't exist in this view</text>
+  <rect class="card" x="887" y="326" width="272" height="146" rx="8"/>
+  <text class="t" x="901" y="351" font-size="16" font-weight="700">Orders</text>
+  <rect class="rb" x="1091" y="334" width="58" height="24" rx="12"/>
+  <text class="r" x="1120.0" y="351" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="901" y="376" font-size="13.5">id</text>
+  <text class="s" x="985" y="376" font-size="13.5">country</text>
+  <text class="s" x="1145" y="376" font-size="13.5" text-anchor="end">total</text>
+  <path class="rule" d="M897,384 H1149"/>
+  <text class="t" x="901" y="403" font-size="14.5">10</text>
+  <text class="t" x="985" y="403" font-size="14.5">ES</text>
+  <text class="t" x="1145" y="403" font-size="14.5" text-anchor="end">120</text>
+  <text class="t" x="901" y="429" font-size="14.5">11</text>
+  <text class="t" x="985" y="429" font-size="14.5">PT</text>
+  <text class="t" x="1145" y="429" font-size="14.5" text-anchor="end">80</text>
+  <text class="t" x="901" y="455" font-size="14.5">12</text>
+  <text class="t" x="985" y="455" font-size="14.5">ES</text>
+  <text class="t" x="1145" y="455" font-size="14.5" text-anchor="end">45</text>
+  <rect class="card" x="887" y="486" width="272" height="120" rx="8"/>
+  <text class="t" x="901" y="511" font-size="16" font-weight="700">Products</text>
+  <rect class="rb" x="1091" y="494" width="58" height="24" rx="12"/>
+  <text class="r" x="1120.0" y="511" font-size="14" text-anchor="middle" font-weight="600">read</text>
+  <text class="s" x="901" y="536" font-size="13.5">id</text>
+  <text class="s" x="985" y="536" font-size="13.5">name</text>
+  <text class="s" x="1145" y="536" font-size="13.5" text-anchor="end">price</text>
+  <path class="rule" d="M897,544 H1149"/>
+  <text class="t" x="901" y="563" font-size="14.5">7</text>
+  <text class="t" x="985" y="563" font-size="14.5">Keyboard</text>
+  <text class="t" x="1145" y="563" font-size="14.5" text-anchor="end">60</text>
+  <text class="t" x="901" y="589" font-size="14.5">8</text>
+  <text class="t" x="985" y="589" font-size="14.5">Mouse</text>
+  <text class="t" x="1145" y="589" font-size="14.5" text-anchor="end">20</text>
+  <rect class="vb" x="150" y="636" width="16" height="16" rx="4"/>
+  <text class="v" x="174" y="650" font-size="15" font-weight="600">the view: what exists, and how it is seen</text>
+  <rect class="rb" x="610" y="636" width="16" height="16" rx="4"/>
+  <text class="r" x="634" y="650" font-size="15" font-weight="600">its role: what it can do, and on which rows</text>
+</svg>

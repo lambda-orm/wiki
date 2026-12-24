@@ -158,6 +158,8 @@ authentication:
 
 ## Los roles de un esquema {#roles}
 
+Qué ven tres roles del mismo dominio, en una imagen: [Roles](../schema/Roles.md).
+
 **Desde data-gateway 6.0.0.** Un rol de un esquema es un rol de una [vista](../schema/Views.md) de λORM, definido en su
 `lambdaORM.yaml` (`infrastructure.views[].roles`, [Roles](../schema/Roles.md)): **λORM decide** qué entidades,
 propiedades y filas lee y escribe ([abajo](#views)). Lo que λORM no conoce, el gateway se lo agrega en
