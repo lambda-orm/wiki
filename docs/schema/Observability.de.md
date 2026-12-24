@@ -54,7 +54,7 @@ Schema gibt es keinen Schlüssel dafür.
   **Trace-Regeln** sind Bedingungen auf die Anweisung (`entity`, `action`, `write`…) und auf ihr Ergebnis
   (`durationMs`, `rows`, `error`); ohne Regeln wird jede Anweisung als Trace aufgezeichnet, und mit Regeln entscheidet die erste
   zutreffende (`record: false` verwirft sie). Eine Entität kann statt der Regeln selbst entscheiden:
-  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition.md#entity). Eine
+  `entities[].observability.trace: 'write || durationMs > 500'` in der [Domäne](SchemaDefinition-Domain.md#entity). Eine
   [Leseoperation in Batches](../queries/Select.md#in-batches-executestream) (`dgw stream`) ist ein Span, `lambdaorm.executeStream` (mit
   `lambdaorm.rows`), von seinem Beginn bis zu seinem Ende, mit den Anweisungen seiner Batches darin.
 - **Metriken:** die Dauer von Operationen und Abfragen, zurückgegebene Zeilen, Verbindungen, Constraint-Verletzungen,

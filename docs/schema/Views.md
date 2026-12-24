@@ -7,7 +7,7 @@ against **the domain of its view** (or of its role), as if it were the only one.
 
 Use a view to give each kind of user (support, analytics, a partner, a public API) only the data it should see,
 without a second model and without views of the database. The keys of `infrastructure.views` are in the
-[Definition](SchemaDefinition.md#view).
+[Definition](SchemaDefinition-Infrastructure.md#view).
 
 ```yaml
 infrastructure:
@@ -139,7 +139,7 @@ exist, a `readExp` that doesn't compile or an invalid `type` is a `SchemaError` 
 ## Descriptions
 
 Enums and their values, entities, properties and relations have `description` in the domain (see
-[Definition](SchemaDefinition.md#domain)). A view can give its own to an entity, a property (by its name) or a
+[Definition](SchemaDefinition-Domain.md#domain)). A view can give its own to an entity, a property (by its name) or a
 relation (`relations: [{ name, description }]` of the entity); what it doesn't say keeps the one of the domain.
 
 ```yaml

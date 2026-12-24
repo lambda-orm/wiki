@@ -8,7 +8,7 @@ banco de dados não muda.
 
 Use uma view para dar a cada tipo de usuário (suporte, análise, um parceiro, uma API pública) apenas os dados que ele
 deve ver, sem um segundo modelo e sem views do banco de dados. As chaves de `infrastructure.views` estão na
-[Definição](SchemaDefinition.md#view).
+[Definição](SchemaDefinition-Infrastructure.md#view).
 
 ```yaml
 infrastructure:
@@ -139,7 +139,7 @@ nomeia o que não existe, um `readExp` que não compila ou um `type` inválido �
 ## Descrições {#descriptions}
 
 Os enums e os seus valores, as entidades, as propriedades e as relações têm `description` no domínio (veja
-[Definição](SchemaDefinition.md#domain)). Uma view pode dar a sua a uma entidade, a uma propriedade (pelo seu nome)
+[Definição](SchemaDefinition-Domain.md#domain)). Uma view pode dar a sua a uma entidade, a uma propriedade (pelo seu nome)
 ou a uma relação (`relations: [{ name, description }]` da entidade); o que ela não diz fica com a do domínio.
 
 ```yaml

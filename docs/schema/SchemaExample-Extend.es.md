@@ -133,7 +133,7 @@ domain:
 ```
 
 Las reglas (claves, constraints, índices, el orden de las bases) están en
-[Abstract y extends en la entidad](SchemaDefinition.md#abstract-and-extends-in-entity).
+[Abstract y extends en la entidad](SchemaDefinition-Domain.md#abstract-and-extends-in-entity).
 
 Dos bases que dan una propiedad o una relación con el mismo nombre y una definición distinta son un error
 (`entity Customers: property note comes from two bases…`), salvo que la entidad la vuelva a declarar; la misma a través de
@@ -142,7 +142,7 @@ crea solo las tablas de las entidades.
 
 ## Extender mappings {#extend-mappings}
 
-Los mappings y los mappings de entidad se extienden de la misma forma. Ver [Abstract y extends en el mapping de entidad](SchemaDefinition.md#abstract-and-extends-in-entity-mapping), y el mapping `mongoDb`, que extiende el mapping `default`, en el [ejemplo de Listener](SchemaExample-Listener.md#listener-example).
+Los mappings y los mappings de entidad se extienden de la misma forma. Ver [Abstract y extends en el mapping de entidad](SchemaDefinition-Infrastructure.md#abstract-and-extends-in-entity-mapping), y el mapping `mongoDb`, que extiende el mapping `default`, en el [ejemplo de Listener](SchemaExample-Listener.md#listener-example).
 
 Una entidad de un mapping toma el mapping de los abstracts que extiende su entidad, en el mismo orden que el dominio, y un
 mapping puede extender varios mappings (`extends` es un nombre o una lista): las entidades de cada uno, en orden; ganan

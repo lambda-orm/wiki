@@ -58,6 +58,6 @@ domain:
       ...
 ```
 
-Eine Beziehung kann auch mit `composite: true` als komposit deklariert werden (siehe [Beziehung](SchemaDefinition.md#relation)).
+Eine Beziehung kann auch mit `composite: true` als komposit deklariert werden (siehe [Beziehung](SchemaDefinition-Domain.md#relation)).
 
 Ein vollständiges Beispiel, in dem dieselbe Entität in MongoDB und in PostgreSQL gespeichert wird, finden Sie unter [Komposit-Beispiel](SchemaExample-Composite.md).

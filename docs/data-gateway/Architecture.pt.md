@@ -34,7 +34,7 @@ dados.
 
 ![O Data Gateway como um hexágono: o domínio no centro, a aplicação em volta dele e, por fora, a infraestrutura: de entrada, os transportes, as views e os papéis; de saída, os stages, os mapeamentos e as fontes](images/position-hexagonal.svg)
 
-- **Domínio.** As [entidades](../schema/SchemaDefinition.md#domain), suas relações, enums e regras. Uma consulta só
+- **Domínio.** As [entidades](../schema/SchemaDefinition-Domain.md#domain), suas relações, enums e regras. Uma consulta só
   nomeia o que está aqui: `Orders`, `p.customer`, nunca uma tabela nem um banco de dados.
 - **Aplicação.** O que se constrói sobre o domínio, em [projetos](../schema/SchemaDefinition-Application.md): consultas
   com nome, scripts, listeners, tarefas e funções. Só usa os nomes do domínio.
@@ -42,8 +42,8 @@ dados.
   do esquema: sua [view](../schema/Views.md) diz o que existe, e seu [papel](../schema/Roles.md) o que pode fazer com isso
   e sobre quais linhas.
 - **Infraestrutura, de saída.** O caminho de cada entidade até seus dados: o
-  [stage](../schema/SchemaDefinition.md#stage) escolhe sua fonte, o [mapeamento](../schema/SchemaDefinition.md#mapping)
-  dá sua tabela e suas colunas, e a [fonte](../schema/SchemaDefinition.md#source) é a porta para um banco de dados ou uma
+  [stage](../schema/SchemaDefinition-Infrastructure.md#stage) escolhe sua fonte, o [mapeamento](../schema/SchemaDefinition-Infrastructure.md#mapping)
+  dá sua tabela e suas colunas, e a [fonte](../schema/SchemaDefinition-Infrastructure.md#source) é a porta para um banco de dados ou uma
   API, com seu dialeto e sua conexão.
 
 Os transportes são do gateway (`data-gateway.config.yaml`); o resto, do esquema (`lambdaORM.yaml`). Nesse arquivo as
@@ -120,9 +120,9 @@ Cada esquema é um workspace (uma pasta) com seu `lambdaORM.yaml`, organizado co
 
 | Seção | O que diz | Mais |
 | --- | --- | --- |
-| `domain` | o modelo do negócio: entidades, suas propriedades, relações, chaves, índices e restrições; enums; entidades abstratas | [Domain](../schema/SchemaDefinition.md#domain) |
+| `domain` | o modelo do negócio: entidades, suas propriedades, relações, chaves, índices e restrições; enums; entidades abstratas | [Domain](../schema/SchemaDefinition-Domain.md#domain) |
 | `application` | os projetos da aplicação: consultas com nome, scripts, listeners, tarefas e funções | [Application](../schema/SchemaDefinition-Application.md) |
-| `infrastructure` | onde e como os dados são guardados: mapeamentos, fontes (com seu dialeto e conexão), stages, views e seus papéis, migrações, outbox | [Infrastructure](../schema/SchemaDefinition.md#infrastructure) |
+| `infrastructure` | onde e como os dados são guardados: mapeamentos, fontes (com seu dialeto e conexão), stages, views e seus papéis, migrações, outbox | [Infrastructure](../schema/SchemaDefinition-Infrastructure.md#infrastructure) |
 
 O domínio nunca nomeia um banco de dados: uma consulta fala de `Orders`, e a infraestrutura diz que, neste stage,
 `Orders` é uma tabela do PostgreSQL e `Customers` uma coleção do MongoDB.

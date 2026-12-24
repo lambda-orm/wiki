@@ -9,16 +9,16 @@ theme:
   name: readthedocs
   # the language selector (overrides/main.html)
   custom_dir: overrides
-  # code as in VS Code / Monaco (dark): assets/wiki-v4.css sets the font, assets/wiki-v2.js colours the scripts inside `…`
+  # code as in VS Code / Monaco (dark): assets/wiki-v7.css sets the font, assets/wiki-v4.js colours the scripts inside `…`
   hljs_style: vs2015
   # the side menu lists the pages only, not the headings of the current page: they are in the page
   titles_only: true
 
 extra_css:
   # a new name when they change: a browser never mixes a cached old one with the new pages
-  - assets/wiki-v6.css
+  - assets/wiki-v7.css
 extra_javascript:
-  - assets/wiki-v3.js
+  - assets/wiki-v4.js
   # the downloads of the IDE and of dgw (docs/ide/Download.md, docs/Downloads.md): GitHub releases, read by the browser
   - assets/downloads-v4.js
 
@@ -201,6 +201,8 @@ plugins:
             Sort: Sortierung
             Schema: Schema
             Definition: Definition
+            Domain: Domäne
+            Infrastructure: Infrastruktur
             Expressions: Ausdrücke
             Application: Anwendung
             Test: Test
@@ -320,6 +322,8 @@ plugins:
             Sort: Ordenamiento
             Schema: Esquema
             Definition: Definición
+            Domain: Dominio
+            Infrastructure: Infraestructura
             Expressions: Expresiones
             Application: Aplicación
             Test: Test
@@ -442,6 +446,8 @@ plugins:
             Sort: Ordenação
             Schema: Esquema
             Definition: Definição
+            Domain: Domínio
+            Infrastructure: Infraestrutura
             Expressions: Expressões
             Application: Aplicação
             Test: Test
@@ -646,6 +652,8 @@ nav:
   - Schema:
       - schema/Schema.md
       - Definition: schema/SchemaDefinition.md
+      - Domain: schema/SchemaDefinition-Domain.md
+      - Infrastructure: schema/SchemaDefinition-Infrastructure.md
       - Expressions: schema/SchemaDefinition-Expressions.md
       - Application: schema/SchemaDefinition-Application.md
       - Environment Variables: schema/SchemaDefinition-EnvironmentVariables.md

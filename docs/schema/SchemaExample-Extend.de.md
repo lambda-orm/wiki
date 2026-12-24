@@ -133,7 +133,7 @@ domain:
 ```
 
 Die Regeln (Schlüssel, Constraints, Indizes, die Reihenfolge der Basen) stehen in
-[Abstract und extends in der Entität](SchemaDefinition.md#abstract-and-extends-in-entity).
+[Abstract und extends in der Entität](SchemaDefinition-Domain.md#abstract-and-extends-in-entity).
 
 Zwei Basen, die eine Eigenschaft oder eine Beziehung mit demselben Namen und einer anderen Definition liefern, sind ein
 Fehler (`entity Customers: property note comes from two bases…`), es sei denn, die Entität gibt sie erneut an; dieselbe
@@ -142,7 +142,7 @@ Tabelle: `push` erstellt nur die Tabellen der Entitäten.
 
 ## Mappings erweitern {#extend-mappings}
 
-Mappings und Entitäts-Mappings werden auf dieselbe Weise erweitert. Siehe [Abstract und extends im Entitäts-Mapping](SchemaDefinition.md#abstract-and-extends-in-entity-mapping) sowie das Mapping `mongoDb`, das das Mapping `default` erweitert, im [Listener-Beispiel](SchemaExample-Listener.md#listener-example).
+Mappings und Entitäts-Mappings werden auf dieselbe Weise erweitert. Siehe [Abstract und extends im Entitäts-Mapping](SchemaDefinition-Infrastructure.md#abstract-and-extends-in-entity-mapping) sowie das Mapping `mongoDb`, das das Mapping `default` erweitert, im [Listener-Beispiel](SchemaExample-Listener.md#listener-example).
 
 Eine Entität eines Mappings übernimmt das Mapping der Abstracts, die ihre Entität erweitert, in derselben Reihenfolge wie
 in der Domäne, und ein Mapping kann mehrere Mappings erweitern (`extends` ist ein Name oder eine Liste): die Entitäten

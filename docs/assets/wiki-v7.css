@@ -95,3 +95,31 @@
 @media (max-width: 700px) {
   .ide-dl-table th:nth-child(2), .ide-dl-table td:nth-child(2) { display: none; }
 }
+
+/* the groups of the side menu fold (wiki-v4.js) */
+.wy-menu-vertical > ul[hidden] { display: none; }
+.wy-menu-vertical p.caption .menu-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wy-menu-vertical p.caption .menu-group::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.wy-menu-vertical p.caption .menu-group[aria-expanded="true"]::after { transform: rotate(45deg); }
+.wy-menu-vertical p.caption .menu-group:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

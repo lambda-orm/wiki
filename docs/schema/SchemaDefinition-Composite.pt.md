@@ -58,6 +58,6 @@ domain:
       ...
 ```
 
-Uma relação também pode ser declarada composta com `composite: true` (veja [Relação](SchemaDefinition.md#relation)).
+Uma relação também pode ser declarada composta com `composite: true` (veja [Relação](SchemaDefinition-Domain.md#relation)).
 
 Veja um exemplo completo, com a mesma entidade armazenada no MongoDB e no PostgreSQL, em [Exemplo de entidade composta](SchemaExample-Composite.md).

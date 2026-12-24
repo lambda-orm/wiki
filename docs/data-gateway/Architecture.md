@@ -33,7 +33,7 @@ asks nor where the data is.
 
 ![The Data Gateway as a hexagon: the domain in the center, the application around it and, outside, the infrastructure: in, the transports, the views and the roles; out, the stages, the mappings and the sources](images/position-hexagonal.svg)
 
-- **Domain.** The [entities](../schema/SchemaDefinition.md#domain), their relations, enums and rules. A query only
+- **Domain.** The [entities](../schema/SchemaDefinition-Domain.md#domain), their relations, enums and rules. A query only
   names what is here: `Orders`, `p.customer`, never a table or a database.
 - **Application.** What is built on the domain, in [projects](../schema/SchemaDefinition-Application.md): named
   queries, scripts, listeners, tasks and functions. It only uses the names of the domain.
@@ -41,9 +41,9 @@ asks nor where the data is.
   of the schema: its [view](../schema/Views.md) says what exists, and its [role](../schema/Roles.md) what it can do
   with it and on which rows.
 - **Infrastructure, out.** The way of each entity to its data: the
-  [stage](../schema/SchemaDefinition.md#stage) chooses its source, the
-  [mapping](../schema/SchemaDefinition.md#mapping) gives its table and columns, and the
-  [source](../schema/SchemaDefinition.md#source) is the port to a database or an API, with its dialect and its
+  [stage](../schema/SchemaDefinition-Infrastructure.md#stage) chooses its source, the
+  [mapping](../schema/SchemaDefinition-Infrastructure.md#mapping) gives its table and columns, and the
+  [source](../schema/SchemaDefinition-Infrastructure.md#source) is the port to a database or an API, with its dialect and its
   connection.
 
 The transports belong to the gateway (`data-gateway.config.yaml`); the rest, to the schema (`lambdaORM.yaml`). In that
@@ -120,9 +120,9 @@ and **infrastructure**.
 
 | Section | What it says | More |
 | --- | --- | --- |
-| `domain` | the business model: entities, their properties, relations, keys, indexes and constraints; enums; abstract entities | [Domain](../schema/SchemaDefinition.md#domain) |
+| `domain` | the business model: entities, their properties, relations, keys, indexes and constraints; enums; abstract entities | [Domain](../schema/SchemaDefinition-Domain.md#domain) |
 | `application` | the projects of the application: named queries, scripts, listeners, tasks and functions | [Application](../schema/SchemaDefinition-Application.md) |
-| `infrastructure` | where and how the data is stored: mappings, sources (with their dialect and connection), stages, views and their roles, migrations, outbox | [Infrastructure](../schema/SchemaDefinition.md#infrastructure) |
+| `infrastructure` | where and how the data is stored: mappings, sources (with their dialect and connection), stages, views and their roles, migrations, outbox | [Infrastructure](../schema/SchemaDefinition-Infrastructure.md#infrastructure) |
 
 The domain never names a database: a query talks about `Orders`, and the infrastructure says that, in this stage,
 `Orders` is a table of PostgreSQL and `Customers` a collection of MongoDB.

@@ -110,7 +110,7 @@ Labs that test the engines, with their performance, are being prepared and will 
 - **DATE on PostgreSQL**: it comes as the instant of its day in UTC; a `TIMESTAMP` without a zone is UTC too.
 - **Empty string**: `''`, `0` and `false` are values, never NULL. Oracle is the exception: it has no empty string and stores `''` as NULL, so a value written as `''` comes back as `null` and a filter `p.email == ""` finds nothing.
 
-See [Property types](SchemaDefinition.md#property-types) and [JSON, vectors and points](../queries/JsonVectorsPoints.md).
+See [Property types](SchemaDefinition-Domain.md#property-types) and [JSON, vectors and points](../queries/JsonVectorsPoints.md).
 
 ## Writes
 

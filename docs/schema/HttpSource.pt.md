@@ -104,4 +104,4 @@ Uma API não tem rollback. Dentro de uma transação, suas escritas esperam o co
 bancos de dados: se algo falha antes, elas não são enviadas; se a API falha, os bancos de dados fazem rollback. Um
 `insert` cuja chave a API gera é enviado na hora, porque sua resposta é necessária. A única brecha que resta é uma API
 que responde bem seguida de um banco de dados cujo commit falha; para uma garantia completa, use o
-[outbox](SchemaDefinition.md#outbox).
+[outbox](SchemaDefinition-Infrastructure.md#outbox).

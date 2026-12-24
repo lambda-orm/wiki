@@ -8,7 +8,7 @@ seiner Rolle) kompiliert, als wäre sie die einzige. Die Datenbank ändert sich 
 
 Verwenden Sie eine View, um jeder Art von Benutzer (Support, Analyse, ein Partner, eine öffentliche API) nur die Daten
 zu geben, die er sehen soll, ohne ein zweites Modell und ohne Views der Datenbank. Die Schlüssel von
-`infrastructure.views` stehen in der [Definition](SchemaDefinition.md#view).
+`infrastructure.views` stehen in der [Definition](SchemaDefinition-Infrastructure.md#view).
 
 ```yaml
 infrastructure:
@@ -143,7 +143,7 @@ ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim Laden 
 ## Beschreibungen {#descriptions}
 
 Enums und ihre Werte, Entitäten, Eigenschaften und Beziehungen haben in der Domäne `description` (siehe
-[Definition](SchemaDefinition.md#domain)). Eine View kann einer Entität, einer Eigenschaft (über ihren Namen) oder
+[Definition](SchemaDefinition-Domain.md#domain)). Eine View kann einer Entität, einer Eigenschaft (über ihren Namen) oder
 einer Beziehung (`relations: [{ name, description }]` der Entität) eine eigene geben; was sie nicht angibt, behält
 die der Domäne.
 

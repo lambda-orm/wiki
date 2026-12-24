@@ -53,7 +53,7 @@ ellos en el esquema.
   trazas** son condiciones sobre la sentencia (`entity`, `action`, `write`…) y sobre su resultado (`durationMs`, `rows`,
   `error`); sin reglas se traza cada sentencia, y con reglas decide la primera que se cumple (`record: false` la
   descarta). Una entidad puede decidir por sí misma, en lugar de las reglas:
-  `entities[].observability.trace: 'write || durationMs > 500'` en el [dominio](SchemaDefinition.md#entity). Un
+  `entities[].observability.trace: 'write || durationMs > 500'` en el [dominio](SchemaDefinition-Domain.md#entity). Un
   [stream](../queries/Select.md#in-batches-executestream) (`dgw stream`) es un solo span, `lambdaorm.executeStream` (con
   `lambdaorm.rows`), desde su inicio hasta su fin, con las sentencias de sus lotes dentro de él.
 - **Métricas:** la duración de las operaciones y consultas, filas devueltas, conexiones, violaciones de restricciones,

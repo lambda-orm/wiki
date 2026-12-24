@@ -9,7 +9,7 @@ with it:
 3. **which properties** of each entity, and whether each one is read, written or both.
 
 What the role doesn't name **doesn't exist for the role**, like an entity that isn't in the view. The keys are in the
-[Definition](SchemaDefinition.md#role).
+[Definition](SchemaDefinition-Infrastructure.md#role).
 
 The same domain, seen by three roles of three views:
 

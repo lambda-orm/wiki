@@ -1,3 +1,42 @@
+// A section that moved to another page keeps its id in the old one, on the link to the new place
+// ([Entity](SchemaDefinition-Domain.md#entity){#entity .moved}): who comes with the old address goes on to the new one.
+;(function () {
+  const forward = () => {
+    const link = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    if (link && link.matches('a.moved[href]')) location.replace(link.href)
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', forward)
+  else forward()
+})()
+
+// The groups of the side menu fold: the one of the current page is open, and the others as they were left in this tab.
+// Without JavaScript they are all open. It runs before the position of the menu is restored (below).
+;(function () {
+  const KEY = 'wiki-side-menu-open'
+  let open = {}
+  try { open = JSON.parse(sessionStorage.getItem(KEY) || '{}') } catch (e) { /* no storage: nothing kept */ }
+  document.querySelectorAll('.wy-menu-vertical > p.caption').forEach((caption, index) => {
+    const list = caption.nextElementSibling
+    const text = caption.querySelector('.caption-text')
+    if (!list || list.tagName !== 'UL' || !text) return
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'menu-group'
+    button.append(...caption.childNodes)
+    caption.append(button)
+    const show = (value) => {
+      list.hidden = !value
+      button.setAttribute('aria-expanded', String(value))
+    }
+    show(list.classList.contains('current') || open[index] === true)
+    button.addEventListener('click', () => {
+      open[index] = list.hidden
+      show(list.hidden)
+      try { sessionStorage.setItem(KEY, JSON.stringify(open)) } catch (e) { /* no storage */ }
+    })
+  })
+})()
+
 // The sections of the current page are open: its link and every parent are marked current.
 ;(function () {
     const links = document.querySelectorAll('.wy-menu-vertical a.reference.internal, .wy-menu-vertical a');

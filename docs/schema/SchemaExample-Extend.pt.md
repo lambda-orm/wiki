@@ -133,7 +133,7 @@ domain:
 ```
 
 As regras (chaves, constraints, índices, a ordem das bases) estão em
-[Abstract e extends na entidade](SchemaDefinition.md#abstract-and-extends-in-entity).
+[Abstract e extends na entidade](SchemaDefinition-Domain.md#abstract-and-extends-in-entity).
 
 Duas bases que dão uma propriedade ou uma relação com o mesmo nome e uma definição diferente são um erro
 (`entity Customers: property note comes from two bases…`), a menos que a entidade a declare de novo; a mesma através de
@@ -142,7 +142,7 @@ apenas as tabelas das entidades.
 
 ## Estender mapeamentos {#extend-mappings}
 
-Mapeamentos e mapeamentos de entidade são estendidos da mesma forma. Veja [Abstract e extends no mapeamento de entidade](SchemaDefinition.md#abstract-and-extends-in-entity-mapping), e o mapeamento `mongoDb`, que estende o mapeamento `default`, no [exemplo de Listener](SchemaExample-Listener.md#listener-example).
+Mapeamentos e mapeamentos de entidade são estendidos da mesma forma. Veja [Abstract e extends no mapeamento de entidade](SchemaDefinition-Infrastructure.md#abstract-and-extends-in-entity-mapping), e o mapeamento `mongoDb`, que estende o mapeamento `default`, no [exemplo de Listener](SchemaExample-Listener.md#listener-example).
 
 Uma entidade de um mapeamento recebe o mapeamento dos abstracts que a sua entidade estende, na mesma ordem do domínio, e
 um mapeamento pode estender vários mapeamentos (`extends` é um nome ou uma lista): as entidades de cada um, em ordem; as
