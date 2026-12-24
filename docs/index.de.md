@@ -12,10 +12,10 @@ das Gateway auf, über REST, WebSocket oder [MCP](data-gateway/Mcp.md), und sehe
 Zugangsdaten sie hat. Das Gateway entscheidet an einer Stelle, wer was sieht und ändert, übersetzt jede Abfrage für
 jede Quelle und liefert das Ergebnis zurück.
 
-![Das Data Gateway zwischen den Diensten und KI-Agenten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position-v3.svg)
+![Das Data Gateway zwischen den KI-Agenten und Diensten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position-v4.svg)
 
-Im Beispiel nutzen ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die REST- und WebSocket-APIs,
-und zwei KI-Agenten nutzen MCP. Keiner von ihnen hat eine Verbindung zu PostgreSQL, SQL Server, Oracle, MongoDB oder
+Im Beispiel nutzen zwei KI-Agenten MCP, und ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die
+REST- und WebSocket-APIs. Keiner von ihnen hat eine Verbindung zu PostgreSQL, SQL Server, Oracle, MongoDB oder
 zur Versand-API: Nur das Gateway hat sie. Für sie ist es eine Blackbox mit einer Domäne darin.
 
 Intern läuft im Gateway [λORM](data-gateway/LambdaOrm.md), seine Engine: λORM macht aus jeder Abfrage der Domäne die
@@ -39,7 +39,7 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > mit `Products.filter(p => p.price > 50).map(p => [p.name, p.price])` auf. Mit einer Rolle, die nur liest, kann er
 > nichts ändern.
 
-Ein Agent tut nie mehr, als seine Rolle erlaubt, und jeder seiner Aufrufe ist sichtbar. So verbinden Sie einen:
+Ein Agent tut nie mehr, als seine Rolle erlaubt, und die IDE zeigt seine Verbindung. So verbinden Sie einen:
 [KI-Agenten](ai/index.md).
 
 ## Auf den Produkten, die Sie schon nutzen {#known-products}

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
-  <title>The Data Gateway between those who use the data (services in several languages and AI agents) and the data sources (databases of several engines and APIs)</title>
+  <title>The Data Gateway between those who use the data (AI agents and services in several languages) and the data sources (databases of several engines and APIs)</title>
   <style>
     .bg { fill: #ffffff }
     .t { fill: #111827 } .s { fill: #4b5563 } .h { fill: #6b7280; letter-spacing: .08em }
@@ -10,7 +10,7 @@
     .api { fill: #ecfdf5; stroke: #10b981 }
     .ln { stroke: #9ca3af } .hd { fill: #9ca3af }
     .tag { fill: #ffffff; stroke: #d1d5db }
-    @media (prefers-color-scheme: dark) {
+    media (prefers-color-scheme: dark) {
       .bg { fill: #0f172a } .t { fill: #e5e7eb } .s { fill: #9ca3af } .h { fill: #9ca3af }
       .svc { fill: #1e1b4b; stroke: #818cf8 }
       .ai { fill: #2e1065; stroke: #a78bfa }
@@ -37,10 +37,10 @@
   <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
     <path d="M250,88 C315,88 315,150 378,150"/>
     <path d="M250,154 C315,154 315,200 378,200"/>
-    <path d="M250,220 C315,220 315,250 378,250"/>
-    <path d="M250,286 C315,286 315,300 378,300"/>
-    <path d="M250,368 C315,368 315,350 378,350"/>
-    <path d="M250,434 C315,434 315,400 378,400"/>
+    <path d="M250,234 C315,234 315,250 378,250"/>
+    <path d="M250,300 C315,300 315,300 378,300"/>
+    <path d="M250,366 C315,366 315,350 378,350"/>
+    <path d="M250,432 C315,432 315,400 378,400"/>
   </g>
   <!-- links: gateway -> sources -->
   <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
@@ -51,26 +51,26 @@
     <path d="M622,380 C685,380 685,408 748,408"/>
   </g>
 
-  <!-- consumers: services -->
-  <rect class="svc" x="20" y="62" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="84" font-size="14" font-weight="700">Orders service</text>
-  <text class="s" x="36" y="103" font-size="12">Java · REST / JPA</text>
-  <rect class="svc" x="20" y="128" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="150" font-size="14" font-weight="700">Billing service</text>
-  <text class="s" x="36" y="169" font-size="12">Go · REST</text>
-  <rect class="svc" x="20" y="194" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="216" font-size="14" font-weight="700">Web app</text>
-  <text class="s" x="36" y="235" font-size="12">Node.js · WebSocket</text>
-  <rect class="svc" x="20" y="260" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="282" font-size="14" font-weight="700">Reports</text>
-  <text class="s" x="36" y="301" font-size="12">C# · REST, in streaming</text>
   <!-- consumers: AI agents -->
-  <rect class="ai" x="20" y="342" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="364" font-size="14" font-weight="700">AI assistant</text>
-  <text class="s" x="36" y="383" font-size="12">Claude · MCP</text>
-  <rect class="ai" x="20" y="408" width="230" height="52" rx="8"/>
-  <text class="t" x="36" y="430" font-size="14" font-weight="700">Support agent</text>
-  <text class="s" x="36" y="449" font-size="12">Python · MCP</text>
+  <rect class="ai" x="20" y="62" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="84" font-size="14" font-weight="700">AI assistant</text>
+  <text class="s" x="36" y="103" font-size="12">Claude · MCP</text>
+  <rect class="ai" x="20" y="128" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="150" font-size="14" font-weight="700">Support agent</text>
+  <text class="s" x="36" y="169" font-size="12">Python · MCP</text>
+  <!-- consumers: services -->
+  <rect class="svc" x="20" y="208" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="230" font-size="14" font-weight="700">Orders service</text>
+  <text class="s" x="36" y="249" font-size="12">Java · REST / JPA</text>
+  <rect class="svc" x="20" y="274" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="296" font-size="14" font-weight="700">Billing service</text>
+  <text class="s" x="36" y="315" font-size="12">Go · REST</text>
+  <rect class="svc" x="20" y="340" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="362" font-size="14" font-weight="700">Web app</text>
+  <text class="s" x="36" y="381" font-size="12">Node.js · WebSocket</text>
+  <rect class="svc" x="20" y="406" width="230" height="52" rx="8"/>
+  <text class="t" x="36" y="428" font-size="14" font-weight="700">Reports</text>
+  <text class="s" x="36" y="447" font-size="12">C# · REST, in streaming</text>
 
   <!-- the gateway: a black box -->
   <rect class="box" x="380" y="110" width="240" height="320" rx="14" stroke-width="2"/>
