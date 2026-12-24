@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="684" viewBox="0 0 1280 684" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>The Data Gateway as a hexagon: the domain in the center; around it the application (queries, scripts, listeners, tasks, functions); outside, the infrastructure, in (transports, and the views with their roles, which every request crosses) and out (the stages, that choose the source of each entity, the mappings, that give its table, and the sources), between those who use the data and the databases and APIs that hold it</title>
+  <style>
+    .bg { fill: #ffffff }
+    .t { fill: #111827 } .s { fill: #4b5563 } .h { fill: #6b7280; letter-spacing: .08em }
+    .svc { fill: #eef2ff; stroke: #6366f1 }
+    .ai { fill: #f5f3ff; stroke: #8b5cf6 }
+    .in { fill: #eef2ff } .out { fill: #fff7ed } .rim { fill: none; stroke: #111827 } .split { stroke: #9ca3af }
+    .inh { fill: #4338ca; letter-spacing: .06em } .outh { fill: #c2410c; letter-spacing: .06em }
+    .sg { fill: #fed7aa } .mp { fill: #fdba74 } .obt { fill: #431407 } .othru { stroke: #7c2d12 } .oth { fill: #7c2d12 } .src { fill: #c2410c; stroke: #c2410c }
+    .port { fill: #4f46e5; stroke: #4f46e5 } .portt { fill: #ffffff }
+    .vw { fill: #c7d2fe } .rl { fill: #a5b4fc } .bt { fill: #1e1b4b } .thru { stroke: #312e81 } .thh { fill: #312e81 }
+    .app { fill: #e2e8f0; stroke: #64748b } .appc { fill: #ffffff; stroke: #94a3b8 }
+    .dom { fill: #111827; stroke: #111827 } .domt { fill: #ffffff } .domc { fill: #1f2937; stroke: #4b5563 } .domct { fill: #e5e7eb }
+    .db { fill: #fff7ed; stroke: #ea580c } .dbtop { fill: #ffedd5; stroke: #ea580c }
+    .api { fill: #ecfdf5; stroke: #10b981 }
+    .ln { stroke: #9ca3af } .hd { fill: #9ca3af }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a } .t { fill: #e5e7eb } .s { fill: #9ca3af } .h { fill: #9ca3af }
+      .svc { fill: #1e1b4b; stroke: #818cf8 }
+      .ai { fill: #2e1065; stroke: #a78bfa }
+      .in { fill: #1e1b4b } .out { fill: #431407 } .rim { stroke: #94a3b8 } .split { stroke: #6b7280 }
+      .inh { fill: #a5b4fc } .outh { fill: #fdba74 }
+      .sg { fill: #c2410c } .mp { fill: #9a3412 } .obt { fill: #ffffff } .othru { stroke: #ffedd5 } .oth { fill: #ffedd5 } .src { fill: #ea580c; stroke: #ea580c }
+      .vw { fill: #3730a3 } .rl { fill: #4f46e5 } .bt { fill: #ffffff } .thru { stroke: #e0e7ff } .thh { fill: #e0e7ff }
+      .app { fill: #334155; stroke: #94a3b8 } .appc { fill: #0f172a; stroke: #64748b }
+      .dom { fill: #000000; stroke: #60a5fa }
+      .db { fill: #431407; stroke: #fb923c } .dbtop { fill: #7c2d12; stroke: #fb923c }
+      .api { fill: #064e3b; stroke: #34d399 }
+      .ln { stroke: #6b7280 } .hd { fill: #6b7280 }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="hd" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="thh" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="crossout" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="oth" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1280" height="684"/>
+
+  <!-- headers -->
+  <text class="h" x="103" y="36" text-anchor="middle" font-size="14" font-weight="700">WHO USES THE DATA</text>
+  <text class="t" x="640" y="40" text-anchor="middle" font-size="24" font-weight="700">Data Gateway</text>
+  <text class="h" x="1174" y="36" text-anchor="middle" font-size="14" font-weight="700">WHERE THE DATA LIVES</text>
+
+  <!-- infrastructure: in (left half) and out (right half) -->
+  <polygon class="in" points="640,58.9 465,58.9 290,362 465,665.1 640,665.1"/>
+  <polygon class="out" points="640,58.9 815,58.9 990,362 815,665.1 640,665.1"/>
+  <path class="split" stroke-dasharray="4 4" d="M640,58.9 V665.1"/>
+  <polygon class="rim" stroke-width="2" stroke-linejoin="round" points="290,362.0 465,58.9 815,58.9 990,362.0 815,665.1 465,665.1"/>
+  <text class="inh" x="542" y="130" text-anchor="middle" font-size="13.5" font-weight="700">INFRASTRUCTURE · IN</text>
+  <text class="outh" x="738" y="130" text-anchor="middle" font-size="13.5" font-weight="700">INFRASTRUCTURE · OUT</text>
+  <text class="s" x="550" y="588" text-anchor="middle" font-size="14.5">who comes in,</text>
+  <text class="s" x="550" y="605" text-anchor="middle" font-size="14.5">and what each one sees</text>
+  <text class="s" x="730" y="588" text-anchor="middle" font-size="14.5">where each entity lives,</text>
+  <text class="s" x="730" y="605" text-anchor="middle" font-size="14.5">and how it is stored</text>
+
+  <!-- links: consumers -> transports -->
+  <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M190,138 C262,138 262,208 335,208"/>
+    <path d="M190,210 C262,210 262,217 335,217"/>
+    <path d="M190,282 C262,282 262,226 335,226"/>
+    <path d="M190,363 C210,363 210,362 229,362"/>
+    <path d="M190,443 C262,443 262,501 335,501"/>
+    <path d="M190,515 C262,515 262,513 335,513"/>
+  </g>
+
+  <!-- links: infrastructure -> sources -->
+  <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M946,217 C1017,217 1017,174 1088,174"/>
+    <path d="M988,289.5 C1038,289.5 1038,268 1088,268"/>
+    <path d="M1032,362 C1060,362 1060,362 1088,362"/>
+    <path d="M988,434.5 C1038,434.5 1038,456 1088,456"/>
+    <path d="M946,507 C1017,507 1017,544 1088,544"/>
+  </g>
+
+  <!-- in: the views and their roles, a filter between the transports and the application -->
+  <polygon class="vw" points="449.5,184.5 347.0,362.0 449.5,539.5 492.5,539.5 390.0,362.0 492.5,184.5"/>
+  <polygon class="rl" points="492.5,184.5 390.0,362.0 492.5,539.5 535.5,539.5 433.0,362.0 535.5,184.5"/>
+  <text class="bt" transform="translate(410.6,289) rotate(-60)" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700">Views</text>
+  <text class="bt" transform="translate(453.6,289) rotate(-60)" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700">Roles</text>
+  <text class="bt" transform="translate(410.6,435) rotate(60)" text-anchor="middle" dominant-baseline="central" font-size="14.5">what exists</text>
+  <text class="bt" transform="translate(453.6,435) rotate(60)" text-anchor="middle" dominant-baseline="central" font-size="14.5">what it can do</text>
+  <g class="thru" stroke-width="1.6" fill="none" marker-end="url(#cross)">
+    <path d="M410,217 H517"/>
+    <path d="M330,362 H433"/>
+    <path d="M410,507 H517"/>
+  </g>
+
+  <!-- in: the transports, ports of the edge -->
+  <rect class="port" x="337.7" y="200" width="72" height="34" rx="17"/>
+  <text class="portt" x="373.7" y="222.2" text-anchor="middle" font-size="15" font-weight="600">REST</text>
+  <rect class="port" x="232.0" y="345" width="98" height="34" rx="17"/>
+  <text class="portt" x="281" y="367.2" text-anchor="middle" font-size="15" font-weight="600">WebSocket</text>
+  <rect class="port" x="337.7" y="490" width="72" height="34" rx="17"/>
+  <text class="portt" x="373.7" y="512.2" text-anchor="middle" font-size="15" font-weight="600">MCP</text>
+  <text class="inh" transform="translate(399.1,147) rotate(-60)" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700">Transports</text>
+
+  <!-- out: the stages, the mappings and the sources, the way of each entity to its data -->
+  <polygon class="sg" points="787.5,184.5 890.0,362.0 787.5,539.5 744.5,539.5 847.0,362.0 744.5,184.5"/>
+  <polygon class="mp" points="830.5,184.5 933.0,362.0 830.5,539.5 787.5,539.5 890.0,362.0 787.5,184.5"/>
+  <text class="obt" transform="translate(847.1,325) rotate(60)" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700">Stages</text>
+  <text class="obt" transform="translate(890.1,325) rotate(60)" text-anchor="middle" dominant-baseline="central" font-size="14.5" font-weight="700">Mappings</text>
+  <text class="obt" transform="translate(847.7,398) rotate(-60)" text-anchor="middle" dominant-baseline="central" font-size="12.5">which source</text>
+  <text class="obt" transform="translate(890.7,398) rotate(-60)" text-anchor="middle" dominant-baseline="central" font-size="12.5">which table</text>
+  <g class="othru" stroke-width="1.6" fill="none" marker-end="url(#crossout)">
+    <path d="M762,217 H866"/>
+    <path d="M804,289.5 H908"/>
+    <path d="M846,362 H952"/>
+    <path d="M804,434.5 H908"/>
+    <path d="M762,507 H866"/>
+  </g>
+  <rect class="src" x="868.3" y="201" width="78" height="32" rx="16"/>
+  <text class="portt" x="907.3" y="222.2" text-anchor="middle" font-size="15" font-weight="600">crm</text>
+  <rect class="src" x="910.1" y="273.5" width="78" height="32" rx="16"/>
+  <text class="portt" x="949.1" y="294.7" text-anchor="middle" font-size="15" font-weight="600">erp</text>
+  <rect class="src" x="954.0" y="346" width="78" height="32" rx="16"/>
+  <text class="portt" x="993" y="367.2" text-anchor="middle" font-size="15" font-weight="600">catalog</text>
+  <rect class="src" x="910.1" y="418.5" width="78" height="32" rx="16"/>
+  <text class="portt" x="949.1" y="439.7" text-anchor="middle" font-size="15" font-weight="600">content</text>
+  <rect class="src" x="868.3" y="491" width="78" height="32" rx="16"/>
+  <text class="portt" x="907.3" y="512.2" text-anchor="middle" font-size="15" font-weight="600">shipping</text>
+  <text class="outh" transform="translate(880.9,147) rotate(60)" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700">Sources</text>
+
+  <!-- application -->
+  <polygon class="app" stroke-width="1.5" stroke-linejoin="round" points="435,362.0 537.5,184.5 742.5,184.5 845,362.0 742.5,539.5 537.5,539.5"/>
+  <text class="h" x="640" y="214" text-anchor="middle" font-size="14" font-weight="700">APPLICATION</text>
+  <rect class="appc" x="519.0" y="230.5" width="78" height="29" rx="8"/>
+  <text class="t" x="558" y="250.2" text-anchor="middle" font-size="14" font-weight="600">Queries</text>
+  <rect class="appc" x="601.0" y="230.5" width="78" height="29" rx="8"/>
+  <text class="t" x="640" y="250.2" text-anchor="middle" font-size="14" font-weight="600">Scripts</text>
+  <rect class="appc" x="683.0" y="230.5" width="78" height="29" rx="8"/>
+  <text class="t" x="722" y="250.2" text-anchor="middle" font-size="14" font-weight="600">Listeners</text>
+  <rect class="appc" x="553.0" y="467.5" width="84" height="29" rx="8"/>
+  <text class="t" x="595" y="487.2" text-anchor="middle" font-size="15" font-weight="600">Tasks</text>
+  <rect class="appc" x="643.0" y="467.5" width="84" height="29" rx="8"/>
+  <text class="t" x="685" y="487.2" text-anchor="middle" font-size="15" font-weight="600">Functions</text>
+
+  <!-- domain -->
+  <polygon class="dom" stroke-width="2" stroke-linejoin="round" points="532,362.0 586,268.5 694,268.5 748,362.0 694,455.5 586,455.5"/>
+  <text class="domt" x="640" y="310" text-anchor="middle" font-size="19" font-weight="700">Domain</text>
+  <rect class="domc" x="591.0" y="326" width="98" height="28" rx="13"/>
+  <text class="domct" x="640" y="345.2" text-anchor="middle" font-size="15">Customers</text>
+  <rect class="domc" x="591.0" y="359" width="98" height="28" rx="13"/>
+  <text class="domct" x="640" y="378.2" text-anchor="middle" font-size="15">Orders</text>
+  <rect class="domc" x="591.0" y="392" width="98" height="28" rx="13"/>
+  <text class="domct" x="640" y="411.2" text-anchor="middle" font-size="15">Products</text>
+
+  <!-- consumers -->
+  <rect class="svc" x="16" y="112" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="134" font-size="16" font-weight="700">Orders service</text>
+  <text class="s" x="30" y="153" font-size="14">Java · REST / JPA</text>
+  <rect class="svc" x="16" y="184" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="206" font-size="16" font-weight="700">Billing service</text>
+  <text class="s" x="30" y="225" font-size="14">Go · REST</text>
+  <rect class="svc" x="16" y="256" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="278" font-size="16" font-weight="700">Reports</text>
+  <text class="s" x="30" y="297" font-size="14">C# · REST, streaming</text>
+  <rect class="svc" x="16" y="337" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="359" font-size="16" font-weight="700">Web app</text>
+  <text class="s" x="30" y="378" font-size="14">Node.js · WebSocket</text>
+  <rect class="ai" x="16" y="417" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="439" font-size="16" font-weight="700">AI assistant</text>
+  <text class="s" x="30" y="458" font-size="14">Claude · MCP</text>
+  <rect class="ai" x="16" y="489" width="174" height="52" rx="8"/>
+  <text class="t" x="30" y="511" font-size="16" font-weight="700">Support agent</text>
+  <text class="s" x="30" y="530" font-size="14">Python · MCP</text>
+
+  <!-- sources -->
+  <path class="db" d="M1090,142 v54 a87,8 0 0 0 174,0 v-54"/>
+  <ellipse class="dbtop" cx="1177" cy="142" rx="87" ry="8"/>
+  <text class="t" x="1104" y="169" font-size="16" font-weight="700">PostgreSQL</text>
+  <text class="s" x="1104" y="187" font-size="14">customers</text>
+  <path class="db" d="M1090,236 v54 a87,8 0 0 0 174,0 v-54"/>
+  <ellipse class="dbtop" cx="1177" cy="236" rx="87" ry="8"/>
+  <text class="t" x="1104" y="263" font-size="16" font-weight="700">SQL Server</text>
+  <text class="s" x="1104" y="281" font-size="14">orders, invoices</text>
+  <path class="db" d="M1090,330 v54 a87,8 0 0 0 174,0 v-54"/>
+  <ellipse class="dbtop" cx="1177" cy="330" rx="87" ry="8"/>
+  <text class="t" x="1104" y="357" font-size="16" font-weight="700">Oracle</text>
+  <text class="s" x="1104" y="375" font-size="14">products, prices</text>
+  <path class="db" d="M1090,424 v54 a87,8 0 0 0 174,0 v-54"/>
+  <ellipse class="dbtop" cx="1177" cy="424" rx="87" ry="8"/>
+  <text class="t" x="1104" y="451" font-size="16" font-weight="700">MongoDB</text>
+  <text class="s" x="1104" y="469" font-size="14">reviews, events</text>
+  <rect class="api" x="1090" y="518" width="174" height="52" rx="8"/>
+  <text class="t" x="1104" y="540" font-size="16" font-weight="700">REST API</text>
+  <text class="s" x="1104" y="559" font-size="14">shipping</text>
+</svg>

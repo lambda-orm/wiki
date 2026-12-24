@@ -24,6 +24,78 @@ The Data Gateway and λORM are **written in Rust**: one binary (on `axum` and `t
 - **The query, step by step.** `expr3` parses and types the lambda; λORM plans it per source, writes the sentence of
   each dialect, runs them (in parallel when they can) and joins the results in memory.
 
+## The hexagon: the Data Gateway and λORM {#hexagon}
+
+The gateway with a schema of λORM is a hexagon: the domain in the center, the application around it and the
+infrastructure outside.
+Everything that touches the outside is on the edge, and the dependencies point inwards: the domain doesn't know who
+asks nor where the data is.
+
+![The Data Gateway as a hexagon: the domain in the center, the application around it and, outside, the infrastructure: in, the transports, the views and the roles; out, the stages, the mappings and the sources](images/position-hexagonal.svg)
+
+- **Domain.** The [entities](../schema/SchemaDefinition.md#domain), their relations, enums and rules. A query only
+  names what is here: `Orders`, `p.customer`, never a table or a database.
+- **Application.** What is built on the domain, in [projects](../schema/SchemaDefinition-Application.md): named
+  queries, scripts, listeners, tasks and functions. It only uses the names of the domain.
+- **Infrastructure, in.** The transports are the ports of the gateway. Behind them, every request crosses two filters
+  of the schema: its [view](../schema/Views.md) says what exists, and its [role](../schema/Roles.md) what it can do
+  with it and on which rows.
+- **Infrastructure, out.** The way of each entity to its data: the
+  [stage](../schema/SchemaDefinition.md#stage) chooses its source, the
+  [mapping](../schema/SchemaDefinition.md#mapping) gives its table and columns, and the
+  [source](../schema/SchemaDefinition.md#source) is the port to a database or an API, with its dialect and its
+  connection.
+
+The transports belong to the gateway (`data-gateway.config.yaml`); the rest, to the schema (`lambdaORM.yaml`). In that
+file the views, the roles, the stages, the mappings and the sources are all in `infrastructure`: *in* and *out* are the
+way a request goes through them. So each change stays in its place:
+
+| What changes | What is edited |
+| --- | --- |
+| A table or a column is renamed | the mapping |
+| An entity moves to another database | the source and the rule of the stage |
+| Someone must see less, or other rows | the view or the role |
+| The clients use another protocol | the transports of the gateway |
+
+In none of them does the domain change, and the queries stay as they are. The exception is a view or a role that hides an
+entity or a property: a query that names it fails.
+
+## A query, from the client to the sources {#query}
+
+The path of a query through the hexagon. A user with the role `sales.clerk` asks for the orders with their customer, in
+a stage that keeps the orders in SQL Server and the customers in PostgreSQL:
+
+```typescript
+Orders.include(p => p.customer)
+```
+
+![Sequence of a query: the client, the transport, the gateway, λORM and the two sources, in nine steps](images/query-sequence.svg)
+
+1. The client sends the query and its values with its credential. Over WebSocket or MCP the path is the same.
+2. The transport finds the schema of the route and authenticates the user, whose role there is `sales.clerk`.
+3. The gateway applies what it adds to that role: the [stages, the actions and `maxRows`](Security.md#roles).
+4. λORM compiles the query **only the first time**: it parses and types the lambda, checks it against the domain of the
+   role, finds the source and the table of each entity, and writes the sentence of each dialect. It keeps the result
+   [in a cache](../Performance.md#compiled-once).
+5. It binds the values, and the context of the filters of the role, as parameters: never inside the sentence.
+6. It reads the orders from their source.
+7. With the keys of those orders it reads their customers from the other one:
+   [one sentence per relation](../Performance.md#one-query-per-relation), never one per row.
+8. It puts each customer in its order, in memory.
+9. The answer goes back by the same transport: one JSON tree, or NDJSON in streaming.
+
+**A write** (`insert`, `update`, `delete`…) goes the same way, with these differences:
+
+- The role needs `write` on the entity, and its [`writeExp`](../schema/Roles.md) says which rows it can write.
+- The [listeners](../schema/SchemaExample-Listener.md) of the write run, by default, in its transaction: if one
+  fails, nothing is written.
+- Several writes go together in a [transaction](../usage/Transaction.md) or a [script](../usage/Script.md). With several
+  databases the commit is done source by source: there is no two-phase commit.
+
+If the schema has [listeners](../schema/SchemaDefinition-Application.md#listeners) for the entity, they run before and
+after the sentence. To see the steps of a query of yours, ask for its [plan](../queries/Metadata.md), which doesn't run
+it, or for the [trace](Rest.md#trace) of its execution.
+
 ## The components {#components}
 
 | Component | What it does |
