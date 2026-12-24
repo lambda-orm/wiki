@@ -63,16 +63,17 @@ Orders
 
 - **Ya lo conoces.** Si usas `filter` y `map` sobre un array, sabes consultar tu negocio
   ([lo que es igual y lo que cambia](queries/Query-Language.md#what-changes)).
+- **Es un texto: corre desde cualquier lado.** La escribes una vez, y el mismo texto corre
+  desde las librerías cliente de Node.js, Java, Python, Go, C# y Rust, desde [`dgw`](clients/cli/index.md), desde HTTP
+  (la [API REST](data-gateway/Rest.md), o [WebSocket](data-gateway/WebSocket.md)) y desde [MCP](data-gateway/Mcp.md)
+  para agentes de IA
+  ([la misma consulta, desde todas partes](data-gateway/Why.md#the-same-query-from-everywhere)).
 - **Se escribe con ayuda.** En TypeScript, el editor completa entidades, propiedades y funciones, y el compilador
   encuentra los errores. El [IDE](ide/Queries.md) también completa y comprueba, y su
   [asistente](ide/QueryWizard.md) escribe la consulta a partir de un diagrama.
 - **Simple.** Sin SQL en strings y sin joins que escribir: `p.customer.country` sigue una relación, y el join se
   deduce del esquema. La misma consulta en Prisma, SQLAlchemy, Entity Framework Core o Hasura es más larga
   ([Comparación](data-gateway/Comparison.md)).
-- **Un lenguaje para cada lenguaje de cliente y cada transporte.** La consulta es un texto, y el mismo texto corre
-  desde las librerías cliente de Node.js, Java, Python, Go, C# y Rust, desde [`dgw`](clients/cli/index.md), desde HTTP
-  (la [API REST](data-gateway/Rest.md), o [WebSocket](data-gateway/WebSocket.md)) y desde [MCP](data-gateway/Mcp.md)
-  para agentes de IA.
 - **Rápida.** Se compila una vez y se guarda; la base de datos hace los filtros, joins, agrupaciones y páginas; una
   relación es una consulta por nivel, nunca una por fila; una lectura grande va en streaming
   ([Rendimiento](Performance.md)).

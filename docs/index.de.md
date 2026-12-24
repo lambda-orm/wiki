@@ -65,16 +65,17 @@ Orders
 
 - **Sie kennen sie schon.** Wer `filter` und `map` auf einem Array verwendet, kann sein Geschäft abfragen
   ([was gleich ist und was sich ändert](queries/Query-Language.md#what-changes)).
+- **Sie ist ein Text: Sie läuft von überall.** Sie schreiben sie einmal, und derselbe Text läuft aus
+  den Client-Bibliotheken für Node.js, Java, Python, Go, C# und Rust, aus [`dgw`](clients/cli/index.md), über HTTP
+  (die [REST-API](data-gateway/Rest.md) oder [WebSocket](data-gateway/WebSocket.md)) und über
+  [MCP](data-gateway/Mcp.md) für KI-Agenten
+  ([dieselbe Abfrage, von überall](data-gateway/Why.md#the-same-query-from-everywhere)).
 - **Mit Hilfe geschrieben.** In TypeScript vervollständigt der Editor Entitäten, Eigenschaften und Funktionen, und der
   Compiler findet die Fehler. Auch die [IDE](ide/Queries.md) vervollständigt und prüft, und ihr
   [Assistent](ide/QueryWizard.md) schreibt die Abfrage aus einem Diagramm.
 - **Einfach.** Kein SQL in Strings und keine Joins zu schreiben: `p.customer.country` folgt einer Beziehung, und der
   Join wird aus dem Schema abgeleitet. Dieselbe Abfrage in Prisma, SQLAlchemy, Entity Framework Core oder Hasura ist
   länger ([Vergleich](data-gateway/Comparison.md)).
-- **Eine Sprache für jede Client-Sprache und jeden Transport.** Die Abfrage ist ein Text, und derselbe Text läuft aus
-  den Client-Bibliotheken für Node.js, Java, Python, Go, C# und Rust, aus [`dgw`](clients/cli/index.md), über HTTP
-  (die [REST-API](data-gateway/Rest.md) oder [WebSocket](data-gateway/WebSocket.md)) und über
-  [MCP](data-gateway/Mcp.md) für KI-Agenten.
 - **Schnell.** Sie wird einmal kompiliert und aufbewahrt; die Datenbank erledigt Filter, Joins, Gruppierungen und
   Seiten; eine Beziehung ist eine Abfrage pro Ebene, nie eine pro Zeile; ein großer Lesevorgang läuft als Stream
   ([Performance](Performance.md)).

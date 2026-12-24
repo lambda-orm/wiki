@@ -62,16 +62,17 @@ Orders
 
 - **You already know it.** If you use `filter` and `map` on an array, you know how to query your business
   ([what is the same and what changes](queries/Query-Language.md#what-changes)).
+- **It is a text: it runs from anywhere.** You write it once, and the same text runs from the
+  client libraries of Node.js, Java, Python, Go, C# and Rust, from [`dgw`](clients/cli/index.md), from plain HTTP
+  (the [REST API](data-gateway/Rest.md), or [WebSocket](data-gateway/WebSocket.md)) and from [MCP](data-gateway/Mcp.md)
+  for AI agents
+  ([the same query, from everywhere](data-gateway/Why.md#the-same-query-from-everywhere)).
 - **Written with help.** In TypeScript, the editor completes entities, properties and functions, and the compiler
   finds the mistakes. The [IDE](ide/Queries.md) completes and checks too, and its [wizard](ide/QueryWizard.md) writes
   the query from a diagram.
 - **Simple.** No SQL in strings and no joins to write: `p.customer.country` follows a relation, and the join is
   deduced from the schema. The same query in Prisma, SQLAlchemy, Entity Framework Core or Hasura is longer
   ([Comparison](data-gateway/Comparison.md)).
-- **One language for every client language and transport.** The query is a text, and the same text runs from the
-  client libraries of Node.js, Java, Python, Go, C# and Rust, from [`dgw`](clients/cli/index.md), from plain HTTP
-  (the [REST API](data-gateway/Rest.md), or [WebSocket](data-gateway/WebSocket.md)) and from [MCP](data-gateway/Mcp.md)
-  for AI agents.
 - **Fast.** It is compiled once and kept; the database does the filters, joins, grouping and pages; a relation is one
   query per level, never one per row; a large read goes as a stream ([Performance](Performance.md)).
 - **Over any database, or several.** λORM, the engine inside the gateway, turns it into SQL, into an aggregation
