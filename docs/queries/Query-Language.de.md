@@ -67,6 +67,23 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 Ein Name ohne Punkt (`name`) ist weiterhin eine Variable der Abfrage.
 
+### Was gleich ist und was sich ändert {#what-changes}
+
+Wer `filter` und `map` auf einem Array verwenden kann, kann die meisten Abfragen lesen und schreiben. λORM ergänzt, was
+eine Datenbank braucht, und einiges ist anders als bei einem Array, weil die Funktion nie ausgeführt wird: Gesendet wird
+ihr Text.
+
+| | In einem Array | In einer λORM-Abfrage |
+| --- | --- | --- |
+| **`filter`, `map`, `p.category.name`, `==`, `&&`** | JavaScript | gleich |
+| **Eine Variable des Programms** | die Funktion sieht sie | wird mit ihrem Namen gesendet, ihr Wert steht in den Daten: `{ country: 'Germany' }` |
+| **`sort`** | vergleicht zwei Elemente: `(a, b) => b.price - a.price` | sagt, wonach sortiert wird: `p => desc(p.price)` |
+| **`sum`, `count`, `max`… in `map`** | gibt es nicht | gruppieren nach den übrigen Eigenschaften ([Gruppierung](Grouping.md)) |
+| **`include`, `page`, `insert`, `update`…** | gibt es nicht | Klauseln von λORM: Beziehungen, Seiten und Schreibvorgänge |
+
+Diese Funktionen und Klauseln laufen nicht auf einem echten Array, sind in TypeScript aber typisiert wie alles andere:
+Der Editor vervollständigt sie, und der Compiler prüft sie.
+
 ### Transparent in TypeScript und JavaScript {#transparent-in-typescript-and-javascript}
 
 In einer Anwendung kann eine Abfrage Code sein. `dgw build` erzeugt das Modell der Domäne (`Orders`, `Customers`…,

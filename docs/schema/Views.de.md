@@ -10,6 +10,11 @@ Verwenden Sie eine View, um jeder Art von Benutzer (Support, Analyse, ein Partne
 zu geben, die er sehen soll, ohne ein zweites Modell und ohne Views der Datenbank. Die Schlüssel von
 `infrastructure.views` stehen in der [Definition](SchemaDefinition-Infrastructure.md#view).
 
+**Eine große Domäne, eine kleine View für jeden.** Die Domäne einer Organisation kann Hunderte von Entitäten haben; wer
+sie nutzt, muss nicht alle sehen. Jede View zeigt nur die Entitäten und Eigenschaften, die für ihren Bereich wichtig
+sind: Der Vertrieb sieht Bestellungen und Kunden, das Lager sieht Produkte und Bestände, und ein KI-Agent liest nur, was
+er für seine Aufgabe braucht. Zu pflegen bleibt ein einziges Modell.
+
 ```yaml
 infrastructure:
   views:

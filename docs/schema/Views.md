@@ -9,6 +9,11 @@ Use a view to give each kind of user (support, analytics, a partner, a public AP
 without a second model and without views of the database. The keys of `infrastructure.views` are in the
 [Definition](SchemaDefinition-Infrastructure.md#view).
 
+**A large domain, a small view for each one.** The domain of an organization can have hundreds of entities; whoever
+consumes it doesn't need to see them all. Each view shows only the entities and properties that matter to its business:
+sales sees orders and customers, the warehouse sees products and stock, and an AI agent reads only what it needs for
+its task. There is still one model to maintain.
+
 ```yaml
 infrastructure:
   views:
