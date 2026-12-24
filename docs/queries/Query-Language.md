@@ -65,6 +65,22 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 A name without a dot (`name`) is still a variable of the query.
 
+### What is the same and what changes {#what-changes}
+
+If you know how to use `filter` and `map` on an array, you know how to read and write most queries. λORM adds what a
+database needs, and a few things aren't as in an array, because the function is never run: its text is what goes.
+
+| | In an array | In a λORM query |
+| --- | --- | --- |
+| **`filter`, `map`, `p.category.name`, `==`, `&&`** | JavaScript | the same |
+| **A variable of the program** | the function sees it | it goes by its name, and its value in the data: `{ country: 'Germany' }` |
+| **`sort`** | compares two elements: `(a, b) => b.price - a.price` | says by what: `p => desc(p.price)` |
+| **`sum`, `count`, `max`… inside `map`** | don't exist | group by the other properties ([Grouping](Grouping.md)) |
+| **`include`, `page`, `insert`, `update`…** | don't exist | clauses of λORM: relations, pages and writes |
+
+These functions and clauses don't run on a real array, but in TypeScript they are typed as the rest: the editor
+completes them and the compiler checks them.
+
 ### Transparent in TypeScript and JavaScript
 
 In an application, a query can be code. `dgw build` generates the model of the domain (`Orders`, `Customers`…, see

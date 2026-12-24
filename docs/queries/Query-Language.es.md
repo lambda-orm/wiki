@@ -65,6 +65,23 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 Un nombre sin punto (`name`) sigue siendo una variable de la consulta.
 
+### Lo que es igual y lo que cambia {#what-changes}
+
+Si sabes usar `filter` y `map` sobre un array, sabes leer y escribir la mayoría de las consultas. λORM añade lo que
+necesita una base de datos, y algunas cosas no son como en un array, porque la función nunca se ejecuta: lo que viaja es
+su texto.
+
+| | En un array | En una consulta de λORM |
+| --- | --- | --- |
+| **`filter`, `map`, `p.category.name`, `==`, `&&`** | JavaScript | igual |
+| **Una variable del programa** | la función la ve | va por su nombre, y su valor en los datos: `{ country: 'Germany' }` |
+| **`sort`** | compara dos elementos: `(a, b) => b.price - a.price` | dice por qué ordenar: `p => desc(p.price)` |
+| **`sum`, `count`, `max`… dentro de `map`** | no existen | agrupan por las demás propiedades ([Agrupación](Grouping.md)) |
+| **`include`, `page`, `insert`, `update`…** | no existen | cláusulas de λORM: relaciones, páginas y escrituras |
+
+Estas funciones y cláusulas no corren sobre un array real, pero en TypeScript están tipadas como lo demás: el editor las
+completa y el compilador las comprueba.
+
 ### Transparente en TypeScript y JavaScript {#transparent-in-typescript-and-javascript}
 
 En una aplicación, una consulta puede ser código. `dgw build` genera el modelo del dominio (`Orders`, `Customers`…, ver

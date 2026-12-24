@@ -10,6 +10,11 @@ Use uma view para dar a cada tipo de usuário (suporte, análise, um parceiro, u
 deve ver, sem um segundo modelo e sem views do banco de dados. As chaves de `infrastructure.views` estão na
 [Definição](SchemaDefinition-Infrastructure.md#view).
 
+**Um domínio grande, uma view pequena para cada um.** O domínio de uma organização pode ter centenas de entidades; quem o
+consome não precisa ver todas. Cada view mostra apenas as entidades e propriedades que importam ao seu negócio: vendas vê
+pedidos e clientes, o depósito vê produtos e estoque, e um agente de IA lê apenas o que precisa para a sua tarefa.
+Continua havendo um só modelo para manter.
+
 ```yaml
 infrastructure:
   views:

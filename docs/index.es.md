@@ -61,6 +61,11 @@ Orders
   .page(1, 10)
 ```
 
+- **Ya lo conoces.** Si usas `filter` y `map` sobre un array, sabes consultar tu negocio
+  ([lo que es igual y lo que cambia](queries/Query-Language.md#what-changes)).
+- **Se escribe con ayuda.** En TypeScript, el editor completa entidades, propiedades y funciones, y el compilador
+  encuentra los errores. El [IDE](ide/Queries.md) también completa y comprueba, y su
+  [asistente](ide/QueryWizard.md) escribe la consulta a partir de un diagrama.
 - **Simple.** Sin SQL en strings y sin joins que escribir: `p.customer.country` sigue una relación, y el join se
   deduce del esquema. La misma consulta en Prisma, SQLAlchemy, Entity Framework Core o Hasura es más larga
   ([Comparación](data-gateway/Comparison.md)).
