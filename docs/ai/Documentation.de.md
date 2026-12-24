@@ -21,12 +21,11 @@ Kurze Seiten, für einen Agenten geschrieben, die Tür zum Rest; jede verlinkt d
 | `lambdaorm://guide/schema` | die Abschnitte der `lambdaORM.yaml` und welches `model_patch` jeden ändert |
 | `lambdaorm://guide/scripts` | die 3xpr-Skripte: mehrere Abfragen und Logik in einem Aufruf |
 
-Die Anweisungen, die der Agent beim Verbinden bekommt, schicken ihn zuerst zu `guide/start` (vor 9.25.0 zu
-`guide/expressions` und `guide/work`). Ein Agent, der nichts von λORM oder der Gateway weiß, liest sie und weiß, wohin.
+Die Anweisungen, die der Agent beim Verbinden bekommt, schicken ihn zuerst zu `guide/start`. Ein Agent, der nichts von λORM oder der Gateway weiß, liest sie und weiß, wohin.
 
 ## Die Seiten des Wikis
 
-Jede Seite der Abschnitte *Data Gateway*, *Data Gateway IDE*, *Abfragen*, *Schema*, *Verwendung* und *KI-Agenten*, auf Englisch, als `lambdaorm://docs/<Abschnitt>/<Seite>`:
+Jede Seite der Abschnitte *Data Gateway*, *Data Gateway IDE*, *Abfragen*, *Schema*, *Verwendung* und *KI*, auf Englisch, als `lambdaorm://docs/<Abschnitt>/<Seite>`:
 
 ```text
 lambdaorm://docs/queries/Select

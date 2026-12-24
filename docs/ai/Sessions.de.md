@@ -1,7 +1,7 @@
 # Sitzungen
 
 Alles, was sich mit seinen Anmeldedaten mit dem Gateway verbindet, erscheint in der IDE unter
-**Administration › Aktivität › Sitzungen** (data-gateway ≥ 9.23.0, IDE ≥ 1.27.0): die Personen in der IDE und jeder
+**Administration › Aktivität › Sitzungen**: die Personen in der IDE und jeder
 Agent, mit seinem Benutzer und seinen Rollen.
 
 ## Was eine Sitzung eines Agenten zeigt

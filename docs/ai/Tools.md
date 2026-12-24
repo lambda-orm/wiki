@@ -1,6 +1,6 @@
 # Tools
 
-The MCP of a schema has **57 tools** (one more for each named query), in families. **An agent sees only the
+The MCP of a schema has **more than 50 tools** (one more for each named query), in families. **An agent sees only the
 ones its credential may use**: the list it gets from `tools/list` depends on its roles and on the configuration of the
 gateway. Every tool has an input schema, an output schema and examples, so the model knows what to send and what it
 gets back.
@@ -28,6 +28,8 @@ don't block anything.
 
 ## The tools of a schema
 
+If your agent only queries, you need the first three families: query, look at a query, and read the schema.
+
 ### Query the data {#query}
 
 | Tool | What it does | Permission (any) | Writes | Needs |
@@ -39,7 +41,7 @@ don't block anything.
 | `transaction_commit` | commits it | `transaction` | yes | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | rolls it back | `transaction` | yes | `freeQueries`, `transactions.enabled` |
 | `queries_list` | the named queries of the projects | `read` |  |  |
-| `query_<project>__<name>` | one tool per named query, its parameters as arguments | `read`, `write` |  | a named query |
+| `query_[<namespace>__]<name>` | one tool per named query, its parameters as arguments | `read`, `write` |  | a named query |
 
 ### Look at a query without running it {#review}
 

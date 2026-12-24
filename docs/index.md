@@ -37,7 +37,7 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > it can't change anything.
 
 An agent never does more than its role allows, and the IDE shows its connection. To connect one:
-[AI agents](ai/index.md).
+[AI](ai/index.md).
 
 ## On the products you already use {#known-products}
 

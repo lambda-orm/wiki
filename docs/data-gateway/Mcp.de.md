@@ -1,7 +1,7 @@
 # MCP {#mcp}
 
 !!! tip "KI-Agenten"
-    Wie man einen Agenten verbindet, alle Tools, die Rollen und Benutzer der Agenten und die Sitzungen: [KI-Agenten](../ai/index.md).
+    Wie man einen Agenten verbindet, alle Tools, die Rollen und Benutzer der Agenten und die Sitzungen: [KI](../ai/index.md).
 
 Das Gateway ist ein [Model Context Protocol](https://modelcontextprotocol.io)-Server, sodass KI-Agenten (Claude Code und
 jeder MCP-Client) die Domäne erkunden und die Daten mit der Sprache von λORM abfragen können. Es gibt **einen MCP-Server

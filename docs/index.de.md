@@ -40,7 +40,7 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > nichts ändern.
 
 Ein Agent tut nie mehr, als seine Rolle erlaubt, und die IDE zeigt seine Verbindung. So verbinden Sie einen:
-[KI-Agenten](ai/index.md).
+[KI](ai/index.md).
 
 ## Auf den Produkten, die Sie schon nutzen {#known-products}
 

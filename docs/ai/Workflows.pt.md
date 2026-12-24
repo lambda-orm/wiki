@@ -7,7 +7,8 @@ um precisa e as tools que usa. Peça em palavras; o agente encontra as tools.
 ## Antes de tudo
 
 1. `gateway_whoami`: quem ele é, seus papéis e suas permissões no esquema.
-2. `docs_read lambdaorm://guide/work` (e `guide/expressions` antes da sua primeira consulta).
+2. `docs_read lambdaorm://guide/start`, que leva às outras: `guide/expressions` para as consultas, `guide/work` para o
+   resto dos trabalhos.
 3. `schema_search` / `schema_describe` para as entidades do trabalho; `model_get` para o `lambdaORM.yaml` inteiro.
 
 ## Responder uma pergunta com os dados
@@ -75,7 +76,7 @@ Os outros comandos do mesmo jeito: `pull` / `introspect` para trazer ao modelo a
 *"Adicione uma consulta nomeada customersByCountry"* — `agent-developer`
 
 - `orm_model` / `orm_parameters` / `orm_plan` para testá-la → `project_element_save` em um projeto → ela vira a tool
-  `query_<projeto>__customersByCountry`, para este agente e qualquer outro com acesso, e uma rota REST para as
+  `query_customersByCountry` (`query_<namespace>__customersByCountry` se a sua assinatura tem namespace), para este agente e qualquer outro com acesso, e uma rota REST para as
   aplicações. As funções são salvas com seus testes; `project_function_test` os roda.
 
 ## Ajustar uma consulta lenta

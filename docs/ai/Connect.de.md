@@ -59,7 +59,7 @@ Den Agenten **`gateway_whoami`** aufrufen lassen: Er antwortet mit seinem Benutz
 seiner View und seiner Stage.
 
 ```json
-{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents", "stage": "default",
+{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents.analyst", "stage": "default",
   "permissions": ["read", "script"] }
 ```
 
@@ -69,9 +69,8 @@ ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)
 
 ## Was der Agent beim Verbinden bekommt
 
-- **Anweisungen** (`initialize`): `orm_execute` mit den Lambda-Ausdrücken von λORM benutzen, nicht SQL; zuerst
-  `lambdaorm://guide/expressions` lesen, `lambdaorm://guide/work`, um wie die IDE zu arbeiten, `docs_search` für den
-  Rest.
+- **Anweisungen** (`initialize`): vor allem anderen `lambdaorm://guide/start` lesen, mit den Lambda-Ausdrücken von λORM
+  abfragen und nicht mit SQL, und die Namen mit `schema_search` und `schema_describe` suchen, statt sie zu raten.
 - **Die Tools, die seine Anmeldedaten benutzen dürfen** ([Tools](Tools.md)), jedes mit Ein- und Ausgabeschema und
   Beispielen. Die Beschreibung von `orm_execute` enthält die Domäne seiner View (Entitäten, Eigenschaften, Relationen,
   Enums); in einem großen Schema nur die Namen, mit `schema_search` und `schema_describe` für den Rest.

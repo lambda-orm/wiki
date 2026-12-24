@@ -37,7 +37,7 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Com um papel que só lê, não pode mudar nada.
 
 Um agente nunca faz mais do que o seu papel permite, e a sua conexão é vista na IDE. Para conectar um:
-[Agentes de IA](ai/index.md).
+[IA](ai/index.md).
 
 ## Sobre os produtos que você já usa {#known-products}
 

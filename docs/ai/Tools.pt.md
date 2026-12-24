@@ -1,6 +1,6 @@
 # Tools
 
-O MCP de um esquema tem **57 tools** (uma a mais por consulta nomeada), em famílias. **Um agente vê só as que sua
+O MCP de um esquema tem **mais de 50 tools** (uma a mais por consulta nomeada), em famílias. **Um agente vê só as que sua
 credencial pode usar**: a lista que recebe de `tools/list` depende dos seus papéis e da configuração do gateway. Cada
 tool tem um esquema de entrada, um de saída e exemplos, assim o modelo sabe o que enviar e o que recebe.
 
@@ -28,6 +28,8 @@ não bloqueiam nada.
 
 ## As tools de um esquema
 
+Se o seu agente só consulta, bastam as três primeiras famílias: consultar, olhar uma consulta e ler o esquema.
+
 ### Consultar os dados {#query}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
@@ -39,7 +41,7 @@ não bloqueiam nada.
 | `transaction_commit` | a confirma | `transaction` | sim | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | a desfaz | `transaction` | sim | `freeQueries`, `transactions.enabled` |
 | `queries_list` | as consultas nomeadas dos projetos | `read` |  |  |
-| `query_<project>__<name>` | uma tool por consulta nomeada, seus parâmetros como argumentos | `read`, `write` |  | uma consulta nomeada |
+| `query_[<namespace>__]<name>` | uma tool por consulta nomeada, seus parâmetros como argumentos | `read`, `write` |  | uma consulta nomeada |
 
 ### Olhar uma consulta sem rodá-la {#review}
 

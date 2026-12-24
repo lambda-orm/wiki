@@ -1,0 +1,29 @@
+# Data Gateway: search by similarity with permissions by row (the guide "RAG"). Demo passwords: only for this example
+services:
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: rag
+      MARIADB_ROOT_PASSWORD: rag-demo
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 2s
+      retries: 30
+
+  data-gateway:
+    image: flaviorita/data-gateway:9.38.2
+    depends_on:
+      mariadb: { condition: service_healthy }
+    environment:
+      # a user of the database that only reads (init.sql)
+      RAG_DB: '{"host":"mariadb","port":3306,"user":"gateway_reader","password":"gateway-demo","database":"rag"}'
+      SUPPORT_KEY: ${SUPPORT_KEY:-support-demo-key}
+      HR_KEY: ${HR_KEY:-hr-demo-key}
+    volumes:
+      - ./data-gateway.config.yaml:/config/data-gateway.config.yaml:ro
+      - ./workspace:/workspace
+    ports:                                  # only on this machine
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+      - "127.0.0.1:${MCP_PORT:-8081}:8081"

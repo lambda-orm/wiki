@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>The way of a question: a person asks, the agent writes a query, the Data Gateway checks the view and the role and masks, the database answers, and only the allowed rows come back</title>
+  <style>
+    .bg { fill: #ffffff } .t { fill: #111827 } .s { fill: #4b5563 }
+    .you { fill: #eef2ff; stroke: #6366f1 } .ai { fill: #f5f3ff; stroke: #8b5cf6 }
+    .box { fill: #111827; stroke: #111827 } .boxt { fill: #ffffff } .boxs { fill: #9ca3af } .chip { fill: #1f2937; stroke: #374151 } .chipt { fill: #e5e7eb }
+    .db { fill: #fff7ed; stroke: #ea580c } .dbtop { fill: #ffedd5; stroke: #ea580c }
+    .ok { fill: #ecfdf5; stroke: #10b981 } .ln { stroke: #9ca3af } .hd { fill: #9ca3af }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a } .t { fill: #e5e7eb } .s { fill: #9ca3af }
+      .you { fill: #1e1b4b; stroke: #818cf8 } .ai { fill: #2e1065; stroke: #a78bfa }
+      .box { fill: #000000; stroke: #60a5fa } .chip { fill: #111827; stroke: #374151 }
+      .db { fill: #431407; stroke: #fb923c } .dbtop { fill: #7c2d12; stroke: #fb923c }
+      .ok { fill: #064e3b; stroke: #34d399 } .ln { stroke: #6b7280 } .hd { fill: #6b7280 }
+    }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <rect class="bg" width="1000" height="370"/>
+  <g class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M200,130 H248"/><path d="M450,130 H498"/><path d="M770,130 H818"/>
+    <path d="M900,190 V310 H742"/><path d="M260,310 H110 V182"/>
+  </g>
+  <rect class="you" x="20" y="80" width="180" height="100" rx="8"/>
+  <text class="t" x="36" y="106" font-size="14" font-weight="700">1 · You ask</text>
+  <text class="s" x="36" y="130" font-size="12">Which disabled users</text>
+  <text class="s" x="36" y="147" font-size="12">still have the role</text>
+  <text class="s" x="36" y="164" font-size="12">billing-admin?</text>
+  <rect class="ai" x="250" y="80" width="200" height="100" rx="8"/>
+  <text class="t" x="266" y="106" font-size="14" font-weight="700">2 · The agent</text>
+  <text class="s" x="266" y="130" font-size="12">writes a query on the domain</text>
+  <text class="s" x="266" y="147" font-size="12">has a key of the gateway,</text>
+  <text class="s" x="266" y="164" font-size="12">not of the database</text>
+  <rect class="box" x="500" y="30" width="270" height="210" rx="14" stroke-width="2"/>
+  <text class="boxt" x="635" y="62" text-anchor="middle" font-size="18" font-weight="700">3 · Data Gateway</text>
+  <g font-size="12">
+    <rect class="chip" x="520" y="80" width="230" height="28" rx="8"/><text class="chipt" x="534" y="98">entities it may read or write</text>
+    <rect class="chip" x="520" y="116" width="230" height="28" rx="8"/><text class="chipt" x="534" y="134">properties it may see</text>
+    <rect class="chip" x="520" y="152" width="230" height="28" rx="8"/><text class="chipt" x="534" y="170">rows it may reach</text>
+    <rect class="chip" x="520" y="188" width="230" height="28" rx="8"/><text class="chipt" x="534" y="206">what is masked</text>
+  </g>
+  <text class="boxs" x="635" y="232" text-anchor="middle" font-size="11">by its view and its role</text>
+  <path class="db" stroke-width="1.5" d="M820,86 v96 a80,8 0 0 0 160,0 v-96"/>
+  <ellipse class="dbtop" stroke-width="1.5" cx="900" cy="86" rx="80" ry="8"/>
+  <text class="t" x="836" y="116" font-size="14" font-weight="700">4 · Databases</text>
+  <text class="s" x="836" y="138" font-size="12">run only that query</text>
+  <rect class="ok" x="260" y="275" width="480" height="70" rx="8"/>
+  <text class="t" x="276" y="302" font-size="14" font-weight="700">5 · Only what it may see comes back</text>
+  <text class="s" x="276" y="326" font-size="12" font-family="ui-monospace, monospace">bruno · b****@example.com</text>
+</svg>

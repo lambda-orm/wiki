@@ -130,7 +130,10 @@ plugins:
           build: true
           site_description: Data Gateway — veröffentlicht die Schemas von λORM über REST, MCP und WebSocket, mit seiner IDE und Clients in sieben Sprachen
           nav_translations:
-            AI agents: KI-Agenten
+            AI: KI
+            Security with AI: Sicherheit mit KI
+            Your own agent: Ihr eigener Agent
+            Search in documents (RAG): Suche in Dokumenten (RAG)
             Connect an agent: Einen Agenten verbinden
             Tools: Tools
             Roles and users: Rollen und Benutzer
@@ -252,7 +255,10 @@ plugins:
           build: true
           site_description: Data Gateway — publica los esquemas de λORM por REST, MCP y WebSocket, con su IDE y clientes en siete lenguajes
           nav_translations:
-            AI agents: Agentes de IA
+            AI: IA
+            Security with AI: Seguridad con IA
+            Your own agent: Tu propio agente
+            Search in documents (RAG): Búsqueda en documentos (RAG)
             Connect an agent: Conectar un agente
             Tools: Tools
             Roles and users: Roles y usuarios
@@ -377,7 +383,10 @@ plugins:
             locale: pt_BR
           site_description: Data Gateway — publica os esquemas do λORM por REST, MCP e WebSocket, com sua IDE e clientes em sete linguagens
           nav_translations:
-            AI agents: Agentes de IA
+            AI: IA
+            Security with AI: Segurança com IA
+            Your own agent: O seu próprio agente
+            Search in documents (RAG): Busca em documentos (RAG)
             Connect an agent: Conectar um agente
             Tools: Tools
             Roles and users: Papéis e usuários
@@ -528,6 +537,18 @@ nav:
       - "Tests, versions and support": data-gateway/Support.md
       - Downloads: Downloads.md
       - Change log: data-gateway/CHANGELOG.md
+  - AI:
+      - Overview: ai/index.md
+      - "Example: Keycloak": ai/Keycloak.md
+      - Connect an agent: ai/Connect.md
+      - Security with AI: ai/Security.md
+      - Roles and users: ai/Roles.md
+      - Working with an agent: ai/Workflows.md
+      - Your own agent: ai/OwnAgent.md
+      - Search in documents (RAG): ai/Rag.md
+      - Sessions: ai/Sessions.md
+      - Documentation for the agent: ai/Documentation.md
+      - Tools: ai/Tools.md
   - Data Gateway IDE:
       - Overview: ide/index.md
       - Download: ide/Download.md
@@ -547,15 +568,6 @@ nav:
       - Administration: ide/Administration.md
       - Deploying: ide/Deploying.md
       - In your own application: ide/Embedding.md
-  - AI agents:
-      - Overview: ai/index.md
-      - Connect an agent: ai/Connect.md
-      - Tools: ai/Tools.md
-      - Roles and users: ai/Roles.md
-      - Sessions: ai/Sessions.md
-      - Documentation for the agent: ai/Documentation.md
-      - Working with an agent: ai/Workflows.md
-      - "Example: Keycloak": ai/Keycloak.md
   - Clients:
       - Overview: clients/index.md
       - Command line (dgw):

@@ -38,7 +38,7 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > puede cambiar nada.
 
 Un agente nunca hace más de lo que permite su rol, y su conexión se ve en el IDE. Para conectar uno:
-[Agentes de IA](ai/index.md).
+[IA](ai/index.md).
 
 ## Sobre los productos que ya usas {#known-products}
 

@@ -54,6 +54,48 @@ Los usuarios de los agentes **vienen sin clave**: ninguno puede entrar hasta que
 El agente la manda en `X-Api-Key` ([Conectar un agente](Connect.md)). Para cortar un agente, se deshabilita su clave (o
 su usuario): la petición siguiente falla con `401`.
 
+## En la vista o en el rol {#view-or-role}
+
+Lo que ve un agente se limita en dos lugares, y **los dos pueden quitar entidades, quitar propiedades, filtrar filas y
+enmascarar valores**:
+
+| | [Vista](../schema/Views.md) | [Rol de la vista](../schema/Roles.md) |
+| --- | --- | --- |
+| **Entidades** | las de `entities`; las demás no existen | las de su `entities`, con `read` y `write` |
+| **Propiedades** | `properties`, o `exclude: true` para quitar una | `properties`, cada una con `read` y `write` |
+| **Filas** | `filter` | `readExp` para leer, `writeExp` para escribir |
+| **Máscaras** | `readExp` en una propiedad, o `pii: mask`, `hash` o `exclude` para todos los datos personales | `readExp` en una propiedad: gana sobre la de la vista |
+
+Pon en la vista lo que vale para todos los que la usan, y en el rol lo que cambia de uno a otro. Un rol nunca obtiene una
+entidad o una propiedad que su vista no tiene.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                              # vista: enmascara lo que el dominio marca con pii
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }                 # vista: esta propiedad no existe
+        - { name: Orders }                                   # vista: y ninguna otra entidad
+      roles:
+        - name: agent
+          entities:
+            - name: Customers
+              readExp: 'country == context.country'          # rol: solo las filas de su país
+              properties:                                    # rol: solo estas propiedades
+                - { name: name, read: true }
+                - { name: email, read: true }
+                - { name: country, read: true }
+                - { name: phone, readExp: 'maskLeft(phone, 2)' }   # rol: su propia máscara
+            - { name: Orders, read: true }
+```
+
+La propiedad que filtra las filas (`country`) tiene que estar entre las que ve el rol. El país de cada usuario está en su
+[contexto](../schema/Context.md), que el agente no puede cambiar.
+
 ## La vista `agents` {#the-view-agents}
 
 Los roles `agents.*` son roles **de una vista de λORM**, `agents`. Un workspace nuevo se crea con ella; para uno que no la
