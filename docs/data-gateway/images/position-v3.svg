@@ -107,9 +107,9 @@
     <ellipse class="dbtop" cx="865" cy="314" rx="115" ry="8"/>
   </g>
   <text class="t" x="766" y="104" font-size="14" font-weight="700">PostgreSQL</text>
-  <text class="s" x="766" y="121" font-size="12">customers, orders</text>
+  <text class="s" x="766" y="121" font-size="12">customers</text>
   <text class="t" x="766" y="182" font-size="14" font-weight="700">SQL Server</text>
-  <text class="s" x="766" y="199" font-size="12">invoices (the ERP)</text>
+  <text class="s" x="766" y="199" font-size="12">orders, invoices (the ERP)</text>
   <text class="t" x="766" y="260" font-size="14" font-weight="700">Oracle</text>
   <text class="s" x="766" y="277" font-size="12">products, prices</text>
   <text class="t" x="766" y="338" font-size="14" font-weight="700">MongoDB</text>

@@ -11,6 +11,18 @@ Eine [Sicht](Views.md) legt fest, **was existiert** für den, der sie verwendet.
 Was die Rolle nicht nennt, **existiert für die Rolle nicht**, wie eine Entität, die nicht in der Sicht ist. Die
 Schlüssel stehen in der [Definition](SchemaDefinition.md#role).
 
+Dieselbe Domäne, gesehen von drei Rollen dreier Sichten:
+
+![Dieselbe Domäne für drei Rollen: sales.clerk schreibt Orders und sieht nur die Zeilen seines Landes; support.agent sieht die E-Mails maskiert und keine Products; reports.reader hat keine Customers](images/views-roles.svg)
+
+- **`sales.clerk`**: seine Sicht hat die ganze Domäne; die Rolle schreibt `Orders`, liest den Rest und erreicht nur die
+  `Customers` und `Orders` ihres Landes (`readExp: 'country == context.country'`).
+- **`support.agent`**: seine Sicht hat keine `Products` und maskiert die E-Mail; die Rolle liest nur.
+- **`reports.reader`**: seine Sicht hat keine `Customers`; die Rolle liest nur.
+
+Das ist die häufigste Aufteilung, nicht die einzige: eine Sicht kann auch [Zeilen filtern](Views.md#entities), und eine Rolle
+kann auch Eigenschaften weglassen oder [maskieren](#the-properties-of-a-role).
+
 ```yaml
 infrastructure:
   views:

@@ -15,6 +15,9 @@ source (SQL, a MongoDB pipeline, calls to an API), runs it and joins the results
                      ◄──  one JSON tree (or NDJSON, in streaming) ◄── join the results
 ```
 
+Step by step, with a sequence diagram: [A query, from the client to the sources](Architecture.md#query). Where each part of
+the schema acts: [The hexagon](Architecture.md#hexagon).
+
 ## The query language {#query-language}
 
 A query is a **lambda expression** over the entities of the domain, the code you would write over an array of

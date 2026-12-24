@@ -11,7 +11,7 @@ WebSocket ou [MCP](data-gateway/Mcp.md), e veem **um único domínio** (`Custome
 qual banco guarda cada entidade, seu dialeto ou suas credenciais. O gateway decide, em um só lugar, quem vê e quem
 muda o quê, traduz cada consulta para cada fonte e devolve o resultado.
 
-![O Data Gateway entre os serviços e agentes de IA que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v2.svg)
+![O Data Gateway entre os serviços e agentes de IA que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v3.svg)
 
 No exemplo, um serviço em Java, um em Go, uma aplicação web e um relatório em C# usam as APIs REST e WebSocket, e dois
 agentes de IA usam MCP. Nenhum deles tem uma conexão com PostgreSQL, SQL Server, Oracle, MongoDB ou com a API de
