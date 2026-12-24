@@ -30,6 +30,49 @@ The value of `dialect` of a [source](SchemaDefinition.md), by kind:
 | Text search | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc, Mcp (the tools of an MCP server) |
 
+## What was tested {#tested}
+
+Every dialect builds its queries, but not all of them have been tested to the same degree against the real engine:
+
+1. **On the integration tests of λORM**, the ones of this page: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB
+   and SQLite.
+2. **Run against the real engine** on 13 December 2026, with the versions of the table. The *store* scenario creates the
+   tables, writes in bulk, reads with a filter and an include, groups, updates and deletes; the *readings* one is of
+   sensors, for the time series.
+3. **The rest**: DB2, Informix, Firebird, MaxDB, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin,
+   HSQLDB, Derby, Access, Dbf, DolphinDB, TimechoDB, Timestream and `CosmosDB` with its MongoDB API don't have a
+   published result with the current version yet. Aurora, Cloud SQL and Oracle ADW use the dialect of PostgreSQL, MySQL and Oracle, but weren't
+   run on the cloud service. Try yours with your queries before production, and tell us how it went in an
+   [issue](https://github.com/lambda-orm/data-gateway/issues).
+
+Labs that test the engines, with their performance, are being prepared and will be published in
+[data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs).
+
+| Dialect | Version | Scenario |
+| --- | --- | --- |
+| H2 | 2.3.232 | store |
+| CrateDB | 5.10 | store |
+| Greenplum | 7.1 | store |
+| Virtuoso | 7.2 | store |
+| LibSQL | libsql-server | store |
+| Cassandra, ScyllaDB | 5.0, 6.2 | store, without groups |
+| TimescaleDB | PostgreSQL 16 | store |
+| GreptimeDB | 0.12 | readings, without update |
+| InfluxDB | 3 Core | readings, without delete |
+| TDengine | 3.3 | readings |
+| Machbase | Neo 8.0 | readings, without update nor delete |
+| IoTDB | 2.0.5 | readings |
+| FerretDB | 2.1 | store |
+| CouchDB | 3.4 | store |
+| Couchbase | Community 7.6 | store |
+| CosmosDBNoSQL | the emulator for Linux | store |
+| DynamoDB | DynamoDB Local 2.5 | store |
+| Redis, Valkey | 7, 8 (also Redis Cluster and Sentinel) | store |
+| Etcd | 3.5 | store |
+| Elasticsearch | 8.17 | store |
+| OpenSearch | 2.18 | store |
+| Solr | 9.7 | store |
+
 ## Summary
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |

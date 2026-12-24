@@ -32,6 +32,49 @@ Der Wert von `dialect` einer [Quelle](SchemaDefinition.md), nach Art:
 | Textsuche | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc, Mcp (die Tools eines MCP-Servers) |
 
+## Was getestet ist {#tested}
+
+Alle Dialekte bauen ihre Abfragen, aber nicht alle wurden im gleichen Maß gegen die echte Engine getestet:
+
+1. **In den Integrationstests von λORM**, die dieser Seite: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB und
+   SQLite.
+2. **Gegen die echte Engine ausgeführt** am 13. Dezember 2026, mit den Versionen der Tabelle. Das Szenario *Shop* legt die
+   Tabellen an, schreibt in Masse, liest mit einem Filter und einem Include, gruppiert, ändert und löscht; das Szenario
+   *Messwerte* ist von Sensoren, für die Zeitreihen.
+3. **Die übrigen**: DB2, Informix, Firebird, MaxDB, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient,
+   Kylin, HSQLDB, Derby, Access, Dbf, DolphinDB, TimechoDB, Timestream und `CosmosDB` mit seiner MongoDB-API haben mit der
+   aktuellen Version noch kein veröffentlichtes Ergebnis. Aurora, Cloud SQL und Oracle ADW nutzen den Dialekt von PostgreSQL, MySQL und
+   Oracle, wurden aber nicht auf dem Cloud-Dienst ausgeführt. Testen Sie Ihre Engine vor der Produktion mit Ihren
+   Abfragen, und berichten Sie in einem [Issue](https://github.com/lambda-orm/data-gateway/issues), wie es lief.
+
+Labs, die die Engines mit ihrer Performance testen, sind in Vorbereitung und werden in
+[data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs) veröffentlicht.
+
+| Dialekt | Version | Szenario |
+| --- | --- | --- |
+| H2 | 2.3.232 | Shop |
+| CrateDB | 5.10 | Shop |
+| Greenplum | 7.1 | Shop |
+| Virtuoso | 7.2 | Shop |
+| LibSQL | libsql-server | Shop |
+| Cassandra, ScyllaDB | 5.0, 6.2 | Shop, ohne Gruppen |
+| TimescaleDB | PostgreSQL 16 | Shop |
+| GreptimeDB | 0.12 | Messwerte, ohne Update |
+| InfluxDB | 3 Core | Messwerte, ohne Delete |
+| TDengine | 3.3 | Messwerte |
+| Machbase | Neo 8.0 | Messwerte, ohne Update und Delete |
+| IoTDB | 2.0.5 | Messwerte |
+| FerretDB | 2.1 | Shop |
+| CouchDB | 3.4 | Shop |
+| Couchbase | Community 7.6 | Shop |
+| CosmosDBNoSQL | der Emulator für Linux | Shop |
+| DynamoDB | DynamoDB Local 2.5 | Shop |
+| Redis, Valkey | 7, 8 (auch Redis Cluster und Sentinel) | Shop |
+| Etcd | 3.5 | Shop |
+| Elasticsearch | 8.17 | Shop |
+| OpenSearch | 2.18 | Shop |
+| Solr | 9.7 | Shop |
+
 ## Zusammenfassung {#summary}
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |

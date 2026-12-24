@@ -24,9 +24,8 @@ Los que tienen un servidor MCP: `clickhouse`, `directus`, `gitea`, `grafana`, `k
 Un producto puede tener varias versiones (`keycloak` tiene 14): contándolas, hay 409 esquemas. Algunos no son de un
 producto sino un modelo genérico de un negocio (control de acceso, una clínica, una flota), para partir de él.
 
-La lista completa, con lo que tiene cada uno, está en el
-[README de los esquemas](https://github.com/lambda-orm/lambdaorm-rust/blob/main/crates/lambdaorm/schemas/README.md) de
-λORM, con una página por cada categoría.
+La lista completa, con lo que tiene cada uno, está en el asistente del IDE (abajo), por categoría y con un buscador, y
+en la respuesta de `GET /admin/known-schemas` de la administración.
 
 ## Agregar uno a un esquema {#adding}
 

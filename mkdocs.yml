@@ -138,6 +138,8 @@ plugins:
             Documentation for the agent: Dokumentation für den Agenten
             Working with an agent: Mit einem Agenten arbeiten
             Architecture: Architektur
+            Why a data gateway: Warum ein Data Gateway
+            "Tests, versions and support": "Tests, Versionen und Support"
             Connection: Verbindung
             Streams and files: Streams und Dateien
             Repositories and typed queries: Repositories und typisierte Abfragen
@@ -255,6 +257,8 @@ plugins:
             Documentation for the agent: Documentación para el agente
             Working with an agent: Trabajar con un agente
             Architecture: Arquitectura
+            Why a data gateway: Por qué un data gateway
+            "Tests, versions and support": "Pruebas, versiones y soporte"
             Connection: Conexión
             Streams and files: Streams y archivos
             Repositories and typed queries: Repositorios y consultas tipadas
@@ -375,6 +379,8 @@ plugins:
             Documentation for the agent: Documentação para o agente
             Working with an agent: Trabalhar com um agente
             Architecture: Arquitetura
+            Why a data gateway: Por que um data gateway
+            "Tests, versions and support": "Testes, versões e suporte"
             Connection: Conexão
             Streams and files: Streams e arquivos
             Repositories and typed queries: Repositórios e consultas tipadas
@@ -494,6 +500,7 @@ markdown_extensions:
 nav:
   - Data Gateway:
       - Overview: index.md
+      - Why a data gateway: data-gateway/Why.md
       - Getting started: data-gateway/GettingStarted.md
       - Features: Features.md
       - Architecture: data-gateway/Architecture.md
@@ -509,6 +516,7 @@ nav:
       - Administration: data-gateway/Admin.md
       - Operations: data-gateway/Operations.md
       - Performance: Performance.md
+      - "Tests, versions and support": data-gateway/Support.md
       - Downloads: Downloads.md
       - Change log: data-gateway/CHANGELOG.md
   - Data Gateway IDE:

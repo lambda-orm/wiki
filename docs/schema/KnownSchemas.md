@@ -23,9 +23,8 @@ Those with an MCP server: `clickhouse`, `directus`, `gitea`, `grafana`, `kuberne
 A product may have several versions (`keycloak` has 14): counting them, there are 409 schemas. Some are not of a
 product but a generic model of a business (access control, a clinic, a fleet), to start from.
 
-The whole list, with what each one has, is in the
-[README of the schemas](https://github.com/lambda-orm/lambdaorm-rust/blob/main/crates/lambdaorm/schemas/README.md) of
-λORM, with a page for each category.
+The whole list, with what each one has, is in the wizard of the IDE (below), by category and with a search, and in the
+answer of `GET /admin/known-schemas` of the administration.
 
 ## Adding one to a schema {#adding}
 

@@ -25,9 +25,8 @@ Ein Produkt kann mehrere Versionen haben (`keycloak` hat 14): Zählt man sie mit
 keinem Produkt, sondern sind ein allgemeines Modell eines Geschäfts (Zugangskontrolle, eine Klinik, ein Fuhrpark), um
 davon auszugehen.
 
-Die ganze Liste, mit dem, was jedes hat, steht im [README der
-Schemas](https://github.com/lambda-orm/lambdaorm-rust/blob/main/crates/lambdaorm/schemas/README.md) von λORM, mit
-einer Seite für jede Kategorie.
+Die ganze Liste, mit dem, was jedes hat, steht im Assistenten der IDE (unten), nach Kategorie und mit einer Suche, und in
+der Antwort von `GET /admin/known-schemas` der Administration.
 
 ## Eines zu einem Schema hinzufügen {#adding}
 

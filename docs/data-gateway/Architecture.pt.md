@@ -142,3 +142,27 @@ papéis, e seus limites.
 | `admin`, `state` | a administração (sessões, o que pode escrever) e onde o gateway guarda seu estado |
 
 O detalhe e cada chave: [Configuração](Configuration.md) e [Segurança](Security.md).
+
+## Conceitos {#concepts}
+
+| Conceito | O que é |
+| --- | --- |
+| **Esquema** | um workspace do λORM (uma pasta com `lambdaORM.yaml`): domínio, fontes, mappings, stages, views; servido em uma rota |
+| **Rota** | onde se chega a um esquema: `/iot/v1/execute`, `/iot/v1/mcp`, `ws://host/iot/v1`; um esquema único pode ficar na raiz |
+| **Transporte** | uma entrada, na sua própria porta: `http`, `mcpHttp`, `webSocket`, e `management` (a administração, para a IDE e o `dgw`) |
+| **Usuário** | um nome com seus **papéis** e suas chaves ou senha (ou os claims de um token); o cliente envia a sua credencial em cada requisição |
+| **Papel** | em um esquema, um papel de uma view do λORM (`shop.reader`): o que lê e o que escreve; o gateway acrescenta as suas ações (`script`, `transaction`, `stage.import`, `ddl`, …) |
+| **Stage** | um cenário do λORM de um esquema (quais fontes guardam quais entidades); escolhido com `options.stage` |
+
+## Uma requisição, passo a passo {#a-request-step-by-step}
+
+1. Um cliente envia `POST /iot/v1/execute` com `X-Api-Key: …` e `{ "query": "Orders.filter(…)", "data": {…} }`.
+2. O transporte `http` encontra o usuário (`agent`, cujo papel em `iot/v1` é `iot.reader`) e o esquema `iot/v1`.
+3. A consulta só seleciona `Orders`, que o seu papel lê.
+4. O λORM a traduz para cada fonte do stage, a executa e junta os resultados.
+5. A resposta volta como JSON (ou NDJSON, em streaming). Se tivesse escrito dados, o seu papel teria de escrever
+   `Orders`.
+
+O que não faz: não aceita SQL, só consultas do λORM, traduzidas para cada fonte; e não substitui o seu provedor de
+identidade: um usuário é uma chave ou uma senha da sua configuração, ou um token do seu provedor
+([JWT / OIDC](Security.md#jwt)).
