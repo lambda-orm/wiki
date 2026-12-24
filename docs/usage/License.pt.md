@@ -52,7 +52,7 @@ que chama o gateway é seu, sob a licença que escolher.
 ## Oferecê-lo como serviço {#commercial}
 
 Para oferecer o Data Gateway como serviço hospedado ou gerenciado, ou para qualquer uso que a licença não cubra,
-contacte o autor: **Flavio Lionel Rita** (flaviolrita@proton.me).
+escreva ao autor, **Flavio Lionel Rita**, no [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
 
 ## Versões anteriores {#earlier-versions}
 

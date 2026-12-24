@@ -50,8 +50,8 @@ application that calls the gateway is yours, under the license you choose.
 
 ## Offering it as a service {#commercial}
 
-To offer the Data Gateway as a hosted or managed service, or for any use that the license does not cover, contact the
-author: **Flavio Lionel Rita** (flaviolrita@proton.me).
+To offer the Data Gateway as a hosted or managed service, or for any use that the license does not cover, write to the
+author, **Flavio Lionel Rita**, in [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
 
 ## Earlier versions {#earlier-versions}
 

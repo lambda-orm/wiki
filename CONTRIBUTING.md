@@ -23,12 +23,10 @@ As a collaborator, these are the guidelines we would like you to follow:
 
 ## Do you have any questions or problems?
 
-There are several ways to ask your question:
+Ask on GitHub:
 
-- You can create a question on [StackOverflow](https://stackoverflow.com/questions/tagged/lambdaorm) where questions should be tagged with the `lambdaorm` tag.
-- You can ask at [Slack](https://join.slack.com/t/nuevoespaciod-xo58767/shared_invite/zt-29ix7pc2r-Wd_ZBWnWRDv_5DM4NPtVhQ)
-- You can create an issue on [github issues](https://github.com/lambda-orm/wiki/issues)
-- If you have Telegram, find me on (@flaviolrita`)
+- a question or an idea, in [Discussions](https://github.com/lambda-orm/wiki/discussions);
+- a problem or a request, in the [issues of the Data Gateway](https://github.com/lambda-orm/data-gateway/issues).
 
 ## Did you find a security vulnerability?
 

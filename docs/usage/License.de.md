@@ -55,7 +55,7 @@ Anwendung, der das Gateway aufruft, gehört Ihnen, unter der Lizenz Ihrer Wahl.
 ## Als Dienst anbieten {#commercial}
 
 Wer das Data Gateway als gehosteten oder verwalteten Dienst anbieten möchte, oder für jede Nutzung, die die Lizenz
-nicht abdeckt, wendet sich an den Autor: **Flavio Lionel Rita** (flaviolrita@proton.me).
+nicht abdeckt, schreibt dem Autor, **Flavio Lionel Rita**, in den [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
 
 ## Frühere Versionen {#earlier-versions}
 
