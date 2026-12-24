@@ -158,13 +158,13 @@ clientes e do `dgw` está em [github.com/lambda-orm/data-gateway](https://github
 
 ## Comunidade {#community}
 
-Perguntas, ideias e comentários são bem-vindos no [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions)
-e no [Discord](https://discord.com/invite/yXT6XBX2). Problemas e pedidos vão nas
+Perguntas, ideias e comentários são bem-vindos no [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
+Problemas e pedidos vão nas
 [issues](https://github.com/lambda-orm/data-gateway/issues): [Testes, versões e suporte](data-gateway/Support.md).
 
 ## Licença {#license}
 
 O Data Gateway, o seu IDE e o λORM são source-available sob a [Elastic License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE) (ELv2): podem ser usados,
 modificados e redistribuídos gratuitamente, também em produtos comerciais e em produção, mas não oferecidos a terceiros
-como serviço gerenciado (hosted ou managed). Para oferecê-los como serviço gerenciado, contacte o autor
-(flaviolrita@proton.me). Os clientes e o `dgw` estão sob a licença MIT. O que a licença permite: [Licença](usage/License.md).
+como serviço gerenciado (hosted ou managed). Para oferecê-los como serviço gerenciado, escreva ao autor no
+[GitHub Discussions](https://github.com/lambda-orm/wiki/discussions). Os clientes e o `dgw` estão sob a licença MIT. O que a licença permite: [Licença](usage/License.md).

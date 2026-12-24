@@ -1,19 +1,8 @@
-# Contact Us
+# Contact
 
-If you want to communicate with us, you can do so in several ways. We are always open to comments, suggestions and constructive criticism.
+On GitHub:
 
-## Via Email
+- **Questions, ideas and comments:** [Discussions](https://github.com/lambda-orm/wiki/discussions).
+- **Problems and requests:** [issues of the Data Gateway](https://github.com/lambda-orm/data-gateway/issues).
 
-- [lambdaorm@proton.me](mailto:lambdaorm@proton.me)
-
-## Via Slack
-
-You can also join our [Slack](https://join.slack.com/t/nuevoespaciod-xo58767/shared_invite/zt-29ix7pc2r-Wd_ZBWnWRDv_5DM4NPtVhQ) channel
-
-## Via Gritter
-
-You can also join our [Gitter](https://app.gitter.im/#/room/#lambdaorm_lambdaorm-community:gitter.im) channel
-
-## Via Discord
-
-You can also join our [Discord](https://discord.com/invite/yXT6XBX2) channel
+Don't report a security vulnerability in public: see the [security policy](SECURITY.md).
