@@ -25,7 +25,7 @@ Mit `transports.http.basePath: /data-gateway` liegt jede Route darunter: `/data-
 - `data` (die Parameter einer Abfrage) und `options` (zum Beispiel `{ "stage": "default" }`) sind JSON-Objekte; JSON-Text
   (`"data": "{\"id\": 10}"`) wird ebenfalls akzeptiert.
 - Ein Fehler liefert einen Status und `{ "error", "code"?, "message" }` ([Fehler](Security.md#errors)).
-- **Seit 8.2.0** geht eine Antwort ab `server.compression.threshold` (8 KB) komprimiert, wenn die Anfrage
+- Eine Antwort ab `server.compression.threshold` (8 KB) geht komprimiert, wenn die Anfrage
   `Accept-Encoding` sendet (`br`, sonst `gzip`); `curl --compressed` fordert es an.
 - Eine Abfrage mit einem Namen, den das Schema nicht hat, liefert `400` mit den nächstliegenden Namen, in der Meldung
   (`nam is neither a property nor a relation of Areas; did you mean name?`) und als Daten: `"suggestions": [{ "name": "nam", "didYouMean": ["name"] }]`.
@@ -71,7 +71,7 @@ Unter der Route jedes Schemas (`/iot/v1/…`) antworten diese nur zu diesem Sche
 | `GET` | `/{schema}/health` | `{ "message": "OK", "time", "uptime" }`; `503`, wenn das Schema nicht `ready` ist |
 | `GET` | `/{schema}/metrics` | die Metriken dieses Schemas |
 | `GET` | `/{schema}/version` | `{ "version" }`, die Version des Gateways (die Version des Schemas ist `GET /{schema}/schema/version`) |
-| `GET` | `/{schema}/whoami` | der Benutzer mit der Authentifizierung dieses Schemas und ob das Schema Skripte aktiviert hat; seit 6.0.0 seine Rolle von λORM hier und seine Stage (`view`, `stage`), jede Rolle und Stage, die er wählen darf (`views`, `stages`), seine Aktionen (`permissions`), was er pro Entität liest und schreibt (`access`) und sein `maxRows` (benötigt die Zugangsdaten) |
+| `GET` | `/{schema}/whoami` | der Benutzer mit der Authentifizierung dieses Schemas und ob das Schema Skripte aktiviert hat; seine Rolle von λORM hier und seine Stage (`view`, `stage`), jede Rolle und Stage, die er wählen darf (`views`, `stages`), seine Aktionen (`permissions`), was er pro Entität liest und schreibt (`access`) und sein `maxRows` (benötigt die Zugangsdaten) |
 
 ```sh
 curl http://localhost:8080/iot/v1/whoami -H "X-Api-Key: $KEY"
@@ -116,7 +116,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
 
 - Ein Select liefert die Zeilen; `update` und `delete` liefern die Anzahl der betroffenen Zeilen (`0`, wenn nichts
   zutraf); `insert` liefert die eingefügten Daten.
-- **Seit 4.2.0** hat die Antwort eines Lesevorgangs ein `ETag` (und `Cache-Control: private, no-cache`); eine Anfrage
+- Die Antwort eines Lesevorgangs hat ein `ETag` (und `Cache-Control: private, no-cache`); eine Anfrage
   mit demselben `If-None-Match` wird mit `304` ohne Body beantwortet. Auch `POST /queries/{name}`. Mit dem
   [Cache](Configuration.md#cache) erreicht ein wiederholter Lesevorgang die Datenbank nicht.
 - Noch nicht verfügbar (`501`): Ein Schreibvorgang, der [auf eine Person wartet](Security.md#approvals), antwortet mit
@@ -124,7 +124,7 @@ curl -X POST "http://localhost:8080/execute?format=beautiful" -H "X-Api-Key: $KE
 - Was die [Rolle von λORM](Security.md#views) des Benutzers nicht schreibt (oder nicht liest), wird mit `403` abgelehnt,
   bevor es die Datenbank erreicht, mit allem, was fehlt (`"reader" may not write Orders (shop.reader, stage default)`);
   eine Zeile außerhalb ihres `writeExp` ist ein `403 AuthorizationError` von λORM.
-- **Seit 6.0.0 (λORM 5) liefert ein Lesen die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist** (auch nicht
+- **Ein Lesen liefert die Eigenschaften nicht, deren Wert `null`, `""` oder `[]` ist** (auch nicht
   in den Zeilen seiner Includes). Die Optionen behalten sie, auf jedem Transport und in den [Clients](../clients/index.md):
 
 | Option | Behält |
@@ -152,7 +152,7 @@ Sie erreichen λORM so, wie der Client sie sendet, und der [Cache](Configuration
 anderen Optionen, aber die, die das Gateway entscheidet: `view` und `stage` unter denen der Rolle, `context` (nur die
 [Schlüssel, die das Schema deklariert](Security.md#context)), `maxRows` bis zu dem der Rolle, `actor`.
 
-**Seit 8.2.0 gilt das `maxRows` der Rolle für jede Lesung** (vorher nur über Quellen hinweg): Die Datenbank bringt
+**Das `maxRows` der Rolle gilt für jede Lesung** (vorher nur über Quellen hinweg): Die Datenbank bringt
 höchstens `maxRows + 1` Zeilen, und eine mehr ist `422 TooManyRowsError`, nie ein stiller Schnitt. Fordern Sie eine
 Seite an (`.page(1, n)`) oder lesen Sie es [im Streaming](#streaming).
 
@@ -160,7 +160,7 @@ Seite an (`.page(1, n)`) oder lesen Sie es [im Streaming](#streaming).
 { "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
 ```
 
-Ein Ergebnis größer als `server.maxResponseBytes` ist `413`; seit 8.2.0 wird das während der Serialisierung erkannt, dort,
+Ein Ergebnis größer als `server.maxResponseBytes` ist `413`; das wird während der Serialisierung erkannt, dort,
 wo es das Limit überschreitet.
 
 ```sh
@@ -174,7 +174,7 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 
 ### Streaming {#streaming}
 
-**Seit 8.2.0.** `POST /{schema}/execute` mit `Accept: application/x-ndjson` beantwortet eine Lesung im Streaming: eine
+`POST /{schema}/execute` mit `Accept: application/x-ndjson` beantwortet eine Lesung im Streaming: eine
 Zeile pro Zeile des Ergebnisses, so wie λORM sie liest (ein Cursor der Datenbank in PostgreSQL, MySQL und MongoDB), und
 eine letzte Zeile, die sagt, wie es endete. Das Gateway hält nie das ganze Ergebnis, und der Client kann jede Zeile
 verwenden, sobald sie kommt.
@@ -209,7 +209,7 @@ curl -N -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-T
 
 ### Der Trace einer Ausführung {#trace}
 
-**Seit 9.15.0.** Mit `options.trace: true` liefert `execute` auch, was λORM für die Abfrage getan hat: einen Baum von
+Mit `options.trace: true` liefert `execute` auch, was λORM für die Abfrage getan hat: einen Baum von
 Spans mit ihren Zeiten. Er ist für den, der die Abfrage ausführt (die IDE, ein Entwickler, der eine langsame oder
 falsche Abfrage ansieht), nicht für einen Collector: Er braucht keine `observability`. Ohne `options.trace` ändert sich
 nichts, und es kostet nichts.
@@ -339,7 +339,7 @@ Er braucht `read`. Alles, was λORM mit jedem Feld, Mapping und Filter tut, steh
 `POST /{schema}/metadata` liefert alles, was λORM mit einer Abfrage tut, einem Lese- oder einem Schreibvorgang, ohne sie
 auszuführen. Body `{ query, options? }`: Sie wird mit der `stage` und der `view` der Anfrage aufgelöst. Jede Anweisung
 (die Wurzel und jedes Include in `children`) hat ihre Aktion (`select`, `insert`, …), Entität, Spalten, Parameter und
-Constraints, und (**seit 9.11.0**):
+Constraints, und:
 
 | Feld | Was |
 | --- | --- |
@@ -425,7 +425,7 @@ wann die Ausführung endet.
 
 ### Benannte Abfragen {#named-queries}
 
-Seit data-gateway 4.1.0. Die Abfragen der [Projekte der Anwendung](../schema/SchemaDefinition-Application.md#queries)
+Die Abfragen der [Projekte der Anwendung](../schema/SchemaDefinition-Application.md#queries)
 (`type: query`) werden über ihren Namen bereitgestellt: Ein Client (oder ein Agent) verwendet eine kuratierte Abfrage,
 statt eine eigene zu schreiben, und sieht ihren Text nie.
 
@@ -449,28 +449,28 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   -d '{ "data": { "country": "Germany" } }'
 ```
 
-- **Ihr Name** ist der, den ihre `signature` nennt, `[namespace.]name` (8.0.0, λORM 7): `Northwind.customersOf`. Eine
+- **Ihr Name** ist der, den ihre `signature` nennt, `[namespace.]name` (λORM 7): `Northwind.customersOf`. Eine
   Abfrage ohne Signatur, oder mit einer ohne Namespace, ist global: `customersOf`. Der Namespace ist frei (er muss nicht
   das Projekt sein), und ein Name kommt in der Anwendung nur einmal vor. In 7.x war er immer `<project>.<query>`; vor
   7.0.0 waren die Abfragen `application.queries`.
 - `GET /queries` liefert für jede ihre `parameters`, das `model` ihrer Zeilen, ob sie schreibt (`writes`) und was sie
-  liest (`reads`); seit 8.1.0 auch ihre `signature` und die `entity` ihrer Zeilen (die, von der ihr Rumpf ausgeht).
+  liest (`reads`); auch ihre `signature` und die `entity` ihrer Zeilen (die, von der ihr Rumpf ausgeht).
 - In der [Rolle des Aufrufers](Security.md#views): Eine Abfrage, die verwendet, was seine Rolle nicht hat, wird ihm
   nicht aufgelistet, und ihre Zeilen sind die seiner Rolle.
 - Sie läuft als `execute`: Eine Abfrage, die schreibt, benötigt `write`, und das [Audit](Security.md#audit) nennt ihren
   `name`.
 - Ihre Limits, zusätzlich zu denen des Gateways: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
   in der [Konfiguration](Configuration.md#reference), nach ihrem Namen; mehr Zeilen ergeben `422 TooManyRowsError`
-  (`details: { query, maxRows }`), länger ergibt `504`. Seit 8.2.0 bringt die Datenbank höchstens `maxRows + 1` Zeilen,
+  (`details: { query, maxRows }`), länger ergibt `504`. Die Datenbank bringt höchstens `maxRows + 1` Zeilen,
   nicht alle, um sie zu zählen.
 - Über [WebSocket](WebSocket.md#methods) `queries.list` und `queries.execute`; über [MCP](Mcp.md#named-queries) je ein
   Tool `query_[<namespace>__]<query>` (`query_Northwind__customersOf`: Ein Tool-Name hat keinen Punkt).
-- Die Skripte der Projekte (`type: script`, 8.0.0) werden über die [Administration](Admin.md#projects) gespeichert und
+- Die Skripte der Projekte (`type: script`) werden über die [Administration](Admin.md#projects) gespeichert und
   getestet, aber REST, WebSocket und MCP stellen sie noch nicht bereit.
 
 ### Dateien {#files}
 
-**Seit 9.8.0.** Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte URLs (S3 mit
+Die Eigenschaften, die [Dateien](Configuration.md#files) halten: für den Speicher signierte URLs (S3 mit
 SigV4, Azure Blob mit einer SAS), nie die Bytes.
 
 ```sh
@@ -583,7 +583,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | Operation | REST | [MCP-Tool](Mcp.md#tools) | [WebSocket-Methode](WebSocket.md#methods) | Berechtigung |
 | --- | --- | --- | --- | --- |
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (Selects) / `write` |
-| [Streaming](#streaming) (8.2.0) | `POST /execute` mit `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
+| [Streaming](#streaming) | `POST /execute` mit `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | Skript | `POST /script` | `orm_execute_script` | `query.script` | `script` |
 | Ausführung in der Warteschlange (noch nicht verfügbar) | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |
@@ -591,7 +591,7 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | model | `POST /model` | `orm_model` | `query.model` | `read` |
 | parameters | `POST /parameters` | `orm_parameters` | `query.parameters` | `read` |
 | constraints | `POST /constraints` | `orm_constraints` | `query.constraints` | `read` |
-| [benannte Abfragen](#named-queries) (4.1.0) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
+| [benannte Abfragen](#named-queries) | `GET /queries`, `POST /queries/{name}` | `query_[<namespace>__]<query>` | `queries.list`, `queries.execute` | `read` / `write` |
 | [abonnieren](Changes.md#subscriptions) | `GET /subscribe` (SSE) | — | `subscribe.entity`, `subscribe.query`, `unsubscribe` | `read` |
 | [eine Genehmigung](Security.md#approvals) (noch nicht verfügbar) | `GET /approvals/{id}` | `approval_status` | `approvals.status` | `read` / `write` |
 | [Dateien](#files) | `GET /files`, `POST /files/{Entity}/{property}/upload`, `GET /files/{Entity}/{property}/url` | — | `files.list`, `files.upload`, `files.url` | `read` / `write` |
@@ -653,5 +653,5 @@ Die [Projekte der Anwendung](Admin.md#projects): `GET …/projects`, `GET` / `PU
 `…/project-file?file=` (die Datei eines Projekts; `config.read` / `config.write`), `POST …/projects` (ein neues),
 `POST` / `PUT …/project-elements` (ein Element hinzugefügt oder ersetzt; eine Funktion oder ein Skript nur, wenn ihre
 Tests bestehen, sonst `422 FunctionTestsError`) und `POST …/function-tests` (`application.write`); der Befehl `test`.
-Seit 8.0.0 `POST …/project-elements/rename` und `DELETE …/project-elements`
+Auch `POST …/project-elements/rename` und `DELETE …/project-elements`
 (`{ project, folders?, name, to?, expected? }`: `412`, wenn es sich geändert hat, `409`, wenn der neue Name vergeben ist).

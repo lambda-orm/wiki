@@ -2,7 +2,7 @@
 
 El transporte `webSocket` ofrece las operaciones de la API REST sobre **una única conexión persistente JSON-RPC 2.0**, más
 **notificaciones** que REST no puede dar: el fin de una ejecución encolada, los cambios de estado del esquema y de su
-workspace, y (4.2.0) los [cambios de los datos](Changes.md#subscriptions) a los que se suscribió. Úsalo para un proceso que envía muchas consultas, o que quiere saber cuándo cambia algo.
+workspace, y los [cambios de los datos](Changes.md#subscriptions) a los que se suscribió. Úsalo para un proceso que envía muchas consultas, o que quiere saber cuándo cambia algo.
 
 ```yaml
 transports:
@@ -44,13 +44,13 @@ Los `params` son el cuerpo (o los parámetros de ruta) del método REST equivale
 | `general.ping` | — | `GET /ping` |
 | `gateway.schemas` | — (solo en la raíz) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
-| `query.stream` (8.2.0) | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` con `Accept: application/x-ndjson` ([streaming](#streaming)) |
-| `query.cancel` (8.2.0) | `id` (del `query.stream`) | — |
+| `query.stream` | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` con `Accept: application/x-ndjson` ([streaming](#streaming)) |
+| `query.cancel` | `id` (del `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
-| `queries.list` (4.1.0) | — | `GET /queries` |
-| `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
+| `queries.list` | — | `GET /queries` |
+| `queries.execute` | `name` (`[namespace.]name`), `data?`, `options?` | `POST /queries/{name}` |
 | `approvals.status` (todavía no disponible) | `id` | `GET /approvals/{id}` ([escrituras que esperan](Security.md#approvals)) |
-| `files.list` / `files.upload` / `files.url` (9.8.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([archivos](Rest.md#files)) |
+| `files.list` / `files.upload` / `files.url` | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([archivos](Rest.md#files)) |
 | `query.executeQueued` (todavía no disponible) | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
 | `query.plan` | `query`, `options?` | `POST /plan` |
 | `query.metadata` | `query`, `options?` | `POST /metadata` (la acción `metadata.read`) |
@@ -71,13 +71,13 @@ Los `params` son el cuerpo (o los parámetros de ruta) del método REST equivale
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
-| `subscribe.entity` (9.8.0) | `entity` | `GET /subscribe?entity=` ([Cambios de los datos](Changes.md#subscriptions)) |
-| `subscribe.query` (9.8.0) | `query` o `name`, `data?` | `GET /subscribe?query=` / `?name=` |
-| `unsubscribe` (9.8.0) | `subscription` | — |
+| `subscribe.entity` | `entity` | `GET /subscribe?entity=` ([Cambios de los datos](Changes.md#subscriptions)) |
+| `subscribe.query` | `query` o `name`, `data?` | `GET /subscribe?query=` / `?name=` |
+| `unsubscribe` | `subscription` | — |
 
 Los [permisos](Security.md#permissions) y las `options` son los mismos que en REST: `includeNull` e
-`includeEmpty` (6.0.0) conservan las propiedades que son `null`, `""` o `[]` ([REST](Rest.md#execute)), y `trace`
-(9.15.0) da la [traza de la ejecución](Rest.md#trace): `query.execute` responde `{ result, trace }`.
+`includeEmpty` conservan las propiedades que son `null`, `""` o `[]` ([REST](Rest.md#execute)), y `trace`
+ da la [traza de la ejecución](Rest.md#trace): `query.execute` responde `{ result, trace }`.
 
 ## Notificaciones {#notifications}
 
@@ -88,11 +88,11 @@ Mensajes del servidor sin `id`:
 | `queue.completed` | terminó una ejecución encolada con `query.executeQueued` y `notify: true` en esta conexión | `queueId`, `ok: true`, `rows` (enviadas al topic) |
 | `queue.failed` | esa ejecución falló | `queueId`, `ok: false`, `error` |
 | `schema.statusChanged` | el esquema de la conexión pasó a `error` / `restarting`, o volvió a `ready` | `path`, `status`, `reason`, `pending` |
-| `data.changed` (4.2.0) | una escritura de una entidad de un `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
-| `query.changed` (4.2.0) | cambió el resultado de un `subscribe.query` | `subscription`, `result` |
-| `subscription.failed` (4.2.0) | la consulta de una suscripción ya no puede correr | `subscription`, `error`, `message` |
-| `query.rows` (8.2.0) | un lote de un `query.stream` de esta conexión | `id` (de su petición), `rows` |
-| `query.trace` (9.15.0) | un evento de la [traza](Rest.md#trace) de un `query.stream` con `options.trace`, a medida que pasa | `id` (de su petición), `event` (`start` con el span, o `end` con su `id`, `durationMs` y `attributes`) |
+| `data.changed` | una escritura de una entidad de un `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
+| `query.changed` | cambió el resultado de un `subscribe.query` | `subscription`, `result` |
+| `subscription.failed` | la consulta de una suscripción ya no puede correr | `subscription`, `error`, `message` |
+| `query.rows` | un lote de un `query.stream` de esta conexión | `id` (de su petición), `rows` |
+| `query.trace` | un evento de la [traza](Rest.md#trace) de un `query.stream` con `options.trace`, a medida que pasa | `id` (de su petición), `event` (`start` con el span, o `end` con su `id`, `durationMs` y `attributes`) |
 | `workspace.changed` | cambió algo en el workspace del esquema (una conexión a la raíz: en cualquiera): `added`, `removed`, `schema`, `env` o `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -109,7 +109,7 @@ El documento AsyncAPI del transporte está en `GET /asyncapi` (y `/asyncapi.json
 
 ## Streaming {#streaming}
 
-**Desde 8.2.0.** `query.stream` lee en streaming, como [REST](Rest.md#streaming) con NDJSON: las filas llegan en
+`query.stream` lee en streaming, como [REST](Rest.md#streaming) con NDJSON: las filas llegan en
 notificaciones `query.rows` con el `id` de la petición, un lote cada una, y la respuesta de la petición dice cuántas
 fueron.
 

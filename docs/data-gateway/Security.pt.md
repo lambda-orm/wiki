@@ -8,7 +8,7 @@ limites), os verifica antes que qualquer coisa chegue a um banco de dados, **aud
 e impõe **limites** ao que uma requisição pode consumir. Esta página explica cada parte.
 
 !!! warning "data-gateway 6.0.0: usuários e os papéis das views do λORM"
-    Desde a 6.0.0 o que um usuário lê e escreve é dito pelo **seu papel do λORM** em cada esquema
+    O que um usuário lê e escreve é dito pelo **seu papel do λORM** em cada esquema
     (`<schema>.<view>.<role>`, um [papel de uma view](../schema/Roles.md) do seu `lambdaORM.yaml`); o gateway acrescenta
     só `stages`, `actions`, `maxRows` e `approval` (`orm.schemas[].authorization.roles`). As chaves e as senhas são dos
     **usuários** (`authorization.users`). Uma configuração da 5.0 (papéis com `permissions`, `views` ou `schemas`, chaves
@@ -28,8 +28,8 @@ pelo edge worker antes que qualquer coisa chegue ao esquema. Diz **como** um usu
 | `local`, `type: apikey` | uma chave de um usuário (`header`, padrão `X-Api-Key`) | `<header>: <key>` |
 | `local`, `type: bearer` | uma chave de um usuário | `Authorization: Bearer <key>` (e no subprotocolo do WebSocket) |
 | `local`, `type: basic` | o nome e a `password` de um usuário | `Authorization: Basic <base64(user:password)>` |
-| `jwt` (4.1.0) | o token de um provedor de identidade: o usuário e seus papéis vêm nas suas claims ([abaixo](#jwt)) | `Authorization: Bearer <JWT>` |
-| `methods` (4.1.0) | vários dos anteriores, em ordem: tokens para as pessoas, chaves para os serviços ([abaixo](#jwt)) | o que cada um recebe |
+| `jwt` | o token de um provedor de identidade: o usuário e seus papéis vêm nas suas claims ([abaixo](#jwt)) | `Authorization: Bearer <JWT>` |
+| `methods` | vários dos anteriores, em ordem: tokens para as pessoas, chaves para os serviços ([abaixo](#jwt)) | o que cada um recebe |
 
 ```yaml
 authorization:
@@ -59,7 +59,7 @@ authentication:
 
 ## Usuários {#users}
 
-**Desde o data-gateway 6.0.0.** Os usuários do gateway estão em `authorization.users`, por nome:
+Os usuários do gateway estão em `authorization.users`, por nome:
 
 ```yaml
 authorization:
@@ -109,7 +109,7 @@ Os nomes dos seus papéis:
 
 ## Tokens de um provedor de identidade (JWT / OIDC) {#jwt}
 
-Desde o data-gateway 4.1.0 (testado contra o Keycloak desde a 4.3.0: seus papéis, o contexto por uma claim e a rotação
+Testado contra o Keycloak (seus papéis, o contexto por uma claim e a rotação
 da sua chave, nos cinco transportes). Os usuários trazem o token que seu provedor de identidade lhes dá (Keycloak,
 Auth0, Entra ID, Cognito, Google…) e o gateway o verifica sem chamar o provedor a cada requisição:
 
@@ -159,7 +159,7 @@ authentication:
 
 O que três papéis veem do mesmo domínio, em uma imagem: [Papéis](../schema/Roles.md).
 
-**Desde o data-gateway 6.0.0.** Um papel de um esquema é um papel de uma [view](../schema/Views.md) do λORM, definido
+Um papel de um esquema é um papel de uma [view](../schema/Views.md) do λORM, definido
 no seu `lambdaORM.yaml` (`infrastructure.views[].roles`, [Roles](../schema/Roles.md)): **o λORM decide** quais
 entidades, propriedades e linhas ele lê e escreve ([abaixo](#views)). O que o λORM não conhece, o gateway lhe acrescenta
 em `orm.schemas[].authorization.roles`, pelo seu nome no λORM:
@@ -185,10 +185,10 @@ orm:
 | --- | --- | --- |
 | `stages` | os stages que pode usar; o primeiro, o de quem não escolhe; `'*'` todos os do esquema | o stage do esquema (`orm.schemas[].stage`, ou o primeiro) |
 | `actions` | as [ações](#permissions) do esquema que pode fazer (`script`, `stage.import`, `domain.write`…) | nenhuma |
-| `maxRows` | o máximo de linhas que uma leitura pode trazer (`options.maxRows`: menos, nunca mais); desde a 8.2.0 em toda leitura, uma a mais é `422 TooManyRowsError` | sem limite |
+| `maxRows` | o máximo de linhas que uma leitura pode trazer (`options.maxRows`: menos, nunca mais); em toda leitura, uma a mais é `422 TooManyRowsError` | sem limite |
 | `approval: writes` | suas escritas [aguardam uma pessoa](#approvals) | não aguardam |
 
-- **`maxRows` vale para toda leitura** (8.2.0; antes, só entre fontes): o banco de dados traz no máximo `maxRows + 1`
+- **`maxRows` vale para toda leitura** (antes, só entre fontes): o banco de dados traz no máximo `maxRows + 1`
   linhas e uma a mais é `422 TooManyRowsError` (`details: { entity, maxRows }`), nunca um corte em silêncio. Uma
   leitura de um papel assim que antes da 8.2.0 respondia todas as linhas agora responde `422`: peça uma página
   (`.page(1, n)`).
@@ -272,7 +272,7 @@ padrão e `writeValue`) é o de **quem chama**: o `context` do seu [usuário](#u
 preenchido com ele, e um cliente não pode substituí-lo: seu `options.context` é descartado, salvo as chaves que o
 esquema o deixa escolher.
 
-**As chaves que o cliente escolhe** (desde a 9.8.0): algumas chaves são de cada requisição, não da identidade. Em `iot`
+**As chaves que o cliente escolhe**: algumas chaves são de cada requisição, não da identidade. Em `iot`
 do Ilusor um usuário trabalha em **uma** localização de cada vez, que ele escolhe. O gateway a toma de
 `options.context` **só se o esquema a declara** e **só se ela é verificada**:
 
@@ -333,12 +333,12 @@ entidade, e cada consulta é verificada entidade por entidade ([acima](#views)).
 | `queue` | um esquema | `execute-queued` (e `write` sobre o que a consulta grava) |
 | `transaction` | um esquema | as [transações interativas](../usage/Transaction.md) (`POST /transactions`, `transaction.begin`, `transaction_begin`) |
 | `call` | um esquema | os procedimentos e funções dos bancos de dados que o esquema declara (`POST /call/{name}`, `procedure.call`, `orm_call`) |
-| `metadata.read` | um esquema | (9.11.0) os [metadados](Rest.md#metadata) completos de uma consulta: as suas sources, o mapping, as expressões que leem e escrevem cada campo e os filtros da sua view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
+| `metadata.read` | um esquema | os [metadados](Rest.md#metadata) completos de uma consulta: as suas sources, o mapping, as expressões que leem e escrevem cada campo e os filtros da sua view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | um esquema | exportar um stage (todas as linhas, não as de um papel do λORM) |
 | `stage.import` | um esquema | importar um stage; os comandos `import` e `seed` |
 | `ddl` | um esquema | alterar a estrutura dos bancos de dados de um stage (`push`, `drop`, `migrate`) |
-| `destructive` | um esquema | (4.4.0) com `ddl`, um push ou uma migração que perde dados (`allowDestructive`) |
-| `approve` | um esquema | (4.3.0) aprovar ou recusar as [escritas que aguardam](#approvals), nunca as próprias |
+| `destructive` | um esquema | com `ddl`, um push ou uma migração que perde dados (`allowDestructive`) |
+| `approve` | um esquema | aprovar ou recusar as [escritas que aguardam](#approvals), nunca as próprias |
 | `workbench.write` | um esquema | salvar consultas, scripts e diagramas nos workspaces, sem tocar no esquema |
 | `config.read` / `config.write` | um esquema | o `lambdaORM.yaml` inteiro, sua validação, seu histórico e as ferramentas `admin_*` do MCP / substituí-lo, `pull`, `introspect`, `incorporate`, e o nome e a descrição do esquema |
 | `domain.read` / `domain.write` | um esquema | sua seção `domain` (entidades, abstratos, enums) / alterá-la |
@@ -347,8 +347,8 @@ entidade, e cada consulta é verificada entidade por entidade ([acima](#views)).
 | `state.read` | um esquema | os arquivos de `data/` |
 | `sourceCode.read` / `sourceCode.write` | um esquema | os arquivos de `src/` / gerar ali o código do domínio (`build`) e removê-lo |
 | `roles` | a administração | os [usuários e os papéis](Admin.md#roles), e quem pode entrar (`/admin/access`, `/admin/scopes`) |
-| `observability` | a administração | (5.0.0) a [observabilidade](Admin.md#observability) |
-| `persist` | a administração | (5.0.0) [onde o estado é guardado](Admin.md#persist) |
+| `observability` | a administração | a [observabilidade](Admin.md#observability) |
+| `persist` | a administração | [onde o estado é guardado](Admin.md#persist) |
 | `schema.admin` | a administração | criar e remover workspaces |
 | `session.admin` | a administração | listar todas as [sessões](Transports.md#sessions) de `management` e revogar as de outros usuários (sem ela, um usuário vê e fecha apenas as suas) |
 
@@ -431,7 +431,7 @@ Os comandos `push`, `drop` e `import` da [administração](Admin.md#the-commands
 
 - É gravada após a execução, inclusive quando ela falha (`"result": "error"` com a mensagem).
 - `traceId` e `spanId` são os da sua requisição: a auditoria, o log e o trace de uma escrita são encontrados juntos.
-- Uma [consulta nomeada](Rest.md#named-queries) é auditada com seu `name` (4.1.0): desde a 8.0.0, o que diz sua assinatura, `[namespace.]name`.
+- Uma [consulta nomeada](Rest.md#named-queries) é auditada com seu `name`: o que diz sua assinatura, `[namespace.]name`.
 - Contém o nome do usuário (`credential`), nunca seu segredo. Os parâmetros (`data`) são adicionados apenas com
   `audit.includeData: true`, porque podem conter dados pessoais. `audit.enabled: false` a desativa.
 
@@ -443,11 +443,11 @@ Os comandos `push`, `drop` e `import` da [administração](Admin.md#the-commands
 | Operações simultâneas por esquema | `server.maxConcurrent` (ainda não disponível) | `429` com `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tempo de uma operação | `server.timeout` | `504 TimeoutError`, a operação é abandonada |
 | Tamanho de um corpo | `server.requestBodySize` | `413` |
-| Tamanho de uma resposta | `server.maxResponseBytes` | `413`: use `.page(1, n)` ou agregue na consulta (desde a 8.2.0 verificado enquanto é serializada) |
-| Linhas de uma leitura (8.2.0) | o `maxRows` do [papel](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
+| Tamanho de uma resposta | `server.maxResponseBytes` | `413`: use `.page(1, n)` ou agregue na consulta (verificado enquanto é serializada) |
+| Linhas de uma leitura | o `maxRows` do [papel](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (tamanho) ou um erro do script |
-| Linhas de um resultado para o MCP | `mcp.maxRows` | cortado, com uma dica ([MCP](Mcp.md#results-and-errors)); desde a 8.2.0 `orm_execute` não lê o resto |
-| Linhas e tempo de uma [consulta nomeada](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
+| Linhas de um resultado para o MCP | `mcp.maxRows` | cortado, com uma dica ([MCP](Mcp.md#results-and-errors)); `orm_execute` não lê o resto |
+| Linhas e tempo de uma [consulta nomeada](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Erros {#errors}
 
@@ -467,7 +467,7 @@ Uma requisição que falha responde com um status que um cliente pode mapear e u
 | `code` | o código de erro do banco de dados, quando existe (SQLSTATE do Postgres como `23505`, `ER_DUP_ENTRY` do MySQL) |
 | `message` | a mensagem |
 | `suggestions` | para um nome da consulta que não existe, os mais próximos: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | o necessário para continuar: o que o papel do λORM não pode fazer (`AuthorizationError`); o limite de linhas que foi passado (`TooManyRowsError`: `entity` ou `query`, `maxRows`); na administração, os problemas de um esquema inválido, o que há agora após um conflito. Desde a 8.2.0 também quando a requisição rodou em um worker do esquema |
+| `details` | o necessário para continuar: o que o papel do λORM não pode fazer (`AuthorizationError`); o limite de linhas que foi passado (`TooManyRowsError`: `entity` ou `query`, `maxRows`); na administração, os problemas de um esquema inválido, o que há agora após um conflito. Também quando a requisição rodou em um worker do esquema |
 
 | Status | Causa |
 | --- | --- |

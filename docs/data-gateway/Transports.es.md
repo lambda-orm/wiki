@@ -22,7 +22,7 @@ que quiere una sola conexión y notificaciones, `management` solo donde se usa e
 - Cada transporte autentica cada petición (o el upgrade de WebSocket) con la autenticación efectiva del
   esquema ([Seguridad](Security.md)).
 - Todavía no disponibles: `server.keepAliveTimeout`, `trustedProxies`, el límite de tasa (`rateLimit`) y la compresión.
-- **Ningún transporte responde CORS** (desde 4.0.0): una aplicación web llama al gateway desde su propio backend, como
+- **Ningún transporte responde CORS**: una aplicación web llama al gateway desde su propio backend, como
   hace el [IDE](../ide/index.md).
 
 ## http {#http}
@@ -49,7 +49,7 @@ transports:
   `trustedProxies` lista las direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree.
 - Todavía no disponible: una respuesta desde `server.compression.threshold` (8 KB) va comprimida cuando la petición envía
   `Accept-Encoding` (`br`, si no `gzip`); `server.compression.enabled: false` lo desactiva. Lo mismo en `management`.
-- `POST /execute` con `Accept: application/x-ndjson` lee [en streaming](Rest.md#streaming) (8.2.0).
+- `POST /execute` con `Accept: application/x-ndjson` lee [en streaming](Rest.md#streaming).
 - `GET /transports` dice los transportes del gateway, para que un cliente (o el IDE) pueda encontrarlos:
 
 ```json
@@ -121,7 +121,7 @@ transports:
 
 ## management {#management}
 
-La API del [IDE](../ide/index.md) (desde 4.0.0), en su propio puerto para que un despliegue pueda dejarla fuera: un gateway de
+La API del [IDE](../ide/index.md), en su propio puerto para que un despliegue pueda dejarla fuera: un gateway de
 producción cuyos esquemas vienen en sus volúmenes se despliega sin ella, sin administración y sin IDE.
 
 ```yaml
@@ -149,13 +149,13 @@ transports:
 
 ### Sesiones {#sessions}
 
-Desde 4.0.0, `management` funciona con sesiones, para que se sepa quién lo usa y se le pueda cortar el acceso:
+`management` funciona con sesiones, para que se sepa quién lo usa y se le pueda cortar el acceso:
 
 | Método | Ruta | Hace | Permiso |
 | --- | --- | --- | --- |
 | `POST` | `/sessions` | el **login**: la credencial en sus headers habituales → `201 { id, token, credential, permissions, createdAt, idleTimeoutMs, expiresAt }` | cualquier credencial válida |
 | `GET` / `DELETE` | `/sessions/current` | la sesión del token / el **logout** | la sesión |
-| `PUT` | `/sessions/current/schemas/{schema}` | (6.0.0) el rol y el stage con que trabaja en un esquema, `{ view, stage }` (`{}` los olvida), para todo lo que la sesión le pide ([Seguridad](Security.md#choice)) | uno de sus roles (otro, `403`) |
+| `PUT` | `/sessions/current/schemas/{schema}` | el rol y el stage con que trabaja en un esquema, `{ view, stage }` (`{}` los olvida), para todo lo que la sesión le pide ([Seguridad](Security.md#choice)) | uno de sus roles (otro, `403`) |
 | `GET` | `/sessions` | las sesiones del mismo usuario; con `?all=true`, todas | `all` necesita `session.admin` |
 | `DELETE` | `/sessions/{id}` | revoca una sesión | la propia, o `session.admin` |
 | `DELETE` | `/sessions?credential={name}` | revoca todas las sesiones de un usuario (`&except=current`: cerrar las otras) | la propia, o `session.admin` |

@@ -22,7 +22,7 @@ einzige Verbindung und Benachrichtigungen möchte, `management` nur dort, wo die
 - Jeder Transport authentifiziert jede Anfrage (bzw. das WebSocket-Upgrade) mit der effektiven Authentifizierung des
   Schemas ([Sicherheit](Security.md)).
 - Noch nicht verfügbar: `server.keepAliveTimeout`, `trustedProxies`, das Rate Limit (`rateLimit`) und die Kompression.
-- **Kein Transport beantwortet CORS** (seit 4.0.0): Eine Webanwendung ruft das Gateway aus ihrem eigenen Backend auf, wie
+- **Kein Transport beantwortet CORS**: Eine Webanwendung ruft das Gateway aus ihrem eigenen Backend auf, wie
   es die [IDE](../ide/index.md) tut.
 
 ## http {#http}
@@ -51,7 +51,7 @@ transports:
 - Noch nicht verfügbar: Eine Antwort geht ab `server.compression.threshold` (8 KB) komprimiert, wenn die Anfrage
   `Accept-Encoding` sendet (`br`, sonst `gzip`); `server.compression.enabled: false` deaktiviert es. Ebenso auf
   `management`.
-- `POST /execute` mit `Accept: application/x-ndjson` liest [im Streaming](Rest.md#streaming) (8.2.0).
+- `POST /execute` mit `Accept: application/x-ndjson` liest [im Streaming](Rest.md#streaming).
 - `GET /transports` nennt die Transporte des Gateways, damit ein Client (oder die IDE) sie finden kann:
 
 ```json
@@ -125,7 +125,7 @@ transports:
 
 ## management {#management}
 
-Die API der [IDE](../ide/index.md) (seit 4.0.0), auf einem eigenen Port, damit eine Bereitstellung ihn weglassen kann: Ein
+Die API der [IDE](../ide/index.md), auf einem eigenen Port, damit eine Bereitstellung ihn weglassen kann: Ein
 Produktions-Gateway, dessen Schemas in seinen Volumes mitkommen, wird ohne ihn bereitgestellt, ohne Administration und
 ohne IDE.
 
@@ -155,13 +155,13 @@ transports:
 
 ### Sitzungen {#sessions}
 
-Seit 4.0.0 arbeitet `management` mit Sitzungen, damit bekannt ist, wer es nutzt, und der Zugang entzogen werden kann:
+`management` arbeitet mit Sitzungen, damit bekannt ist, wer es nutzt, und der Zugang entzogen werden kann:
 
 | Methode | Route | Tut | Berechtigung |
 | --- | --- | --- | --- |
 | `POST` | `/sessions` | die **Anmeldung**: die Zugangsdaten in ihren üblichen Headern → `201 { id, token, credential, permissions, createdAt, idleTimeoutMs, expiresAt }` | beliebige gültige Zugangsdaten |
 | `GET` / `DELETE` | `/sessions/current` | die Sitzung des Tokens / die **Abmeldung** | die Sitzung |
-| `PUT` | `/sessions/current/schemas/{schema}` | (6.0.0) die Rolle und die Stage, mit denen sie in einem Schema arbeitet, `{ view, stage }` (`{}` vergisst sie), für alles, was die Sitzung von ihm verlangt ([Sicherheit](Security.md#choice)) | eine ihrer Rollen (eine andere, `403`) |
+| `PUT` | `/sessions/current/schemas/{schema}` | die Rolle und die Stage, mit denen sie in einem Schema arbeitet, `{ view, stage }` (`{}` vergisst sie), für alles, was die Sitzung von ihm verlangt ([Sicherheit](Security.md#choice)) | eine ihrer Rollen (eine andere, `403`) |
 | `GET` | `/sessions` | die Sitzungen desselben Benutzers; mit `?all=true` alle | `all` erfordert `session.admin` |
 | `DELETE` | `/sessions/{id}` | widerruft eine Sitzung | die eigene oder `session.admin` |
 | `DELETE` | `/sessions?credential={name}` | widerruft alle Sitzungen eines Benutzers (`&except=current`: die anderen schließen) | die eigenen oder `session.admin` |

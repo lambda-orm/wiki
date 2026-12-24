@@ -87,7 +87,7 @@ await orders.unsubscribe()
 
 - **Berechtigung:** `read`. Die Abfrage von `subscribe.query` wird wie ein `execute` autorisiert: Eine Abfrage, die
   schreibt, wird nicht abonniert.
-- **Die [Rolle](Security.md#views) dessen, der abonniert** (seit 6.0.0 seine Rolle von λORM): Eine Entität, die seine
+- **Die [Rolle](Security.md#views) dessen, der abonniert** (seine Rolle von λORM): Eine Entität, die seine
   Rolle nicht liest, ist `403`; eine Abfrage läuft jedes Mal in seiner Rolle und mit seinem Kontext.
 - **Eine Änderung, die er nicht sehen kann, erreicht ihn nicht:** Wenn seine Rolle die Zeilen der Entität filtert (ein
   Mandant, ein Land), trägt ein `data.changed` nur die Schlüssel, die seine Rolle sieht, und es wird keines gesendet,
@@ -181,7 +181,7 @@ Standard) oder `done`. `/metrics` hat `data_gateway_outbox_events{result="delive
 
 ### Eine Replika stellt zu {#one-replica-dispatches}
 
-Seit 4.3.0 stellt mit [`cluster.valkey`](Configuration.md#cluster) die Replika zu, die einen Lease im Valkey hält
+Mit [`cluster.valkey`](Configuration.md#cluster) stellt die Replika zu, die einen Lease im Valkey hält
 (alle 5 s erneuert); geht sie, übernimmt eine andere in höchstens 15 s. Ohne ihn:
 λORM sperrt die Ereignisse nicht: Zwei zustellende Replikas würden manche doppelt zustellen. Nur eine soll es tun:
 `outbox.dispatch: false` (oder `DATA_GATEWAY_OUTBOX_DISPATCH=false`) in den anderen. Mit einer Replika ist der

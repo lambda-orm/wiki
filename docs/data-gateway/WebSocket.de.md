@@ -2,7 +2,7 @@
 
 Der Transport `webSocket` bietet die Operationen der REST API über **eine einzige dauerhafte JSON-RPC-2.0-Verbindung**,
 dazu **Benachrichtigungen**, die REST nicht bieten kann: das Ende einer Ausführung in der Warteschlange und die
-Änderungen des Zustands des Schemas und seines Workspaces, und (4.2.0) die [Datenänderungen](Changes.md#subscriptions), die er abonniert hat. Verwenden Sie ihn für einen Prozess, der viele Abfragen
+Änderungen des Zustands des Schemas und seines Workspaces, und die [Datenänderungen](Changes.md#subscriptions), die er abonniert hat. Verwenden Sie ihn für einen Prozess, der viele Abfragen
 sendet oder wissen möchte, wann sich etwas ändert.
 
 ```yaml
@@ -45,13 +45,13 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `general.ping` | — | `GET /ping` |
 | `gateway.schemas` | — (nur an der Wurzel) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
-| `query.stream` (8.2.0) | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` mit `Accept: application/x-ndjson` ([Streaming](#streaming)) |
-| `query.cancel` (8.2.0) | `id` (des `query.stream`) | — |
+| `query.stream` | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` mit `Accept: application/x-ndjson` ([Streaming](#streaming)) |
+| `query.cancel` | `id` (des `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
-| `queries.list` (4.1.0) | — | `GET /queries` |
-| `queries.execute` (4.1.0) | `name` (`[namespace.]name`, 8.0.0), `data?`, `options?` | `POST /queries/{name}` |
+| `queries.list` | — | `GET /queries` |
+| `queries.execute` | `name` (`[namespace.]name`), `data?`, `options?` | `POST /queries/{name}` |
 | `approvals.status` (noch nicht verfügbar) | `id` | `GET /approvals/{id}` ([wartende Schreibvorgänge](Security.md#approvals)) |
-| `files.list` / `files.upload` / `files.url` (9.8.0) | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([Dateien](Rest.md#files)) |
+| `files.list` / `files.upload` / `files.url` | — / `entity`, `property`, `name`, `type`, `size` / `entity`, `property`, `key` | `GET /files…` ([Dateien](Rest.md#files)) |
 | `query.executeQueued` (noch nicht verfügbar) | `topic`, `query`, `data?`, `chunk?`, `options?`, `notify?` | `POST /execute-queued` |
 | `query.plan` | `query`, `options?` | `POST /plan` |
 | `query.metadata` | `query`, `options?` | `POST /metadata` (die Aktion `metadata.read`) |
@@ -72,13 +72,13 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
-| `subscribe.entity` (9.8.0) | `entity` | `GET /subscribe?entity=` ([Datenänderungen](Changes.md#subscriptions)) |
-| `subscribe.query` (9.8.0) | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
-| `unsubscribe` (9.8.0) | `subscription` | — |
+| `subscribe.entity` | `entity` | `GET /subscribe?entity=` ([Datenänderungen](Changes.md#subscriptions)) |
+| `subscribe.query` | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
+| `unsubscribe` | `subscription` | — |
 
 Die [Berechtigungen](Security.md#permissions) und die `options` sind dieselben wie bei REST: `includeNull` und
-`includeEmpty` (6.0.0) behalten die Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)), und
-`trace` (9.15.0) liefert den [Trace der Ausführung](Rest.md#trace): `query.execute` antwortet mit `{ result, trace }`.
+`includeEmpty` behalten die Eigenschaften, die `null`, `""` oder `[]` sind ([REST](Rest.md#execute)), und
+`trace` liefert den [Trace der Ausführung](Rest.md#trace): `query.execute` antwortet mit `{ result, trace }`.
 
 ## Benachrichtigungen {#notifications}
 
@@ -89,11 +89,11 @@ Nachrichten des Servers ohne `id`:
 | `queue.completed` | eine mit `query.executeQueued` und `notify: true` auf dieser Verbindung eingereihte Ausführung ist beendet | `queueId`, `ok: true`, `rows` (an das Topic gesendet) |
 | `queue.failed` | diese Ausführung ist fehlgeschlagen | `queueId`, `ok: false`, `error` |
 | `schema.statusChanged` | das Schema der Verbindung ist in den Zustand `error` / `restarting` oder zurück zu `ready` gewechselt | `path`, `status`, `reason`, `pending` |
-| `data.changed` (4.2.0) | ein Schreibvorgang einer Entität eines `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
-| `query.changed` (4.2.0) | das Ergebnis eines `subscribe.query` hat sich geändert | `subscription`, `result` |
-| `subscription.failed` (4.2.0) | die Abfrage eines Abonnements kann nicht mehr laufen | `subscription`, `error`, `message` |
-| `query.rows` (8.2.0) | ein Batch eines `query.stream` dieser Verbindung | `id` (seiner Anfrage), `rows` |
-| `query.trace` (9.15.0) | ein Ereignis des [Traces](Rest.md#trace) eines `query.stream` mit `options.trace`, sobald es geschieht | `id` (seiner Anfrage), `event` (`start` mit dem Span, oder `end` mit seiner `id`, `durationMs` und `attributes`) |
+| `data.changed` | ein Schreibvorgang einer Entität eines `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
+| `query.changed` | das Ergebnis eines `subscribe.query` hat sich geändert | `subscription`, `result` |
+| `subscription.failed` | die Abfrage eines Abonnements kann nicht mehr laufen | `subscription`, `error`, `message` |
+| `query.rows` | ein Batch eines `query.stream` dieser Verbindung | `id` (seiner Anfrage), `rows` |
+| `query.trace` | ein Ereignis des [Traces](Rest.md#trace) eines `query.stream` mit `options.trace`, sobald es geschieht | `id` (seiner Anfrage), `event` (`start` mit dem Span, oder `end` mit seiner `id`, `durationMs` und `attributes`) |
 | `workspace.changed` | im Workspace des Schemas hat sich etwas geändert (eine Verbindung zur Wurzel: in jedem): `added`, `removed`, `schema`, `env` oder `files` | `path`, `kind`, `files`, `at` |
 
 ```json
@@ -110,7 +110,7 @@ Das AsyncAPI-Dokument des Transports befindet sich unter `GET /asyncapi` (und `/
 
 ## Streaming {#streaming}
 
-**Seit 8.2.0.** `query.stream` liest im Streaming, wie [REST](Rest.md#streaming) mit NDJSON: Die Zeilen kommen in
+`query.stream` liest im Streaming, wie [REST](Rest.md#streaming) mit NDJSON: Die Zeilen kommen in
 `query.rows`-Benachrichtigungen mit der `id` der Anfrage, je ein Batch, und die Antwort der Anfrage sagt, wie viele es
 waren.
 

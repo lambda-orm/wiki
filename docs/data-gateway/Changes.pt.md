@@ -83,7 +83,7 @@ await orders.unsubscribe()
 
 - **Permissão:** `read`. A consulta de `subscribe.query` é autorizada como um `execute`: uma consulta que escreve não é
   assinada.
-- **O [papel](Security.md#views) de quem assina** (seu papel do λORM desde a 6.0.0): uma entidade que o seu papel não
+- **O [papel](Security.md#views) de quem assina** (seu papel do λORM): uma entidade que o seu papel não
   lê é `403`; uma consulta roda no seu papel e com o seu contexto, toda vez.
 - **Uma mudança que não pode ver não chega:** quando o seu papel filtra as linhas da entidade (um tenant, um país), um
   `data.changed` leva só as chaves que o seu papel vê, e nenhum é enviado se não vê nenhuma. Um usuário cujo papel vê a
@@ -174,7 +174,7 @@ padrão) ou `done`. O `/metrics` tem `data_gateway_outbox_events{result="deliver
 
 ### Uma réplica despacha {#one-replica-dispatches}
 
-Desde a 4.3.0, com [`cluster.valkey`](Configuration.md#cluster), despacha a réplica que tem um lease no Valkey
+Com [`cluster.valkey`](Configuration.md#cluster), despacha a réplica que tem um lease no Valkey
 (renovado a cada 5 s); se ela sair, outra o toma em até 15 s. Sem ele:
 O λORM não bloqueia os eventos: duas réplicas despachando entregariam alguns duas vezes. Só uma deve fazê-lo:
 `outbox.dispatch: false` (ou `DATA_GATEWAY_OUTBOX_DISPATCH=false`) nas outras. Com uma réplica, o padrão (`true`) é o

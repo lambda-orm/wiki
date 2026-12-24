@@ -8,7 +8,7 @@ checks them before anything reaches a database, **audits** every write with the 
 **limits** on what a request can take. This page explains each part.
 
 !!! warning "data-gateway 6.0.0: users and the roles of the views of λORM"
-    Since 6.0.0 what a user reads and writes is said by **its role of λORM** in each schema
+    What a user reads and writes is said by **its role of λORM** in each schema
     (`<schema>.<view>.<role>`, a [role of a view](../schema/Roles.md) of its `lambdaORM.yaml`); the gateway adds only
     `stages`, `actions`, `maxRows` and `approval` (`orm.schemas[].authorization.roles`). The keys and the passwords are
     of the **users** (`authorization.users`). A configuration of 5.0 (roles with `permissions`, `views` or `schemas`,
@@ -28,8 +28,8 @@ by the edge worker before anything reaches the schema. It says **how** a user co
 | `local`, `type: apikey` | a key of a user (`header`, default `X-Api-Key`) | `<header>: <key>` |
 | `local`, `type: bearer` | a key of a user | `Authorization: Bearer <key>` (and in the subprotocol of the WebSocket) |
 | `local`, `type: basic` | the name and the `password` of a user | `Authorization: Basic <base64(user:password)>` |
-| `jwt` (4.1.0) | the token of an identity provider: the user and its roles come in its claims ([below](#jwt)) | `Authorization: Bearer <JWT>` |
-| `methods` (4.1.0) | several of the above, in order: tokens for the people, keys for the services ([below](#jwt)) | what each one takes |
+| `jwt` | the token of an identity provider: the user and its roles come in its claims ([below](#jwt)) | `Authorization: Bearer <JWT>` |
+| `methods` | several of the above, in order: tokens for the people, keys for the services ([below](#jwt)) | what each one takes |
 
 ```yaml
 authorization:
@@ -58,7 +58,7 @@ authentication:
 
 ## Users {#users}
 
-**Since data-gateway 6.0.0.** The users of the gateway are in `authorization.users`, by name:
+The users of the gateway are in `authorization.users`, by name:
 
 ```yaml
 authorization:
@@ -108,7 +108,7 @@ The names of its roles:
 
 ## Tokens of an identity provider (JWT / OIDC) {#jwt}
 
-Since data-gateway 4.1.0 (tested against Keycloak since 4.3.0: its roles, the context by a claim and the rotation of
+Tested against Keycloak (its roles, the context by a claim and the rotation of
 its key, on the five transports). The users bring the token their identity provider gives them (Keycloak, Auth0, Entra
 ID, Cognito, Google…) and the gateway checks it without calling the provider on every request:
 
@@ -157,7 +157,7 @@ authentication:
 
 What three roles see of the same domain, in one image: [Roles](../schema/Roles.md).
 
-**Since data-gateway 6.0.0.** A role of a schema is a role of a [view](../schema/Views.md) of λORM, defined in its
+A role of a schema is a role of a [view](../schema/Views.md) of λORM, defined in its
 `lambdaORM.yaml` (`infrastructure.views[].roles`, [Roles](../schema/Roles.md)): **λORM decides** which entities,
 properties and rows it reads and writes ([below](#views)). What λORM doesn't know, the gateway adds to it in
 `orm.schemas[].authorization.roles`, by its name in λORM:
@@ -183,10 +183,10 @@ orm:
 | --- | --- | --- |
 | `stages` | the stages it may use; the first, the one of who doesn't choose; `'*'` every one of the schema | the stage of the schema (`orm.schemas[].stage`, or its first) |
 | `actions` | the [actions](#permissions) of the schema it may do (`script`, `stage.import`, `domain.write`…) | none |
-| `maxRows` | the most rows a read may bring (`options.maxRows`: fewer, never more); since 8.2.0 on every read, one more is `422 TooManyRowsError` | no limit |
+| `maxRows` | the most rows a read may bring (`options.maxRows`: fewer, never more); on every read, one more is `422 TooManyRowsError` | no limit |
 | `approval: writes` | its writes [wait for a person](#approvals) | they don't wait |
 
-- **`maxRows` holds for every read** (8.2.0; before, only across sources): the database brings at most `maxRows + 1`
+- **`maxRows` holds for every read** (before, only across sources): the database brings at most `maxRows + 1`
   rows and one more is `422 TooManyRowsError` (`details: { entity, maxRows }`), never a cut in silence. A read of such a
   role that answered every row before 8.2.0 now answers `422`: ask for a page (`.page(1, n)`).
 - **By `view.role` or by view:** the entry of a view is for each of its roles without one of its own. They don't mix:
@@ -268,7 +268,7 @@ defaults and `writeValue` read) is the one of **who calls**: the `context` of it
 [token](#jwt). A `default: context.username` of the schema (an abstract `Audited` with `createdBy`, say) is filled with
 it, and a client can't replace it: its `options.context` is dropped, but for the keys the schema lets it choose.
 
-**The keys the client chooses** (since 9.8.0): some keys are of each request, not of the identity. In `iot` of Ilusor
+**The keys the client chooses**: some keys are of each request, not of the identity. In `iot` of Ilusor
 a user works on **one** location at a time, which it chooses. The gateway takes it from `options.context` **only if the
 schema declares it** and **only if it checks**:
 
@@ -329,12 +329,12 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 | `queue` | a schema | `execute-queued` (and `write` on what the query writes) |
 | `transaction` | a schema | the [interactive transactions](../usage/Transaction.md) (`POST /transactions`, `transaction.begin`, `transaction_begin`) |
 | `call` | a schema | the procedures and functions of the databases the schema declares (`POST /call/{name}`, `procedure.call`, `orm_call`) |
-| `metadata.read` | a schema | (9.11.0) the whole [metadata](Rest.md#metadata) of a query: its sources, mapping, the expressions that read and write each field and the filters of its view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
+| `metadata.read` | a schema | the whole [metadata](Rest.md#metadata) of a query: its sources, mapping, the expressions that read and write each field and the filters of its view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | a schema | exporting a stage (every row, not those of a role of λORM) |
 | `stage.import` | a schema | importing a stage; the commands `import` and `seed` |
 | `ddl` | a schema | changing the structure of the databases of a stage (`push`, `drop`, `migrate`) |
-| `destructive` | a schema | (4.4.0) with `ddl`, a push or a migration that loses data (`allowDestructive`) |
-| `approve` | a schema | (4.3.0) approving or rejecting the [writes that wait](#approvals), never its own |
+| `destructive` | a schema | with `ddl`, a push or a migration that loses data (`allowDestructive`) |
+| `approve` | a schema | approving or rejecting the [writes that wait](#approvals), never its own |
 | `workbench.write` | a schema | saving queries, scripts and diagrams in the workspaces, without touching the schema |
 | `config.read` / `config.write` | a schema | the whole `lambdaORM.yaml`, its validation, its history and the `admin_*` tools of MCP / replacing it, `pull`, `introspect`, `incorporate`, and the name and description of the schema |
 | `domain.read` / `domain.write` | a schema | its section `domain` (entities, abstracts, enums) / changing it |
@@ -343,8 +343,8 @@ entity, and each query is checked entity by entity ([above](#views)). The rest a
 | `state.read` | a schema | the files of `data/` |
 | `sourceCode.read` / `sourceCode.write` | a schema | the files of `src/` / generating the code of the domain there (`build`) and removing it |
 | `roles` | the administration | the [users and the roles](Admin.md#roles), and who may come in (`/admin/access`, `/admin/scopes`) |
-| `observability` | the administration | (5.0.0) the [observability](Admin.md#observability) |
-| `persist` | the administration | (5.0.0) [where the state is kept](Admin.md#persist) |
+| `observability` | the administration | the [observability](Admin.md#observability) |
+| `persist` | the administration | [where the state is kept](Admin.md#persist) |
 | `schema.admin` | the administration | creating and removing workspaces |
 | `session.admin` | the administration | listing every [session](Transports.md#sessions) of `management` and revoking those of other users (without it, a user sees and closes only its own) |
 
@@ -428,7 +428,7 @@ sessions of `management` (login, logout) and the queue (`executeQueued`) are not
 
 - It is written after running, also when it fails (`"result": "error"` with the message).
 - `traceId` and `spanId` are those of its request: the audit, the log and the trace of a write are found together.
-- A [named query](Rest.md#named-queries) is audited with its `name` (4.1.0): since 8.0.0, the one its signature says, `[namespace.]name`.
+- A [named query](Rest.md#named-queries) is audited with its `name`: the one its signature says, `[namespace.]name`.
 - It has the name of the user (`credential`), never its secret. The parameters (`data`) are added only with
   `audit.includeData: true`, because they can have personal data. `audit.enabled: false` turns it off.
 
@@ -440,11 +440,11 @@ sessions of `management` (login, logout) and the queue (`executeQueued`) are not
 | Simultaneous operations per schema | `server.maxConcurrent` (not available yet) | `429` with `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Time of an operation | `server.timeout` | `504 TimeoutError`, the operation is abandoned |
 | Size of a body | `server.requestBodySize` | `413` |
-| Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query (since 8.2.0 checked while it is serialized) |
-| Rows of a read (8.2.0) | the `maxRows` of the [role](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
+| Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query (checked while it is serialized) |
+| Rows of a read | the `maxRows` of the [role](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (length) or an error of the script |
-| Rows of a result for MCP | `mcp.maxRows` | cut, with a hint ([MCP](Mcp.md#results-and-errors)); since 8.2.0 `orm_execute` doesn't read the rest |
-| Rows and time of a [named query](Rest.md#named-queries) (4.1.0) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
+| Rows of a result for MCP | `mcp.maxRows` | cut, with a hint ([MCP](Mcp.md#results-and-errors)); `orm_execute` doesn't read the rest |
+| Rows and time of a [named query](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Errors
 
@@ -464,7 +464,7 @@ A failed request answers a status a client can map and a JSON body:
 | `code` | the database's error code when there is one (Postgres SQLSTATE such as `23505`, MySQL `ER_DUP_ENTRY`) |
 | `message` | the message |
 | `suggestions` | for a name of the query that doesn't exist, the closest ones: `[{ "name": "nme", "didYouMean": ["name"] }]` |
-| `details` | what is needed to go on: what the role of λORM can't do (`AuthorizationError`); the limit of rows that was passed (`TooManyRowsError`: `entity` or `query`, `maxRows`); in the administration, the issues of an invalid schema, what there is now after a conflict. Since 8.2.0 also when the request ran in a worker of the schema |
+| `details` | what is needed to go on: what the role of λORM can't do (`AuthorizationError`); the limit of rows that was passed (`TooManyRowsError`: `entity` or `query`, `maxRows`); in the administration, the issues of an invalid schema, what there is now after a conflict. Also when the request ran in a worker of the schema |
 
 | Status | Cause |
 | --- | --- |

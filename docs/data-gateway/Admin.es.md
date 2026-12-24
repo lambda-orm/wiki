@@ -39,7 +39,7 @@ authentication:
 
 La administración responde en `/admin` del [transporte `management`](Transports.md#management), con su
 autenticación; `http` no la tiene. Sus acciones **nunca se dan por defecto**: un usuario las tiene solo cuando uno de
-sus [roles](Security.md#roles) las da (`<schema>.default` tiene todas las de su esquema). Desde 6.0.0 cada sección del
+sus [roles](Security.md#roles) las da (`<schema>.default` tiene todas las de su esquema). Cada sección del
 esquema tiene las suyas:
 
 | Acción | Permite |
@@ -55,8 +55,8 @@ esquema tiene las suyas:
 | `schema.admin` | crear y eliminar workspaces (un rol de la administración) |
 | `session.admin` | ver todas las [sesiones](Transports.md#sessions) de `management` (quién está conectado) y revocarlas (un rol de la administración) |
 | `roles` | los [usuarios y roles](#roles), y quién puede entrar (`/admin/access`, `/admin/scopes`) (un rol de la administración) |
-| `observability` | (5.0.0) la [observabilidad](#observability) del gateway (un rol de la administración) |
-| `persist` | (5.0.0) [dónde se guarda el estado](#persist) (un rol de la administración) |
+| `observability` | la [observabilidad](#observability) del gateway (un rol de la administración) |
+| `persist` | [dónde se guarda el estado](#persist) (un rol de la administración) |
 
 Un `.write` da su `.read`; con algún `.read` se ve el esquema, y el `lambdaORM.yaml` entero solo con `config.read` (sin
 él, las secciones que puede leer). Los nombres de la 5.0 (`schemaRead`, `schemaWrite`, `schemaAdmin`,
@@ -157,16 +157,16 @@ por esquema), desde las **Acciones** de un [esquema, un stage](../ide/Administra
 | `version` | — (las versiones de la gateway y del esquema) | `read` |
 | `fetch` | — (compara las bases con el modelo) | `read` |
 | `export` | — (se descarga, o se guarda en `data/`, lo que necesita `workbench.write`) | `stage.export` |
-| `push` | las sentencias por source, y las que pueden perder datos (4.1.0: se ejecutan solo con `allowDestructive`) | `ddl` |
+| `push` | las sentencias por source, y las que pueden perder datos (se ejecutan solo con `allowDestructive`) | `ddl` |
 | `drop` | las sentencias; se vuelve a escribir el stage | `ddl` |
 | `import` | las filas de cada entidad | `stage.import` |
 | `pull` | el diff del `lambdaORM.yaml` | `config.write` |
 | `introspect` | el diff y las filas de los datos | `config.write` |
 | `incorporate` | el diff y las filas; después el esquema se recarga, `push` crea sus tablas y se importan las filas | `config.write`, `ddl`, `stage.import` |
 | `build` | — (se escribe en `src/`, o se descarga como `.zip`) | `sourceCode.write` |
-| `migrations` (4.1.0) | — (el [historial de las migraciones](../schema/SchemaSynchronization-Migrations.md) del stage) | `read` |
-| `migrate` (4.1.0) | el deshacer de cada migración posterior a la `version`, y lo que de él puede perder datos | `ddl` |
-| `seed` (4.1.0) | los archivos del [seed](../schema/SchemaSynchronization-Seed.md) del stage | `stage.import` |
+| `migrations` | — (el [historial de las migraciones](../schema/SchemaSynchronization-Migrations.md) del stage) | `read` |
+| `migrate` | el deshacer de cada migración posterior a la `version`, y lo que de él puede perder datos | `ddl` |
+| `seed` | los archivos del [seed](../schema/SchemaSynchronization-Seed.md) del stage | `stage.import` |
 | `test` | — (los tests de las funciones y los scripts de los [proyectos](#projects); `{ functions? }`; con `queries: true`, también que cada consulta de los proyectos se pueda planificar en el stage, y responde `{ functions, queries }`) | `config.write` |
 
 Un comando que cambia las bases o el esquema ejecuta **exactamente la vista previa que se mostró**, una vez, dentro de
@@ -205,11 +205,11 @@ administración recarga su esquema.
   script, un listener, una tarea o una función a un proyecto o a una carpeta suya (`409` si su nombre está en el
   proyecto); `PUT` `{ project, folders?, element, expected? }` reemplaza uno si sigue siendo el leído (`412` con el
   actual si no), con su nombre y su tipo. Los comentarios del archivo se conservan.
-- **Renombrado** (8.0.0): `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Una
+- **Renombrado**: `POST …/project-elements/rename` `{ project, folders?, name, to, expected? }`. Una
   consulta, un script o una función cambia también el nombre de su firma (su namespace queda) y las llamadas de sus
   propios tests; lo que otros elementos llaman por el nombre anterior no cambia. `412` si cambió desde que se leyó,
   `409` si `to` ya está en el proyecto. Responde `{ project, file, version, element, called?, tests? }`.
-- **Eliminado** (8.0.0): `DELETE …/project-elements` `{ project, folders?, name, expected? }` (una carpeta con lo que
+- **Eliminado**: `DELETE …/project-elements` `{ project, folders?, name, expected? }` (una carpeta con lo que
   tiene; `412` como arriba).
 - Agregar, cambiar, renombrar y eliminar necesitan `application.write`.
 
@@ -287,24 +287,24 @@ curl "http://data-gateway:9090/admin/workspaces/~/history?target=domain/entities
 empieza, `domain/entities/Orders`), `kind`, `limit` (50 por defecto, 500 como máximo) y `cursor` (la página
 siguiente). Necesita `config.read`.
 
-## Desde 4.1.0 {#since-4-1-0}
+## Migraciones, seed y ruteo {#since-4-1-0}
 
-Desde data-gateway 4.1.0: los comandos `migrations`, `migrate` y `seed`, y los cambios que pueden perder datos en
+También desde la administración: los comandos `migrations`, `migrate` y `seed`, y los cambios que pueden perder datos en
 `push` (arriba); el [historial de un esquema](#history); el **ruteo de un stage** (`…/stages/{stage}/routing`: cada
 source con su condición y las entidades que toma, y las que ningún source toma), y `build` por lenguaje
 (`src/<language>/domain/`), con solo el modelo o solo los repositorios, y un código generado descargado como zip o
 eliminado.
 
-## Desde 4.2.0 {#since-4-2-0}
+## Eventos del outbox {#since-4-2-0}
 
 !!! note "Nota"
     Todavía no disponible: estas rutas responden `501`.
 
 Los eventos del [outbox](Changes.md#retries-and-dead-events) de un schema: `GET /admin/workspaces/{route}/outbox?status=dead`
-lista los que fallaron demasiadas veces, con su error (`infrastructure.read`; antes de 6.0.0 `schemaRead`), y
+lista los que fallaron demasiadas veces, con su error (`infrastructure.read`), y
 `POST …/outbox/{id}/retry` devuelve uno a pendiente (`infrastructure.read` y `ddl`).
 
-## Desde 4.3.0 {#since-4-3-0}
+## Escrituras que esperan a una persona {#since-4-3-0}
 
 !!! note "Nota"
     Todavía no disponible: estas rutas responden `501`.
@@ -347,7 +347,7 @@ YAML. Los roles de λORM mismos se cambian en el `lambdaORM.yaml` (`infrastructu
 ## Quién entra {#access}
 
 - **`GET /admin/me`** (cualquier credencial, sobre sí misma): su usuario, cómo entró, sus roles de la administración y,
-  por esquema, su rol de λORM con sus stages, lo que lee y escribe por entidad y sus acciones (6.0.0). La página de una
+  por esquema, su rol de λORM con sus stages, lo que lee y escribe por entidad y sus acciones. La página de una
   conexión del [IDE](../ide/Connections.md) lo muestra.
 - **`GET /admin/access`** (acción `roles`): cómo se puede entrar, como lo dice la configuración: los métodos de
   autenticación de cada nivel (global, transporte, esquema), el emisor y los claims de un método `jwt`, y las acciones
@@ -358,7 +358,7 @@ YAML. Los roles de λORM mismos se cambian en el `lambdaORM.yaml` (`infrastructu
 !!! note "Nota"
     Todavía no disponible: estas rutas responden `501`.
 
-**Desde data-gateway 5.0.0,** con el permiso `observability`: `GET /admin/observability` da la
+Con el permiso `observability`: `GET /admin/observability` da la
 [observabilidad](Configuration.md#observability) vigente y de dónde viene; `PUT /admin/observability` `{ config,
 reason }` reemplaza secciones enteras (`exporter`, `traces`, `metrics`, `logs`, `explore`), revisadas como el YAML (el
 exporter nunca lleva headers: van en `OTEL_EXPORTER_OTLP_HEADERS`); `DELETE` vuelve al YAML.
