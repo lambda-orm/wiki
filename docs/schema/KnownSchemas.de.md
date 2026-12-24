@@ -3,7 +3,7 @@
 λORM bringt die Schemas von **389 bekannten Produkten** mit, in 73 Kategorien: Identität (Keycloak), Observability
 (Grafana), ERP (Odoo), E-Learning (Moodle), E-Commerce, Abrechnung, DevOps, KI… Mit einem davon fragen Sie die Daten
 eines Produkts ab, das Sie bereits installiert haben, setzen sie in Beziehung zu Ihren eigenen Entitäten und geben ihnen
-Sichten und Rollen, ohne seine Tabellen zu modellieren.
+Views und Rollen, ohne seine Tabellen zu modellieren.
 
 Jedes hat, nach Version, seine Entitäten mit ihren Beziehungen, das Mapping jeder Datenbank, auf der es läuft, und ein
 Projekt mit Beispielabfragen, die alle nur lesen.
@@ -52,7 +52,7 @@ curl "http://data-gateway:9090/admin/known-schemas/keycloak?version=26.4.6" -H "
   aus: Sie würden seine Tabellen ändern.
 - **Verwenden Sie einen Benutzer seiner Datenbank, der nur liest.** Die Beispielabfragen lesen nur, aber in die
   Entitäten kann schreiben, wer eine Rolle hat, die schreibt.
-- **Grenzen Sie es mit Sichten und Rollen ein.** Ein Schema hat alle Tabellen des Produkts, auch die, die Passwörter,
-  Sitzungen und Token enthalten: Lassen Sie sie beim Hinzufügen weg, oder aus den [Sichten](Views.md).
+- **Grenzen Sie es mit Views und Rollen ein.** Ein Schema hat alle Tabellen des Produkts, auch die, die Passwörter,
+  Sitzungen und Token enthalten: Lassen Sie sie beim Hinzufügen weg, oder aus den [Views](Views.md).
 - **Schreiben Sie über seine API**, nicht in seine Tabellen, wenn Sie etwas ändern müssen: Das Produkt hat Regeln, die
   seine Datenbank nicht kennt.

@@ -6,7 +6,7 @@ Todas essas expressões são escritas na linguagem do mecanismo de expressões [
 
 | Avaliadas pelo λORM, no gateway | Traduzidas para a fonte (SQL, agregação do MongoDB) |
 | --- | --- |
-| `default`, `readValue`, `writeValue`, `constraints`, condições dos stages, tarefas e listeners | `readExp`, `readMappingExp`, o `filter` dos mapeamentos e das visões |
+| `default`, `readValue`, `writeValue`, `constraints`, condições dos stages, tarefas e listeners | `readExp`, `readMappingExp`, o `filter` dos mapeamentos e das views |
 
 Uma expressão executada no gateway pode usar todas as funções do 3xpr e as listadas abaixo. Uma expressão traduzida para a fonte só pode usar as funções que o λORM traduz para esse mecanismo (veja [Operadores e funções](../queries/operatorsAndFunctions/OperatorsAndFunctions.md)); ela é validada quando o esquema é carregado.
 
@@ -84,7 +84,7 @@ Veja o [CLI - laboratório northwind CQRS](https://github.com/lambda-orm/data-ga
 
 ## Funções de máscara {#mask-functions}
 
-Elas mascaram dados pessoais; também são traduzidas para cada mecanismo, de modo que podem ser usadas em um `readExp` de uma [visão](Views.md#mask-functions).
+Elas mascaram dados pessoais; também são traduzidas para cada mecanismo, de modo que podem ser usadas em um `readExp` de uma [view](Views.md#mask-functions).
 
 | Função                                    | Descrição                                                                     |
 |-------------------------------------------|-------------------------------------------------------------------------------|

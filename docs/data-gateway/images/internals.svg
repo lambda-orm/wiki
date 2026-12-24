@@ -22,103 +22,103 @@
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="gw" x="20" y="86" width="1060" height="556" rx="12" stroke-width="2"/>
   <rect class="client" x="20" y="16" width="1060" height="40" rx="8"/>
-  <text class="t" x="550" y="41" text-anchor="middle" font-size="14" font-weight="700">Clients · dgw · HTTP · MCP (AI agents) · Data Gateway IDE</text>
-  <text class="hdr" x="40" y="112" text-anchor="start" font-size="11.5" font-weight="700">DATA GATEWAY · one process in Rust (axum, tokio) · ports and adapters</text>
+  <text class="t" x="550" y="41" text-anchor="middle" font-size="16.5" font-weight="700">Clients · dgw · HTTP · MCP (AI agents) · Data Gateway IDE</text>
+  <text class="hdr" x="40" y="112" text-anchor="start" font-size="14" font-weight="700">DATA GATEWAY · one process in Rust (axum, tokio) · ports and adapters</text>
   <rect class="adapter" x="40" y="122" width="1020" height="62" rx="6"/>
-  <text class="s" x="52" y="140" text-anchor="start" font-size="11" font-weight="700">Adapters in (infrastructure)</text>
+  <text class="s" x="52" y="140" text-anchor="start" font-size="13.5" font-weight="700">Adapters in (infrastructure)</text>
   <rect class="chip" x="52.0" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="131.66666666666669" y="165" text-anchor="middle" font-size="11.5" font-weight="600">http :8080</text>
+  <text class="t" x="131.66666666666669" y="165" text-anchor="middle" font-size="14" font-weight="600">http :8080</text>
   <rect class="chip" x="219.33333333333334" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="299.0" y="165" text-anchor="middle" font-size="11.5" font-weight="600">webSocket :8083</text>
+  <text class="t" x="299.0" y="165" text-anchor="middle" font-size="14" font-weight="600">webSocket :8083</text>
   <rect class="chip" x="386.6666666666667" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="466.33333333333337" y="165" text-anchor="middle" font-size="11.5" font-weight="600">mcpHttp :8081</text>
+  <text class="t" x="466.33333333333337" y="165" text-anchor="middle" font-size="14" font-weight="600">mcpHttp :8081</text>
   <rect class="chip" x="554.0" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="633.6666666666666" y="165" text-anchor="middle" font-size="11.5" font-weight="600">management :9090</text>
+  <text class="t" x="633.6666666666666" y="165" text-anchor="middle" font-size="14" font-weight="600">management :9090</text>
   <rect class="chip" x="721.3333333333334" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="801.0" y="165" text-anchor="middle" font-size="11.5" font-weight="600">config loader (YAML)</text>
+  <text class="t" x="801.0" y="165" text-anchor="middle" font-size="14" font-weight="600">config (YAML)</text>
   <rect class="chip" x="888.6666666666667" y="148" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="968.3333333333334" y="165" text-anchor="middle" font-size="11.5" font-weight="600">credentials · JWT</text>
+  <text class="t" x="968.3333333333334" y="165" text-anchor="middle" font-size="14" font-weight="600">credentials · JWT</text>
   <rect class="app" x="40" y="192" width="1020" height="62" rx="6"/>
-  <text class="s" x="52" y="210" text-anchor="start" font-size="11" font-weight="700">Application (use cases)</text>
+  <text class="s" x="52" y="210" text-anchor="start" font-size="13.5" font-weight="700">Application (use cases)</text>
   <rect class="chip2" x="52.0" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="131.66666666666669" y="235" text-anchor="middle" font-size="11.5" font-weight="600">execute · stream</text>
+  <text class="t" x="131.66666666666669" y="235" text-anchor="middle" font-size="14" font-weight="600">execute · stream</text>
   <rect class="chip2" x="219.33333333333334" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="299.0" y="235" text-anchor="middle" font-size="11.5" font-weight="600">transactions</text>
+  <text class="t" x="299.0" y="235" text-anchor="middle" font-size="14" font-weight="600">transactions</text>
   <rect class="chip2" x="386.6666666666667" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="466.33333333333337" y="235" text-anchor="middle" font-size="11.5" font-weight="600">scripts</text>
+  <text class="t" x="466.33333333333337" y="235" text-anchor="middle" font-size="14" font-weight="600">scripts</text>
   <rect class="chip2" x="554.0" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="633.6666666666666" y="235" text-anchor="middle" font-size="11.5" font-weight="600">schemas (load, reload)</text>
+  <text class="t" x="633.6666666666666" y="235" text-anchor="middle" font-size="14" font-weight="600">schemas: (re)load</text>
   <rect class="chip2" x="721.3333333333334" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="801.0" y="235" text-anchor="middle" font-size="11.5" font-weight="600">administration</text>
+  <text class="t" x="801.0" y="235" text-anchor="middle" font-size="14" font-weight="600">administration</text>
   <rect class="chip2" x="888.6666666666667" y="218" width="159.33333333333334" height="26" rx="5"/>
-  <text class="t" x="968.3333333333334" y="235" text-anchor="middle" font-size="11.5" font-weight="600">sessions</text>
+  <text class="t" x="968.3333333333334" y="235" text-anchor="middle" font-size="14" font-weight="600">sessions</text>
   <rect class="dom" x="40" y="262" width="1020" height="40" rx="6"/>
-  <text class="s" x="52" y="287" text-anchor="start" font-size="11" font-weight="700">Domain</text>
-  <text class="t" x="600" y="287" text-anchor="middle" font-size="12">configuration · users and roles · capabilities of the sources · errors · trace</text>
-  <text class="hdr" x="40" y="324" text-anchor="start" font-size="11.5" font-weight="700">ONE λORM PER SCHEMA, each with its own variables and pools</text>
+  <text class="s" x="52" y="287" text-anchor="start" font-size="13.5" font-weight="700">Domain</text>
+  <text class="t" x="600" y="287" text-anchor="middle" font-size="15">configuration · users and roles · capabilities of the sources · errors · trace</text>
+  <text class="hdr" x="40" y="324" text-anchor="start" font-size="14" font-weight="700">ONE λORM PER SCHEMA (lambdaORM.yaml): own variables, pools</text>
   <rect class="orm" x="40" y="348" width="320" height="274" rx="10" stroke-width="1.6"/>
-  <text class="t" x="200.0" y="373" text-anchor="middle" font-size="13" font-weight="700">λORM · schema crm</text>
+  <text class="t" x="200.0" y="373" text-anchor="middle" font-size="16" font-weight="700">λORM · schema crm</text>
   <rect class="lay" x="52" y="386" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="403.5" text-anchor="middle" font-size="11.5">lambdaORM.yaml: domain · mapping · sources · views</text>
+  <text class="t" x="200.0" y="403.5" text-anchor="middle" font-size="14">domain · mapping · sources · views</text>
   <rect class="lay" x="52" y="424" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="441.5" text-anchor="middle" font-size="11.5">expr3: parse and type the lambda</text>
+  <text class="t" x="200.0" y="441.5" text-anchor="middle" font-size="14">expr3: parse and type the lambda</text>
   <rect class="lay" x="52" y="462" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="479.5" text-anchor="middle" font-size="11.5">query → plan per source</text>
+  <text class="t" x="200.0" y="479.5" text-anchor="middle" font-size="14">query → plan per source</text>
   <rect class="lay" x="52" y="500" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="517.5" text-anchor="middle" font-size="11.5">sentences of each dialect (YAML)</text>
+  <text class="t" x="200.0" y="517.5" text-anchor="middle" font-size="14">sentences of each dialect (YAML)</text>
   <rect class="lay" x="52" y="538" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="555.5" text-anchor="middle" font-size="11.5">execution: in parallel, joins in memory</text>
+  <text class="t" x="200.0" y="555.5" text-anchor="middle" font-size="14">execution: in parallel, joins in memory</text>
   <rect class="lay" x="52" y="576" width="296" height="26" rx="5"/>
-  <text class="t" x="200.0" y="593.5" text-anchor="middle" font-size="11.5">connection ports → adapters + pools</text>
+  <text class="t" x="200.0" y="593.5" text-anchor="middle" font-size="14">connection ports → adapters + pools</text>
   <rect class="orm" x="390" y="348" width="320" height="274" rx="10" stroke-width="1.6"/>
-  <text class="t" x="550.0" y="373" text-anchor="middle" font-size="13" font-weight="700">λORM · schema iot/v2</text>
+  <text class="t" x="550.0" y="373" text-anchor="middle" font-size="16" font-weight="700">λORM · schema iot/v2</text>
   <rect class="lay" x="402" y="386" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="403.5" text-anchor="middle" font-size="11.5">lambdaORM.yaml: domain · mapping · sources · views</text>
+  <text class="t" x="550.0" y="403.5" text-anchor="middle" font-size="14">domain · mapping · sources · views</text>
   <rect class="lay" x="402" y="424" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="441.5" text-anchor="middle" font-size="11.5">expr3: parse and type the lambda</text>
+  <text class="t" x="550.0" y="441.5" text-anchor="middle" font-size="14">expr3: parse and type the lambda</text>
   <rect class="lay" x="402" y="462" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="479.5" text-anchor="middle" font-size="11.5">query → plan per source</text>
+  <text class="t" x="550.0" y="479.5" text-anchor="middle" font-size="14">query → plan per source</text>
   <rect class="lay" x="402" y="500" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="517.5" text-anchor="middle" font-size="11.5">sentences of each dialect (YAML)</text>
+  <text class="t" x="550.0" y="517.5" text-anchor="middle" font-size="14">sentences of each dialect (YAML)</text>
   <rect class="lay" x="402" y="538" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="555.5" text-anchor="middle" font-size="11.5">execution: in parallel, joins in memory</text>
+  <text class="t" x="550.0" y="555.5" text-anchor="middle" font-size="14">execution: in parallel, joins in memory</text>
   <rect class="lay" x="402" y="576" width="296" height="26" rx="5"/>
-  <text class="t" x="550.0" y="593.5" text-anchor="middle" font-size="11.5">connection ports → adapters + pools</text>
+  <text class="t" x="550.0" y="593.5" text-anchor="middle" font-size="14">connection ports → adapters + pools</text>
   <rect class="orm" x="740" y="348" width="320" height="274" rx="10" stroke-width="1.6"/>
-  <text class="t" x="900.0" y="373" text-anchor="middle" font-size="13" font-weight="700">λORM · schema accounts</text>
+  <text class="t" x="900.0" y="373" text-anchor="middle" font-size="16" font-weight="700">λORM · schema accounts</text>
   <rect class="lay" x="752" y="386" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="403.5" text-anchor="middle" font-size="11.5">lambdaORM.yaml: domain · mapping · sources · views</text>
+  <text class="t" x="900.0" y="403.5" text-anchor="middle" font-size="14">domain · mapping · sources · views</text>
   <rect class="lay" x="752" y="424" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="441.5" text-anchor="middle" font-size="11.5">expr3: parse and type the lambda</text>
+  <text class="t" x="900.0" y="441.5" text-anchor="middle" font-size="14">expr3: parse and type the lambda</text>
   <rect class="lay" x="752" y="462" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="479.5" text-anchor="middle" font-size="11.5">query → plan per source</text>
+  <text class="t" x="900.0" y="479.5" text-anchor="middle" font-size="14">query → plan per source</text>
   <rect class="lay" x="752" y="500" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="517.5" text-anchor="middle" font-size="11.5">sentences of each dialect (YAML)</text>
+  <text class="t" x="900.0" y="517.5" text-anchor="middle" font-size="14">sentences of each dialect (YAML)</text>
   <rect class="lay" x="752" y="538" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="555.5" text-anchor="middle" font-size="11.5">execution: in parallel, joins in memory</text>
+  <text class="t" x="900.0" y="555.5" text-anchor="middle" font-size="14">execution: in parallel, joins in memory</text>
   <rect class="lay" x="752" y="576" width="296" height="26" rx="5"/>
-  <text class="t" x="900.0" y="593.5" text-anchor="middle" font-size="11.5">connection ports → adapters + pools</text>
+  <text class="t" x="900.0" y="593.5" text-anchor="middle" font-size="14">connection ports → adapters + pools</text>
   <rect class="db" x="20" y="682" width="1060" height="40" rx="8"/>
-  <text class="t" x="550" y="707" text-anchor="middle" font-size="13.5" font-weight="700">Sources: relational SQL · documents · key-value · embedded · text search · REST and gRPC APIs</text>
-  <text class="hdr" x="20" y="742" text-anchor="start" font-size="11.5" font-weight="700">THE COMPONENTS (crates)</text>
+  <text class="t" x="550" y="707" text-anchor="middle" font-size="16" font-weight="700">Sources: relational SQL · documents · key-value · embedded · text search · REST and gRPC APIs</text>
+  <text class="hdr" x="20" y="742" text-anchor="start" font-size="14" font-weight="700">THE COMPONENTS (crates)</text>
   <rect class="crate" x="20.0" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="104.16666666666667" y="772" text-anchor="middle" font-size="12.5" font-weight="700">data-gateway</text>
-  <text class="s" x="104.16666666666667" y="789" text-anchor="middle" font-size="10.5">transports, security, admin</text>
+  <text class="t" x="104.16666666666667" y="772" text-anchor="middle" font-size="15" font-weight="700">data-gateway</text>
+  <text class="s" x="104.16666666666667" y="789" text-anchor="middle" font-size="13">transports, security</text>
   <rect class="crate" x="198.33333333333334" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="282.5" y="772" text-anchor="middle" font-size="12.5" font-weight="700">lambdaorm</text>
-  <text class="s" x="282.5" y="789" text-anchor="middle" font-size="10.5">the engine: plan, dialects, run</text>
+  <text class="t" x="282.5" y="772" text-anchor="middle" font-size="15" font-weight="700">lambdaorm</text>
+  <text class="s" x="282.5" y="789" text-anchor="middle" font-size="13">plan, dialects, run</text>
   <rect class="crate" x="376.6666666666667" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="460.83333333333337" y="772" text-anchor="middle" font-size="12.5" font-weight="700">lambdaorm-base</text>
-  <text class="s" x="460.83333333333337" y="789" text-anchor="middle" font-size="10.5">schema, views, types</text>
+  <text class="t" x="460.83333333333337" y="772" text-anchor="middle" font-size="15" font-weight="700">lambdaorm-base</text>
+  <text class="s" x="460.83333333333337" y="789" text-anchor="middle" font-size="13">schema, views, types</text>
   <rect class="crate" x="555.0" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="639.1666666666666" y="772" text-anchor="middle" font-size="12.5" font-weight="700">expr3</text>
-  <text class="s" x="639.1666666666666" y="789" text-anchor="middle" font-size="10.5">expressions: parse, type, eval</text>
+  <text class="t" x="639.1666666666666" y="772" text-anchor="middle" font-size="15" font-weight="700">expr3</text>
+  <text class="s" x="639.1666666666666" y="789" text-anchor="middle" font-size="13">parse, type, evaluate</text>
   <rect class="crate" x="733.3333333333334" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="817.5" y="772" text-anchor="middle" font-size="12.5" font-weight="700">typ3s</text>
-  <text class="s" x="817.5" y="789" text-anchor="middle" font-size="10.5">types: infer, validate</text>
+  <text class="t" x="817.5" y="772" text-anchor="middle" font-size="15" font-weight="700">typ3s</text>
+  <text class="s" x="817.5" y="789" text-anchor="middle" font-size="13">types: infer, validate</text>
   <rect class="crate" x="911.6666666666667" y="752" width="168.33333333333334" height="48" rx="6"/>
-  <text class="t" x="995.8333333333334" y="772" text-anchor="middle" font-size="12.5" font-weight="700">h3lp</text>
-  <text class="s" x="995.8333333333334" y="789" text-anchor="middle" font-size="10.5">dynamic values, helpers</text>
+  <text class="t" x="995.8333333333334" y="772" text-anchor="middle" font-size="15" font-weight="700">h3lp</text>
+  <text class="s" x="995.8333333333334" y="789" text-anchor="middle" font-size="13">dynamic values, helpers</text>
   <g class="ln" stroke-width="1.5" fill="none" marker-end="url(#a)">
     <path d="M550 56V84"/>
     <path d="M200.0 413V423" stroke-width="1.2"/>

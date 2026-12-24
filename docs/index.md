@@ -274,7 +274,7 @@ schemas, read each entity as a form, write queries with autocompletion, draw dia
 
 ## One query, three databases
 
-A stage that keeps the catalog in MySQL, the customers in PostgreSQL and the orders in MongoDB:
+Another example, with a different split from the one of the diagram above. A stage that keeps the catalog in MySQL, the customers in PostgreSQL and the orders in MongoDB:
 
 ```yaml
 stages:

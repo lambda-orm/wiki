@@ -1,7 +1,7 @@
 # Eine REST-API als Quelle {#a-rest-api-as-a-source}
 
 Der Dialekt **`Http`** macht die Entitäten einer REST-API zu einem Teil der Domäne: Beziehungen, `include`,
-Validierungen, Sichten und Observability, wie bei einer Datenbank. Verwenden Sie ihn, wenn ein Teil der Daten hinter
+Validierungen, Views und Observability, wie bei einer Datenbank. Verwenden Sie ihn, wenn ein Teil der Daten hinter
 einem Dienst liegt (Abrechnung, ein CRM, die API eines anderen Teams) und Sie ihn mit denselben Ausdrücken abfragen und
 in Beziehung setzen möchten wie die Tabellen Ihrer Datenbanken.
 

@@ -59,7 +59,7 @@ kann sich ein Agent auf `docs_search` + `docs_read` verlassen.
 
 | Ressource | Inhalt |
 | --- | --- |
-| `lambdaorm://schema/domain` | die ganze Domäne des Schemas, wie seine Sicht sie sieht (JSON) |
+| `lambdaorm://schema/domain` | die ganze Domäne des Schemas, wie seine View sie sieht (JSON) |
 | `lambdaorm://entities/{entity}` | eine Entität |
 
 In einem großen Schema lesen `schema_search` und `schema_describe` nur das Nötige ([Tools](Tools.md#schema)).

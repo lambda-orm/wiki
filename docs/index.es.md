@@ -280,7 +280,7 @@ y administrar los esquemas.
 
 ## Una consulta, tres bases de datos {#one-query-three-databases}
 
-Un stage que guarda el catálogo en MySQL, los clientes en PostgreSQL y los pedidos en MongoDB:
+Otro ejemplo, con un reparto distinto al del diagrama de arriba. Un stage que guarda el catálogo en MySQL, los clientes en PostgreSQL y los pedidos en MongoDB:
 
 ```yaml
 stages:

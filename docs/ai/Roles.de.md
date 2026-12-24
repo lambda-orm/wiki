@@ -12,17 +12,17 @@ Schema, und einen Benutzer pro Rolle. Man gibt jedem Benutzer nur einen Schlüss
 | `agent-developer` | `agents.developer` | die Workbench und die Projekte: Abfragen, Skripte, Diagramme, benannte Abfragen, Funktionen | `config.read`, `application.write`, `sourceCode.read`, `metadata.read`, `workbench.write`, `script`, `transaction` | `default` | 1000 |
 | `agent-modeler` | `agents.modeler` | die Domäne, die Mappings, die Sources und die Stages; `push` / `pull` mit Vorschau | `config.write`, `domain.write`, `infrastructure.write`, `application.read`, `sourceCode.write`, `metadata.read`, `ddl`, `workbench.write`, `script`, `transaction` | alle | 1000 |
 | `agent-performance` | `agents.performance` | Abfragen messen (`orm_plan`, Traces) und Indizes, Mappings und Sources anpassen | `config.read`, `domain.write`, `infrastructure.write`, `metadata.read`, `ddl`, `workbench.write`, `script`, `transaction`, `state.read` | alle | 10000 |
-| `agent-security` | `agents.security` | die Sichten, ihre Rollen und die personenbezogenen Daten (`pii`); berührt die Datenbanken nicht | `config.read`, `domain.write`, `infrastructure.write`, `metadata.read`, `workbench.write` | `default` | 1000 |
+| `agent-security` | `agents.security` | die Views, ihre Rollen und die personenbezogenen Daten (`pii`); berührt die Datenbanken nicht | `config.read`, `domain.write`, `infrastructure.write`, `metadata.read`, `workbench.write` | `default` | 1000 |
 | `agent-admin` | `default` + `agent_admin` (Administration) | alles: die Daten unmaskiert und die Administration des Gateways | alle | alle | — |
 
 - Der volle Name einer Rolle ist `<Schema>.agents.<Rolle>`: `northwind.agents.analyst`. Jeder Benutzer hat seine Rolle
   **in jedem Schema**, das das Gateway bereitstellt, also erreicht ein Schlüssel alle Schemas (je ein MCP-Server).
-- **Was sie lesen, gehört λORM**: die Sicht `agents` der `lambdaORM.yaml`, alle Entitäten, nur lesend, die
+- **Was sie lesen, gehört λORM**: die View `agents` der `lambdaORM.yaml`, alle Entitäten, nur lesend, die
   personenbezogenen Daten maskiert ([unten](#the-view-agents)). Was sie außer Lesen dürfen, sind die Aktionen des
   Gateways in der Tabelle.
 - **Keine hat `destructive` oder `approve`**, außer `agent-admin`: Einen Befehl, der Daten verliert (`drop`, ein `push`,
   der Spalten entfernt), führt eine Person aus, und kein Agent genehmigt Schreibvorgänge.
-- `agent-security` ändert das Modell (`domain.write`, um `pii` zu markieren, `infrastructure.write` für die Sichten),
+- `agent-security` ändert das Modell (`domain.write`, um `pii` zu markieren, `infrastructure.write` für die Views),
   aber nicht die Datenbanken: Er hat kein `ddl`.
 - Die Tools, die jede Rolle sieht: *Administration › Sicherheit › Autorisierung › Berechtigungen* in der IDE, oder
   [Tools](Tools.md). Ungefähr: analyst ≈ 30, security ≈ 45, modeler und performance ≈ 47, developer ≈ 50, admin alle.
@@ -35,7 +35,7 @@ Schema, und einen Benutzer pro Rolle. Man gibt jedem Benutzer nur einen Schlüss
 | Abfragen, Skripte, Diagramme, Panels schreiben und speichern; benannte Abfragen und Funktionen mit ihren Tests hinzufügen | `agent-developer` |
 | das Modell prüfen und ändern (Entitäten, Relationen, Enums, Mappings, Sources, Stages) und die Datenbanken nachziehen | `agent-modeler` |
 | langsame Abfragen finden und beheben (Indizes, Mappings, Sources) | `agent-performance` |
-| entscheiden, was jede Sicht und Rolle sieht, personenbezogene Daten markieren | `agent-security` |
+| entscheiden, was jede View und Rolle sieht, personenbezogene Daten markieren | `agent-security` |
 | alles, während man alles einrichtet oder eine Person zusieht | `agent-admin` |
 
 Mit der kleinsten beginnen, die die Arbeit erledigt. Eine Sitzung von Claude Code kann mehrere Server haben, jeden mit
@@ -55,9 +55,9 @@ Die Benutzer der Agenten **kommen ohne Schlüssel**: Keiner kann herein, bis er 
 Der Agent sendet ihn in `X-Api-Key` ([Einen Agenten verbinden](Connect.md)). Um einen Agenten zu trennen, seinen
 Schlüssel (oder seinen Benutzer) deaktivieren: Die nächste Anfrage schlägt mit `401` fehl.
 
-## Die Sicht `agents` {#the-view-agents}
+## Die View `agents` {#the-view-agents}
 
-Die Rollen `agents.*` sind Rollen **einer Sicht von λORM**, `agents`. Ein neuer Workspace wird mit ihr erstellt; für
+Die Rollen `agents.*` sind Rollen **einer View von λORM**, `agents`. Ein neuer Workspace wird mit ihr erstellt; für
 einen, der sie nicht hat:
 
 - **IDE**: *Administration › Sicherheit › Autorisierung › Rollen nach Schema*, das Schema, **Sicht agents hinzufügen**;
@@ -82,7 +82,7 @@ Es fügt `infrastructure.views` der `lambdaORM.yaml` hinzu:
         # … developer, performance, analyst
 ```
 
-Ohne die Sicht lesen die Rollen nichts (jede Abfrage antwortet `may not read`), behalten aber ihre Aktionen: Der
+Ohne die View lesen die Rollen nichts (jede Abfrage antwortet `may not read`), behalten aber ihre Aktionen: Der
 Sicherheitsagent kann sie hinzufügen.
 
 ### Personenbezogene Daten markieren
@@ -101,8 +101,8 @@ domain:
         - { name: taxId, pii: id }
 ```
 
-`model_review` warnt vor einem Schema, dessen Sichten maskieren, dessen Domäne aber nichts markiert (`piiUnmarked`). Was
-keine Eigenschaft mit `pii` ist (ein Embedding, ein JSON mit Personen, eine Unterschrift), wird von Hand aus der Sicht
+`model_review` warnt vor einem Schema, dessen Views maskieren, dessen Domäne aber nichts markiert (`piiUnmarked`). Was
+keine Eigenschaft mit `pii` ist (ein Embedding, ein JSON mit Personen, eine Unterschrift), wird von Hand aus der View
 genommen:
 
 ```yaml
@@ -116,7 +116,7 @@ genommen:
 
 !!! note "Verschlüsselte Eigenschaften"
     Eine `pii`-Eigenschaft, die über `readValue` gelesen wird (eine verschlüsselte Spalte), kommt in einer maskierenden
-    Sicht als `null` an: Die Maske wird auf die Spalte angewandt, nicht auf das, was `readValue` liefert. Nichts sickert
+    View als `null` an: Die Maske wird auf die Spalte angewandt, nicht auf das, was `readValue` liefert. Nichts sickert
     durch, aber der Agent sieht nicht, dass es einen Wert gibt.
 
 ## Eigene Rollen
@@ -128,7 +128,7 @@ Die Rollen der Agenten sind ein Ausgangspunkt, keine Grenze:
 - `authorization.agents: false` lässt die Benutzer und `agent_admin` weg; `orm.schemas[].authorization.agents: false`
   die Rollen dieses Schemas.
 - Eine eigene Rolle für einen Agenten ist eine Rolle wie jede andere ([Sicherheit](../data-gateway/Security.md#roles)):
-  eine Sicht von λORM für das, was sie liest und schreibt, und die `actions`, `stages` und `maxRows` des Gateways.
+  eine View von λORM für das, was sie liest und schreibt, und die `actions`, `stages` und `maxRows` des Gateways.
 
 ```yaml
 orm:

@@ -20,8 +20,48 @@ The same domain, seen by three roles of three views:
 - **`support.agent`**: its view doesn't have `Products` and masks the email; the role only reads.
 - **`reports.reader`**: its view doesn't have `Customers`; the role only reads.
 
+The views and roles of the image:
+
+```yaml
+infrastructure:
+  views:
+    - name: sales
+      entities:
+        - { name: "*" }                                        # the whole domain
+      roles:
+        - name: clerk
+          entities:
+            - { name: Customers, readExp: 'country == context.country' }
+            - { name: Orders, write: true, readExp: 'country == context.country' }
+            - { name: Products, read: true }
+    - name: support
+      entities:                                                # no Products
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: email, readExp: 'maskEmail(email)' }
+        - { name: Orders }
+      roles:
+        - name: agent
+          entities:
+            - { name: "*", read: true }
+    - name: reports
+      entities:                                                # no Customers
+        - { name: Orders }
+        - { name: Products }
+      roles:
+        - name: reader
+          entities:
+            - { name: "*", read: true }
+```
+
+The country is in the [context](Context.md) of the user. As `clerk` has no `writeExp`, the `readExp` also filters what it
+writes: an order of another country is an `AuthorizationError`.
+
 It is the most common split, not the only one: a view can also [filter rows](Views.md#entities), and a role can also
 leave out or [mask properties](#the-properties-of-a-role).
+
+A schema with more roles, one that extends another and one that only sees some properties:
 
 ```yaml
 infrastructure:

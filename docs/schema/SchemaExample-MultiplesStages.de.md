@@ -20,6 +20,50 @@ und ihr Mapping, das die Tabelle und die Spalten angibt:
   eigenen Datenbank.
 - In `development` nimmt eine Quelle ohne Bedingung alle Entitäten auf: eine SQLite mit den Namen der Domäne.
 
+Die Infrastruktur des Bildes:
+
+```yaml
+infrastructure:
+  mappings:
+    - name: domain                                             # leer: die Namen der Domäne
+    - name: crm
+      entities:
+        - name: Customers
+          mapping: tbl_customers
+          properties:
+            - { name: id, mapping: customer_id }
+            - { name: name, mapping: full_name }
+    - name: erp
+      entities:
+        - name: Orders
+          mapping: ORDER_HEAD
+          properties:
+            - { name: id, mapping: ORDER_ID }
+            - { name: customerId, mapping: CUSTOMER_ID }
+            - { name: total, mapping: AMOUNT }
+    - name: catalog
+      entities:
+        - name: Products
+          mapping: PRODUCT
+          properties:
+            - { name: id, mapping: PRODUCT_ID }
+            - { name: name, mapping: TITLE }
+  sources:
+    - { name: local, dialect: SQLite, mapping: domain, connection: $CNN_LOCAL }
+    - { name: crm, dialect: PostgreSQL, mapping: crm, connection: $CNN_CRM }
+    - { name: erp, dialect: SqlServer, mapping: erp, connection: $CNN_ERP }
+    - { name: catalog, dialect: Oracle, mapping: catalog, connection: $CNN_CATALOG }
+  stages:
+    - name: production
+      sources:
+        - { name: crm, condition: 'entity == "Customers"' }
+        - { name: erp, condition: 'entity == "Orders"' }
+        - { name: catalog }                                    # der Rest
+    - name: development
+      sources:
+        - { name: local }                                      # alle Entitäten
+```
+
 Ein Wechsel der Stage ändert weder die Abfrage noch die Domäne. Wie die Bedingungen die Quelle wählen:
 [Stage mit mehreren Quellen](SchemaExample-StageMultiplesSources.md).
 
