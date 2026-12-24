@@ -3,7 +3,7 @@
 <span id="sessoes"></span>
 
 Tudo o que se conecta ao gateway com sua credencial aparece na IDE, em **Administração › Atividade ›
-Sessões** (data-gateway ≥ 9.23.0, IDE ≥ 1.27.0): as pessoas na IDE e cada agente, com seu usuário e seus papéis.
+Sessões**: as pessoas na IDE e cada agente, com seu usuário e seus papéis.
 
 ## O que mostra uma sessão de um agente {#what-a-session-of-an-agent-shows}
 

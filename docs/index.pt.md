@@ -11,10 +11,10 @@ WebSocket ou [MCP](data-gateway/Mcp.md), e veem **um único domínio** (`Custome
 qual banco guarda cada entidade, seu dialeto ou suas credenciais. O gateway decide, em um só lugar, quem vê e quem
 muda o quê, traduz cada consulta para cada fonte e devolve o resultado.
 
-![O Data Gateway entre os serviços e agentes de IA que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v3.svg)
+![O Data Gateway entre os agentes de IA e serviços que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v4.svg)
 
-No exemplo, um serviço em Java, um em Go, uma aplicação web e um relatório em C# usam as APIs REST e WebSocket, e dois
-agentes de IA usam MCP. Nenhum deles tem uma conexão com PostgreSQL, SQL Server, Oracle, MongoDB ou com a API de
+No exemplo, dois agentes de IA usam MCP, e um serviço em Java, um em Go, uma aplicação web e um relatório em C# usam as
+APIs REST e WebSocket. Nenhum deles tem uma conexão com PostgreSQL, SQL Server, Oracle, MongoDB ou com a API de
 entregas: só o gateway tem. Para eles é uma caixa-preta com um domínio dentro.
 
 Por dentro, o gateway roda o [λORM](data-gateway/LambdaOrm.md), seu motor: o λORM converte cada consulta do domínio
@@ -36,8 +36,8 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > *"Quais produtos custam mais de 50?"*: o agente lê o domínio do esquema nas ferramentas e chama `orm_execute` com
 > `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Com um papel que só lê, não pode mudar nada.
 
-Um agente nunca faz mais do que o seu papel permite, e cada chamada que ele faz é vista. Para conectar um:
-[Agentes de IA](ai/index.md).
+Um agente nunca faz mais do que o seu papel permite, e a sua conexão é vista na IDE. Para conectar um:
+[IA](ai/index.md).
 
 ## Sobre os produtos que você já usa {#known-products}
 

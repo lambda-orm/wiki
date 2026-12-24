@@ -58,7 +58,7 @@ Pedir ao agente que chame **`gateway_whoami`**: ele responde seu usuário, seus 
 stage.
 
 ```json
-{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents", "stage": "default",
+{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents.analyst", "stage": "default",
   "permissions": ["read", "script"] }
 ```
 
@@ -68,8 +68,8 @@ tools sem um agente: *Administração › IA › MCP › Tools* na IDE: um esque
 
 ## O que o agente recebe ao se conectar
 
-- **Instruções** (`initialize`): usar `orm_execute` com as expressões lambda do λORM, não SQL; ler primeiro
-  `lambdaorm://guide/expressions`, `lambdaorm://guide/work` para trabalhar como a IDE, `docs_search` para o resto.
+- **Instruções** (`initialize`): ler `lambdaorm://guide/start` antes de tudo, consultar com as expressões lambda do λORM e
+  não com SQL, e procurar os nomes com `schema_search` e `schema_describe` em vez de adivinhá-los.
 - **As tools que sua credencial pode usar** ([Tools](Tools.md)), cada uma com seus esquemas de entrada e saída e
   exemplos. A descrição de `orm_execute` leva o domínio da sua view (entidades, propriedades, relações, enums); em um
   esquema grande só os nomes, com `schema_search` e `schema_describe` para ler o resto.

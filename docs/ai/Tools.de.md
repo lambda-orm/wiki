@@ -1,6 +1,6 @@
 # Tools
 
-Das MCP eines Schemas hat **57 Tools** (eines mehr pro benannter Abfrage), in Familien. **Ein Agent sieht nur die, die
+Das MCP eines Schemas hat **mehr als 50 Tools** (eines mehr pro benannter Abfrage), in Familien. **Ein Agent sieht nur die, die
 seine Anmeldedaten benutzen dürfen**: Die Liste, die er von `tools/list` bekommt, hängt von seinen Rollen und der
 Konfiguration des Gateways ab. Jedes Tool hat ein Eingabe- und ein Ausgabeschema und Beispiele, damit das Modell weiß,
 was es senden soll und was es zurückbekommt.
@@ -29,6 +29,8 @@ kann; sie blockieren nichts.
 
 ## Die Tools eines Schemas
 
+Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Abfrage ansehen und das Schema lesen.
+
 ### Die Daten abfragen {#query}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
@@ -40,7 +42,7 @@ kann; sie blockieren nichts.
 | `transaction_commit` | bestätigt sie | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | macht sie rückgängig | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `queries_list` | die benannten Abfragen der Projekte | `read` |  |  |
-| `query_<project>__<name>` | ein Tool pro benannter Abfrage, ihre Parameter als Argumente | `read`, `write` |  | eine benannte Abfrage |
+| `query_[<namespace>__]<name>` | ein Tool pro benannter Abfrage, ihre Parameter als Argumente | `read`, `write` |  | eine benannte Abfrage |
 
 ### Eine Abfrage ansehen, ohne sie auszuführen {#review}
 

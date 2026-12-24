@@ -1,7 +1,7 @@
 # MCP
 
 !!! tip "AI agents"
-    How to connect an agent, every tool, the roles and users of the agents and the sessions: [AI agents](../ai/index.md).
+    How to connect an agent, every tool, the roles and users of the agents and the sessions: [AI](../ai/index.md).
 
 The gateway is a [Model Context Protocol](https://modelcontextprotocol.io) server, so AI agents (Claude Code and any
 MCP client) can explore the domain and query the data with λORM's language. There is **one MCP server per schema**

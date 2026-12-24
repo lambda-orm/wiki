@@ -123,3 +123,6 @@
 }
 .wy-menu-vertical p.caption .menu-group[aria-expanded="true"]::after { transform: rotate(45deg); }
 .wy-menu-vertical p.caption .menu-group:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* the text of a table wraps instead of being cut at the right; the code in it stays whole */
+.wy-table-responsive table td, .wy-table-responsive table th { white-space: normal; }

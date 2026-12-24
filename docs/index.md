@@ -11,10 +11,10 @@ WebSocket or [MCP](data-gateway/Mcp.md), and see **one domain** (`Customers`, `O
 which database keeps each entity, its dialect or its credentials. The gateway decides, in one place, who sees and
 changes what, translates each query for each source and gives back the result.
 
-![The Data Gateway between the services and AI agents that use the data and the databases and APIs that hold it](data-gateway/images/position-v3.svg)
+![The Data Gateway between the AI agents and services that use the data and the databases and APIs that hold it](data-gateway/images/position-v4.svg)
 
-In the example, a Java service, a Go service, a web app and a report in C# use the REST and WebSocket APIs, and two AI
-agents use MCP. None of them has a connection to PostgreSQL, SQL Server, Oracle, MongoDB or the shipping API: only the
+In the example, two AI agents use MCP, and a Java service, a Go service, a web app and a report in C# use the REST and
+WebSocket APIs. None of them has a connection to PostgreSQL, SQL Server, Oracle, MongoDB or the shipping API: only the
 gateway does. For them it is a black box with a domain inside.
 
 Inside, the gateway runs [λORM](data-gateway/LambdaOrm.md), its engine: λORM turns each query of the domain into
@@ -36,8 +36,8 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > `orm_execute` with `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. With a role that only reads,
 > it can't change anything.
 
-An agent never does more than its role allows, and every call it makes is seen. To connect one:
-[AI agents](ai/index.md).
+An agent never does more than its role allows, and the IDE shows its connection. To connect one:
+[AI](ai/index.md).
 
 ## On the products you already use {#known-products}
 

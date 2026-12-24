@@ -8,7 +8,8 @@ Tools.
 ## Vor allem anderen
 
 1. `gateway_whoami`: wer er ist, seine Rollen und seine Rechte im Schema.
-2. `docs_read lambdaorm://guide/work` (und `guide/expressions` vor seiner ersten Abfrage).
+2. `docs_read lambdaorm://guide/start`, das zu den anderen führt: `guide/expressions` für die Abfragen, `guide/work` für die
+   übrigen Arbeiten.
 3. `schema_search` / `schema_describe` für die Entitäten der Aufgabe; `model_get` für die ganze `lambdaORM.yaml`.
 
 ## Eine Frage mit den Daten beantworten
@@ -76,7 +77,7 @@ Die anderen Befehle genauso: `pull` / `introspect`, um die Struktur der Datenban
 *„Füge eine benannte Abfrage customersByCountry hinzu“* — `agent-developer`
 
 - `orm_model` / `orm_parameters` / `orm_plan`, um sie auszuprobieren → `project_element_save` in einem Projekt → sie wird
-  das Tool `query_<Projekt>__customersByCountry`, für diesen und jeden anderen Agenten mit Zugriff, und eine REST-Route
+  das Tool `query_customersByCountry` (`query_<namespace>__customersByCountry`, wenn ihre Signatur einen Namespace hat), für diesen und jeden anderen Agenten mit Zugriff, und eine REST-Route
   für Anwendungen. Funktionen werden mit ihren Tests gespeichert; `project_function_test` führt sie aus.
 
 ## Eine langsame Abfrage optimieren

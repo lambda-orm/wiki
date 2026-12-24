@@ -1,0 +1,32 @@
+# Documents with their embedding, and who may read each one
+name: Knowledge
+domain:
+  entities:
+    - name: Documents
+      primaryKey: [id]
+      indexes: [ { name: ix_embedding, fields: [embedding], type: hnsw, distance: cosine } ]
+      properties:
+        - { name: id, type: integer, required: true }
+        - { name: title, length: 200, required: true }
+        - { name: body, type: text, required: true }
+        - { name: area, length: 20, required: true, description: "Who it is for: public, support or hr" }
+        - { name: embedding, type: vector, length: 384, required: true }
+infrastructure:
+  mappings:
+    - name: rag
+      entities:
+        - { name: Documents, mapping: documents }
+  sources:
+    - { name: rag, dialect: MariaDB, mapping: rag, connection: "${RAG_DB}" }
+  stages:
+    - name: default
+      sources:
+        - { name: rag }
+  views:
+    - name: knowledge
+      entities:
+        - { name: "*" }
+      roles:
+        - name: reader                      # the public documents and the ones of its area
+          entities:
+            - { name: Documents, readExp: 'area == "public" || area == context.area' }

@@ -55,6 +55,48 @@ Die Benutzer der Agenten **kommen ohne Schlüssel**: Keiner kann herein, bis er 
 Der Agent sendet ihn in `X-Api-Key` ([Einen Agenten verbinden](Connect.md)). Um einen Agenten zu trennen, seinen
 Schlüssel (oder seinen Benutzer) deaktivieren: Die nächste Anfrage schlägt mit `401` fehl.
 
+## In der View oder in der Rolle {#view-or-role}
+
+Was ein Agent sieht, wird an zwei Stellen begrenzt, und **beide können Entitäten wegnehmen, Eigenschaften wegnehmen, Zeilen
+filtern und Werte maskieren**:
+
+| | [View](../schema/Views.md) | [Rolle der View](../schema/Roles.md) |
+| --- | --- | --- |
+| **Entitäten** | die in `entities`; die anderen gibt es nicht | die in ihrem `entities`, mit `read` und `write` |
+| **Eigenschaften** | `properties`, oder `exclude: true`, um eine wegzunehmen | `properties`, jede mit `read` und `write` |
+| **Zeilen** | `filter` | `readExp` zum Lesen, `writeExp` zum Schreiben |
+| **Masken** | `readExp` in einer Eigenschaft, oder `pii: mask`, `hash` oder `exclude` für alle personenbezogenen Daten | `readExp` in einer Eigenschaft: Sie gewinnt gegen die der View |
+
+In die View gehört, was für alle gilt, die sie nutzen, und in die Rolle, was sich von einer zur anderen ändert. Eine Rolle
+bekommt nie eine Entität oder eine Eigenschaft, die ihre View nicht hat.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                              # View: maskiert, was die Domäne mit pii markiert
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }                 # View: diese Eigenschaft gibt es nicht
+        - { name: Orders }                                   # View: und keine andere Entität
+      roles:
+        - name: agent
+          entities:
+            - name: Customers
+              readExp: 'country == context.country'          # Rolle: nur die Zeilen ihres Landes
+              properties:                                    # Rolle: nur diese Eigenschaften
+                - { name: name, read: true }
+                - { name: email, read: true }
+                - { name: country, read: true }
+                - { name: phone, readExp: 'maskLeft(phone, 2)' }   # Rolle: ihre eigene Maske
+            - { name: Orders, read: true }
+```
+
+Die Eigenschaft, die die Zeilen filtert (`country`), muss unter denen sein, die die Rolle sieht. Das Land jedes Benutzers
+steht in seinem [Kontext](../schema/Context.md), den der Agent nicht ändern kann.
+
 ## Die View `agents` {#the-view-agents}
 
 Die Rollen `agents.*` sind Rollen **einer View von λORM**, `agents`. Ein neuer Workspace wird mit ihr erstellt; für

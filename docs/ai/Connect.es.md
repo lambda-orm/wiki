@@ -57,7 +57,7 @@ O en el `.mcp.json` de un proyecto (Claude Code expande las variables, así la c
 Pedirle al agente que llame a **`gateway_whoami`**: responde su usuario, sus roles, sus permisos, su vista y su stage.
 
 ```json
-{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents", "stage": "default",
+{ "name": "agent-analyst", "roles": ["northwind.agents.analyst"], "view": "agents.analyst", "stage": "default",
   "permissions": ["read", "script"] }
 ```
 
@@ -67,8 +67,8 @@ las tools sin un agente: *Administración › IA › MCP › Tools* en el IDE: u
 
 ## Qué recibe el agente al conectarse
 
-- **Instrucciones** (`initialize`): usar `orm_execute` con las expresiones lambda de λORM, no SQL; leer primero
-  `lambdaorm://guide/expressions`, `lambdaorm://guide/work` para trabajar como el IDE, `docs_search` para el resto.
+- **Instrucciones** (`initialize`): leer `lambdaorm://guide/start` antes que nada, consultar con las expresiones lambda de
+  λORM y no con SQL, y buscar los nombres con `schema_search` y `schema_describe` en lugar de adivinarlos.
 - **Las tools que su credencial puede usar** ([Tools](Tools.md)), cada una con sus esquemas de entrada y salida y
   ejemplos. La descripción de `orm_execute` lleva el dominio de su vista (entidades, propiedades, relaciones, enums); en
   un esquema grande solo los nombres, con `schema_search` y `schema_describe` para leer el resto.

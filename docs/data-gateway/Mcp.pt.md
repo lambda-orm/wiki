@@ -1,7 +1,7 @@
 # MCP {#mcp}
 
 !!! tip "Agentes de IA"
-    Como conectar um agente, todas as tools, os papéis e usuários dos agentes e as sessões: [Agentes de IA](../ai/index.md).
+    Como conectar um agente, todas as tools, os papéis e usuários dos agentes e as sessões: [IA](../ai/index.md).
 
 O gateway é um servidor [Model Context Protocol](https://modelcontextprotocol.io), de modo que agentes de IA (Claude Code e qualquer
 cliente MCP) podem explorar o domínio e consultar os dados com a linguagem do λORM. Há **um servidor MCP por esquema**

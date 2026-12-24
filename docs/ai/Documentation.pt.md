@@ -19,12 +19,11 @@ Páginas curtas escritas para um agente, a porta para o resto; cada uma liga as 
 | `lambdaorm://guide/schema` | as seções do `lambdaORM.yaml` e qual `model_patch` altera cada uma |
 | `lambdaorm://guide/scripts` | os scripts 3xpr: várias consultas e lógica em uma chamada |
 
-As instruções que o agente recebe ao se conectar o mandam primeiro para `guide/start` (antes da 9.25.0, para
-`guide/expressions` e `guide/work`). Um agente que não sabe nada do λORM nem da gateway a lê e sabe para onde ir.
+As instruções que o agente recebe ao se conectar o mandam primeiro para `guide/start`. Um agente que não sabe nada do λORM nem da gateway a lê e sabe para onde ir.
 
 ## As páginas da wiki
 
-Cada página das seções *Data Gateway*, *Data Gateway IDE*, *Consultas*, *Esquema*, *Uso* e *Agentes de IA*, em inglês,
+Cada página das seções *Data Gateway*, *Data Gateway IDE*, *Consultas*, *Esquema*, *Uso* e *IA*, em inglês,
 como `lambdaorm://docs/<seção>/<página>`:
 
 ```text

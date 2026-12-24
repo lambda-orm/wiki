@@ -53,6 +53,48 @@ Os usuários dos agentes **vêm sem chave**: nenhum pode entrar até receber uma
 O agente a envia em `X-Api-Key` ([Conectar um agente](Connect.md)). Para cortar um agente, desabilite sua chave (ou seu
 usuário): a requisição seguinte falha com `401`.
 
+## Na view ou no papel {#view-or-role}
+
+O que um agente vê é limitado em dois lugares, e **os dois podem tirar entidades, tirar propriedades, filtrar linhas e
+mascarar valores**:
+
+| | [View](../schema/Views.md) | [Papel da view](../schema/Roles.md) |
+| --- | --- | --- |
+| **Entidades** | as de `entities`; as outras não existem | as do seu `entities`, com `read` e `write` |
+| **Propriedades** | `properties`, ou `exclude: true` para tirar uma | `properties`, cada uma com `read` e `write` |
+| **Linhas** | `filter` | `readExp` para ler, `writeExp` para escrever |
+| **Máscaras** | `readExp` em uma propriedade, ou `pii: mask`, `hash` ou `exclude` para todos os dados pessoais | `readExp` em uma propriedade: vence a da view |
+
+Ponha na view o que vale para todos os que a usam, e no papel o que muda de um para outro. Um papel nunca obtém uma entidade
+ou uma propriedade que a sua view não tem.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                              # view: mascara o que o domínio marca com pii
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }                 # view: esta propriedade não existe
+        - { name: Orders }                                   # view: e nenhuma outra entidade
+      roles:
+        - name: agent
+          entities:
+            - name: Customers
+              readExp: 'country == context.country'          # papel: só as linhas do seu país
+              properties:                                    # papel: só estas propriedades
+                - { name: name, read: true }
+                - { name: email, read: true }
+                - { name: country, read: true }
+                - { name: phone, readExp: 'maskLeft(phone, 2)' }   # papel: a sua própria máscara
+            - { name: Orders, read: true }
+```
+
+A propriedade que filtra as linhas (`country`) tem de estar entre as que o papel vê. O país de cada usuário está no seu
+[contexto](../schema/Context.md), que o agente não pode mudar.
+
 ## A view `agents` {#the-view-agents}
 
 Os papéis `agents.*` são papéis **de uma view do λORM**, `agents`. Um workspace novo é criado com ela; para um que não a

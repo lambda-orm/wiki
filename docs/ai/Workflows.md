@@ -7,7 +7,8 @@ each needs and the tools it uses. Ask in plain words; the agent finds the tools.
 ## Before anything
 
 1. `gateway_whoami`: who it is, its roles and its permissions in the schema.
-2. `docs_read lambdaorm://guide/work` (and `guide/expressions` before its first query).
+2. `docs_read lambdaorm://guide/start`, which leads to the others: `guide/expressions` for the queries, `guide/work` for the
+   rest of the jobs.
 3. `schema_search` / `schema_describe` for the entities of the job; `model_get` for the whole `lambdaORM.yaml`.
 
 ## Answer a question with the data
@@ -74,7 +75,7 @@ The other commands the same way: `pull` / `introspect` to bring the structure of
 *"Add a named query customersByCountry"* — `agent-developer`
 
 - `orm_model` / `orm_parameters` / `orm_plan` to try it → `project_element_save` in a project → it becomes the tool
-  `query_<project>__customersByCountry`, for this agent and every other one with access, and a REST route for
+  `query_customersByCountry` (`query_<namespace>__customersByCountry` if its signature has a namespace), for this agent and every other one with access, and a REST route for
   applications. Functions are saved with their tests; `project_function_test` runs them.
 
 ## Tune a slow query
