@@ -27,6 +27,80 @@ Das Data Gateway und λORM sind **in Rust geschrieben**: ein Binary (auf `axum` 
 - **Die Abfrage, Schritt für Schritt.** `expr3` parst und typisiert das Lambda; λORM plant es pro Quelle, schreibt die
   Anweisung jedes Dialekts, führt sie aus (parallel, wenn möglich) und verbindet die Ergebnisse im Speicher.
 
+## Das Hexagon: das Data Gateway und λORM {#hexagon}
+
+Das Gateway mit einem Schema von λORM ist ein Hexagon: die Domäne in der Mitte, die Anwendung um sie herum und die
+Infrastruktur außen.
+Alles, was die Außenwelt berührt, liegt am Rand, und die Abhängigkeiten zeigen nach innen: die Domäne weiß weder, wer
+fragt, noch wo die Daten liegen.
+
+![Das Data Gateway als Hexagon: die Domäne in der Mitte, die Anwendung um sie herum und außen die Infrastruktur: eingehend die Transporte, die Views und die Rollen; ausgehend die Stages, die Mappings und die Quellen](images/position-hexagonal.svg)
+
+- **Domäne.** Die [Entitäten](../schema/SchemaDefinition.md#domain), ihre Beziehungen, Enums und Regeln. Eine Abfrage
+  nennt nur, was hier steht: `Orders`, `p.customer`, nie eine Tabelle oder eine Datenbank.
+- **Anwendung.** Was auf der Domäne aufbaut, in [Projekten](../schema/SchemaDefinition-Application.md): benannte
+  Abfragen, Skripte, Listener, Aufgaben und Funktionen. Sie verwendet nur die Namen der Domäne.
+- **Infrastruktur, eingehend.** Die Transporte sind die Ports des Gateways. Dahinter durchläuft jede Anfrage zwei Filter
+  des Schemas: ihre [View](../schema/Views.md) sagt, was existiert, und ihre [Rolle](../schema/Roles.md), was sie damit
+  tun darf und mit welchen Zeilen.
+- **Infrastruktur, ausgehend.** Der Weg jeder Entität zu ihren Daten: die
+  [Stage](../schema/SchemaDefinition.md#stage) wählt ihre Quelle, das
+  [Mapping](../schema/SchemaDefinition.md#mapping) gibt ihre Tabelle und ihre Spalten an, und die
+  [Quelle](../schema/SchemaDefinition.md#source) ist der Port zu einer Datenbank oder einer API, mit ihrem Dialekt und
+  ihrer Verbindung.
+
+Die Transporte gehören zum Gateway (`data-gateway.config.yaml`), der Rest zum Schema (`lambdaORM.yaml`). In dieser Datei
+stehen die Views, die Rollen, die Stages, die Mappings und die Quellen alle unter `infrastructure`: *eingehend* und
+*ausgehend* beschreiben, wie eine Anfrage sie durchläuft. So bleibt jede Änderung an ihrem Platz:
+
+| Was sich ändert | Was bearbeitet wird |
+| --- | --- |
+| Eine Tabelle oder Spalte wird umbenannt | das Mapping |
+| Eine Entität zieht in eine andere Datenbank um | die Quelle und die Regel der Stage |
+| Jemand soll weniger oder andere Zeilen sehen | die View oder die Rolle |
+| Die Clients verwenden ein anderes Protokoll | die Transporte des Gateways |
+
+In keinem dieser Fälle ändert sich die Domäne, und die Abfragen bleiben, wie sie sind. Die Ausnahme ist eine View oder
+eine Rolle, die eine Entität oder eine Eigenschaft verbirgt: eine Abfrage, die sie nennt, schlägt fehl.
+
+## Eine Abfrage, vom Client zu den Quellen {#query}
+
+Der Weg einer Abfrage durch das Hexagon. Ein Benutzer mit der Rolle `sales.clerk` fragt die Bestellungen mit ihrem Kunden
+ab, in einer Stage, die die Bestellungen in SQL Server und die Kunden in PostgreSQL hält:
+
+```typescript
+Orders.include(p => p.customer)
+```
+
+![Ablauf einer Abfrage: der Client, der Transport, das Gateway, λORM und die zwei Quellen, in neun Schritten](images/query-sequence.svg)
+
+1. Der Client sendet die Abfrage und ihre Werte mit seinem Berechtigungsnachweis. Über WebSocket oder MCP ist der Weg
+   derselbe.
+2. Der Transport findet das Schema der Route und authentifiziert den Benutzer, dessen Rolle dort `sales.clerk` ist.
+3. Das Gateway wendet an, was es dieser Rolle hinzufügt: die [Stages, die Aktionen und `maxRows`](Security.md#roles).
+4. λORM kompiliert die Abfrage **nur beim ersten Mal**: Es parst und typisiert das Lambda, prüft es gegen die Domäne der
+   Rolle, findet die Quelle und die Tabelle jeder Entität und schreibt die Anweisung jedes Dialekts. Das Ergebnis behält
+   es [in einem Cache](../Performance.md#compiled-once).
+5. Es bindet die Werte und den Kontext der Filter der Rolle als Parameter: nie innerhalb der Anweisung.
+6. Es liest die Bestellungen aus ihrer Quelle.
+7. Mit den Schlüsseln dieser Bestellungen liest es ihre Kunden aus der anderen:
+   [eine Anweisung pro Beziehung](../Performance.md#one-query-per-relation), nie eine pro Zeile.
+8. Es setzt jeden Kunden in seine Bestellung ein, im Speicher.
+9. Die Antwort geht über denselben Transport zurück: ein JSON-Baum, oder NDJSON im Streaming.
+
+**Ein Schreibvorgang** (`insert`, `update`, `delete`…) nimmt denselben Weg, mit diesen Unterschieden:
+
+- Die Rolle braucht `write` auf die Entität, und ihr [`writeExp`](../schema/Roles.md) sagt, welche Zeilen sie schreiben
+  darf.
+- Die [Listener](../schema/SchemaExample-Listener.md) des Schreibvorgangs laufen standardmäßig in seiner Transaktion:
+  schlägt einer fehl, wird nichts geschrieben.
+- Mehrere Schreibvorgänge gehören in eine [Transaktion](../usage/Transaction.md) oder ein [Skript](../usage/Script.md).
+  Bei mehreren Datenbanken erfolgt der Commit Quelle für Quelle: es gibt keinen Zwei-Phasen-Commit.
+
+Hat das Schema [Listener](../schema/SchemaDefinition-Application.md#listeners) für die Entität, laufen sie vor und nach
+der Anweisung. Um die Schritte einer eigenen Abfrage zu sehen, fragen Sie ihren [Plan](../queries/Metadata.md) ab, der sie
+nicht ausführt, oder den [Trace](Rest.md#trace) ihrer Ausführung.
+
 ## Die Komponenten {#components}
 
 | Komponente | Was sie tut |

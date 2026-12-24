@@ -26,6 +26,76 @@ O Data Gateway e o λORM são **escritos em Rust**: um binário (sobre `axum` e 
 - **A consulta, passo a passo.** `expr3` analisa e tipa a lambda; o λORM a planeja por fonte, escreve a sentença de
   cada dialeto, as executa (em paralelo quando pode) e junta os resultados em memória.
 
+## O hexágono: o Data Gateway e o λORM {#hexagon}
+
+O gateway com um esquema do λORM é um hexágono: o domínio no centro, a aplicação em volta dele e a infraestrutura por
+fora. Tudo o que toca o exterior está na borda, e as dependências apontam para dentro: o domínio não sabe quem pergunta nem onde estão os
+dados.
+
+![O Data Gateway como um hexágono: o domínio no centro, a aplicação em volta dele e, por fora, a infraestrutura: de entrada, os transportes, as views e os papéis; de saída, os stages, os mapeamentos e as fontes](images/position-hexagonal.svg)
+
+- **Domínio.** As [entidades](../schema/SchemaDefinition.md#domain), suas relações, enums e regras. Uma consulta só
+  nomeia o que está aqui: `Orders`, `p.customer`, nunca uma tabela nem um banco de dados.
+- **Aplicação.** O que se constrói sobre o domínio, em [projetos](../schema/SchemaDefinition-Application.md): consultas
+  com nome, scripts, listeners, tarefas e funções. Só usa os nomes do domínio.
+- **Infraestrutura, de entrada.** Os transportes são as portas do gateway. Atrás deles, toda requisição cruza dois filtros
+  do esquema: sua [view](../schema/Views.md) diz o que existe, e seu [papel](../schema/Roles.md) o que pode fazer com isso
+  e sobre quais linhas.
+- **Infraestrutura, de saída.** O caminho de cada entidade até seus dados: o
+  [stage](../schema/SchemaDefinition.md#stage) escolhe sua fonte, o [mapeamento](../schema/SchemaDefinition.md#mapping)
+  dá sua tabela e suas colunas, e a [fonte](../schema/SchemaDefinition.md#source) é a porta para um banco de dados ou uma
+  API, com seu dialeto e sua conexão.
+
+Os transportes são do gateway (`data-gateway.config.yaml`); o resto, do esquema (`lambdaORM.yaml`). Nesse arquivo as
+views, os papéis, os stages, os mapeamentos e as fontes estão todos em `infrastructure`: *entrada* e *saída* são o sentido
+em que uma requisição os percorre. Assim, cada mudança fica no seu lugar:
+
+| O que muda | O que se edita |
+| --- | --- |
+| Uma tabela ou uma coluna é renomeada | o mapeamento |
+| Uma entidade passa para outro banco de dados | a fonte e a regra do stage |
+| Alguém deve ver menos, ou outras linhas | a view ou o papel |
+| Os clientes usam outro protocolo | os transportes do gateway |
+
+Em nenhum deles muda o domínio, e as consultas continuam iguais. A exceção é uma view ou um papel que oculta uma entidade
+ou uma propriedade: uma consulta que a nomeia falha.
+
+## Uma consulta, do cliente às fontes {#query}
+
+O percurso de uma consulta pelo hexágono. Um usuário com o papel `sales.clerk` pede os pedidos com seu cliente, em um
+stage que guarda os pedidos no SQL Server e os clientes no PostgreSQL:
+
+```typescript
+Orders.include(p => p.customer)
+```
+
+![Sequência de uma consulta: o cliente, o transporte, o gateway, o λORM e as duas fontes, em nove passos](images/query-sequence.svg)
+
+1. O cliente envia a consulta e seus valores com sua credencial. Por WebSocket ou MCP o percurso é o mesmo.
+2. O transporte encontra o esquema da rota e autentica o usuário, cujo papel ali é `sales.clerk`.
+3. O gateway aplica o que ele acrescenta a esse papel: os [stages, as ações e `maxRows`](Security.md#roles).
+4. O λORM compila a consulta **só na primeira vez**: analisa e tipa a lambda, confere-a com o domínio do papel, encontra a
+   fonte e a tabela de cada entidade, e escreve a sentença de cada dialeto. Guarda o resultado
+   [em um cache](../Performance.md#compiled-once).
+5. Vincula os valores, e o contexto dos filtros do papel, como parâmetros: nunca dentro da sentença.
+6. Lê os pedidos da sua fonte.
+7. Com as chaves desses pedidos lê seus clientes da outra:
+   [uma sentença por relação](../Performance.md#one-query-per-relation), nunca uma por linha.
+8. Coloca cada cliente no seu pedido, em memória.
+9. A resposta volta pelo mesmo transporte: uma árvore JSON, ou NDJSON em streaming.
+
+**Uma escrita** (`insert`, `update`, `delete`…) faz o mesmo percurso, com estas diferenças:
+
+- O papel precisa de `write` sobre a entidade, e seu [`writeExp`](../schema/Roles.md) diz quais linhas pode escrever.
+- Os [listeners](../schema/SchemaExample-Listener.md) da escrita são executados, por padrão, na sua transação: se um
+  falha, nada é escrito.
+- Várias escritas vão juntas em uma [transação](../usage/Transaction.md) ou em um [script](../usage/Script.md). Com vários
+  bancos de dados o commit é feito fonte por fonte: não há commit em duas fases.
+
+Se o esquema tem [listeners](../schema/SchemaDefinition-Application.md#listeners) para a entidade, eles são executados
+antes e depois da sentença. Para ver os passos de uma consulta sua, peça seu [plano](../queries/Metadata.md), que não a
+executa, ou o [trace](Rest.md#trace) da sua execução.
+
 ## Os componentes {#components}
 
 | Componente | O que faz |
