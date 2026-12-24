@@ -8,7 +8,6 @@ project stops. Read it before you put the gateway in production.
 - **The gateway**, on each change in its public repository: its own tests, one suite that runs the same cases with every
   client against the gateway, and the sign-in with an identity provider (Keycloak). The results are in
   [GitHub Actions](https://github.com/lambda-orm/data-gateway/actions).
-- **The databases**: which engines are tested, with which version and how far: [Engines](../schema/Engines.md#tested).
 - **The performance**, with the results that favour the gateway and those that don't:
   [Performance](../Performance.md#measurements).
 - **What is missing** is written too: [Not available yet](Comparison.md#not-yet).

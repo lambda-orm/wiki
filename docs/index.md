@@ -73,7 +73,7 @@ Orders
   pipeline of MongoDB, or into calls to an API, even when the entities of one query live in **different sources**.
 
 It reaches relational databases, data warehouses, documents, key-value, time series, text search and APIs (REST, gRPC,
-MCP). The dialects, and which ones were tested against the real engine: [Engines](schema/Engines.md#dialects).
+MCP). The dialects: [Engines](schema/Engines.md#dialects).
 
 **λORM and the Data Gateway are written in Rust**: one binary in the Docker image
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with λORM inside.

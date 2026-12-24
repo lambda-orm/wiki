@@ -76,8 +76,7 @@ Orders
   distintas**.
 
 Llega a bases de datos relacionales, data warehouses, documentos, clave-valor, series temporales, búsqueda de texto y
-APIs (REST, gRPC, MCP). Los dialectos, y cuáles se probaron contra el motor real:
-[Motores](schema/Engines.md#dialects).
+APIs (REST, gRPC, MCP). Los dialectos: [Motores](schema/Engines.md#dialects).
 
 **λORM y el Data Gateway están escritos en Rust**: un binario en la imagen de Docker
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), con λORM adentro.

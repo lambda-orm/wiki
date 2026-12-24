@@ -75,8 +75,7 @@ Orders
   diferentes**.
 
 Ela alcança bancos de dados relacionais, data warehouses, documentos, chave-valor, séries temporais, busca de texto e
-APIs (REST, gRPC, MCP). Os dialetos, e quais foram testados contra o mecanismo real:
-[Bancos de dados](schema/Engines.md#dialects).
+APIs (REST, gRPC, MCP). Os dialetos: [Bancos de dados](schema/Engines.md#dialects).
 
 **O λORM e o Data Gateway são escritos em Rust**: um binário na imagem Docker
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), com o λORM dentro.

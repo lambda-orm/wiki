@@ -8,8 +8,6 @@ bleibt, wenn das Projekt endet. Lesen Sie sie, bevor Sie das Gateway in Produkti
 - **Das Gateway**, bei jeder Änderung in seinem öffentlichen Repository: seine eigenen Tests, eine Suite, die dieselben
   Fälle mit allen Clients gegen das Gateway ausführt, und die Anmeldung mit einem Identitätsanbieter (Keycloak). Die
   Ergebnisse stehen in [GitHub Actions](https://github.com/lambda-orm/data-gateway/actions).
-- **Die Datenbanken**: welche Engines getestet sind, mit welcher Version und wie weit:
-  [Datenbanken](../schema/Engines.md#tested).
 - **Die Performance**, mit den Ergebnissen, die für das Gateway sprechen, und denen, die es nicht tun:
   [Performance](../Performance.md#measurements).
 - **Was fehlt**, steht auch da: [Noch nicht verfügbar](Comparison.md#not-yet).

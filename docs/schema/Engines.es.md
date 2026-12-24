@@ -30,49 +30,6 @@ El valor de `dialect` de una [fuente](SchemaDefinition.md), por tipo:
 | Búsqueda de texto | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc, Mcp (las tools de un servidor MCP) |
 
-## Qué está probado {#tested}
-
-Todos los dialectos construyen sus consultas, pero no todos se han probado en el mismo grado contra el motor real:
-
-1. **En las pruebas de integración de λORM**, los de esta página: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB
-   y SQLite.
-2. **Ejecutados contra el motor real** el 13 de diciembre de 2026, con las versiones de la tabla. El escenario *tienda*
-   crea las tablas, escribe en bloque, lee con un filtro y un include, agrupa, actualiza y borra; el de *lecturas* es de
-   sensores, para las series temporales.
-3. **El resto**: DB2, Informix, Firebird, MaxDB, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin,
-   HSQLDB, Derby, Access, Dbf, DolphinDB, TimechoDB, Timestream y `CosmosDB` con su API de MongoDB todavía no tienen un
-   resultado publicado con la versión actual. Aurora, Cloud SQL y Oracle ADW usan el dialecto de PostgreSQL, MySQL y Oracle, pero no se
-   ejecutaron en el servicio de la nube. Prueba el tuyo con tus consultas antes de producción, y cuéntanos cómo fue en un
-   [issue](https://github.com/lambda-orm/data-gateway/issues).
-
-Se están preparando laboratorios que prueban los motores, con su rendimiento, y se publicarán en
-[data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs).
-
-| Dialecto | Versión | Escenario |
-| --- | --- | --- |
-| H2 | 2.3.232 | tienda |
-| CrateDB | 5.10 | tienda |
-| Greenplum | 7.1 | tienda |
-| Virtuoso | 7.2 | tienda |
-| LibSQL | libsql-server | tienda |
-| Cassandra, ScyllaDB | 5.0, 6.2 | tienda, sin grupos |
-| TimescaleDB | PostgreSQL 16 | tienda |
-| GreptimeDB | 0.12 | lecturas, sin update |
-| InfluxDB | 3 Core | lecturas, sin delete |
-| TDengine | 3.3 | lecturas |
-| Machbase | Neo 8.0 | lecturas, sin update ni delete |
-| IoTDB | 2.0.5 | lecturas |
-| FerretDB | 2.1 | tienda |
-| CouchDB | 3.4 | tienda |
-| Couchbase | Community 7.6 | tienda |
-| CosmosDBNoSQL | el emulador para Linux | tienda |
-| DynamoDB | DynamoDB Local 2.5 | tienda |
-| Redis, Valkey | 7, 8 (también Redis Cluster y Sentinel) | tienda |
-| Etcd | 3.5 | tienda |
-| Elasticsearch | 8.17 | tienda |
-| OpenSearch | 2.18 | tienda |
-| Solr | 9.7 | tienda |
-
 ## Resumen {#summary}
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |

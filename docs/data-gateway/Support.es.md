@@ -8,8 +8,6 @@ el proyecto se detiene. Léela antes de poner el gateway en producción.
 - **El gateway**, en cada cambio de su repositorio público: sus propias pruebas, una suite que ejecuta los mismos casos
   con todos los clientes contra el gateway, y el inicio de sesión con un proveedor de identidad (Keycloak). Los resultados
   están en [GitHub Actions](https://github.com/lambda-orm/data-gateway/actions).
-- **Las bases de datos**: qué motores están probados, con qué versión y hasta dónde:
-  [Motores](../schema/Engines.md#tested).
 - **El rendimiento**, con los resultados que favorecen al gateway y los que no:
   [Rendimiento](../Performance.md#measurements).
 - **Lo que falta** también está escrito: [Todavía no disponible](Comparison.md#not-yet).

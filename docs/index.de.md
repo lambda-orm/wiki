@@ -78,7 +78,7 @@ Orders
   **verschiedenen Quellen** liegen.
 
 Sie erreicht relationale Datenbanken, Data Warehouses, Dokumente, Key-Value, Zeitreihen, Textsuche und APIs (REST, gRPC,
-MCP). Die Dialekte, und welche gegen die echte Engine getestet wurden: [Datenbanken](schema/Engines.md#dialects).
+MCP). Die Dialekte: [Datenbanken](schema/Engines.md#dialects).
 
 **λORM und das Data Gateway sind in Rust geschrieben**: ein Binary im Docker-Image
 [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), mit λORM darin.
