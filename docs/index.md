@@ -156,8 +156,8 @@ clients and `dgw` is in [github.com/lambda-orm/data-gateway](https://github.com/
 
 ## Community {#community}
 
-Questions, ideas and feedback are welcome in [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions) and
-on [Discord](https://discord.com/invite/yXT6XBX2). Problems and requests go in the
+Questions, ideas and feedback are welcome in [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
+Problems and requests go in the
 [issues](https://github.com/lambda-orm/data-gateway/issues): [Tests, versions and support](data-gateway/Support.md).
 
 ## License {#license}

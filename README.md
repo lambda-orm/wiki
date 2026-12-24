@@ -4,7 +4,6 @@
 [![Data Gateway](https://img.shields.io/badge/Api-REST%20%7C%20MCP%20%7C%20WebSocket-blue.svg)](https://lambda-orm.github.io/wiki/data-gateway/GettingStarted/)
 [![Docker image](https://img.shields.io/docker/v/flaviorita/data-gateway?sort=semver&label=flaviorita%2Fdata-gateway)](https://hub.docker.com/r/flaviorita/data-gateway)
 [![Join the community on GitHub Discussions](https://img.shields.io/badge/Join%20the%20community-on%20GitHub%20Discussions-blue.svg)](https://github.com/lambda-orm/wiki/discussions)
-[![Discord](https://img.shields.io/badge/chat-on%20discord-orange)](https://discord.com/invite/yXT6XBX2)
 [![License: Elastic 2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE)
 
 The source of the wiki of the **λORM Data Gateway**, published at

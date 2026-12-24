@@ -13,7 +13,3 @@ You can also join our [Slack](https://join.slack.com/t/nuevoespaciod-xo58767/sha
 ## Via Gritter
 
 You can also join our [Gitter](https://app.gitter.im/#/room/#lambdaorm_lambdaorm-community:gitter.im) channel
-
-## Via Discord
-
-You can also join our [Discord](https://discord.com/invite/yXT6XBX2) channel

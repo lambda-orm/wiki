@@ -158,8 +158,8 @@ clientes e do `dgw` está em [github.com/lambda-orm/data-gateway](https://github
 
 ## Comunidade {#community}
 
-Perguntas, ideias e comentários são bem-vindos no [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions)
-e no [Discord](https://discord.com/invite/yXT6XBX2). Problemas e pedidos vão nas
+Perguntas, ideias e comentários são bem-vindos no [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
+Problemas e pedidos vão nas
 [issues](https://github.com/lambda-orm/data-gateway/issues): [Testes, versões e suporte](data-gateway/Support.md).
 
 ## Licença {#license}

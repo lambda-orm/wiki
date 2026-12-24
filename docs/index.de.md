@@ -164,8 +164,8 @@ Gateways, seiner IDE, seiner Clients und von `dgw` liegt in
 
 ## Community {#community}
 
-Fragen, Ideen und Feedback sind willkommen in den [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions)
-und auf [Discord](https://discord.com/invite/yXT6XBX2). Probleme und Wünsche gehören in die
+Fragen, Ideen und Feedback sind willkommen in den [GitHub Discussions](https://github.com/lambda-orm/wiki/discussions).
+Probleme und Wünsche gehören in die
 [Issues](https://github.com/lambda-orm/data-gateway/issues): [Tests, Versionen und Support](data-gateway/Support.md).
 
 ## Lizenz {#license}
