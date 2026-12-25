@@ -5,7 +5,7 @@ el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lengua
 
 | Qué | Dónde | Instalar |
 | --- | --- | --- |
-| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.39.0` |
+| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.39.1` |
 | [IDE del Data Gateway, escritorio](#ide-desktop) | releases de GitHub `ide-v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
 | [IDE del Data Gateway, web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.39.0` |
 | [dgw, la línea de comandos](#dgw) | releases de GitHub `packages/cli/v*` de [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=packages%2Fcli&expanded=true) | un binario, o `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` |
@@ -15,11 +15,11 @@ el web), `dgw` (la línea de comandos del gateway) y los clientes de cada lengua
 
 El gateway es la imagen de Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), para
 `linux/amd64`: un binario, `data-gateway`, con [λORM](data-gateway/LambdaOrm.md) adentro, y el cliente de Oracle. Cada
-versión es un tag (`flaviorita/data-gateway:9.39.0`) y `latest` es la última; fija una versión en un despliegue. Su
+versión es un tag (`flaviorita/data-gateway:9.39.1`) y `latest` es la última; fija una versión en un despliegue. Su
 [registro de cambios](data-gateway/CHANGELOG.md) las lista.
 
 ```sh
-docker pull flaviorita/data-gateway:9.39.0
+docker pull flaviorita/data-gateway:9.39.1
 ```
 
 [Primeros pasos](data-gateway/GettingStarted.md) lo levanta con Docker Compose sobre una base de datos, paso a paso;

@@ -14,7 +14,7 @@ angibt (per Konvention `/workspace`). Es hat kein `EXPOSE`: Die Ports stehen nur
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.39.0
+    image: flaviorita/data-gateway:9.39.1
     environment:
       DATA_GATEWAY_HTTP_PORT: "8080"
       DATA_GATEWAY_MCP_PORT: "8081"
@@ -44,7 +44,7 @@ mit ihr, und sie erreicht den `management`-Port, der für niemanden sonst veröf
 ```yaml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.39.0
+    image: flaviorita/data-gateway:9.39.1
     # … wie oben, mit transports.management.port: 9090 in seiner Konfiguration und ohne veröffentlichten Port 9090
   ide:
     image: flaviorita/data-gateway-ide:1.39.0

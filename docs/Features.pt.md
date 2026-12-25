@@ -1,6 +1,6 @@
 # Funcionalidades {#features}
 
-Uma visão geral do que o Data Gateway faz hoje (gateway 9.39.0), com links para as páginas que descrevem cada
+Uma visão geral do que o Data Gateway faz hoje (gateway 9.39.1), com links para as páginas que descrevem cada
 funcionalidade. O Data Gateway e o λORM, o seu motor, são escritos em Rust: um binário numa imagem Docker. O que ainda
 não está disponível está no [fim](#not-yet).
 

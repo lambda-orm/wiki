@@ -64,10 +64,10 @@ paquetes publicados; algunos README están en español.
   `npm run ide`). Su gateway se compila desde el código del repositorio, con las crates de λORM de crates.io (el
   primer arranque tarda unos minutos); su comparación con JPA (`jpa/run.sh`) usa la imagen
   `flaviorita/data-gateway:latest`.
-- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): La gateway (`flaviorita/data-gateway:9.39.0`) y el IDE (construido desde el código al arrancar) sobre
+- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): La gateway (`flaviorita/data-gateway:9.39.1`) y el IDE (construido desde el código al arrancar) sobre
   las bases de Ilusor Cloud, con su schema, vistas, roles y usuarios, más observabilidad (Prometheus, OpenTelemetry,
   Tempo, Loki, Grafana) y pruebas de rendimiento. Necesita las bases de Ilusor Cloud: sin ellas no se puede ejecutar.
-- **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): La gateway (`flaviorita/data-gateway` 9.39.0) y el IDE (`flaviorita/data-gateway-ide` 1.39.0) en
+- **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): La gateway (`flaviorita/data-gateway` 9.39.1) y el IDE (`flaviorita/data-gateway-ide` 1.39.0) en
   Kubernetes con Helm, sobre PostgreSQL con la base `employees` de Neon, con la infraestructura creada con Terraform y
   Ansible. **En construcción**: hoy funcionan el lab en Docker y su destino `k3s`; los destinos de Azure están
   planificados.

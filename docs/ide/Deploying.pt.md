@@ -18,7 +18,7 @@ transports:
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.39.0
+    image: flaviorita/data-gateway:9.39.1
     # 9090 não é publicada: só a IDE a alcança, na rede do compose
   ide:
     image: flaviorita/data-gateway-ide:1.39.0

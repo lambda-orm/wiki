@@ -1,6 +1,6 @@
 # Funktionen {#features}
 
-Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.39.0), mit Links zu den Seiten, die jede Funktion
+Ein Überblick über das, was das Data Gateway heute kann (Gateway 9.39.1), mit Links zu den Seiten, die jede Funktion
 beschreiben. Das Data Gateway und λORM, seine Engine, sind in Rust geschrieben: ein Binary in einem Docker-Image. Was
 noch nicht verfügbar ist, steht am [Ende](#not-yet).
 

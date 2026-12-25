@@ -6,6 +6,12 @@ Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version i
 
 ## Versions
 
+### 9.39.1 (2026-12-25)
+
+- **Different queries, one after another, no longer wait for the state of the gateway**: each time a connection changed of query,
+  what it was doing was written to the state before the answer (with the SQLite of the volume, some 12 ms each, one at a
+  time). It is written apart, every 10 s at most, with the last one.
+
 ### 9.39.0 (2026-12-25)
 
 - **The known products can be tried with their sample data (mock)**, without the product nor a connection: `known.dialect: "Mock"`

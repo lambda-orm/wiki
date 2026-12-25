@@ -29,7 +29,7 @@ sesión del proveedor. El proveedor necesita un cliente público con PKCE cuyas 
 que su origen va en `DATA_GATEWAY_IDE_TARGETS` ([Despliegue](Deploying.md)).
 
 **Mostrar** muestra la clave que se escribió. **Probar** abre una sesión y la cierra enseguida: `Conectado como admin ·
-data-gateway 9.39.0`, o por qué no pudo. **Conectar** agrega la conexión y abre su página.
+data-gateway 9.39.1`, o por qué no pudo. **Conectar** agrega la conexión y abre su página.
 
 ![Nueva conexión](images/ide-new-connection.png)
 
