@@ -190,12 +190,12 @@ domain:
 
 | Typ       | Wert in JSON             | Von push erstellte Spalte (standardmäßig)                                                  |
 |-----------|--------------------------|--------------------------------------------------------------------------------------------|
-| string    | string                   | `VARCHAR(length)`; ohne `length`: `TEXT` auf PostgreSQL, `VARCHAR(80)` auf den anderen Datenbank-Engines (Oracle `VARCHAR2`) |
+| string    | string                   | `VARCHAR(length)`; ohne `length`: `TEXT` auf PostgreSQL, `VARCHAR(80)` auf den anderen Datenbank-Engines (Oracle `VARCHAR2`, SqlServer `NVARCHAR`) |
 | integer   | number                   | `INTEGER` (Oracle `NUMBER(10)`)                                                            |
 | decimal   | number                   | `DECIMAL(10,4)` (Oracle `NUMBER(19,4)`)                                                    |
 | boolean   | boolean                  | `BOOLEAN` (SqlServer `BIT`, Oracle `CHAR(1)`)                                              |
 | dateTime  | ISO 8601 text            | `TIMESTAMP` (PostgreSQL), `DATETIME` (MySQL, MariaDB, SqlServer, SQLite), `DATE` (Oracle)  |
-| date      | ISO 8601 text            | `DATE` (SqlServer `SMALLDATETIME`)                                                         |
+| date      | ISO 8601 text            | `DATE`                                                                                     |
 | time      | text (`HH:mm:ss`)        | `TIME` (Oracle `DATE`)                                                                     |
 | json      | Objekt oder Liste        | `JSONB` (PostgreSQL), `JSON` (MySQL, MariaDB, SQLite), `NVARCHAR(MAX)` (SqlServer), `CLOB` (Oracle) |
 | text      | string                   | `TEXT` (Oracle `CLOB`)                                                                     |

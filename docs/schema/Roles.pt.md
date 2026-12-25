@@ -255,7 +255,7 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 | `update` por chave ou com um filtro | `write`; também `read` se o filtro nomeia outras propriedades além da chave, ou os valores novos usam os atuais (`p.count + 1`) | `writeExp` no filtro e sobre os valores novos |
 | `delete` por chave ou com um filtro | `write`; também `read` se o filtro nomeia outras propriedades além da chave | `writeExp` no filtro |
 | `upsert`, `merge`, `bulkMerge` | `read` e `write` | Com um filtro das escritas (`writeExp`, o `readExp` que o substitui, ou o `filter` da view) **não são permitidos** (`AuthorizationError`): seu update por chave sobrescreveria a linha de outro. Use `insert` e `update` |
-| `bulkDelete`, `insertConditional` | `write` | Com um filtro das escritas, também não: sua sentença não pode aplicá-lo |
+| `bulkDelete`, `insertConditional` | `write` | O `writeExp` no filtro: `bulkDelete` exclui apenas as linhas que o papel pode escrever, e responde quantas. `insertConditional` não é permitido com um filtro das escritas: sua sentença não pode aplicá-lo |
 | `include` em uma escrita (os filhos de uma composição) | `write` de cada entidade incluída | o `writeExp` de cada uma |
 | Comandos de stage (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | não com um papel: são de administração | — |
 
@@ -280,7 +280,7 @@ usa a view e o papel (`constructor (client, options = { view: 'crm.customer' })`
 
 | O papel com a entidade | O repositório estende | Métodos |
 | --- | --- | --- |
-| lê e escreve | `Repository` | todos (com um filtro das escritas, `upsert`, `merge`, `bulkMerge` e `bulkDelete` são um `AuthorizationError`) |
+| lê e escreve | `Repository` | todos (com um filtro das escritas, `upsert`, `merge` e `bulkMerge` são um `AuthorizationError`) |
 | só lê | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | só escreve | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (por sua chave) |
 

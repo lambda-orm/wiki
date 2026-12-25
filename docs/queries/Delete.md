@@ -76,6 +76,15 @@ DELETE o1 FROM `Order Details` AS o1 WHERE (o1.OrderID = ? AND o1.ProductID = ?)
 DELETE o FROM Orders AS o WHERE o.OrderID = ?
 ```
 
+## Delete a list of records {#delete-a-list}
+
+`bulkDelete` deletes the records of a list by their primary key and returns how many it deleted. Each one needs only its key,
+and with more than one it runs in a transaction. It takes no filter: for that, `delete`. It needs data-gateway ≥ 9.38.7.
+
+```typescript
+await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // the number of deleted records
+```
+
 ## Code example
 
 Deletes an order with its details and prints the number of orders deleted.

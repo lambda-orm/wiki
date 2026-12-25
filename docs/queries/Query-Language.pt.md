@@ -64,6 +64,24 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 Um nome sem ponto (`name`) continua sendo uma variável da consulta.
 
+### As variáveis e os dados {#variables}
+
+Todas as variáveis de uma consulta têm que estar nos seus dados. Se falta uma, a consulta não é executada: é um
+`ValidationError` (`400`) com o seu nome e, se chegou uma parecida, também essa (`did you mean …?`). Assim, um nome mal
+escrito não esvazia uma propriedade nem deixa um filtro sem linhas. Um nulo é dado como nulo: `{ "price": null }`.
+
+Um filtro que se aplica só quando o seu valor é dado é escrito com `isNull`, e a sua variável vai nos dados também quando
+não é usada:
+
+```typescript
+const query = 'Customers.filter(p => isNull(country) || p.country == country).map(p => p.name)'
+await gateway.execute(query, { country: 'Germany' }) // os da Alemanha
+await gateway.execute(query, { country: null })      // todos
+await gateway.execute(query, {})                     // ValidationError: falta o parâmetro country
+```
+
+Um insert ou um update de uma entidade inteira (`insert()`, `update()`) pode omitir as propriedades opcionais.
+
 ### O que é igual e o que muda {#what-changes}
 
 Se você sabe usar `filter` e `map` sobre um array, sabe ler e escrever a maioria das consultas. O λORM acrescenta o que

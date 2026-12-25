@@ -76,6 +76,16 @@ DELETE o1 FROM `Order Details` AS o1 WHERE (o1.OrderID = ? AND o1.ProductID = ?)
 DELETE o FROM Orders AS o WHERE o.OrderID = ?
 ```
 
+## Eine Liste von Datensätzen löschen {#delete-a-list}
+
+`bulkDelete` löscht die Datensätze einer Liste über ihren Primärschlüssel und gibt zurück, wie viele es gelöscht hat. Von jedem
+genügt der Schlüssel, und bei mehr als einem läuft es in einer Transaktion. Es nimmt keinen Filter an: dafür gibt es
+`delete`. Es braucht data-gateway ≥ 9.38.7.
+
+```typescript
+await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // die Anzahl der gelöschten Datensätze
+```
+
 ## Codebeispiel {#code-example}
 
 Löscht eine Bestellung mit ihren Positionen und gibt die Anzahl der gelöschten Bestellungen aus.

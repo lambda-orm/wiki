@@ -145,9 +145,9 @@ Retorna `true` quando `list` contém `value`. É a mesma verificação que `in`,
 
 Por exemplo, `includes(["BRA","ARG"], p.iso3)` gera a mesma condição `WHERE c.iso3 IN ('BRA', 'ARG')` que o exemplo de `in` acima em todos os mecanismos SQL; no MongoDB é `{"iso3": {"$in": ["BRA", "ARG"]}}`. A forma de método `["BRA","ARG"].includes(p.iso3)` é igual.
 
-Como em JavaScript, `includes` de um **texto** é outra verificação: `p.name.includes("ar")` retorna `true` quando o texto contém `"ar"` (`LIKE '%ar%'` no SQL, uma busca literal no MongoDB). O tipo do primeiro argumento decide: uma lista (ou uma variável) é a verificação de lista; um texto, a de texto.
+Como em JavaScript, `includes` de um **texto** é outra verificação: `p.name.includes("ar")` retorna `true` quando o texto contém `"ar"` (`LIKE '%ar%'` no SQL, uma busca literal no MongoDB). O tipo do primeiro argumento decide: uma lista (ou uma variável) é a verificação de lista; um texto, a de texto. O texto é literal: um `%` ou um `_` nele não é um curinga (para curingas, `like`).
 
 ## Suporte nos bancos de dados {#database-support}
 
 !!! warning "Diferenças entre mecanismos de banco de dados"
-    - **MongoDB**: `between` é traduzido para `{"$gte": from, "$lt": to}`, por isso o limite superior é **excluído**, ao contrário do `BETWEEN` do SQL.
+    - `between` inclui os seus dois extremos em todos os mecanismos. Até a 9.38.5, o MongoDB e os mecanismos cujo filtro o λORM aplica em memória deixavam de fora o superior.

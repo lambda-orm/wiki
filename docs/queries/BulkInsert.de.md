@@ -4,7 +4,7 @@ Diese Seite zeigt, wie Sie mit `bulkInsert` viele Datensätze auf einmal einfüg
 
 `bulkInsert` erhält ein Array von Datensätzen und fügt sie in Blöcken ein, mit einer Anweisung pro Block statt einer Anweisung pro Datensatz. Die Größe der Blöcke hängt von der Verbindung ab; Sie können sie mit der Option `chunkSize` der Abfrage (`options.chunkSize`) verringern. Dadurch sinkt die Zahl der Roundtrips zwischen Anwendung und Datenbank, was das Einfügen großer Datenmengen deutlich beschleunigt und den Datenbankserver entlastet.
 
-Die Werte werden immer als Parameter übertragen, nie im Text der Anweisung, daher wird ein Wert mit SQL darin als Text geschrieben. Auf PostgreSQL und SQL Server bleibt jeder Block innerhalb der Parameter, die die Engine annimmt (65535 und 2000).
+Die Werte werden immer als Parameter übertragen, nie im Text der Anweisung, daher wird ein Wert mit SQL darin als Text geschrieben. Jeder Block bleibt innerhalb der Parameter, die die Engine annimmt (zum Beispiel 65535 auf PostgreSQL, MySQL und MariaDB und 2000 auf SQL Server).
 
 Die Standardwerte, Constraints und Prüfungen der Zeilen werden einmal für die ganze Liste kompiliert, PostgreSQL fügt die Zeilen mit `unnest` ein (ein Parameter pro Spalte, das Array ihrer Werte) und SQL Server mit `OPENJSON` (die Zeilen als ein JSON-Parameter). Siehe [Performance](../Performance.md#bulk-writes).
 

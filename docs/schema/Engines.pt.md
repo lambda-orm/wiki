@@ -47,9 +47,9 @@ texto) não filtram por um campo de uma relação, nem escrevem muitas linhas co
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |
 | --- | --- | --- | --- | --- | --- | --- |
-| string sem `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
+| string sem `length` | `TEXT` | `VARCHAR(80)` | `NVARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (texto) | nativo |
-| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | string |
+| `text` | `TEXT` | `TEXT` | `NVARCHAR(MAX)` | `CLOB` | `TEXT` | string |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, sem funções geo | GeoJSON |
 | `vector` | `vector` (pgvector) | apenas MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | não | Atlas (`$vectorSearch`) |
 | `''` (string vazia) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -68,7 +68,7 @@ texto) não filtram por um campo de uma relação, nem escrevem muitas linhas co
 
 ## Tipos {#types}
 
-- **String sem comprimento**: ilimitada (`TEXT`) apenas no PostgreSQL; nos demais mecanismos é `VARCHAR(80)`. Defina `length` para valores mais longos, ou `dbType` no mapeamento da propriedade.
+- **String sem comprimento**: ilimitada (`TEXT`) apenas no PostgreSQL; nos demais mecanismos é `VARCHAR(80)` (`NVARCHAR(80)` no SQL Server). Defina `length` para valores mais longos, ou `dbType` no mapeamento da propriedade.
 - **json**: objetos e listas são gravados e lidos como tais em todos os mecanismos; o que muda é o tipo da coluna (veja a tabela). Um caminho dentro dele (`p.meta.address.city`) pode ser lido, filtrado e gravado em todos os mecanismos.
 - **text**: `TEXT`, e `CLOB` no Oracle. É uma string nas expressões: um texto que parece uma data volta como foi gravado.
 - **point**: um ponto GeoJSON em todos os mecanismos que o têm. O PostgreSQL exige o PostGIS (`CREATE EXTENSION postgis`); o Oracle exige o Spatial (as imagens `slim` do Oracle Free não o têm), e o push não cria seu índice espacial. O SQL Server e o Oracle medem a `distance` sobre o elipsoide, então seus metros diferem um pouco dos demais mecanismos. O SQLite armazena o ponto como texto, mas não tem nenhuma das funções (`distance`, `within`, `inside`).

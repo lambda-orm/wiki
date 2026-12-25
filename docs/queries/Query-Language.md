@@ -65,6 +65,24 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 A name without a dot (`name`) is still a variable of the query.
 
+### The variables and the data {#variables}
+
+Every variable of a query has to be in its data. If one is missing, the query doesn't run: it is a `ValidationError`
+(`400`) with its name and, if one that came is similar, that one (`did you mean …?`). So a mistyped name doesn't empty a
+property nor leave a filter without rows. A null is given as null: `{ "price": null }`.
+
+A filter that applies only when its value is given is written with `isNull`, and its variable goes in the data also when
+it isn't used:
+
+```typescript
+const query = 'Customers.filter(p => isNull(country) || p.country == country).map(p => p.name)'
+await gateway.execute(query, { country: 'Germany' }) // the ones of Germany
+await gateway.execute(query, { country: null })      // all of them
+await gateway.execute(query, {})                     // ValidationError: the parameter country is missing
+```
+
+An insert or an update of a whole entity (`insert()`, `update()`) can leave out the optional properties.
+
 ### What is the same and what changes {#what-changes}
 
 If you know how to use `filter` and `map` on an array, you know how to read and write most queries. λORM adds what a

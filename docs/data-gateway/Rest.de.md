@@ -320,7 +320,7 @@ Er braucht `read`. Alles, was λORM mit jedem Feld, Mapping und Filter tut, steh
 
 ### parameters {#parameters}
 
-`POST /{schema}/parameters` liefert die Variablen, die die Abfrage verwendet und die in `data` übergeben werden.
+`POST /{schema}/parameters` liefert die Variablen, die die Abfrage verwendet und die in `data` übergeben werden. Fehlt eine in `data`, ist die Abfrage ein `400` ([Die Variablen und die Daten](../queries/Query-Language.md#variables)).
 
 ```json
 [ { "name": "customerId", "type": "string" } ]

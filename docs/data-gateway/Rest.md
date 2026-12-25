@@ -314,7 +314,7 @@ It needs `read`. The whole of what λORM does with each field, mapping and filte
 
 ### parameters
 
-`POST /{schema}/parameters` answers the variables the query uses, which go in `data`.
+`POST /{schema}/parameters` answers the variables the query uses, which go in `data`. If one is missing in `data`, the query is a `400` ([The variables and the data](../queries/Query-Language.md#variables)).
 
 ```json
 [ { "name": "customerId", "type": "string" } ]

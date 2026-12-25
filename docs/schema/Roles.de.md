@@ -262,7 +262,7 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 | `update` per Schlüssel oder mit einem Filter | `write`; auch `read`, wenn der Filter andere Eigenschaften als den Schlüssel nennt oder die neuen Werte die aktuellen verwenden (`p.count + 1`) | `writeExp` im Filter und auf den neuen Werten |
 | `delete` per Schlüssel oder mit einem Filter | `write`; auch `read`, wenn der Filter andere Eigenschaften als den Schlüssel nennt | `writeExp` im Filter |
 | `upsert`, `merge`, `bulkMerge` | `read` und `write` | Mit einem Filter der Schreibvorgänge (`writeExp`, der `readExp`, der ihn ersetzt, oder der `filter` der View) **nicht erlaubt** (`AuthorizationError`): ihr Update per Schlüssel würde die Zeile eines anderen überschreiben. Verwenden Sie `insert` und `update` |
-| `bulkDelete`, `insertConditional` | `write` | Mit einem Filter der Schreibvorgänge ebenfalls nicht: ihr Satz kann ihn nicht anwenden |
+| `bulkDelete`, `insertConditional` | `write` | Der `writeExp` im Filter: `bulkDelete` löscht nur die Zeilen, die die Rolle schreiben darf, und antwortet, wie viele es waren. `insertConditional` ist mit einem Filter der Schreibvorgänge nicht erlaubt: seine Anweisung kann ihn nicht anwenden |
 | `include` in einem Schreibvorgang (die Kinder einer Komposition) | `write` jeder eingeschlossenen Entität | der `writeExp` jeder |
 | Stage-Befehle (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | nicht mit einer Rolle: sie sind Administration | — |
 
@@ -288,7 +288,7 @@ Methoden, die die Rolle erlaubt:
 
 | Die Rolle mit der Entität | Das Repository erweitert | Methoden |
 | --- | --- | --- |
-| liest und schreibt | `Repository` | alle (mit einem Filter der Schreibvorgänge sind `upsert`, `merge`, `bulkMerge` und `bulkDelete` ein `AuthorizationError`) |
+| liest und schreibt | `Repository` | alle (mit einem Filter der Schreibvorgänge sind `upsert`, `merge` und `bulkMerge` ein `AuthorizationError`) |
 | liest nur | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | schreibt nur | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (per Schlüssel) |
 

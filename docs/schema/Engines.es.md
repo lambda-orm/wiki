@@ -45,9 +45,9 @@ de texto) no filtran por un campo de una relación, ni escriben muchas filas con
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |
 | --- | --- | --- | --- | --- | --- | --- |
-| string sin `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
+| string sin `length` | `TEXT` | `VARCHAR(80)` | `NVARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (texto) | nativo |
-| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | string |
+| `text` | `TEXT` | `TEXT` | `NVARCHAR(MAX)` | `CLOB` | `TEXT` | string |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, sin funciones geográficas | GeoJSON |
 | `vector` | `vector` (pgvector) | solo MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | no | Atlas (`$vectorSearch`) |
 | `''` (cadena vacía) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -66,7 +66,7 @@ de texto) no filtran por un campo de una relación, ni escriben muchas filas con
 
 ## Tipos {#types}
 
-- **String sin longitud**: es ilimitado (`TEXT`) solo en PostgreSQL; en los demás motores es `VARCHAR(80)`. Hay que definir `length` para valores más largos, o `dbType` en el mapping de la propiedad.
+- **String sin longitud**: es ilimitado (`TEXT`) solo en PostgreSQL; en los demás motores es `VARCHAR(80)` (`NVARCHAR(80)` en SQL Server). Hay que definir `length` para valores más largos, o `dbType` en el mapping de la propiedad.
 - **json**: los objetos y las listas se escriben y se leen como tales en todos los motores; lo que cambia es el tipo de columna (ver la tabla). Una ruta dentro de él (`p.meta.address.city`) se puede leer, filtrar y escribir en todos los motores.
 - **text**: `TEXT`, y `CLOB` en Oracle. Es un string en las expresiones: un texto que parece una fecha vuelve como se escribió.
 - **point**: un punto GeoJSON en todos los motores que lo tienen. PostgreSQL necesita PostGIS (`CREATE EXTENSION postgis`); Oracle necesita Spatial (las imágenes `slim` de Oracle Free no lo tienen), y push no crea su índice espacial. SQL Server y Oracle miden `distance` sobre el elipsoide, así que sus metros difieren un poco de los de los demás motores. SQLite guarda el punto como texto pero no tiene ninguna de las funciones (`distance`, `within`, `inside`).

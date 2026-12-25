@@ -265,7 +265,7 @@ com a memória de um lote. Veja [Desempenho](../Performance.md).
 
 ## Ainda não disponível {#not-yet}
 
-O que o Data Gateway (9.38.2) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
+O que o Data Gateway (9.38.7) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
 iniciar, nunca ignorada em silêncio.
 
 | Área | Ainda não disponível |

@@ -45,9 +45,9 @@ search) don't filter by a field of a relation, nor write many rows with a filter
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |
 | --- | --- | --- | --- | --- | --- | --- |
-| string without `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
+| string without `length` | `TEXT` | `VARCHAR(80)` | `NVARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (text) | native |
-| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | string |
+| `text` | `TEXT` | `TEXT` | `NVARCHAR(MAX)` | `CLOB` | `TEXT` | string |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, no geo functions | GeoJSON |
 | `vector` | `vector` (pgvector) | MariaDB 11.7 only | SQL Server 2025 | Oracle 23ai | no | Atlas (`$vectorSearch`) |
 | `''` (empty string) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -66,7 +66,7 @@ search) don't filter by a field of a relation, nor write many rows with a filter
 
 ## Types
 
-- **String without length**: unbounded (`TEXT`) only on PostgreSQL; on the other engines it is `VARCHAR(80)`. Set `length` for longer values, or `dbType` in the property mapping.
+- **String without length**: unbounded (`TEXT`) only on PostgreSQL; on the other engines it is `VARCHAR(80)` (`NVARCHAR(80)` on SQL Server). Set `length` for longer values, or `dbType` in the property mapping.
 - **json**: objects and lists are written and read as such on every engine; the column type changes (see the table). A path inside it (`p.meta.address.city`) can be read, filtered and written on every engine.
 - **text**: `TEXT`, and `CLOB` on Oracle. It is a string in the expressions: a text that looks like a date comes back as it was written.
 - **point**: a GeoJSON point on every engine that has it. PostgreSQL needs PostGIS (`CREATE EXTENSION postgis`); Oracle needs Spatial (the `slim` images of Oracle Free do not have it), and push does not create its spatial index. SQL Server and Oracle measure `distance` on the ellipsoid, so their meters differ a little from the other engines. SQLite stores the point as text but has none of the functions (`distance`, `within`, `inside`).

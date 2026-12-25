@@ -84,7 +84,7 @@ dgw version
 {
   "dgw": "0.7.0",
   "client": "0.12.0",
-  "gateway": "9.38.2"
+  "gateway": "9.38.7"
 }
 ```
 
