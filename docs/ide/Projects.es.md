@@ -15,6 +15,7 @@ El **+** de la [barra](index.md#the-bar), en **workbench**, o el **+** de **work
 | **Nueva consulta**, **Nuevo script** | un nombre, una descripción y la carpeta; **Crear** lo abre ([Consultas](Queries.md#new)) |
 | **Nuevo diagrama** | un nombre, una descripción, la carpeta y las entidades ([Diagramas](Diagrams.md#a-new-diagram)) |
 | **Nuevo panel** | nada: se abre al instante un panel llamado **Nuevo panel**, para renombrarlo |
+| **Nuevo test de performance** | un nombre, una descripción y la carpeta ([Tests de performance](PerformanceTests.md)) |
 
 Todo lo guardado tiene **Información** como primera pestaña: su nombre, su descripción, su esquema y sus fechas.
 
@@ -71,6 +72,8 @@ En el navegador:
 - se pierde si se borran los datos del sitio; en un navegador que no permite guardar (algunas ventanas privadas), el
   explorador lo dice, y dura hasta que se cierra la página;
 - si después se da `workbench.write`, el explorador ofrece una vez **Copiarlos al workspace**.
+
+Los [tests de performance](PerformanceTests.md) se guardan siempre en el navegador, tenga lo que tenga la credencial.
 
 ## Exportar e importar {#export-and-import}
 

@@ -16,7 +16,7 @@ Viene de dos formas, la misma app y la misma versión:
 - **El IDE web**, la imagen [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   desplegada junto a los gateways y usada desde el navegador ([En un contenedor](#in-a-container)).
 
-La versión actual es la **1.38.1** ([Descarga](Download.md), [qué hay de nuevo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona con el Data Gateway
+La versión actual es la **1.39.0** ([Descarga](Download.md), [qué hay de nuevo](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Funciona con el Data Gateway
 (imagen `flaviorita/data-gateway`); el [asistente de un source nuevo](SourceWizard.md) y el diagrama de un stage necesitan
 data-gateway ≥ 9.38.0.
 
@@ -38,6 +38,7 @@ data-gateway ≥ 9.38.0.
 | [Diagramas](Diagrams.md) | los diagramas del dominio: guardados, editados, deshechos, filtrados, los campos y relaciones de cada caja, las descripciones, exportados |
 | [Aplicación](Application.md) | los proyectos de la application: sus consultas, scripts, listeners, tareas y funciones, sus formularios, tests y nombres, la ayuda de los editores |
 | [Workbench](Projects.md) | proyectos, carpetas, consultas, scripts, diagramas y paneles guardados; dónde se guardan, exportar e importar |
+| [Tests de performance](PerformanceTests.md) | consultas y scripts ejecutados muchas veces y muchos a la vez, con límites; el reporte de cada ejecución y la comparación de dos |
 | [Administración](Administration.md) | los esquemas editados desde el IDE: sus pestañas, YAML y formularios, stages y sus comandos, mappings, views y roles, variables, código, historial, esquemas nuevos |
 | [Despliegue](Deploying.md) | el IDE web en un contenedor, sus destinos, dónde corre y cómo llega a un gateway |
 | [En tu propia aplicación](Embedding.md) | los componentes de `@lambdaorm/ui` en una aplicación React |

@@ -1,6 +1,6 @@
 # Herunterladen
 
-Die aktuelle Version ist **1.38.1**; der Kasten unten liest die auf GitHub veröffentlichten Versionen. Eine Version
+Die aktuelle Version ist **1.39.0**; der Kasten unten liest die auf GitHub veröffentlichten Versionen. Eine Version
 kann zuerst ohne die Dateien eines Systems erscheinen, meist macOS: **Die neuesten Versionen** enthält die letzte mit ihnen.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"

@@ -15,7 +15,7 @@ It comes in two ways, the same app and the same version:
 - **The web IDE**, the image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   deployed next to the gateways and used from the browser ([In a container](#in-a-container)).
 
-The current version is **1.38.1** ([Download](Download.md), [what is new](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). It works with the Data Gateway
+The current version is **1.39.0** ([Download](Download.md), [what is new](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). It works with the Data Gateway
 (image `flaviorita/data-gateway`); the [wizard of a new source](SourceWizard.md) and the diagram of a stage need
 data-gateway ≥ 9.38.0.
 
@@ -37,6 +37,7 @@ data-gateway ≥ 9.38.0.
 | [Diagrams](Diagrams.md) | the diagrams of the domain: saved, edited, undone, filtered, the fields and relations of each box, the descriptions, exported |
 | [Application](Application.md) | the projects of the application: their queries, scripts, listeners, tasks and functions, their forms, tests and names, the help of the editors |
 | [Workbench](Projects.md) | projects, folders, saved queries, scripts, diagrams and panels; where they are kept, export and import |
+| [Performance tests](PerformanceTests.md) | queries and scripts run many times and many at once, with limits; the report of each run and the comparison of two |
 | [Administration](Administration.md) | the schemas edited from the IDE: their tabs, YAML and forms, stages and their commands, mappings, views and roles, variables, code, history, new schemas |
 | [Deploying](Deploying.md) | the web IDE in a container, its targets, where it runs and how it reaches a gateway |
 | [In your own application](Embedding.md) | the components of `@lambdaorm/ui` in a React application |

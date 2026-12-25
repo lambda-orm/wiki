@@ -133,6 +133,7 @@ Schaltfläche ◫ der Leiste blendet ihn aus und ein. Die Breite wird gemerkt.
 
 - **×** schließt einen Tab; bis zu 20 Tabs. Ein Rechtsklick auf einen Tab: **Schließen**, **Andere schließen**, **Alle
   schließen**.
+- Was geöffnet wird, öffnet sich im **zuletzt gewählten Tab** (**Query**, **Config**, **Diagramm**…), wenn es ihn hat.
 - Ein **•** nach dem Titel markiert ungespeicherte Änderungen; **Alles speichern**, in der Leiste, speichert sie.
 - Mit mehreren Verbindungen sagt der Titel, welche: `Orders · production`.
 

@@ -130,6 +130,7 @@ mostra. A largura é lembrada.
 | uma conexão, uma página da administração, as preferências | a conexão, sua administração, o menu | `Conexão: northwind`, `Sessões · northwind`, `Preferências`… |
 
 - **×** fecha uma aba; até 20 abas. Um clique direito em uma aba: **Fechar**, **Fechar os outros**, **Fechar todos**.
+- O que se abre abre na **última aba escolhida** (**Query**, **Config**, **Diagrama**…), quando a tem.
 - Um **•** depois do título marca alterações não salvas; **Salvar tudo**, na barra, as salva.
 - Com várias conexões, o título diz qual: `Orders · production`.
 

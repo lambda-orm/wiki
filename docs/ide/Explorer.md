@@ -128,6 +128,7 @@ width is remembered.
 | a connection, a page of the administration, preferences | the connection, its administration, the menu | `Connection: northwind`, `Sessions · northwind`, `Preferences`… |
 
 - **×** closes a tab; up to 20 tabs. A right click on a tab: **Close**, **Close others**, **Close all**.
+- What is opened opens in the **last tab chosen** (**Query**, **Config**, **Diagram**…), when it has it.
 - A **•** after the title marks changes not saved; **Save all**, in the bar, saves them.
 - With several connections, the title says which one: `Orders · production`.
 

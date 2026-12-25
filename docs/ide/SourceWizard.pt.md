@@ -47,6 +47,8 @@ Cada um diz a sua categoria, o que é, os seus bancos de dados, a sua versão, a
 repositório. Um produto pode aparecer mais de uma vez: `Keycloak` é lido do seu banco de dados, `Keycloak API` pela sua
 API REST, e um com `MCP` no nome pelas ferramentas do seu servidor MCP. As suas entidades são diferentes.
 
+**Mock** marca os que têm [dados de exemplo](#known-mock): hoje, todos.
+
 ### 2. Versão e banco {#known-version}
 
 ![A versão e o banco de dados](images/ide-source-wizard-version.png)
@@ -54,9 +56,21 @@ API REST, e um com `MCP` no nome pelas ferramentas do seu servidor MCP. As suas 
 | Campo | O que é |
 | --- | --- |
 | **Versão** | a que você tem instalada: as tabelas de um produto podem mudar de uma versão para outra. A mais nova, no início |
+| **Conectar a** | **Seu banco de dados** (ou a sua API), ou [**Mock**](#known-mock), os seus dados de exemplo |
 | **Banco de dados** | o motor em que está instalado, com quantas entidades tem ali |
 | **Nome do source** | o nome que terá no esquema |
 | **Prefixo das suas entidades** | opcional: com o que começa o nome de cada entidade deste source (`Keycloak` → `KeycloakUsers`), para que nenhuma se chame como uma de outro source. **Usar Keycloak, o sugerido** o preenche. As tabelas mantêm os seus nomes |
+
+#### Mock: os seus dados de exemplo {#known-mock}
+
+Com **Mock (dados de exemplo)** o source não precisa nem do produto nem de uma conexão: é um SQLite com dados fictícios,
+com as mesmas entidades e as consultas do projeto. Não há o passo **Conexão**: **Aplicar** cria o arquivo na pasta de
+dados do esquema (`data/mock/keycloak-26.8.4.sqlite`), e o source já pode ser consultado.
+
+![Os dados de exemplo no lugar do banco de dados](images/ide-source-wizard-mock.png)
+
+É um arquivo como o de qualquer outro SQLite: o que se escreve nele fica, e outro source do mesmo produto e versão,
+nesse esquema, usa o mesmo. Precisa de data-gateway ≥ 9.39.0 e IDE ≥ 1.39.0.
 
 ### 3. Entidades e propriedades {#known-entities}
 

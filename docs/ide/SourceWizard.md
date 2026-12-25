@@ -46,6 +46,8 @@ Each one says its category, what it is, its databases, its version, its license,
 product can be there more than once: `Keycloak` is read from its database, `Keycloak API` by its REST API, and one with
 `MCP` in its name by the tools of its MCP server. Their entities are different.
 
+**Mock** marks the ones with [sample data](#known-mock): today, all of them.
+
 ### 2. Version and database {#known-version}
 
 ![The version and the database](images/ide-source-wizard-version.png)
@@ -53,9 +55,21 @@ product can be there more than once: `Keycloak` is read from its database, `Keyc
 | Field | What it is |
 | --- | --- |
 | **Version** | the one you have installed: the tables of a product may change from one version to another. The newest one, at first |
+| **Connect to** | **Its database** (or its API), or [**Mock**](#known-mock), its sample data |
 | **Database** | the engine it is installed on, with how many entities it has there |
 | **Name of the source** | the name it will have in the schema |
 | **Prefix of its entities** | optional: what the name of every entity of this source starts with (`Keycloak` → `KeycloakUsers`), so that none is called as one of another source. **Use Keycloak, the suggested one** fills it. The tables keep their names |
+
+#### Mock: its sample data {#known-mock}
+
+With **Mock (sample data)** the source needs neither the product nor a connection: it is a SQLite with made-up data, with
+the same entities and the queries of the project. There is no **Connection** step: **Apply** makes the file in the data
+folder of the schema (`data/mock/keycloak-26.8.4.sqlite`), and the source can be queried at once.
+
+![The sample data in the place of the database](images/ide-source-wizard-mock.png)
+
+It is a file as any other SQLite: what is written on it stays, and another source of the same product and version, in
+that schema, uses the same one. It needs data-gateway ≥ 9.39.0 and IDE ≥ 1.39.0.
 
 ### 3. Entities and properties {#known-entities}
 

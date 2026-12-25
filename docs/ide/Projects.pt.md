@@ -15,6 +15,7 @@ O **+** da [barra](index.md#the-bar), em **workbench**, ou o **+** do **workbenc
 | **Nova consulta**, **Novo script** | um nome, uma descrição e a pasta; **Criar** o abre ([Consultas](Queries.md#new)) |
 | **Novo diagrama** | um nome, uma descrição, a pasta e as entidades ([Diagramas](Diagrams.md#a-new-diagram)) |
 | **Novo painel** | nada: abre na hora um painel chamado **Novo painel**, para renomeá-lo |
+| **Novo teste de desempenho** | um nome, uma descrição e a pasta ([Testes de desempenho](PerformanceTests.md)) |
 
 Tudo o que é salvo tem **Informação** como primeira aba: o seu nome, a sua descrição, o seu esquema e as suas datas.
 
@@ -71,6 +72,8 @@ No navegador:
 - some se os dados do site forem apagados; em um navegador que não permite guardar (algumas janelas privadas), o
   explorador o avisa, e dura até a página ser fechada;
 - com `workbench.write` concedida depois, o explorador oferece uma vez **Copiá-los para o workspace**.
+
+Os [testes de desempenho](PerformanceTests.md) ficam sempre no navegador, seja qual for a credencial.
 
 ## Exportar e importar {#export-and-import}
 

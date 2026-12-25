@@ -217,6 +217,8 @@ schema).
 - While it saves, the result counts the rows (`saving… 35000 rows`) and **stop** ends it: the files keep the rows
   written.
 - At the end: `Saved 100000 rows to` the file, or `Saved 100000 rows in 4 files to` the folder.
+- Data or options that are not valid are said before a file is asked for. When the browser can't open its dialog, the
+  file is downloaded; when no file is chosen, the result says that nothing was saved, with a button to download it.
 - A query that fails halfway leaves its file with the rows written until then, and the result says it is incomplete
   (`Incomplete: 35000 rows saved before the error to` the file). One that fails before its first row leaves no file.
 

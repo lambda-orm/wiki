@@ -136,15 +136,19 @@ haría, y no escribe nada: el esquema se escribe después, como cualquier otro c
 
 | Método | Ruta | | Permiso |
 | --- | --- | --- | --- |
-| `GET` | `/admin/known-schemas` | los [productos conocidos](../schema/KnownSchemas.md), cada versión de uno por separado (`name`, `version`, `category`, `description`, `license`…) | una sesión de `management` |
-| `GET` | `/admin/known-schemas/{name}?version=` | uno: sus bases de datos, cada una con sus entidades; sin `version`, la más nueva | una sesión de `management` |
+| `GET` | `/admin/known-schemas` | los [productos conocidos](../schema/KnownSchemas.md), cada versión de uno por separado (`name`, `version`, `category`, `description`, `license`…; `dialects`, con `Mock` cuando tiene datos de ejemplo) | una sesión de `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | uno: sus bases de datos, cada una con sus entidades, y `mock`, cuando tiene datos de ejemplo; sin `version`, la más nueva | una sesión de `management` |
 | `POST` | `/admin/schema-wizard/structure` | las tablas de un source, con sus columnas: de su conexión, o de `known: { name, version?, dialect? }`, o de `openapi: { url }` o `{ text }` | `infrastructure.write` (un esquema nuevo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/preview` | el `lambdaORM.yaml` con las tablas y columnas elegidas, su diff y sus advertencias | `config.write`, e `infrastructure.write` con una conexión nueva (un esquema nuevo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/project` | las consultas de un producto conocido, cada una planificada sobre lo elegido, con por qué una no puede estar | como `preview` |
+| `POST` | `/admin/workspaces/{schema}/known-mock` | crea los datos de ejemplo de `known: { name, version? }`: una SQLite en `data/mock` del workspace. Responde su `connection`, y `created: false` cuando ya estaba | `infrastructure.write` |
 
 `structure` y `preview` toman el `schema` al que van y el `source` (`{ name, dialect?, connection? }`, con las
 `variables` que usa), o `known` u `openapi`; `preview` también `stage`, `entities`, `columns`, `names`, `tablePrefix`
 (se quita del nombre de las entidades) y `entityPrefix` (se antepone a ellos).
+
+Con `known.dialect: "Mock"` son los datos de ejemplo del producto: `preview` escribe el source con la SQLite que crea
+`known-mock`. Es la única de estas rutas que escribe algo, y se llama antes de escribir el esquema.
 
 ## Los comandos {#the-commands}
 

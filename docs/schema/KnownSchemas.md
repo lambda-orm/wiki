@@ -26,6 +26,11 @@ product but a generic model of a business (access control, a clinic, a fleet), t
 The whole list, with what each one has, is in the wizard of the IDE (below), by category and with a search, and in the
 answer of `GET /admin/known-schemas` of the administration.
 
+## Try it with sample data {#mock}
+
+Every one has made-up **sample data** (a *mock*), to try its entities and its queries without the product: the
+[wizard of a new source](../ide/SourceWizard.md#known-mock) makes a SQLite with it, in the place of the database.
+
 ## Adding one to a schema {#adding}
 
 **From the IDE:** the **+** → **source** → **Known**. The wizard asks for the version, the entities and properties, the

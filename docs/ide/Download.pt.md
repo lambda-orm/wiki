@@ -2,7 +2,7 @@
 
 <span id="baixar"></span>
 
-A versão atual é a **1.38.1**; o quadro abaixo lê as versões publicadas no GitHub. Uma versão pode sair primeiro sem os
+A versão atual é a **1.39.0**; o quadro abaixo lê as versões publicadas no GitHub. Uma versão pode sair primeiro sem os
 arquivos de algum sistema, em geral macOS: **As últimas versões** inclui a última com eles.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"

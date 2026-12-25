@@ -29,7 +29,7 @@ braucht einen öffentlichen Client mit PKCE, dessen Redirect-URIs die IDE annehm
 `DATA_GATEWAY_IDE_TARGETS` ([Bereitstellung](Deploying.md)).
 
 **Anzeigen** zeigt den eingegebenen Schlüssel. **Testen** öffnet eine Sitzung und schließt sie sofort wieder: `Verbunden
-als admin · data-gateway 9.38.7`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
+als admin · data-gateway 9.39.0`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
 Seite.
 
 ![Neue Verbindung](images/ide-new-connection.png)

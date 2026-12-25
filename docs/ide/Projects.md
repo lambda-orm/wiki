@@ -15,6 +15,7 @@ The **+** of the [bar](index.md#the-bar), under **workbench**, or the **+** of *
 | **New query**, **New script** | a name, a description and the folder; **Create** opens it ([Queries](Queries.md#new)) |
 | **New diagram** | a name, a description, the folder and the entities ([Diagrams](Diagrams.md#a-new-diagram)) |
 | **New panel** | nothing: a panel named **New panel** opens at once, to rename it |
+| **New performance test** | a name, a description and the folder ([Performance tests](PerformanceTests.md)) |
 
 Everything saved has **Information** as its first tab: its name, its description, its schema and its dates.
 
@@ -70,6 +71,8 @@ In the browser:
 - it goes if the data of the site is cleared; in a browser that doesn't allow storing (some private windows), the
   explorer says so, and it lasts until the page is closed;
 - with `workbench.write` given later, the explorer offers once to **Copy them to the workspace**.
+
+The [performance tests](PerformanceTests.md) are always kept in the browser, whatever the credential has.
 
 ## Export and import
 

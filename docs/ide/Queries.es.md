@@ -228,6 +228,8 @@ esquema).
 - Mientras graba, el resultado cuenta las filas (`grabando… 35000 filas`) y **parar** lo termina: los archivos
   conservan las filas escritas.
 - Al final: `Se grabaron 100000 filas en` el archivo, o `Se grabaron 100000 filas en 4 archivos en` la carpeta.
+- Los datos u opciones que no son válidos se avisan antes de pedir un archivo. Si el navegador no puede abrir su diálogo,
+  el archivo se descarga; si no se elige ninguno, el resultado dice que no se grabó nada, con un botón para descargarlo.
 - Una consulta que falla a mitad de camino deja su archivo con las filas escritas hasta ahí, y el resultado dice que
   está incompleto (`Incompleto: se grabaron 35000 filas antes del error en` el archivo). Una que falla antes de su
   primera fila no deja archivo.

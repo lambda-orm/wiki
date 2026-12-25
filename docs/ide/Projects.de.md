@@ -17,6 +17,7 @@ Explorer:
 | **Neue Abfrage**, **Neues Skript** | einen Namen, eine Beschreibung und den Ordner; **Erstellen** öffnet es ([Abfragen](Queries.md#new)) |
 | **Neues Diagramm** | einen Namen, eine Beschreibung, den Ordner und die Entitäten ([Diagramme](Diagrams.md#a-new-diagram)) |
 | **Neues Panel** | nichts: ein Panel namens **Neues Panel** öffnet sich sofort, um es umzubenennen |
+| **Neuer Leistungstest** | einen Namen, eine Beschreibung und den Ordner ([Leistungstests](PerformanceTests.md)) |
 
 Alles Gespeicherte hat **Informationen** als ersten Tab: seinen Namen, seine Beschreibung, sein Schema und seine
 Datumsangaben.
@@ -77,6 +78,8 @@ Im Browser:
 - es verschwindet, wenn die Daten der Website gelöscht werden; in einem Browser, der kein Speichern erlaubt (manche
   privaten Fenster), sagt der Explorer es, und es bleibt, bis die Seite geschlossen wird;
 - wird `workbench.write` später erteilt, bietet der Explorer einmal an: **In den Workspace kopieren**.
+
+Die [Leistungstests](PerformanceTests.md) liegen immer im Browser, was auch immer die Zugangsdaten haben.
 
 ## Export und Import {#export-and-import}
 

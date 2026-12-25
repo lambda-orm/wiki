@@ -264,7 +264,7 @@ memoria de un lote. Ver [Rendimiento](../Performance.md).
 
 ## Todavía no disponible {#not-yet}
 
-Lo que el Data Gateway (9.38.7) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
+Lo que el Data Gateway (9.39.0) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
 arrancar, nunca se ignora en silencio.
 
 | Área | Todavía no disponible |

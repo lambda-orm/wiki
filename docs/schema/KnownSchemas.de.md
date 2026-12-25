@@ -28,6 +28,11 @@ davon auszugehen.
 Die ganze Liste, mit dem, was jedes hat, steht im Assistenten der IDE (unten), nach Kategorie und mit einer Suche, und in
 der Antwort von `GET /admin/known-schemas` der Administration.
 
+## Mit Beispieldaten ausprobieren {#mock}
+
+Alle haben erfundene **Beispieldaten** (einen *Mock*), um ihre Entitäten und Abfragen ohne das Produkt auszuprobieren: Der
+[Assistent einer neuen Source](../ide/SourceWizard.md#known-mock) legt damit eine SQLite an, anstelle der Datenbank.
+
 ## Eines zu einem Schema hinzufügen {#adding}
 
 **Aus der IDE:** das **+** → **source** → **Bekannt**. Der Assistent fragt Schritt für Schritt nach der Version, den

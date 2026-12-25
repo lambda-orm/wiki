@@ -27,6 +27,11 @@ producto sino un modelo genérico de un negocio (control de acceso, una clínica
 La lista completa, con lo que tiene cada uno, está en el asistente del IDE (abajo), por categoría y con un buscador, y
 en la respuesta de `GET /admin/known-schemas` de la administración.
 
+## Probarlo con datos de ejemplo {#mock}
+
+Todos tienen **datos de ejemplo** ficticios (un *mock*), para probar sus entidades y sus consultas sin el producto: el
+[asistente de un source nuevo](../ide/SourceWizard.md#known-mock) crea una SQLite con ellos, en lugar de la base de datos.
+
 ## Agregar uno a un esquema {#adding}
 
 **Desde el IDE:** el **+** → **source** → **Conocido**. El asistente pide la versión, las entidades y propiedades, las

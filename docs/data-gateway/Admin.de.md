@@ -141,16 +141,20 @@ tun würde, und schreibt nichts: Das Schema wird danach geschrieben, wie jede an
 
 | Methode | Route | | Berechtigung |
 | --- | --- | --- | --- |
-| `GET` | `/admin/known-schemas` | die [bekannten Produkte](../schema/KnownSchemas.md), jede Version eines Produkts für sich (`name`, `version`, `category`, `description`, `license`…) | eine Sitzung von `management` |
-| `GET` | `/admin/known-schemas/{name}?version=` | eines: seine Datenbanken, jede mit ihren Entitäten; ohne `version` die neueste | eine Sitzung von `management` |
+| `GET` | `/admin/known-schemas` | die [bekannten Produkte](../schema/KnownSchemas.md), jede Version eines Produkts für sich (`name`, `version`, `category`, `description`, `license`…; `dialects`, mit `Mock`, wenn es Beispieldaten hat) | eine Sitzung von `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | eines: seine Datenbanken, jede mit ihren Entitäten, und `mock`, wenn es Beispieldaten hat; ohne `version` die neueste | eine Sitzung von `management` |
 | `POST` | `/admin/schema-wizard/structure` | die Tabellen einer Source, mit ihren Spalten: aus ihrer Verbindung, oder aus `known: { name, version?, dialect? }`, oder aus `openapi: { url }` oder `{ text }` | `infrastructure.write` (ein neues Schema, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/preview` | die `lambdaORM.yaml` mit den gewählten Tabellen und Spalten, ihr Diff und ihre Warnungen | `config.write`, und `infrastructure.write` mit einer neuen Verbindung (ein neues Schema, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/project` | die Abfragen eines bekannten Produkts, jede auf dem Gewählten geplant, mit dem Grund, warum eine es nicht sein kann | wie `preview` |
+| `POST` | `/admin/workspaces/{schema}/known-mock` | legt die Beispieldaten von `known: { name, version? }` an: eine SQLite in `data/mock` des Workspace. Antwortet mit ihrer `connection` und mit `created: false`, wenn sie schon da war | `infrastructure.write` |
 
 `structure` und `preview` nehmen das `schema`, in das sie gehen, und die `source` (`{ name, dialect?, connection?
 }`, mit den `variables`, die sie verwendet), oder `known` oder `openapi`; `preview` außerdem `stage`, `entities`,
 `columns`, `names`, `tablePrefix` (aus den Namen der Entitäten weggelassen) und `entityPrefix` (ihnen
 vorangestellt).
+
+Mit `known.dialect: "Mock"` sind es die Beispieldaten des Produkts: `preview` schreibt die Source mit der SQLite, die
+`known-mock` anlegt. Sie ist die einzige dieser Routen, die etwas schreibt, und wird vor dem Schreiben des Schemas aufgerufen.
 
 ## Die Befehle {#the-commands}
 

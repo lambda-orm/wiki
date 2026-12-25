@@ -6,6 +6,19 @@ Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version i
 
 ## Versions
 
+### 9.39.0 (2026-12-25)
+
+- **The known products can be tried with their sample data (mock)**, without the product nor a connection: `known.dialect: "Mock"`
+  in the routes of the wizard, and `POST /admin/workspaces/{schema}/known-mock`, which makes its SQLite in `data/mock` of the
+  workspace. `/admin/known-schemas` says which have it (`Mock` in `dialects`), and with how many entities (`mock`). The IDE offers
+  it from 1.39.0.
+
+### 9.38.8 (2026-12-25)
+
+- λORM 0.3.2.
+- **`page`, `first` and `last` inside an include are a `400` that says so**: they would be of the rows of all the parents, not of each
+  one.
+
 ### 9.38.7 (2026-12-25)
 
 - λORM 0.3.1.

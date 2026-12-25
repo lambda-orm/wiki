@@ -227,6 +227,9 @@ Schemas).
 - Während des Speicherns zählt das Ergebnis die Zeilen (`speichere… 35000 Zeilen`), und **stoppen** beendet es: Die
   Dateien behalten die geschriebenen Zeilen.
 - Am Ende: `100000 Zeilen gespeichert in` der Datei, oder `100000 Zeilen in 4 Dateien gespeichert in` dem Ordner.
+- Ungültige Daten oder Optionen werden gemeldet, bevor nach einer Datei gefragt wird. Kann der Browser seinen Dialog nicht
+  öffnen, wird die Datei heruntergeladen; wird keine gewählt, sagt das Ergebnis, dass nichts gespeichert wurde, mit einem
+  Knopf zum Herunterladen.
 - Eine Abfrage, die mittendrin fehlschlägt, lässt ihre Datei mit den bis dahin geschriebenen Zeilen, und das Ergebnis
   sagt, dass sie unvollständig ist (`Unvollständig: 35000 Zeilen vor dem Fehler gespeichert in` der Datei). Eine, die
   vor ihrer ersten Zeile fehlschlägt, hinterlässt keine Datei.

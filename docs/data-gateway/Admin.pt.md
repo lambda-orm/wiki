@@ -135,15 +135,19 @@ não grava nada: o esquema é gravado depois, como qualquer outra alteração.
 
 | Método | Rota | | Permissão |
 | --- | --- | --- | --- |
-| `GET` | `/admin/known-schemas` | os [produtos conhecidos](../schema/KnownSchemas.md), cada versão de um à parte (`name`, `version`, `category`, `description`, `license`…) | uma sessão de `management` |
-| `GET` | `/admin/known-schemas/{name}?version=` | um: seus bancos de dados, cada um com suas entidades; sem `version`, a mais nova | uma sessão de `management` |
+| `GET` | `/admin/known-schemas` | os [produtos conhecidos](../schema/KnownSchemas.md), cada versão de um à parte (`name`, `version`, `category`, `description`, `license`…; `dialects`, com `Mock` quando tem dados de exemplo) | uma sessão de `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | um: seus bancos de dados, cada um com suas entidades, e `mock`, quando tem dados de exemplo; sem `version`, a mais nova | uma sessão de `management` |
 | `POST` | `/admin/schema-wizard/structure` | as tabelas de um source, com suas colunas: da sua conexão, ou de `known: { name, version?, dialect? }`, ou de `openapi: { url }` ou `{ text }` | `infrastructure.write` (um esquema novo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/preview` | o `lambdaORM.yaml` com as tabelas e colunas escolhidas, seu diff e seus avisos | `config.write`, e `infrastructure.write` com uma conexão nova (um esquema novo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/project` | as consultas de um produto conhecido, cada uma planejada sobre o que foi escolhido, com o motivo quando uma não pode ser | como `preview` |
+| `POST` | `/admin/workspaces/{schema}/known-mock` | cria os dados de exemplo de `known: { name, version? }`: um SQLite em `data/mock` do workspace. Responde a sua `connection`, e `created: false` quando já estava lá | `infrastructure.write` |
 
 `structure` e `preview` recebem o `schema` para onde vão e o `source` (`{ name, dialect?, connection? }`, com as
 `variables` que ele usa), ou `known` ou `openapi`; `preview` também `stage`, `entities`, `columns`, `names`, `tablePrefix`
 (retirado dos nomes das entidades) e `entityPrefix` (colocado antes deles).
+
+Com `known.dialect: "Mock"` são os dados de exemplo do produto: `preview` escreve o source com o SQLite que `known-mock`
+cria. É a única destas rotas que grava algo, e é chamada antes de o esquema ser gravado.
 
 ## Os comandos {#the-commands}
 

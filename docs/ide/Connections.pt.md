@@ -28,7 +28,7 @@ PKCE cujas redirect URIs aceitem a IDE (`…/oidc-callback.html` da IDE, e `http
 servidor da IDE o alcança, então sua origem vai em `DATA_GATEWAY_IDE_TARGETS` ([Implantação](Deploying.md)).
 
 **Mostrar** mostra a chave digitada. **Testar** abre uma sessão e a fecha em seguida: `Conectado como admin ·
-data-gateway 9.38.7`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
+data-gateway 9.39.0`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
 
 ![Nova conexão](images/ide-new-connection.png)
 

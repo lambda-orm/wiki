@@ -131,6 +131,7 @@ oculta y lo muestra. El ancho se recuerda.
 
 - **×** cierra una pestaña; hasta 20 pestañas. Un clic derecho en una pestaña: **Cerrar**, **Cerrar los demás**, **Cerrar
   todos**.
+- Lo que se abre se abre en la **última pestaña elegida** (**Query**, **Config**, **Diagrama**…), si la tiene.
 - Un **•** después del título marca cambios sin guardar; **Guardar todo**, en la barra, los guarda.
 - Con varias conexiones, el título dice cuál: `Orders · production`.
 

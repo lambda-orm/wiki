@@ -221,6 +221,8 @@ esquema).
 - Enquanto grava, o resultado conta as linhas (`gravando… 35000 linhas`) e **parar** o termina: os arquivos mantêm as
   linhas escritas.
 - No fim: `100000 linhas gravadas em` o arquivo, ou `100000 linhas gravadas em 4 arquivos em` a pasta.
+- Dados ou opções que não são válidos são avisados antes de pedir um arquivo. Se o navegador não consegue abrir o seu
+  diálogo, o arquivo é baixado; se nenhum é escolhido, o resultado diz que nada foi gravado, com um botão para baixá-lo.
 - Uma consulta que falha no meio deixa o seu arquivo com as linhas escritas até então, e o resultado diz que está
   incompleto (`Incompleto: 35000 linhas gravadas antes do erro em` o arquivo). Uma que falha antes da primeira linha
   não deixa arquivo.

@@ -18,10 +18,10 @@ transports:
 # docker-compose.yml
 services:
   data-gateway:
-    image: flaviorita/data-gateway:9.38.7
+    image: flaviorita/data-gateway:9.39.0
     # 9090 no se publica: solo el IDE llega a él, en la red del compose
   ide:
-    image: flaviorita/data-gateway-ide:1.38.1
+    image: flaviorita/data-gateway-ide:1.39.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080"
     ports:
@@ -49,6 +49,7 @@ cualquier host de su red. Lista el `management` de cada gateway, y su REST, WebS
 | --- | --- | --- |
 | `DATA_GATEWAY_IDE_TARGETS` | ninguno | los orígenes a los que puede llegar: `http://data-gateway:9090,http://data-gateway:8080` |
 | `DATA_GATEWAY_IDE_CONNECT_SRC` | ninguna | otros orígenes a los que la página llega sola: los almacenamientos de los [archivos](../data-gateway/Configuration.md#files), que reciben y dan los bytes directo |
+| `DATA_GATEWAY_IDE_PERF_MAX_CONCURRENCY` | `500` | cuántas llamadas a la vez, como mucho, hace un [test de performance](PerformanceTests.md) |
 | `PORT` | `8080` | el puerto del IDE en su contenedor |
 | `HOST` | `0.0.0.0` | la dirección en la que escucha |
 

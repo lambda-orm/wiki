@@ -50,6 +50,8 @@ Jedes nennt seine Kategorie, was es ist, seine Datenbanken, seine Version, seine
 Repository. Ein Produkt kann mehrmals vorkommen: `Keycloak` wird aus seiner Datenbank gelesen, `Keycloak API` über seine
 REST-API und eines mit `MCP` im Namen über die Tools seines MCP-Servers. Ihre Entitäten sind unterschiedlich.
 
+**Mock** markiert die mit [Beispieldaten](#known-mock): heute alle.
+
 ### 2. Version und Datenbank {#known-version}
 
 ![Die Version und die Datenbank](images/ide-source-wizard-version.png)
@@ -57,9 +59,22 @@ REST-API und eines mit `MCP` im Namen über die Tools seines MCP-Servers. Ihre E
 | Feld | Was es ist |
 | --- | --- |
 | **Version** | die, die du installiert hast: Die Tabellen eines Produkts können sich von einer Version zur anderen ändern. Anfangs die neueste |
+| **Verbinden mit** | **Ihre Datenbank** (oder seine API), oder [**Mock**](#known-mock), seine Beispieldaten |
 | **Datenbank** | die Engine, auf der es installiert ist, mit der Anzahl der Entitäten, die es dort hat |
 | **Name des Source** | der Name, den sie im Schema haben wird |
 | **Präfix seiner Entitäten** | optional: womit der Name jeder Entität dieser Source beginnt (`Keycloak` → `KeycloakUsers`), damit keine heißt wie eine einer anderen Source. **Keycloak verwenden (Vorschlag)** füllt es aus. Die Tabellen behalten ihre Namen |
+
+#### Mock: seine Beispieldaten {#known-mock}
+
+Mit **Mock (Beispieldaten)** braucht die Source weder das Produkt noch eine Verbindung: Sie ist eine SQLite mit
+erfundenen Daten, mit denselben Entitäten und den Abfragen des Projekts. Den Schritt **Verbindung** gibt es nicht:
+**Anwenden** legt die Datei im Datenordner des Schemas an (`data/mock/keycloak-26.8.4.sqlite`), und die Source kann
+sofort abgefragt werden.
+
+![Die Beispieldaten anstelle der Datenbank](images/ide-source-wizard-mock.png)
+
+Es ist eine Datei wie die jeder anderen SQLite: Was darin geschrieben wird, bleibt, und eine andere Source desselben
+Produkts und derselben Version verwendet in diesem Schema dieselbe. Es braucht data-gateway ≥ 9.39.0 und IDE ≥ 1.39.0.
 
 ### 3. Entitäten und Eigenschaften {#known-entities}
 

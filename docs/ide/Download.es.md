@@ -1,6 +1,6 @@
 # Descargar {#download}
 
-<span id="descargar"></span>La versión actual es la **1.38.1**; el cuadro de abajo lee las versiones publicadas en GitHub. Una versión puede salir
+<span id="descargar"></span>La versión actual es la **1.39.0**; el cuadro de abajo lee las versiones publicadas en GitHub. Una versión puede salir
 primero sin los archivos de algún sistema, por lo general macOS: **Las últimas versiones** incluye la última que los trae.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
