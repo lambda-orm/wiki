@@ -47,18 +47,20 @@ dialectos (el `dialect:` de una fuente):
 
 | Grupo | Dialectos |
 | --- | --- |
-| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2\*, DB2zOS\*, DB2iSeries\*, Informix\*, Firebird\*, MaxDB\*, Virtuoso\*, CrateDB |
 | SQL relacional (nube) | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analíticas / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Embebidas | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Columnares distribuidas (CQL) | Cassandra, ScyllaDB |
-| Series temporales con SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Series temporales por Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Documentos con el protocolo de MongoDB | MongoDB, FerretDB, CosmosDB (su API de MongoDB) |
+| Analíticas / data warehouse | Greenplum, Exasol\*, Vertica\*, Teradata\*, SapHana\*, Netezza\*, Databricks\*, Ocient\*, Kylin\* |
+| Embebidas | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB\*, Derby\*, Access\*, Dbf\* |
+| Columnares distribuidas (CQL) | Cassandra\*, ScyllaDB\* |
+| Series temporales con SQL | TimescaleDB, GreptimeDB, DolphinDB\* |
+| Series temporales por Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream\* |
+| Documentos con el protocolo de MongoDB | MongoDB, FerretDB, CosmosDB\* (su API de MongoDB) |
 | Documentos por Http | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Clave-valor | Redis, Valkey, Etcd |
 | Búsqueda de texto | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc |
+
+\* En desarrollo: ver [el estado de cada dialecto](../../schema/Engines.md#dialects).
 
 Lo que puede hacer cada fuente (`Source.capabilities()`: transacciones, bloqueos de filas, joins, secuencias) decide
 lo que el proveedor puede hacer con sus entidades: un bloqueo pesimista sobre una entidad cuya fuente no tiene

@@ -48,18 +48,20 @@ Der Provider läuft auf jeder Quelle von λORM: das Gateway, nicht der Provider,
 
 | Gruppe | Dialekte |
 | --- | --- |
-| Relationales SQL (Server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| Relationales SQL (Server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2\*, DB2zOS\*, DB2iSeries\*, Informix\*, Firebird\*, MaxDB\*, Virtuoso\*, CrateDB |
 | Relationales SQL (Cloud) | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analytisch / Data Warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Eingebettet | SQLite (Alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Verteilt spaltenorientiert (CQL) | Cassandra, ScyllaDB |
-| Zeitreihen mit SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Zeitreihen über Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Dokumente mit dem MongoDB-Protokoll | MongoDB, FerretDB, CosmosDB (seine MongoDB-API) |
+| Analytisch / Data Warehouse | Greenplum, Exasol\*, Vertica\*, Teradata\*, SapHana\*, Netezza\*, Databricks\*, Ocient\*, Kylin\* |
+| Eingebettet | SQLite (Alias SqlLite), SQLjs, LibSQL, H2, HSQLDB\*, Derby\*, Access\*, Dbf\* |
+| Verteilt spaltenorientiert (CQL) | Cassandra\*, ScyllaDB\* |
+| Zeitreihen mit SQL | TimescaleDB, GreptimeDB, DolphinDB\* |
+| Zeitreihen über Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream\* |
+| Dokumente mit dem MongoDB-Protokoll | MongoDB, FerretDB, CosmosDB\* (seine MongoDB-API) |
 | Dokumente über Http | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Schlüssel-Wert | Redis, Valkey, Etcd |
 | Textsuche | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc |
+
+\* In Entwicklung: siehe [den Stand jedes Dialekts](../../schema/Engines.md#dialects).
 
 Was jede Quelle kann (`Source.capabilities()`: Transaktionen, Zeilensperren, Joins, Sequenzen), entscheidet, was der
 Provider mit ihren Entitäten tun kann: eine pessimistische Sperre auf einer Entität, deren Quelle keine Zeilensperren

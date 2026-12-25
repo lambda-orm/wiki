@@ -13,22 +13,33 @@ A REST API can also be a source, with the dialect `Http`: see [A REST API as a s
 
 ## Dialects {#dialects}
 
-The value of `dialect` of a [source](SchemaDefinition.md), by kind:
+The value of `dialect` of a [source](SchemaDefinition.md).
 
-| Kind | Dialects |
-| --- | --- |
-| Relational SQL (server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
-| Relational SQL in the cloud | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analytical / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Embedded | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Distributed columnar (CQL) | Cassandra, ScyllaDB |
-| Time series, with SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Time series, over HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Documents, with the MongoDB protocol | MongoDB, FerretDB, CosmosDB (its MongoDB API) |
-| Documents, over HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
-| Key-value | Redis, Valkey, Etcd |
-| Text search | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc, Mcp (the tools of an MCP server) |
+The state of each one, in the published gateway (`flaviorita/data-gateway`):
+
+- **Implemented**: its driver is in the gateway, and its queries were run against the engine. The cloud versions
+  (Aurora, Cloud SQL, Oracle ADW) and TimechoDB use the driver and the SQL of the engine they come from (MySQL,
+  PostgreSQL, Oracle, IoTDB), which is the one that was run.
+- **In development**: the dialect is defined, but the gateway doesn't have its driver yet, or it wasn't run against the
+  engine. Don't count on it for production.
+
+| Kind | Implemented | In development |
+| --- | --- | --- |
+| Relational SQL (server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, CrateDB | DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso |
+| Relational SQL in the cloud | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW | — |
+| Analytical / data warehouse | Greenplum | Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
+| Embedded | SQLite (alias SqlLite), SQLjs, LibSQL, H2 | HSQLDB, Derby, Access, Dbf |
+| Distributed columnar (CQL) | — | Cassandra, ScyllaDB |
+| Time series, with SQL | TimescaleDB, GreptimeDB | DolphinDB |
+| Time series, over HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB | Timestream |
+| Documents, with the MongoDB protocol | MongoDB, FerretDB | CosmosDB (its MongoDB API) |
+| Documents, over HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB | — |
+| Key-value | Redis, Valkey, Etcd | — |
+| Text search | Elasticsearch, OpenSearch, Solr | — |
+| APIs | Http (REST), Grpc, Mcp (the tools of an MCP server) | — |
+
+Implemented doesn't mean that all of them do the same: the engines without joins (key-value, documents over HTTP, text
+search) don't filter by a field of a relation, nor write many rows with a filter, for example.
 
 ## Summary
 

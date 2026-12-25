@@ -47,18 +47,20 @@ The provider runs on any source of λORM: the gateway, not the provider, talks t
 
 | Group | Dialects |
 | --- | --- |
-| Relational SQL (server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| Relational SQL (server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2\*, DB2zOS\*, DB2iSeries\*, Informix\*, Firebird\*, MaxDB\*, Virtuoso\*, CrateDB |
 | Relational SQL (cloud) | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analytical / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Embedded | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Distributed columnar (CQL) | Cassandra, ScyllaDB |
-| Time series with SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Time series over Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Documents with the MongoDB protocol | MongoDB, FerretDB, CosmosDB (its MongoDB API) |
+| Analytical / data warehouse | Greenplum, Exasol\*, Vertica\*, Teradata\*, SapHana\*, Netezza\*, Databricks\*, Ocient\*, Kylin\* |
+| Embedded | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB\*, Derby\*, Access\*, Dbf\* |
+| Distributed columnar (CQL) | Cassandra\*, ScyllaDB\* |
+| Time series with SQL | TimescaleDB, GreptimeDB, DolphinDB\* |
+| Time series over Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream\* |
+| Documents with the MongoDB protocol | MongoDB, FerretDB, CosmosDB\* (its MongoDB API) |
 | Documents over Http | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Key-value | Redis, Valkey, Etcd |
 | Text search | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc |
+
+\* In development: see [the state of each dialect](../../schema/Engines.md#dialects).
 
 What each source can do (`Source.capabilities()`: transactions, locks of rows, joins, sequences) decides what the
 provider can do on its entities: a pessimistic lock on an entity whose source has no locks of rows fails with why

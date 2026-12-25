@@ -47,18 +47,20 @@ O provedor roda sobre qualquer fonte do λORM: o gateway, não o provedor, fala 
 
 | Grupo | Dialetos |
 | --- | --- |
-| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
+| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2\*, DB2zOS\*, DB2iSeries\*, Informix\*, Firebird\*, MaxDB\*, Virtuoso\*, CrateDB |
 | SQL relacional (nuvem) | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analíticos / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Embarcados | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Colunares distribuídos (CQL) | Cassandra, ScyllaDB |
-| Séries temporais com SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Séries temporais por Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Documentos com o protocolo do MongoDB | MongoDB, FerretDB, CosmosDB (sua API do MongoDB) |
+| Analíticos / data warehouse | Greenplum, Exasol\*, Vertica\*, Teradata\*, SapHana\*, Netezza\*, Databricks\*, Ocient\*, Kylin\* |
+| Embarcados | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB\*, Derby\*, Access\*, Dbf\* |
+| Colunares distribuídos (CQL) | Cassandra\*, ScyllaDB\* |
+| Séries temporais com SQL | TimescaleDB, GreptimeDB, DolphinDB\* |
+| Séries temporais por Http | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream\* |
+| Documentos com o protocolo do MongoDB | MongoDB, FerretDB, CosmosDB\* (sua API do MongoDB) |
 | Documentos por Http | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
 | Chave-valor | Redis, Valkey, Etcd |
 | Busca de texto | Elasticsearch, OpenSearch, Solr |
 | APIs | Http (REST), Grpc |
+
+\* Em desenvolvimento: veja [o estado de cada dialeto](../../schema/Engines.md#dialects).
 
 O que cada fonte pode fazer (`Source.capabilities()`: transações, bloqueios de linhas, joins, sequências) decide o que
 o provedor pode fazer com suas entidades: um bloqueio pessimista numa entidade cuja fonte não tem bloqueios de linhas

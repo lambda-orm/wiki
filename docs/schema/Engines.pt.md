@@ -15,22 +15,33 @@ veja [Um servidor MCP como fonte](McpSource.md).
 
 ## Dialetos {#dialects}
 
-O valor de `dialect` de uma [fonte](SchemaDefinition.md), por tipo:
+O valor de `dialect` de uma [fonte](SchemaDefinition.md).
 
-| Tipo | Dialetos |
-| --- | --- |
-| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
-| SQL relacional na nuvem | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analíticos / data warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Embarcados | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Colunares distribuídos (CQL) | Cassandra, ScyllaDB |
-| Séries temporais, com SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Séries temporais, por HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Documentos, com o protocolo do MongoDB | MongoDB, FerretDB, CosmosDB (sua API do MongoDB) |
-| Documentos, por HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
-| Chave-valor | Redis, Valkey, Etcd |
-| Busca de texto | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc, Mcp (as ferramentas de um servidor MCP) |
+O estado de cada um, no gateway publicado (`flaviorita/data-gateway`):
+
+- **Implementado**: o seu driver está no gateway, e as suas consultas foram executadas no mecanismo. As versões na nuvem
+  (Aurora, Cloud SQL, Oracle ADW) e o TimechoDB usam o driver e o SQL do mecanismo de que vêm (MySQL, PostgreSQL,
+  Oracle, IoTDB), que é o que foi executado.
+- **Em desenvolvimento**: o dialeto está definido, mas o gateway ainda não tem o seu driver, ou não foi executado no
+  mecanismo. Não conte com ele para produção.
+
+| Tipo | Implementado | Em desenvolvimento |
+| --- | --- | --- |
+| SQL relacional (servidor) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, CrateDB | DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso |
+| SQL relacional na nuvem | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW | — |
+| Analíticos / data warehouse | Greenplum | Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
+| Embarcados | SQLite (alias SqlLite), SQLjs, LibSQL, H2 | HSQLDB, Derby, Access, Dbf |
+| Colunares distribuídos (CQL) | — | Cassandra, ScyllaDB |
+| Séries temporais, com SQL | TimescaleDB, GreptimeDB | DolphinDB |
+| Séries temporais, por HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB | Timestream |
+| Documentos, com o protocolo do MongoDB | MongoDB, FerretDB | CosmosDB (sua API do MongoDB) |
+| Documentos, por HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB | — |
+| Chave-valor | Redis, Valkey, Etcd | — |
+| Busca de texto | Elasticsearch, OpenSearch, Solr | — |
+| APIs | Http (REST), Grpc, Mcp (as ferramentas de um servidor MCP) | — |
+
+Implementado não quer dizer que todos façam o mesmo: os mecanismos sem joins (chave-valor, documentos por HTTP, busca de
+texto) não filtram por um campo de uma relação, nem escrevem muitas linhas com um filtro, por exemplo.
 
 ## Resumo {#summary}
 
