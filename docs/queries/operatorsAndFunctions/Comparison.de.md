@@ -145,9 +145,9 @@ Gibt `true` zurück, wenn `list` den Wert `value` enthält. Es ist dieselbe Prü
 
 Beispielsweise erzeugt `includes(["BRA","ARG"], p.iso3)` auf allen SQL-Engines dieselbe Bedingung `WHERE c.iso3 IN ('BRA', 'ARG')` wie das obige Beispiel mit `in`; auf MongoDB `{"iso3": {"$in": ["BRA", "ARG"]}}`. Die Methodenform `["BRA","ARG"].includes(p.iso3)` ist dieselbe.
 
-Wie in JavaScript ist `includes` eines **Textes** eine andere Prüfung: `p.name.includes("ar")` gibt `true` zurück, wenn der Text `"ar"` enthält (`LIKE '%ar%'` auf SQL, eine wörtliche Suche auf MongoDB). Der Typ des ersten Arguments entscheidet: Eine Liste (oder eine Variable) ist die Listenprüfung, ein Text die Textprüfung.
+Wie in JavaScript ist `includes` eines **Textes** eine andere Prüfung: `p.name.includes("ar")` gibt `true` zurück, wenn der Text `"ar"` enthält (`LIKE '%ar%'` auf SQL, eine wörtliche Suche auf MongoDB). Der Typ des ersten Arguments entscheidet: Eine Liste (oder eine Variable) ist die Listenprüfung, ein Text die Textprüfung. Der Text ist wörtlich: ein `%` oder ein `_` darin ist kein Platzhalter (für Platzhalter: `like`).
 
 ## Datenbankunterstützung {#database-support}
 
 !!! warning "Unterschiede zwischen Datenbank-Engines"
-    - **MongoDB**: `between` wird in `{"$gte": from, "$lt": to}` übersetzt, sodass die Obergrenze – anders als bei SQL `BETWEEN` – **ausgeschlossen** ist.
+    - `between` schließt auf jeder Engine beide Grenzen ein. Bis 9.38.5 ließen MongoDB und die Engines, deren Filter λORM im Speicher anwendet, die obere aus.

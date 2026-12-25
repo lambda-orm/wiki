@@ -141,7 +141,7 @@ A linguagem completa está em [Consultas](../queries/Query-Language.md).
 | [SQLAlchemy](https://www.sqlalchemy.org) | Python | a sua linguagem de expressões SQL e o seu ORM; SQL | a maioria dos bancos SQL |
 | [GORM](https://gorm.io) | Go | métodos encadeados com condições como texto SQL (`Where("country = ?", c)`) | MySQL, PostgreSQL, SQLite, SQL Server e outros |
 | [Diesel](https://diesel.rs), [SeaORM](https://www.sea-ql.org/SeaORM/) | Rust | um query builder (o do Diesel é verificado pelo compilador) | PostgreSQL, MySQL, SQLite |
-| **λORM** | qualquer uma, pelo Data Gateway | uma linguagem de expressões lambda, um texto | servidores SQL, data warehouses, embutidos, Cassandra, séries temporais, documentos, chave-valor, busca de texto, APIs REST e gRPC ([a lista](#engines)) |
+| **λORM** | qualquer uma, pelo Data Gateway | uma linguagem de expressões lambda, um texto | servidores SQL, data warehouses, embutidos, séries temporais, documentos, chave-valor, busca de texto, APIs REST e gRPC ([a lista](#engines)) |
 
 O que o λORM faz de diferente:
 
@@ -227,15 +227,17 @@ vários deles.
 
 | Tipo | Dialetos |
 | --- | --- |
-| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; na nuvem: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
-| Analíticos, data warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
-| Embutidos | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
-| Colunares distribuídos (CQL) | `Cassandra`, `ScyllaDB` |
-| Séries temporais | com SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; por HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
-| Documentos | com o protocolo do MongoDB: `MongoDB`, `FerretDB`, `CosmosDB` (a sua API do MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`\*, `DB2zOS`\*, `DB2iSeries`\*, `Informix`\*, `Firebird`\*, `MaxDB`\*, `Virtuoso`\*, `CrateDB`; na nuvem: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analíticos, data warehouse | `Greenplum`, `Exasol`\*, `Vertica`\*, `Teradata`\*, `SapHana`\*, `Netezza`\*, `Databricks`\*, `Ocient`\*, `Kylin`\* |
+| Embutidos | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`\*, `Derby`\*, `Access`\*, `Dbf`\* |
+| Colunares distribuídos (CQL) | `Cassandra`\*, `ScyllaDB`\* |
+| Séries temporais | com SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`\*; por HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream`\* |
+| Documentos | com o protocolo do MongoDB: `MongoDB`, `FerretDB`, `CosmosDB`\* (a sua API do MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Chave-valor | `Redis`, `Valkey`, `Etcd` |
 | Busca de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
 | APIs | `Http` (REST), `Grpc`, `Mcp` (as ferramentas de um servidor MCP) |
+
+\* Em desenvolvimento: veja [o estado de cada dialeto](../schema/Engines.md#dialects).
 
 E 389 [produtos conhecidos](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) vêm com o seu esquema: as suas
 entidades, o seu mapping e consultas de exemplo, para lê-los sem modelar as suas tabelas.
@@ -263,7 +265,7 @@ com a memória de um lote. Veja [Desempenho](../Performance.md).
 
 ## Ainda não disponível {#not-yet}
 
-O que o Data Gateway (9.38.2) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
+O que o Data Gateway (9.38.7) ainda não faz. Uma seção da configuração que ele não suporta é avisada no seu log ao
 iniciar, nunca ignorada em silêncio.
 
 | Área | Ainda não disponível |

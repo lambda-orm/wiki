@@ -76,6 +76,15 @@ DELETE o1 FROM `Order Details` AS o1 WHERE (o1.OrderID = ? AND o1.ProductID = ?)
 DELETE o FROM Orders AS o WHERE o.OrderID = ?
 ```
 
+## Eliminar una lista de registros {#delete-a-list}
+
+`bulkDelete` elimina los registros de una lista por su clave primaria y devuelve cuántos eliminó. De cada uno alcanza con su
+clave, y con más de uno se ejecuta en una transacción. No admite un filtro: para eso está `delete`. Necesita data-gateway ≥ 9.38.7.
+
+```typescript
+await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // la cantidad de registros eliminados
+```
+
 ## Ejemplo de código {#code-example}
 
 Elimina un pedido con sus detalles e imprime el número de pedidos eliminados.

@@ -5,7 +5,7 @@ Desktop-App und die Web-IDE), `dgw` (die Kommandozeile des Gateways) und die Cli
 
 | Was | Wo | Installation |
 | --- | --- | --- |
-| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.38.2` |
+| [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.38.7` |
 | [Data Gateway IDE, Desktop](#ide-desktop) | GitHub-Releases `ide-v*` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
 | [Data Gateway IDE, Web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.38.1` |
 | [dgw, die Kommandozeile](#dgw) | GitHub-Releases `packages/cli/v*` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=packages%2Fcli&expanded=true) | ein Binary oder `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` |
@@ -15,11 +15,11 @@ Desktop-App und die Web-IDE), `dgw` (die Kommandozeile des Gateways) und die Cli
 
 Das Gateway ist das Docker-Image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), für
 `linux/amd64`: ein Binary, `data-gateway`, mit [λORM](data-gateway/LambdaOrm.md) darin, und dem Oracle-Client. Jede
-Version ist ein Tag (`flaviorita/data-gateway:9.38.2`), und `latest` ist die letzte; fixieren Sie in einem Deployment
+Version ist ein Tag (`flaviorita/data-gateway:9.38.7`), und `latest` ist die letzte; fixieren Sie in einem Deployment
 eine Version. Sein [Änderungsprotokoll](data-gateway/CHANGELOG.md) listet sie auf.
 
 ```sh
-docker pull flaviorita/data-gateway:9.38.2
+docker pull flaviorita/data-gateway:9.38.7
 ```
 
 [Erste Schritte](data-gateway/GettingStarted.md) startet es Schritt für Schritt mit Docker Compose auf einer

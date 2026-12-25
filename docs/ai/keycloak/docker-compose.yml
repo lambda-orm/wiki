@@ -28,7 +28,7 @@ services:
       - ./realm.json:/opt/keycloak/data/import/realm.json:ro
 
   data-gateway:
-    image: flaviorita/data-gateway:9.38.2
+    image: flaviorita/data-gateway:9.38.7
     depends_on:
       postgres: { condition: service_healthy }
     environment:

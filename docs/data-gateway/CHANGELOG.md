@@ -6,6 +6,81 @@ Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version i
 
 ## Versions
 
+### 9.38.7 (2026-12-25)
+
+- λORM 0.3.1.
+- **`Entity.bulkDelete()` deletes a list of rows by their keys** and answers how many: the clients and the IDE offered it, and it was
+  always an error. With more than one row it runs in a transaction; it applies the filter of the writes of a role.
+- **The text of `includes`, `startsWith` and `endsWith` is literal on SQL**: a `%` or a `_` in it was a wildcard. `like` doesn't change.
+- **Deleting a row that others reference is a `409` with the category `foreign_key` on SQL Server too**: it was a `500`.
+- What a dialect doesn't have is a `400`, not a `500`.
+- **SQL Server: `push` creates `NVARCHAR` and `DATE` columns** (a character out of the code page of the database was lost, and a date
+  after 2079 was an error). A table that already exists doesn't change.
+- **An insert of a key that already exists is a `409`** on the engines that keep a document by row (Redis, etcd, CouchDB, Elasticsearch,
+  Solr, DynamoDB, Couchbase, Cosmos DB): it replaced the row. On them, a script reads what it wrote, and `distinct`, `having` and
+  the sort by an aggregate work.
+- **A `bulkInsert` is split by the most parameters its engine takes** (MySQL, MariaDB, SQLite, libSQL, H2, CrateDB); on Oracle it takes
+  a property with a reserved name.
+- MongoDB: the relation of a relation (`p.product.category.name`) was empty; an aggregate of no rows is a row.
+- libSQL: `push` creates the foreign keys, and a read can pass 10 MB. Dates up to 9999-12-31.
+- A request that fails unexpectedly answers a `500` with its message, on every transport: the connection was cut, and a
+  message of a WebSocket had no answer.
+
+### 9.38.6 (2026-12-25)
+
+- **λORM 0.3.0. It fixes a security failure in how an expression is read: updating is advisable.** An expression has a limit
+  of nested levels and of chained operators; past it, it is a `400` (a list of values goes in an `in`).
+- **A parenthesis, a bracket or a quote that is not closed is a `400`**: the query that ran was another one.
+- **`!in(p.x, list)` with an empty list gives every row** on every engine; on SQLite, MySQL, MariaDB and H2 it gave none, and on
+  SQL Server it was an error.
+- **`between` includes its two ends** also on MongoDB and in memory.
+- A boolean as a condition (`filter(p => p.active)`) on SQL Server and MongoDB; the values of an enum, `count(p.x)` and the texts
+  that are null on MongoDB; `toNumber` with decimals on MySQL and MariaDB.
+- **`pull` no longer changes the types of the model** when the column is the one its dialect creates: a `boolean` became an
+  `integer` on MySQL and MariaDB, a `json` a text on MariaDB, SQL Server, H2 and Oracle, an `integer` a `decimal` on Oracle.
+- **The import of a stage**: a cycle of relations is cut at an entity that is part of it, an id is translated only once when two
+  relations share their column, and a counter that is not the key takes the number that the database generated.
+- A query with a subquery over an entity with a `json` property was an error; the filter of a view that is only a boolean
+  property works.
+- `fetch` and `pull` on SQLite: the foreign keys it can't add are not differences, and its keys don't become `autoIncrement`.
+
+### 9.38.5 (2026-12-24)
+
+- **λORM 0.2.1. It fixes security failures: updating is advisable**, above all when some role has the action `script`, or
+  writes to a source that is neither SQL nor MongoDB.
+- **A script has the permissions of who runs it**: every sentence of it uses the view, the context and the limits of its
+  role, and only the stages of its role (`403` with another). On another stage it also has its context, so a
+  `writeValue: context.username` works there.
+- **The filters of a role and a view apply whole to every write**, in every kind of source.
+- **A query that is not well written is a `400`** (`SintaxisError`): a `sort` as in JavaScript, an operator without its operand.
+- An update that leaves a row as it was, on MySQL and MariaDB, is no longer a `403` for a role with a filter.
+
+### 9.38.4 (2026-12-24)
+
+- **λORM 0.2.0**: the schemas of known products are in a library of their own, `lambdaorm-schemas`. `/admin/known-schemas` and
+  the wizard of a source give the same ones.
+- A source over Prometheus or VictoriaMetrics whose mapping has several metrics (`*`) can use `rate`, and Tempo and
+  VictoriaTraces give the start of a span in nanoseconds (λORM 0.1.25).
+
+### 9.38.3 (2026-12-24)
+
+- **λORM 0.1.24. It fixes a security failure in the filters of the roles and the views: updating from an earlier version is
+  advisable.**
+- **A parameter a query uses and its `data` doesn't have is a `400`** (`ValidationError`) with its name and the similar one
+  that came (`the parameter price … did you mean prize?`), by every transport: it was taken as a null, so an update emptied
+  the property and a filter gave no rows. A null is given as null (`{ "price": null }`); an optional filter is
+  `isNull(country) || p.country == country`, and its parameter goes in the `data` also when it is not used
+  (`{ "country": null }`): a query that left it out has to give it. An insert and a whole entity (`update()`, `update(entity)`) can still leave an
+  optional property out.
+- **The filters of a role, a view and a mapping** compare the value of the row, also over a property the view hides or masks. A
+  name in them that is neither a property nor `context.*` is an error when the schema loads.
+- **`default`, `writeValue` and the constraints** apply to what `insert(entity)` and a parameter with another name write, and to a
+  literal or an expression. What was stored before without its `writeValue` stays as it is until it is written again.
+- **MongoDB**: an update with another property or an expression, a filter with `!`, and a value with a `$` in any place.
+- **`bulkInsert` computes its expressions**, and the vectors as a parameter work on PostgreSQL and MariaDB.
+- **The tools of the MCP of a schema** (`orm.schemas[].mcp.tools`) are the ones it offers and the ones it runs: its `include`
+  takes the place of the global one, and its `exclude` is added to it.
+
 ### 9.38.2 (2026-12-23)
 
 - **A `default` without quotes** (`default: 0`) in the `lambdaORM.yaml` is a string also for the wizard of a source, the

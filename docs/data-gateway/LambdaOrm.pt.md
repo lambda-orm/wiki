@@ -87,15 +87,17 @@ Cada fonte de um esquema tem um `dialect`, o valor de `dialect:` na sua definiç
 
 | Tipo | Dialetos |
 | --- | --- |
-| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB`; na nuvem: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
-| Analíticos, data warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
-| Embutidos | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
-| Colunares distribuídos (CQL) | `Cassandra`, `ScyllaDB` |
-| Séries temporais | com SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`; por HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
-| Documentos | com o protocolo do MongoDB: `MongoDB`, `FerretDB`, `CosmosDB` (a sua API do MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
+| SQL relacional (servidor) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`; `DB2`\*, `DB2zOS`\*, `DB2iSeries`\*, `Informix`\*, `Firebird`\*, `MaxDB`\*, `Virtuoso`\*, `CrateDB`; na nuvem: `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
+| Analíticos, data warehouse | `Greenplum`, `Exasol`\*, `Vertica`\*, `Teradata`\*, `SapHana`\*, `Netezza`\*, `Databricks`\*, `Ocient`\*, `Kylin`\* |
+| Embutidos | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`\*, `Derby`\*, `Access`\*, `Dbf`\* |
+| Colunares distribuídos (CQL) | `Cassandra`\*, `ScyllaDB`\* |
+| Séries temporais | com SQL: `TimescaleDB`, `GreptimeDB`, `DolphinDB`\*; por HTTP: `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream`\* |
+| Documentos | com o protocolo do MongoDB: `MongoDB`, `FerretDB`, `CosmosDB`\* (a sua API do MongoDB); por HTTP: `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Chave-valor | `Redis`, `Valkey`, `Etcd` |
 | Busca de texto | `Elasticsearch`, `OpenSearch`, `Solr` |
 | APIs | `Http` (REST), `Grpc` |
+
+\* Em desenvolvimento: veja [o estado de cada dialeto](../schema/Engines.md#dialects).
 
 As capacidades dos mais usados:
 

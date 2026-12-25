@@ -1,6 +1,6 @@
 # Características {#features}
 
-Un resumen de lo que el Data Gateway hace hoy (gateway 9.38.2), con enlaces a las páginas que describen cada
+Un resumen de lo que el Data Gateway hace hoy (gateway 9.38.7), con enlaces a las páginas que describen cada
 característica. El Data Gateway y λORM, su motor, están escritos en Rust: un binario en una imagen de Docker. Lo que
 todavía no está disponible está al [final](#not-yet).
 
@@ -79,18 +79,19 @@ todavía no está disponible está al [final](#not-yet).
 ## Fuentes {#sources}
 
 - Todos los [dialectos de λORM](schema/Engines.md#dialects), por tipo:
-  - SQL relacional (servidor): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB
+  - SQL relacional (servidor): MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2\*, DB2zOS\*, DB2iSeries\*, Informix\*, Firebird\*, MaxDB\*, Virtuoso\*, CrateDB
   - SQL relacional en la nube: AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW
-  - Analíticas / data warehouse: Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin
-  - Embebidas: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf
-  - Columnares distribuidas (CQL): Cassandra, ScyllaDB
-  - Series temporales, con SQL: TimescaleDB, GreptimeDB, DolphinDB
-  - Series temporales, por HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream
-  - Documentos, con el protocolo de MongoDB: MongoDB, FerretDB, CosmosDB (su API de MongoDB)
+  - Analíticas / data warehouse: Greenplum, Exasol\*, Vertica\*, Teradata\*, SapHana\*, Netezza\*, Databricks\*, Ocient\*, Kylin\*
+  - Embebidas: SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB\*, Derby\*, Access\*, Dbf\*
+  - Columnares distribuidas (CQL): Cassandra\*, ScyllaDB\*
+  - Series temporales, con SQL: TimescaleDB, GreptimeDB, DolphinDB\*
+  - Series temporales, por HTTP: InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream\*
+  - Documentos, con el protocolo de MongoDB: MongoDB, FerretDB, CosmosDB\* (su API de MongoDB)
   - Documentos, por HTTP: CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB
   - Clave-valor: Redis, Valkey, Etcd
   - Búsqueda de texto: Elasticsearch, OpenSearch, Solr
   - APIs: Http (REST), Grpc
+  - \* En desarrollo: ver [el estado de cada dialecto](schema/Engines.md#dialects).
 - [Una API REST como fuente](schema/HttpSource.md): el dialecto `Http`, con OAuth2 client credentials y cabeceras
   reenviadas desde el contexto de quien llama.
 - [Una API gRPC como fuente](schema/GrpcSource.md): el dialecto `Grpc`, con el `.proto` de la API y los métodos de la

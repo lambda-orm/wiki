@@ -44,18 +44,20 @@ Die Werte von `--dialect`, der `dialect` einer Source:
 
 | Art | Dialekte |
 | --- | --- |
-| Relationales SQL (Server) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`, `DB2`, `DB2zOS`, `DB2iSeries`, `Informix`, `Firebird`, `MaxDB`, `Virtuoso`, `CrateDB` |
+| Relationales SQL (Server) | `MySQL`, `MariaDB`, `PostgreSQL`, `SqlServer`, `Oracle`, `DB2`\*, `DB2zOS`\*, `DB2iSeries`\*, `Informix`\*, `Firebird`\*, `MaxDB`\*, `Virtuoso`\*, `CrateDB` |
 | Relationales SQL in der Cloud | `AuroraMySQL`, `AuroraPostgreSQL`, `CloudSqlMySQL`, `CloudSqlPostgreSQL`, `OracleADW` |
-| Analytisch / Data Warehouse | `Greenplum`, `Exasol`, `Vertica`, `Teradata`, `SapHana`, `Netezza`, `Databricks`, `Ocient`, `Kylin` |
-| Eingebettet | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`, `Derby`, `Access`, `Dbf` |
-| Verteilt spaltenorientiert (CQL) | `Cassandra`, `ScyllaDB` |
-| Zeitreihen, mit SQL | `TimescaleDB`, `GreptimeDB`, `DolphinDB` |
-| Zeitreihen, über HTTP | `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream` |
-| Dokumente, mit dem MongoDB-Protokoll | `MongoDB`, `FerretDB`, `CosmosDB` (seine MongoDB-API) |
+| Analytisch / Data Warehouse | `Greenplum`, `Exasol`\*, `Vertica`\*, `Teradata`\*, `SapHana`\*, `Netezza`\*, `Databricks`\*, `Ocient`\*, `Kylin`\* |
+| Eingebettet | `SQLite` (alias `SqlLite`), `SQLjs`, `LibSQL`, `H2`, `HSQLDB`\*, `Derby`\*, `Access`\*, `Dbf`\* |
+| Verteilt spaltenorientiert (CQL) | `Cassandra`\*, `ScyllaDB`\* |
+| Zeitreihen, mit SQL | `TimescaleDB`, `GreptimeDB`, `DolphinDB`\* |
+| Zeitreihen, über HTTP | `InfluxDB`, `TDengine`, `Machbase`, `IoTDB`, `TimechoDB`, `Timestream`\* |
+| Dokumente, mit dem MongoDB-Protokoll | `MongoDB`, `FerretDB`, `CosmosDB`\* (seine MongoDB-API) |
 | Dokumente, über HTTP | `CouchDB`, `Couchbase`, `CosmosDBNoSQL`, `DynamoDB` |
 | Key-Value | `Redis`, `Valkey`, `Etcd` |
 | Textsuche | `Elasticsearch`, `OpenSearch`, `Solr` |
 | APIs | `Http` (REST), `Grpc` |
+
+\* In Entwicklung: siehe [den Stand jedes Dialekts](../../schema/Engines.md#dialects).
 
 ## Die lambdaORM.yaml {#file}
 

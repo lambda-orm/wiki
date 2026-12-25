@@ -255,7 +255,7 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 | `update` por clave o con un filtro | `write`; también `read` si el filtro nombra otras propiedades además de la clave, o los valores nuevos usan los actuales (`p.count + 1`) | `writeExp` en el filtro y sobre los valores nuevos |
 | `delete` por clave o con un filtro | `write`; también `read` si el filtro nombra otras propiedades además de la clave | `writeExp` en el filtro |
 | `upsert`, `merge`, `bulkMerge` | `read` y `write` | Con un filtro de las escrituras (`writeExp`, el `readExp` que lo reemplaza, o el `filter` de la vista) **no se permiten** (`AuthorizationError`): su update por clave pisaría la fila de otro. Use `insert` y `update` |
-| `bulkDelete`, `insertConditional` | `write` | Con un filtro de las escrituras, tampoco: su sentencia no lo puede aplicar |
+| `bulkDelete`, `insertConditional` | `write` | El `writeExp` en el filtro: `bulkDelete` elimina solo las filas que el rol puede escribir, y responde cuántas. `insertConditional` no se permite con un filtro de las escrituras: su sentencia no lo puede aplicar |
 | `include` en una escritura (los hijos de una composición) | `write` de cada entidad incluida | el `writeExp` de cada una |
 | Comandos de stage (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | no con un rol: son de administración | — |
 
@@ -280,7 +280,7 @@ la vista y el rol (`constructor (client, options = { view: 'crm.customer' })`) y
 
 | El rol con la entidad | El repositorio extiende | Métodos |
 | --- | --- | --- |
-| lee y escribe | `Repository` | todos (con un filtro de las escrituras, `upsert`, `merge`, `bulkMerge` y `bulkDelete` son un `AuthorizationError`) |
+| lee y escribe | `Repository` | todos (con un filtro de las escrituras, `upsert`, `merge` y `bulkMerge` son un `AuthorizationError`) |
 | solo lee | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | solo escribe | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (por su clave) |
 

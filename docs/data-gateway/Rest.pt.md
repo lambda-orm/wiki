@@ -315,7 +315,7 @@ Precisa de `read`. Tudo o que o λORM faz com cada campo, mapping e filtro está
 
 ### parameters {#parameters}
 
-`POST /{schema}/parameters` responde as variáveis que a consulta usa, que vão em `data`.
+`POST /{schema}/parameters` responde as variáveis que a consulta usa, que vão em `data`. Se falta uma em `data`, a consulta é um `400` ([As variáveis e os dados](../queries/Query-Language.md#variables)).
 
 ```json
 [ { "name": "customerId", "type": "string" } ]

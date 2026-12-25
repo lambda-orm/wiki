@@ -4,7 +4,7 @@ Esta página mostra como inserir muitos registros de uma só vez com `bulkInsert
 
 `bulkInsert` recebe um array de registros e os insere em lotes, com uma sentença por lote em vez de uma sentença por registro. O tamanho dos lotes depende da conexão, e é possível reduzi-lo com a opção `chunkSize` da consulta (`options.chunkSize`). Isso diminui as idas e voltas entre a aplicação e o banco de dados, o que torna a inserção de grandes volumes de dados muito mais rápida e alivia a carga do servidor de banco de dados.
 
-Os valores sempre viajam como parâmetros, nunca dentro do texto da sentença, assim um valor com SQL dentro é gravado como texto. No PostgreSQL e no SQL Server cada lote fica dentro dos parâmetros que o mecanismo aceita (65535 e 2000).
+Os valores sempre viajam como parâmetros, nunca dentro do texto da sentença, assim um valor com SQL dentro é gravado como texto. Cada lote fica dentro dos parâmetros que o mecanismo aceita (65535 no PostgreSQL, no MySQL e no MariaDB, e 2000 no SQL Server, por exemplo).
 
 Os valores padrão, as restrições e as verificações das linhas são compilados uma vez para a lista inteira, o PostgreSQL insere as linhas com `unnest` (um parâmetro por coluna, o array dos seus valores) e o SQL Server com `OPENJSON` (as linhas como um único parâmetro JSON). Veja [Desempenho](../Performance.md#bulk-writes).
 

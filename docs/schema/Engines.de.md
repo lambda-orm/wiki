@@ -15,30 +15,41 @@ mit dem Dialekt `Mcp`: siehe [Ein MCP-Server als Quelle](McpSource.md).
 
 ## Dialekte {#dialects}
 
-Der Wert von `dialect` einer [Quelle](SchemaDefinition.md), nach Art:
+Der Wert von `dialect` einer [Quelle](SchemaDefinition.md).
 
-| Art | Dialekte |
-| --- | --- |
-| Relationales SQL (Server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso, CrateDB |
-| Relationales SQL in der Cloud | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW |
-| Analytisch / Data Warehouse | Greenplum, Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
-| Eingebettet | SQLite (alias SqlLite), SQLjs, LibSQL, H2, HSQLDB, Derby, Access, Dbf |
-| Verteilt spaltenorientiert (CQL) | Cassandra, ScyllaDB |
-| Zeitreihen, mit SQL | TimescaleDB, GreptimeDB, DolphinDB |
-| Zeitreihen, über HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB, Timestream |
-| Dokumente, mit dem MongoDB-Protokoll | MongoDB, FerretDB, CosmosDB (seine MongoDB-API) |
-| Dokumente, über HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB |
-| Key-Value | Redis, Valkey, Etcd |
-| Textsuche | Elasticsearch, OpenSearch, Solr |
-| APIs | Http (REST), Grpc, Mcp (die Tools eines MCP-Servers) |
+Der Stand jedes Dialekts, im veröffentlichten Gateway (`flaviorita/data-gateway`):
+
+- **Implementiert**: Sein Treiber ist im Gateway, und seine Abfragen wurden gegen die Engine ausgeführt. Die
+  Cloud-Versionen (Aurora, Cloud SQL, Oracle ADW) und TimechoDB verwenden den Treiber und das SQL der Engine, von der
+  sie stammen (MySQL, PostgreSQL, Oracle, IoTDB); ausgeführt wurde diese.
+- **In Entwicklung**: Der Dialekt ist definiert, aber das Gateway hat seinen Treiber noch nicht, oder er wurde nicht
+  gegen die Engine ausgeführt. Planen Sie ihn nicht für die Produktion ein.
+
+| Art | Implementiert | In Entwicklung |
+| --- | --- | --- |
+| Relationales SQL (Server) | MySQL, MariaDB, PostgreSQL, SqlServer, Oracle, CrateDB | DB2, DB2zOS, DB2iSeries, Informix, Firebird, MaxDB, Virtuoso |
+| Relationales SQL in der Cloud | AuroraMySQL, AuroraPostgreSQL, CloudSqlMySQL, CloudSqlPostgreSQL, OracleADW | — |
+| Analytisch / Data Warehouse | Greenplum | Exasol, Vertica, Teradata, SapHana, Netezza, Databricks, Ocient, Kylin |
+| Eingebettet | SQLite (alias SqlLite), SQLjs, LibSQL, H2 | HSQLDB, Derby, Access, Dbf |
+| Verteilt spaltenorientiert (CQL) | — | Cassandra, ScyllaDB |
+| Zeitreihen, mit SQL | TimescaleDB, GreptimeDB | DolphinDB |
+| Zeitreihen, über HTTP | InfluxDB, TDengine, Machbase, IoTDB, TimechoDB | Timestream |
+| Dokumente, mit dem MongoDB-Protokoll | MongoDB, FerretDB | CosmosDB (seine MongoDB-API) |
+| Dokumente, über HTTP | CouchDB, Couchbase, CosmosDBNoSQL, DynamoDB | — |
+| Key-Value | Redis, Valkey, Etcd | — |
+| Textsuche | Elasticsearch, OpenSearch, Solr | — |
+| APIs | Http (REST), Grpc, Mcp (die Tools eines MCP-Servers) | — |
+
+Implementiert heißt nicht, dass alle dasselbe können: Die Engines ohne Joins (Key-Value, Dokumente über HTTP, Textsuche)
+filtern zum Beispiel nicht nach einem Feld einer Beziehung und schreiben nicht viele Zeilen mit einem Filter.
 
 ## Zusammenfassung {#summary}
 
 | | PostgreSQL | MySQL / MariaDB | SQL Server | Oracle | SQLite (SQLjs) | MongoDB |
 | --- | --- | --- | --- | --- | --- | --- |
-| String ohne `length` | `TEXT` | `VARCHAR(80)` | `VARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
+| String ohne `length` | `TEXT` | `VARCHAR(80)` | `NVARCHAR(80)` | `VARCHAR2(80)` | `VARCHAR(80)` | — |
 | `json` | `JSONB` | `JSON` | `NVARCHAR(MAX)` | `CLOB` | `JSON` (Text) | nativ |
-| `text` | `TEXT` | `TEXT` | `TEXT` | `CLOB` | `TEXT` | String |
+| `text` | `TEXT` | `TEXT` | `NVARCHAR(MAX)` | `CLOB` | `TEXT` | String |
 | `point` | `geography` (PostGIS) | `POINT` | `geography` | `SDO_GEOMETRY` (Spatial) | `TEXT`, ohne Geo-Funktionen | GeoJSON |
 | `vector` | `vector` (pgvector) | nur MariaDB 11.7 | SQL Server 2025 | Oracle 23ai | nein | Atlas (`$vectorSearch`) |
 | `''` (leerer String) | `''` | `''` | `''` | **NULL** | `''` | `''` |
@@ -57,7 +68,7 @@ Der Wert von `dialect` einer [Quelle](SchemaDefinition.md), nach Art:
 
 ## Typen {#types}
 
-- **String ohne Länge**: Nur auf PostgreSQL unbegrenzt (`TEXT`); auf den anderen Datenbank-Engines ist er `VARCHAR(80)`. Setzen Sie `length` für längere Werte oder `dbType` im Mapping der Eigenschaft.
+- **String ohne Länge**: Nur auf PostgreSQL unbegrenzt (`TEXT`); auf den anderen Datenbank-Engines ist er `VARCHAR(80)` (`NVARCHAR(80)` auf SQL Server). Setzen Sie `length` für längere Werte oder `dbType` im Mapping der Eigenschaft.
 - **json**: Objekte und Listen werden auf jeder Datenbank-Engine als solche geschrieben und gelesen; nur der Spaltentyp ändert sich (siehe Tabelle). Ein Pfad darin (`p.meta.address.city`) kann auf jeder Datenbank-Engine gelesen, gefiltert und geschrieben werden.
 - **text**: `TEXT`, auf Oracle `CLOB`. In den Ausdrücken ist er ein String: Ein Text, der wie ein Datum aussieht, kommt so zurück, wie er geschrieben wurde.
 - **point**: ein GeoJSON-Punkt auf jeder Datenbank-Engine, die ihn unterstützt. PostgreSQL benötigt PostGIS (`CREATE EXTENSION postgis`); Oracle benötigt Spatial (die `slim`-Images von Oracle Free enthalten es nicht), und push erstellt seinen räumlichen Index nicht. SQL Server und Oracle messen `distance` auf dem Ellipsoid, daher weichen ihre Meter geringfügig von denen der anderen Datenbank-Engines ab. SQLite speichert den Punkt als Text, hat aber keine der Funktionen (`distance`, `within`, `inside`).

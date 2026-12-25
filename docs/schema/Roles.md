@@ -253,7 +253,7 @@ context (`context.x`). They are validated when the schema loads, and they use on
 | `update` by key or with a filter | `write`; also `read` if the filter names other properties than the key, or the new values use the current ones (`p.count + 1`) | `writeExp` in the filter and on the new values |
 | `delete` by key or with a filter | `write`; also `read` if the filter names other properties than the key | `writeExp` in the filter |
 | `upsert`, `merge`, `bulkMerge` | `read` and `write` | With a filter of the writes (`writeExp`, the `readExp` that replaces it, or the `filter` of the view) they **aren't allowed** (`AuthorizationError`): their update by key would overwrite another's row. Use `insert` and `update` |
-| `bulkDelete`, `insertConditional` | `write` | With a filter of the writes, neither: their sentence can't apply it |
+| `bulkDelete`, `insertConditional` | `write` | The `writeExp` in the filter: `bulkDelete` deletes only the rows the role may write, and answers how many. `insertConditional` isn't allowed with a filter of the writes: its sentence can't apply it |
 | `include` in a write (the children of a composite) | `write` of each included entity | the `writeExp` of each one |
 | Stage commands (`push`, `pull`, `import`, `export`, `drop`, `truncate`) | not with a role: they are administration | — |
 
@@ -278,7 +278,7 @@ uses the view and the role (`constructor (client, options = { view: 'crm.custome
 
 | The role with the entity | The repository extends | Methods |
 | --- | --- | --- |
-| reads and writes | `Repository` | all of them (with a filter of the writes, `upsert`, `merge`, `bulkMerge` and `bulkDelete` are an `AuthorizationError`) |
+| reads and writes | `Repository` | all of them (with a filter of the writes, `upsert`, `merge` and `bulkMerge` are an `AuthorizationError`) |
 | only reads | `ReadRepository` | `list`, `distinct`, `first`, `last`, `query` |
 | only writes | `WriteRepository` | `insert`, `bulkInsert`, `update`, `delete` (by its key) |
 

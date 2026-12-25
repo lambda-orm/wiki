@@ -67,6 +67,25 @@ States.map(p => ({ name: p.name, country: country.name }))
 
 Ein Name ohne Punkt (`name`) ist weiterhin eine Variable der Abfrage.
 
+### Die Variablen und die Daten {#variables}
+
+Jede Variable einer Abfrage muss in ihren Daten stehen. Fehlt eine, wird die Abfrage nicht ausgeführt: Es ist ein
+`ValidationError` (`400`) mit ihrem Namen und, falls eine ähnliche ankam, auch mit dieser (`did you mean …?`). So leert ein
+falsch geschriebener Name keine Eigenschaft und lässt keinen Filter ohne Zeilen. Ein Null wird als Null übergeben:
+`{ "price": null }`.
+
+Ein Filter, der nur gilt, wenn sein Wert angegeben ist, wird mit `isNull` geschrieben; seine Variable steht auch dann in
+den Daten, wenn sie nicht verwendet wird:
+
+```typescript
+const query = 'Customers.filter(p => isNull(country) || p.country == country).map(p => p.name)'
+await gateway.execute(query, { country: 'Germany' }) // die aus Deutschland
+await gateway.execute(query, { country: null })      // alle
+await gateway.execute(query, {})                     // ValidationError: der Parameter country fehlt
+```
+
+Ein Insert oder ein Update einer ganzen Entität (`insert()`, `update()`) kann die optionalen Eigenschaften weglassen.
+
 ### Was gleich ist und was sich ändert {#what-changes}
 
 Wer `filter` und `map` auf einem Array verwenden kann, kann die meisten Abfragen lesen und schreiben. λORM ergänzt, was
