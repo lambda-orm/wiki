@@ -129,30 +129,75 @@ factor 1 (PostgreSQL, a pool of 10). The best of 7 rounds after warming up:
 The first query with `.page(1, 10000)`, 10 000 customers with their orders, lines, parts and suppliers (2.7 million
 rows read, 690 MB of NDJSON), takes **5.3 s** through the Data Gateway, end to end, in streaming.
 
-### JPA and Hibernate {#jpa-and-hibernate}
+### Java: the client, JPA and Hibernate {#jpa-and-hibernate}
 
-The [JPA provider](clients/java/Jpa.md) of the Java client through the Data Gateway (over HTTP and over
-WebSocket) against Hibernate 7.0 straight to the same PostgreSQL, with the same classes, on TPC-H at scale factor 1.
-The median of 5 runs after warming up:
+Three ways to read the same PostgreSQL from Java, with the same queries: λORM with its common
+[client](clients/java/index.md), λORM with its [JPA provider](clients/java/Jpa.md), both over HTTP through the Data Gateway,
+and Hibernate straight to the database. TPC-H at scale factor 1, in milliseconds, the median after warming up: less is
+better.
 
-| Operation | Gateway, HTTP | Gateway, WebSocket | Requests to the gateway | Hibernate | Statements of Hibernate |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 500 × `find` of an order by its id | 481.5 ms | 240.9 ms | 500 | 72–81 ms | 500 |
-| JPQL: 500 orders of a range of keys | 18.5 ms | 17.7 ms | 1 | 2–4 ms | 1 |
-| the same, and the customer of each (LAZY) | 16.7 ms | 12.3 ms | 1 | 54–65 ms | 500 |
-| the same, and the lines of each (LAZY) | 70.0 ms | 71.9 ms | 11 | 44–48 ms | 501 |
-| JPQL with `JOIN FETCH` of the lines | 57.6 ms | 62.6 ms | 1 | 11 ms | 1 |
+| Query | What it reads | Client | JPA provider | Hibernate | Client / Hibernate | JPA / Hibernate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Reads** |  |  |  |  |  |  |
+| `read.find` | 500 orders, one call each, by their key | 115 | 126 | 10.9 | 10.6× | 11.6× |
+| `read.rows.1k` | 1 000 lines with their 16 columns | 8.6 | 15.7 | 3.3 | 2.6× | 4.8× |
+| `read.rows.10k` | 10 000 lines with their 16 columns | 79.2 | 131 | 31.7 | 2.5× | 4.1× |
+| **Heavy queries** |  |  |  |  |  |  |
+| `read.rows.100k` | 100 000 lines with their 16 columns | 718 | 1 592 | 498 | 1.4× | 3.2× |
+| `read.columns.100k` | 100 000 lines with 3 columns | 117 | 143 | 30.3 | 3.9× | 4.7× |
+| `read.stream.1m` | 1 000 000 lines with their 16 columns, by batches | 3 671 | 12 886 | 3 271 | 1.1× | 3.9× |
+| **Groups** |  |  |  |  |  |  |
+| `group.pricing` | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 291 | 1 322 | 1 288 | 1.0× | 1.0× |
+| `group.join` | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 244 | 2 246 | 2 230 | 1.0× | 1.0× |
+| `group.many` | the totals of the customers with 10 orders or more: some 77 000 groups | 487 | 522 | 433 | 1.1× | 1.2× |
+| **Joins** |  |  |  |  |  |  |
+| `join.detail` | 20 000 lines with columns of 6 tables, in flat rows | 138 | 140 | 77.5 | 1.8× | 1.8× |
+| `join.filter` | the lines of a month, a segment and a brand: the filters are of other tables | 76.8 | 76.9 | 63.3 | 1.2× | 1.2× |
+| `join.top` | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 200 | 211 | 201 | 1.0× | 1.0× |
+| **Includes** |  |  |  |  |  |  |
+| `include.one` | 10 000 orders with their customer | 76.3 | 129 | 37.2 | 2.1× | 3.5× |
+| `include.many` | 10 000 orders with their 40 000 lines | 386 | 622 | 218 | 1.8× | 2.8× |
+| `include.lazy` | 500 orders, and the lines of each when they are used (LAZY) | 20.7 | 49.9 | 18.9 | 1.1× | 2.6× |
+| `include.lazy.batch` | the same, and Hibernate with default_batch_fetch_size = 50 | 19.6 | 51.1 | 8.7 | 2.3× | 5.9× |
+| **Includes of many levels** |  |  |  |  |  |  |
+| `deep.chain` | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 253 | 353 | 94.6 | 2.7× | 3.7× |
+| `deep.tree.100` | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 72.7 | 118 | 40.4 | 1.8× | 2.9× |
+| `deep.tree.1k` | 1 000 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 130 000 objects | 620 | 1 337 | 379 | 1.6× | 3.5× |
+| `deep.five` | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 264 | 420 | 156 | 1.7× | 2.7× |
 
-What it shows, both ways:
+Many calls at the same time: a mix of 5 small queries from several threads of one program. **Calls per second: more is
+better.**
 
-- **The trips.** A lazy relation to one is read with the query (1 request against 500 selects), and a lazy collection
-  by batches (11 requests against 501). Over a network to the database each statement is a round trip, and the gap
-  grows with the latency; here, on one machine, 500 selects cost about 50 ms.
-- **A request costs more than a statement.** A `find` one at a time is about 1 ms per request over HTTP and 0.5 ms
-  over WebSocket, against 0.15 ms per select of Hibernate: HTTP, JSON, the authorization and the plan of λORM. What
-  reads one row at a time pays it; WebSocket halves it.
-- **The reads of many rows** are 5 to 8 times slower than Hibernate in the process: the rows travel as JSON twice
-  (the database → the gateway → the client) where Hibernate maps them in the process.
+| Threads | Client | JPA provider | Hibernate | Client: p50 / p95 | JPA: p50 / p95 | Hibernate: p50 / p95 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 071 | 800 | 4 322 | 0.6 / 2.9 ms | 0.7 / 4.1 ms | 0.1 / 1.0 ms |
+| 8 | 4 212 | 2 066 | 10 487 | 0.9 / 5.4 ms | 1.3 / 11.1 ms | 0.2 / 2.3 ms |
+| 32 | 3 598 | 1 796 | 8 668 | 5.4 / 41.3 ms | 11.1 / 58.5 ms | 1.3 / 9.6 ms |
+| 128 | 3 547 | 1 854 | 8 528 | 25.8 / 83.9 ms | 79.6 / 164.8 ms | 1.8 / 76.2 ms |
+
+What it shows:
+
+- **Hibernate is the fastest in almost all**: it has no gateway in the middle and maps the rows in the process. With λORM
+  they also travel as JSON to the program.
+- **When the database does the work, the three take the same**: the groups and `join.top`, from 1.0 to 1.2 times.
+- **The common client** takes from 1.4 to 2.7 times as long as Hibernate in the includes and in the reads of 10 000 and
+  100 000 complete rows (1.1 in `include.lazy`), and 1.1 times in streaming.
+- **A request costs more than a statement**: 0.23 ms per read by its key against 0.02 ms, 11 times. One query that brings
+  the 500 rows pays it once. WebSocket lowers it: in an earlier measurement with JPA (2026-12-12) it
+  halved the time of 500 `find`.
+- **JPA adds up to 2.6 times the time of the client** when it reads entities, and 1.2 at most with `SELECT NEW`, joins and
+  groups. It doesn't stream: the answer is complete before the first row (3.2 GB of memory for a million, against 344 MB of
+  the client).
+- **The trips**: with the `LAZY` lines of 500 orders Hibernate sends 504 statements by default, JPA 12 requests and the client
+  one. Here, on one machine, a statement hardly waits; with a network to the database each one is a round trip.
+- **Concurrency**: Hibernate answers 2.4 to 2.5 times the calls of the client from 8 threads on. The limit there is the program,
+  that uses its 2 CPUs in the three; the gateway doesn't reach 2 of its 4.
+
+The conditions: gateway 9.44.0, Java client 0.11.0, JPA provider 0.4.0 (`lambdaorm.gateway.lazyToOne=true`), Hibernate
+7.4.18, Java 21, PostgreSQL 17. The program has 2 CPUs and 4 GB, the gateway and the database 4 CPUs and 4 GB each, on their
+own cores, and 10 connections to the database in both cases. Every result is checked against DuckDB. Times vary between
+runs: differences under 20 % say nothing. The queries, the memory, the CPU and how to run it are in the
+[lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java).
 
 ## Measure it yourself {#measure-it-yourself}
 
@@ -178,9 +223,10 @@ time curl -s -X POST http://127.0.0.1:19894/tpch/execute -o /dev/null \
   -d '{"query": "Customers.include(p => [p.orders.include(q => q.lineItems.include(r => [r.part.include(s => s.partSupps), r.supplier])), p.nation]).page(1, 10000)"}'
 ```
 
-`setup:tpch -- --sf 10` loads scale factor 10 (15 million orders, 60 million lines; ~10 minutes, ~25 GB). The JPA
-comparison is `lab/tpch/jpa/run.sh` (`TPCH_SF=1 DATA_GATEWAY_IMAGE=flaviorita/data-gateway:latest jpa/run.sh --runs 5`,
-and `--transport ws` for WebSocket); the README of the lab says what it needs. See [Labs](labs/index.md).
+`setup:tpch -- --sf 10` loads scale factor 10 (15 million orders, 60 million lines; ~10 minutes, ~25 GB).
+
+The Java comparison is in [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): `./start --wait` in `test/comparison/java`.
+See [Labs](labs/index.md).
 
 ## Tuning {#tuning}
 

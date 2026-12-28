@@ -48,10 +48,11 @@ und [Rust](../clients/rust/index.md). Jedes verbindet sich mit seinem Client mit
 | 12-introspect | Der Befehl `introspect` aus der Anwendung: die Entitäten einiger Daten im Schema. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/12-introspect) |
 | 13-incorporate | Der Befehl `incorporate` aus der Anwendung: Entitäten, Tabellen und Daten, danach abgefragt. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/13-incorporate) |
 
-Java hat außerdem zwei Labs zu JPA:
+Java hat außerdem drei Labs zu JPA:
 
 - [JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): Jakarta Persistence 3.2 mit dem Provider des Data Gateway statt Hibernate und JDBC; `dgw build -l java --jpa` schreibt die Entitäten.
 - [Spring Data JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa): eine Spring-Boot-Anwendung mit `JpaRepository`, abgeleiteten Abfragen und `@Transactional` auf dem Gateway, über den Starter seines Providers.
+- [Client, JPA und Hibernate](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): dieselben Abfragen aus Java mit dem Client von λORM, mit seinem JPA-Provider und mit Hibernate, mit den Ergebnissen und den Bedingungen.
 
 ## Labs des Repositorys data-gateway {#labs-of-the-data-gateway-repository}
 

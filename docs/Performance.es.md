@@ -131,30 +131,73 @@ La primera consulta con `.page(1, 10000)`, 10 000 clientes con sus pedidos, lín
 millones de filas leídas, 690 MB de NDJSON), tarda **5,3 s** a través del Data Gateway, de punta a punta, en
 streaming.
 
-### JPA y Hibernate {#jpa-and-hibernate}
+### Java: el cliente, JPA y Hibernate {#jpa-and-hibernate}
 
-El [proveedor de JPA](clients/java/Jpa.md) del cliente de Java a través del Data Gateway (por HTTP y por
-WebSocket) contra Hibernate 7.0 directo al mismo PostgreSQL, con las mismas clases, sobre TPC-H con scale factor 1. La
-mediana de 5 corridas después de calentar:
+Tres formas de leer el mismo PostgreSQL desde Java, con las mismas consultas: λORM con su [cliente](clients/java/index.md)
+común, λORM con su [proveedor de JPA](clients/java/Jpa.md), los dos por HTTP a través del Data Gateway, y Hibernate directo
+a la base. TPC-H con scale factor 1, en milisegundos, la mediana después de calentar: menos es mejor.
 
-| Operación | Gateway, HTTP | Gateway, WebSocket | Pedidos al gateway | Hibernate | Sentencias de Hibernate |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 500 × `find` de un pedido por su id | 481,5 ms | 240,9 ms | 500 | 72–81 ms | 500 |
-| JPQL: 500 pedidos de un rango de claves | 18,5 ms | 17,7 ms | 1 | 2–4 ms | 1 |
-| lo mismo, y el cliente de cada uno (LAZY) | 16,7 ms | 12,3 ms | 1 | 54–65 ms | 500 |
-| lo mismo, y las líneas de cada uno (LAZY) | 70,0 ms | 71,9 ms | 11 | 44–48 ms | 501 |
-| JPQL con `JOIN FETCH` de las líneas | 57,6 ms | 62,6 ms | 1 | 11 ms | 1 |
+| Consulta | Qué lee | Cliente | Proveedor JPA | Hibernate | Cliente / Hibernate | JPA / Hibernate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Lecturas** |  |  |  |  |  |  |
+| `read.find` | 500 pedidos por su clave, una llamada cada uno | 115 | 126 | 10,9 | 10,6× | 11,6× |
+| `read.rows.1k` | 1 000 líneas con sus 16 columnas | 8,6 | 15,7 | 3,3 | 2,6× | 4,8× |
+| `read.rows.10k` | 10 000 líneas con sus 16 columnas | 79,2 | 131 | 31,7 | 2,5× | 4,1× |
+| **Consultas pesadas** |  |  |  |  |  |  |
+| `read.rows.100k` | 100 000 líneas con sus 16 columnas | 718 | 1 592 | 498 | 1,4× | 3,2× |
+| `read.columns.100k` | 100 000 líneas con 3 columnas | 117 | 143 | 30,3 | 3,9× | 4,7× |
+| `read.stream.1m` | 1 000 000 de líneas con sus 16 columnas, por lotes | 3 671 | 12 886 | 3 271 | 1,1× | 3,9× |
+| **Agrupaciones** |  |  |  |  |  |  |
+| `group.pricing` | Q1 de TPC-H: los totales de casi todas las líneas, en 4 grupos | 1 291 | 1 322 | 1 288 | 1,0× | 1,0× |
+| `group.join` | las ventas de un año por nación del proveedor: 5 tablas, 5 grupos | 2 244 | 2 246 | 2 230 | 1,0× | 1,0× |
+| `group.many` | los totales de los clientes con 10 pedidos o más: 77 000 grupos | 487 | 522 | 433 | 1,1× | 1,2× |
+| **Joins** |  |  |  |  |  |  |
+| `join.detail` | 20 000 líneas con columnas de 6 tablas, en filas planas | 138 | 140 | 77,5 | 1,8× | 1,8× |
+| `join.filter` | las líneas de un mes, un segmento y una marca: filtros en otras tablas | 76,8 | 76,9 | 63,3 | 1,2× | 1,2× |
+| `join.top` | Q3 de TPC-H: los 10 pedidos sin enviar de mayor ingreso | 200 | 211 | 201 | 1,0× | 1,0× |
+| **Includes** |  |  |  |  |  |  |
+| `include.one` | 10 000 pedidos con su cliente | 76,3 | 129 | 37,2 | 2,1× | 3,5× |
+| `include.many` | 10 000 pedidos con sus 40 000 líneas | 386 | 622 | 218 | 1,8× | 2,8× |
+| `include.lazy` | 500 pedidos, y las líneas de cada uno al usarlas (LAZY) | 20,7 | 49,9 | 18,9 | 1,1× | 2,6× |
+| `include.lazy.batch` | lo mismo, y Hibernate con `default_batch_fetch_size` = 50 | 19,6 | 51,1 | 8,7 | 2,3× | 5,9× |
+| **Includes de muchos niveles** |  |  |  |  |  |  |
+| `deep.chain` | 10 000 líneas con pedido, cliente, parte y proveedor, hasta las regiones: 4 niveles | 253 | 353 | 94,6 | 2,7× | 3,7× |
+| `deep.tree.100` | 100 clientes con sus pedidos, líneas, partes y proveedores: 4 niveles, 13 000 objetos | 72,7 | 118 | 40,4 | 1,8× | 2,9× |
+| `deep.tree.1k` | 1 000 clientes, el mismo árbol: 130 000 objetos | 620 | 1 337 | 379 | 1,6× | 3,5× |
+| `deep.five` | 20 proveedores con sus 12 000 líneas, la parte, el pedido, su cliente, nación y región: 5 niveles | 264 | 420 | 156 | 1,7× | 2,7× |
 
-Lo que muestra, para los dos lados:
+Muchas llamadas a la vez: una mezcla de 5 consultas chicas desde varios hilos de un programa. **Llamadas por segundo: más es
+mejor.**
 
-- **Los viajes.** Una relación lazy a uno se lee con la consulta (1 pedido contra 500 selects), y una colección lazy
-  por lotes (11 pedidos contra 501). Con una red hasta la base cada sentencia es un viaje, y la diferencia crece con la
-  latencia; acá, en una máquina, 500 selects cuestan unos 50 ms.
-- **Un pedido cuesta más que una sentencia.** Un `find` de a uno es alrededor de 1 ms por pedido por HTTP y 0,5 ms por
-  WebSocket, contra 0,15 ms por select de Hibernate: HTTP, JSON, la autorización y el plan de λORM. Lo paga lo que lee
-  de a una fila; WebSocket lo reduce a la mitad.
-- **Las lecturas de muchas filas** son de 5 a 8 veces más lentas que Hibernate en el proceso: las filas viajan como
-  JSON dos veces (la base → el gateway → el cliente) donde Hibernate las mapea en el proceso.
+| Hilos | Cliente | Proveedor JPA | Hibernate | Cliente: p50 / p95 | JPA: p50 / p95 | Hibernate: p50 / p95 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 071 | 800 | 4 322 | 0,6 / 2,9 ms | 0,7 / 4,1 ms | 0,1 / 1,0 ms |
+| 8 | 4 212 | 2 066 | 10 487 | 0,9 / 5,4 ms | 1,3 / 11,1 ms | 0,2 / 2,3 ms |
+| 32 | 3 598 | 1 796 | 8 668 | 5,4 / 41,3 ms | 11,1 / 58,5 ms | 1,3 / 9,6 ms |
+| 128 | 3 547 | 1 854 | 8 528 | 25,8 / 83,9 ms | 79,6 / 164,8 ms | 1,8 / 76,2 ms |
+
+Lo que muestra:
+
+- **Hibernate es el más rápido en casi todo**: no tiene un gateway en el medio y mapea las filas en el proceso. Con λORM,
+  además, viajan como JSON hasta el programa.
+- **Cuando trabaja la base, los tres tardan lo mismo**: las agrupaciones y `join.top`, de 1,0 a 1,2 veces.
+- **El cliente común** tarda de 1,4 a 2,7 veces lo que Hibernate en los includes y en las lecturas de 10 000 y 100 000 filas
+  completas (1,1 en `include.lazy`), y 1,1 veces en streaming.
+- **Un pedido cuesta más que una sentencia**: 0,23 ms por lectura por clave contra 0,02 ms, 11 veces. Una consulta que trae
+  las 500 filas lo paga una sola vez. WebSocket lo baja: en una medición anterior con JPA (2026-12-12) redujo a la mitad el tiempo de 500 `find`.
+- **JPA lleva hasta 2,6 veces el tiempo del cliente** cuando lee entidades, y 1,2 como mucho con `SELECT NEW`, joins y
+  agrupaciones. No lee en streaming: la respuesta está completa antes de la primera fila (3,2 GB de memoria para un millón,
+  contra 344 MB del cliente).
+- **Los viajes**: con las líneas `LAZY` de 500 pedidos, Hibernate manda 504 sentencias por defecto, JPA 12 pedidos y el
+  cliente uno. Acá, en una máquina, una sentencia casi no espera; con una red hasta la base cada una es un viaje.
+- **Concurrencia**: Hibernate responde de 2,4 a 2,5 veces las llamadas del cliente desde 8 hilos. El límite ahí es el
+  programa, que usa sus 2 CPU en los tres; el gateway no llega a 2 de sus 4.
+
+Las condiciones: gateway 9.44.0, cliente de Java 0.11.0, proveedor de JPA 0.4.0 (`lambdaorm.gateway.lazyToOne=true`),
+Hibernate 7.4.18, Java 21, PostgreSQL 17. El programa tiene 2 CPU y 4 GB, el gateway y la base 4 CPU y 4 GB cada uno, en sus
+propios núcleos, y 10 conexiones a la base en los dos casos. Cada resultado se comprueba contra DuckDB. Los tiempos varían
+entre corridas: diferencias de menos del 20 % no dicen nada. Las consultas, la memoria, la CPU y cómo correrlo están en el
+[lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java).
 
 ## Medirlo uno mismo {#measure-it-yourself}
 
@@ -181,9 +224,10 @@ time curl -s -X POST http://127.0.0.1:19894/tpch/execute -o /dev/null \
 ```
 
 `setup:tpch -- --sf 10` carga el scale factor 10 (15 millones de pedidos, 60 millones de líneas; ~10 minutos,
-~25 GB). La comparación de JPA es `lab/tpch/jpa/run.sh`
-(`TPCH_SF=1 DATA_GATEWAY_IMAGE=flaviorita/data-gateway:latest jpa/run.sh --runs 5`, y `--transport ws` para
-WebSocket); el README del lab dice qué necesita. Ver [Labs](labs/index.md).
+~25 GB).
+
+La comparación de Java está en [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): `./start --wait` en `test/comparison/java`.
+Ver [Labs](labs/index.md).
 
 ## Ajustes {#tuning}
 

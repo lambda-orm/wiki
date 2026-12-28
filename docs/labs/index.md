@@ -48,10 +48,11 @@ its language.
 | 12-introspect | The command `introspect` from the application: the entities of some data in the schema. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/12-introspect) |
 | 13-incorporate | The command `incorporate` from the application: entities, tables and data, then queried. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/13-incorporate) |
 
-Java also has two labs of JPA:
+Java also has three labs of JPA:
 
 - [JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): Jakarta Persistence 3.2 with the provider of the Data Gateway instead of Hibernate and JDBC; `dgw build -l java --jpa` writes the entities.
 - [Spring Data JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa): a Spring Boot application with `JpaRepository`, derived queries and `@Transactional` on the gateway, through the starter of its provider.
+- [Client, JPA and Hibernate](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): the same queries from Java with the client of λORM, with its JPA provider and with Hibernate, with the results and the conditions.
 
 ## Labs of the data-gateway repository {#labs-of-the-data-gateway-repository}
 
