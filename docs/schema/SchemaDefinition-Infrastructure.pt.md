@@ -420,7 +420,7 @@ Uma entidade que a view não lista não existe nela: toda sentença sobre ela é
 | description | Descrição da propriedade nesta view (de uma do domínio, em vez da sua, ou de uma nova). |  |
 
 Com `properties`, a entidade tem apenas as propriedades que lista; a chave primária e as propriedades das relações que
-a view mantém estão sempre presentes e não podem ser excluídas.
+a view mantém também estão presentes, a menos que a view as exclua pelo nome (ver [Views](Views.md)).
 
 #### Exclude na view de propriedade {#exclude-in-property-view}
 

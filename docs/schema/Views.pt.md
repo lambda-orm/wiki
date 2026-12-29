@@ -145,6 +145,9 @@ as escritas que encontram a linha pela chave (`update()` ou `delete()` sem filtr
 as que incluem uma relação unida por ela. Se uma chave é um dado pessoal, exclua também as chaves que apontam para ela.
 Para ocultar uma relação, não inclua a entidade para a qual ela vai.
 
+Excluir uma chave precisa do gateway 9.50.0 (λORM 0.3.9) ou posterior: um anterior não carrega o esquema. Quem se
+[inscreve](../data-gateway/Changes.md) em uma entidade com a chave primária excluída não recebe os avisos das escritas que levam chaves.
+
 Uma propriedade oculta
 que é `required` e não tem `default` faz falhar no banco todo insert na view: dê a ela um `default`. Uma view que
 nomeia o que não existe, um `readExp` que não compila ou um `type` inválido é um `SchemaError` ao carregar o esquema.

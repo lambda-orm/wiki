@@ -145,6 +145,9 @@ writes that find a row by its key (`update()` or `delete()` without a filter, `u
 those that include a relation joined by it are an error. If a key is personal data, exclude also the keys that point to
 it. To hide a relation, don't include the entity it goes to.
 
+Excluding a key needs the gateway 9.50.0 (λORM 0.3.9) or later: an earlier one doesn't load the schema. Who [subscribes](../data-gateway/Changes.md) to
+an entity whose primary key is excluded gets no notice of the writes that carry keys.
+
 A hidden property that is `required` and has
 no `default` makes every insert in the view fail in the database: give it a `default`. A view that names what doesn't
 exist, a `readExp` that doesn't compile or an invalid `type` is a `SchemaError` when the schema loads.

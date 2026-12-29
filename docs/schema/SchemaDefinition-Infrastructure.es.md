@@ -421,7 +421,7 @@ Una entidad que la vista no lista no existe en ella: toda sentencia sobre ella e
 | description | Descripción de la propiedad en esta vista (de una del dominio, en lugar de la suya, o de una nueva). |  |
 
 Con `properties`, la entidad tiene solo las propiedades que lista; la clave primaria y las propiedades de las
-relaciones que la vista mantiene están siempre y no se pueden excluir.
+relaciones que la vista mantiene también están, salvo que la vista las excluya por su nombre (ver [Vistas](Views.md)).
 
 #### Exclude en la vista de propiedad {#exclude-in-property-view}
 

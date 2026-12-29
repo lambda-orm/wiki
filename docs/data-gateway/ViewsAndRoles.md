@@ -188,7 +188,7 @@ Everything an agent reads also goes to the provider of its model. Before giving 
       need it, take it out.
     - **A key is seen even if you don't list it, and `pii` doesn't mask it.** If it is personal data, such as an identity
       number, exclude it by its name (`exclude: true`), and also the keys that point to it (`customerId`). λORM still
-      uses them inside to bring the relations, but doesn't return them.
+      uses them inside to bring the relations, but doesn't return them. From the gateway 9.50.0.
 
 ## To go on {#more}
 

@@ -424,7 +424,7 @@ Eine Entität, die die View nicht auflistet, existiert in ihr nicht: jeder Satz 
 | description | Beschreibung der Eigenschaft in dieser View (einer der Domäne, anstelle ihrer eigenen, oder einer neuen). |  |
 
 Mit `properties` hat die Entität nur die aufgelisteten Eigenschaften; der Primärschlüssel und die Eigenschaften der
-Beziehungen, die die View behält, sind immer da und können nicht ausgeschlossen werden.
+Beziehungen, die die View behält, sind auch da, außer die View schließt sie mit ihrem Namen aus (siehe [Views](Views.md)).
 
 #### Exclude in der Eigenschafts-View {#exclude-in-property-view}
 
