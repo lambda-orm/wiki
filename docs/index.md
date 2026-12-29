@@ -11,6 +11,16 @@ WebSocket or [MCP](data-gateway/Mcp.md), and see **one domain** (`Customers`, `O
 which database keeps each entity, its dialect or its credentials. The gateway decides, in one place, who sees and
 changes what, translates each query for each source and gives back the result.
 
+!!! warning "Give each agent only the data it needs"
+    An AI agent must reach the data **through a [view](schema/Views.md) and a [role](schema/Roles.md) made for it**,
+    limited to what its task really needs. **Personal and sensitive data must not be exposed to agents**: take them out
+    of the view, or mask them when the agent needs to recognise them. Everything an agent reads also goes to the
+    provider of its model.
+
+    **This is precisely why the Data Gateway has views and roles**: the view defines which entities and properties exist
+    and which ones are masked; the role, which rows are read and what can be written. They are defined once, in the
+    schema, and the gateway applies them to every query, whatever the agent asks for.
+
 ![The Data Gateway between the AI agents and services that use the data and the databases and APIs that hold it](data-gateway/images/position-v4.svg)
 
 In the example, two AI agents use MCP, and a Java service, a Go service, a web app and a report in C# use the REST and
@@ -36,8 +46,35 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > `orm_execute` with `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. With a role that only reads,
 > it can't change anything.
 
-An agent never does more than its role allows, and the IDE shows its connection. To connect one:
-[AI](ai/index.md).
+An agent never does more than its role allows, so **what matters is which view and role you give it**:
+
+- **Only what it needs.** The view lists the entities and properties of its task, and the role says which rows it reads
+  and whether it can write. What the view doesn't include doesn't exist for the agent.
+- **Without personal or sensitive data.** What the agent doesn't need is excluded (`exclude: true`); what it only needs to
+  recognise is masked: `ana@example.com` is read as `a**@example.com`. Mark the personal data in the domain with `pii`:
+  `pii: mask` in the view only masks what is marked.
+- **Never the role `default.owner`**, that reads and writes the whole domain.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                    # masks what the domain marks with pii
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }       # it doesn't exist for the agent
+        - { name: Orders }                         # and no other entity
+      roles:
+        - name: agent
+          entities:
+            - { name: Customers, read: true }      # it only reads
+            - { name: Orders, read: true }
+```
+
+How to choose what each agent sees: [Roles and users of the agents](ai/Roles.md#view-or-role). What to take away and what
+to mask: [Security with AI](ai/Security.md#mask). To connect one, and see its connection in the IDE: [AI](ai/index.md).
 
 ## On the products you already use {#known-products}
 

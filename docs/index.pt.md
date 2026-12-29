@@ -11,6 +11,16 @@ WebSocket ou [MCP](data-gateway/Mcp.md), e veem **um único domínio** (`Custome
 qual banco guarda cada entidade, seu dialeto ou suas credenciais. O gateway decide, em um só lugar, quem vê e quem
 muda o quê, traduz cada consulta para cada fonte e devolve o resultado.
 
+!!! warning "A cada agente, só os dados de que precisa"
+    Um agente de IA deve acessar os dados **por meio de uma [view](schema/Views.md) e um [papel](schema/Roles.md)
+    feitos para ele**, limitados ao que a sua tarefa realmente precisa. **Os dados pessoais e sensíveis não devem ficar
+    expostos aos agentes**: exclua-os da view, ou mascare-os quando o agente precisar reconhecê-los. Tudo o que um
+    agente lê chega também ao provedor do seu modelo.
+
+    **É justamente para isso que o Data Gateway conta com views e papéis**: a view define quais entidades e propriedades
+    existem e quais são mascaradas; o papel, quais linhas são lidas e o que pode ser escrito. São definidos uma só vez,
+    no esquema, e o gateway os aplica em cada consulta, peça o agente o que pedir.
+
 ![O Data Gateway entre os agentes de IA e serviços que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v4.svg)
 
 No exemplo, dois agentes de IA usam MCP, e um serviço em Java, um em Go, uma aplicação web e um relatório em C# usam as
@@ -36,8 +46,35 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > *"Quais produtos custam mais de 50?"*: o agente lê o domínio do esquema nas ferramentas e chama `orm_execute` com
 > `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Com um papel que só lê, não pode mudar nada.
 
-Um agente nunca faz mais do que o seu papel permite, e a sua conexão é vista na IDE. Para conectar um:
-[IA](ai/index.md).
+Um agente nunca faz mais do que o seu papel permite, então **o importante é qual view e qual papel você lhe dá**:
+
+- **Só o que precisa.** A view lista as entidades e propriedades da sua tarefa, e o papel diz quais linhas ele lê e se
+  pode escrever. O que a view não inclui não existe para o agente.
+- **Sem dados pessoais nem sensíveis.** O que o agente não precisa é excluído (`exclude: true`); o que só precisa
+  reconhecer é mascarado: `ana@example.com` é lido como `a**@example.com`. Marque os dados pessoais no domínio com `pii`:
+  `pii: mask` na view só mascara o que está marcado.
+- **Nunca o papel `default.owner`**, que lê e escreve todo o domínio.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                    # mascara o que o domínio marca com pii
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }       # não existe para o agente
+        - { name: Orders }                         # e nenhuma outra entidade
+      roles:
+        - name: agent
+          entities:
+            - { name: Customers, read: true }      # só lê
+            - { name: Orders, read: true }
+```
+
+Como escolher o que cada agente vê: [Papéis e usuários dos agentes](ai/Roles.md#view-or-role). O que tirar e o que
+mascarar: [Segurança com IA](ai/Security.md#mask). Para conectar um, e ver a sua conexão na IDE: [IA](ai/index.md).
 
 ## Sobre os produtos que você já usa {#known-products}
 
