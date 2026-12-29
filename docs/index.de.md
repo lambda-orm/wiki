@@ -12,6 +12,16 @@ das Gateway auf, über REST, WebSocket oder [MCP](data-gateway/Mcp.md), und sehe
 Zugangsdaten sie hat. Das Gateway entscheidet an einer Stelle, wer was sieht und ändert, übersetzt jede Abfrage für
 jede Quelle und liefert das Ergebnis zurück.
 
+!!! warning "Jedem Agenten nur die Daten, die er braucht"
+    Ein KI-Agent muss **über eine [View](schema/Views.md) und eine [Rolle](schema/Roles.md), die für ihn gemacht sind**,
+    auf die Daten zugreifen, beschränkt auf das, was seine Aufgabe wirklich braucht. **Personenbezogene und sensible
+    Daten dürfen Agenten nicht offengelegt werden**: Schließen Sie sie aus der View aus, oder maskieren Sie sie, wenn der
+    Agent sie wiedererkennen muss. Alles, was ein Agent liest, geht auch an den Anbieter seines Modells.
+
+    **Genau dafür hat das Data Gateway Views und Rollen**: Die View legt fest, welche Entitäten und Eigenschaften
+    existieren und welche maskiert werden; die Rolle, welche Zeilen gelesen werden und was geschrieben werden darf. Sie
+    werden einmal im Schema definiert, und das Gateway wendet sie auf jede Abfrage an, was immer der Agent verlangt.
+
 ![Das Data Gateway zwischen den KI-Agenten und Diensten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position-v4.svg)
 
 Im Beispiel nutzen zwei KI-Agenten MCP, und ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die
@@ -39,8 +49,36 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > mit `Products.filter(p => p.price > 50).map(p => [p.name, p.price])` auf. Mit einer Rolle, die nur liest, kann er
 > nichts ändern.
 
-Ein Agent tut nie mehr, als seine Rolle erlaubt, und die IDE zeigt seine Verbindung. So verbinden Sie einen:
-[KI](ai/index.md).
+Ein Agent tut nie mehr, als seine Rolle erlaubt. **Entscheidend ist also, welche View und welche Rolle Sie ihm geben**:
+
+- **Nur was er braucht.** Die View listet die Entitäten und Eigenschaften seiner Aufgabe auf, und die Rolle sagt, welche
+  Zeilen er liest und ob er schreiben darf. Was die View nicht enthält, existiert für den Agenten nicht.
+- **Ohne personenbezogene oder sensible Daten.** Was der Agent nicht braucht, wird ausgeschlossen (`exclude: true`); was
+  er nur wiedererkennen muss, wird maskiert: `ana@example.com` wird als `a**@example.com` gelesen. Markieren Sie die
+  personenbezogenen Daten in der Domäne mit `pii`: `pii: mask` in der View maskiert nur, was markiert ist.
+- **Nie die Rolle `default.owner`**, die die ganze Domäne liest und schreibt.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                    # maskiert, was die Domäne mit pii markiert
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }       # existiert für den Agenten nicht
+        - { name: Orders }                         # und keine andere Entität
+      roles:
+        - name: agent
+          entities:
+            - { name: Customers, read: true }      # er liest nur
+            - { name: Orders, read: true }
+```
+
+Wie Sie wählen, was jeder Agent sieht: [Rollen und Benutzer der Agenten](ai/Roles.md#view-or-role). Was wegzunehmen und
+was zu maskieren ist: [Sicherheit mit KI](ai/Security.md#mask). So verbinden Sie einen und sehen seine Verbindung in der
+IDE: [KI](ai/index.md).
 
 ## Auf den Produkten, die Sie schon nutzen {#known-products}
 

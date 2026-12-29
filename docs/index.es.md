@@ -11,6 +11,16 @@ al gateway, por REST, WebSocket o [MCP](data-gateway/Mcp.md), y ven **un único 
 `Products`) sin saber qué base de datos guarda cada entidad, su dialecto ni sus credenciales. El gateway decide, en un
 solo lugar, quién ve y quién cambia qué, traduce cada consulta para cada fuente y devuelve el resultado.
 
+!!! warning "A cada agente, solo los datos que necesita"
+    Un agente de IA debe acceder a los datos **por medio de una [vista](schema/Views.md) y un [rol](schema/Roles.md)
+    hechos para él**, acotados a lo que su tarea realmente necesita. **Los datos personales y sensibles no deben
+    quedar expuestos a los agentes**: exclúyelos de la vista, o enmascáralos cuando el agente necesite reconocerlos.
+    Todo lo que un agente lee llega también al proveedor de su modelo.
+
+    **Justamente para esto el Data Gateway cuenta con vistas y roles**: la vista define qué entidades y propiedades
+    existen y cuáles se enmascaran; el rol, qué filas se leen y qué se puede escribir. Se definen una sola vez, en el
+    esquema, y el gateway los aplica en cada consulta, pida lo que pida el agente.
+
 ![El Data Gateway entre los agentes de IA y servicios que usan los datos y las bases de datos y APIs que los guardan](data-gateway/images/position-v4.svg)
 
 En el ejemplo, dos agentes de IA usan MCP, y un servicio en Java, uno en Go, una aplicación web y un reporte en C# usan
@@ -37,8 +47,35 @@ claude mcp add --transport http northwind http://gateway:8081/northwind/mcp --he
 > `orm_execute` con `Products.filter(p => p.price > 50).map(p => [p.name, p.price])`. Con un rol que solo lee, no
 > puede cambiar nada.
 
-Un agente nunca hace más de lo que permite su rol, y su conexión se ve en el IDE. Para conectar uno:
-[IA](ai/index.md).
+Un agente nunca hace más de lo que permite su rol, así que **lo importante es qué vista y qué rol le das**:
+
+- **Solo lo que necesita.** La vista lista las entidades y propiedades de su tarea, y el rol dice qué filas lee y si puede
+  escribir. Lo que la vista no incluye no existe para el agente.
+- **Sin datos personales ni sensibles.** Lo que el agente no necesita se excluye (`exclude: true`); lo que solo necesita
+  reconocer se enmascara: `ana@example.com` se lee como `a**@example.com`. Marca los datos personales en el dominio con
+  `pii`: `pii: mask` en la vista solo enmascara lo que está marcado.
+- **Nunca el rol `default.owner`**, que lee y escribe todo el dominio.
+
+```yaml
+infrastructure:
+  views:
+    - name: support
+      pii: mask                                    # enmascara lo que el dominio marca con pii
+      entities:
+        - name: Customers
+          properties:
+            - { name: "*" }
+            - { name: taxId, exclude: true }       # no existe para el agente
+        - { name: Orders }                         # y ninguna otra entidad
+      roles:
+        - name: agent
+          entities:
+            - { name: Customers, read: true }      # solo lee
+            - { name: Orders, read: true }
+```
+
+Cómo elegir qué ve cada agente: [Roles y usuarios de los agentes](ai/Roles.md#view-or-role). Qué quitar y qué
+enmascarar: [Seguridad con IA](ai/Security.md#mask). Para conectar uno, y ver su conexión en el IDE: [IA](ai/index.md).
 
 ## Sobre los productos que ya usas {#known-products}
 
