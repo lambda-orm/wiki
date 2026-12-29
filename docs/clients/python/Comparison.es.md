@@ -71,14 +71,34 @@ Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más
 | 32 | 2 683 | 842 |
 | 128 | 2 626 | 832 |
 
-### Memoria {#memory}
+### Viajes, CPU y memoria {#memory}
 
-La memoria máxima del programa, en MB: **menos es mejor**.
+De una ejecución. Los viajes son los pedidos al gateway, o las sentencias que el ORM manda a la base. La CPU, en ms,
+suma la del programa, la del gateway y la de la base. MB es la memoria máxima del programa. **En todo, menos es
+mejor.**
 
-| Qué se lee | λORM | SQLAlchemy |
-| --- | ---: | ---: |
-| 100 000 filas en una lista | 204 | 266 |
-| 1 000 000 de filas por lotes | 29 | 105 |
+| Consulta | λORM: viajes | SQLAlchemy: viajes | λORM: CPU | SQLAlchemy: CPU | λORM: MB | SQLAlchemy: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 88,5 | 155 | 27 | 61 |
+| `read.rows.1k` | 1 | 1 | 7,3 | 6,6 | 29 | 63 |
+| `read.rows.10k` | 1 | 1 | 84,4 | 65,5 | 46 | 82 |
+| `read.rows.100k` | 1 | 1 | 962 | 818 | 204 | 266 |
+| `read.columns.100k` | 1 | 1 | 181 | 129 | 65 | 98 |
+| `read.stream.1m` | 1 | 1 | 9 419 | 7 408 | 29 | 105 |
+| `group.pricing` | 1 | 1 | 3 853 | 3 794 | 27 | 61 |
+| `group.join` | 1 | 1 | 2 356 | 2 326 | 27 | 61 |
+| `group.many` | 1 | 1 | 1 128 | 1 149 | 55 | 90 |
+| `join.detail` | 1 | 1 | 322 | 235 | 50 | 79 |
+| `join.filter` | 1 | 1 | 216 | 186 | 28 | 62 |
+| `join.top` | 1 | 1 | 568 | 557 | 27 | 61 |
+| `include.one` | 1 | 1 | 112 | 120 | 52 | 95 |
+| `include.many` | 1 | 21 | 434 | 527 | 119 | 153 |
+| `include.lazy` | 1 | 504 | 20,4 | 125 | 32 | 66 |
+| `include.lazy.batch` | 1 | 3 | 19,3 | 22,2 | 32 | 67 |
+| `deep.chain` | 1 | 1 | 419 | 425 | 123 | 149 |
+| `deep.tree.100` | 1 | 4 | 96,1 | 137 | 47 | 84 |
+| `deep.tree.1k` | 1 | 23 | 1 056 | 1 746 | 199 | 222 |
+| `deep.five` | 1 | 2 | 413 | 484 | 113 | 155 |
 
 ## Cómo lee cada uno {#how}
 

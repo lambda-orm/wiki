@@ -71,14 +71,34 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 11 292 | 3 301 |
 | 128 | 11 111 | 3 366 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | EF Core |
-| --- | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 144 | 219 |
-| 1 000 000 Zeilen in Batches | 80 | 127 |
+| Abfrage | λORM: Roundtrips | EF Core: Roundtrips | λORM: CPU | EF Core: CPU | λORM: MB | EF Core: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 98,9 | 114 | 88 | 131 |
+| `read.rows.1k` | 1 | 1 | 3,9 | 4,5 | 81 | 133 |
+| `read.rows.10k` | 1 | 1 | 35,1 | 30,7 | 141 | 169 |
+| `read.rows.100k` | 1 | 1 | 380 | 302 | 144 | 219 |
+| `read.columns.100k` | 1 | 1 | 127 | 73,5 | 95 | 144 |
+| `read.stream.1m` | 1 | 1 | 3 248 | 2 561 | 80 | 127 |
+| `group.pricing` | 1 | 1 | 3 888 | 3 915 | 60 | 111 |
+| `group.join` | 1 | 1 | 2 414 | 2 326 | 60 | 114 |
+| `group.many` | 1 | 1 | 1 101 | 1 128 | 90 | 142 |
+| `join.detail` | 1 | 1 | 287 | 240 | 116 | 166 |
+| `join.filter` | 1 | 1 | 233 | 218 | 84 | 132 |
+| `join.top` | 1 | 1 | 584 | 594 | 68 | 120 |
+| `include.one` | 1 | 1 | 67,3 | 101 | 129 | 171 |
+| `include.many` | 1 | 1 | 202 | 340 | 176 | 182 |
+| `include.lazy` | 1 | 504 | 10,5 | 220 | 74 | 151 |
+| `include.lazy.batch` | 1 | 2 | 10,0 | 10,9 | 74 | 139 |
+| `deep.chain` | 1 | 1 | 182 | 422 | 160 | 191 |
+| `deep.tree.100` | 1 | 1 | 57,6 | 177 | 93 | 138 |
+| `deep.tree.1k` | 1 | 1 | 598 | 1 682 | 230 | 221 |
+| `deep.five` | 1 | 1 | 209 | 485 | 162 | 186 |
 
 ## Wie jeder liest {#how}
 

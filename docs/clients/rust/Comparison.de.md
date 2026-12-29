@@ -73,14 +73,34 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 11 646 | 5 256 | 8 333 |
 | 128 | 11 330 | 5 270 | 8 122 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | Diesel | SeaORM |
-| --- | ---: | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 144 | 122 | 104 |
-| 1 000 000 Zeilen in Batches | 22 | 18 | 18 |
+| Abfrage | λORM: Roundtrips | Diesel: Roundtrips | SeaORM: Roundtrips | λORM: CPU | Diesel: CPU | SeaORM: CPU | λORM: MB | Diesel: MB | SeaORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 47,9 | 10,6 | 20,7 | 19 | 19 | 18 |
+| `read.rows.1k` | 1 | 1 | 1 | 3,6 | 1,9 | 2,5 | 19 | 19 | 20 |
+| `read.rows.10k` | 1 | 1 | 1 | 33,0 | 17,5 | 22,6 | 31 | 29 | 36 |
+| `read.rows.100k` | 1 | 1 | 1 | 379 | 188 | 229 | 144 | 122 | 104 |
+| `read.columns.100k` | 1 | 1 | 1 | 79,0 | 49,4 | 69,4 | 28 | 29 | 57 |
+| `read.stream.1m` | 1 | 1 | 1 | 3 725 | 1 876 | 2 042 | 22 | 18 | 18 |
+| `group.pricing` | 1 | 1 | 1 | 3 849 | 3 876 | 4 048 | 18 | 19 | 18 |
+| `group.join` | 1 | 1 | 1 | 2 359 | 2 298 | 2 317 | 19 | 19 | 19 |
+| `group.many` | 1 | 1 | 1 | 1 060 | 1 015 | 1 057 | 27 | 27 | 34 |
+| `join.detail` | 1 | 1 | 1 | 267 | 213 | 220 | 35 | 33 | 30 |
+| `join.filter` | 1 | 1 | 1 | 217 | 186 | 188 | 19 | 19 | 19 |
+| `join.top` | 1 | 1 | 1 | 556 | 564 | 556 | 19 | 19 | 19 |
+| `include.one` | 1 | 1 | 1 | 58,6 | 59,3 | 51,5 | 44 | 34 | 31 |
+| `include.many` | 1 | 2 | 2 | 195 | 127 | 511 | 62 | 62 | 65 |
+| `include.lazy` | 1 | 504 | 504 | 9,3 | 17,3 | 27,7 | 21 | 20 | 21 |
+| `include.lazy.batch` | 1 | 2 | 2 | 9,2 | 4,2 | 6,5 | 21 | 21 | 23 |
+| `deep.chain` | 1 | 1 | 9 | 151 | 222 | 96,7 | 77 | 77 | 99 |
+| `deep.tree.100` | 1 | 3 | 7 | 54,1 | 29,2 | 39,5 | 32 | 28 | 38 |
+| `deep.tree.1k` | 1 | 3 | 7 | 519 | 326 | 699 | 146 | 105 | 224 |
+| `deep.five` | 1 | 2 | 7 | 194 | 312 | 137 | 70 | 65 | 82 |
 
 ## Ohne Gateway: λORM als Bibliothek {#library}
 

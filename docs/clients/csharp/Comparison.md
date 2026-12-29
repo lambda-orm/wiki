@@ -71,14 +71,34 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 | 32 | 11 292 | 3 301 |
 | 128 | 11 111 | 3 366 |
 
-### Memory {#memory}
+### Trips, CPU and memory {#memory}
 
-The highest memory of the program, in MB: **less is better**.
+Of one execution. The trips are the requests to the gateway, or the statements the ORM sends to the database. The CPU,
+in ms, adds the one of the program, the gateway and the database. MB is the highest memory of the program. **Less is
+better in all.**
 
-| What is read | λORM | EF Core |
-| --- | ---: | ---: |
-| 100 000 rows in a list | 144 | 219 |
-| 1 000 000 rows by batches | 80 | 127 |
+| Query | λORM: trips | EF Core: trips | λORM: CPU | EF Core: CPU | λORM: MB | EF Core: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 98.9 | 114 | 88 | 131 |
+| `read.rows.1k` | 1 | 1 | 3.9 | 4.5 | 81 | 133 |
+| `read.rows.10k` | 1 | 1 | 35.1 | 30.7 | 141 | 169 |
+| `read.rows.100k` | 1 | 1 | 380 | 302 | 144 | 219 |
+| `read.columns.100k` | 1 | 1 | 127 | 73.5 | 95 | 144 |
+| `read.stream.1m` | 1 | 1 | 3 248 | 2 561 | 80 | 127 |
+| `group.pricing` | 1 | 1 | 3 888 | 3 915 | 60 | 111 |
+| `group.join` | 1 | 1 | 2 414 | 2 326 | 60 | 114 |
+| `group.many` | 1 | 1 | 1 101 | 1 128 | 90 | 142 |
+| `join.detail` | 1 | 1 | 287 | 240 | 116 | 166 |
+| `join.filter` | 1 | 1 | 233 | 218 | 84 | 132 |
+| `join.top` | 1 | 1 | 584 | 594 | 68 | 120 |
+| `include.one` | 1 | 1 | 67.3 | 101 | 129 | 171 |
+| `include.many` | 1 | 1 | 202 | 340 | 176 | 182 |
+| `include.lazy` | 1 | 504 | 10.5 | 220 | 74 | 151 |
+| `include.lazy.batch` | 1 | 2 | 10.0 | 10.9 | 74 | 139 |
+| `deep.chain` | 1 | 1 | 182 | 422 | 160 | 191 |
+| `deep.tree.100` | 1 | 1 | 57.6 | 177 | 93 | 138 |
+| `deep.tree.1k` | 1 | 1 | 598 | 1 682 | 230 | 221 |
+| `deep.five` | 1 | 1 | 209 | 485 | 162 | 186 |
 
 ## How each one reads {#how}
 

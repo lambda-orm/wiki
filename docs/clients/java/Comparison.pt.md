@@ -27,6 +27,13 @@ consultas de cada tipo, e entre parênteses a menor e a maior.
   (0,8×).
 - **Mais ou menos igual a Hibernate**, com menos de 20 % de diferença: agrupamentos e joins.
 - **O λORM é mais lento que Hibernate**: leituras (1,6×).
+- **JPA custa mais ou menos o mesmo que o cliente**: é mais rápido em `read.stream.1m` e `deep.chain`, e mais lento em
+  `read.rows.100k` e `include.lazy`.
+- **Uma leitura pela chave demora 0,08 ms com λORM e 0,02 com o Hibernate**, que não tem um gateway no meio. Uma
+  consulta que traz as 500 linhas paga a requisição uma só vez.
+- **JPA por lotes ocupa 1,9 GB** em `read.stream.1m`, mais que o cliente (390 MB) e que o Hibernate (395 MB).
+- **Muitas chamadas ao mesmo tempo**: com uma thread o Hibernate responde mais que o dobro, com 8 são quase iguais, e
+  a partir de 32 o λORM responde de 1,2 a 1,3 vezes as do Hibernate.
 
 ### Consulta por consulta {#by-query}
 
@@ -72,14 +79,98 @@ Chamadas por segundo de uma [mistura de 5 consultas pequenas](#queries-mix): **m
 | 32 | 11 025 | 10 758 | 8 421 |
 | 128 | 10 643 | 9 894 | 7 960 |
 
-### Memória {#memory}
+### Viagens, CPU e memória {#memory}
 
-A memória máxima do programa, em MB: **menos é melhor**.
+De uma execução. As viagens são as requisições ao gateway, ou as sentenças que o ORM envia ao banco. A CPU, em ms,
+soma a do programa, a do gateway e a do banco. MB é a memória máxima do programa. **Em tudo, menos é melhor.**
 
-| O que é lido | λORM | JPA do λORM | Hibernate |
-| --- | ---: | ---: | ---: |
-| 100 000 linhas em uma lista | 1 193 | 2 836 | 2 699 |
-| 1 000 000 de linhas por lotes | 390 | 1 949 | 395 |
+| Consulta | λORM: viagens | JPA do λORM: viagens | Hibernate: viagens | λORM: CPU | JPA do λORM: CPU | Hibernate: CPU | λORM: MB | JPA do λORM: MB | Hibernate: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 82,5 | 88,5 | 13,6 | 127 | 163 | 273 |
+| `read.rows.1k` | 1 | 1 | 1 | 6,1 | 5,6 | 6,6 | 323 | 227 | 369 |
+| `read.rows.10k` | 1 | 1 | 1 | 58,0 | 49,2 | 43,5 | 475 | 567 | 619 |
+| `read.rows.100k` | 1 | 1 | 1 | 518 | 755 | 738 | 1 193 | 2 836 | 2 699 |
+| `read.columns.100k` | 1 | 1 | 1 | 87,2 | 114 | 57,9 | 298 | 542 | 517 |
+| `read.stream.1m` | 1 | 1 | 1 | 5 212 | 4 963 | 3 664 | 390 | 1 949 | 395 |
+| `group.pricing` | 1 | 1 | 1 | 3 835 | 3 866 | 3 858 | 71 | 104 | 215 |
+| `group.join` | 1 | 1 | 1 | 2 396 | 2 368 | 2 332 | 71 | 104 | 231 |
+| `group.many` | 1 | 1 | 1 | 1 073 | 1 102 | 1 033 | 106 | 145 | 341 |
+| `join.detail` | 1 | 1 | 1 | 288 | 279 | 232 | 294 | 184 | 277 |
+| `join.filter` | 1 | 1 | 1 | 218 | 222 | 190 | 107 | 118 | 232 |
+| `join.top` | 1 | 1 | 1 | 574 | 573 | 576 | 73 | 103 | 211 |
+| `include.one` | 1 | 1 | 1 | 68,8 | 67,5 | 89,0 | 265 | 1 055 | 608 |
+| `include.many` | 1 | 1 | 1 | 257 | 243 | 413 | 816 | 1 801 | 1 933 |
+| `include.lazy` | 1 | 3 | 504 | 12,9 | 22,2 | 26,5 | 225 | 233 | 301 |
+| `include.lazy.batch` | 1 | 3 | 12 | 16,9 | 19,8 | 21,8 | 250 | 268 | 407 |
+| `deep.chain` | 1 | 1 | 1 | 183 | 151 | 244 | 639 | 799 | 759 |
+| `deep.tree.100` | 1 | 1 | 2 | 64,8 | 61,8 | 55,6 | 213 | 359 | 492 |
+| `deep.tree.1k` | 1 | 1 | 2 | 587 | 682 | 871 | 1 150 | 2 225 | 1 228 |
+| `deep.five` | 1 | 1 | 1 | 221 | 211 | 381 | 499 | 1 125 | 711 |
+
+### Com uma rede {#network}
+
+Nas outras tabelas a rede quase não tem latência. Aqui cada viagem demora 1 ou 5 ms a mais. *Até o programa*: o
+programa está longe, e o gateway ao lado do banco. *Até o banco*: o gateway está ao lado do programa, e só o banco
+está longe. Em milissegundos, medido em 2026-12-28.
+
+| Consulta | Rede | λORM | JPA do λORM | Hibernate |
+| --- | --- | ---: | ---: | ---: |
+| `read.find` | nenhuma | 47,9 | 42,7 | 10,6 |
+|  | 1 ms até o programa | 662 | 663 | 601 |
+|  | 5 ms até o programa | 2 817 | 2 824 | 2 686 |
+|  | 1 ms até o banco | 677 | 648 | 586 |
+| `include.lazy` | nenhuma | 9,6 | 10,9 | 18,2 |
+|  | 1 ms até o programa | 17,4 | 16,9 | 623 |
+|  | 5 ms até o programa | 17,9 | 41,6 | 2 719 |
+|  | 1 ms até o banco | 12,3 | 16,2 | 598 |
+| `include.lazy.batch` | nenhuma | 9,0 | 12,1 | 11,5 |
+|  | 1 ms até o programa | 14,2 | 21,5 | 29,6 |
+|  | 5 ms até o programa | 15,8 | 42,7 | 75,4 |
+|  | 1 ms até o banco | 11,6 | 17,3 | 24,5 |
+| `include.many` | nenhuma | 142 | 124 | 248 |
+|  | 1 ms até o programa | 180 | 192 | 333 |
+|  | 5 ms até o programa | 161 | 143 | 311 |
+|  | 1 ms até o banco | 169 | 177 | 329 |
+
+- **O que conta é a quantidade de viagens.** Em `include.lazy` o Hibernate envia 504 sentenças: com 1 ms demora 623
+  ms, e o λORM 17; com 5 ms, 2,7 segundos, e o λORM 18 com o cliente e 42 com JPA.
+- **Com seu lote de 50 o Hibernate faz 12 viagens**, e ainda assim é 2 vezes mais lento que o cliente com 1 ms, e 5
+  vezes com 5 ms.
+- **As leituras pequenas se igualam**: `read.find` com λORM demora 4 vezes o do Hibernate sem rede, e 1,1 vezes com 1
+  ms.
+
+### Antes e agora {#before-and-now}
+
+As versões publicadas (gateway 9.44.0, cliente 0.11.0, provedor de JPA 0.4.0) contra as que têm as melhorias, ainda
+não publicadas. Medido em 2026-12-28, em outra execução que os resultados de cima. Em milissegundos, **menos é
+melhor**; as últimas linhas são chamadas por segundo, **mais é melhor**.
+
+| Consulta | Cliente: antes | Cliente: agora | JPA: antes | JPA: agora |
+| --- | ---: | ---: | ---: | ---: |
+| `read.find` | 115 | 47,9 | 126 | 42,7 |
+| `read.rows.1k` | 8,6 | 4,4 | 15,7 | 4,0 |
+| `read.rows.10k` | 79,2 | 30,6 | 131 | 28,4 |
+| `read.rows.100k` | 718 | 301 | 1 592 | 340 |
+| `read.columns.100k` | 117 | 39,1 | 143 | 58,0 |
+| `read.stream.1m` | 3 671 | 2 302 | 12 886 | 2 091 |
+| `group.pricing` | 1 291 | 1 436 | 1 322 | 1 519 |
+| `group.join` | 2 244 | 2 485 | 2 246 | 2 511 |
+| `group.many` | 487 | 431 | 522 | 446 |
+| `join.detail` | 138 | 89,4 | 140 | 87,9 |
+| `join.filter` | 76,8 | 72,2 | 76,9 | 67,4 |
+| `join.top` | 200 | 198 | 211 | 202 |
+| `include.one` | 76,3 | 35,6 | 129 | 33,5 |
+| `include.many` | 386 | 142 | 622 | 124 |
+| `include.lazy` | 20,7 | 9,6 | 49,9 | 10,9 |
+| `include.lazy.batch` | 19,6 | 9,0 | 51,1 | 12,1 |
+| `deep.chain` | 253 | 105 | 353 | 82,0 |
+| `deep.tree.100` | 72,7 | 36,7 | 118 | 36,4 |
+| `deep.tree.1k` | 620 | 285 | 1 337 | 359 |
+| `deep.five` | 264 | 120 | 420 | 112 |
+| 1 ao mesmo tempo (chamadas por segundo) | 1 071 | 1 599 | 800 | 1 682 |
+| 8 ao mesmo tempo (chamadas por segundo) | 4 212 | 9 442 | 2 066 | 9 269 |
+| 32 ao mesmo tempo (chamadas por segundo) | 3 598 | 11 061 | 1 795 | 10 987 |
+| 128 ao mesmo tempo (chamadas por segundo) | 3 547 | 10 894 | 1 854 | 9 904 |
 
 ## Como cada um lê {#how}
 

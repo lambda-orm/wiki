@@ -167,6 +167,35 @@ veces sus llamadas por segundo: ahí **más es mejor**.
 Los tiempos de Node.js son de una corrida anterior del mismo día, con el cliente publicado: son menos comparables con
 los demás lenguajes.
 
+### Qué dieron las mejoras {#improvements}
+
+Cuántas veces el tiempo de una corrida anterior del mismo día, sin las últimas mejoras del gateway y de los clientes,
+tarda cada uno: **menos de 1 es que ahora es más rápido**. En la última columna, cuántas veces las llamadas por
+segundo: ahí **más es mejor**. Los ORM no cambiaron: lo que ganan es de la máquina, que antes estaba más ocupada.
+**Solo lo que λORM gana por encima de su ORM es de las mejoras.**
+
+| Lenguaje | Cuál | Lecturas | Consultas pesadas | Includes | Includes de muchos niveles | Llamadas por segundo, 32 a la vez |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Java](clients/java/Comparison.md) | λORM | 0,7× | 0,7× | 1,0× | 1,0× | 1,0× |
+| [Java](clients/java/Comparison.md) | Hibernate | 0,9× | 0,9× | 0,9× | 1,0× | 1,0× |
+| [Python](clients/python/Comparison.md) | λORM | 0,5× | 0,7× | 0,7× | 0,7× | 1,6× |
+| [Python](clients/python/Comparison.md) | SQLAlchemy | 0,6× | 0,8× | 0,7× | 0,6× | 1,1× |
+| [C#](clients/csharp/Comparison.md) | λORM | 0,5× | 0,3× | 0,4× | 0,4× | 1,6× |
+| [C#](clients/csharp/Comparison.md) | EF Core | 0,9× | 0,8× | 0,7× | 0,8× | 1,2× |
+| [Go](clients/go/Comparison.md) | λORM | 0,5× | 0,2× | 0,4× | 0,4× | 2,2× |
+| [Go](clients/go/Comparison.md) | GORM | 1,0× | 1,0× | 1,0× | 1,0× | 1,0× |
+| [Rust](clients/rust/Comparison.md) | λORM | 0,6× | 0,4× | 0,6× | 0,7× | 1,2× |
+| [Rust](clients/rust/Comparison.md) | Diesel | 0,9× | 1,0× | 1,0× | 1,0× | 1,0× |
+
+- **Go y C# son los que más ganan**, y después Rust: las lecturas grandes tardan de 0,2 a 0,4 veces lo de antes, y los
+  ORM casi lo mismo.
+- **En Python las lecturas de muchas filas no ganan nada claro**: SQLAlchemy mejoró igual. Lo que mejora es
+  `read.find`, de 263 ms a 75,7 (SQLAlchemy, de 183 a 145), y las llamadas por segundo.
+- **Java ya tenía sus mejoras en la corrida anterior**. De las versiones publicadas a ahora, ver
+  [su página](clients/java/Comparison.md#before-and-now).
+- **La memoria** para leer 100 000 filas pasa de 1 060 MB a 144 en C#, de 626 a 144 en Rust, y de 182 a 130 en Go.
+- **Node.js** no está en la tabla: su cliente todavía no se volvió a medir.
+
 ### Los clientes lado a lado {#clients-side-by-side}
 
 λORM con el cliente de cada lenguaje, en milisegundos: **menos es mejor**. La base de datos y el gateway hacen el

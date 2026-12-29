@@ -70,14 +70,34 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 | 32 | 2 683 | 842 |
 | 128 | 2 626 | 832 |
 
-### Memory {#memory}
+### Trips, CPU and memory {#memory}
 
-The highest memory of the program, in MB: **less is better**.
+Of one execution. The trips are the requests to the gateway, or the statements the ORM sends to the database. The CPU,
+in ms, adds the one of the program, the gateway and the database. MB is the highest memory of the program. **Less is
+better in all.**
 
-| What is read | λORM | SQLAlchemy |
-| --- | ---: | ---: |
-| 100 000 rows in a list | 204 | 266 |
-| 1 000 000 rows by batches | 29 | 105 |
+| Query | λORM: trips | SQLAlchemy: trips | λORM: CPU | SQLAlchemy: CPU | λORM: MB | SQLAlchemy: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 88.5 | 155 | 27 | 61 |
+| `read.rows.1k` | 1 | 1 | 7.3 | 6.6 | 29 | 63 |
+| `read.rows.10k` | 1 | 1 | 84.4 | 65.5 | 46 | 82 |
+| `read.rows.100k` | 1 | 1 | 962 | 818 | 204 | 266 |
+| `read.columns.100k` | 1 | 1 | 181 | 129 | 65 | 98 |
+| `read.stream.1m` | 1 | 1 | 9 419 | 7 408 | 29 | 105 |
+| `group.pricing` | 1 | 1 | 3 853 | 3 794 | 27 | 61 |
+| `group.join` | 1 | 1 | 2 356 | 2 326 | 27 | 61 |
+| `group.many` | 1 | 1 | 1 128 | 1 149 | 55 | 90 |
+| `join.detail` | 1 | 1 | 322 | 235 | 50 | 79 |
+| `join.filter` | 1 | 1 | 216 | 186 | 28 | 62 |
+| `join.top` | 1 | 1 | 568 | 557 | 27 | 61 |
+| `include.one` | 1 | 1 | 112 | 120 | 52 | 95 |
+| `include.many` | 1 | 21 | 434 | 527 | 119 | 153 |
+| `include.lazy` | 1 | 504 | 20.4 | 125 | 32 | 66 |
+| `include.lazy.batch` | 1 | 3 | 19.3 | 22.2 | 32 | 67 |
+| `deep.chain` | 1 | 1 | 419 | 425 | 123 | 149 |
+| `deep.tree.100` | 1 | 4 | 96.1 | 137 | 47 | 84 |
+| `deep.tree.1k` | 1 | 23 | 1 056 | 1 746 | 199 | 222 |
+| `deep.five` | 1 | 2 | 413 | 484 | 113 | 155 |
 
 ## How each one reads {#how}
 

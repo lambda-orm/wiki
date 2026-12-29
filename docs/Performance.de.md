@@ -173,6 +173,36 @@ Spalte, das Wievielfache seiner Aufrufe pro Sekunde: dort ist **mehr besser**.
 Die Zeiten von Node.js stammen aus einem früheren Lauf desselben Tages, mit dem veröffentlichten Client: sie sind mit
 den anderen Sprachen weniger vergleichbar.
 
+### Was die Verbesserungen brachten {#improvements}
+
+Das Wievielfache der Zeit eines früheren Laufs desselben Tages, ohne die letzten Verbesserungen des Gateways und der
+Clients, jeder braucht: **weniger als 1 heißt, dass er jetzt schneller ist**. In der letzten Spalte, das Wievielfache
+der Aufrufe pro Sekunde: dort ist **mehr besser**. Die ORMs haben sich nicht geändert: was sie gewinnen, kommt von der
+Maschine, die vorher stärker belegt war. **Nur was λORM über sein ORM hinaus gewinnt, kommt von den Verbesserungen.**
+
+| Sprache | Was | Lesevorgänge | Schwere Abfragen | Includes | Includes mit vielen Ebenen | Aufrufe pro Sekunde, 32 gleichzeitig |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Java](clients/java/Comparison.md) | λORM | 0,7× | 0,7× | 1,0× | 1,0× | 1,0× |
+| [Java](clients/java/Comparison.md) | Hibernate | 0,9× | 0,9× | 0,9× | 1,0× | 1,0× |
+| [Python](clients/python/Comparison.md) | λORM | 0,5× | 0,7× | 0,7× | 0,7× | 1,6× |
+| [Python](clients/python/Comparison.md) | SQLAlchemy | 0,6× | 0,8× | 0,7× | 0,6× | 1,1× |
+| [C#](clients/csharp/Comparison.md) | λORM | 0,5× | 0,3× | 0,4× | 0,4× | 1,6× |
+| [C#](clients/csharp/Comparison.md) | EF Core | 0,9× | 0,8× | 0,7× | 0,8× | 1,2× |
+| [Go](clients/go/Comparison.md) | λORM | 0,5× | 0,2× | 0,4× | 0,4× | 2,2× |
+| [Go](clients/go/Comparison.md) | GORM | 1,0× | 1,0× | 1,0× | 1,0× | 1,0× |
+| [Rust](clients/rust/Comparison.md) | λORM | 0,6× | 0,4× | 0,6× | 0,7× | 1,2× |
+| [Rust](clients/rust/Comparison.md) | Diesel | 0,9× | 1,0× | 1,0× | 1,0× | 1,0× |
+
+- **Go und C# gewinnen am meisten**, dann Rust: die großen Lesevorgänge brauchen das 0,2- bis 0,4-Fache von vorher,
+  und die ORMs fast dasselbe.
+- **In Python gewinnt das Lesen vieler Zeilen nichts Klares**: SQLAlchemy wurde ebenso schneller. Besser wird
+  `read.find`, von 263 ms auf 75,7 (SQLAlchemy von 183 auf 145), und die Aufrufe pro Sekunde.
+- **Java hatte seine Verbesserungen schon im früheren Lauf**. Von den veröffentlichten Versionen bis jetzt, siehe
+  [seine Seite](clients/java/Comparison.md#before-and-now).
+- **Der Speicher** zum Lesen von 100 000 Zeilen sinkt von 1 060 MB auf 144 in C#, von 626 auf 144 in Rust, und von 182
+  auf 130 in Go.
+- **Node.js** fehlt in der Tabelle: sein Client wurde noch nicht neu gemessen.
+
 ### Die Clients nebeneinander {#clients-side-by-side}
 
 λORM mit dem Client jeder Sprache, in Millisekunden: **weniger ist besser**. Die Datenbank und das Gateway machen für
