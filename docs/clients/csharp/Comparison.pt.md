@@ -7,6 +7,17 @@ Gateway, e EF Core, direto no banco de dados. Como o λORM se sai nas outras lin
 Medido em 2026-12-29 com versões do gateway e dos clientes que **ainda não foram publicadas**: com as publicadas os
 tempos são outros.
 
+## O que se compara {#compared}
+
+| Variante | O que é | O caminho de uma consulta |
+| --- | --- | --- |
+| λORM | o cliente do λORM para a linguagem: envia a consulta, um texto, e lê a resposta nos objetos do programa | programa → HTTP → Data Gateway → PostgreSQL |
+| EF Core | o ORM da Microsoft para .NET, com LINQ, sobre Npgsql | programa → PostgreSQL |
+
+Os dados são os do [TPC-H](https://www.tpc.org/tpch/), o modelo de um atacadista: os clientes fazem pedidos, cada
+pedido tem umas 4 linhas, e cada linha é de uma peça e de um fornecedor. Os clientes e os fornecedores são de uma
+nação, e a nação de uma região.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +25,14 @@ tempos são outros.
 Quantas vezes o tempo do ORM o λORM leva: **menos de 1 é que o λORM é mais rápido**. É a média geométrica das
 consultas de cada tipo, e entre parênteses a menor e a maior.
 
-| Tipo de consulta | O que é | λORM / EF Core |
-| --- | --- | ---: |
-| Leituras | uma chamada por linha, ou poucas linhas | **1,4×** (1,0× – 1,9×) |
-| Consultas pesadas | 100 000 linhas, e 1 000 000 por lotes | **1,1×** (0,8× – 1,4×) |
-| Agrupamentos | totais: o banco faz o trabalho | **1,0×** (1,0× – 1,0×) |
-| Joins | linhas planas com colunas de várias tabelas | **1,1×** (1,0× – 1,1×) |
-| Includes | entidades com uma relação | **0,5×** (0,1× – 1,1×) |
-| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | **0,5×** (0,4× – 0,6×) |
+| Tipo de consulta | O que é | O que mostra | λORM / EF Core |
+| --- | --- | --- | ---: |
+| Leituras | uma chamada por linha, ou poucas linhas | o que custa cada chamada: aqui é onde mais pesa a passagem pelo gateway | **1,4×** (1,0× – 1,9×) |
+| Consultas pesadas | 100 000 linhas, e 1 000 000 por lotes | quão rápido as linhas são decodificadas e viram objetos | **1,1×** (0,8× – 1,4×) |
+| Agrupamentos | totais: o banco faz o trabalho | que a sentença é tão boa quanto a do ORM | **1,0×** (1,0× – 1,0×) |
+| Joins | linhas planas com colunas de várias tabelas | relatórios e listagens: colunas das entidades relacionadas, sem seus objetos | **1,1×** (1,0× – 1,1×) |
+| Includes | entidades com uma relação | como os filhos são lidos: em uma consulta, em poucas, ou em uma por pai | **0,5×** (0,1× – 1,1×) |
+| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | um documento inteiro, como uma tela ou uma API precisa | **0,5×** (0,4× – 0,6×) |
 
 - **O λORM é mais rápido que EF Core**: includes (0,5×) e includes de muitos níveis (0,5×).
 - **Mais ou menos igual a EF Core**, com menos de 20 % de diferença: consultas pesadas, agrupamentos e joins.
@@ -71,14 +82,33 @@ Chamadas por segundo de uma [mistura de 5 consultas pequenas](#queries-mix): **m
 | 32 | 11 292 | 3 301 |
 | 128 | 11 111 | 3 366 |
 
-### Memória {#memory}
+### Viagens, CPU e memória {#memory}
 
-A memória máxima do programa, em MB: **menos é melhor**.
+De uma execução. As viagens são as requisições ao gateway, ou as sentenças que o ORM envia ao banco. A CPU, em ms,
+soma a do programa, a do gateway e a do banco. MB é a memória máxima do programa. **Em tudo, menos é melhor.**
 
-| O que é lido | λORM | EF Core |
-| --- | ---: | ---: |
-| 100 000 linhas em uma lista | 144 | 219 |
-| 1 000 000 de linhas por lotes | 80 | 127 |
+| Consulta | λORM: viagens | EF Core: viagens | λORM: CPU | EF Core: CPU | λORM: MB | EF Core: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 98,9 | 114 | 88 | 131 |
+| `read.rows.1k` | 1 | 1 | 3,9 | 4,5 | 81 | 133 |
+| `read.rows.10k` | 1 | 1 | 35,1 | 30,7 | 141 | 169 |
+| `read.rows.100k` | 1 | 1 | 380 | 302 | 144 | 219 |
+| `read.columns.100k` | 1 | 1 | 127 | 73,5 | 95 | 144 |
+| `read.stream.1m` | 1 | 1 | 3 248 | 2 561 | 80 | 127 |
+| `group.pricing` | 1 | 1 | 3 888 | 3 915 | 60 | 111 |
+| `group.join` | 1 | 1 | 2 414 | 2 326 | 60 | 114 |
+| `group.many` | 1 | 1 | 1 101 | 1 128 | 90 | 142 |
+| `join.detail` | 1 | 1 | 287 | 240 | 116 | 166 |
+| `join.filter` | 1 | 1 | 233 | 218 | 84 | 132 |
+| `join.top` | 1 | 1 | 584 | 594 | 68 | 120 |
+| `include.one` | 1 | 1 | 67,3 | 101 | 129 | 171 |
+| `include.many` | 1 | 1 | 202 | 340 | 176 | 182 |
+| `include.lazy` | 1 | 504 | 10,5 | 220 | 74 | 151 |
+| `include.lazy.batch` | 1 | 2 | 10,0 | 10,9 | 74 | 139 |
+| `deep.chain` | 1 | 1 | 182 | 422 | 160 | 191 |
+| `deep.tree.100` | 1 | 1 | 57,6 | 177 | 93 | 138 |
+| `deep.tree.1k` | 1 | 1 | 598 | 1 682 | 230 | 221 |
+| `deep.five` | 1 | 1 | 209 | 485 | 162 | 186 |
 
 ## Como cada um lê {#how}
 

@@ -7,6 +7,18 @@ unter [Performance](../../Performance.md#clients-and-orms).
 Gemessen am 29.12.2026 mit dem veröffentlichten Client und einer Version des Gateways, die **noch nicht
 veröffentlicht** ist: mit der veröffentlichten sind die Zeiten andere.
 
+## Was verglichen wird {#compared}
+
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| Prisma | ein ORM mit eigenem Schema und generiertem Client | Programm → PostgreSQL |
+| TypeORM | ein ORM aus Klassen mit Dekoratoren, auf dem Treiber `pg` | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
 ## Ergebnisse {#results}
 
 ### Nach Art der Abfrage {#by-type}
@@ -14,14 +26,14 @@ veröffentlicht** ist: mit der veröffentlichten sind die Zeiten andere.
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. Es ist das
 geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der größte Wert.
 
-| Art der Abfrage | Was es ist | λORM / Prisma | λORM / TypeORM |
-| --- | --- | ---: | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | **1,2×** (0,7× – 2,3×) | **1,1×** (0,6× – 2,6×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | **0,8×** (0,6× – 0,9×) | **0,8×** (0,7× – 0,9×) |
-| Gruppierungen | Summen: die Datenbank macht die Arbeit | **1,0×** (0,9× – 1,1×) | **1,0×** (0,9× – 1,1×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | **0,9×** (0,8× – 1,0×) | **1,1×** (1,0× – 1,4×) |
-| Includes | Entitäten mit einer Beziehung | **0,6×** (0,2× – 1,0×) | **0,6×** (0,2× – 1,0×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | **0,8×** (0,8× – 0,9×) | **0,7×** (0,6× – 0,8×) |
+| Art der Abfrage | Was es ist | Was es zeigt | λORM / Prisma | λORM / TypeORM |
+| --- | --- | --- | ---: | ---: |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **1,2×** (0,7× – 2,3×) | **1,1×** (0,6× – 2,6×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **0,8×** (0,6× – 0,9×) | **0,8×** (0,7× – 0,9×) |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (0,9× – 1,1×) | **1,0×** (0,9× – 1,1×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **0,9×** (0,8× – 1,0×) | **1,1×** (1,0× – 1,4×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **0,6×** (0,2× – 1,0×) | **0,6×** (0,2× – 1,0×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **0,8×** (0,8× – 0,9×) | **0,7×** (0,6× – 0,8×) |
 
 - **λORM ist schneller als Prisma**: Schwere Abfragen (0,8×) und Includes (0,6×).
 - **Etwa gleich wie Prisma**, mit weniger als 20 % Unterschied: Lesevorgänge, Gruppierungen, Joins und Includes mit
@@ -73,14 +85,34 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 5 550 | 2 545 | 1 993 |
 | 128 | 4 870 | 2 241 | 2 151 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | Prisma | TypeORM |
-| --- | ---: | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 402 | 690 | 484 |
-| 1 000 000 Zeilen in Batches | 122 | — | 104 |
+| Abfrage | λORM: Roundtrips | Prisma: Roundtrips | TypeORM: Roundtrips | λORM: CPU | Prisma: CPU | TypeORM: CPU | λORM: MB | Prisma: MB | TypeORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 146 | 51,0 | 43,7 | 182 | 166 | 130 |
+| `read.rows.1k` | 1 | 1 | 1 | 7,0 | 6,7 | 8,4 | 147 | 192 | 154 |
+| `read.rows.10k` | 1 | 1 | 1 | 56,6 | 86,6 | 96,8 | 200 | 273 | 190 |
+| `read.rows.100k` | 1 | 1 | 1 | 679 | 785 | 728 | 402 | 690 | 484 |
+| `read.columns.100k` | 1 | 1 | 1 | 127 | 241 | 193 | 189 | 326 | 252 |
+| `read.stream.1m` | 1 | — | 1 | 6 140 | — | 4 174 | 122 | — | 104 |
+| `group.pricing` | 1 | 1 | 1 | 4 433 | 4 286 | 4 260 | 90 | 94 | 81 |
+| `group.join` | 1 | 1 | 1 | 2 478 | 2 585 | 2 710 | 85 | 94 | 82 |
+| `group.many` | 1 | 1 | 1 | 1 151 | 1 286 | 1 318 | 168 | 349 | 141 |
+| `join.detail` | 1 | 6 | 1 | 326 | 320 | 272 | 207 | 596 | 148 |
+| `join.filter` | 1 | 6 | 1 | 242 | 208 | 207 | 97 | 172 | 105 |
+| `join.top` | 1 | 1 | 1 | 609 | 621 | 589 | 90 | 95 | 81 |
+| `include.one` | 1 | 2 | 1 | 81,8 | 101 | 93,5 | 218 | 400 | 181 |
+| `include.many` | 1 | 2 | 1 | 311 | 907 | 536 | 374 | 346 | 370 |
+| `include.lazy` | 1 | 504 | 504 | 16,5 | 64,1 | 75,4 | 148 | 192 | 152 |
+| `include.lazy.batch` | 1 | 2 | 2 | 18,7 | 16,3 | 15,6 | 146 | 219 | 160 |
+| `deep.chain` | 1 | 9 | 1 | 276 | 328 | 456 | 383 | 483 | 150 |
+| `deep.tree.100` | 1 | 7 | 1 | 74,3 | 107 | 102 | 155 | 274 | 150 |
+| `deep.tree.1k` | 1 | 13 | 1 | 901 | 1 364 | 1 156 | 394 | 665 | 578 |
+| `deep.five` | 1 | 7 | 1 | 310 | 339 | 420 | 356 | 542 | 230 |
 
 ## Wie jeder liest {#how}
 

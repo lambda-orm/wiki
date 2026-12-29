@@ -7,6 +7,18 @@ Gateway, and Prisma and TypeORM, straight to the database. How λORM does in the
 Measured on 2026-12-29 with the published client and a version of the gateway that **is not published yet**: with the
 published one the times are others.
 
+## What is compared {#compared}
+
+| Variant | What it is | The way of a query |
+| --- | --- | --- |
+| λORM | the client of λORM for the language: it sends the query, a text, and reads the answer into the objects of the program | program → HTTP → Data Gateway → PostgreSQL |
+| Prisma | an ORM with its own schema and a generated client | program → PostgreSQL |
+| TypeORM | an ORM of classes with decorators, on the `pg` driver | program → PostgreSQL |
+
+The data are the ones of [TPC-H](https://www.tpc.org/tpch/), the model of a wholesaler: the customers place orders,
+each order has some 4 lines, and each line is of a part and of a supplier. The customers and the suppliers are of a
+nation, and the nation of a region.
+
 ## Results {#results}
 
 ### By type of query {#by-type}
@@ -14,14 +26,14 @@ published one the times are others.
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
 queries of each type, and between brackets the lowest and the highest.
 
-| Type of query | What it is | λORM / Prisma | λORM / TypeORM |
-| --- | --- | ---: | ---: |
-| Reads | one call for each row, or a few rows | **1.2×** (0.7× – 2.3×) | **1.1×** (0.6× – 2.6×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | **0.8×** (0.6× – 0.9×) | **0.8×** (0.7× – 0.9×) |
-| Groups | totals: the database does the work | **1.0×** (0.9× – 1.1×) | **1.0×** (0.9× – 1.1×) |
-| Joins | flat rows with columns of several tables | **0.9×** (0.8× – 1.0×) | **1.1×** (1.0× – 1.4×) |
-| Includes | entities with one relation | **0.6×** (0.2× – 1.0×) | **0.6×** (0.2× – 1.0×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | **0.8×** (0.8× – 0.9×) | **0.7×** (0.6× – 0.8×) |
+| Type of query | What it is | What it shows | λORM / Prisma | λORM / TypeORM |
+| --- | --- | --- | ---: | ---: |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.2×** (0.7× – 2.3×) | **1.1×** (0.6× – 2.6×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.8×** (0.6× – 0.9×) | **0.8×** (0.7× – 0.9×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (0.9× – 1.1×) | **1.0×** (0.9× – 1.1×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **0.9×** (0.8× – 1.0×) | **1.1×** (1.0× – 1.4×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.6×** (0.2× – 1.0×) | **0.6×** (0.2× – 1.0×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.8×** (0.8× – 0.9×) | **0.7×** (0.6× – 0.8×) |
 
 - **λORM is faster than Prisma**: heavy queries (0.8×) and includes (0.6×).
 - **About the same as Prisma**, less than 20 % apart: reads, groups, joins and includes of many levels.
@@ -72,14 +84,34 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 | 32 | 5 550 | 2 545 | 1 993 |
 | 128 | 4 870 | 2 241 | 2 151 |
 
-### Memory {#memory}
+### Trips, CPU and memory {#memory}
 
-The highest memory of the program, in MB: **less is better**.
+Of one execution. The trips are the requests to the gateway, or the statements the ORM sends to the database. The CPU,
+in ms, adds the one of the program, the gateway and the database. MB is the highest memory of the program. **Less is
+better in all.**
 
-| What is read | λORM | Prisma | TypeORM |
-| --- | ---: | ---: | ---: |
-| 100 000 rows in a list | 402 | 690 | 484 |
-| 1 000 000 rows by batches | 122 | — | 104 |
+| Query | λORM: trips | Prisma: trips | TypeORM: trips | λORM: CPU | Prisma: CPU | TypeORM: CPU | λORM: MB | Prisma: MB | TypeORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 146 | 51.0 | 43.7 | 182 | 166 | 130 |
+| `read.rows.1k` | 1 | 1 | 1 | 7.0 | 6.7 | 8.4 | 147 | 192 | 154 |
+| `read.rows.10k` | 1 | 1 | 1 | 56.6 | 86.6 | 96.8 | 200 | 273 | 190 |
+| `read.rows.100k` | 1 | 1 | 1 | 679 | 785 | 728 | 402 | 690 | 484 |
+| `read.columns.100k` | 1 | 1 | 1 | 127 | 241 | 193 | 189 | 326 | 252 |
+| `read.stream.1m` | 1 | — | 1 | 6 140 | — | 4 174 | 122 | — | 104 |
+| `group.pricing` | 1 | 1 | 1 | 4 433 | 4 286 | 4 260 | 90 | 94 | 81 |
+| `group.join` | 1 | 1 | 1 | 2 478 | 2 585 | 2 710 | 85 | 94 | 82 |
+| `group.many` | 1 | 1 | 1 | 1 151 | 1 286 | 1 318 | 168 | 349 | 141 |
+| `join.detail` | 1 | 6 | 1 | 326 | 320 | 272 | 207 | 596 | 148 |
+| `join.filter` | 1 | 6 | 1 | 242 | 208 | 207 | 97 | 172 | 105 |
+| `join.top` | 1 | 1 | 1 | 609 | 621 | 589 | 90 | 95 | 81 |
+| `include.one` | 1 | 2 | 1 | 81.8 | 101 | 93.5 | 218 | 400 | 181 |
+| `include.many` | 1 | 2 | 1 | 311 | 907 | 536 | 374 | 346 | 370 |
+| `include.lazy` | 1 | 504 | 504 | 16.5 | 64.1 | 75.4 | 148 | 192 | 152 |
+| `include.lazy.batch` | 1 | 2 | 2 | 18.7 | 16.3 | 15.6 | 146 | 219 | 160 |
+| `deep.chain` | 1 | 9 | 1 | 276 | 328 | 456 | 383 | 483 | 150 |
+| `deep.tree.100` | 1 | 7 | 1 | 74.3 | 107 | 102 | 155 | 274 | 150 |
+| `deep.tree.1k` | 1 | 13 | 1 | 901 | 1 364 | 1 156 | 394 | 665 | 578 |
+| `deep.five` | 1 | 7 | 1 | 310 | 339 | 420 | 356 | 542 | 230 |
 
 ## How each one reads {#how}
 

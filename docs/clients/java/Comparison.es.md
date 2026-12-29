@@ -7,6 +7,18 @@ le va a λORM en los demás lenguajes está en [Rendimiento](../../Performance.m
 Medido el 2026-12-29 con versiones del gateway y de los clientes que **todavía no están publicadas**: con las
 publicadas los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| JPA de λORM | el proveedor de JPA de λORM: entidades y JPQL, como con Hibernate, a través del gateway | programa → HTTP → Data Gateway → PostgreSQL |
+| Hibernate | el ORM más usado de Java, con las mismas entidades que el proveedor de JPA | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,18 +26,25 @@ publicadas los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / Hibernate | JPA de λORM / Hibernate |
-| --- | --- | ---: | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
-| Joins | filas planas con columnas de varias tablas | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
-| Includes | entidades con una relación | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / Hibernate | JPA de λORM / Hibernate |
+| --- | --- | --- | ---: | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
 
 - **λORM es más rápido que Hibernate**: consultas pesadas (0,6×), includes (0,8×) e includes de muchos niveles (0,8×).
 - **Más o menos igual que Hibernate**, con menos de un 20 % de diferencia: agrupaciones y joins.
 - **λORM es más lento que Hibernate**: lecturas (1,6×).
+- **JPA cuesta más o menos lo mismo que el cliente**: es más rápido en `read.stream.1m` y `deep.chain`, y más lento en
+  `read.rows.100k` e `include.lazy`.
+- **Una lectura por clave tarda 0,08 ms con λORM y 0,02 con Hibernate**, que no tiene un gateway en el medio. Una
+  consulta que trae las 500 filas paga el pedido una sola vez.
+- **JPA por lotes ocupa 1,9 GB** en `read.stream.1m`, más que el cliente (390 MB) y que Hibernate (395 MB).
+- **Muchas llamadas a la vez**: con un hilo Hibernate responde más del doble, con 8 son casi iguales, y desde 32 λORM
+  responde de 1,2 a 1,3 veces las de Hibernate.
 
 ### Consulta por consulta {#by-query}
 
@@ -71,14 +90,99 @@ Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más
 | 32 | 11 025 | 10 758 | 8 421 |
 | 128 | 10 643 | 9 894 | 7 960 |
 
-### Memoria {#memory}
+### Viajes, CPU y memoria {#memory}
 
-La memoria máxima del programa, en MB: **menos es mejor**.
+De una ejecución. Los viajes son los pedidos al gateway, o las sentencias que el ORM manda a la base. La CPU, en ms,
+suma la del programa, la del gateway y la de la base. MB es la memoria máxima del programa. **En todo, menos es
+mejor.**
 
-| Qué se lee | λORM | JPA de λORM | Hibernate |
-| --- | ---: | ---: | ---: |
-| 100 000 filas en una lista | 1 193 | 2 836 | 2 699 |
-| 1 000 000 de filas por lotes | 390 | 1 949 | 395 |
+| Consulta | λORM: viajes | JPA de λORM: viajes | Hibernate: viajes | λORM: CPU | JPA de λORM: CPU | Hibernate: CPU | λORM: MB | JPA de λORM: MB | Hibernate: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 82,5 | 88,5 | 13,6 | 127 | 163 | 273 |
+| `read.rows.1k` | 1 | 1 | 1 | 6,1 | 5,6 | 6,6 | 323 | 227 | 369 |
+| `read.rows.10k` | 1 | 1 | 1 | 58,0 | 49,2 | 43,5 | 475 | 567 | 619 |
+| `read.rows.100k` | 1 | 1 | 1 | 518 | 755 | 738 | 1 193 | 2 836 | 2 699 |
+| `read.columns.100k` | 1 | 1 | 1 | 87,2 | 114 | 57,9 | 298 | 542 | 517 |
+| `read.stream.1m` | 1 | 1 | 1 | 5 212 | 4 963 | 3 664 | 390 | 1 949 | 395 |
+| `group.pricing` | 1 | 1 | 1 | 3 835 | 3 866 | 3 858 | 71 | 104 | 215 |
+| `group.join` | 1 | 1 | 1 | 2 396 | 2 368 | 2 332 | 71 | 104 | 231 |
+| `group.many` | 1 | 1 | 1 | 1 073 | 1 102 | 1 033 | 106 | 145 | 341 |
+| `join.detail` | 1 | 1 | 1 | 288 | 279 | 232 | 294 | 184 | 277 |
+| `join.filter` | 1 | 1 | 1 | 218 | 222 | 190 | 107 | 118 | 232 |
+| `join.top` | 1 | 1 | 1 | 574 | 573 | 576 | 73 | 103 | 211 |
+| `include.one` | 1 | 1 | 1 | 68,8 | 67,5 | 89,0 | 265 | 1 055 | 608 |
+| `include.many` | 1 | 1 | 1 | 257 | 243 | 413 | 816 | 1 801 | 1 933 |
+| `include.lazy` | 1 | 3 | 504 | 12,9 | 22,2 | 26,5 | 225 | 233 | 301 |
+| `include.lazy.batch` | 1 | 3 | 12 | 16,9 | 19,8 | 21,8 | 250 | 268 | 407 |
+| `deep.chain` | 1 | 1 | 1 | 183 | 151 | 244 | 639 | 799 | 759 |
+| `deep.tree.100` | 1 | 1 | 2 | 64,8 | 61,8 | 55,6 | 213 | 359 | 492 |
+| `deep.tree.1k` | 1 | 1 | 2 | 587 | 682 | 871 | 1 150 | 2 225 | 1 228 |
+| `deep.five` | 1 | 1 | 1 | 221 | 211 | 381 | 499 | 1 125 | 711 |
+
+### Con una red {#network}
+
+En las otras tablas la red casi no tiene latencia. Acá cada viaje tarda 1 o 5 ms más. *Hasta el programa*: el programa
+está lejos, y el gateway al lado de la base. *Hasta la base*: el gateway está al lado del programa, y solo la base
+está lejos. En milisegundos, medido el 2026-12-28.
+
+| Consulta | Red | λORM | JPA de λORM | Hibernate |
+| --- | --- | ---: | ---: | ---: |
+| `read.find` | ninguna | 47,9 | 42,7 | 10,6 |
+|  | 1 ms hasta el programa | 662 | 663 | 601 |
+|  | 5 ms hasta el programa | 2 817 | 2 824 | 2 686 |
+|  | 1 ms hasta la base | 677 | 648 | 586 |
+| `include.lazy` | ninguna | 9,6 | 10,9 | 18,2 |
+|  | 1 ms hasta el programa | 17,4 | 16,9 | 623 |
+|  | 5 ms hasta el programa | 17,9 | 41,6 | 2 719 |
+|  | 1 ms hasta la base | 12,3 | 16,2 | 598 |
+| `include.lazy.batch` | ninguna | 9,0 | 12,1 | 11,5 |
+|  | 1 ms hasta el programa | 14,2 | 21,5 | 29,6 |
+|  | 5 ms hasta el programa | 15,8 | 42,7 | 75,4 |
+|  | 1 ms hasta la base | 11,6 | 17,3 | 24,5 |
+| `include.many` | ninguna | 142 | 124 | 248 |
+|  | 1 ms hasta el programa | 180 | 192 | 333 |
+|  | 5 ms hasta el programa | 161 | 143 | 311 |
+|  | 1 ms hasta la base | 169 | 177 | 329 |
+
+- **Lo que cuenta es la cantidad de viajes.** En `include.lazy` Hibernate manda 504 sentencias: con 1 ms tarda 623 ms,
+  y λORM 17; con 5 ms, 2,7 segundos, y λORM 18 con el cliente y 42 con JPA.
+- **Con su lote de 50 Hibernate hace 12 viajes**, y aun así es 2 veces más lento que el cliente con 1 ms, y 5 veces
+  con 5 ms.
+- **Las lecturas chicas se igualan**: `read.find` con λORM tarda 4 veces lo de Hibernate sin red, y 1,1 veces con 1
+  ms.
+
+### Antes y ahora {#before-and-now}
+
+Las versiones publicadas (gateway 9.44.0, cliente 0.11.0, proveedor de JPA 0.4.0) contra las que tienen las mejoras,
+todavía sin publicar. Medido el 2026-12-28, en otra corrida que los resultados de arriba. En milisegundos, **menos es
+mejor**; las últimas filas son llamadas por segundo, **más es mejor**.
+
+| Consulta | Cliente: antes | Cliente: ahora | JPA: antes | JPA: ahora |
+| --- | ---: | ---: | ---: | ---: |
+| `read.find` | 115 | 47,9 | 126 | 42,7 |
+| `read.rows.1k` | 8,6 | 4,4 | 15,7 | 4,0 |
+| `read.rows.10k` | 79,2 | 30,6 | 131 | 28,4 |
+| `read.rows.100k` | 718 | 301 | 1 592 | 340 |
+| `read.columns.100k` | 117 | 39,1 | 143 | 58,0 |
+| `read.stream.1m` | 3 671 | 2 302 | 12 886 | 2 091 |
+| `group.pricing` | 1 291 | 1 436 | 1 322 | 1 519 |
+| `group.join` | 2 244 | 2 485 | 2 246 | 2 511 |
+| `group.many` | 487 | 431 | 522 | 446 |
+| `join.detail` | 138 | 89,4 | 140 | 87,9 |
+| `join.filter` | 76,8 | 72,2 | 76,9 | 67,4 |
+| `join.top` | 200 | 198 | 211 | 202 |
+| `include.one` | 76,3 | 35,6 | 129 | 33,5 |
+| `include.many` | 386 | 142 | 622 | 124 |
+| `include.lazy` | 20,7 | 9,6 | 49,9 | 10,9 |
+| `include.lazy.batch` | 19,6 | 9,0 | 51,1 | 12,1 |
+| `deep.chain` | 253 | 105 | 353 | 82,0 |
+| `deep.tree.100` | 72,7 | 36,7 | 118 | 36,4 |
+| `deep.tree.1k` | 620 | 285 | 1 337 | 359 |
+| `deep.five` | 264 | 120 | 420 | 112 |
+| 1 a la vez (llamadas por segundo) | 1 071 | 1 599 | 800 | 1 682 |
+| 8 a la vez (llamadas por segundo) | 4 212 | 9 442 | 2 066 | 9 269 |
+| 32 a la vez (llamadas por segundo) | 3 598 | 11 061 | 1 795 | 10 987 |
+| 128 a la vez (llamadas por segundo) | 3 547 | 10 894 | 1 854 | 9 904 |
 
 ## Cómo lee cada uno {#how}
 

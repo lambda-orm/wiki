@@ -7,6 +7,18 @@ den anderen Sprachen abschneidet, steht unter [Performance](../../Performance.md
 Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
 veröffentlichten sind die Zeiten andere.
 
+## Was verglichen wird {#compared}
+
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| JPA von λORM | der JPA-Provider von λORM: Entitäten und JPQL, wie mit Hibernate, über das Gateway | Programm → HTTP → Data Gateway → PostgreSQL |
+| Hibernate | das meistgenutzte ORM von Java, mit denselben Entitäten wie der JPA-Provider | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
 ## Ergebnisse {#results}
 
 ### Nach Art der Abfrage {#by-type}
@@ -14,19 +26,26 @@ veröffentlichten sind die Zeiten andere.
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. Es ist das
 geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der größte Wert.
 
-| Art der Abfrage | Was es ist | λORM / Hibernate | JPA von λORM / Hibernate |
-| --- | --- | ---: | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
-| Gruppierungen | Summen: die Datenbank macht die Arbeit | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
-| Includes | Entitäten mit einer Beziehung | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
+| Art der Abfrage | Was es ist | Was es zeigt | λORM / Hibernate | JPA von λORM / Hibernate |
+| --- | --- | --- | ---: | ---: |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
 
 - **λORM ist schneller als Hibernate**: Schwere Abfragen (0,6×), Includes (0,8×) und Includes mit vielen Ebenen
   (0,8×).
 - **Etwa gleich wie Hibernate**, mit weniger als 20 % Unterschied: Gruppierungen und Joins.
 - **λORM ist langsamer als Hibernate**: Lesevorgänge (1,6×).
+- **JPA kostet etwa so viel wie der Client**: es ist schneller bei `read.stream.1m` und `deep.chain`, und langsamer
+  bei `read.rows.100k` und `include.lazy`.
+- **Ein Lesen über den Schlüssel dauert 0,08 ms mit λORM und 0,02 mit Hibernate**, das kein Gateway dazwischen hat.
+  Eine Abfrage, die die 500 Zeilen bringt, zahlt die Anfrage nur einmal.
+- **JPA in Batches belegt 1,9 GB** bei `read.stream.1m`, mehr als der Client (390 MB) und Hibernate (395 MB).
+- **Viele Aufrufe gleichzeitig**: mit einem Thread beantwortet Hibernate mehr als das Doppelte, mit 8 liegen sie fast
+  gleichauf, und ab 32 beantwortet λORM das 1,2- bis 1,3-Fache.
 
 ### Abfrage für Abfrage {#by-query}
 
@@ -72,14 +91,99 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 11 025 | 10 758 | 8 421 |
 | 128 | 10 643 | 9 894 | 7 960 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | JPA von λORM | Hibernate |
-| --- | ---: | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 1 193 | 2 836 | 2 699 |
-| 1 000 000 Zeilen in Batches | 390 | 1 949 | 395 |
+| Abfrage | λORM: Roundtrips | JPA von λORM: Roundtrips | Hibernate: Roundtrips | λORM: CPU | JPA von λORM: CPU | Hibernate: CPU | λORM: MB | JPA von λORM: MB | Hibernate: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 82,5 | 88,5 | 13,6 | 127 | 163 | 273 |
+| `read.rows.1k` | 1 | 1 | 1 | 6,1 | 5,6 | 6,6 | 323 | 227 | 369 |
+| `read.rows.10k` | 1 | 1 | 1 | 58,0 | 49,2 | 43,5 | 475 | 567 | 619 |
+| `read.rows.100k` | 1 | 1 | 1 | 518 | 755 | 738 | 1 193 | 2 836 | 2 699 |
+| `read.columns.100k` | 1 | 1 | 1 | 87,2 | 114 | 57,9 | 298 | 542 | 517 |
+| `read.stream.1m` | 1 | 1 | 1 | 5 212 | 4 963 | 3 664 | 390 | 1 949 | 395 |
+| `group.pricing` | 1 | 1 | 1 | 3 835 | 3 866 | 3 858 | 71 | 104 | 215 |
+| `group.join` | 1 | 1 | 1 | 2 396 | 2 368 | 2 332 | 71 | 104 | 231 |
+| `group.many` | 1 | 1 | 1 | 1 073 | 1 102 | 1 033 | 106 | 145 | 341 |
+| `join.detail` | 1 | 1 | 1 | 288 | 279 | 232 | 294 | 184 | 277 |
+| `join.filter` | 1 | 1 | 1 | 218 | 222 | 190 | 107 | 118 | 232 |
+| `join.top` | 1 | 1 | 1 | 574 | 573 | 576 | 73 | 103 | 211 |
+| `include.one` | 1 | 1 | 1 | 68,8 | 67,5 | 89,0 | 265 | 1 055 | 608 |
+| `include.many` | 1 | 1 | 1 | 257 | 243 | 413 | 816 | 1 801 | 1 933 |
+| `include.lazy` | 1 | 3 | 504 | 12,9 | 22,2 | 26,5 | 225 | 233 | 301 |
+| `include.lazy.batch` | 1 | 3 | 12 | 16,9 | 19,8 | 21,8 | 250 | 268 | 407 |
+| `deep.chain` | 1 | 1 | 1 | 183 | 151 | 244 | 639 | 799 | 759 |
+| `deep.tree.100` | 1 | 1 | 2 | 64,8 | 61,8 | 55,6 | 213 | 359 | 492 |
+| `deep.tree.1k` | 1 | 1 | 2 | 587 | 682 | 871 | 1 150 | 2 225 | 1 228 |
+| `deep.five` | 1 | 1 | 1 | 221 | 211 | 381 | 499 | 1 125 | 711 |
+
+### Mit einem Netzwerk {#network}
+
+In den anderen Tabellen hat das Netzwerk fast keine Latenz. Hier dauert jeder Roundtrip 1 oder 5 ms länger. *Zum
+Programm*: das Programm ist weit weg, und das Gateway neben der Datenbank. *Zur Datenbank*: das Gateway ist neben dem
+Programm, und nur die Datenbank ist weit weg. In Millisekunden, gemessen am 28.12.2026.
+
+| Abfrage | Netzwerk | λORM | JPA von λORM | Hibernate |
+| --- | --- | ---: | ---: | ---: |
+| `read.find` | keines | 47,9 | 42,7 | 10,6 |
+|  | 1 ms zum Programm | 662 | 663 | 601 |
+|  | 5 ms zum Programm | 2 817 | 2 824 | 2 686 |
+|  | 1 ms zur Datenbank | 677 | 648 | 586 |
+| `include.lazy` | keines | 9,6 | 10,9 | 18,2 |
+|  | 1 ms zum Programm | 17,4 | 16,9 | 623 |
+|  | 5 ms zum Programm | 17,9 | 41,6 | 2 719 |
+|  | 1 ms zur Datenbank | 12,3 | 16,2 | 598 |
+| `include.lazy.batch` | keines | 9,0 | 12,1 | 11,5 |
+|  | 1 ms zum Programm | 14,2 | 21,5 | 29,6 |
+|  | 5 ms zum Programm | 15,8 | 42,7 | 75,4 |
+|  | 1 ms zur Datenbank | 11,6 | 17,3 | 24,5 |
+| `include.many` | keines | 142 | 124 | 248 |
+|  | 1 ms zum Programm | 180 | 192 | 333 |
+|  | 5 ms zum Programm | 161 | 143 | 311 |
+|  | 1 ms zur Datenbank | 169 | 177 | 329 |
+
+- **Was zählt, ist die Zahl der Roundtrips.** Bei `include.lazy` sendet Hibernate 504 Anweisungen: mit 1 ms braucht es
+  623 ms, und λORM 17; mit 5 ms 2,7 Sekunden, und λORM 18 mit dem Client und 42 mit JPA.
+- **Mit seinem Batch von 50 macht Hibernate 12 Roundtrips**, und ist trotzdem 2-mal langsamer als der Client mit 1 ms,
+  und 5-mal mit 5 ms.
+- **Die kleinen Lesevorgänge gleichen sich an**: `read.find` braucht mit λORM ohne Netzwerk das 4-Fache, und mit 1 ms
+  das 1,1-Fache.
+
+### Vorher und jetzt {#before-and-now}
+
+Die veröffentlichten Versionen (Gateway 9.44.0, Client 0.11.0, JPA-Provider 0.4.0) gegen die mit den Verbesserungen,
+noch nicht veröffentlicht. Gemessen am 28.12.2026, in einem anderen Lauf als die Ergebnisse oben. In Millisekunden,
+**weniger ist besser**; die letzten Zeilen sind Aufrufe pro Sekunde, **mehr ist besser**.
+
+| Abfrage | Client: vorher | Client: jetzt | JPA: vorher | JPA: jetzt |
+| --- | ---: | ---: | ---: | ---: |
+| `read.find` | 115 | 47,9 | 126 | 42,7 |
+| `read.rows.1k` | 8,6 | 4,4 | 15,7 | 4,0 |
+| `read.rows.10k` | 79,2 | 30,6 | 131 | 28,4 |
+| `read.rows.100k` | 718 | 301 | 1 592 | 340 |
+| `read.columns.100k` | 117 | 39,1 | 143 | 58,0 |
+| `read.stream.1m` | 3 671 | 2 302 | 12 886 | 2 091 |
+| `group.pricing` | 1 291 | 1 436 | 1 322 | 1 519 |
+| `group.join` | 2 244 | 2 485 | 2 246 | 2 511 |
+| `group.many` | 487 | 431 | 522 | 446 |
+| `join.detail` | 138 | 89,4 | 140 | 87,9 |
+| `join.filter` | 76,8 | 72,2 | 76,9 | 67,4 |
+| `join.top` | 200 | 198 | 211 | 202 |
+| `include.one` | 76,3 | 35,6 | 129 | 33,5 |
+| `include.many` | 386 | 142 | 622 | 124 |
+| `include.lazy` | 20,7 | 9,6 | 49,9 | 10,9 |
+| `include.lazy.batch` | 19,6 | 9,0 | 51,1 | 12,1 |
+| `deep.chain` | 253 | 105 | 353 | 82,0 |
+| `deep.tree.100` | 72,7 | 36,7 | 118 | 36,4 |
+| `deep.tree.1k` | 620 | 285 | 1 337 | 359 |
+| `deep.five` | 264 | 120 | 420 | 112 |
+| 1 gleichzeitig (Aufrufe pro Sekunde) | 1 071 | 1 599 | 800 | 1 682 |
+| 8 gleichzeitig (Aufrufe pro Sekunde) | 4 212 | 9 442 | 2 066 | 9 269 |
+| 32 gleichzeitig (Aufrufe pro Sekunde) | 3 598 | 11 061 | 1 795 | 10 987 |
+| 128 gleichzeitig (Aufrufe pro Sekunde) | 3 547 | 10 894 | 1 854 | 9 904 |
 
 ## Wie jeder liest {#how}
 

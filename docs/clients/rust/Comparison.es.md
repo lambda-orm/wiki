@@ -7,6 +7,19 @@ Data Gateway, y Diesel y SeaORM, directo a la base de datos. Cómo le va a λORM
 Medido el 2026-12-29 con versiones del gateway y de los clientes que **todavía no están publicadas**: con las
 publicadas los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| Diesel | un ORM cuyas consultas comprueba el compilador, síncrono, sobre `libpq` | programa → PostgreSQL |
+| SeaORM | un ORM asíncrono, sobre SQLx | programa → PostgreSQL |
+| [λORM como librería](#library) | el motor de λORM dentro de un programa Rust, como un ORM más: las mismas consultas, sin el gateway | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +27,14 @@ publicadas los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / Diesel | λORM / SeaORM |
-| --- | --- | ---: | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **2,2×** (1,2× – 4,1×) | **1,7×** (0,9× – 3,0×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **1,0×** (0,8× – 1,3×) | **0,8×** (0,7× – 1,0×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (1,0× – 1,0×) | **1,0×** (0,9× – 1,0×) |
-| Joins | filas planas con columnas de varias tablas | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,1×) |
-| Includes | entidades con una relación | **1,4×** (0,5× – 2,9×) | **0,8×** (0,4× – 1,8×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **1,4×** (0,8× – 3,1×) | **1,4×** (0,7× – 2,4×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / Diesel | λORM / SeaORM |
+| --- | --- | --- | ---: | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **2,2×** (1,2× – 4,1×) | **1,7×** (0,9× – 3,0×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **1,0×** (0,8× – 1,3×) | **0,8×** (0,7× – 1,0×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (1,0× – 1,0×) | **1,0×** (0,9× – 1,0×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,1×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **1,4×** (0,5× – 2,9×) | **0,8×** (0,4× – 1,8×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **1,4×** (0,8× – 3,1×) | **1,4×** (0,7× – 2,4×) |
 
 - **Más o menos igual que Diesel**, con menos de un 20 % de diferencia: consultas pesadas, agrupaciones y joins.
 - **λORM es más lento que Diesel**: lecturas (2,2×), includes (1,4×) e includes de muchos niveles (1,4×).
@@ -73,14 +86,34 @@ Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más
 | 32 | 11 646 | 5 256 | 8 333 |
 | 128 | 11 330 | 5 270 | 8 122 |
 
-### Memoria {#memory}
+### Viajes, CPU y memoria {#memory}
 
-La memoria máxima del programa, en MB: **menos es mejor**.
+De una ejecución. Los viajes son los pedidos al gateway, o las sentencias que el ORM manda a la base. La CPU, en ms,
+suma la del programa, la del gateway y la de la base. MB es la memoria máxima del programa. **En todo, menos es
+mejor.**
 
-| Qué se lee | λORM | Diesel | SeaORM |
-| --- | ---: | ---: | ---: |
-| 100 000 filas en una lista | 144 | 122 | 104 |
-| 1 000 000 de filas por lotes | 22 | 18 | 18 |
+| Consulta | λORM: viajes | Diesel: viajes | SeaORM: viajes | λORM: CPU | Diesel: CPU | SeaORM: CPU | λORM: MB | Diesel: MB | SeaORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 47,9 | 10,6 | 20,7 | 19 | 19 | 18 |
+| `read.rows.1k` | 1 | 1 | 1 | 3,6 | 1,9 | 2,5 | 19 | 19 | 20 |
+| `read.rows.10k` | 1 | 1 | 1 | 33,0 | 17,5 | 22,6 | 31 | 29 | 36 |
+| `read.rows.100k` | 1 | 1 | 1 | 379 | 188 | 229 | 144 | 122 | 104 |
+| `read.columns.100k` | 1 | 1 | 1 | 79,0 | 49,4 | 69,4 | 28 | 29 | 57 |
+| `read.stream.1m` | 1 | 1 | 1 | 3 725 | 1 876 | 2 042 | 22 | 18 | 18 |
+| `group.pricing` | 1 | 1 | 1 | 3 849 | 3 876 | 4 048 | 18 | 19 | 18 |
+| `group.join` | 1 | 1 | 1 | 2 359 | 2 298 | 2 317 | 19 | 19 | 19 |
+| `group.many` | 1 | 1 | 1 | 1 060 | 1 015 | 1 057 | 27 | 27 | 34 |
+| `join.detail` | 1 | 1 | 1 | 267 | 213 | 220 | 35 | 33 | 30 |
+| `join.filter` | 1 | 1 | 1 | 217 | 186 | 188 | 19 | 19 | 19 |
+| `join.top` | 1 | 1 | 1 | 556 | 564 | 556 | 19 | 19 | 19 |
+| `include.one` | 1 | 1 | 1 | 58,6 | 59,3 | 51,5 | 44 | 34 | 31 |
+| `include.many` | 1 | 2 | 2 | 195 | 127 | 511 | 62 | 62 | 65 |
+| `include.lazy` | 1 | 504 | 504 | 9,3 | 17,3 | 27,7 | 21 | 20 | 21 |
+| `include.lazy.batch` | 1 | 2 | 2 | 9,2 | 4,2 | 6,5 | 21 | 21 | 23 |
+| `deep.chain` | 1 | 1 | 9 | 151 | 222 | 96,7 | 77 | 77 | 99 |
+| `deep.tree.100` | 1 | 3 | 7 | 54,1 | 29,2 | 39,5 | 32 | 28 | 38 |
+| `deep.tree.1k` | 1 | 3 | 7 | 519 | 326 | 699 | 146 | 105 | 224 |
+| `deep.five` | 1 | 2 | 7 | 194 | 312 | 137 | 70 | 65 | 82 |
 
 ## Sin el gateway: λORM como librería {#library}
 
@@ -119,6 +152,50 @@ procesos con 2 CPU, sobre PostgreSQL: **menos es mejor**. `execute` es el de la 
 - **La ganancia es de PostgreSQL**: en los demás motores `execute_as` funciona, pero pasa por un `Value` por fila,
   como `execute`.
 - **Diesel gasta menos CPU y memoria en casi todo**: λORM responde antes porque reparte el trabajo entre los hilos.
+
+### `execute` {#library-execute}
+
+Con `execute`, en la misma prueba que las otras tablas, pero en otra corrida: λORM y Diesel dentro del mismo programa,
+con el mismo pool de 10 conexiones. En milisegundos, **menos es mejor**.
+
+| Consulta | Qué lee | λORM | Diesel | λORM / Diesel |
+| --- | --- | ---: | ---: | ---: |
+| `read.find` | 500 pedidos por su clave, una llamada cada uno | 11,0 | 9,6 | 1,1× |
+| `read.rows.1k` | 1 000 líneas con sus 16 columnas | 2,2 | 1,5 | 1,5× |
+| `read.rows.10k` | 10 000 líneas con sus 16 columnas | 14,1 | 13,7 | 1,0× |
+| `read.rows.100k` | 100 000 líneas con sus 16 columnas | 148 | 152 | 1,0× |
+| `read.columns.100k` | 100 000 líneas con 3 columnas | 36,2 | 42,5 | 0,9× |
+| `read.stream.1m` | 1 000 000 de líneas con sus 16 columnas, por lotes | 1 510 | 946 | 1,6× |
+| `group.pricing` | Q1 de TPC-H: 10 totales de 5 900 000 líneas, en 4 grupos | 1 265 | 1 288 | 1,0× |
+| `group.join` | las ventas de un año por nación del proveedor: 5 tablas, 5 grupos | 2 306 | 2 275 | 1,0× |
+| `group.many` | los totales de los clientes con 10 pedidos o más: unos 77 000 grupos | 437 | 445 | 1,0× |
+| `join.detail` | 20 000 líneas con columnas de 6 tablas, en filas planas | 79,0 | 80,8 | 1,0× |
+| `join.filter` | las líneas de un mes, un segmento y una marca: los filtros son de otras tablas | 66,2 | 65,1 | 1,0× |
+| `join.top` | Q3 de TPC-H: los 10 pedidos sin enviar de mayor ingreso | 205 | 204 | 1,0× |
+| `include.one` | 10 000 pedidos con su cliente | 31,5 | 24,8 | 1,3× |
+| `include.many` | 10 000 pedidos con sus 40 000 líneas | 89,9 | 78,2 | 1,1× |
+| `include.lazy` | 500 pedidos, y las líneas de cada uno al usarlas (LAZY) | 5,7 | 13,3 | 0,4× |
+| `include.lazy.batch` | lo mismo, con las líneas de todos los pedidos pedidas juntas | 7,0 | 5,3 | 1,3× |
+| `deep.chain` | 10 000 líneas con su pedido, cliente, parte y proveedor, hasta las regiones: 4 niveles a uno | 86,8 | 126 | 0,7× |
+| `deep.tree.100` | 100 clientes con su nación, región, pedidos, líneas, partes y proveedores: 4 niveles, 13 000 objetos | 31,7 | 22,8 | 1,4× |
+| `deep.tree.1k` | 1 000 clientes, el mismo árbol: 130 000 objetos | 304 | 225 | 1,4× |
+| `deep.five` | 20 proveedores con sus 12 000 líneas, la parte, el pedido, su cliente, nación y región: 5 niveles | 127 | 184 | 0,7× |
+
+Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más es mejor**.
+
+| Llamadas a la vez | λORM | Diesel |
+| ---: | ---: | ---: |
+| 1 | 3 219 | 2 340 |
+| 8 | 7 726 | 5 440 |
+| 32 | 7 662 | 5 289 |
+| 128 | 7 535 | 5 215 |
+
+- **Con `execute`, λORM tarda más o menos lo mismo que Diesel**, salvo en las lecturas de pocas filas (hasta 1,5
+  veces), en el millón por lotes (1,6 veces) y en los árboles de listas (1,4 veces).
+- **Las cadenas de relaciones a uno son más rápidas con λORM** (0,7 veces en `deep.chain` y `deep.five`): lee cada
+  cliente, nación o parte una vez, y un `JOIN` los trae de nuevo en cada fila.
+- **Desde 8 llamadas a la vez, λORM responde un 40 % más** que Diesel.
+- **Lo que cuesta el gateway** está en las llamadas chicas: `read.find` tarda 39,0 ms a través de él, y 11,0 sin él.
 
 ## Cómo lee cada uno {#how}
 

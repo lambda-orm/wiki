@@ -7,6 +7,18 @@ del Data Gateway, y Prisma y TypeORM, directo a la base de datos. Cómo le va a 
 Medido el 2026-12-29 con el cliente publicado y una versión del gateway que **todavía no está publicada**: con la
 publicada los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| Prisma | un ORM con su propio esquema y un cliente generado | programa → PostgreSQL |
+| TypeORM | un ORM de clases con decoradores, sobre el driver `pg` | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +26,14 @@ publicada los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / Prisma | λORM / TypeORM |
-| --- | --- | ---: | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **1,2×** (0,7× – 2,3×) | **1,1×** (0,6× – 2,6×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **0,8×** (0,6× – 0,9×) | **0,8×** (0,7× – 0,9×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (0,9× – 1,1×) | **1,0×** (0,9× – 1,1×) |
-| Joins | filas planas con columnas de varias tablas | **0,9×** (0,8× – 1,0×) | **1,1×** (1,0× – 1,4×) |
-| Includes | entidades con una relación | **0,6×** (0,2× – 1,0×) | **0,6×** (0,2× – 1,0×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **0,8×** (0,8× – 0,9×) | **0,7×** (0,6× – 0,8×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / Prisma | λORM / TypeORM |
+| --- | --- | --- | ---: | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **1,2×** (0,7× – 2,3×) | **1,1×** (0,6× – 2,6×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **0,8×** (0,6× – 0,9×) | **0,8×** (0,7× – 0,9×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (0,9× – 1,1×) | **1,0×** (0,9× – 1,1×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **0,9×** (0,8× – 1,0×) | **1,1×** (1,0× – 1,4×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **0,6×** (0,2× – 1,0×) | **0,6×** (0,2× – 1,0×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **0,8×** (0,8× – 0,9×) | **0,7×** (0,6× – 0,8×) |
 
 - **λORM es más rápido que Prisma**: consultas pesadas (0,8×) e includes (0,6×).
 - **Más o menos igual que Prisma**, con menos de un 20 % de diferencia: lecturas, agrupaciones, joins e includes de
@@ -73,14 +85,34 @@ Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más
 | 32 | 5 550 | 2 545 | 1 993 |
 | 128 | 4 870 | 2 241 | 2 151 |
 
-### Memoria {#memory}
+### Viajes, CPU y memoria {#memory}
 
-La memoria máxima del programa, en MB: **menos es mejor**.
+De una ejecución. Los viajes son los pedidos al gateway, o las sentencias que el ORM manda a la base. La CPU, en ms,
+suma la del programa, la del gateway y la de la base. MB es la memoria máxima del programa. **En todo, menos es
+mejor.**
 
-| Qué se lee | λORM | Prisma | TypeORM |
-| --- | ---: | ---: | ---: |
-| 100 000 filas en una lista | 402 | 690 | 484 |
-| 1 000 000 de filas por lotes | 122 | — | 104 |
+| Consulta | λORM: viajes | Prisma: viajes | TypeORM: viajes | λORM: CPU | Prisma: CPU | TypeORM: CPU | λORM: MB | Prisma: MB | TypeORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 500 | 146 | 51,0 | 43,7 | 182 | 166 | 130 |
+| `read.rows.1k` | 1 | 1 | 1 | 7,0 | 6,7 | 8,4 | 147 | 192 | 154 |
+| `read.rows.10k` | 1 | 1 | 1 | 56,6 | 86,6 | 96,8 | 200 | 273 | 190 |
+| `read.rows.100k` | 1 | 1 | 1 | 679 | 785 | 728 | 402 | 690 | 484 |
+| `read.columns.100k` | 1 | 1 | 1 | 127 | 241 | 193 | 189 | 326 | 252 |
+| `read.stream.1m` | 1 | — | 1 | 6 140 | — | 4 174 | 122 | — | 104 |
+| `group.pricing` | 1 | 1 | 1 | 4 433 | 4 286 | 4 260 | 90 | 94 | 81 |
+| `group.join` | 1 | 1 | 1 | 2 478 | 2 585 | 2 710 | 85 | 94 | 82 |
+| `group.many` | 1 | 1 | 1 | 1 151 | 1 286 | 1 318 | 168 | 349 | 141 |
+| `join.detail` | 1 | 6 | 1 | 326 | 320 | 272 | 207 | 596 | 148 |
+| `join.filter` | 1 | 6 | 1 | 242 | 208 | 207 | 97 | 172 | 105 |
+| `join.top` | 1 | 1 | 1 | 609 | 621 | 589 | 90 | 95 | 81 |
+| `include.one` | 1 | 2 | 1 | 81,8 | 101 | 93,5 | 218 | 400 | 181 |
+| `include.many` | 1 | 2 | 1 | 311 | 907 | 536 | 374 | 346 | 370 |
+| `include.lazy` | 1 | 504 | 504 | 16,5 | 64,1 | 75,4 | 148 | 192 | 152 |
+| `include.lazy.batch` | 1 | 2 | 2 | 18,7 | 16,3 | 15,6 | 146 | 219 | 160 |
+| `deep.chain` | 1 | 9 | 1 | 276 | 328 | 456 | 383 | 483 | 150 |
+| `deep.tree.100` | 1 | 7 | 1 | 74,3 | 107 | 102 | 155 | 274 | 150 |
+| `deep.tree.1k` | 1 | 13 | 1 | 901 | 1 364 | 1 156 | 394 | 665 | 578 |
+| `deep.five` | 1 | 7 | 1 | 310 | 339 | 420 | 356 | 542 | 230 |
 
 ## Cómo lee cada uno {#how}
 

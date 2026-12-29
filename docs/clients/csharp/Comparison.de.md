@@ -7,6 +7,17 @@ Gateway, und EF Core, direkt auf der Datenbank. Wie λORM in den anderen Sprache
 Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
 veröffentlichten sind die Zeiten andere.
 
+## Was verglichen wird {#compared}
+
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| EF Core | das ORM von Microsoft für .NET, mit LINQ, auf Npgsql | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
 ## Ergebnisse {#results}
 
 ### Nach Art der Abfrage {#by-type}
@@ -14,14 +25,14 @@ veröffentlichten sind die Zeiten andere.
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. Es ist das
 geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der größte Wert.
 
-| Art der Abfrage | Was es ist | λORM / EF Core |
-| --- | --- | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | **1,4×** (1,0× – 1,9×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | **1,1×** (0,8× – 1,4×) |
-| Gruppierungen | Summen: die Datenbank macht die Arbeit | **1,0×** (1,0× – 1,0×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | **1,1×** (1,0× – 1,1×) |
-| Includes | Entitäten mit einer Beziehung | **0,5×** (0,1× – 1,1×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | **0,5×** (0,4× – 0,6×) |
+| Art der Abfrage | Was es ist | Was es zeigt | λORM / EF Core |
+| --- | --- | --- | ---: |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **1,4×** (1,0× – 1,9×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **1,1×** (0,8× – 1,4×) |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (1,0× – 1,0×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,1×** (1,0× – 1,1×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **0,5×** (0,1× – 1,1×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **0,5×** (0,4× – 0,6×) |
 
 - **λORM ist schneller als EF Core**: Includes (0,5×) und Includes mit vielen Ebenen (0,5×).
 - **Etwa gleich wie EF Core**, mit weniger als 20 % Unterschied: Schwere Abfragen, Gruppierungen und Joins.
@@ -71,14 +82,34 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 11 292 | 3 301 |
 | 128 | 11 111 | 3 366 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | EF Core |
-| --- | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 144 | 219 |
-| 1 000 000 Zeilen in Batches | 80 | 127 |
+| Abfrage | λORM: Roundtrips | EF Core: Roundtrips | λORM: CPU | EF Core: CPU | λORM: MB | EF Core: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 98,9 | 114 | 88 | 131 |
+| `read.rows.1k` | 1 | 1 | 3,9 | 4,5 | 81 | 133 |
+| `read.rows.10k` | 1 | 1 | 35,1 | 30,7 | 141 | 169 |
+| `read.rows.100k` | 1 | 1 | 380 | 302 | 144 | 219 |
+| `read.columns.100k` | 1 | 1 | 127 | 73,5 | 95 | 144 |
+| `read.stream.1m` | 1 | 1 | 3 248 | 2 561 | 80 | 127 |
+| `group.pricing` | 1 | 1 | 3 888 | 3 915 | 60 | 111 |
+| `group.join` | 1 | 1 | 2 414 | 2 326 | 60 | 114 |
+| `group.many` | 1 | 1 | 1 101 | 1 128 | 90 | 142 |
+| `join.detail` | 1 | 1 | 287 | 240 | 116 | 166 |
+| `join.filter` | 1 | 1 | 233 | 218 | 84 | 132 |
+| `join.top` | 1 | 1 | 584 | 594 | 68 | 120 |
+| `include.one` | 1 | 1 | 67,3 | 101 | 129 | 171 |
+| `include.many` | 1 | 1 | 202 | 340 | 176 | 182 |
+| `include.lazy` | 1 | 504 | 10,5 | 220 | 74 | 151 |
+| `include.lazy.batch` | 1 | 2 | 10,0 | 10,9 | 74 | 139 |
+| `deep.chain` | 1 | 1 | 182 | 422 | 160 | 191 |
+| `deep.tree.100` | 1 | 1 | 57,6 | 177 | 93 | 138 |
+| `deep.tree.1k` | 1 | 1 | 598 | 1 682 | 230 | 221 |
+| `deep.five` | 1 | 1 | 209 | 485 | 162 | 186 |
 
 ## Wie jeder liest {#how}
 

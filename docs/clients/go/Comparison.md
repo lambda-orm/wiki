@@ -7,6 +7,17 @@ Gateway, and GORM, straight to the database. How λORM does in the other languag
 Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
 published ones the times are others.
 
+## What is compared {#compared}
+
+| Variant | What it is | The way of a query |
+| --- | --- | --- |
+| λORM | the client of λORM for the language: it sends the query, a text, and reads the answer into the objects of the program | program → HTTP → Data Gateway → PostgreSQL |
+| GORM | an ORM of structs with tags, on the `pgx` driver | program → PostgreSQL |
+
+The data are the ones of [TPC-H](https://www.tpc.org/tpch/), the model of a wholesaler: the customers place orders,
+each order has some 4 lines, and each line is of a part and of a supplier. The customers and the suppliers are of a
+nation, and the nation of a region.
+
 ## Results {#results}
 
 ### By type of query {#by-type}
@@ -14,14 +25,14 @@ published ones the times are others.
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
 queries of each type, and between brackets the lowest and the highest.
 
-| Type of query | What it is | λORM / GORM |
-| --- | --- | ---: |
-| Reads | one call for each row, or a few rows | **1.2×** (0.5× – 2.9×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | **0.4×** (0.4× – 0.5×) |
-| Groups | totals: the database does the work | **1.0×** (1.0× – 1.0×) |
-| Joins | flat rows with columns of several tables | **1.0×** (0.9× – 1.2×) |
-| Includes | entities with one relation | **0.7×** (0.3× – 2.0×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | **0.7×** (0.5× – 0.9×) |
+| Type of query | What it is | What it shows | λORM / GORM |
+| --- | --- | --- | ---: |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.2×** (0.5× – 2.9×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.4×** (0.4× – 0.5×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (1.0× – 1.0×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **1.0×** (0.9× – 1.2×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.7×** (0.3× – 2.0×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.7×** (0.5× – 0.9×) |
 
 - **λORM is faster than GORM**: heavy queries (0.4×), includes (0.7×) and includes of many levels (0.7×).
 - **About the same as GORM**, less than 20 % apart: groups and joins.
@@ -71,14 +82,34 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 | 32 | 11 218 | 5 687 |
 | 128 | 11 013 | 5 677 |
 
-### Memory {#memory}
+### Trips, CPU and memory {#memory}
 
-The highest memory of the program, in MB: **less is better**.
+Of one execution. The trips are the requests to the gateway, or the statements the ORM sends to the database. The CPU,
+in ms, adds the one of the program, the gateway and the database. MB is the highest memory of the program. **Less is
+better in all.**
 
-| What is read | λORM | GORM |
-| --- | ---: | ---: |
-| 100 000 rows in a list | 130 | 143 |
-| 1 000 000 rows by batches | 17 | 19 |
+| Query | λORM: trips | GORM: trips | λORM: CPU | GORM: CPU | λORM: MB | GORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 71.2 | 19.8 | 17 | 18 |
+| `read.rows.1k` | 1 | 1 | 3.5 | 3.7 | 17 | 19 |
+| `read.rows.10k` | 1 | 1 | 40.5 | 41.0 | 25 | 27 |
+| `read.rows.100k` | 1 | 1 | 393 | 410 | 130 | 143 |
+| `read.columns.100k` | 1 | 1 | 110 | 94.8 | 25 | 27 |
+| `read.stream.1m` | 1 | 1 | 3 349 | 4 821 | 17 | 19 |
+| `group.pricing` | 1 | 1 | 3 786 | 3 827 | 13 | 13 |
+| `group.join` | 1 | 1 | 2 392 | 2 317 | 13 | 13 |
+| `group.many` | 1 | 1 | 1 082 | 1 078 | 21 | 23 |
+| `join.detail` | 1 | 1 | 276 | 244 | 26 | 27 |
+| `join.filter` | 1 | 1 | 215 | 187 | 17 | 18 |
+| `join.top` | 1 | 1 | 557 | 553 | 14 | 13 |
+| `include.one` | 1 | 1 | 65.2 | 65.0 | 37 | 29 |
+| `include.many` | 1 | 2 | 181 | 630 | 65 | 91 |
+| `include.lazy` | 1 | 504 | 9.7 | 30.8 | 18 | 20 |
+| `include.lazy.batch` | 1 | 2 | 9.5 | 10.5 | 18 | 20 |
+| `deep.chain` | 1 | 1 | 162 | 295 | 68 | 54 |
+| `deep.tree.100` | 1 | 3 | 56.6 | 67.3 | 27 | 28 |
+| `deep.tree.1k` | 1 | 3 | 529 | 873 | 117 | 132 |
+| `deep.five` | 1 | 2 | 205 | 340 | 72 | 54 |
 
 ## How each one reads {#how}
 

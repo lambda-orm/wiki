@@ -7,6 +7,17 @@ Data Gateway, und SQLAlchemy, direkt auf der Datenbank. Wie λORM in den anderen
 Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
 veröffentlichten sind die Zeiten andere.
 
+## Was verglichen wird {#compared}
+
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| SQLAlchemy | das ORM von SQLAlchemy, auf dem Treiber `psycopg` | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
 ## Ergebnisse {#results}
 
 ### Nach Art der Abfrage {#by-type}
@@ -14,14 +25,14 @@ veröffentlichten sind die Zeiten andere.
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. Es ist das
 geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der größte Wert.
 
-| Art der Abfrage | Was es ist | λORM / SQLAlchemy |
-| --- | --- | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | **0,9×** (0,5× – 1,4×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | **0,8×** (0,8× – 1,0×) |
-| Gruppierungen | Summen: die Datenbank macht die Arbeit | **1,0×** (0,9× – 1,0×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | **1,2×** (1,0× – 1,4×) |
-| Includes | Entitäten mit einer Beziehung | **0,5×** (0,2× – 0,9×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | **0,7×** (0,5× – 1,0×) |
+| Art der Abfrage | Was es ist | Was es zeigt | λORM / SQLAlchemy |
+| --- | --- | --- | ---: |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **0,9×** (0,5× – 1,4×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **0,8×** (0,8× – 1,0×) |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (0,9× – 1,0×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,2×** (1,0× – 1,4×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **0,5×** (0,2× – 0,9×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **0,7×** (0,5× – 1,0×) |
 
 - **λORM ist schneller als SQLAlchemy**: Includes (0,5×) und Includes mit vielen Ebenen (0,7×).
 - **Etwa gleich wie SQLAlchemy**, mit weniger als 20 % Unterschied: Lesevorgänge, Schwere Abfragen, Gruppierungen und
@@ -71,14 +82,34 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 | 32 | 2 683 | 842 |
 | 128 | 2 626 | 832 |
 
-### Speicher {#memory}
+### Roundtrips, CPU und Speicher {#memory}
 
-Der höchste Speicherverbrauch des Programms, in MB: **weniger ist besser**.
+Einer Ausführung. Die Roundtrips sind die Anfragen an das Gateway, oder die Anweisungen, die das ORM an die Datenbank
+sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der höchste Speicherverbrauch des Programms.
+**Überall ist weniger besser.**
 
-| Was gelesen wird | λORM | SQLAlchemy |
-| --- | ---: | ---: |
-| 100 000 Zeilen in einer Liste | 204 | 266 |
-| 1 000 000 Zeilen in Batches | 29 | 105 |
+| Abfrage | λORM: Roundtrips | SQLAlchemy: Roundtrips | λORM: CPU | SQLAlchemy: CPU | λORM: MB | SQLAlchemy: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 88,5 | 155 | 27 | 61 |
+| `read.rows.1k` | 1 | 1 | 7,3 | 6,6 | 29 | 63 |
+| `read.rows.10k` | 1 | 1 | 84,4 | 65,5 | 46 | 82 |
+| `read.rows.100k` | 1 | 1 | 962 | 818 | 204 | 266 |
+| `read.columns.100k` | 1 | 1 | 181 | 129 | 65 | 98 |
+| `read.stream.1m` | 1 | 1 | 9 419 | 7 408 | 29 | 105 |
+| `group.pricing` | 1 | 1 | 3 853 | 3 794 | 27 | 61 |
+| `group.join` | 1 | 1 | 2 356 | 2 326 | 27 | 61 |
+| `group.many` | 1 | 1 | 1 128 | 1 149 | 55 | 90 |
+| `join.detail` | 1 | 1 | 322 | 235 | 50 | 79 |
+| `join.filter` | 1 | 1 | 216 | 186 | 28 | 62 |
+| `join.top` | 1 | 1 | 568 | 557 | 27 | 61 |
+| `include.one` | 1 | 1 | 112 | 120 | 52 | 95 |
+| `include.many` | 1 | 21 | 434 | 527 | 119 | 153 |
+| `include.lazy` | 1 | 504 | 20,4 | 125 | 32 | 66 |
+| `include.lazy.batch` | 1 | 3 | 19,3 | 22,2 | 32 | 67 |
+| `deep.chain` | 1 | 1 | 419 | 425 | 123 | 149 |
+| `deep.tree.100` | 1 | 4 | 96,1 | 137 | 47 | 84 |
+| `deep.tree.1k` | 1 | 23 | 1 056 | 1 746 | 199 | 222 |
+| `deep.five` | 1 | 2 | 413 | 484 | 113 | 155 |
 
 ## Wie jeder liest {#how}
 

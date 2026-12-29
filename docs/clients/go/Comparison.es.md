@@ -7,6 +7,17 @@ Data Gateway, y GORM, directo a la base de datos. Cómo le va a λORM en los dem
 Medido el 2026-12-29 con versiones del gateway y de los clientes que **todavía no están publicadas**: con las
 publicadas los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| GORM | un ORM de structs con tags, sobre el driver `pgx` | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +25,14 @@ publicadas los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / GORM |
-| --- | --- | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **1,2×** (0,5× – 2,9×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **0,4×** (0,4× – 0,5×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (1,0× – 1,0×) |
-| Joins | filas planas con columnas de varias tablas | **1,0×** (0,9× – 1,2×) |
-| Includes | entidades con una relación | **0,7×** (0,3× – 2,0×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **0,7×** (0,5× – 0,9×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / GORM |
+| --- | --- | --- | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **1,2×** (0,5× – 2,9×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **0,4×** (0,4× – 0,5×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (1,0× – 1,0×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **1,0×** (0,9× – 1,2×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **0,7×** (0,3× – 2,0×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **0,7×** (0,5× – 0,9×) |
 
 - **λORM es más rápido que GORM**: consultas pesadas (0,4×), includes (0,7×) e includes de muchos niveles (0,7×).
 - **Más o menos igual que GORM**, con menos de un 20 % de diferencia: agrupaciones y joins.
@@ -71,14 +82,34 @@ Llamadas por segundo de una [mezcla de 5 consultas chicas](#queries-mix): **más
 | 32 | 11 218 | 5 687 |
 | 128 | 11 013 | 5 677 |
 
-### Memoria {#memory}
+### Viajes, CPU y memoria {#memory}
 
-La memoria máxima del programa, en MB: **menos es mejor**.
+De una ejecución. Los viajes son los pedidos al gateway, o las sentencias que el ORM manda a la base. La CPU, en ms,
+suma la del programa, la del gateway y la de la base. MB es la memoria máxima del programa. **En todo, menos es
+mejor.**
 
-| Qué se lee | λORM | GORM |
-| --- | ---: | ---: |
-| 100 000 filas en una lista | 130 | 143 |
-| 1 000 000 de filas por lotes | 17 | 19 |
+| Consulta | λORM: viajes | GORM: viajes | λORM: CPU | GORM: CPU | λORM: MB | GORM: MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 | 500 | 71,2 | 19,8 | 17 | 18 |
+| `read.rows.1k` | 1 | 1 | 3,5 | 3,7 | 17 | 19 |
+| `read.rows.10k` | 1 | 1 | 40,5 | 41,0 | 25 | 27 |
+| `read.rows.100k` | 1 | 1 | 393 | 410 | 130 | 143 |
+| `read.columns.100k` | 1 | 1 | 110 | 94,8 | 25 | 27 |
+| `read.stream.1m` | 1 | 1 | 3 349 | 4 821 | 17 | 19 |
+| `group.pricing` | 1 | 1 | 3 786 | 3 827 | 13 | 13 |
+| `group.join` | 1 | 1 | 2 392 | 2 317 | 13 | 13 |
+| `group.many` | 1 | 1 | 1 082 | 1 078 | 21 | 23 |
+| `join.detail` | 1 | 1 | 276 | 244 | 26 | 27 |
+| `join.filter` | 1 | 1 | 215 | 187 | 17 | 18 |
+| `join.top` | 1 | 1 | 557 | 553 | 14 | 13 |
+| `include.one` | 1 | 1 | 65,2 | 65,0 | 37 | 29 |
+| `include.many` | 1 | 2 | 181 | 630 | 65 | 91 |
+| `include.lazy` | 1 | 504 | 9,7 | 30,8 | 18 | 20 |
+| `include.lazy.batch` | 1 | 2 | 9,5 | 10,5 | 18 | 20 |
+| `deep.chain` | 1 | 1 | 162 | 295 | 68 | 54 |
+| `deep.tree.100` | 1 | 3 | 56,6 | 67,3 | 27 | 28 |
+| `deep.tree.1k` | 1 | 3 | 529 | 873 | 117 | 132 |
+| `deep.five` | 1 | 2 | 205 | 340 | 72 | 54 |
 
 ## Cómo lee cada uno {#how}
 
