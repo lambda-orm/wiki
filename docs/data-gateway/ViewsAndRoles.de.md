@@ -194,7 +194,7 @@ Alles, was ein Agent liest, geht auch an den Anbieter seines Modells. Bevor Sie 
     - **Ein Schlüssel ist sichtbar, auch wenn Sie ihn nicht auflisten, und `pii` maskiert ihn nicht.** Ist er
       personenbezogen, etwa eine Ausweisnummer, schließen Sie ihn mit seinem Namen aus (`exclude: true`), und auch die
       Schlüssel, die auf ihn zeigen (`customerId`). λORM nutzt sie intern weiter, um die Beziehungen zu holen, gibt sie
-      aber nicht zurück.
+      aber nicht zurück. Ab dem Gateway 9.50.0.
 
 ## Weiter {#more}
 

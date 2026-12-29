@@ -189,7 +189,7 @@ Tudo o que um agente lê chega também ao provedor do seu modelo. Antes de lhe d
       precisa dele, tire-o.
     - **Uma chave é vista mesmo que você não a liste, e `pii` não a mascara.** Se for um dado pessoal, como um número de
       documento, exclua-a pelo nome (`exclude: true`), e também as chaves que apontam para ela (`customerId`). O λORM
-      continua a usá-las por dentro para trazer as relações, mas não as devolve.
+      continua a usá-las por dentro para trazer as relações, mas não as devolve. Desde o gateway 9.50.0.
 
 ## Para continuar {#more}
 

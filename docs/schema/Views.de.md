@@ -149,6 +149,9 @@ Schlüssel finden (`update()` oder `delete()` ohne Filter, `upsert`, `bulkMerge`
 verbundene Beziehung einschließen. Ist ein Schlüssel personenbezogen, schließen Sie auch die Schlüssel aus, die auf ihn
 zeigen. Um eine Beziehung zu verbergen, wird die Zielentität nicht eingeschlossen.
 
+Einen Schlüssel auszuschließen braucht das Gateway 9.50.0 (λORM 0.3.9) oder neuer: ein älteres lädt das Schema nicht. Wer eine
+Entität mit ausgeschlossenem Primärschlüssel [abonniert](../data-gateway/Changes.md), bekommt keine Meldung über die Schreibvorgänge, die Schlüssel tragen.
+
 Eine verborgene Eigenschaft, die `required` ist und keinen `default` hat, lässt jeden Insert in der
 View in der Datenbank fehlschlagen: geben Sie ihr einen `default`. Eine View, die etwas nennt, das nicht existiert,
 ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim Laden des Schemas ein `SchemaError`.

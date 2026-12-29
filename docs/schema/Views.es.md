@@ -147,6 +147,9 @@ un error las escrituras que encuentran la fila por su clave (`update()` o `delet
 `bulkDelete`) y las que incluyen una relación unida por ella. Si una clave es un dato personal, excluye también las claves
 que apuntan a ella. Para ocultar una relación, no se incluye la entidad a la que va.
 
+Excluir una clave necesita el gateway 9.50.0 (λORM 0.3.9) o posterior: uno anterior no carga el esquema. Quien se
+[suscribe](../data-gateway/Changes.md) a una entidad con la clave primaria excluida no recibe los avisos de las escrituras que llevan claves.
+
 Una propiedad oculta que es
 `required` y no tiene `default` hace fallar en la base todo insert en la vista: dele un `default`. Una vista que nombra
 lo que no existe, un `readExp` que no compila o un `type` inválido es un `SchemaError` al cargar el esquema.
