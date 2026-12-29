@@ -104,6 +104,7 @@ Die Werte einer Abfrage gehen immer in ihre Daten, als Variablen (`minPrice`), n
 | `begin`, `transaction`, `Transaction` | [Transaktionen](Transactions.md) |
 | `AdminClient`: Sitzungen, Workspaces, die `lambdaORM.yaml`, die Befehle als Jobs, `build`, `structure`, das MCP von management | [Administration](Admin.md) |
 | `GatewayError`, `ErrorCode` | [Fehler](Errors.md) |
+| Die Zeiten gegen SQLAlchemy, und wie jede Abfrage geschrieben wird | [Vergleich](Comparison.md) |
 | Die Labs des Clients, von `dgw build` bis `incorporate` | [Labs](Labs.md) |
 
 Was alle Clients gemeinsam haben (die Verbindungszeichenfolge, die Optionen einer Abfrage, die Fehlercodes, die

@@ -103,6 +103,7 @@ The values of a query always go in its data, as variables (`minPrice`), never in
 | `begin`, `transaction`, `Transaction` | [Transactions](Transactions.md) |
 | `AdminClient`: sessions, workspaces, the `lambdaORM.yaml`, the commands as jobs, `build`, `structure`, the MCP of management | [Administration](Admin.md) |
 | `GatewayError`, `ErrorCode` | [Errors](Errors.md) |
+| The times against SQLAlchemy, and how each query is written | [Comparison](Comparison.md) |
 | The labs of the client, from `dgw build` to `incorporate` | [Labs](Labs.md) |
 
 What every client shares (the connection string, the options of a query, the codes of the errors, the conformance

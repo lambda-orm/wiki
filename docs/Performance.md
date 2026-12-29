@@ -129,75 +129,84 @@ factor 1 (PostgreSQL, a pool of 10). The best of 7 rounds after warming up:
 The first query with `.page(1, 10000)`, 10 000 customers with their orders, lines, parts and suppliers (2.7 million
 rows read, 690 MB of NDJSON), takes **5.3 s** through the Data Gateway, end to end, in streaming.
 
-### Java: the client, JPA and Hibernate {#jpa-and-hibernate}
+### The clients and the ORMs of each language {#clients-and-orms}
 
-Three ways to read the same PostgreSQL from Java, with the same queries: λORM with its common
-[client](clients/java/index.md), λORM with its [JPA provider](clients/java/Jpa.md), both over HTTP through the Data Gateway,
-and Hibernate straight to the database. TPC-H at scale factor 1, in milliseconds, the median after warming up: less is
-better.
+The same queries on the same PostgreSQL, with the client of λORM in each language, through the Data Gateway, and with
+the ORMs a program would use in its place, straight to the database. The page of each language has its results query
+by query and how each query is written.
 
-| Query | What it reads | Client | JPA provider | Hibernate | Client / Hibernate | JPA / Hibernate |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Reads** |  |  |  |  |  |  |
-| `read.find` | 500 orders, one call each, by their key | 115 | 126 | 10.9 | 10.6× | 11.6× |
-| `read.rows.1k` | 1 000 lines with their 16 columns | 8.6 | 15.7 | 3.3 | 2.6× | 4.8× |
-| `read.rows.10k` | 10 000 lines with their 16 columns | 79.2 | 131 | 31.7 | 2.5× | 4.1× |
-| **Heavy queries** |  |  |  |  |  |  |
-| `read.rows.100k` | 100 000 lines with their 16 columns | 718 | 1 592 | 498 | 1.4× | 3.2× |
-| `read.columns.100k` | 100 000 lines with 3 columns | 117 | 143 | 30.3 | 3.9× | 4.7× |
-| `read.stream.1m` | 1 000 000 lines with their 16 columns, by batches | 3 671 | 12 886 | 3 271 | 1.1× | 3.9× |
-| **Groups** |  |  |  |  |  |  |
-| `group.pricing` | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 291 | 1 322 | 1 288 | 1.0× | 1.0× |
-| `group.join` | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 244 | 2 246 | 2 230 | 1.0× | 1.0× |
-| `group.many` | the totals of the customers with 10 orders or more: some 77 000 groups | 487 | 522 | 433 | 1.1× | 1.2× |
-| **Joins** |  |  |  |  |  |  |
-| `join.detail` | 20 000 lines with columns of 6 tables, in flat rows | 138 | 140 | 77.5 | 1.8× | 1.8× |
-| `join.filter` | the lines of a month, a segment and a brand: the filters are of other tables | 76.8 | 76.9 | 63.3 | 1.2× | 1.2× |
-| `join.top` | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 200 | 211 | 201 | 1.0× | 1.0× |
-| **Includes** |  |  |  |  |  |  |
-| `include.one` | 10 000 orders with their customer | 76.3 | 129 | 37.2 | 2.1× | 3.5× |
-| `include.many` | 10 000 orders with their 40 000 lines | 386 | 622 | 218 | 1.8× | 2.8× |
-| `include.lazy` | 500 orders, and the lines of each when they are used (LAZY) | 20.7 | 49.9 | 18.9 | 1.1× | 2.6× |
-| `include.lazy.batch` | the same, and Hibernate with default_batch_fetch_size = 50 | 19.6 | 51.1 | 8.7 | 2.3× | 5.9× |
-| **Includes of many levels** |  |  |  |  |  |  |
-| `deep.chain` | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 253 | 353 | 94.6 | 2.7× | 3.7× |
-| `deep.tree.100` | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 72.7 | 118 | 40.4 | 1.8× | 2.9× |
-| `deep.tree.1k` | 1 000 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 130 000 objects | 620 | 1 337 | 379 | 1.6× | 3.5× |
-| `deep.five` | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 264 | 420 | 156 | 1.7× | 2.7× |
+Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
+published ones the times are others.
 
-Many calls at the same time: a mix of 5 small queries from several threads of one program. **Calls per second: more is
-better.**
+How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. In the last column, how many
+times its calls per second: there **more is better**.
 
-| Threads | Client | JPA provider | Hibernate | Client: p50 / p95 | JPA: p50 / p95 | Hibernate: p50 / p95 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 071 | 800 | 4 322 | 0.6 / 2.9 ms | 0.7 / 4.1 ms | 0.1 / 1.0 ms |
-| 8 | 4 212 | 2 066 | 10 487 | 0.9 / 5.4 ms | 1.3 / 11.1 ms | 0.2 / 2.3 ms |
-| 32 | 3 598 | 1 796 | 8 668 | 5.4 / 41.3 ms | 11.1 / 58.5 ms | 1.3 / 9.6 ms |
-| 128 | 3 547 | 1 854 | 8 528 | 25.8 / 83.9 ms | 79.6 / 164.8 ms | 1.8 / 76.2 ms |
+| Language | Which | Reads | Heavy queries | Groups | Joins | Includes | Includes of many levels | Calls per second, 32 at once |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Java](clients/java/Comparison.md) | λORM / Hibernate | 1.6× | 0.6× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
+| [Java](clients/java/Comparison.md) | JPA of λORM / Hibernate | 1.5× | 0.6× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
+| [Node.js](clients/node/Comparison.md) | λORM / Prisma | 1.2× | 0.8× | 1.0× | 0.9× | 0.6× | 0.8× | 2.2× |
+| [Node.js](clients/node/Comparison.md) | λORM / TypeORM | 1.1× | 0.8× | 1.0× | 1.1× | 0.6× | 0.7× | 2.8× |
+| [Python](clients/python/Comparison.md) | λORM / SQLAlchemy | 0.9× | 0.8× | 1.0× | 1.2× | 0.5× | 0.7× | 3.2× |
+| [C#](clients/csharp/Comparison.md) | λORM / EF Core | 1.4× | 1.1× | 1.0× | 1.1× | 0.5× | 0.5× | 3.4× |
+| [Go](clients/go/Comparison.md) | λORM / GORM | 1.2× | 0.4× | 1.0× | 1.0× | 0.7× | 0.7× | 2.0× |
+| [Rust](clients/rust/Comparison.md) | λORM / Diesel | 2.2× | 1.0× | 1.0× | 1.1× | 1.4× | 1.4× | 2.2× |
+| [Rust](clients/rust/Comparison.md) | λORM / SeaORM | 1.7× | 0.8× | 1.0× | 1.1× | 0.8× | 1.4× | 1.4× |
 
-What it shows:
+- **The includes are the best of λORM**: one request brings the whole tree. It is faster than the ORM in all the
+  languages, except against Diesel, and against SeaORM in the ones of many levels.
+- **Reading one row in each call is its weak point** (`read.find`), against the fastest ORMs: Hibernate, GORM, Diesel
+  and SeaORM. It is the price of HTTP and of the gateway. A query that brings all the rows pays it once.
+- **When the database does the work, all take about the same**: the groups, and most of the joins.
+- **With 32 calls at once λORM answers more** than all the ORMs.
+- **Diesel is the fastest in Rust**. [Without the gateway](clients/rust/Comparison.md#library), λORM as a library is
+  on a par with it or ahead in almost all.
 
-- **Hibernate is the fastest in almost all**: it has no gateway in the middle and maps the rows in the process. With λORM
-  they also travel as JSON to the program.
-- **When the database does the work, the three take the same**: the groups and `join.top`, from 1.0 to 1.2 times.
-- **The common client** takes from 1.4 to 2.7 times as long as Hibernate in the includes and in the reads of 10 000 and
-  100 000 complete rows (1.1 in `include.lazy`), and 1.1 times in streaming.
-- **A request costs more than a statement**: 0.23 ms per read by its key against 0.02 ms, 11 times. One query that brings
-  the 500 rows pays it once. WebSocket lowers it: in an earlier measurement with JPA (2026-12-12) it
-  halved the time of 500 `find`.
-- **JPA adds up to 2.6 times the time of the client** when it reads entities, and 1.2 at most with `SELECT NEW`, joins and
-  groups. It doesn't stream: the answer is complete before the first row (3.2 GB of memory for a million, against 344 MB of
-  the client).
-- **The trips**: with the `LAZY` lines of 500 orders Hibernate sends 504 statements by default, JPA 12 requests and the client
-  one. Here, on one machine, a statement hardly waits; with a network to the database each one is a round trip.
-- **Concurrency**: Hibernate answers 2.4 to 2.5 times the calls of the client from 8 threads on. The limit there is the program,
-  that uses its 2 CPUs in the three; the gateway doesn't reach 2 of its 4.
+The times of Node.js are of an earlier run of the same day, with the published client: they are less comparable with
+the other languages.
 
-The conditions: gateway 9.44.0, Java client 0.11.0, JPA provider 0.4.0 (`lambdaorm.gateway.lazyToOne=true`), Hibernate
-7.4.18, Java 21, PostgreSQL 17. The program has 2 CPUs and 4 GB, the gateway and the database 4 CPUs and 4 GB each, on their
-own cores, and 10 connections to the database in both cases. Every result is checked against DuckDB. Times vary between
-runs: differences under 20 % say nothing. The queries, the memory, the CPU and how to run it are in the
-[lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java).
+### The clients side by side {#clients-side-by-side}
+
+λORM with the client of each language, in milliseconds: **less is better**. The database and the gateway do the same
+work for all: the difference is in the client and in its language.
+
+| Query | What it reads | [Java](clients/java/Comparison.md) | [Node.js](clients/node/Comparison.md) | [Python](clients/python/Comparison.md) | [C#](clients/csharp/Comparison.md) | [Go](clients/go/Comparison.md) | [Rust](clients/rust/Comparison.md) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 orders, one call each, by their key | 38.3 | 99.9 | 75.7 | 41.8 | 49.2 | 39.0 |
+| `read.rows.1k` | 1 000 lines with their 16 columns | 4.7 | 4.7 | 6.8 | 2.9 | 3.3 | 3.4 |
+| `read.rows.10k` | 10 000 lines with their 16 columns | 25.3 | 35.8 | 58.6 | 14.7 | 14.3 | 17.8 |
+| `read.rows.100k` | 100 000 lines with their 16 columns | 218 | 419 | 592 | 103 | 109 | 171 |
+| `read.columns.100k` | 100 000 lines with 3 columns | 28.4 | 82.4 | 118 | 39.0 | 29.7 | 31.0 |
+| `read.stream.1m` | 1 000 000 lines with their 16 columns, by batches | 2 228 | 2 674 | 5 644 | 1 267 | 1 290 | 1 263 |
+| `group.pricing` | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 252 | 1 492 | 1 268 | 1 287 | 1 255 | 1 271 |
+| `group.join` | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 289 | 2 385 | 2 276 | 2 310 | 2 276 | 2 258 |
+| `group.many` | the totals of the customers with 10 orders or more: some 77 000 groups | 434 | 482 | 504 | 435 | 442 | 433 |
+| `join.detail` | 20 000 lines with columns of 6 tables, in flat rows | 85.5 | 119 | 132 | 81.6 | 80.0 | 88.1 |
+| `join.filter` | the lines of a month, a segment and a brand: the filters are of other tables | 76.5 | 77.7 | 75.1 | 72.1 | 71.6 | 70.3 |
+| `join.top` | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 197 | 208 | 200 | 192 | 202 | 203 |
+| `include.one` | 10 000 orders with their customer | 39.3 | 51.5 | 81.1 | 35.4 | 70.9 | 77.7 |
+| `include.many` | 10 000 orders with their 40 000 lines | 144 | 168 | 326 | 92.5 | 74.1 | 108 |
+| `include.lazy` | 500 orders, and the lines of each when they are used (LAZY) | 9.1 | 11.5 | 17.5 | 7.7 | 6.5 | 7.3 |
+| `include.lazy.batch` | the same, with the lines of all the orders asked for together | 12.3 | 11.6 | 16.1 | 5.9 | 6.3 | 7.1 |
+| `deep.chain` | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 98.9 | 165 | 339 | 97.3 | 76.3 | 131 |
+| `deep.tree.100` | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 38.9 | 48.6 | 75.3 | 32.7 | 32.9 | 77.7 |
+| `deep.tree.1k` | 1 000 customers, the same tree: 130 000 objects | 284 | 480 | 774 | 280 | 237 | 287 |
+| `deep.five` | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 182 | 320 | 113 | 126 | 161 |
+
+Calls per second of a mix of 5 small queries, with 32 at once from one program: **more is better**.
+
+| Language | λORM | ORM |
+| --- | ---: | --- |
+| [Java](clients/java/Comparison.md) | 11 025 | Hibernate 8 421 |
+| [Node.js](clients/node/Comparison.md) | 5 550 | Prisma 2 545 · TypeORM 1 993 |
+| [Python](clients/python/Comparison.md) | 2 683 | SQLAlchemy 842 |
+| [C#](clients/csharp/Comparison.md) | 11 292 | EF Core 3 301 |
+| [Go](clients/go/Comparison.md) | 11 218 | GORM 5 687 |
+| [Rust](clients/rust/Comparison.md) | 11 646 | Diesel 5 256 · SeaORM 8 333 |
+
+The conditions, the same in all of them, are in the page of each language, as
+[Java](clients/java/Comparison.md#conditions). Every result is checked against DuckDB. It is one run on one machine:
+differences under 20 % say nothing.
 
 ## Measure it yourself {#measure-it-yourself}
 
@@ -225,7 +234,9 @@ time curl -s -X POST http://127.0.0.1:19894/tpch/execute -o /dev/null \
 
 `setup:tpch -- --sf 10` loads scale factor 10 (15 million orders, 60 million lines; ~10 minutes, ~25 GB).
 
-The Java comparison is in [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): `./start --wait` in `test/comparison/java`.
+The comparison of each language is in
+[data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison): `./start --wait` in
+the folder of the language, as `test/comparison/java`.
 See [Labs](labs/index.md).
 
 ## Tuning {#tuning}

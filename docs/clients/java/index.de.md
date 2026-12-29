@@ -149,6 +149,7 @@ nötig: der Client sperrt mit `ReentrantLock`, sodass ein wartender virtueller T
 | [JPA](Jpa.md) | Die Provider für Jakarta Persistence 3.1 und 3.2 |
 | [Spring Boot](Spring.md) | Die Starter für Spring Boot 3 und 4, Spring Data JPA |
 | [Kotlin](Kotlin.md) | Der Client aus Kotlin, `dgw build -l kotlin` |
+| [Vergleich](Comparison.md) | Die Zeiten gegen Hibernate, und wie jede Abfrage geschrieben wird |
 | [Labs](Labs.md) | Alle Java- und Kotlin-Labs, Schritt für Schritt |
 
 ## JPA und Spring {#jpa}

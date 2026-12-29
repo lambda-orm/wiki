@@ -149,6 +149,7 @@ com `ReentrantLock`, então uma thread virtual esperando não prende sua thread 
 | [JPA](Jpa.md) | Os provedores de Jakarta Persistence 3.1 e 3.2 |
 | [Spring Boot](Spring.md) | Os starters para Spring Boot 3 e 4, Spring Data JPA |
 | [Kotlin](Kotlin.md) | O cliente a partir de Kotlin, `dgw build -l kotlin` |
+| [Comparação](Comparison.md) | Os tempos contra Hibernate, e como cada consulta é escrita |
 | [Labs](Labs.md) | Todos os labs de Java e Kotlin, passo a passo |
 
 ## JPA e Spring {#jpa}

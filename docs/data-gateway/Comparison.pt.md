@@ -165,7 +165,7 @@ Onde os ORMs são mais fortes:
 - **Maturidade e ecossistema.** Hibernate, EF Core, SQLAlchemy e Prisma têm anos de uso em produção, comunidades
   grandes, livros, integrações e suporte. O λORM e o Data Gateway são jovens.
 - **Sem um salto de rede.** Um ORM fala direto com o banco de dados; pelo gateway cada chamada é uma requisição a mais
-  (HTTP ou WebSocket, JSON). O [lab de JPA](../Performance.md#jpa-and-hibernate) mede isso: ler uma linha de cada vez
+  (HTTP ou WebSocket, JSON). O [lab de JPA](../clients/java/Comparison.md#by-query) mede isso: ler uma linha de cada vez
   custa mais pelo gateway, enquanto uma relação lazy custa menos viagens.
 - **Migrações.** Prisma Migrate, EF Core Migrations, Alembic, Flyway e Liquibase com Hibernate são ferramentas
   maduras. O λORM tem `push`, `pull`, `migrate` e `seed` com uma prévia

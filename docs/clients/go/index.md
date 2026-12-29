@@ -147,6 +147,7 @@ WebSocket or MCP.
 - [Transactions](Transactions.md): interactive transactions and scripts.
 - [Administration](Admin.md): the package `admin`, over REST or the MCP of management.
 - [Errors](Errors.md): the codes, the fields of an error, what to retry.
+- [Comparison](Comparison.md): the times against GORM, and how each query is written.
 - [Labs](Labs.md): the ten Go labs, step by step.
 
 ## Tests {#tests}

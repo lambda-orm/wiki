@@ -110,6 +110,7 @@ WebSocket o MCP.
 | `TransactionAsync`, `BeginAsync`, `Transaction` | [Transacciones](Transactions.md) |
 | `AdminClient`: sesiones, workspaces, el `lambdaORM.yaml`, los comandos como jobs, `BuildAsync`, `StructureAsync`, el MCP de management | [Administración](Admin.md) |
 | `GatewayException`, `ErrorCode` | [Errores](Errors.md) |
+| Los tiempos contra EF Core, y cómo se escribe cada consulta | [Comparación](Comparison.md) |
 | Los labs del cliente, de `dgw build` a `incorporate` | [Labs](Labs.md) |
 
 Lo que comparten todos los clientes (la cadena de conexión, las opciones de una consulta, los códigos de los errores,

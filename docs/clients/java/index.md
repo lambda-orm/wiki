@@ -148,6 +148,7 @@ several threads. With virtual threads (Java 21) you can have as many calls at on
 | [JPA](Jpa.md) | The providers of Jakarta Persistence 3.1 and 3.2 |
 | [Spring Boot](Spring.md) | The starters for Spring Boot 3 and 4, Spring Data JPA |
 | [Kotlin](Kotlin.md) | The client from Kotlin, `dgw build -l kotlin` |
+| [Comparison](Comparison.md) | The times against Hibernate, and how each query is written |
 | [Labs](Labs.md) | Every Java and Kotlin lab, step by step |
 
 ## JPA and Spring {#jpa}

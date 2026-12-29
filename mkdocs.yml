@@ -586,6 +586,7 @@ nav:
           - Transactions: clients/node/Transactions.md
           - Administration: clients/node/Admin.md
           - Errors: clients/node/Errors.md
+          - Comparison: clients/node/Comparison.md
           - Labs: clients/node/Labs.md
       - Java:
           - Overview: clients/java/index.md
@@ -599,6 +600,7 @@ nav:
           - JPA: clients/java/Jpa.md
           - Spring Boot: clients/java/Spring.md
           - Kotlin: clients/java/Kotlin.md
+          - Comparison: clients/java/Comparison.md
           - Labs: clients/java/Labs.md
       - 'C#':
           - Overview: clients/csharp/index.md
@@ -609,6 +611,7 @@ nav:
           - Transactions: clients/csharp/Transactions.md
           - Administration: clients/csharp/Admin.md
           - Errors: clients/csharp/Errors.md
+          - Comparison: clients/csharp/Comparison.md
           - Labs: clients/csharp/Labs.md
       - Python:
           - Overview: clients/python/index.md
@@ -619,6 +622,7 @@ nav:
           - Transactions: clients/python/Transactions.md
           - Administration: clients/python/Admin.md
           - Errors: clients/python/Errors.md
+          - Comparison: clients/python/Comparison.md
           - Labs: clients/python/Labs.md
       - Go:
           - Overview: clients/go/index.md
@@ -629,6 +633,7 @@ nav:
           - Transactions: clients/go/Transactions.md
           - Administration: clients/go/Admin.md
           - Errors: clients/go/Errors.md
+          - Comparison: clients/go/Comparison.md
           - Labs: clients/go/Labs.md
       - Rust:
           - Overview: clients/rust/index.md
@@ -639,6 +644,7 @@ nav:
           - Transactions: clients/rust/Transactions.md
           - Administration: clients/rust/Admin.md
           - Errors: clients/rust/Errors.md
+          - Comparison: clients/rust/Comparison.md
           - Labs: clients/rust/Labs.md
   - Queries:
       - Query Language: queries/Query-Language.md

@@ -1,0 +1,652 @@
+# Comparison {#comparison}
+
+The same queries on the same PostgreSQL from **Java**: λORM with its [client](index.md) and with its
+[JPA provider](Jpa.md), both over HTTP through the Data Gateway, and Hibernate, straight to the database. How λORM
+does in the other languages is in [Performance](../../Performance.md#clients-and-orms).
+
+Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
+published ones the times are others.
+
+## Results {#results}
+
+### By type of query {#by-type}
+
+How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
+queries of each type, and between brackets the lowest and the highest.
+
+| Type of query | What it is | λORM / Hibernate | JPA of λORM / Hibernate |
+| --- | --- | ---: | ---: |
+| Reads | one call for each row, or a few rows | **1.6×** (0.7× – 3.6×) | **1.5×** (0.6× – 4.2×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | **0.6×** (0.4× – 0.8×) | **0.6×** (0.5× – 0.9×) |
+| Groups | totals: the database does the work | **1.0×** (1.0× – 1.0×) | **1.0×** (1.0× – 1.0×) |
+| Joins | flat rows with columns of several tables | **1.1×** (1.0× – 1.2×) | **1.1×** (1.0× – 1.2×) |
+| Includes | entities with one relation | **0.8×** (0.5× – 1.1×) | **0.8×** (0.6× – 1.1×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | **0.8×** (0.6× – 1.0×) | **0.8×** (0.7× – 1.1×) |
+
+- **λORM is faster than Hibernate**: heavy queries (0.6×), includes (0.8×) and includes of many levels (0.8×).
+- **About the same as Hibernate**, less than 20 % apart: groups and joins.
+- **λORM is slower than Hibernate**: reads (1.6×).
+
+### Query by query {#by-query}
+
+In milliseconds, the median after warming up: **less is better**.
+
+| Query | What it reads | λORM | JPA of λORM | Hibernate | λORM / Hibernate | JPA of λORM / Hibernate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Reads** |  |  |  |  |  |  |
+| [`read.find`](#queries-read-find) | 500 orders, one call each, by their key | 38.3 | 44.0 | 10.6 | 3.6× | 4.2× |
+| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 lines with their 16 columns | 4.7 | 4.5 | 3.2 | 1.5× | 1.4× |
+| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 lines with their 16 columns | 25.3 | 19.0 | 34.2 | 0.7× | 0.6× |
+| **Heavy queries** |  |  |  |  |  |  |
+| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 lines with their 16 columns | 218 | 260 | 500 | 0.4× | 0.5× |
+| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 lines with 3 columns | 28.4 | 32.8 | 35.5 | 0.8× | 0.9× |
+| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 lines with their 16 columns, by batches | 2 228 | 1 644 | 3 267 | 0.7× | 0.5× |
+| **Groups** |  |  |  |  |  |  |
+| [`group.pricing`](#queries-group-pricing) | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 252 | 1 276 | 1 275 | 1.0× | 1.0× |
+| [`group.join`](#queries-group-join) | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 289 | 2 290 | 2 266 | 1.0× | 1.0× |
+| [`group.many`](#queries-group-many) | the totals of the customers with 10 orders or more: some 77 000 groups | 434 | 435 | 431 | 1.0× | 1.0× |
+| **Joins** |  |  |  |  |  |  |
+| [`join.detail`](#queries-join-detail) | 20 000 lines with columns of 6 tables, in flat rows | 85.5 | 83.8 | 80.6 | 1.1× | 1.0× |
+| [`join.filter`](#queries-join-filter) | the lines of a month, a segment and a brand: the filters are of other tables | 76.5 | 74.7 | 64.3 | 1.2× | 1.2× |
+| [`join.top`](#queries-join-top) | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 197 | 210 | 202 | 1.0× | 1.0× |
+| **Includes** |  |  |  |  |  |  |
+| [`include.one`](#queries-include-one) | 10 000 orders with their customer | 39.3 | 33.2 | 36.0 | 1.1× | 0.9× |
+| [`include.many`](#queries-include-many) | 10 000 orders with their 40 000 lines | 144 | 134 | 200 | 0.7× | 0.7× |
+| [`include.lazy`](#queries-include-lazy) | 500 orders, and the lines of each when they are used (LAZY) | 9.1 | 12.4 | 19.2 | 0.5× | 0.6× |
+| [`include.lazy.batch`](#queries-include-lazy-batch) | the same, and Hibernate with `default_batch_fetch_size` = 50 | 12.3 | 11.6 | 11.0 | 1.1× | 1.1× |
+| **Includes of many levels** |  |  |  |  |  |  |
+| [`deep.chain`](#queries-deep-chain) | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 98.9 | 73.1 | 106 | 0.9× | 0.7× |
+| [`deep.tree.100`](#queries-deep-tree-100) | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 38.9 | 45.4 | 40.6 | 1.0× | 1.1× |
+| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 customers, the same tree: 130 000 objects | 284 | 325 | 441 | 0.6× | 0.7× |
+| [`deep.five`](#queries-deep-five) | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 134 | 164 | 0.8× | 0.8× |
+
+### Many calls at once {#concurrency}
+
+Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**.
+
+| Calls at once | λORM | JPA of λORM | Hibernate |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 856 | 1 726 | 4 148 |
+| 8 | 9 412 | 9 299 | 10 589 |
+| 32 | 11 025 | 10 758 | 8 421 |
+| 128 | 10 643 | 9 894 | 7 960 |
+
+### Memory {#memory}
+
+The highest memory of the program, in MB: **less is better**.
+
+| What is read | λORM | JPA of λORM | Hibernate |
+| --- | ---: | ---: | ---: |
+| 100 000 rows in a list | 1 193 | 2 836 | 2 699 |
+| 1 000 000 rows by batches | 390 | 1 949 | 395 |
+
+## How each one reads {#how}
+
+- **λORM with JPA and Hibernate use the same entities**, with all their relations `LAZY`, and each execution has its
+  own `EntityManager`. There is no second level cache.
+- **The provider of λORM** has `lambdaorm.gateway.lazyToOne=true`: as Hibernate, it does not read the relations to one
+  that nobody asks for.
+- **Hibernate reads the trees in two queries**: it cannot bring two lists in one (`MultipleBagFetchException`).
+
+## The conditions {#conditions}
+
+- **Versions**: data-gateway-client 0.11.0, data-gateway-jpa-3.2 0.4.0, Hibernate 7.4.18.Final (Java 21); gateway
+  9.49.0 with changes not published yet; PostgreSQL 17.
+- **Data**: TPC-H at scale factor 1: 6 000 000 lines, 1 500 000 orders and 150 000 customers.
+- **Resources**: the program has 2 CPUs and 4 GB; the gateway and the database, 4 CPUs and 4 GB each, on their own
+  cores. All of them use 10 connections to the database at most.
+- **All on one machine** (an Intel i7-14700HX), with almost no network latency. With a network, what makes many round
+  trips gets slower.
+- **Every result is checked** against DuckDB. The first calls, that make the plan of the query, do not count.
+- **The gateway also does what the ORMs do not**: it authenticates each request and checks its permissions.
+- **One run**: differences under 20 % say nothing.
+
+## The queries {#queries}
+
+The query of λORM is a text, the same in every language, that the client runs:
+
+```java
+Order[] orders = client.execute("Orders.filter(p => p.orderKey <= last)", Map.of("last", 40000), null, Order[].class);
+```
+
+The ones of JPA run with `em.createQuery(jpql, type)`, and `setMaxResults` when they have a page. Hibernate has its
+own only where it needs another. The ones of the ORMs are the ones of the
+[program](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java/app), without what it does
+with the rows. The names (`last`, `from`…) are the data of the query.
+
+### read.find {#queries-read-find}
+
+500 orders, one call each, by their key.
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey == key)
+```
+
+λORM with JPA, and Hibernate:
+
+```java
+em.find(Order.class, key)
+```
+
+### read.rows.1k, read.rows.10k and read.rows.100k {#queries-read-rows-1k}
+
+- `read.rows.1k`: 1 000 lines with their 16 columns.
+- `read.rows.10k`: 10 000 lines with their 16 columns.
+- `read.rows.100k`: 100 000 lines with their 16 columns.
+
+Only the size of the page changes.
+
+λORM with its client:
+
+```js
+LineItems.sort(p => [p.orderKey, p.lineNumber]).page(1, 1000)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT l
+FROM LineItems l
+ORDER BY l.orderKey, l.lineNumber
+```
+
+### read.columns.100k {#queries-read-columns-100k}
+
+100 000 lines with 3 columns.
+
+λORM with its client:
+
+```js
+LineItems
+  .map(p => [p.orderKey, p.lineNumber, p.extendedPrice])
+  .sort(p => [p.orderKey, p.lineNumber])
+  .page(1, 100000)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.LinePrice(l.orderKey, l.lineNumber, l.extendedPrice)
+FROM LineItems l
+ORDER BY l.orderKey, l.lineNumber
+```
+
+### read.stream.1m {#queries-read-stream-1m}
+
+1 000 000 lines with their 16 columns, by batches.
+
+λORM with its client:
+
+```js
+LineItems.sort(p => [p.orderKey, p.lineNumber]).page(1, 1000000)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT l
+FROM LineItems l
+ORDER BY l.orderKey, l.lineNumber
+```
+
+### group.pricing {#queries-group-pricing}
+
+Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups.
+
+Data: `until = "1998-09-02"`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.shipDate <= until)
+  .map(p => ({
+    returnFlag: p.returnFlag, lineStatus: p.lineStatus, sumQty: sum(p.quantity), sumBase: sum(p.extendedPrice),
+    sumDisc: sum(p.extendedPrice * (1 - p.discount)), sumCharge: sum(p.extendedPrice * (1 - p.discount) * (1 + p.tax)),
+    avgQty: avg(p.quantity), avgPrice: avg(p.extendedPrice), avgDisc: avg(p.discount), orders: count(1)
+  }))
+  .sort(p => [p.returnFlag, p.lineStatus])
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.Pricing(l.returnFlag, l.lineStatus, SUM(l.quantity), SUM(l.extendedPrice), SUM(l.extendedPrice * (1 - l.discount)), SUM(l.extendedPrice * (1 - l.discount) * (1 + l.tax)), AVG(l.quantity), AVG(l.extendedPrice), AVG(l.discount), COUNT(l.orderKey))
+FROM LineItems l
+WHERE l.shipDate <= :until
+GROUP BY l.returnFlag, l.lineStatus
+ORDER BY l.returnFlag, l.lineStatus
+```
+
+### group.join {#queries-group-join}
+
+The sales of a year by the nation of the supplier: 5 tables, 5 groups.
+
+Data: `from = "1994-01-01"`, `until = "1995-01-01"`, `region = "ASIA"`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.order.orderDate >= from && p.order.orderDate < until && p.supplier.nation.region.name == region)
+  .map(p => ({ name: p.supplier.nation.name, lines: count(1), total: sum(p.extendedPrice * (1 - p.discount)) }))
+  .sort(p => p.name)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.NationTotal(n.name, COUNT(l.orderKey), SUM(l.extendedPrice * (1 - l.discount)))
+FROM LineItems l JOIN l.order o JOIN l.supplier s JOIN s.nation n JOIN n.region r
+WHERE o.orderDate >= :from AND o.orderDate < :until AND r.name = :region
+GROUP BY n.name
+ORDER BY n.name
+```
+
+### group.many {#queries-group-many}
+
+The totals of the customers with 10 orders or more: some 77 000 groups.
+
+Data: `least = 10`.
+
+λORM with its client:
+
+```js
+Orders
+  .having(p => count(1) >= least)
+  .map(p => ({ custKey: p.custKey, orders: count(1), total: sum(p.totalPrice) }))
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.CustomerTotal(o.customer.custKey, COUNT(o.orderKey), SUM(o.totalPrice))
+FROM Orders o
+GROUP BY o.customer.custKey
+HAVING COUNT(o.orderKey) >= :least
+```
+
+### join.detail {#queries-join-detail}
+
+20 000 lines with columns of 6 tables, in flat rows.
+
+Data: `last = 20000`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.orderKey <= last)
+  .map(p => ({
+    orderKey: p.orderKey, lineNumber: p.lineNumber, orderDate: p.order.orderDate, customer: p.order.customer.name,
+    nation: p.order.customer.nation.name, part: p.part.name, supplier: p.supplier.name, extendedPrice: p.extendedPrice
+  }))
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.LineDetail(l.orderKey, l.lineNumber, o.orderDate, c.name, n.name, p.name, s.name, l.extendedPrice)
+FROM LineItems l JOIN l.order o JOIN o.customer c JOIN c.nation n JOIN l.part p JOIN l.supplier s
+WHERE l.orderKey <= :last
+```
+
+### join.filter {#queries-join-filter}
+
+The lines of a month, a segment and a brand: the filters are of other tables.
+
+Data: `from = "1995-03-01"`, `until = "1995-04-01"`, `segment = "BUILDING"`, `brand = "Brand#23"`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.order.orderDate >= from && p.order.orderDate < until && p.order.customer.mktSegment == segment && p.part.brand == brand)
+  .map(p => ({
+    orderKey: p.orderKey, lineNumber: p.lineNumber, orderDate: p.order.orderDate, customer: p.order.customer.name,
+    nation: p.order.customer.nation.name, part: p.part.name, supplier: p.supplier.name, extendedPrice: p.extendedPrice
+  }))
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.LineDetail(l.orderKey, l.lineNumber, o.orderDate, c.name, n.name, p.name, s.name, l.extendedPrice)
+FROM LineItems l JOIN l.order o JOIN o.customer c JOIN c.nation n JOIN l.part p JOIN l.supplier s
+WHERE o.orderDate >= :from AND o.orderDate < :until AND c.mktSegment = :segment AND p.brand = :brand
+```
+
+### join.top {#queries-join-top}
+
+Q3 of TPC-H: the 10 orders not sent yet with the highest revenue.
+
+Data: `segment = "BUILDING"`, `day = "1995-03-15"`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.order.customer.mktSegment == segment && p.order.orderDate < day && p.shipDate > day)
+  .map(p => ({
+    orderKey: p.orderKey, orderDate: p.order.orderDate, shipPriority: p.order.shipPriority,
+    revenue: sum(p.extendedPrice * (1 - p.discount))
+  }))
+  .sort(p => [desc(p.revenue), p.orderDate])
+  .page(1, 10)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.TopOrder(l.orderKey, o.orderDate, o.shipPriority, SUM(l.extendedPrice * (1 - l.discount)))
+FROM LineItems l JOIN l.order o JOIN o.customer c
+WHERE c.mktSegment = :segment AND o.orderDate < :day AND l.shipDate > :day
+GROUP BY l.orderKey, o.orderDate, o.shipPriority
+ORDER BY SUM(l.extendedPrice * (1 - l.discount)) DESC, o.orderDate
+```
+
+### include.one {#queries-include-one}
+
+10 000 orders with their customer.
+
+Data: `last = 40000`.
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey <= last).include(p => p.customer)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT o
+FROM Orders o JOIN FETCH o.customer
+WHERE o.orderKey <= :last
+```
+
+### include.many {#queries-include-many}
+
+10 000 orders with their 40 000 lines.
+
+Data: `last = 40000`.
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey <= last).include(p => p.lineItems)
+```
+
+λORM with JPA:
+
+```sql
+SELECT DISTINCT o
+FROM Orders o JOIN FETCH o.lineItems
+WHERE o.orderKey <= :last
+```
+
+Hibernate:
+
+```sql
+SELECT o
+FROM Orders o JOIN FETCH o.lineItems
+WHERE o.orderKey <= :last
+```
+
+### include.lazy {#queries-include-lazy}
+
+500 orders, and the lines of each when they are used (LAZY).
+
+Data: `last = 2000`.
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey <= last).include(p => p.lineItems)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT o
+FROM Orders o
+WHERE o.orderKey <= :last
+```
+
+### include.lazy.batch {#queries-include-lazy-batch}
+
+The same, and Hibernate with `default_batch_fetch_size` = 50.
+
+Data: `last = 2000`.
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey <= last).include(p => p.lineItems)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT o
+FROM Orders o
+WHERE o.orderKey <= :last
+```
+
+### deep.chain {#queries-deep-chain}
+
+10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one.
+
+Data: `last = 10000`.
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.orderKey <= last)
+  .include(p => [
+    p.order.include(o => o.customer.include(c => c.nation.include(n => n.region))),
+    p.part,
+    p.supplier.include(s => s.nation.include(n => n.region))
+  ])
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT l
+FROM LineItems l JOIN FETCH l.order o JOIN FETCH o.customer c JOIN FETCH c.nation n JOIN FETCH n.region JOIN FETCH l.part JOIN FETCH l.supplier s JOIN FETCH s.nation m JOIN FETCH m.region
+WHERE l.orderKey <= :last
+```
+
+### deep.tree.100 and deep.tree.1k {#queries-deep-tree-100}
+
+- `deep.tree.100`: 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000
+  objects.
+- `deep.tree.1k`: 1 000 customers, the same tree: 130 000 objects.
+
+Data: `last = 100` (100 and 1000).
+
+λORM with its client:
+
+```js
+Customers
+  .filter(p => p.custKey <= last)
+  .include(p => [p.nation.include(n => n.region), p.orders.include(o => o.lineItems.include(l => [l.part, l.supplier]))])
+```
+
+λORM with JPA:
+
+```sql
+SELECT DISTINCT c
+FROM Customers c JOIN FETCH c.nation n JOIN FETCH n.region LEFT JOIN FETCH c.orders o LEFT JOIN FETCH o.lineItems l LEFT JOIN FETCH l.part LEFT JOIN FETCH l.supplier
+WHERE c.custKey <= :last
+```
+
+Hibernate:
+
+```sql
+SELECT c
+FROM Customers c JOIN FETCH c.nation n JOIN FETCH n.region LEFT JOIN FETCH c.orders
+WHERE c.custKey <= :last;
+SELECT o
+FROM Orders o LEFT JOIN FETCH o.lineItems l LEFT JOIN FETCH l.part LEFT JOIN FETCH l.supplier
+WHERE o.customer.custKey <= :last;
+```
+
+### deep.five {#queries-deep-five}
+
+20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels.
+
+Data: `last = 20`.
+
+λORM with its client:
+
+```js
+Suppliers
+  .filter(p => p.suppKey <= last)
+  .include(p => p.lineItems.include(l => [
+    l.part,
+    l.order.include(o => o.customer.include(c => c.nation.include(n => n.region)))
+  ]))
+```
+
+λORM with JPA:
+
+```sql
+SELECT DISTINCT s
+FROM Suppliers s JOIN FETCH s.lineItems l JOIN FETCH l.part JOIN FETCH l.order o JOIN FETCH o.customer c JOIN FETCH c.nation n JOIN FETCH n.region
+WHERE s.suppKey <= :last
+```
+
+Hibernate:
+
+```sql
+SELECT s
+FROM Suppliers s JOIN FETCH s.lineItems l JOIN FETCH l.part JOIN FETCH l.order o JOIN FETCH o.customer c JOIN FETCH c.nation n JOIN FETCH n.region
+WHERE s.suppKey <= :last
+```
+
+### The queries of the concurrency {#queries-mix}
+
+Each thread or task of the program runs these five, one after the other, with another key each time.
+
+#### Order with its customer and lines
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.orderKey == key).include(p => [p.customer, p.lineItems])
+```
+
+λORM with JPA:
+
+```sql
+SELECT DISTINCT o
+FROM Orders o JOIN FETCH o.customer JOIN FETCH o.lineItems
+WHERE o.orderKey = :key
+```
+
+Hibernate:
+
+```sql
+SELECT o
+FROM Orders o JOIN FETCH o.customer JOIN FETCH o.lineItems
+WHERE o.orderKey = :key
+```
+
+#### Last 20 orders of a customer
+
+λORM with its client:
+
+```js
+Orders.filter(p => p.custKey == key).sort(p => [desc(p.orderDate), p.orderKey]).page(1, 20)
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT o
+FROM Orders o
+WHERE o.customer.custKey = :key
+ORDER BY o.orderDate DESC, o.orderKey
+```
+
+#### Totals of a customer by state
+
+λORM with its client:
+
+```js
+Orders
+  .filter(p => p.custKey == key)
+  .map(p => ({ status: p.orderStatus, orders: count(1), total: sum(p.totalPrice) }))
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.StatusTotal(o.orderStatus, COUNT(o.orderKey), SUM(o.totalPrice))
+FROM Orders o
+WHERE o.customer.custKey = :key
+GROUP BY o.orderStatus
+```
+
+#### Lines of an order with the name of their part
+
+λORM with its client:
+
+```js
+LineItems
+  .filter(p => p.orderKey == key)
+  .map(p => ({ lineNumber: p.lineNumber, part: p.part.name, quantity: p.quantity, extendedPrice: p.extendedPrice }))
+```
+
+λORM with JPA, and Hibernate:
+
+```sql
+SELECT NEW app.PartLine(l.lineNumber, p.name, l.quantity, l.extendedPrice)
+FROM LineItems l JOIN l.part p
+WHERE l.orderKey = :key
+```
+
+#### The whole tree of a customer, 4 levels
+
+λORM with its client:
+
+```js
+Customers
+  .filter(p => p.custKey == key)
+  .include(p => [p.nation.include(n => n.region), p.orders.include(o => o.lineItems.include(l => [l.part, l.supplier]))])
+```
+
+λORM with JPA:
+
+```sql
+SELECT DISTINCT c
+FROM Customers c JOIN FETCH c.nation n JOIN FETCH n.region LEFT JOIN FETCH c.orders o LEFT JOIN FETCH o.lineItems l LEFT JOIN FETCH l.part LEFT JOIN FETCH l.supplier
+WHERE c.custKey = :key
+```
+
+Hibernate:
+
+```sql
+SELECT c
+FROM Customers c JOIN FETCH c.nation n JOIN FETCH n.region LEFT JOIN FETCH c.orders
+WHERE c.custKey = :key;
+SELECT o
+FROM Orders o LEFT JOIN FETCH o.lineItems l LEFT JOIN FETCH l.part LEFT JOIN FETCH l.supplier
+WHERE o.customer.custKey = :key;
+```
+
+## Run it {#run}
+
+The test is in [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java),
+and needs Docker and Linux:
+
+```sh
+cd test/comparison/java
+./start --wait                 # everything, from 12 to 19 minutes
+./start --only deep --wait     # only some queries
+```
