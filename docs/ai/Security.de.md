@@ -25,8 +25,9 @@ Entitäten, Eigenschaften, Zeilen und Masken lassen sich **je View und je Rolle*
   nicht sagen, ob eine fehlt.
 - **Freier Text wird nicht von selbst maskiert**: Notizen, Kommentare oder E-Mails können Namen und Telefonnummern
   enthalten. Nehmen Sie diese Eigenschaften weg, wenn der Agent sie nicht braucht.
-- **Ein Primärschlüssel ist immer sichtbar.** Ist er ein personenbezogenes Datum, etwa eine Ausweisnummer, geben Sie diese
-  Entität nicht frei.
+- **Ein Schlüssel ist sichtbar, auch wenn er nicht aufgelistet ist, und `pii` maskiert ihn nicht.** Ist er ein
+  personenbezogenes Datum, etwa eine Ausweisnummer, schließen Sie ihn in der View mit seinem Namen aus, und auch die
+  Schlüssel, die auf ihn zeigen.
 - **Filtern Sie Zeilen nach einer Eigenschaft, die die Rolle sehen kann.** Nehmen Sie weder in der View noch in der Rolle die
   Eigenschaft weg, die ihr Zeilenfilter benutzt.
 

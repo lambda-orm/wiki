@@ -21,6 +21,8 @@ muda o quê, traduz cada consulta para cada fonte e devolve o resultado.
     existem e quais são mascaradas; o papel, quais linhas são lidas e o que pode ser escrito. São definidos uma só vez,
     no esquema, e o gateway os aplica em cada consulta, peça o agente o que pedir.
 
+    Com um exemplo e gráficos: [Views e papéis](data-gateway/ViewsAndRoles.md).
+
 ![O Data Gateway entre os agentes de IA e serviços que usam os dados e os bancos de dados e APIs que os guardam](data-gateway/images/position-v4.svg)
 
 No exemplo, dois agentes de IA usam MCP, e um serviço em Java, um em Go, uma aplicação web e um relatório em C# usam as

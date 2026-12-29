@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>A mesma tabela para dois usuários</title>
+<style>.bg{fill:#fff}.t{fill:#111827}.s{fill:#4b5563}.ln{stroke:#9ca3af}.hd{fill:#9ca3af}
+.dom{fill:#fff7ed;stroke:#ea580c}.view{fill:#eef2ff;stroke:#6366f1}.role{fill:#ecfdf5;stroke:#10b981}.ctx{fill:#fefce8;stroke:#ca8a04}.res{fill:#f9fafb;stroke:#9ca3af}
+.box{fill:#111827;stroke:#111827}.boxt{fill:#fff}.boxs{fill:#9ca3af}
+.cell{fill:#fff;stroke:#e5e7eb}.head{fill:#f3f4f6;stroke:#e5e7eb}.mask{fill:#e0e7ff;stroke:#a5b4fc}.gone{fill:#f3f4f6;stroke:#e5e7eb}.gt{fill:#9ca3af}.no{fill:#fef2f2;stroke:#ef4444}.not{fill:#b91c1c}@media (prefers-color-scheme: dark){.bg{fill:#0f172a}.t{fill:#e5e7eb}.s{fill:#9ca3af}.ln{stroke:#6b7280}.hd{fill:#6b7280}
+.dom{fill:#431407;stroke:#fb923c}.view{fill:#1e1b4b;stroke:#818cf8}.role{fill:#064e3b;stroke:#34d399}.ctx{fill:#422006;stroke:#facc15}.res{fill:#111827;stroke:#6b7280}
+.box{fill:#000;stroke:#60a5fa}.cell{fill:#111827;stroke:#374151}.head{fill:#1f2937;stroke:#374151}.mask{fill:#312e81;stroke:#6366f1}.gone{fill:#1f2937;stroke:#374151}.gt{fill:#6b7280}.no{fill:#450a0a;stroke:#f87171}.not{fill:#fca5a5}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="1000" height="450"/>
+<text class="t" x="500" y="24" font-size="15" font-weight="700" text-anchor="middle">O que o banco guarda: Customers</text>
+<rect class="head" x="294" y="38" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="302" y="55" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">name</text>
+<rect class="head" x="380" y="38" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="388" y="55" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">email</text>
+<rect class="head" x="522" y="38" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="530" y="55" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">taxId</text>
+<rect class="head" x="644" y="38" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="652" y="55" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">country</text>
+<rect class="cell" x="294" y="64" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="302" y="81" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Elena Paz</text>
+<rect class="cell" x="380" y="64" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="388" y="81" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">elena.paz@mail.com</text>
+<rect class="cell" x="522" y="64" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="530" y="81" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">27-31555444-1</text>
+<rect class="cell" x="644" y="64" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="652" y="81" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="cell" x="294" y="90" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="302" y="107" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Bruno Sosa</text>
+<rect class="cell" x="380" y="90" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="388" y="107" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">bruno@mail.com</text>
+<rect class="cell" x="522" y="90" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="530" y="107" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">20-28444333-7</text>
+<rect class="cell" x="644" y="90" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="652" y="107" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="cell" x="294" y="116" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="302" y="133" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Carla Lima</text>
+<rect class="cell" x="380" y="116" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="388" y="133" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">carla@mail.com</text>
+<rect class="cell" x="522" y="116" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="530" y="133" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">123.456.789-09</text>
+<rect class="cell" x="644" y="116" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="652" y="133" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">BR</text>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M400,148 C400,185 250,165 250,196"/>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M600,148 C600,185 750,165 750,196"/>
+<rect class="view" x="20" y="200" width="460" height="200" rx="8" stroke-width="1.3"/>
+<text class="t" x="44" y="226" font-size="14" font-weight="700">support.agent · um agente de IA</text>
+<rect class="role" x="520" y="200" width="460" height="200" rx="8" stroke-width="1.3"/>
+<text class="t" x="544" y="226" font-size="14" font-weight="700">sales.seller · Ana, vendedora da Argentina</text>
+<rect class="head" x="44" y="240" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="52" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">name</text>
+<rect class="head" x="130" y="240" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="138" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">email</text>
+<rect class="gone" x="272" y="240" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="280" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">taxId</text>
+<rect class="head" x="394" y="240" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="402" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">country</text>
+<rect class="cell" x="44" y="266" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="52" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Elena Paz</text>
+<rect class="mask" x="130" y="266" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="138" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">e********@mail.com</text>
+<rect class="gone" x="272" y="266" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="280" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">27-31555444-1</text>
+<rect class="cell" x="394" y="266" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="402" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="cell" x="44" y="292" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="52" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Bruno Sosa</text>
+<rect class="mask" x="130" y="292" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="138" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">b****@mail.com</text>
+<rect class="gone" x="272" y="292" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="280" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">20-28444333-7</text>
+<rect class="cell" x="394" y="292" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="402" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="cell" x="44" y="318" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="52" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Carla Lima</text>
+<rect class="mask" x="130" y="318" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="138" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">c****@mail.com</text>
+<rect class="gone" x="272" y="318" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="280" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">123.456.789-09</text>
+<rect class="cell" x="394" y="318" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="402" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">BR</text>
+<rect class="head" x="544" y="240" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="552" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">name</text>
+<rect class="head" x="630" y="240" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="638" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">email</text>
+<rect class="head" x="772" y="240" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="780" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">taxId</text>
+<rect class="head" x="894" y="240" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="902" y="257" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">country</text>
+<rect class="cell" x="544" y="266" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="552" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Elena Paz</text>
+<rect class="cell" x="630" y="266" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="638" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">elena.paz@mail.com</text>
+<rect class="cell" x="772" y="266" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="780" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">27-31555444-1</text>
+<rect class="cell" x="894" y="266" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="902" y="283" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="cell" x="544" y="292" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="552" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Bruno Sosa</text>
+<rect class="cell" x="630" y="292" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="638" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">bruno@mail.com</text>
+<rect class="cell" x="772" y="292" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="780" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">20-28444333-7</text>
+<rect class="cell" x="894" y="292" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="t" x="902" y="309" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">AR</text>
+<rect class="gone" x="544" y="318" width="86" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="552" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">Carla Lima</text>
+<rect class="gone" x="630" y="318" width="142" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="638" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">carla@mail.com</text>
+<rect class="gone" x="772" y="318" width="122" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="780" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">123.456.789-09</text>
+<rect class="gone" x="894" y="318" width="62" height="26" rx="0" stroke-width="1"/>
+<text class="gt" x="902" y="335" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace" text-decoration="line-through">BR</text>
+<text class="t" x="44" y="366" font-size="12.5">A view tira taxId e mascara o email.</text>
+<text class="t" x="44" y="385" font-size="12.5">O papel só lê. Vê as três linhas.</text>
+<text class="t" x="544" y="366" font-size="12.5">O papel deixa só as linhas do seu país.</text>
+<text class="t" x="544" y="385" font-size="12.5">Vê os dados completos: precisa deles para vender.</text>
+<rect class="mask" x="360" y="418" width="18" height="14" rx="2" stroke-width="1"/>
+<text class="s" x="384" y="430" font-size="12">mascarado</text>
+<rect class="gone" x="510" y="418" width="18" height="14" rx="2" stroke-width="1"/>
+<text class="gt" x="534" y="430" font-size="12" text-decoration="line-through">não chega</text>
+</svg>

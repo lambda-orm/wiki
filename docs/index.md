@@ -21,6 +21,8 @@ changes what, translates each query for each source and gives back the result.
     and which ones are masked; the role, which rows are read and what can be written. They are defined once, in the
     schema, and the gateway applies them to every query, whatever the agent asks for.
 
+    With an example and graphics: [Views and roles](data-gateway/ViewsAndRoles.md).
+
 ![The Data Gateway between the AI agents and services that use the data and the databases and APIs that hold it](data-gateway/images/position-v4.svg)
 
 In the example, two AI agents use MCP, and a Java service, a Go service, a web app and a report in C# use the REST and

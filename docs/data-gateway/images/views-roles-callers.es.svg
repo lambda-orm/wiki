@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>A qué llega cada usuario del mismo dominio</title>
+<style>.bg{fill:#fff}.t{fill:#111827}.s{fill:#4b5563}.ln{stroke:#9ca3af}.hd{fill:#9ca3af}
+.dom{fill:#fff7ed;stroke:#ea580c}.view{fill:#eef2ff;stroke:#6366f1}.role{fill:#ecfdf5;stroke:#10b981}.ctx{fill:#fefce8;stroke:#ca8a04}.res{fill:#f9fafb;stroke:#9ca3af}
+.box{fill:#111827;stroke:#111827}.boxt{fill:#fff}.boxs{fill:#9ca3af}
+.cell{fill:#fff;stroke:#e5e7eb}.head{fill:#f3f4f6;stroke:#e5e7eb}.mask{fill:#e0e7ff;stroke:#a5b4fc}.gone{fill:#f3f4f6;stroke:#e5e7eb}.gt{fill:#9ca3af}.no{fill:#fef2f2;stroke:#ef4444}.not{fill:#b91c1c}@media (prefers-color-scheme: dark){.bg{fill:#0f172a}.t{fill:#e5e7eb}.s{fill:#9ca3af}.ln{stroke:#6b7280}.hd{fill:#6b7280}
+.dom{fill:#431407;stroke:#fb923c}.view{fill:#1e1b4b;stroke:#818cf8}.role{fill:#064e3b;stroke:#34d399}.ctx{fill:#422006;stroke:#facc15}.res{fill:#111827;stroke:#6b7280}
+.box{fill:#000;stroke:#60a5fa}.cell{fill:#111827;stroke:#374151}.head{fill:#1f2937;stroke:#374151}.mask{fill:#312e81;stroke:#6366f1}.gone{fill:#1f2937;stroke:#374151}.gt{fill:#6b7280}.no{fill:#450a0a;stroke:#f87171}.not{fill:#fca5a5}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="1000" height="330"/>
+<rect class="box" x="170" y="10" width="264" height="58" rx="8" stroke-width="1.3"/>
+<text class="boxt" x="302" y="34" font-size="14" font-weight="700" text-anchor="middle">Ana · vendedora</text>
+<text class="boxs" x="302" y="55" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">sales.seller</text>
+<rect class="box" x="446" y="10" width="264" height="58" rx="8" stroke-width="1.3"/>
+<text class="boxt" x="578" y="34" font-size="14" font-weight="700" text-anchor="middle">support-bot · agente de IA</text>
+<text class="boxs" x="578" y="55" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">support.agent</text>
+<rect class="box" x="722" y="10" width="264" height="58" rx="8" stroke-width="1.3"/>
+<text class="boxt" x="854" y="34" font-size="14" font-weight="700" text-anchor="middle">monthly-report · servicio</text>
+<text class="boxs" x="854" y="55" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">reports.reader</text>
+<rect class="dom" x="10" y="82" width="148" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="84" y="121" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Customers</text>
+<rect class="role" x="170" y="82" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="302" y="113" font-size="14" font-weight="700" text-anchor="middle">Lee</text>
+<text class="s" x="302" y="133" font-size="12" text-anchor="middle">las filas de su país</text>
+<rect class="view" x="446" y="82" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="578" y="113" font-size="14" font-weight="700" text-anchor="middle">Lee</text>
+<text class="s" x="578" y="133" font-size="12" text-anchor="middle">enmascarado, sin taxId</text>
+<rect class="no" x="722" y="82" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="not" x="854" y="121" font-size="13" font-weight="700" text-anchor="middle">✕  no existe</text>
+<rect class="dom" x="10" y="162" width="148" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="84" y="201" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Orders</text>
+<rect class="role" x="170" y="162" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="302" y="193" font-size="14" font-weight="700" text-anchor="middle">Lee y escribe</text>
+<text class="s" x="302" y="213" font-size="12" text-anchor="middle">los de su país</text>
+<rect class="role" x="446" y="162" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="578" y="193" font-size="14" font-weight="700" text-anchor="middle">Lee</text>
+<text class="s" x="578" y="213" font-size="12" text-anchor="middle">todas las filas</text>
+<rect class="view" x="722" y="162" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="854" y="193" font-size="14" font-weight="700" text-anchor="middle">País, total y estado</text>
+<text class="s" x="854" y="213" font-size="12" text-anchor="middle">sin quién compró</text>
+<rect class="dom" x="10" y="242" width="148" height="68" rx="8" stroke-width="1.3"/>
+<text class="t" x="84" y="281" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Salaries</text>
+<rect class="no" x="170" y="242" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="not" x="302" y="281" font-size="13" font-weight="700" text-anchor="middle">✕  no existe</text>
+<rect class="no" x="446" y="242" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="not" x="578" y="281" font-size="13" font-weight="700" text-anchor="middle">✕  no existe</text>
+<rect class="no" x="722" y="242" width="264" height="68" rx="8" stroke-width="1.3"/>
+<text class="not" x="854" y="281" font-size="13" font-weight="700" text-anchor="middle">✕  no existe</text>
+</svg>

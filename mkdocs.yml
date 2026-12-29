@@ -143,6 +143,7 @@ plugins:
             "Example: Keycloak": "Beispiel: Keycloak"
             Architecture: Architektur
             Why a data gateway: Warum ein Data Gateway
+            Views and roles: Views und Rollen
             "Tests, versions and support": "Tests, Versionen und Support"
             Connection: Verbindung
             Streams and files: Streams und Dateien
@@ -268,6 +269,7 @@ plugins:
             "Example: Keycloak": "Ejemplo: Keycloak"
             Architecture: Arquitectura
             Why a data gateway: Por qué un data gateway
+            Views and roles: Vistas y roles
             "Tests, versions and support": "Pruebas, versiones y soporte"
             Connection: Conexión
             Streams and files: Streams y archivos
@@ -396,6 +398,7 @@ plugins:
             "Example: Keycloak": "Exemplo: Keycloak"
             Architecture: Arquitetura
             Why a data gateway: Por que um data gateway
+            Views and roles: Views e papéis
             "Tests, versions and support": "Testes, versões e suporte"
             Connection: Conexão
             Streams and files: Streams e arquivos
@@ -519,6 +522,7 @@ nav:
   - Data Gateway:
       - Overview: index.md
       - Why a data gateway: data-gateway/Why.md
+      - Views and roles: data-gateway/ViewsAndRoles.md
       - Getting started: data-gateway/GettingStarted.md
       - Features: Features.md
       - Architecture: data-gateway/Architecture.md

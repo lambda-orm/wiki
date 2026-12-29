@@ -24,7 +24,8 @@ Se pueden limitar entidades, propiedades, filas y máscaras **por vista y por ro
   falta alguna.
 - **El texto libre no se enmascara solo**: notas, comentarios o correos pueden contener nombres y teléfonos. Quita esas
   propiedades si el agente no las necesita.
-- **Una clave primaria siempre se ve.** Si es un dato personal, como un documento de identidad, no des esa entidad.
+- **Una clave se ve aunque no se liste, y `pii` no la enmascara.** Si es un dato personal, como un documento de identidad,
+  exclúyela en la vista por su nombre, y también las claves que apuntan a ella.
 - **Filtra las filas por una propiedad que el rol pueda ver.** No quites, ni en la vista ni en el rol, la propiedad que usa
   su filtro de filas.
 

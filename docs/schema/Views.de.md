@@ -1,5 +1,7 @@
 # Views {#views}
 
+Die Idee, mit einem Beispiel und Grafiken: [Views und Rollen](../data-gateway/ViewsAndRoles.md). Diese Seite ist die Referenz.
+
 Eine **View** ist eine Art, die Domäne zu sehen: dasselbe Schema, dieselben Quellen und Stages, mit nur den
 Entitäten, die sie auflistet, nur einigen ihrer Eigenschaften, neuen Eigenschaften, die durch einen Ausdruck berechnet
 werden, und Eigenschaften, die durch eine Maske gelesen werden. Eine View kann [Rollen](Roles.md) haben: was jede
@@ -139,9 +141,15 @@ Ohne `properties` hat die Entität in der View alle Eigenschaften der Domäne. M
 | Eine Eigenschaft der Domäne mit `readExp` | **Maskiert**: durch den Ausdruck gelesen, auch in Filtern und Sortierungen („was man sieht, wird gefiltert"); mit ihrem echten Wert geschrieben |
 | Eine neue Eigenschaft mit `readExp` (und `type`) | In der Quelle berechnet; nur lesbar |
 
-Der Primärschlüssel und die Schlüssel der Beziehungen, die die View behält, sind immer da, auch wenn sie nicht
-aufgelistet sind, und können nicht ausgeschlossen werden (um eine Beziehung zu verbergen, wird die Zielentität nicht
-eingeschlossen). Eine verborgene Eigenschaft, die `required` ist und keinen `default` hat, lässt jeden Insert in der
+Der Primärschlüssel und die Schlüssel der Beziehungen, die die View behält, sind auch da, wenn sie nicht aufgelistet
+sind, außer die View schließt sie mit ihrem Namen aus (`{ name: id, exclude: true }`). λORM nutzt einen ausgeschlossenen
+Schlüssel intern weiter, um die Includes zu verbinden, gibt ihn aber nicht zurück, auch nicht den, den ein Insert erzeugt,
+und eine Abfrage kann ihn nicht nennen. In dieser View sind die Schreibvorgänge ein Fehler, die eine Zeile über ihren
+Schlüssel finden (`update()` oder `delete()` ohne Filter, `upsert`, `bulkMerge`, `bulkDelete`), und die, die eine darüber
+verbundene Beziehung einschließen. Ist ein Schlüssel personenbezogen, schließen Sie auch die Schlüssel aus, die auf ihn
+zeigen. Um eine Beziehung zu verbergen, wird die Zielentität nicht eingeschlossen.
+
+Eine verborgene Eigenschaft, die `required` ist und keinen `default` hat, lässt jeden Insert in der
 View in der Datenbank fehlschlagen: geben Sie ihr einen `default`. Eine View, die etwas nennt, das nicht existiert,
 ein `readExp`, das nicht kompiliert, oder ein ungültiger `type` ist beim Laden des Schemas ein `SchemaError`.
 
