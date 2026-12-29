@@ -1,5 +1,7 @@
 # Papéis {#roles}
 
+A ideia, com um exemplo e gráficos: [Views e papéis](../data-gateway/ViewsAndRoles.md). Esta página é a referência.
+
 Uma [view](Views.md) define **o que existe** para quem a usa. Um **papel** (role) da view define **o que ele pode
 fazer** com ela:
 
@@ -198,7 +200,7 @@ o filtro é uma condição sobre a linha, no `WHERE`, sem joins).
 - Cada propriedade tem seu `read` e seu `write`; sem eles, toma os da entidade. Uma propriedade com `read` e sem
   `write`, em uma entidade que o papel escreve, é **somente leitura**: nomeá-la em um `insert`/`update` é um
   `AuthorizationError`.
-- A chave primária está sempre presente (para ler), mesmo que não seja listada.
+- A chave primária está presente (para ler) mesmo que não seja listada, a menos que a view a exclua.
 - As propriedades que o papel não vê continuam recebendo seu `default` e seu `writeValue` do domínio em um insert (por
   exemplo `createdBy: context.username`).
 

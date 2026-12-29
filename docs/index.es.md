@@ -21,6 +21,8 @@ solo lugar, quién ve y quién cambia qué, traduce cada consulta para cada fuen
     existen y cuáles se enmascaran; el rol, qué filas se leen y qué se puede escribir. Se definen una sola vez, en el
     esquema, y el gateway los aplica en cada consulta, pida lo que pida el agente.
 
+    Con un ejemplo y gráficos: [Vistas y roles](data-gateway/ViewsAndRoles.md).
+
 ![El Data Gateway entre los agentes de IA y servicios que usan los datos y las bases de datos y APIs que los guardan](data-gateway/images/position-v4.svg)
 
 En el ejemplo, dos agentes de IA usan MCP, y un servicio en Java, uno en Go, una aplicación web y un reporte en C# usan

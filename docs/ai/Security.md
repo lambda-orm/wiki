@@ -23,7 +23,8 @@ Take care with this:
   agent sees them whole. `model_review` warns when none is marked (`piiUnmarked`), but it can't tell you if one is missing.
 - **Free text isn't masked by itself**: notes, comments or emails can contain names and phone numbers. Take those
   properties away if the agent doesn't need them.
-- **A primary key is always seen.** If it is personal data, such as an identity number, don't give that entity.
+- **A key is seen even if it isn't listed, and `pii` doesn't mask it.** If it is personal data, such as an identity
+  number, exclude it in the view by its name, and also the keys that point to it.
 - **Filter rows by a property the role can see.** Don't take away, in the view or in the role, the property its row
   filter uses.
 

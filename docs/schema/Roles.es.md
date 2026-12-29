@@ -1,5 +1,7 @@
 # Roles {#roles}
 
+La idea, con un ejemplo y gráficos: [Vistas y roles](../data-gateway/ViewsAndRoles.md). Esta página es la referencia.
+
 Una [vista](Views.md) define **lo que existe** para quien la usa. Un **rol** de la vista define **lo que puede hacer**
 con ella:
 
@@ -198,7 +200,7 @@ relaciones: el filtro es una condición sobre la fila, en el `WHERE`, sin joins)
 - Cada propiedad tiene su `read` y su `write`; sin ellos, toma los de la entidad. Una propiedad con `read` y sin
   `write`, en una entidad que el rol escribe, es **de solo lectura**: nombrarla en un `insert`/`update` es un
   `AuthorizationError`.
-- La clave primaria está siempre (para leer), aunque no se liste.
+- La clave primaria está (para leer) aunque no se liste, salvo que la vista la excluya.
 - Las propiedades que el rol no ve siguen recibiendo su `default` y su `writeValue` del dominio en un insert (por
   ejemplo `createdBy: context.username`).
 

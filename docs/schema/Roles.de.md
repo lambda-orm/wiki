@@ -1,5 +1,7 @@
 # Rollen {#roles}
 
+Die Idee, mit einem Beispiel und Grafiken: [Views und Rollen](../data-gateway/ViewsAndRoles.md). Diese Seite ist die Referenz.
+
 Eine [View](Views.md) legt fest, **was existiert** für den, der sie verwendet. Eine **Rolle** der View legt fest,
 **was er damit tun kann**:
 
@@ -205,7 +207,7 @@ der Entität und `context` (keine Beziehungen: der Filter ist eine Bedingung üb
 - Jede Eigenschaft hat ihr `read` und ihr `write`; ohne sie übernimmt sie die der Entität. Eine Eigenschaft mit `read`
   und ohne `write`, in einer Entität, die die Rolle schreibt, ist **nur lesbar**: sie in einem `insert`/`update` zu
   nennen, ist ein `AuthorizationError`.
-- Der Primärschlüssel ist immer da (zum Lesen), auch wenn er nicht aufgelistet ist.
+- Der Primärschlüssel ist da (zum Lesen), auch wenn er nicht aufgelistet ist, außer die View schließt ihn aus.
 - Die Eigenschaften, die die Rolle nicht sieht, erhalten bei einem Insert weiterhin ihren `default` und ihren
   `writeValue` der Domäne (zum Beispiel `createdBy: context.username`).
 

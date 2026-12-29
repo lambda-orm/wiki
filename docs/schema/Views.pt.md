@@ -1,5 +1,7 @@
 # Views {#views}
 
+A ideia, com um exemplo e gráficos: [Views e papéis](../data-gateway/ViewsAndRoles.md). Esta página é a referência.
+
 Uma **view** é uma forma de ver o domínio: o mesmo esquema, as mesmas fontes e stages, com apenas as entidades
 que lista, apenas algumas de suas propriedades, propriedades novas calculadas por uma expressão e propriedades lidas
 através de uma máscara. Uma view pode ter [papéis](Roles.md): o que cada um lê e escreve, e quais linhas. Uma
@@ -136,8 +138,14 @@ Sem `properties`, a entidade tem na view todas as propriedades do domínio. Com 
 | Uma propriedade do domínio com `readExp` | **Mascarada**: lida através da expressão, também em filtros e ordenações ("o que se vê é o que se filtra"); escrita com seu valor real |
 | Uma propriedade nova com `readExp` (e `type`) | Calculada na fonte; somente leitura |
 
-A chave primária e as chaves das relações que a view mantém estão sempre presentes, mesmo que não sejam listadas, e
-não podem ser excluídas (para ocultar uma relação, não inclua a entidade para a qual ela vai). Uma propriedade oculta
+A chave primária e as chaves das relações que a view mantém estão presentes mesmo que não sejam listadas, a menos que a
+view as exclua pelo nome (`{ name: id, exclude: true }`). O λORM continua a usar por dentro uma chave excluída, para unir
+os includes, mas não a devolve, nem mesmo a que um insert gera, e uma consulta não pode nomeá-la. Nessa view são um erro
+as escritas que encontram a linha pela chave (`update()` ou `delete()` sem filtro, `upsert`, `bulkMerge`, `bulkDelete`) e
+as que incluem uma relação unida por ela. Se uma chave é um dado pessoal, exclua também as chaves que apontam para ela.
+Para ocultar uma relação, não inclua a entidade para a qual ela vai.
+
+Uma propriedade oculta
 que é `required` e não tem `default` faz falhar no banco todo insert na view: dê a ela um `default`. Uma view que
 nomeia o que não existe, um `readExp` que não compila ou um `type` inválido é um `SchemaError` ao carregar o esquema.
 

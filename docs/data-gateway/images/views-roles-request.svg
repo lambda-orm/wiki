@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>The way of a query, from the key to the answer</title>
+<style>.bg{fill:#fff}.t{fill:#111827}.s{fill:#4b5563}.ln{stroke:#9ca3af}.hd{fill:#9ca3af}
+.dom{fill:#fff7ed;stroke:#ea580c}.view{fill:#eef2ff;stroke:#6366f1}.role{fill:#ecfdf5;stroke:#10b981}.ctx{fill:#fefce8;stroke:#ca8a04}.res{fill:#f9fafb;stroke:#9ca3af}
+.box{fill:#111827;stroke:#111827}.boxt{fill:#fff}.boxs{fill:#9ca3af}
+.cell{fill:#fff;stroke:#e5e7eb}.head{fill:#f3f4f6;stroke:#e5e7eb}.mask{fill:#e0e7ff;stroke:#a5b4fc}.gone{fill:#f3f4f6;stroke:#e5e7eb}.gt{fill:#9ca3af}.no{fill:#fef2f2;stroke:#ef4444}.not{fill:#b91c1c}@media (prefers-color-scheme: dark){.bg{fill:#0f172a}.t{fill:#e5e7eb}.s{fill:#9ca3af}.ln{stroke:#6b7280}.hd{fill:#6b7280}
+.dom{fill:#431407;stroke:#fb923c}.view{fill:#1e1b4b;stroke:#818cf8}.role{fill:#064e3b;stroke:#34d399}.ctx{fill:#422006;stroke:#facc15}.res{fill:#111827;stroke:#6b7280}
+.box{fill:#000;stroke:#60a5fa}.cell{fill:#111827;stroke:#374151}.head{fill:#1f2937;stroke:#374151}.mask{fill:#312e81;stroke:#6366f1}.gone{fill:#1f2937;stroke:#374151}.gt{fill:#6b7280}.no{fill:#450a0a;stroke:#f87171}.not{fill:#fca5a5}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="1000" height="260"/>
+<rect class="view" x="10" y="60" width="180" height="120" rx="8" stroke-width="1.3"/>
+<text class="t" x="26" y="88" font-size="14" font-weight="700">1 · It asks</text>
+<text class="t" x="26" y="116" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">Customers.map(</text>
+<text class="t" x="26" y="133" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace"> p =&gt; [p.name,</text>
+<text class="t" x="26" y="150" font-size="11.5" font-family="ui-monospace, Menlo, Consolas, monospace">       p.email])</text>
+<text class="s" x="26" y="170" font-size="12">with its key</text>
+<rect class="box" x="226" y="20" width="270" height="200" rx="12" stroke-width="2"/>
+<text class="boxt" x="361" y="50" font-size="14" font-weight="700" text-anchor="middle">2 · The gateway knows who it is</text>
+<text class="boxs" x="246" y="82" font-size="11.5">key → user</text>
+<text class="boxt" x="246" y="100" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ana</text>
+<text class="boxs" x="246" y="128" font-size="11.5">user → view and role</text>
+<text class="boxt" x="246" y="146" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">sales.seller</text>
+<text class="boxs" x="246" y="174" font-size="11.5">user → context</text>
+<text class="boxt" x="246" y="192" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">country = AR</text>
+<rect class="role" x="532" y="20" width="270" height="200" rx="8" stroke-width="1.3"/>
+<text class="t" x="667" y="50" font-size="13" font-weight="700" text-anchor="middle">3 · λORM writes the query of the database</text>
+<text class="t" x="552" y="82" font-size="12.5" font-family="ui-monospace, Menlo, Consolas, monospace">SELECT c.name, c.email</text>
+<text class="t" x="552" y="102" font-size="12.5" font-family="ui-monospace, Menlo, Consolas, monospace">FROM Customers c</text>
+<rect class="ctx" x="546" y="112" width="242" height="28" rx="5" stroke-width="1.3"/>
+<text class="t" x="552" y="131" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">WHERE c.country = $1</text>
+<text class="s" x="552" y="164" font-size="12.5">The limits are already inside it:</text>
+<text class="t" x="552" y="183" font-size="12.5" font-weight="700">the filter of the role ($1 = AR)</text>
+<rect class="res" x="838" y="60" width="152" height="120" rx="8" stroke-width="1.3"/>
+<text class="t" x="850" y="88" font-size="12.5" font-weight="700">4 · Only that comes back</text>
+<text class="t" x="850" y="116" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">Elena Paz</text>
+<text class="t" x="850" y="134" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">Bruno Sosa</text>
+<text class="s" x="850" y="166" font-size="11.5">2 customers, those of AR</text>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M190,120 H223"/>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M498,120 H529"/>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M802,120 H835"/>
+</svg>

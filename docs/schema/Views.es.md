@@ -1,5 +1,7 @@
 # Vistas {#views}
 
+La idea, con un ejemplo y gráficos: [Vistas y roles](../data-gateway/ViewsAndRoles.md). Esta página es la referencia.
+
 Una **vista** es una forma de ver el dominio: el mismo esquema, las mismas fuentes y stages, con solo las entidades
 que lista, solo algunas de sus propiedades, propiedades nuevas calculadas por una expresión y propiedades leídas a
 través de una máscara. Una vista puede tener [roles](Roles.md): qué lee y escribe cada uno, y qué filas. Una expresión
@@ -138,8 +140,14 @@ lista** (por nombre o patrón), cada una en uno de estos casos:
 | Una propiedad del dominio con `readExp` | **Enmascarada**: se lee a través de la expresión, también en filtros y ordenamientos ("lo que se ve es lo que se filtra"); se escribe con su valor real |
 | Una propiedad nueva con `readExp` (y `type`) | Calculada en la fuente; solo lectura |
 
-La clave primaria y las claves de las relaciones que la vista mantiene están siempre, aunque no se listen, y no se
-pueden excluir (para ocultar una relación, no se incluye la entidad a la que va). Una propiedad oculta que es
+La clave primaria y las claves de las relaciones que la vista mantiene están aunque no se listen, salvo que la vista las
+excluya por su nombre (`{ name: id, exclude: true }`). λORM sigue usando por dentro una clave excluida, para unir los
+includes, pero no la devuelve, ni siquiera la que genera un insert, y una consulta no la puede nombrar. En esa vista son
+un error las escrituras que encuentran la fila por su clave (`update()` o `delete()` sin filtro, `upsert`, `bulkMerge`,
+`bulkDelete`) y las que incluyen una relación unida por ella. Si una clave es un dato personal, excluye también las claves
+que apuntan a ella. Para ocultar una relación, no se incluye la entidad a la que va.
+
+Una propiedad oculta que es
 `required` y no tiene `default` hace fallar en la base todo insert en la vista: dele un `default`. Una vista que nombra
 lo que no existe, un `readExp` que no compila o un `type` inválido es un `SchemaError` al cargar el esquema.
 

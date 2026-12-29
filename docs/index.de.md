@@ -22,6 +22,8 @@ jede Quelle und liefert das Ergebnis zurück.
     existieren und welche maskiert werden; die Rolle, welche Zeilen gelesen werden und was geschrieben werden darf. Sie
     werden einmal im Schema definiert, und das Gateway wendet sie auf jede Abfrage an, was immer der Agent verlangt.
 
+    Mit einem Beispiel und Grafiken: [Views und Rollen](data-gateway/ViewsAndRoles.md).
+
 ![Das Data Gateway zwischen den KI-Agenten und Diensten, die die Daten nutzen, und den Datenbanken und APIs, die sie halten](data-gateway/images/position-v4.svg)
 
 Im Beispiel nutzen zwei KI-Agenten MCP, und ein Dienst in Java, einer in Go, eine Web-App und ein Bericht in C# die

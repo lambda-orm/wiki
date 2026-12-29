@@ -22,7 +22,8 @@ pergunta também. As chaves e as senhas dos bancos não: a chave está no client
   alguma.
 - **O texto livre não se mascara sozinho**: notas, comentários ou e-mails podem conter nomes e telefones. Tire essas
   propriedades se o agente não precisa delas.
-- **Uma chave primária sempre é vista.** Se ela é um dado pessoal, como um documento de identidade, não dê essa entidade.
+- **Uma chave é vista mesmo que não seja listada, e `pii` não a mascara.** Se ela é um dado pessoal, como um documento de
+  identidade, exclua-a na view pelo nome, e também as chaves que apontam para ela.
 - **Filtre as linhas por uma propriedade que o papel possa ver.** Não tire, nem na view nem no papel, a propriedade que o
   seu filtro de linhas usa.
 

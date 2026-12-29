@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Cómo se acotan los datos: el dominio, la vista, el rol y el contexto</title>
+<style>.bg{fill:#fff}.t{fill:#111827}.s{fill:#4b5563}.ln{stroke:#9ca3af}.hd{fill:#9ca3af}
+.dom{fill:#fff7ed;stroke:#ea580c}.view{fill:#eef2ff;stroke:#6366f1}.role{fill:#ecfdf5;stroke:#10b981}.ctx{fill:#fefce8;stroke:#ca8a04}.res{fill:#f9fafb;stroke:#9ca3af}
+.box{fill:#111827;stroke:#111827}.boxt{fill:#fff}.boxs{fill:#9ca3af}
+.cell{fill:#fff;stroke:#e5e7eb}.head{fill:#f3f4f6;stroke:#e5e7eb}.mask{fill:#e0e7ff;stroke:#a5b4fc}.gone{fill:#f3f4f6;stroke:#e5e7eb}.gt{fill:#9ca3af}.no{fill:#fef2f2;stroke:#ef4444}.not{fill:#b91c1c}@media (prefers-color-scheme: dark){.bg{fill:#0f172a}.t{fill:#e5e7eb}.s{fill:#9ca3af}.ln{stroke:#6b7280}.hd{fill:#6b7280}
+.dom{fill:#431407;stroke:#fb923c}.view{fill:#1e1b4b;stroke:#818cf8}.role{fill:#064e3b;stroke:#34d399}.ctx{fill:#422006;stroke:#facc15}.res{fill:#111827;stroke:#6b7280}
+.box{fill:#000;stroke:#60a5fa}.cell{fill:#111827;stroke:#374151}.head{fill:#1f2937;stroke:#374151}.mask{fill:#312e81;stroke:#6366f1}.gone{fill:#1f2937;stroke:#374151}.gt{fill:#6b7280}.no{fill:#450a0a;stroke:#f87171}.not{fill:#fca5a5}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="1000" height="250"/>
+<rect class="dom" x="10" y="25" width="224" height="200" rx="8" stroke-width="1.3"/>
+<text class="t" x="122" y="53" font-size="17" font-weight="700" text-anchor="middle">El dominio</text>
+<text class="s" x="122" y="73" font-size="13" text-anchor="middle">todo lo que hay</text>
+<rect class="cell" x="52" y="91" width="140" height="30" rx="6" stroke-width="1.3"/>
+<text class="t" x="122" y="111" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Customers</text>
+<rect class="cell" x="52" y="131" width="140" height="30" rx="6" stroke-width="1.3"/>
+<text class="t" x="122" y="151" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Orders</text>
+<rect class="cell" x="52" y="171" width="140" height="30" rx="6" stroke-width="1.3"/>
+<text class="t" x="122" y="191" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">Salaries</text>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M236,125 H259"/>
+<rect class="view" x="262" y="40" width="224" height="170" rx="8" stroke-width="1.3"/>
+<text class="t" x="374" y="68" font-size="17" font-weight="700" text-anchor="middle">La vista</text>
+<text class="s" x="374" y="88" font-size="13" text-anchor="middle">¿qué existe?</text>
+<text class="t" x="374" y="116" font-size="12" text-anchor="middle">las entidades que lista</text>
+<text class="t" x="374" y="138" font-size="12" text-anchor="middle">propiedades, y cuáles enmascara</text>
+<text class="s" x="374" y="160" font-size="12" text-anchor="middle">lo que no lista no existe</text>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M488,125 H511"/>
+<rect class="role" x="514" y="55" width="224" height="140" rx="8" stroke-width="1.3"/>
+<text class="t" x="626" y="83" font-size="17" font-weight="700" text-anchor="middle">El rol</text>
+<text class="s" x="626" y="103" font-size="13" text-anchor="middle">¿qué puede hacer?</text>
+<text class="t" x="626" y="131" font-size="12" text-anchor="middle">qué lee y qué escribe</text>
+<text class="t" x="626" y="153" font-size="12" text-anchor="middle">a qué filas llega</text>
+<text class="s" x="626" y="175" font-size="12" text-anchor="middle">nunca más que su vista</text>
+<path class="ln" stroke-width="1.6" fill="none" marker-end="url(#a)" d="M740,125 H763"/>
+<rect class="ctx" x="766" y="63" width="224" height="124" rx="8" stroke-width="1.3"/>
+<text class="t" x="878" y="91" font-size="17" font-weight="700" text-anchor="middle">El contexto</text>
+<text class="s" x="878" y="111" font-size="13" text-anchor="middle">¿quién es?</text>
+<text class="s" x="878" y="131" font-size="12" text-anchor="middle">su país, su empresa…</text>
+<text class="s" x="878" y="149" font-size="12" text-anchor="middle">lo pone el gateway,</text>
+<text class="s" x="878" y="167" font-size="12" text-anchor="middle">nunca quien pregunta</text>
+</svg>
