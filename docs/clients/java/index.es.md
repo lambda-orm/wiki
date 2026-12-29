@@ -148,6 +148,7 @@ con `ReentrantLock`, así un hilo virtual que espera no fija su hilo portador.
 | [JPA](Jpa.md) | Los proveedores de Jakarta Persistence 3.1 y 3.2 |
 | [Spring Boot](Spring.md) | Los starters para Spring Boot 3 y 4, Spring Data JPA |
 | [Kotlin](Kotlin.md) | El cliente desde Kotlin, `dgw build -l kotlin` |
+| [Comparación](Comparison.md) | Los tiempos contra Hibernate, y cómo se escribe cada consulta |
 | [Labs](Labs.md) | Todos los labs de Java y Kotlin, paso a paso |
 
 ## JPA y Spring {#jpa}

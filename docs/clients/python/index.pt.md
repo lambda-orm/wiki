@@ -102,6 +102,7 @@ Os valores de uma consulta sempre vão nos seus dados, como variáveis (`minPric
 | `begin`, `transaction`, `Transaction` | [Transações](Transactions.md) |
 | `AdminClient`: sessões, workspaces, o `lambdaORM.yaml`, os comandos como jobs, `build`, `structure`, o MCP de management | [Administração](Admin.md) |
 | `GatewayError`, `ErrorCode` | [Erros](Errors.md) |
+| Os tempos contra SQLAlchemy, e como cada consulta é escrita | [Comparação](Comparison.md) |
 | Os labs do cliente, de `dgw build` a `incorporate` | [Labs](Labs.md) |
 
 O que todos os clientes compartilham (a string de conexão, as opções de uma consulta, os códigos dos erros, a suíte de

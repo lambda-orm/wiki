@@ -151,6 +151,7 @@ WebSocket oder MCP.
 - [Transaktionen](Transactions.md): interaktive Transaktionen und Skripte.
 - [Administration](Admin.md): das Paket `admin`, über REST oder das MCP von management.
 - [Fehler](Errors.md): die Codes, die Felder eines Fehlers, was man wiederholen sollte.
+- [Vergleich](Comparison.md): die Zeiten gegen GORM, und wie jede Abfrage geschrieben wird.
 - [Labs](Labs.md): die zehn Go-Labs, Schritt für Schritt.
 
 ## Tests {#tests}

@@ -140,6 +140,7 @@ WebSocket ou MCP.
 - [Transações](Transactions.md): transações interativas e scripts.
 - [Administração](Admin.md): o módulo `admin`, por REST ou pelo MCP de management.
 - [Erros](Errors.md): os códigos, os campos de um erro, o que repetir.
+- [Comparação](Comparison.md): os tempos contra Diesel e SeaORM, e como cada consulta é escrita.
 - [Labs](Labs.md): os dez labs de Rust, passo a passo.
 
 ## Testes {#tests}

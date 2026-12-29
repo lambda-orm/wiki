@@ -172,6 +172,7 @@ DATA_GATEWAY_URL=mcp+http://localhost:8081/ npx tsx src/index.ts    # MCP
 | [Transactions](Transactions.md) | interactive transactions, their options and errors, scripts as the alternative |
 | [Administration](Admin.md) | the admin client: sessions, workspaces, the `lambdaORM.yaml`, the commands as jobs, the code, over REST or MCP |
 | [Errors](Errors.md) | `GatewayError`, its codes and what to do with each one |
+| [Comparison](Comparison.md) | the times against Prisma and TypeORM, and how each query is written |
 | [Labs](Labs.md) | the Node labs, one by one |
 
 The general page of the [clients](../index.md) compares the clients side by side; [dgw](../cli/index.md) is the
