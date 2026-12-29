@@ -7,6 +7,18 @@ le va a λORM en los demás lenguajes está en [Rendimiento](../../Performance.m
 Medido el 2026-12-29 con versiones del gateway y de los clientes que **todavía no están publicadas**: con las
 publicadas los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| JPA de λORM | el proveedor de JPA de λORM: entidades y JPQL, como con Hibernate, a través del gateway | programa → HTTP → Data Gateway → PostgreSQL |
+| Hibernate | el ORM más usado de Java, con las mismas entidades que el proveedor de JPA | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +26,14 @@ publicadas los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / Hibernate | JPA de λORM / Hibernate |
-| --- | --- | ---: | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
-| Joins | filas planas con columnas de varias tablas | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
-| Includes | entidades con una relación | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / Hibernate | JPA de λORM / Hibernate |
+| --- | --- | --- | ---: | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **1,6×** (0,7× – 3,6×) | **1,5×** (0,6× – 4,2×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **0,6×** (0,4× – 0,8×) | **0,6×** (0,5× – 0,9×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (1,0× – 1,0×) | **1,0×** (1,0× – 1,0×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,2×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **0,8×** (0,5× – 1,1×) | **0,8×** (0,6× – 1,1×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **0,8×** (0,6× – 1,0×) | **0,8×** (0,7× – 1,1×) |
 
 - **λORM es más rápido que Hibernate**: consultas pesadas (0,6×), includes (0,8×) e includes de muchos niveles (0,8×).
 - **Más o menos igual que Hibernate**, con menos de un 20 % de diferencia: agrupaciones y joins.

@@ -7,6 +7,17 @@ Gateway, und EF Core, direkt auf der Datenbank. Wie λORM in den anderen Sprache
 Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
 veröffentlichten sind die Zeiten andere.
 
+## Was verglichen wird {#compared}
+
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| EF Core | das ORM von Microsoft für .NET, mit LINQ, auf Npgsql | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
 ## Ergebnisse {#results}
 
 ### Nach Art der Abfrage {#by-type}
@@ -14,14 +25,14 @@ veröffentlichten sind die Zeiten andere.
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. Es ist das
 geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der größte Wert.
 
-| Art der Abfrage | Was es ist | λORM / EF Core |
-| --- | --- | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | **1,4×** (1,0× – 1,9×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | **1,1×** (0,8× – 1,4×) |
-| Gruppierungen | Summen: die Datenbank macht die Arbeit | **1,0×** (1,0× – 1,0×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | **1,1×** (1,0× – 1,1×) |
-| Includes | Entitäten mit einer Beziehung | **0,5×** (0,1× – 1,1×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | **0,5×** (0,4× – 0,6×) |
+| Art der Abfrage | Was es ist | Was es zeigt | λORM / EF Core |
+| --- | --- | --- | ---: |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **1,4×** (1,0× – 1,9×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **1,1×** (0,8× – 1,4×) |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (1,0× – 1,0×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,1×** (1,0× – 1,1×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **0,5×** (0,1× – 1,1×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **0,5×** (0,4× – 0,6×) |
 
 - **λORM ist schneller als EF Core**: Includes (0,5×) und Includes mit vielen Ebenen (0,5×).
 - **Etwa gleich wie EF Core**, mit weniger als 20 % Unterschied: Schwere Abfragen, Gruppierungen und Joins.

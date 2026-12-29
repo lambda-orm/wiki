@@ -7,6 +7,18 @@ Gateway, and Prisma and TypeORM, straight to the database. How λORM does in the
 Measured on 2026-12-29 with the published client and a version of the gateway that **is not published yet**: with the
 published one the times are others.
 
+## What is compared {#compared}
+
+| Variant | What it is | The way of a query |
+| --- | --- | --- |
+| λORM | the client of λORM for the language: it sends the query, a text, and reads the answer into the objects of the program | program → HTTP → Data Gateway → PostgreSQL |
+| Prisma | an ORM with its own schema and a generated client | program → PostgreSQL |
+| TypeORM | an ORM of classes with decorators, on the `pg` driver | program → PostgreSQL |
+
+The data are the ones of [TPC-H](https://www.tpc.org/tpch/), the model of a wholesaler: the customers place orders,
+each order has some 4 lines, and each line is of a part and of a supplier. The customers and the suppliers are of a
+nation, and the nation of a region.
+
 ## Results {#results}
 
 ### By type of query {#by-type}
@@ -14,14 +26,14 @@ published one the times are others.
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
 queries of each type, and between brackets the lowest and the highest.
 
-| Type of query | What it is | λORM / Prisma | λORM / TypeORM |
-| --- | --- | ---: | ---: |
-| Reads | one call for each row, or a few rows | **1.2×** (0.7× – 2.3×) | **1.1×** (0.6× – 2.6×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | **0.8×** (0.6× – 0.9×) | **0.8×** (0.7× – 0.9×) |
-| Groups | totals: the database does the work | **1.0×** (0.9× – 1.1×) | **1.0×** (0.9× – 1.1×) |
-| Joins | flat rows with columns of several tables | **0.9×** (0.8× – 1.0×) | **1.1×** (1.0× – 1.4×) |
-| Includes | entities with one relation | **0.6×** (0.2× – 1.0×) | **0.6×** (0.2× – 1.0×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | **0.8×** (0.8× – 0.9×) | **0.7×** (0.6× – 0.8×) |
+| Type of query | What it is | What it shows | λORM / Prisma | λORM / TypeORM |
+| --- | --- | --- | ---: | ---: |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.2×** (0.7× – 2.3×) | **1.1×** (0.6× – 2.6×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.8×** (0.6× – 0.9×) | **0.8×** (0.7× – 0.9×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (0.9× – 1.1×) | **1.0×** (0.9× – 1.1×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **0.9×** (0.8× – 1.0×) | **1.1×** (1.0× – 1.4×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.6×** (0.2× – 1.0×) | **0.6×** (0.2× – 1.0×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.8×** (0.8× – 0.9×) | **0.7×** (0.6× – 0.8×) |
 
 - **λORM is faster than Prisma**: heavy queries (0.8×) and includes (0.6×).
 - **About the same as Prisma**, less than 20 % apart: reads, groups, joins and includes of many levels.

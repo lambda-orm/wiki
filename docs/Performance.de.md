@@ -142,6 +142,26 @@ Dieselben Abfragen auf demselben PostgreSQL, mit dem Client von λORM in jeder S
 den ORMs, die ein Programm stattdessen nutzen würde, direkt auf der Datenbank. Die Seite jeder Sprache hat ihre
 Ergebnisse Abfrage für Abfrage und zeigt, wie jede geschrieben wird.
 
+| Variante | Was es ist | Der Weg einer Abfrage |
+| --- | --- | --- |
+| λORM | der Client von λORM für die Sprache: er sendet die Abfrage, einen Text, und liest die Antwort in die Objekte des Programms | Programm → HTTP → Data Gateway → PostgreSQL |
+| JPA von λORM (Java) | der JPA-Provider von λORM: Entitäten und JPQL, wie mit Hibernate, über das Gateway | Programm → HTTP → Data Gateway → PostgreSQL |
+| λORM als Bibliothek (Rust) | die Engine von λORM in einem Rust-Programm, wie ein weiteres ORM: dieselben Abfragen, ohne das Gateway | Programm → PostgreSQL |
+| ORM | das ORM, das ein Programm dieser Sprache stattdessen nutzen würde | Programm → PostgreSQL |
+
+Die Daten sind die von [TPC-H](https://www.tpc.org/tpch/), dem Modell eines Großhändlers: die Kunden geben
+Bestellungen auf, jede Bestellung hat rund 4 Positionen, und jede Position gehört zu einem Teil und einem Lieferanten.
+Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer Region.
+
+| Art der Abfrage | Was es ist | Was es zeigt |
+| --- | --- | --- |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden |
+| Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht |
+
 Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
 veröffentlichten sind die Zeiten andere.
 
@@ -159,6 +179,12 @@ Spalte, das Wievielfache seiner Aufrufe pro Sekunde: dort ist **mehr besser**.
 | [Go](clients/go/Comparison.md) | λORM / GORM | 1,2× | 0,4× | 1,0× | 1,0× | 0,7× | 0,7× | 2,0× |
 | [Rust](clients/rust/Comparison.md) | λORM / Diesel | 2,2× | 1,0× | 1,0× | 1,1× | 1,4× | 1,4× | 2,2× |
 | [Rust](clients/rust/Comparison.md) | λORM / SeaORM | 1,7× | 0,8× | 1,0× | 1,1× | 0,8× | 1,4× | 1,4× |
+| [Rust, ohne Gateway](clients/rust/Comparison.md#library) | λORM `execute` / Diesel | 1,2× | 1,1× | 1,0× | 1,0× | 1,0× | 1,0× | 1,4× |
+| [Rust, ohne Gateway](clients/rust/Comparison.md#library) | λORM `execute_as` / Diesel | 0,9× | 0,7× | — | — | 0,6× | 0,5× | — |
+
+Die letzten beiden Zeilen sind λORM **direkt als ORM von Rust**, ohne das Gateway: `execute`, das einen Wert pro Zeile
+liefert, und `execute_as`, neu, das direkt in die Structs liest. `execute_as` wurde in 14 der 20 Abfragen gemessen,
+ohne die Gruppierungen, die Joins und die Nebenläufigkeit.
 
 - **Die Includes sind die Stärke von λORM**: eine einzige Anfrage bringt den ganzen Baum. Es ist in allen Sprachen
   schneller als das ORM, außer gegen Diesel, und gegen SeaORM bei denen mit vielen Ebenen.
@@ -167,8 +193,8 @@ Spalte, das Wievielfache seiner Aufrufe pro Sekunde: dort ist **mehr besser**.
   nur einmal.
 - **Wenn die Datenbank die Arbeit macht, brauchen alle etwa gleich lang**: die Gruppierungen und die meisten Joins.
 - **Mit 32 Aufrufen gleichzeitig beantwortet λORM mehr** als alle ORMs.
-- **Diesel ist in Rust am schnellsten**. [Ohne das Gateway](clients/rust/Comparison.md#library) ist λORM als
-  Bibliothek fast überall gleichauf oder schneller.
+- **Durch das Gateway ist in Rust Diesel schneller**. [Ohne das Gateway](clients/rust/Comparison.md#library) ist λORM
+  als Bibliothek, mit `execute_as`, fast überall gleichauf oder schneller.
 
 Die Zeiten von Node.js stammen aus einem früheren Lauf desselben Tages, mit dem veröffentlichten Client: sie sind mit
 den anderen Sprachen weniger vergleichbar.
@@ -208,28 +234,28 @@ Maschine, die vorher stärker belegt war. **Nur was λORM über sein ORM hinaus 
 λORM mit dem Client jeder Sprache, in Millisekunden: **weniger ist besser**. Die Datenbank und das Gateway machen für
 alle dieselbe Arbeit: der Unterschied liegt im Client und in seiner Sprache.
 
-| Abfrage | Was sie liest | [Java](clients/java/Comparison.md) | [Node.js](clients/node/Comparison.md) | [Python](clients/python/Comparison.md) | [C#](clients/csharp/Comparison.md) | [Go](clients/go/Comparison.md) | [Rust](clients/rust/Comparison.md) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 38,3 | 99,9 | 75,7 | 41,8 | 49,2 | 39,0 |
-| `read.rows.1k` | 1 000 Positionen mit ihren 16 Spalten | 4,7 | 4,7 | 6,8 | 2,9 | 3,3 | 3,4 |
-| `read.rows.10k` | 10 000 Positionen mit ihren 16 Spalten | 25,3 | 35,8 | 58,6 | 14,7 | 14,3 | 17,8 |
-| `read.rows.100k` | 100 000 Positionen mit ihren 16 Spalten | 218 | 419 | 592 | 103 | 109 | 171 |
-| `read.columns.100k` | 100 000 Positionen mit 3 Spalten | 28,4 | 82,4 | 118 | 39,0 | 29,7 | 31,0 |
-| `read.stream.1m` | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 2 228 | 2 674 | 5 644 | 1 267 | 1 290 | 1 263 |
-| `group.pricing` | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 252 | 1 492 | 1 268 | 1 287 | 1 255 | 1 271 |
-| `group.join` | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 289 | 2 385 | 2 276 | 2 310 | 2 276 | 2 258 |
-| `group.many` | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 434 | 482 | 504 | 435 | 442 | 433 |
-| `join.detail` | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 85,5 | 119 | 132 | 81,6 | 80,0 | 88,1 |
-| `join.filter` | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 76,5 | 77,7 | 75,1 | 72,1 | 71,6 | 70,3 |
-| `join.top` | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 197 | 208 | 200 | 192 | 202 | 203 |
-| `include.one` | 10 000 Bestellungen mit ihrem Kunden | 39,3 | 51,5 | 81,1 | 35,4 | 70,9 | 77,7 |
-| `include.many` | 10 000 Bestellungen mit ihren 40 000 Positionen | 144 | 168 | 326 | 92,5 | 74,1 | 108 |
-| `include.lazy` | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 9,1 | 11,5 | 17,5 | 7,7 | 6,5 | 7,3 |
-| `include.lazy.batch` | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 12,3 | 11,6 | 16,1 | 5,9 | 6,3 | 7,1 |
-| `deep.chain` | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 98,9 | 165 | 339 | 97,3 | 76,3 | 131 |
-| `deep.tree.100` | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 38,9 | 48,6 | 75,3 | 32,7 | 32,9 | 77,7 |
-| `deep.tree.1k` | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 284 | 480 | 774 | 280 | 237 | 287 |
-| `deep.five` | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 127 | 182 | 320 | 113 | 126 | 161 |
+| Abfrage | Was sie liest | [Java](clients/java/Comparison.md) | [Node.js](clients/node/Comparison.md) | [Python](clients/python/Comparison.md) | [C#](clients/csharp/Comparison.md) | [Go](clients/go/Comparison.md) | [Rust](clients/rust/Comparison.md) | [Rust, ohne Gateway](clients/rust/Comparison.md#library) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `read.find` | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 38,3 | 99,9 | 75,7 | 41,8 | 49,2 | 39,0 | 11,0 |
+| `read.rows.1k` | 1 000 Positionen mit ihren 16 Spalten | 4,7 | 4,7 | 6,8 | 2,9 | 3,3 | 3,4 | 2,2 |
+| `read.rows.10k` | 10 000 Positionen mit ihren 16 Spalten | 25,3 | 35,8 | 58,6 | 14,7 | 14,3 | 17,8 | 14,1 |
+| `read.rows.100k` | 100 000 Positionen mit ihren 16 Spalten | 218 | 419 | 592 | 103 | 109 | 171 | 148 |
+| `read.columns.100k` | 100 000 Positionen mit 3 Spalten | 28,4 | 82,4 | 118 | 39,0 | 29,7 | 31,0 | 36,2 |
+| `read.stream.1m` | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 2 228 | 2 674 | 5 644 | 1 267 | 1 290 | 1 263 | 1 510 |
+| `group.pricing` | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 252 | 1 492 | 1 268 | 1 287 | 1 255 | 1 271 | 1 265 |
+| `group.join` | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 289 | 2 385 | 2 276 | 2 310 | 2 276 | 2 258 | 2 306 |
+| `group.many` | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 434 | 482 | 504 | 435 | 442 | 433 | 437 |
+| `join.detail` | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 85,5 | 119 | 132 | 81,6 | 80,0 | 88,1 | 79,0 |
+| `join.filter` | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 76,5 | 77,7 | 75,1 | 72,1 | 71,6 | 70,3 | 66,2 |
+| `join.top` | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 197 | 208 | 200 | 192 | 202 | 203 | 205 |
+| `include.one` | 10 000 Bestellungen mit ihrem Kunden | 39,3 | 51,5 | 81,1 | 35,4 | 70,9 | 77,7 | 31,5 |
+| `include.many` | 10 000 Bestellungen mit ihren 40 000 Positionen | 144 | 168 | 326 | 92,5 | 74,1 | 108 | 89,9 |
+| `include.lazy` | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 9,1 | 11,5 | 17,5 | 7,7 | 6,5 | 7,3 | 5,7 |
+| `include.lazy.batch` | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 12,3 | 11,6 | 16,1 | 5,9 | 6,3 | 7,1 | 7,0 |
+| `deep.chain` | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 98,9 | 165 | 339 | 97,3 | 76,3 | 131 | 86,8 |
+| `deep.tree.100` | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 38,9 | 48,6 | 75,3 | 32,7 | 32,9 | 77,7 | 31,7 |
+| `deep.tree.1k` | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 284 | 480 | 774 | 280 | 237 | 287 | 304 |
+| `deep.five` | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 127 | 182 | 320 | 113 | 126 | 161 | 127 |
 
 Aufrufe pro Sekunde einer Mischung aus 5 kleinen Abfragen, mit 32 gleichzeitig aus einem Programm: **mehr ist
 besser**.
@@ -242,6 +268,7 @@ besser**.
 | [C#](clients/csharp/Comparison.md) | 11 292 | EF Core 3 301 |
 | [Go](clients/go/Comparison.md) | 11 218 | GORM 5 687 |
 | [Rust](clients/rust/Comparison.md) | 11 646 | Diesel 5 256 · SeaORM 8 333 |
+| [Rust, ohne Gateway](clients/rust/Comparison.md#library) | 7 662 | Diesel 5 289 |
 
 Die Bedingungen, für alle dieselben, stehen auf der Seite jeder Sprache, etwa
 [Java](clients/java/Comparison.md#conditions). Jedes Ergebnis wird gegen DuckDB geprüft. Es ist ein Lauf auf einer

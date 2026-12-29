@@ -7,6 +7,17 @@ Data Gateway, y EF Core, directo a la base de datos. Cómo le va a λORM en los 
 Medido el 2026-12-29 con versiones del gateway y de los clientes que **todavía no están publicadas**: con las
 publicadas los tiempos son otros.
 
+## Qué se compara {#compared}
+
+| Variante | Qué es | El camino de una consulta |
+| --- | --- | --- |
+| λORM | el cliente de λORM para el lenguaje: manda la consulta, un texto, y lee la respuesta en los objetos del programa | programa → HTTP → Data Gateway → PostgreSQL |
+| EF Core | el ORM de Microsoft para .NET, con LINQ, sobre Npgsql | programa → PostgreSQL |
+
+Los datos son los de [TPC-H](https://www.tpc.org/tpch/), el modelo de un mayorista: los clientes hacen pedidos, cada
+pedido tiene unas 4 líneas, y cada línea es de una parte y de un proveedor. Los clientes y los proveedores son de una
+nación, y la nación de una región.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +25,14 @@ publicadas los tiempos son otros.
 Cuántas veces el tiempo del ORM tarda λORM: **menos de 1 es que λORM es más rápido**. Es la media geométrica de las
 consultas de cada tipo, y entre paréntesis la menor y la mayor.
 
-| Tipo de consulta | Qué es | λORM / EF Core |
-| --- | --- | ---: |
-| Lecturas | una llamada por fila, o pocas filas | **1,4×** (1,0× – 1,9×) |
-| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | **1,1×** (0,8× – 1,4×) |
-| Agrupaciones | totales: trabaja la base de datos | **1,0×** (1,0× – 1,0×) |
-| Joins | filas planas con columnas de varias tablas | **1,1×** (1,0× – 1,1×) |
-| Includes | entidades con una relación | **0,5×** (0,1× – 1,1×) |
-| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | **0,5×** (0,4× – 0,6×) |
+| Tipo de consulta | Qué es | Qué muestra | λORM / EF Core |
+| --- | --- | --- | ---: |
+| Lecturas | una llamada por fila, o pocas filas | lo que cuesta cada llamada: acá es donde más pesa el paso por el gateway | **1,4×** (1,0× – 1,9×) |
+| Consultas pesadas | 100 000 filas, y 1 000 000 por lotes | qué tan rápido se decodifican las filas y se arman los objetos | **1,1×** (0,8× – 1,4×) |
+| Agrupaciones | totales: trabaja la base de datos | que la sentencia es tan buena como la del ORM | **1,0×** (1,0× – 1,0×) |
+| Joins | filas planas con columnas de varias tablas | reportes y listados: columnas de las entidades relacionadas, sin sus objetos | **1,1×** (1,0× – 1,1×) |
+| Includes | entidades con una relación | cómo se leen los hijos: en una consulta, en unas pocas, o en una por padre | **0,5×** (0,1× – 1,1×) |
+| Includes de muchos niveles | entidades con relaciones de 4 y 5 niveles | un documento entero, como lo necesita una pantalla o una API | **0,5×** (0,4× – 0,6×) |
 
 - **λORM es más rápido que EF Core**: includes (0,5×) e includes de muchos niveles (0,5×).
 - **Más o menos igual que EF Core**, con menos de un 20 % de diferencia: consultas pesadas, agrupaciones y joins.

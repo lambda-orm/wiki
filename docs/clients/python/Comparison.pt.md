@@ -7,6 +7,17 @@ Gateway, e SQLAlchemy, direto no banco de dados. Como o λORM se sai nas outras 
 Medido em 2026-12-29 com versões do gateway e dos clientes que **ainda não foram publicadas**: com as publicadas os
 tempos são outros.
 
+## O que se compara {#compared}
+
+| Variante | O que é | O caminho de uma consulta |
+| --- | --- | --- |
+| λORM | o cliente do λORM para a linguagem: envia a consulta, um texto, e lê a resposta nos objetos do programa | programa → HTTP → Data Gateway → PostgreSQL |
+| SQLAlchemy | o ORM do SQLAlchemy, sobre o driver `psycopg` | programa → PostgreSQL |
+
+Os dados são os do [TPC-H](https://www.tpc.org/tpch/), o modelo de um atacadista: os clientes fazem pedidos, cada
+pedido tem umas 4 linhas, e cada linha é de uma peça e de um fornecedor. Os clientes e os fornecedores são de uma
+nação, e a nação de uma região.
+
 ## Resultados {#results}
 
 ### Por tipo de consulta {#by-type}
@@ -14,14 +25,14 @@ tempos são outros.
 Quantas vezes o tempo do ORM o λORM leva: **menos de 1 é que o λORM é mais rápido**. É a média geométrica das
 consultas de cada tipo, e entre parênteses a menor e a maior.
 
-| Tipo de consulta | O que é | λORM / SQLAlchemy |
-| --- | --- | ---: |
-| Leituras | uma chamada por linha, ou poucas linhas | **0,9×** (0,5× – 1,4×) |
-| Consultas pesadas | 100 000 linhas, e 1 000 000 por lotes | **0,8×** (0,8× – 1,0×) |
-| Agrupamentos | totais: o banco faz o trabalho | **1,0×** (0,9× – 1,0×) |
-| Joins | linhas planas com colunas de várias tabelas | **1,2×** (1,0× – 1,4×) |
-| Includes | entidades com uma relação | **0,5×** (0,2× – 0,9×) |
-| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | **0,7×** (0,5× – 1,0×) |
+| Tipo de consulta | O que é | O que mostra | λORM / SQLAlchemy |
+| --- | --- | --- | ---: |
+| Leituras | uma chamada por linha, ou poucas linhas | o que custa cada chamada: aqui é onde mais pesa a passagem pelo gateway | **0,9×** (0,5× – 1,4×) |
+| Consultas pesadas | 100 000 linhas, e 1 000 000 por lotes | quão rápido as linhas são decodificadas e viram objetos | **0,8×** (0,8× – 1,0×) |
+| Agrupamentos | totais: o banco faz o trabalho | que a sentença é tão boa quanto a do ORM | **1,0×** (0,9× – 1,0×) |
+| Joins | linhas planas com colunas de várias tabelas | relatórios e listagens: colunas das entidades relacionadas, sem seus objetos | **1,2×** (1,0× – 1,4×) |
+| Includes | entidades com uma relação | como os filhos são lidos: em uma consulta, em poucas, ou em uma por pai | **0,5×** (0,2× – 0,9×) |
+| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | um documento inteiro, como uma tela ou uma API precisa | **0,7×** (0,5× – 1,0×) |
 
 - **O λORM é mais rápido que SQLAlchemy**: includes (0,5×) e includes de muitos níveis (0,7×).
 - **Mais ou menos igual a SQLAlchemy**, com menos de 20 % de diferença: leituras, consultas pesadas, agrupamentos e

@@ -7,6 +7,17 @@ Gateway, and EF Core, straight to the database. How λORM does in the other lang
 Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
 published ones the times are others.
 
+## What is compared {#compared}
+
+| Variant | What it is | The way of a query |
+| --- | --- | --- |
+| λORM | the client of λORM for the language: it sends the query, a text, and reads the answer into the objects of the program | program → HTTP → Data Gateway → PostgreSQL |
+| EF Core | the ORM of Microsoft for .NET, with LINQ, on Npgsql | program → PostgreSQL |
+
+The data are the ones of [TPC-H](https://www.tpc.org/tpch/), the model of a wholesaler: the customers place orders,
+each order has some 4 lines, and each line is of a part and of a supplier. The customers and the suppliers are of a
+nation, and the nation of a region.
+
 ## Results {#results}
 
 ### By type of query {#by-type}
@@ -14,14 +25,14 @@ published ones the times are others.
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
 queries of each type, and between brackets the lowest and the highest.
 
-| Type of query | What it is | λORM / EF Core |
-| --- | --- | ---: |
-| Reads | one call for each row, or a few rows | **1.4×** (1.0× – 1.9×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | **1.1×** (0.8× – 1.4×) |
-| Groups | totals: the database does the work | **1.0×** (1.0× – 1.0×) |
-| Joins | flat rows with columns of several tables | **1.1×** (1.0× – 1.1×) |
-| Includes | entities with one relation | **0.5×** (0.1× – 1.1×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | **0.5×** (0.4× – 0.6×) |
+| Type of query | What it is | What it shows | λORM / EF Core |
+| --- | --- | --- | ---: |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.4×** (1.0× – 1.9×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **1.1×** (0.8× – 1.4×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (1.0× – 1.0×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **1.1×** (1.0× – 1.1×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.5×** (0.1× – 1.1×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.5×** (0.4× – 0.6×) |
 
 - **λORM is faster than EF Core**: includes (0.5×) and includes of many levels (0.5×).
 - **About the same as EF Core**, less than 20 % apart: heavy queries, groups and joins.

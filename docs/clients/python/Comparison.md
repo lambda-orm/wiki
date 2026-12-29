@@ -7,6 +7,17 @@ Gateway, and SQLAlchemy, straight to the database. How λORM does in the other l
 Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
 published ones the times are others.
 
+## What is compared {#compared}
+
+| Variant | What it is | The way of a query |
+| --- | --- | --- |
+| λORM | the client of λORM for the language: it sends the query, a text, and reads the answer into the objects of the program | program → HTTP → Data Gateway → PostgreSQL |
+| SQLAlchemy | the ORM of SQLAlchemy, on the `psycopg` driver | program → PostgreSQL |
+
+The data are the ones of [TPC-H](https://www.tpc.org/tpch/), the model of a wholesaler: the customers place orders,
+each order has some 4 lines, and each line is of a part and of a supplier. The customers and the suppliers are of a
+nation, and the nation of a region.
+
 ## Results {#results}
 
 ### By type of query {#by-type}
@@ -14,14 +25,14 @@ published ones the times are others.
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. It is the geometric mean of the
 queries of each type, and between brackets the lowest and the highest.
 
-| Type of query | What it is | λORM / SQLAlchemy |
-| --- | --- | ---: |
-| Reads | one call for each row, or a few rows | **0.9×** (0.5× – 1.4×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | **0.8×** (0.8× – 1.0×) |
-| Groups | totals: the database does the work | **1.0×** (0.9× – 1.0×) |
-| Joins | flat rows with columns of several tables | **1.2×** (1.0× – 1.4×) |
-| Includes | entities with one relation | **0.5×** (0.2× – 0.9×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | **0.7×** (0.5× – 1.0×) |
+| Type of query | What it is | What it shows | λORM / SQLAlchemy |
+| --- | --- | --- | ---: |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **0.9×** (0.5× – 1.4×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.8×** (0.8× – 1.0×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (0.9× – 1.0×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **1.2×** (1.0× – 1.4×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.5×** (0.2× – 0.9×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.7×** (0.5× – 1.0×) |
 
 - **λORM is faster than SQLAlchemy**: includes (0.5×) and includes of many levels (0.7×).
 - **About the same as SQLAlchemy**, less than 20 % apart: reads, heavy queries, groups and joins.
