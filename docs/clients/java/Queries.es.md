@@ -109,7 +109,7 @@ for (NamedQuery q : gw.queries()) System.out.println(q.name() + (q.writes() ? " 
 Customer[] customers = gw.query("Northwind.customersOf", Map.of("country", "Argentina"), null, Customer[].class);
 ```
 
-En MCP cada consulta con nombre es la herramienta `query_<namespace>__<query>` (el nombre de una herramienta no tiene
+En MCP cada consulta con nombre es la herramienta `query_[<namespace>__]<query>` (el nombre de una herramienta no tiene
 punto); el cliente la llama por ti. `queries()` funciona por REST, y por WebSocket y MCP con un gateway ≥ 9.6.
 `POST /queries/{name}` ejecuta solo los elementos de `type: query`; un script de un proyecto se ejecuta desde un
 script con `orm.executeQuery` ([Scripts](#scripts)).

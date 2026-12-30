@@ -99,7 +99,7 @@ beverages = gw.query("Northwind.categoryByName", {"name": "Beverages"})
 | | |
 | --- | --- |
 | `queries()` | as que a credencial pode usar, cada uma com `name`, `description`, `parameters`, `model` e `writes` (nunca seu texto) |
-| `query(name, data, options, factory=)` | executa uma pelo nome: `POST /queries/{name}` no REST, a ferramenta `query_<projeto>__<consulta>` no MCP |
+| `query(name, data, options, factory=)` | executa uma pelo nome: `POST /queries/{name}` no REST, a ferramenta `query_[<namespace>__]<consulta>` no MCP |
 
 O gateway executa por nome só os elementos de `type: query`; um script de um projeto é chamado de um script com
 `orm.executeQuery` ([Script](../../usage/Script.md#a-script-with-a-name-in-a-project)). As consultas nomeadas em cada

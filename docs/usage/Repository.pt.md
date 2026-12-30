@@ -90,7 +90,7 @@ pode ser escrita com o metamodelo da entidade, verificada pelo compilador: veja 
 | `upsert(entity, include?)` | Insere um registro, ou o atualiza se existir um com a mesma chave primária ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Insere ou atualiza vários registros. |
 | `delete(entity, include?)` | Apaga um registro. |
-| `bulkDelete(entities, include?)` | Apaga vários registros. |
+| `bulkDelete(entities, include?)` | Apaga vários registros pela sua chave primária, e retorna quantos ([bulkDelete](../queries/Delete.md#delete-a-list)). |
 | `deleteAll(data, filter?, include?)` | Apaga todos os registros que atendem ao filtro (ou todos os da entidade). |
 | `list(data, filter?, include?)` | Retorna os registros que atendem ao filtro. |
 | `distinct(data, filter?, include?)` | Retorna os registros distintos que atendem ao filtro. |

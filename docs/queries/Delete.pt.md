@@ -85,6 +85,10 @@ com mais de um é executado em uma transação. Não aceita um filtro: para isso
 await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // a quantidade de registros excluídos
 ```
 
+- Um registro que não existe, ou que está duas vezes na lista, não conta.
+- Com um `include`, os filhos enviados em cada registro são excluídos antes dele: `Orders.bulkDelete().include(p => p.details)`.
+- Com um [papel](../schema/Roles.md) cujas escritas têm um filtro, só são excluídos os registros desse filtro.
+
 ## Exemplo de código {#code-example}
 
 Exclui um pedido com seus detalhes e imprime o número de pedidos excluídos.

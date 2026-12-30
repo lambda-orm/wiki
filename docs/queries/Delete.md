@@ -85,6 +85,10 @@ and with more than one it runs in a transaction. It takes no filter: for that, `
 await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // the number of deleted records
 ```
 
+- A record that doesn't exist, or is twice in the list, doesn't count.
+- With an `include`, the children sent in each record are deleted before it: `Orders.bulkDelete().include(p => p.details)`.
+- With a [role](../schema/Roles.md) whose writes have a filter, only the records of that filter are deleted.
+
 ## Code example
 
 Deletes an order with its details and prints the number of orders deleted.

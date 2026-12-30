@@ -91,7 +91,7 @@ también se puede escribir con el metamodelo de la entidad, comprobada por el co
 | `upsert(entity, include?)` | Inserta un registro, o lo actualiza si existe uno con la misma clave primaria ([upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Inserta o actualiza varios registros. |
 | `delete(entity, include?)` | Borra un registro. |
-| `bulkDelete(entities, include?)` | Borra varios registros. |
+| `bulkDelete(entities, include?)` | Borra varios registros por su clave primaria, y devuelve cuántos ([bulkDelete](../queries/Delete.md#delete-a-list)). |
 | `deleteAll(data, filter?, include?)` | Borra todos los registros que cumplen el filtro (o todos los de la entidad). |
 | `list(data, filter?, include?)` | Devuelve los registros que cumplen el filtro. |
 | `distinct(data, filter?, include?)` | Devuelve los registros distintos que cumplen el filtro. |

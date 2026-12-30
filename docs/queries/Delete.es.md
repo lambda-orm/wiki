@@ -85,6 +85,10 @@ clave, y con más de uno se ejecuta en una transacción. No admite un filtro: pa
 await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // la cantidad de registros eliminados
 ```
 
+- Un registro que no existe, o que está dos veces en la lista, no cuenta.
+- Con un `include`, los hijos enviados en cada registro se eliminan antes que él: `Orders.bulkDelete().include(p => p.details)`.
+- Con un [rol](../schema/Roles.md) cuyas escrituras tienen un filtro, solo se eliminan los registros de ese filtro.
+
 ## Ejemplo de código {#code-example}
 
 Elimina un pedido con sus detalles e imprime el número de pedidos eliminados.
