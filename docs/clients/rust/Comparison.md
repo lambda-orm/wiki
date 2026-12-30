@@ -4,8 +4,7 @@ The same queries on the same PostgreSQL from **Rust**: λORM with its [client](i
 Gateway, and Diesel and SeaORM, straight to the database. How λORM does in the other languages is in
 [Performance](../../Performance.md#clients-and-orms).
 
-Measured on 2026-12-29 with the published gateway, 9.50.0. The clients have improvements that **are not published
-yet**: with the published ones the times are others.
+Measured on 2026-12-29 with the gateway 9.50.0 and the client as it was published the day after.
 
 ## What is compared {#compared}
 
@@ -210,7 +209,7 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 
 ## The conditions {#conditions}
 
-- **Versions**: lambdaorm-data-gateway-client 0.10.0, lambdaorm 0.3.9, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99); gateway
+- **Versions**: lambdaorm-data-gateway-client 0.11.0, lambdaorm 0.3.9, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99); gateway
   9.50.0; PostgreSQL 17.
 - **Data**: TPC-H at scale factor 1: 6 000 000 lines, 1 500 000 orders and 150 000 customers.
 - **Resources**: the program has 2 CPUs and 4 GB; the gateway and the database, 4 CPUs and 4 GB each, on their own

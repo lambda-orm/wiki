@@ -157,6 +157,9 @@ sesión: `createAdmin('http://localhost:9090')` ([Administración](Admin.md)).
 - **Una conexión para la aplicación**, abierta una vez y compartida: un `DataGatewayClient` puede ejecutar muchas
   operaciones a la vez, en cualquier transporte. El [primer programa](index.md#step-by-step) la abre la primera vez que
   hace falta.
+- **Por `http(s)://` las llamadas mantienen abiertas sus conexiones** (`node:http`, desde la 0.14.0). Siguen yendo por `fetch` para un
+  stream, para seguir una redirección, con `NODE_USE_ENV_PROXY`, y cuando el programa cambió `fetch` o su dispatcher (un proxy, sus
+  certificados, un mock de los tests). Una instrumentación de OpenTelemetry las ve como llamadas de `http`.
 - **`close()`** la termina: cierra el socket de un WebSocket, y termina la sesión de MCP cuando el servidor guardó una
   (REST no retiene nada). Ciérrela cuando la aplicación termina.
 - **Un WebSocket que se cierra no se vuelve a abrir**: las operaciones fallan con el código `transport` (`the

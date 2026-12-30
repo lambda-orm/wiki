@@ -40,6 +40,19 @@ Ein Lesen von λORM lässt die Eigenschaften weg, deren Wert null, `""` oder `[]
 dass eine fehlende Eigenschaft null ist (Jackson tut das standardmäßig), oder verlangen Sie sie mit `includeNull` und
 `includeEmpty`.
 
+## Wie die Zeilen ankommen {#rows}
+
+Seit 0.12.0, mit einem Gateway ≥ 9.50.0 und über `http(s)://`, kommen die Zeilen binär an (`application/vnd.lambdaorm.rows`) und gehen
+direkt in Ihre Klassen: `execute`, die benannten Abfragen, die Transaktionen und die Streams. Es ist nichts zu ändern: Die Werte sind dieselben wie mit JSON, und mit einem
+älteren Gateway, über WebSocket und über MCP ist es JSON.
+
+Sie werden gelesen, während sie ankommen. Für große Ergebnisse:
+
+- Ein Objekt, das in mehreren Zeilen steht (der Kunde seiner Bestellungen), kommt einmal. Ein **Record** ist dann in allen dasselbe Objekt;
+  eine veränderbare Klasse ist eines pro Zeile, außer `.sharedObjects()` sagt, dass sie geteilt werden dürfen.
+- Die Datumstypen von `java.time` brauchen kein Modul von Jackson. Ein Feld mit eigenem `@JsonDeserialize` funktioniert, ist aber langsamer.
+- Um die Zeilen zu durchlaufen, ohne sie zu behalten: [`readRows`](Streams.md#stream).
+
 ## Die Optionen einer Abfrage {#options}
 
 `QueryOptions` ist ein Builder; null nimmt die Optionen der Verbindung.

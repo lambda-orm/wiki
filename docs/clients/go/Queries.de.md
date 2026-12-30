@@ -49,6 +49,15 @@ Ein Ergebnis, das sich nicht in `T` dekodieren lässt, ist ein Fehler mit dem Co
 [Select](../../queries/Select.md), [Insert](../../queries/Insert.md), [Update](../../queries/Update.md),
 [Delete](../../queries/Delete.md), [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## Wie die Zeilen ankommen {#rows}
+
+Seit 0.14.0, mit einem Gateway ≥ 9.50.0 und über `http(s)://`, kommen die Zeilen binär an (`application/vnd.lambdaorm.rows`) und gehen
+direkt in den Typ des Programms: `ExecuteInto`, die benannten Abfragen, die Transaktionen und `Stream`. Es ist nichts zu ändern: Die Werte sind dieselben wie mit JSON, und mit einem
+älteren Gateway, über WebSocket und über MCP ist es JSON.
+
+Sie werden dekodiert, während sie ankommen, die ganze Antwort liegt also nicht im Speicher. Die Tags von `encoding/json` und ein
+eigenes `UnmarshalJSON` gelten weiter.
+
 ## Die Optionen einer Abfrage {#options}
 
 `*gateway.QueryOptions` (`nil`: die Standardwerte):

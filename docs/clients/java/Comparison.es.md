@@ -4,8 +4,7 @@ Las mismas consultas sobre el mismo PostgreSQL desde **Java**: λORM con su [cli
 [proveedor de JPA](Jpa.md), los dos por HTTP a través del Data Gateway, y Hibernate, directo a la base de datos. Cómo
 le va a λORM en los demás lenguajes está en [Rendimiento](../../Performance.md#clients-and-orms).
 
-Medido el 2026-12-29 con el gateway publicado, 9.50.0. Los clientes tienen mejoras que **todavía no están
-publicadas**: con los publicados los tiempos son otros.
+Medido el 2026-12-29 con el gateway 9.50.0 y el cliente tal como se publicó al día siguiente.
 
 ## Qué se compara {#compared}
 
@@ -154,7 +153,7 @@ está lejos. En milisegundos, medido el 2026-12-28.
 ### Antes y ahora {#before-and-now}
 
 Las versiones publicadas (gateway 9.44.0, cliente 0.11.0, proveedor de JPA 0.4.0) contra las que tienen las mejoras:
-las del gateway están en la 9.50.0, y las del cliente y el proveedor todavía no están publicadas. Medido el
+las del gateway están en la 9.50.0, y las del cliente y el proveedor, en la 0.12.0 y la 0.5.0. Medido el
 2026-12-28, en otra corrida que los resultados de arriba. En milisegundos, **menos es mejor**; las últimas filas son
 llamadas por segundo, **más es mejor**.
 
@@ -195,7 +194,7 @@ llamadas por segundo, **más es mejor**.
 
 ## Las condiciones {#conditions}
 
-- **Versiones**: data-gateway-client 0.11.0, data-gateway-jpa-3.2 0.4.0, Hibernate 7.4.18.Final (Java 21); gateway
+- **Versiones**: data-gateway-client 0.12.0, data-gateway-jpa-3.2 0.5.0, Hibernate 7.4.18.Final (Java 21); gateway
   9.50.0; PostgreSQL 17.
 - **Datos**: TPC-H con scale factor 1: 6 000 000 de líneas, 1 500 000 pedidos y 150 000 clientes.
 - **Recursos**: el programa tiene 2 CPU y 4 GB; el gateway y la base, 4 CPU y 4 GB cada uno, en sus propios núcleos.

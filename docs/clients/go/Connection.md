@@ -88,6 +88,7 @@ Over WebSocket the token is asked once, on opening the socket.
 | `WithHeader(name, value)` | | any other header, on every request (and on the handshake of a WebSocket) |
 | `WithTraceparent(f)` | the span of OpenTelemetry in the `ctx` | the W3C context of the trace of each request ([below](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: a list cut at `mcp.maxRows` gives its cut rows (`{ rows, truncated, … }`) instead of the error `truncated` |
+| `WithHTTPClient(client)` | one shared by all the connections | (0.14.0) an `http.Client` of the program: its proxy, its certificates or its pool. Its `Timeout` is for the whole answer, also of a stream: use `WithTimeout` |
 
 ### Stage, view and context {#stage-view-context}
 
@@ -128,4 +129,5 @@ package `admin` connects to it with `admin.New("http://localhost:9090")` ([Admin
 - `gw.Close()` closes the socket or the session of MCP. Call it once, when the program ends (`defer gw.Close()`).
 - One `*Client` serves every goroutine. A WebSocket carries the requests of all of them on one socket; the listeners of
   `On` and `Subscribe` run on the goroutine that reads it, and must not block.
+- Over `http(s)://` it keeps up to 256 free connections for each gateway (since 0.14.0), so many calls at once use them again.
 - If a WebSocket drops, its pending operations fail with the code `transport`: connect again.

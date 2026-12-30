@@ -131,6 +131,8 @@ with connect("http://localhost:8080", api_key=key) as root:
 
 - Um `Client` por gateway e schema, compartilhado por todo o programa: pode ser usado por várias threads. Suas
   operações bloqueiam a thread que as chama; a partir de `asyncio`, rode-as com `asyncio.to_thread`.
+- Por `http(s)://` as conexões ficam abertas e são reutilizadas (desde a 0.6.0; REST, MCP e a administração). São do processo: até 64 livres
+  por host, durante 30 segundos. Um proxy do ambiente é usado como antes.
 - `with connect(…) as gw:` (ou `gw.close()`) fecha o socket de um WebSocket, ou a sessão de MCP.
 - Sobre um WebSocket, os listeners de `on` e `subscribe` rodam na thread que lê o socket: não devem bloquear
   ([Streams e arquivos](Streams.md#notifications)).

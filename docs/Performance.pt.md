@@ -155,8 +155,8 @@ nação, e a nação de uma região.
 | Includes | entidades com uma relação | como os filhos são lidos: em uma consulta, em poucas, ou em uma por pai |
 | Includes de muitos níveis | entidades com relações de 4 e 5 níveis | um documento inteiro, como uma tela ou uma API precisa |
 
-Medido em 2026-12-29 com o gateway publicado, 9.50.0. Os clientes têm melhorias que **ainda não foram publicadas**:
-com os publicados os tempos são outros.
+Medido em 2026-12-29 com o gateway 9.50.0 e os clientes tal como foram publicados no dia seguinte: as versões estão
+[em cada página](clients/index.md).
 
 Quantas vezes o tempo do ORM o λORM leva: **menos de 1 é que o λORM é mais rápido**. Na última coluna, quantas vezes
 suas chamadas por segundo: ali **mais é melhor**.

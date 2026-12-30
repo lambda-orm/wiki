@@ -17,6 +17,10 @@ beiden Seiten ([Lesen im Streaming](../index.md#stream)).
 ganze Ergebnis als JSON im Speicher. Die Antwort ist vor der ersten Zeile vollständig, ein Fehler kommt also vor jeder
 Zeile; auch eine Transaktion hat es.
 
+`gw.readRows(query, data, options, row -> …)` (0.12.0) tut dasselbe, gibt aber jede Zeile, während die anderen ankommen: am schnellsten für ein
+großes Ergebnis. Ein Fehler der Abfrage kommt weiterhin vor jeder Zeile; einer der Verbindung kann nach einigen kommen. In einer Transaktion:
+`tx.readRows(query, data, row -> …)`.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {

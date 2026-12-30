@@ -39,6 +39,19 @@ JsonNode count = gw.execute("Products.update(p => ({ price: p.price * 1.1 })).fi
 Uma leitura do λORM omite as propriedades cujo valor é null, `""` ou `[]`: mapeie suas classes para que uma
 propriedade ausente seja null (o Jackson faz isso por padrão), ou peça-as com `includeNull` e `includeEmpty`.
 
+## Como as linhas chegam {#rows}
+
+Desde a 0.12.0, com um gateway ≥ 9.50.0 e por `http(s)://`, as linhas chegam em binário (`application/vnd.lambdaorm.rows`) e vão
+direto para as suas classes: `execute`, as consultas nomeadas, as transações e os streams. Não há nada a mudar: os valores são os mesmos que com JSON, e com um
+gateway anterior, por WebSocket e por MCP é JSON.
+
+São lidas enquanto chegam. Para resultados grandes:
+
+- Um objeto que está em várias linhas (o cliente dos seus pedidos) chega uma vez. Um **record** é então o mesmo objeto em todas; uma
+  classe que pode mudar é um por linha, a menos que `.sharedObjects()` diga que podem ser compartilhados.
+- As datas de `java.time` não precisam de nenhum módulo do Jackson. Um campo com seu próprio `@JsonDeserialize` funciona, mas é mais lento.
+- Para percorrer as linhas sem guardá-las: [`readRows`](Streams.md#stream).
+
 ## As opções de uma consulta {#options}
 
 `QueryOptions` é um builder; null usa as opções da conexão.

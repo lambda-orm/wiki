@@ -155,6 +155,9 @@ workspaces, o `lambdaORM.yaml`, os comandos de λORM) tem um cliente próprio, c
 - **Uma conexão para a aplicação**, aberta uma vez e compartilhada: um `DataGatewayClient` pode executar muitas
   operações ao mesmo tempo, em qualquer transporte. O [primeiro programa](index.md#step-by-step) a abre na primeira vez
   que é necessária.
+- **Por `http(s)://` as chamadas mantêm abertas suas conexões** (`node:http`, desde a 0.14.0). Continuam indo por `fetch` para um stream,
+  para seguir um redirecionamento, com `NODE_USE_ENV_PROXY`, e quando o programa mudou `fetch` ou seu dispatcher (um proxy, seus
+  certificados, um mock dos testes). Uma instrumentação do OpenTelemetry as vê como chamadas de `http`.
 - **`close()`** a encerra: fecha o socket de um WebSocket, e encerra a sessão do MCP quando o servidor manteve uma
   (REST não mantém nada). Feche-a quando a aplicação terminar.
 - **Um WebSocket que se fecha não é reaberto**: as operações falham com o código `transport` (`the connection was

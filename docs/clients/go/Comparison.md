@@ -4,8 +4,7 @@ The same queries on the same PostgreSQL from **Go**: λORM with its [client](ind
 Gateway, and GORM, straight to the database. How λORM does in the other languages is in
 [Performance](../../Performance.md#clients-and-orms).
 
-Measured on 2026-12-29 with the published gateway, 9.50.0. The clients have improvements that **are not published
-yet**: with the published ones the times are others.
+Measured on 2026-12-29 with the gateway 9.50.0 and the client as it was published the day after.
 
 ## What is compared {#compared}
 
@@ -121,7 +120,7 @@ better in all.**
 
 ## The conditions {#conditions}
 
-- **Versions**: client-go v0.13.0, GORM v1.31.2 with pgx (Go 1.25); gateway 9.50.0; PostgreSQL 17.
+- **Versions**: client-go v0.14.0, GORM v1.31.2 with pgx (Go 1.25); gateway 9.50.0; PostgreSQL 17.
 - **Data**: TPC-H at scale factor 1: 6 000 000 lines, 1 500 000 orders and 150 000 customers.
 - **Resources**: the program has 2 CPUs and 4 GB; the gateway and the database, 4 CPUs and 4 GB each, on their own
   cores. All of them use 10 connections to the database at most.

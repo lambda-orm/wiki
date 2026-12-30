@@ -1,6 +1,6 @@
 # JPA {#jpa}
 
-Die JPA-Provider (0.4.0, in [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
+Die JPA-Provider (0.5.0, in [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
 sind Provider für Jakarta Persistence auf dem Java-Client: der `EntityManager` einer Anwendung führt Abfragen und
 Skripte von λORM über das Gateway aus, anstelle eines Providers auf JDBC wie Hibernate oder EclipseLink, und ohne JDBC,
 Treiber oder `DataSource`. Das Gateway weiß nichts von JPA: das Schema, seine Quellen, Views und Berechtigungen sind
@@ -21,7 +21,7 @@ Ein Artefakt pro Version von Jakarta Persistence; derselbe Code darin, dieselbe 
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-jpa-3.2</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
@@ -106,7 +106,7 @@ der Klassen.
 | `lambdaorm.gateway.stage` | der Stage, auf dem die Abfragen laufen; auch als Hint einer Abfrage |
 | `lambdaorm.gateway.transactions` | `auto` (Standard), `script` oder `interactive` ([unten](#transactions)) |
 | `lambdaorm.gateway.validation` | `strict` (Standard) oder `lenient`: eine Klasse mit einem Problem gegenüber der Domäne wird ausgelassen statt eines Fehlers beim Start, und ihre Nutzung scheitert mit Begründung |
-| `lambdaorm.gateway.batchSize` | wie viele `LAZY`-Collections ein Lesen auf einmal liest (50) |
+| `lambdaorm.gateway.batchSize` | wie viele `LAZY`-Collections ein Lesen auf einmal liest (standardmäßig 50 beim ersten Gebrauch einer Collection und 1 000 ab dem zweiten, seit 0.5.0) |
 | `lambdaorm.gateway.lazyToOne` | (0.3.0) `true`: Eine `LAZY`-Relation zu einem wird nicht mit ihrer Entität gelesen; ihr Feld ist `null`, bis ein `JOIN FETCH`, ein Entity Graph oder `PersistenceUnitUtil.load` sie liest (standardmäßig `false`) |
 | `lambdaorm.gateway.readOnly` | (0.4.0) ein Hint einer Abfrage, `true`: Ihre Entitäten sind nur zum Lesen, brauchen weniger Speicher, und ihre Änderungen werden nicht geschrieben; für große Lesevorgänge |
 | `lambdaorm.gateway.logValues` | `true`: das Log der Abfragen zeigt ihre Werte (standardmäßig maskiert) |
@@ -210,10 +210,22 @@ List<Country> countries = em.unwrap(GatewayEntityManager.class).query(Country.cl
   Anweisung gehen in eine Schleife des Skripts, sodass seine Länge nicht mit den Zeilen wächst.
 - `GatewayEntityManager.query(type, query, data)` führt eine Abfrage von λORM aus und gibt ihre Entitäten, verwaltet,
   mit den Relationen ihres `include`.
-- **LAZY** ohne Proxys von Entitäten: eine `LAZY`-Collection wird beim ersten Gebrauch gelesen, zusammen mit derselben
+- **LAZY**: eine `LAZY`-Collection wird beim ersten Gebrauch gelesen, zusammen mit derselben
   Collection der anderen Entitäten des Kontexts, in einer Abfrage (bis `batchSize`: kein N+1). Eine Relation zu einem
   wird mit ihrer Entität gelesen. Nach dem Schließen ihres `EntityManager` oder mit einer abgelösten Entität benutzt:
   `LazyInitializationException`. `PersistenceUnitUtil.isLoaded` sagt es; `load` (3.2) liest sie.
+- **`getReference`** (`getReferenceById` von Spring Data) gibt die Entität, **ohne sie zu lesen** (seit 0.5.0): gelesen wird sie beim ersten Aufruf
+  einer ihrer Methoden, außer dem Getter ihrer Id. Sie in eine Relation zu setzen braucht keine Anfrage.
+    - Eine, die es nicht gibt: `EntityNotFoundException`, wenn sie benutzt wird, nicht bei `getReference`. Wird sie nur in eine Relation gesetzt,
+      scheitert der Fremdschlüssel beim Commit. Benutzt mit geschlossenem `EntityManager`: `LazyInitializationException`.
+    - Sie ist eine Instanz einer Unterklasse (mit ByteBuddy erzeugt, eine mitgebrachte Abhängigkeit): in `equals` mit `instanceof` vergleichen,
+      nicht mit `getClass()`, und das andere Objekt über seine Getter lesen.
+    - Manche Klassen werden sofort gelesen, wie mit `find`: die `final` sind oder eine `final`-Methode haben, ein Feld, das weder privat noch
+      geschützt ist (außer der Id), einen privaten Konstruktor ohne Argumente oder eine Relation in der Id; die einer Hierarchie von Entitäten;
+      und die, die eine andere Entität über eine Spalte referenziert, die nicht ihre Id ist.
+- **`getResultStream`** liest in Batches von 1 000 Zeilen, ohne das ganze Ergebnis im Speicher (seit 0.5.0). Seine Entitäten bleiben im Kontext:
+  `em.clear()` alle paar Tausend aufrufen, und den Stream schließen, wenn er vor dem Ende verlassen wird. In einer interaktiven Transaktion, mit
+  einer Sperre, in einer nativen Abfrage und über MCP liest er die ganze Liste.
 - **Entity Graphs** (`@NamedEntityGraph`, `createEntityGraph`, die Hints `jakarta.persistence.fetchgraph` und
   `loadgraph`) lesen ihre Relationen mit den Entitäten in derselben Abfrage.
 - `getMetamodel()`: das JPA-Modell der Unit, wie Spring Data und Criteria es lesen; das statische Metamodell (`X_`)

@@ -77,32 +77,32 @@ denselben Fehlercodes ([Clients](clients/index.md)):
 
 | Sprache | Paket | Version | Installation | Benötigt |
 | --- | --- | --- | --- | --- |
-| [Node.js](clients/node/index.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.13.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
-| [Java](clients/java/index.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.11.0 | unten | Java 17 |
-| [C#](clients/csharp/index.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.10.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
-| [Python](clients/python/index.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.5.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
-| [Go](clients/go/index.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.13.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
-| [Rust](clients/rust/index.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.10.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
+| [Node.js](clients/node/index.md) | npm: [`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) | 0.14.0 | `npm install @lambdaorm/data-gateway-client-node` | Node 22 |
+| [Java](clients/java/index.md) | Maven Central: [`io.github.lambda-orm:data-gateway-client`](https://central.sonatype.com/artifact/io.github.lambda-orm/data-gateway-client) | 0.12.0 | unten | Java 17 |
+| [C#](clients/csharp/index.md) | NuGet: [`LambdaOrm.DataGateway.Client`](https://www.nuget.org/packages/LambdaOrm.DataGateway.Client) | 0.11.0 | `dotnet add package LambdaOrm.DataGateway.Client` | .NET 8 |
+| [Python](clients/python/index.md) | PyPI: [`lambdaorm-data-gateway-client`](https://pypi.org/project/lambdaorm-data-gateway-client/) (`import lambdaorm_gateway`) | 0.6.0 | `pip install lambdaorm-data-gateway-client` | Python 3.10 |
+| [Go](clients/go/index.md) | [`github.com/lambda-orm/data-gateway/packages/client-go`](https://pkg.go.dev/github.com/lambda-orm/data-gateway/packages/client-go) | 0.14.0 | `go get github.com/lambda-orm/data-gateway/packages/client-go` | Go 1.22 |
+| [Rust](clients/rust/index.md) | crates.io: [`lambdaorm-data-gateway-client`](https://crates.io/crates/lambdaorm-data-gateway-client) | 0.11.0 | `cargo add lambdaorm-data-gateway-client` | Rust 1.80 |
 
 ```xml
 <!-- Maven -->
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-client</artifactId>
-  <version>0.11.0</version>
+  <version>0.12.0</version>
 </dependency>
 ```
 
 ```kotlin
 // Gradle
-implementation("io.github.lambda-orm:data-gateway-client:0.11.0")
+implementation("io.github.lambda-orm:data-gateway-client:0.12.0")
 ```
 
-Für Java außerdem die JPA-Provider auf dem Gateway (0.4.0, groupId `io.github.lambda-orm`): `data-gateway-jpa-3.1` und
+Für Java außerdem die JPA-Provider auf dem Gateway (0.5.0, groupId `io.github.lambda-orm`): `data-gateway-jpa-3.1` und
 `data-gateway-jpa-3.2` (Jakarta Persistence 3.1 und 3.2), und die Starter für Spring Boot,
 `data-gateway-jpa-spring-boot-3-starter` und `data-gateway-jpa-spring-boot-4-starter` ([Java](clients/java/index.md)).
 
-Für eine Webanwendung die Komponenten der IDE: [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) 0.20.0
+Für eine Webanwendung die Komponenten der IDE: [`@lambdaorm/ui`](https://www.npmjs.com/package/@lambdaorm/ui) 0.21.0
 ([In Ihrer eigenen Anwendung](ide/Embedding.md)).
 
 ## λORM {#lambdaorm}

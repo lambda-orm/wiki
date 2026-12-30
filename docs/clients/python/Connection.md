@@ -131,6 +131,8 @@ with connect("http://localhost:8080", api_key=key) as root:
 
 - One `Client` per gateway and schema, shared by the whole program: it is safe from several threads. Its operations
   block the thread that calls them; from `asyncio`, run them with `asyncio.to_thread`.
+- Over `http(s)://` the connections stay open and are used again (since 0.6.0; REST, MCP and the administration). They are of the process: up
+  to 64 free for each host, for 30 seconds. A proxy of the environment is used as before.
 - `with connect(…) as gw:` (or `gw.close()`) closes the socket of a WebSocket, or the session of MCP.
 - Over a WebSocket, the listeners of `on` and `subscribe` run on the thread that reads the socket: they must not
   block ([Streams and files](Streams.md#notifications)).

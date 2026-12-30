@@ -4,8 +4,7 @@ As mesmas consultas no mesmo PostgreSQL a partir de **Python**: λORM com o seu 
 Gateway, e SQLAlchemy, direto no banco de dados. Como o λORM se sai nas outras linguagens está em
 [Desempenho](../../Performance.md#clients-and-orms).
 
-Medido em 2026-12-29 com o gateway publicado, 9.50.0. Os clientes têm melhorias que **ainda não foram publicadas**:
-com os publicados os tempos são outros.
+Medido em 2026-12-29 com o gateway 9.50.0 e o cliente tal como foi publicado no dia seguinte.
 
 ## O que se compara {#compared}
 
@@ -120,7 +119,7 @@ soma a do programa, a do gateway e a do banco. MB é a memória máxima do progr
 
 ## As condições {#conditions}
 
-- **Versões**: lambdaorm-data-gateway-client 0.5.0, SQLAlchemy 2.1.10 with psycopg 3.3.11 (Python 3.12); gateway
+- **Versões**: lambdaorm-data-gateway-client 0.6.0, SQLAlchemy 2.1.10 with psycopg 3.3.11 (Python 3.12); gateway
   9.50.0; PostgreSQL 17.
 - **Dados**: TPC-H com scale factor 1: 6 000 000 de linhas, 1 500 000 pedidos e 150 000 clientes.
 - **Recursos**: o programa tem 2 CPUs e 4 GB; o gateway e o banco, 4 CPUs e 4 GB cada um, em seus próprios núcleos.

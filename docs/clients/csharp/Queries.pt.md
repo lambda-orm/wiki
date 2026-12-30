@@ -33,6 +33,15 @@ suas cláusulas e suas funções estão em [Consultas](../../queries/Query-Langu
 [include](../../queries/Include.md), [agrupamento](../../queries/Grouping.md), [insert](../../queries/Insert.md),
 [update](../../queries/Update.md), [delete](../../queries/Delete.md).
 
+## Como as linhas chegam {#rows}
+
+Desde a 0.11.0, com um gateway ≥ 9.50.0 e por `http(s)://`, as linhas chegam em binário (`application/vnd.lambdaorm.rows`) e vão
+direto para o tipo do programa: `ExecuteAsync<T>`, as consultas nomeadas, as transações e `StreamAsync<T>`. Não há nada a mudar: os valores são os mesmos que com JSON, e com um
+gateway anterior, por WebSocket e por MCP é JSON.
+
+São decodificadas enquanto chegam, então a resposta inteira não fica em memória. Os tipos com conversores, polimorfismo ou propriedades
+`required` continuam sendo lidos por `System.Text.Json`, com os mesmos valores.
+
 ## As opções de uma consulta {#options}
 
 `QueryOptions` é um record: toda propriedade é opcional, e `null` é o padrão do gateway.

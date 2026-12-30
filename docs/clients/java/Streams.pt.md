@@ -17,6 +17,10 @@ nenhum dos lados ([Leitura em streaming](../index.md#stream)).
 inteiro em memória como JSON. A resposta está completa antes da primeira linha, então um erro chega antes de qualquer
 uma delas; uma transação também o tem.
 
+`gw.readRows(query, data, options, row -> …)` (0.12.0) faz o mesmo, mas dá cada linha enquanto as outras chegam: o mais rápido para um
+resultado grande. Um erro da consulta continua chegando antes de qualquer linha; um da conexão pode chegar depois de algumas. De uma transação:
+`tx.readRows(query, data, row -> …)`.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {

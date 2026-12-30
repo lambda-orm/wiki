@@ -4,8 +4,7 @@ Dieselben Abfragen auf demselben PostgreSQL aus **Node.js**: λORM mit seinem [C
 Data Gateway, und Prisma und TypeORM, direkt auf der Datenbank. Wie λORM in den anderen Sprachen abschneidet, steht
 unter [Performance](../../Performance.md#clients-and-orms).
 
-Gemessen am 29.12.2026 mit dem veröffentlichten Gateway, 9.50.0. Die Clients haben Verbesserungen, die **noch nicht
-veröffentlicht** sind: mit den veröffentlichten sind die Zeiten andere.
+Gemessen am 29.12.2026 mit dem Gateway 9.50.0 und dem Client, wie er am Tag darauf veröffentlicht wurde.
 
 ## Was verglichen wird {#compared}
 
@@ -128,7 +127,7 @@ sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der hö
 
 ## Die Bedingungen {#conditions}
 
-- **Versionen**: data-gateway-client-node 0.13.0, Prisma 7.10.1, TypeORM 1.1.4 (Node 22); Gateway 9.50.0; PostgreSQL
+- **Versionen**: data-gateway-client-node 0.14.0, Prisma 7.10.1, TypeORM 1.1.4 (Node 22); Gateway 9.50.0; PostgreSQL
   17.
 - **Daten**: TPC-H mit Scale Factor 1: 6 000 000 Positionen, 1 500 000 Bestellungen und 150 000 Kunden.
 - **Ressourcen**: das Programm hat 2 CPUs und 4 GB; das Gateway und die Datenbank je 4 CPUs und 4 GB, auf eigenen

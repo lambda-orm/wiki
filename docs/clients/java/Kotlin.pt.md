@@ -19,7 +19,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.lambda-orm:data-gateway-client:0.11.0")
+    implementation("io.github.lambda-orm:data-gateway-client:0.12.0")
 }
 
 application {

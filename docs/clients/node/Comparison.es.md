@@ -4,8 +4,7 @@ Las mismas consultas sobre el mismo PostgreSQL desde **Node.js**: λORM con su [
 del Data Gateway, y Prisma y TypeORM, directo a la base de datos. Cómo le va a λORM en los demás lenguajes está en
 [Rendimiento](../../Performance.md#clients-and-orms).
 
-Medido el 2026-12-29 con el gateway publicado, 9.50.0. Los clientes tienen mejoras que **todavía no están
-publicadas**: con los publicados los tiempos son otros.
+Medido el 2026-12-29 con el gateway 9.50.0 y el cliente tal como se publicó al día siguiente.
 
 ## Qué se compara {#compared}
 
@@ -128,7 +127,7 @@ mejor.**
 
 ## Las condiciones {#conditions}
 
-- **Versiones**: data-gateway-client-node 0.13.0, Prisma 7.10.1, TypeORM 1.1.4 (Node 22); gateway 9.50.0; PostgreSQL
+- **Versiones**: data-gateway-client-node 0.14.0, Prisma 7.10.1, TypeORM 1.1.4 (Node 22); gateway 9.50.0; PostgreSQL
   17.
 - **Datos**: TPC-H con scale factor 1: 6 000 000 de líneas, 1 500 000 pedidos y 150 000 clientes.
 - **Recursos**: el programa tiene 2 CPU y 4 GB; el gateway y la base, 4 CPU y 4 GB cada uno, en sus propios núcleos.

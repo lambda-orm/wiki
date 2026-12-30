@@ -48,6 +48,15 @@ A result that doesn't decode into `T` is an error with the code `internal`. The 
 [Insert](../../queries/Insert.md), [Update](../../queries/Update.md), [Delete](../../queries/Delete.md),
 [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## How the rows arrive {#rows}
+
+Since 0.14.0, with a gateway ≥ 9.50.0 and over `http(s)://`, the rows come in binary (`application/vnd.lambdaorm.rows`) and go straight
+into the type of the program: `ExecuteInto`, the named queries, the transactions and `Stream`. There is nothing to change: the values are the same as with JSON, and with an
+older gateway, over WebSocket and over MCP it is JSON.
+
+They are decoded while they arrive, so the whole answer is not in memory. The tags of `encoding/json` and an `UnmarshalJSON` of yours
+are respected.
+
 ## The options of a query {#options}
 
 `*gateway.QueryOptions` (`nil`: the defaults):
