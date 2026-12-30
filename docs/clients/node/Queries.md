@@ -21,7 +21,8 @@ const products = await gateway.execute<Product[]>(
 | a read (`filter`, `map`, `include`, `first`…) | its rows, an array |
 | `insert()`, `bulkInsert()` | the data inserted |
 | `update()`, `updateAll()`, `delete()`, `deleteAll()` | the number of rows changed (`0` when nothing matched) |
-| `merge()`, `upsert()`, `bulkMerge()`, `bulkDelete()` | what λORM answers for them |
+| `bulkDelete()` | the number of rows deleted (`number`; gateway ≥ 9.38.7) |
+| `merge()`, `upsert()`, `bulkMerge()` | what λORM answers for them |
 
 `T` is only what the code says it gets: the client doesn't check the rows. [`dgw build`](Repositories.md) writes the
 types of the entities, and [`model()`](#metadata) tells the shape of a result.

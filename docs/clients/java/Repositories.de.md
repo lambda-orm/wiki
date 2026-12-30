@@ -59,7 +59,7 @@ und View der Verbindung, `RepositoryOptions.view(view)` eine View des Schemas.
 | `merge(entity)` | `long` | aktualisiert oder fügt ein |
 | `upsert(entity)` | `long` | fügt ein oder aktualisiert |
 | `delete(entity)`, `delete(entity, include)` | `long` | löscht eine Entität über ihren Schlüssel, mit ihren Relationen |
-| `bulkDelete(entities)` | `JsonNode` | löscht mehrere über ihre Schlüssel |
+| `bulkDelete(entities)`, `bulkDelete(entities, include)` | `long` | löscht mehrere über ihre Schlüssel; antwortet die Anzahl der gelöschten Zeilen (Gateway ≥ 9.38.7) |
 | `bulkMerge(entities)` | `JsonNode` | aktualisiert oder fügt mehrere ein |
 | `list()` | `List<T>` | alle Entitäten |
 | `execute(query, data)` | `JsonNode` | eine Abfrage der Entität, nach ihrem Namen angegeben: `".filter(p => p.id == id)"` |

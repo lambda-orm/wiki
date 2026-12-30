@@ -269,9 +269,9 @@ arrancar, nunca se ignora en silencio.
 
 | Área | Todavía no disponible |
 | --- | --- |
-| Transportes | MCP con estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit` (las consultas por minuto de un usuario son [de su rol](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams` y la compresión |
+| Transportes | MCP con estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit` (las consultas por minuto de un usuario son [de su rol](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes`, `mcp.pageSize` y la compresión; apagar Swagger o el AsyncAPI |
 | Seguridad | el vencimiento de las claves (`expiresAt`); auditar los inicios y cierres de sesión de `management` |
-| Administración | escribir archivos de `data/` y `src/`; `files.zip`; mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
+| Administración | escribir archivos de `data/` y `src/`; `files.zip`; cuánto puede tardar un comando (`admin.commandTimeoutMs`), y límites propios de una consulta con nombre (`orm.schemas[].queries`); mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
 | Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `cache`, `cluster` (Valkey), `runtime` |
 
 CQRS con un [listener](../schema/SchemaExample-Listener.md) funciona. [CQRS con Kafka](../usage/CqrsKafka.md) todavía

@@ -477,7 +477,6 @@ de `management` (login, logout) y la cola (`executeQueued`) todavía no se audit
 | Operaciones simultáneas por esquema | `server.maxConcurrent` (todavía no disponible) | `429` con `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tiempo de una operación | `server.timeout` | `504 TimeoutError`, la operación se abandona |
 | Tamaño de un cuerpo | `server.requestBodySize` | `413` |
-| Tamaño de una respuesta | `server.maxResponseBytes` | `413`: usar `.page(1, n)` o agregar en la consulta (se comprueba mientras se serializa) |
 | Filas de una lectura | el `maxRows` del [rol](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Filas de una lectura con sus includes | el `maxTotalRows` del [rol](#roles), `options.maxTotalRows` | `422 TooManyRowsError` (`details: { entity, maxTotalRows }`) |
 | Tamaño de una respuesta, por rol | el `maxBytes` del [rol](#roles) | `413 ResponseTooLargeError` (`details: { maxBytes }`) |
@@ -485,7 +484,6 @@ de `management` (login, logout) y la cola (`executeQueued`) todavía no se audit
 | Tiempo de una consulta, por rol | el `timeout` del [rol](#roles) | `504 TimeoutError` (`details: { timeout }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (longitud) o un error del script |
 | Filas de un resultado para MCP | `mcp.maxRows` | se corta, con una indicación ([MCP](Mcp.md#results-and-errors)); `orm_execute` no lee el resto |
-| Filas y tiempo de una [consulta con nombre](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Errores {#errors}
 

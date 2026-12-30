@@ -13,6 +13,10 @@ rows a batch at a time as the gateway reads them, never the whole result in memo
 | `stream.nextBatch(Order.class)` → `List<Order>` | the next batch decoded into a class; `null` at the end |
 | `stream.close()` | stops it: before its end, the read in the gateway stops too |
 
+`gw.forEachRow(query, data, options, row -> …)` (0.11.0) runs a query and gives its rows one at a time, without the whole
+result in memory as JSON. The answer is complete before the first row, so an error comes before any of them; it is also of
+a transaction.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {

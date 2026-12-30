@@ -468,7 +468,6 @@ sessions of `management` (login, logout) and the queue (`executeQueued`) are not
 | Simultaneous operations per schema | `server.maxConcurrent` (not available yet) | `429` with `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Time of an operation | `server.timeout` | `504 TimeoutError`, the operation is abandoned |
 | Size of a body | `server.requestBodySize` | `413` |
-| Size of an answer | `server.maxResponseBytes` | `413`: use `.page(1, n)` or aggregate in the query (checked while it is serialized) |
 | Rows of a read | the `maxRows` of the [role](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Rows of a read with its includes | the `maxTotalRows` of the [role](#roles), `options.maxTotalRows` | `422 TooManyRowsError` (`details: { entity, maxTotalRows }`) |
 | Size of an answer, by role | the `maxBytes` of the [role](#roles) | `413 ResponseTooLargeError` (`details: { maxBytes }`) |
@@ -476,7 +475,6 @@ sessions of `management` (login, logout) and the queue (`executeQueued`) are not
 | Time of a query, by role | the `timeout` of the [role](#roles) | `504 TimeoutError` (`details: { timeout }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (length) or an error of the script |
 | Rows of a result for MCP | `mcp.maxRows` | cut, with a hint ([MCP](Mcp.md#results-and-errors)); `orm_execute` doesn't read the rest |
-| Rows and time of a [named query](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Errors
 

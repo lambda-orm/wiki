@@ -16,7 +16,6 @@ transports:
   management:
     port: 9090               # without a port, no administration (and no IDE)
 admin:
-  commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
 orm:
   schemas:
@@ -180,8 +179,8 @@ Un comando que cambia las bases o el esquema ejecuta **exactamente la vista prev
 comando del mismo esquema mientras uno corre responde `409 BusyError`. Cada job deja su registro en
 `orm_state/jobs/`; `push`, `drop`, `import`, `migrate` y `seed` se [auditan](Security.md#audit). Un `push` o un
 `migrate` cuya vista previa lista cambios que pueden perder datos (un tipo más estrecho, una longitud más corta) los
-ejecuta solo con `"allowDestructive": true`; sin él el job falla con `DestructiveChangeError`. `admin.commandTimeoutMs`
-(10 minutos) limita cuánto puede tardar uno.
+ejecuta solo con `"allowDestructive": true`; sin él el job falla con `DestructiveChangeError`. Uno puede tardar
+hasta 30 minutos.
 
 Por la API, un comando es una vista previa y después un job:
 

@@ -159,9 +159,9 @@ runtime:
 
 server:
   timeout: 120000                  # ms per request, message or tool call
-  maxConcurrent: 64                # simultaneous operations per schema; above it, 429
+  maxConcurrent: 64                # not available yet: simultaneous operations per schema; above it, 429
   requestBodySize: 14MB
-  maxResponseBytes: 256MB          # 0 = no limit
+  maxResponseBytes: 256MB          # not available yet: 0 = no limit
   compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
   keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
@@ -193,7 +193,7 @@ scripts: { enabled: true, maxLength: 20000, timeoutMs: 30000, maxIterations: 100
 mcp:
   name: data-gateway
   tools: { include: [], exclude: [] }
-  pageSize: 50
+  pageSize: 50                     # not available yet
   maxRows: 500
 
 transports:
@@ -516,7 +516,8 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `orm.watch.intervalMs` / `debounceMs` | `5000` / `300` | **noch nicht verfügbar**; der Durchlauf der Workspaces; wie lange Änderungen gesammelt werden |
 | `admin.enabled` | — | **in 4.0.0 entfernt** (mit Warnung ignoriert): die [Administration](Admin.md) ist aktiv, wenn `transports.management` einen Port hat |
 | `admin.allowAnonymous` | `false` | mit `authentication: none` administriert jeder (nur lokale Entwicklung) |
-| `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | wie lange ein Befehl dauern darf; die größte geschriebene Datei |
+| `admin.maxFileBytes` | `2MB` | die größte geschriebene Datei |
+| `admin.commandTimeoutMs` | `1800000` | **noch nicht verfügbar**; wie lange ein Befehl dauern darf: heute immer 30 Minuten |
 | `admin.model` | `update` | **noch nicht verfügbar**; 8.1.0: das `model.ts` jedes Workspaces (`src/node/domain`, das von `dgw build`), mit seiner Domäne im Einklang gehalten, geschrieben jedes Mal, wenn eine Version des Schemas startet: `update` schreibt das vorhandene neu, `create` schreibt es auch, wenn keines da ist, `off` nie. Die Repositories werden nicht angetastet |
 | `runtime.transports` | `shared` | **noch nicht verfügbar**; alle Transporte in einem Edge-Worker; `thread` und `process` werden gemeldet und laufen als `shared` |
 | `runtime.schemas` | `thread` | **noch nicht verfügbar**; `thread` / `process` |
@@ -528,7 +529,7 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `runtime.restart.initialDelayMs` / `maxDelayMs` | `1000` / `300000` | **noch nicht verfügbar**; wachsende Wartezeit zwischen Neustarts |
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | **noch nicht verfügbar** |
 | `server.timeout` | `120000` | pro HTTP-Anfrage, WebSocket-Nachricht und MCP-Tool-Aufruf; darüber `504` |
-| `server.maxConcurrent` | `64` | gleichzeitige Operationen pro Schema; darüber `429`; `0` = kein Limit |
+| `server.maxConcurrent` | `64` | **noch nicht verfügbar**; gleichzeitige Operationen pro Schema; darüber `429`; `0` = kein Limit |
 | `server.maxStreams` | `0` | **noch nicht verfügbar**; gleichzeitig offene Lesevorgänge im Streaming in jedem Worker eines Schemas; darüber sofort `429 TooManyRequestsError` mit `Retry-After`, gezählt in `data_gateway_throttled_total`; `0` = kein Limit. Jeder Stream belegt eine Verbindung des Pools, solange er läuft: unter das `max` des Pools setzen. Auch pro Schema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | **noch nicht verfügbar**; darüber `413`; `0` = kein Limit. Während der Serialisierung des Ergebnisses geprüft, Zeile für Zeile |
@@ -546,10 +547,11 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, eine Rolle der Administration), `context` (Variable → ein Text, eine Zahl oder ein Boolean), `password`, `keys` (`{ name, value }`) — [Benutzer](Security.md#users) |
 | `authentication.methods` | — | mehrere Authentifizierungen der Reihe nach: `jwt` und `local` ([Sicherheit](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | die Rolle von λORM (`view.role`) eines Aufrufers ohne Rollen (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | `maxRows`, `timeout` einer [benannten Abfrage](Rest.md#named-queries), nach ihrem Namen `[namespace.]name` |
+| `orm.schemas[].queries.<name>` | — | **noch nicht verfügbar**; `maxRows`, `timeout` einer [benannten Abfrage](Rest.md#named-queries), nach ihrem Namen `[namespace.]name` |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **noch nicht verfügbar**; der Valkey der [Replikas](#cluster) |
 | `files.storages.<name>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) oder `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [Dateien](#files) |
 | `files.properties.<Entität.Eigenschaft>` | — | der Speicher ihrer Dateien; auch `orm.schemas[].files` |
+| `authorization.agents` | `true` | `false`: ohne die [Benutzer der Agenten](../ai/Roles.md) und die Rolle `agent_admin`; `orm.schemas[].authorization.agents`, ohne ihre Rollen in einem Schema |
 | `authorization.roles.<name>` | — | eine Rolle der Administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`; `'*'`) — [Rollen](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | nach `view.role` oder nach View: `stages` (`'*'` jede), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` — [Rollen eines Schemas](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): ein Schlüssel des Kontexts, den der Client wählt, geprüft — [der Kontext](Security.md#context) |
@@ -571,17 +573,22 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | **noch nicht verfügbar**; `http` und `mcpHttp`, pro Adresse des Clients; `max: 0` deaktiviert es. Vor 8.2.0 war `max` `30` |
 | `scripts.enabled` | `false` | `POST /script` sowie das zugehörige Tool und die Methode |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | eine Anfrage kann weniger anfordern, nie mehr |
-| `mcp.name` | `data-gateway` | der Name der MCP-Server; jeder fügt seine Route hinzu |
+| `transactions.enabled` | `false` | die [interaktiven Transaktionen](../usage/Transaction.md); eine Rolle braucht auch die Aktion `transaction` |
+| `transactions.idleTimeout` / `maxLifetime` | `30s` / `5m` | ohne Anfragen, und insgesamt: danach wird sie zurückgerollt |
+| `transactions.maxPerCredential` / `maxTotal` | `5` / `100` | gleichzeitig offen pro Benutzer, und in einem Schema |
+| `mcp.name` | `lambdaorm-data-gateway` | der Name der MCP-Server der Schemas; der von management ist immer `data-gateway-management` |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | Namen von [Tools](Mcp.md#tools) |
-| `mcp.pageSize` | `50` | Seitengröße von `tools/list` und `resources/list` |
+| `mcp.pageSize` | `50` | **noch nicht verfügbar**; Seitengröße von `tools/list` und `resources/list`: heute kommt jede Liste vollständig |
 | `mcp.maxRows` | `500` | Zeilen von `orm_execute` / `orm_execute_script`; `0` = kein Limit. `orm_execute` liest höchstens `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | `false`: ein Agent nur mit den [benannten Abfragen](Mcp.md#named-queries); auch pro Schema |
+| `mcp.workWrites` | `false` | `true`: Das MCP eines Schemas hat auch die [schreibenden Tools](Mcp.md#tools) (Modell, Projekte, Workbench, Befehle, Backups, Exporte) |
+| `mcp.adminWrites` | `false` | `true`: Das MCP von management hat auch seine schreibenden Tools |
 | `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **noch nicht verfügbar**; Adressen oder Netze (CIDR), deren `X-Forwarded-For` geglaubt wird: der Load Balancer, damit das Rate Limit nach der Adresse jedes Clients geht |
 | `transports.<t>.port` | **keiner** | ohne Port wird der Transport nicht bereitgestellt |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | ein Präfix vor der Route des Schemas (`/data-gateway`), hinter einem Ingress mit Pfad |
-| `transports.<t>.maxConnections` | `100` | `webSocket`, `mcpWebSocket` sowie die SSE-Streams und zustandsbehafteten Sitzungen von `mcpHttp` |
-| `transports.http.swagger.enabled` | `true` | `/doc` und `/api-docs` |
+| `transports.<t>.maxConnections` | `1000` | die gleichzeitigen Verbindungen von `webSocket` und `mcpWebSocket`; eine mehr ergibt `503` |
+| `transports.http.swagger.enabled` | `true` | **noch nicht verfügbar**; `/doc` und `/api-docs`; heute werden sie immer ausgeliefert |
 | `transports.http.ui` | — | **in 4.0.0 entfernt** (mit Warnung ignoriert): die [UI](../ide/index.md) ist die data-gateway-ide |
 | `transports.management.port` | **keiner** | die API der [IDE](../ide/index.md) und die [Administration](Admin.md) ([Transporte](Transports.md#management)) |
 | `transports.management.sessions.idleTimeout` / `maxLifetime` | `30m` / `12h` | wann eine [Sitzung](Transports.md#sessions) endet: ohne Anfragen bzw. nach der Anmeldung; `30s`, `30m`, `12h`, `7d` oder Millisekunden |
@@ -590,5 +597,5 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `transports.management.trustedProxies` | `[]` | **noch nicht verfügbar**; Adressen oder Netzwerke (CIDR), deren `X-Forwarded-For` geglaubt wird: die IDE, damit die Adresse des Browsers sichtbar ist |
 | `transports.mcpHttp.legacySse` | `false` | zusätzlich zu Streamable HTTP das ältere HTTP+SSE für ältere Clients |
 | `transports.mcpHttp.stateful` | `false` | zustandsloses Streamable HTTP: Jede Replika beantwortet jede Anfrage; `true` (zustandsbehaftetes MCP) ist **noch nicht verfügbar** |
-| `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` und `/asyncapi.json` von `webSocket` und `mcpWebSocket` |
+| `transports.<ws>.asyncapi.enabled` | `true` | **noch nicht verfügbar**; `GET /asyncapi` und `/asyncapi.json` von `webSocket` und `mcpWebSocket`; heute werden sie immer ausgeliefert |
 | `observability` | — | OpenTelemetry, [oben](#observability); die Variablen `OTEL_*` haben Vorrang |

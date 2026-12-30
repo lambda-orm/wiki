@@ -58,7 +58,7 @@ var inTest = new Repository<Country>(client, "Countries", new RepositoryOptions 
 | `MergeAsync(entity, include)` | `long`: atualiza ou insere |
 | `UpsertAsync(entity, include)` | `long`: insere ou atualiza |
 | `DeleteAsync(entity, include)` | `long`: apaga uma entidade pela chave |
-| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | apaga, ou mescla, várias |
+| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | apaga, ou mescla, várias; `BulkDeleteAsync` responde o número de linhas apagadas (`long`; gateway ≥ 9.38.7) |
 | `ListAsync(data)` | `List<T>`: todas as entidades |
 | `ExecuteAsync(query, data)` | executa uma consulta dada depois do nome da entidade: `.filter(p => p.id == id)` |
 | `Query()` | uma [consulta por suas cláusulas](#query) |

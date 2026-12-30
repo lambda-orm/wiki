@@ -89,7 +89,7 @@ conexión). `r.Name` es el nombre de la entidad, `r.Client()` su conexión.
 | `Update(ctx, entity, include...)` | actualiza una entidad por su clave: las filas |
 | `Merge(ctx, entity, include...)`, `BulkMerge(ctx, entities, include...)` | actualiza, o inserta lo que no está |
 | `Upsert(ctx, entity, include...)` | inserta o actualiza: las filas |
-| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | borra por las claves |
+| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | borra por las claves; `BulkDelete` responde el número de filas borradas (`int64`; gateway ≥ 9.38.7) |
 | `List(ctx, data)` | todas las entidades, leídas en `T` |
 | `Execute(ctx, query, data)` | una consulta dada después del nombre de la entidad: `.filter(p => p.id == id)` |
 | `Query()` | una consulta por sus cláusulas ([abajo](#query)) |

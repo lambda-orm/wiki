@@ -107,7 +107,8 @@ await countries.delete(arg!)
 | `updateAll(data, map, filter?, include?)` | `Entity.updateAll(map).filter(filter)` | linhas alteradas |
 | `merge(entity, include?)`, `upsert(entity, include?)` | `Entity.merge()`, `Entity.upsert()` | linhas alteradas |
 | `delete(entity, include?)` | `Entity.delete()`, pela sua chave primária | linhas excluídas |
-| `bulkDelete(entities, include?)`, `bulkMerge(entities, include?)` | `Entity.bulkDelete()`, `Entity.bulkMerge()` | o que λORM responde |
+| `bulkDelete(entities, include?)` | `Entity.bulkDelete()` | o número de linhas apagadas (`number`; gateway ≥ 9.38.7) |
+| `bulkMerge(entities, include?)` | `Entity.bulkMerge()` | o que λORM responde |
 | `deleteAll(data, filter?, include?)` | `Entity.deleteAll().filter(filter)`: sem filtro, todas as linhas | linhas excluídas |
 | `list(data, filter?, include?)` | `Entity.filter(filter).include(include)` | as entidades |
 | `distinct(data, filter?, include?)` | `Entity.distinct()…` | as linhas |

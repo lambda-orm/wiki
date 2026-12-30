@@ -13,6 +13,10 @@ de los dos lados ([Lectura en streaming](../index.md#stream)).
 | `stream.nextBatch(Order.class)` → `List<Order>` | el lote siguiente decodificado en una clase; `null` al final |
 | `stream.close()` | lo detiene: antes de su final, también se detiene la lectura en el gateway |
 
+`gw.forEachRow(query, data, options, row -> …)` (0.11.0) ejecuta una consulta y da sus filas de a una, sin todo el
+resultado en memoria como JSON. La respuesta está completa antes de la primera fila, así que un error llega antes que
+cualquiera de ellas; también lo tiene una transacción.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {

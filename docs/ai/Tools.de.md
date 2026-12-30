@@ -38,7 +38,7 @@ Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Ab
 | `orm_execute` | führt eine Abfrage aus (ein select, oder ein insert/update/delete, wenn seine Rolle schreibt) | `read`, `write` | ja | `freeQueries` |
 | `orm_execute_script` | führt ein 3xpr-Skript aus (mehrere Abfragen, Logik) | `script` | ja | `freeQueries`, `scripts.enabled` |
 | `orm_call` | ruft eine Prozedur oder Funktion auf, die das Schema deklariert | `call` | ja |  |
-| `transaction_begin` | öffnet eine interaktive Transaktion (ihre id geht in `options.transaction`) | `transaction` | ja | `freeQueries`, `transactions.enabled` |
+| `transaction_begin` | öffnet eine interaktive Transaktion (ihre id steht im Argument `transaction`) | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `transaction_commit` | bestätigt eine interaktive Transaktion | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | macht eine interaktive Transaktion rückgängig | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `queries_list` | die benannten Abfragen der Projekte | `read` |  |  |

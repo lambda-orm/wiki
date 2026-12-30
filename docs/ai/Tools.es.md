@@ -36,7 +36,7 @@ Si tu agente solo consulta, te bastan las tres primeras familias: consultar, mir
 | `orm_execute` | corre una consulta (un select, o un insert/update/delete si su rol escribe) | `read`, `write` | sí | `freeQueries` |
 | `orm_execute_script` | corre un script 3xpr (varias consultas, lógica) | `script` | sí | `freeQueries`, `scripts.enabled` |
 | `orm_call` | llama a un procedimiento o función que el esquema declara | `call` | sí |  |
-| `transaction_begin` | abre una transacción interactiva (su id va en `options.transaction`) | `transaction` | sí | `freeQueries`, `transactions.enabled` |
+| `transaction_begin` | abre una transacción interactiva (su id va en el argumento `transaction`) | `transaction` | sí | `freeQueries`, `transactions.enabled` |
 | `transaction_commit` | confirma una transacción interactiva | `transaction` | sí | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | deshace una transacción interactiva | `transaction` | sí | `freeQueries`, `transactions.enabled` |
 | `queries_list` | las consultas con nombre de los proyectos | `read` |  |  |

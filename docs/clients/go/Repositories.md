@@ -88,7 +88,7 @@ without generated code. `RepositoryOptions{Stage, View}` is where its queries ru
 | `Update(ctx, entity, include...)` | updates an entity by its key: the rows |
 | `Merge(ctx, entity, include...)`, `BulkMerge(ctx, entities, include...)` | updates, or inserts what isn't there |
 | `Upsert(ctx, entity, include...)` | inserts or updates: the rows |
-| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | deletes by the keys |
+| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | deletes by the keys; `BulkDelete` answers the number of rows deleted (`int64`; gateway ≥ 9.38.7) |
 | `List(ctx, data)` | every entity, read into `T` |
 | `Execute(ctx, query, data)` | a query given after the name of the entity: `.filter(p => p.id == id)` |
 | `Query()` | a query by its clauses ([below](#query)) |

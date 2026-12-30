@@ -34,6 +34,7 @@ Las entidades y propiedades que no se enumeran se mapean a una tabla o columna c
 | name     | Nombre del mapping.                                        | sí       |
 | entities | Mappings de entidad.                                       |          |
 | extends  | Nombre de un mapping cuyos mappings de entidad hereda este. |         |
+| procedures | Los nombres en la base de los [procedimientos y funciones](SchemaDefinition-Domain.md#procedure), y de sus parámetros. | |
 
 ### Mapping de entidad {#entity-mapping}
 

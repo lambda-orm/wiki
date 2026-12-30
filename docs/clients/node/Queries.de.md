@@ -22,7 +22,8 @@ const products = await gateway.execute<Product[]>(
 | ein Lesen (`filter`, `map`, `include`, `first`…) | ihre Zeilen, ein Array |
 | `insert()`, `bulkInsert()` | die eingefügten Daten |
 | `update()`, `updateAll()`, `delete()`, `deleteAll()` | die Zahl der geänderten Zeilen (`0`, wenn nichts passte) |
-| `merge()`, `upsert()`, `bulkMerge()`, `bulkDelete()` | was λORM für sie antwortet |
+| `bulkDelete()` | die Anzahl der gelöschten Zeilen (`number`; Gateway ≥ 9.38.7) |
+| `merge()`, `upsert()`, `bulkMerge()` | was λORM für sie antwortet |
 
 `T` ist nur, was der Code zu bekommen behauptet: Der Client prüft die Zeilen nicht. [`dgw build`](Repositories.md)
 schreibt die Typen der Entitäten, und [`model()`](#metadata) sagt die Form eines Ergebnisses.

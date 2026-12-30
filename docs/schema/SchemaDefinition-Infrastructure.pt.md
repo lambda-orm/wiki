@@ -33,6 +33,7 @@ Entidades e propriedades que não estão listadas são mapeadas para uma tabela 
 | name     | Nome do mapeamento.                                        | sim      |
 | entities | Mapeamentos de entidade.                                   |          |
 | extends  | Nome de um mapeamento cujos mapeamentos de entidade este herda. |     |
+| procedures | Os nomes no banco dos [procedimentos e funções](SchemaDefinition-Domain.md#procedure), e dos seus parâmetros. | |
 
 ### Mapeamento de entidade {#entity-mapping}
 

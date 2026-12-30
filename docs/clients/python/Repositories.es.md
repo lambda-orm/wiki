@@ -68,7 +68,7 @@ in_test = Repository(client, "Countries", stage="test", factory=Country.from_jso
 | `merge(entity, *include)` | `int`: actualiza o inserta |
 | `upsert(entity, *include)` | `int`: inserta o actualiza |
 | `delete(entity, *include)` | `int`: borra una entidad por su clave |
-| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | borra, o fusiona, varias |
+| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | borra, o fusiona, varias; `bulk_delete` responde el número de filas borradas (`int`; gateway ≥ 9.38.7) |
 | `list(data)` | todas las entidades |
 | `execute(query, data, factory=)` | ejecuta una consulta dada después del nombre de la entidad: `.filter(p => p.id == id)` |
 | `query()` | una [consulta por sus cláusulas](#query) |

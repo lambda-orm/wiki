@@ -16,7 +16,6 @@ transports:
   management:
     port: 9090               # without a port, no administration (and no IDE)
 admin:
-  commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
 orm:
   schemas:
@@ -187,7 +186,7 @@ von 10 Minuten, und nur solange die `lambdaORM.yaml` die ist, mit der sie erstel
 Jeder Job hinterlässt sein Protokoll in `orm_state/jobs/`; `push`, `drop`, `import`, `migrate` und `seed` werden
 [auditiert](Security.md#audit). Ein `push` oder ein `migrate`, dessen Vorschau Änderungen auflistet, die Daten verlieren
 können (ein engerer Typ, eine kürzere Länge), führt sie nur mit `"allowDestructive": true` aus; ohne dies schlägt der
-Job mit `DestructiveChangeError` fehl. `admin.commandTimeoutMs` (10 Minuten) begrenzt, wie lange einer dauern darf.
+Job mit `DestructiveChangeError` fehl. Einer darf bis zu 30 Minuten dauern.
 
 Über die API ist ein Befehl eine Vorschau und dann ein Job:
 

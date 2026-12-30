@@ -156,9 +156,9 @@ runtime:
 
 server:
   timeout: 120000                  # ms per request, message or tool call
-  maxConcurrent: 64                # simultaneous operations per schema; above it, 429
+  maxConcurrent: 64                # not available yet: simultaneous operations per schema; above it, 429
   requestBodySize: 14MB
-  maxResponseBytes: 256MB          # 0 = no limit
+  maxResponseBytes: 256MB          # not available yet: 0 = no limit
   compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
   keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
@@ -190,7 +190,7 @@ scripts: { enabled: true, maxLength: 20000, timeoutMs: 30000, maxIterations: 100
 mcp:
   name: data-gateway
   tools: { include: [], exclude: [] }
-  pageSize: 50
+  pageSize: 50                     # not available yet
   maxRows: 500
 
 transports:
@@ -509,7 +509,8 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `orm.watch.intervalMs` / `debounceMs` | `5000` / `300` | **todavía no disponible**; el recorrido de los workspaces; cuánto se juntan los cambios |
 | `admin.enabled` | — | **eliminada en 4.0.0** (se avisa y se ignora): la [administración](Admin.md) está activa cuando `transports.management` tiene un puerto |
 | `admin.allowAnonymous` | `false` | con `authentication: none`, cualquiera administra (solo desarrollo local) |
-| `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | cuánto puede tardar un comando; el archivo más grande que se escribe |
+| `admin.maxFileBytes` | `2MB` | el archivo más grande que se escribe |
+| `admin.commandTimeoutMs` | `1800000` | **todavía no disponible**; cuánto puede tardar un comando: hoy, siempre 30 minutos |
 | `admin.model` | `update` | **todavía no disponible**; 8.1.0: el `model.ts` de cada workspace (`src/node/domain`, el de `dgw build`) mantenido al día con su dominio, escrito cada vez que arranca una versión del esquema: `update` reescribe el que hay, `create` también lo escribe cuando no hay ninguno, `off` nunca. Los repositorios no se tocan |
 | `runtime.transports` | `shared` | **todavía no disponible**; todos los transportes en un worker edge; `thread` y `process` se avisan y corren como `shared` |
 | `runtime.schemas` | `thread` | **todavía no disponible**; `thread` / `process` |
@@ -521,7 +522,7 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `runtime.restart.initialDelayMs` / `maxDelayMs` | `1000` / `300000` | **todavía no disponible**; espera creciente entre reinicios |
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | **todavía no disponible** |
 | `server.timeout` | `120000` | por petición HTTP, mensaje WebSocket y llamada a herramienta MCP; por encima, `504` |
-| `server.maxConcurrent` | `64` | operaciones simultáneas por esquema; por encima, `429`; `0` = sin límite |
+| `server.maxConcurrent` | `64` | **todavía no disponible**; operaciones simultáneas por esquema; por encima, `429`; `0` = sin límite |
 | `server.maxStreams` | `0` | **todavía no disponible**; lecturas en streaming abiertas a la vez en cada worker de un esquema; por encima, `429 TooManyRequestsError` con `Retry-After` enseguida, contadas en `data_gateway_throttled_total`; `0` = sin límite. Cada stream ocupa una conexión del pool mientras dura: conviene que quede por debajo del `max` del pool. También por esquema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | **todavía no disponible**; por encima, `413`; `0` = sin límite. Se comprueba mientras se serializa el resultado, fila a fila |
@@ -539,10 +540,11 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, un rol de la administración), `context` (variable → un texto, un número o un booleano), `password`, `keys` (`{ name, value }`) — [usuarios](Security.md#users) |
 | `authentication.methods` | — | varias autenticaciones en orden: `jwt` y `local` ([Seguridad](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | el rol de λORM (`view.role`) de quien llama sin roles (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | `maxRows`, `timeout` de una [consulta con nombre](Rest.md#named-queries), por su nombre `[namespace.]name` |
+| `orm.schemas[].queries.<name>` | — | **todavía no disponible**; `maxRows`, `timeout` de una [consulta con nombre](Rest.md#named-queries), por su nombre `[namespace.]name` |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **todavía no disponible**; el Valkey de las [réplicas](#cluster) |
 | `files.storages.<nombre>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) o `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [archivos](#files) |
 | `files.properties.<Entidad.propiedad>` | — | el almacenamiento de sus archivos; también `orm.schemas[].files` |
+| `authorization.agents` | `true` | `false`: sin los [usuarios de los agentes](../ai/Roles.md) ni el rol `agent_admin`; `orm.schemas[].authorization.agents`, sin sus roles en un esquema |
 | `authorization.roles.<nombre>` | — | un rol de la administración: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`; `'*'`) — [roles](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | por `view.role` o por vista: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` — [roles de un esquema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): una clave del contexto que elige el cliente, verificada — [el contexto](Security.md#context) |
@@ -564,17 +566,22 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | **todavía no disponible**; `http` y `mcpHttp`, por dirección del cliente; `max: 0` lo desactiva. Antes de 8.2.0 `max` era `30` |
 | `scripts.enabled` | `false` | `POST /script` y su herramienta y su método |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | una petición puede pedir menos, nunca más |
-| `mcp.name` | `data-gateway` | el nombre de los servidores MCP; cada uno añade su ruta |
+| `transactions.enabled` | `false` | las [transacciones interactivas](../usage/Transaction.md); el rol necesita además la acción `transaction` |
+| `transactions.idleTimeout` / `maxLifetime` | `30s` / `5m` | sin pedidos, y en total: después se deshace |
+| `transactions.maxPerCredential` / `maxTotal` | `5` / `100` | abiertas a la vez por un usuario, y en un esquema |
+| `mcp.name` | `lambdaorm-data-gateway` | el nombre de los servidores MCP de los esquemas; el de management es siempre `data-gateway-management` |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | nombres de [herramientas](Mcp.md#tools) |
-| `mcp.pageSize` | `50` | página de `tools/list` y `resources/list` |
+| `mcp.pageSize` | `50` | **todavía no disponible**; página de `tools/list` y `resources/list`: hoy cada lista llega entera |
 | `mcp.maxRows` | `500` | filas de `orm_execute` / `orm_execute_script`; `0` = sin límite. `orm_execute` lee como mucho `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | `false`: un agente solo con las [consultas con nombre](Mcp.md#named-queries); también por esquema |
+| `mcp.workWrites` | `false` | `true`: el MCP de un esquema tiene además las [tools que escriben](Mcp.md#tools) (modelo, proyectos, workbench, comandos, backups, exportaciones) |
+| `mcp.adminWrites` | `false` | `true`: el MCP de management tiene además sus tools que escriben |
 | `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **todavía no disponible**; direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree: el balanceador, para que el límite de tasa vaya por la dirección de cada cliente |
 | `transports.<t>.port` | **ninguno** | sin un puerto, el transporte no se expone |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | un prefijo antes de la ruta del esquema (`/data-gateway`), detrás de un ingress con una ruta |
-| `transports.<t>.maxConnections` | `100` | `webSocket`, `mcpWebSocket`, y los streams SSE y las sesiones con estado de `mcpHttp` |
-| `transports.http.swagger.enabled` | `true` | `/doc` y `/api-docs` |
+| `transports.<t>.maxConnections` | `1000` | las conexiones a la vez de `webSocket` y `mcpWebSocket`; una más es `503` |
+| `transports.http.swagger.enabled` | `true` | **todavía no disponible**; `/doc` y `/api-docs`; hoy se sirven siempre |
 | `transports.http.ui` | — | **eliminada en 4.0.0** (se avisa y se ignora): la [UI](../ide/index.md) es el data-gateway-ide |
 | `transports.management.port` | **ninguno** | la API del [IDE](../ide/index.md) y la [administración](Admin.md) ([Transportes](Transports.md#management)) |
 | `transports.management.sessions.idleTimeout` / `maxLifetime` | `30m` / `12h` | cuándo termina una [sesión](Transports.md#sessions): sin peticiones, y tras el login; `30s`, `30m`, `12h`, `7d` o milisegundos |
@@ -583,5 +590,5 @@ gateway los controla al firmar. El almacenamiento debe permitir el origen del ID
 | `transports.management.trustedProxies` | `[]` | **todavía no disponible**; direcciones o redes (CIDR) cuyo `X-Forwarded-For` se cree: el IDE, para que se vea la dirección del navegador |
 | `transports.mcpHttp.legacySse` | `false` | además de Streamable HTTP, el antiguo HTTP+SSE para clientes antiguos |
 | `transports.mcpHttp.stateful` | `false` | Streamable HTTP sin estado: cualquier réplica responde cualquier petición; `true` (MCP con estado) **todavía no está disponible** |
-| `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` y `/asyncapi.json` de `webSocket` y `mcpWebSocket` |
+| `transports.<ws>.asyncapi.enabled` | `true` | **todavía no disponible**; `GET /asyncapi` y `/asyncapi.json` de `webSocket` y `mcpWebSocket`; hoy se sirven siempre |
 | `observability` | — | OpenTelemetry, [arriba](#observability); las variables `OTEL_*` mandan sobre ella |

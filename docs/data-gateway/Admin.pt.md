@@ -16,7 +16,6 @@ transports:
   management:
     port: 9090               # without a port, no administration (and no IDE)
 admin:
-  commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
 orm:
   schemas:
@@ -180,7 +179,7 @@ PreviewRequiredError`); outro comando do mesmo esquema enquanto um está rodando
 seu registro em `orm_state/jobs/`; `push`, `drop`, `import`, `migrate` e `seed` são [auditados](Security.md#audit). Um
 `push` ou um `migrate` cuja prévia lista alterações que podem perder dados (um tipo mais estreito, um comprimento menor)
 só as executa com `"allowDestructive": true`; sem isso o job falha com `DestructiveChangeError`.
-`admin.commandTimeoutMs` (10 minutos) limita quanto um pode demorar.
+Um pode demorar até 30 minutos.
 
 Pela API, um comando é uma prévia e depois um job:
 

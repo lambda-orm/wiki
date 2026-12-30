@@ -21,7 +21,8 @@ const products = await gateway.execute<Product[]>(
 | uma leitura (`filter`, `map`, `include`, `first`…) | suas linhas, um array |
 | `insert()`, `bulkInsert()` | os dados inseridos |
 | `update()`, `updateAll()`, `delete()`, `deleteAll()` | o número de linhas alteradas (`0` quando nada coincidiu) |
-| `merge()`, `upsert()`, `bulkMerge()`, `bulkDelete()` | o que λORM responde para elas |
+| `bulkDelete()` | o número de linhas apagadas (`number`; gateway ≥ 9.38.7) |
+| `merge()`, `upsert()`, `bulkMerge()` | o que λORM responde para elas |
 
 `T` é só o que o código diz que recebe: o cliente não verifica as linhas. [`dgw build`](Repositories.md) escreve os
 tipos das entidades, e [`model()`](#metadata) diz a forma de um resultado.

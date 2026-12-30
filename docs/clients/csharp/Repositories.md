@@ -58,7 +58,7 @@ var inTest = new Repository<Country>(client, "Countries", new RepositoryOptions 
 | `MergeAsync(entity, include)` | `long`: updates or inserts |
 | `UpsertAsync(entity, include)` | `long`: inserts or updates |
 | `DeleteAsync(entity, include)` | `long`: deletes an entity by its key |
-| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | deletes, or merges, several |
+| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | deletes, or merges, several; `BulkDeleteAsync` answers the number of rows deleted (`long`; gateway ≥ 9.38.7) |
 | `ListAsync(data)` | `List<T>`: every entity |
 | `ExecuteAsync(query, data)` | runs a query given after the name of the entity: `.filter(p => p.id == id)` |
 | `Query()` | a [query by its clauses](#query) |

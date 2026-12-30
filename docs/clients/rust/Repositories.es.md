@@ -119,7 +119,7 @@ es dónde se ejecutan sus consultas (`None`: los de la conexión). `repository.n
 | `update(&entity, include) -> Result<i64>` | actualiza una entidad por su clave: las filas |
 | `merge(&entity, include) -> Result<i64>`, `bulk_merge(&[entity], include)` | actualiza, o inserta lo que no está |
 | `upsert(&entity, include) -> Result<i64>` | inserta o actualiza: las filas |
-| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | borra por las claves |
+| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | borra por las claves; `bulk_delete` responde el número de filas borradas (`i64`; gateway ≥ 9.38.7) |
 | `list(data) -> Result<Vec<T>>` | todas las entidades, leídas en `T` |
 | `execute(query, data)`, `execute_as::<R>(query, data)` | una consulta dada después del nombre de la entidad: `.filter(p => p.id == id)` |
 | `query() -> Query<T>` | una consulta por sus cláusulas ([abajo](#query)) |

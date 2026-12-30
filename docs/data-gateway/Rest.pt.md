@@ -39,7 +39,7 @@ Com `transports.http.basePath: /data-gateway`, todas as rotas ficam sob ele: `/d
 | `GET` | `/version` | `{ "version" }`, a versão do gateway | não |
 | `GET` | `/schemas` | cada esquema com seu estado | não |
 | `GET` | `/transports` | os transportes do gateway: porta, base path, como se alcança um esquema, seu documento ([Transportes](Transports.md#http)) | não |
-| `GET` | `/openapi.json` | o documento OpenAPI 3 (com `swagger.enabled`) | não |
+| `GET` | `/openapi.json` | o documento OpenAPI 3 | não |
 
 Com um único esquema na raiz, as rotas dele (abaixo) tomam o lugar de `/ping`, `/health` e `/version`, e `/whoami`
 também fica na raiz.
@@ -159,8 +159,8 @@ as que o gateway decide: `view` e `stage` entre as do papel, `context` (só as
 { "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
 ```
 
-Um resultado maior que `server.maxResponseBytes` é `413`; isso é detectado enquanto ele é serializado,
-onde passa do limite.
+Um resultado maior que o `maxBytes` do [papel](Security.md#roles) é `413 ResponseTooLargeError`. Um limite para todo o gateway
+(`server.maxResponseBytes`) ainda não está disponível.
 
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -417,6 +417,36 @@ curl -X POST http://localhost:8080/script -H "X-Api-Key: $KEY" -H "Content-Type:
 
 Um script pode escolher o status da resposta com `throw { status, message }`.
 
+### call {#call}
+
+`POST /{schema}/call/{name}` chama um procedimento ou uma função do banco que o esquema declara ([`domain.procedures`](../schema/SchemaDefinition-Domain.md#procedure)), pelo
+seu nome no domínio. Corpo `{ parameters?, options? }`: os parâmetros por nome, ou uma lista na ordem em que o esquema os
+declara. Precisa da ação `call`.
+
+```sh
+curl -X POST http://localhost:8080/call/countCustomers -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{ "parameters": { "country": "Germany" } }'
+# {"out":{"total":2},"outList":[null,2],"rows":[]}
+```
+
+Responde os parâmetros de saída por nome (`out`) e por posição (`outList`), as linhas (`rows`) e o valor (`value`) de uma
+função.
+
+### Transações interativas {#transactions}
+
+Várias requisições em uma só [transação](../usage/Transaction.md): cada `execute` ou `script` dela leva o seu `id` no
+cabeçalho `X-Data-Gateway-Transaction`. Precisam de `transactions.enabled` (caso contrário, `403`) e da ação `transaction`.
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| `POST` | `/{schema}/transactions` | inicia uma: `{ stage?, view? }` → `{ id, stage, view, expiresAt }` |
+| `POST` | `/{schema}/transactions/{id}/commit` | confirma o que foi feito nela |
+| `POST` | `/{schema}/transactions/{id}/rollback` | desfaz |
+
+Uma sentença de cada vez: outra enquanto isso é `409 TransactionBusyError`. Abertas demais é
+`429 TooManyTransactionsError`, e uma que terminou, expirou ou é de outro usuário, `404`. Os limites estão na
+[configuração](Configuration.md#reference).
+
 ### execute-queued {#execute-queued}
 
 !!! note "Nota"
@@ -484,10 +514,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
 - No [papel de quem chama](Security.md#views): uma consulta que usa o que seu papel não tem não lhe é listada, e
   suas linhas são as do seu papel.
 - Executa como `execute`: uma consulta que grava precisa de `write`, e a [auditoria](Security.md#audit) informa seu `name`.
-- Seus limites, além dos do gateway: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
-  na [configuração](Configuration.md#reference), pelo seu nome; mais linhas é `422 TooManyRowsError`
-  (`details: { query, maxRows }`), mais tempo é `504`. O banco de dados traz no máximo `maxRows + 1`
-  linhas, não todas para contá-las.
+- Seus limites são os do seu [papel](Security.md#roles) e os do gateway. Limites próprios (`orm.schemas[].queries`) ainda não estão
+  disponíveis: o gateway avisa sobre eles ao iniciar e os ignora.
 - Por [WebSocket](WebSocket.md#methods), `queries.list` e `queries.execute`; por [MCP](Mcp.md#named-queries), uma
   ferramenta `query_[<namespace>__]<query>` cada (`query_Northwind__customersOf`: o nome de uma ferramenta não tem
   ponto).
@@ -679,6 +707,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (selects) / `write` |
 | [streaming](#streaming) | `POST /execute` com `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | script | `POST /script` | `orm_execute_script` | `query.script` | `script` |
+| [procedimentos](#call) | `POST /call/{name}` | `orm_call` | `procedure.call` | `call` |
+| [transações](#transactions) | `POST /transactions`, `…/{id}/commit`, `…/{id}/rollback` | `transaction_*` | `transaction.*` | `transaction` |
 | execução enfileirada (ainda não disponível) | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |
 | metadata | `POST /metadata` | `orm_metadata` | `query.metadata` | `metadata.read` |
@@ -725,13 +755,17 @@ No [transporte `management`](Transports.md#management) ([Administração](Admin.
 | `GET` | `/admin/known-schemas[/{name}]` | os [produtos conhecidos](Admin.md#schema-wizard) | qualquer |
 | `POST` | `/admin/schema-wizard/structure`, `…/preview`, `…/project` | as tabelas de um source, e o esquema com as escolhidas ([um source a partir de um banco de dados](Admin.md#schema-wizard)); nada é gravado | `infrastructure.write`, `config.write` |
 | `POST` | `/admin/workspaces/{route}/references` | quem usa um elemento | o `.read` da sua seção |
+| `POST` | `/admin/workspaces/{route}/sources/check` | abre uma conexão de cada source do esquema: qual abriu, em quanto tempo, e por que não (`{ stage?, sources?, timeout? }`) | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/sources/test` | o mesmo para uma conexão que ainda não foi salva (`{ dialect, connection, name?, timeout? }`) | `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/structure?stage=`, `…/sources/{source}/structure?stage=` | as tabelas, colunas, chaves e relações que os bancos de um stage, ou de um source, têm agora; nada é gravado | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/agents-view` | adiciona ao esquema a [view dos agentes](../ai/Roles.md); `added: false` quando já a tem | `infrastructure.write` |
 | `GET` | `/admin/workspaces/{route}/sources/{source}/related` | o que é só de um source: as suas regras nos stages, as suas entidades, o seu mapping, e as views, os papéis e os projetos que não trabalham com mais nada; o que outros também usam é dito à parte | `infrastructure.read`, `domain.read`, `application.read` |
 | `POST` | `/admin/workspaces/{route}/sources/{source}/remove` | remove um source, as suas regras nos stages, e o que for escolhido do que é só dele (`{ views?, projects?, entities?, mapping?, version? }`), em uma só gravação ou nada. As entidades levam consigo as suas views; os arquivos dos projetos são excluídos; 412 quando o esquema não é a `version` lida. Os bancos de dados não são tocados | `infrastructure.write`; `domain.write` para as entidades; `application.write` para os projetos |
 | `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |
 | `GET` / `PUT` | `/admin/workspaces/{route}/variables` | as variáveis das conexões (nunca seu valor) / definidas ou removidas (`{ set?, remove? }`) | `infrastructure.read` / `infrastructure.write` |
 | `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | os arquivos de `data/` e `src/` / o texto de um (nunca `.env`, `orm_state/` ou um oculto) | `state.read` (`data/`), `sourceCode.read` (`src/`) |
 | `GET` / `POST` | `/admin/expressions`, `/admin/expressions/check` | a linguagem das expressões (3xpr) / uma expressão verificada (`{ expression, context? }`), para a condição de uma fonte de um stage | um `.read` de uma seção |
-| `GET` / `PUT` | `/admin/session` | onde o IDE deste usuário estava (suas abas, o que estava expandido) / salvo | qualquer |
+| `GET` / `PUT` | `/admin/session` | onde a IDE deste usuário estava (suas abas, o que estava expandido) / salvo | qualquer |
 | `GET` / `PUT` / `POST` | `/admin/workbench`, `/admin/workbench/remove` | o que está salvo / salvo / removido | `read` / `workbench.write` |
 | `GET` | `/admin/workspaces/{route}/commands` | os stages e o que pode ser executado | `read` |
 | `POST` | `/admin/workspaces/{route}/commands/{command}/preview` | o que ele fará | o do comando |

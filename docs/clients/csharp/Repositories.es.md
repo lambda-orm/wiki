@@ -58,7 +58,7 @@ var inTest = new Repository<Country>(client, "Countries", new RepositoryOptions 
 | `MergeAsync(entity, include)` | `long`: actualiza o inserta |
 | `UpsertAsync(entity, include)` | `long`: inserta o actualiza |
 | `DeleteAsync(entity, include)` | `long`: borra una entidad por su clave |
-| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | borra, o fusiona, varias |
+| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | borra, o fusiona, varias; `BulkDeleteAsync` responde el número de filas borradas (`long`; gateway ≥ 9.38.7) |
 | `ListAsync(data)` | `List<T>`: todas las entidades |
 | `ExecuteAsync(query, data)` | ejecuta una consulta dada después del nombre de la entidad: `.filter(p => p.id == id)` |
 | `Query()` | una [consulta por sus cláusulas](#query) |

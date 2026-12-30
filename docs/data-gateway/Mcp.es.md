@@ -24,12 +24,17 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | --- | --- | --- | --- | --- | --- |
 | `orm_execute` | corre una consulta (un select, o un insert/update/delete si su rol escribe) | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) o `write`, por entidad | solo lectura con `read`; destructiva con `write` |
 | `orm_execute_script` | corre un script 3xpr (varias consultas, lógica) | `script`, `data?`, `options?` | `POST /script` | `script` | destructiva |
+| `orm_call` | llama a un procedimiento o función que el esquema declara | `name`, `parameters?`, `options?` | `POST /call/{name}` | `call` | destructiva |
+| `transaction_begin` | abre una transacción interactiva (su id va en el argumento `transaction`) | `stage?`, `view?` | `POST /transactions` | `transaction` | escribe (`transactions.enabled`) |
+| `transaction_commit` | confirma una transacción interactiva | `id` | `POST /transactions/{id}/commit` | `transaction` | destructiva (`transactions.enabled`) |
+| `transaction_rollback` | deshace una transacción interactiva | `id` | `POST /transactions/{id}/rollback` | `transaction` | escribe (`transactions.enabled`) |
 | `orm_execute_queued` | ejecuta una consulta en segundo plano y envía su resultado a un topic (todavía no disponible) | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructiva |
 | `orm_plan` | las sentencias que correría una consulta, por source | `query`, `options?` | `POST /plan` | `read` | solo lectura |
 | `orm_metadata` | dónde se lee y se escribe cada campo de una consulta | `query` | `POST /metadata` | `metadata.read` | solo lectura |
 | `orm_model` | la forma del resultado de una consulta: sus campos y sus tipos | `query` | `POST /model` | `read` | solo lectura |
 | `orm_parameters` | los parámetros que toma una consulta, con sus tipos | `query` | `POST /parameters` | `read` | solo lectura |
 | `orm_constraints` | las restricciones que una consulta revisa antes de escribir | `query` | `POST /constraints` | `read` | solo lectura |
+| `queries_list` | las consultas con nombre de los proyectos | — | `GET /queries` | `read` | solo lectura |
 | `query_[<namespace>__]<query>` | una tool por consulta con nombre, sus parámetros como argumentos | los parámetros de la consulta | `POST /queries/{name}` | `read` (o `write` si escribe) | solo lectura, o destructiva |
 | `schema_get` | el esquema entero | — | `GET /schema` | `read` | solo lectura |
 | `schema_version` | la versión del esquema | — | `GET /schema/version` | `read` | solo lectura |
@@ -40,6 +45,7 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `schema_mappings` | los mappings: de entidades a tablas y columnas | `mapping?`, `entity?` | `GET /mappings…` | `read` | solo lectura |
 | `schema_views` | las vistas del esquema | — | `GET /views` | `read` | solo lectura |
 | `schema_stages` | los stages del esquema, con sus sources | `stage?` | `GET /stages[/{stage}]` | `read` | solo lectura |
+| `schema_typings` | los tipos TypeScript del dominio | — | `GET /typings` | `read` | solo lectura |
 | `schema_search` | entidades, propiedades y relaciones por parte de su nombre | `text` | `GET /search?q=` | `read` | solo lectura |
 | `schema_describe` | hasta 30 entidades en forma compacta: sus propiedades y sus relaciones | `entities` | `GET /describe?entities=` | `read` | solo lectura |
 | `export_storages` | los storages en los que se pueden dejar las filas de una consulta | — | `GET /exports` | `export` | solo lectura |
@@ -64,6 +70,8 @@ credencial lo permite**. Las descripciones y los esquemas de entrada se generan 
 | `stage_import` | carga filas en un stage | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructiva |
 | `gateway_version` | la versión del gateway | — | `GET /version` | `read` | solo lectura |
 | `gateway_health` | el estado de salud del gateway | — | `GET /health` | `read` | solo lectura |
+| `gateway_ping` | comprueba que el gateway responde | — | `GET /ping` | `read` | solo lectura |
+| `gateway_whoami` | quién es la credencial: su usuario, roles, permisos, vista y stage | — | `GET /whoami` | `read` | solo lectura |
 | `admin_schema_get` | el `lambdaORM.yaml` de un esquema, y su versión | — | `GET /admin/workspaces/{ruta}/schema` | `config.read` | solo lectura |
 | `admin_validate` | valida el texto de un `lambdaORM.yaml` sin escribirlo: sus errores y avisos | `text` | `POST /admin/validate` | `config.read` | solo lectura |
 
@@ -140,7 +148,7 @@ descripción da los nombres de las entidades y apunta a dos herramientas, para q
 
   Una escritura, una consulta entre fuentes y `orm_execute_script` se cortan después de ejecutarse, con su `total`
   entero. Se aplica solo a MCP: protege el contexto del modelo. La base de datos está protegida por el `maxRows` del
-  [rol](Security.md#roles), `server.maxResponseBytes` y `server.timeout`.
+  [rol](Security.md#roles), su `maxBytes` y `server.timeout`.
 - Una lectura por encima del `maxRows` del rol es `TooManyRowsError` (`isError: true`, con
   `details: { entity, maxRows }` y cómo pedir menos).
 - Un error de λORM (sintaxis, una entidad desconocida, una restricción, un script deshabilitado) o una acción o un acceso que falta responde
