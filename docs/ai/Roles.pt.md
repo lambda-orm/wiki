@@ -23,7 +23,7 @@ esquema, e um usuário por papel. Só é preciso dar uma chave a cada usuário.
   remove colunas) quem roda é uma pessoa, e nenhum agente aprova escritas.
 - `agent-security` altera o modelo (`domain.write` para marcar `pii`, `infrastructure.write` para as views) mas não os
   bancos: não tem `ddl`.
-- As tools que cada papel vê: *Administração › Segurança › Autorização › Permissões* na IDE, ou [Tools](Tools.md).
+- As tools que cada papel vê: *Administração › Segurança › Permissões* na IDE, ou [Tools](Tools.md).
   Aproximadamente: analyst ≈ 30, security ≈ 45, modeler e performance ≈ 47, developer ≈ 50, admin todas.
 
 ## Qual papel {#which-role}
@@ -47,8 +47,8 @@ Os usuários dos agentes **vêm sem chave**: nenhum pode entrar até receber uma
 - **Do ambiente do gateway**: `DATA_GATEWAY_AGENT_ANALYST_KEY`, `…_DEVELOPER_KEY`, `…_MODELER_KEY`,
   `…_PERFORMANCE_KEY`, `…_SECURITY_KEY`, `…_ADMIN_KEY`. Um usuário cuja variável não está definida não tem chave.
   Gere-as como qualquer segredo (`openssl rand -hex 32`) e guarde-as com os outros segredos da implantação.
-- **Pela IDE**: *Administração › Usuários*, o usuário, **Editar**, **Criar uma key**: um nome, e seu valor, mostrado uma
-  só vez.
+- **Pela IDE**: *Administração › Segurança › Usuários*, o usuário, **Editar**, **Criar uma key**: um nome, e seu valor,
+  mostrado uma só vez.
 
 O agente a envia em `X-Api-Key` ([Conectar um agente](Connect.md)). Para cortar um agente, desabilite sua chave (ou seu
 usuário): a requisição seguinte falha com `401`.
@@ -100,7 +100,7 @@ A propriedade que filtra as linhas (`country`) tem de estar entre as que o papel
 Os papéis `agents.*` são papéis **de uma view do λORM**, `agents`. Um workspace novo é criado com ela; para um que não a
 tem:
 
-- **IDE**: *Administração › Segurança › Autorização › Papéis por schema*, o esquema, **Adicionar a view agents**;
+- **IDE**: *Administração › Segurança › Papéis por schema*, o esquema, **Adicionar a view agents**;
 - **MCP**: a tool `model_agents_view` (com `infrastructure.write`; `agent-security` a tem);
 - **REST**: `POST /admin/workspaces/{path}/agents-view` de management.
 

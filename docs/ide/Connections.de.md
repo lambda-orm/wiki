@@ -29,7 +29,7 @@ braucht einen öffentlichen Client mit PKCE, dessen Redirect-URIs die IDE annehm
 `DATA_GATEWAY_IDE_TARGETS` ([Bereitstellung](Deploying.md)).
 
 **Anzeigen** zeigt den eingegebenen Schlüssel. **Testen** öffnet eine Sitzung und schließt sie sofort wieder: `Verbunden
-als admin · data-gateway 9.38.7`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
+als admin · data-gateway 9.51.0`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
 Seite.
 
 ![Neue Verbindung](images/ide-new-connection.png)
@@ -78,23 +78,22 @@ Zugangsdaten verwalten dürfen; was eine fehlende Berechtigung braucht, wird nic
 ```text
 northwind  http://data-gateway:9090
 ├─ Administration
-│  ├─ Benutzer                 (roles)        jeder Benutzer ein Knoten
-│  ├─ Sicherheit               (roles)
-│  │  ├─ Authentifizierung     wie man hereinkommt
-│  │  └─ Autorisierung
-│  │     ├─ Rollen             die Rollen der Administration, jede ein Knoten
-│  │     ├─ Rollen nach Schema jedes Schema: seine Rollen von λORM, mit dem, was das Gateway ihnen hinzufügt
-│  │     └─ Berechtigungen     die vorhandenen Aktionen, wer sie hat und die Tools, die sie zeigen
-│  ├─ Aktivität
+│  ├─ Einstellungen            ihre Tabs, je nach Berechtigung: Informationen · Config · Repository · Persistenz · Aktionen
+│  ├─ Sicherheit               wer hereinkommt und was er tun darf
+│  │  ├─ Benutzer              (roles)        jeder Benutzer ein Knoten
+│  │  ├─ Rollen                (roles)        die Rollen der Administration, jede ein Knoten
+│  │  ├─ Rollen nach Schema    (roles)        jedes Schema: seine Rollen von λORM, mit dem, was das Gateway ihnen hinzufügt
+│  │  ├─ Berechtigungen        (roles)        die vorhandenen Aktionen, wer sie hat und die Tools, die sie zeigen
+│  │  ├─ Authentifizierung     (roles)        wie man hereinkommt
 │  │  ├─ Sitzungen             wer verbunden ist
-│  │  └─ Wartende Schreibvorgänge (wenn das Gateway es hat)
+│  │  └─ Variablen             (settings)     woher jede ihren Wert hat
+│  ├─ Storages                 (settings)     wo es Dateien ablegt, jeder Storage ein Knoten
+│  ├─ Schnittstellen           wie es von außen verwendet wird
+│  │  ├─ Endpoints             HTTP · HTTP SSE · WebSocket · MCP HTTP
+│  │  └─ KI
+│  │     └─ MCP                Tools · Resources · Prompts
 │  ├─ Observability            (observability)   Metriken · Logs · Traces (wenn das Gateway es hat)
-│  ├─ Persistenz               (roles oder persist)
-│  │  ├─ Config                ihre lambdaORM.yaml
-│  │  └─ Verbindung            (persist)
-│  ├─ AI
-│  │  └─ MCP                   Tools · Resources · Prompts
-│  └─ Endpoints                HTTP · HTTP SSE · WebSocket · MCP HTTP
+│  └─ Wartende Schreibvorgänge (wenn das Gateway es hat)
 └─ Schemas
    └─ northwind
 ```
@@ -104,15 +103,15 @@ funktionieren mit der [Leiste](index.md#the-bar) wie alles andere: **Bearbeiten*
 **Löschen**, **Zurück zur Konfiguration**, neu lesen, und das Suchfeld, um eine Liste zu filtern. **Neuer Benutzer**,
 **Neuer API-Schlüssel**, **Neue Rolle der Administration** und **Neue Rolle in** einem Schema sind im **+**.
 
-Alles unter **Benutzer** und **Sicherheit** braucht `roles` (und data-gateway ≥ 9.14); eine Änderung gilt sofort,
-und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des Gateways kommt und hier
+Die Benutzer, die Authentifizierung und die Autorisierung brauchen `roles` (und data-gateway ≥ 9.14); eine Änderung
+gilt sofort, und niemand gibt eine Rolle oder Aktion, die er nicht hat. Was aus der Konfiguration des Gateways kommt und hier
 geändert wird, bleibt in seinem Zustand und hat Vorrang vor der Konfiguration; **Zurück zur Konfiguration** macht
 es rückgängig. Jede Seite hat **Seine Änderungen**: wer was wann geändert hat. Siehe
 [Sicherheit](../data-gateway/Security.md).
 
 ### Benutzer {#users}
 
-**Benutzer** listet die Benutzer des Gateways: **Benutzer**, **Rollen**, **Passwort** und wie viele
+**Sicherheit › Benutzer** listet die Benutzer des Gateways: **Benutzer**, **Rollen**, **Passwort** und wie viele
 **API-Schlüssel**, und ob jeder *der Konfiguration* oder *der Administration* ist. Die mit **Der KI-Agenten (das
 Gateway)** markierten (`agent-analyst`, `agent-developer`…) kommen mit dem Gateway für die
 [KI-Agenten](../ai/Roles.md), ohne Schlüssel, bis einer erstellt wird. Jeder Benutzer ist ein eigener Knoten:
@@ -134,10 +133,10 @@ nicht hier sein. Siehe [Benutzer](../data-gateway/Security.md#users).
 
 ### Rollen {#roles}
 
-**Sicherheit › Autorisierung** hat drei Knoten:
+Was jeder tun darf, steht in drei Knoten von **Sicherheit**:
 
 - **Rollen**: die **Rollen der Administration**, eine Rolle pro Zeile und eine Aktion des Gateways pro Spalte
-  (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`). Jede Rolle ist ein
+  (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`). Jede Rolle ist ein
   Knoten, mit einem Kästchen pro Aktion. Sie geben nichts in den Daten eines Schemas.
 - **Rollen nach Schema**: ein Knoten pro Schema, mit seinen Rollen. Seine Seite listet pro Rolle von λORM
   (`view.role`, oder eine View für jede ihrer Rollen ohne Eintrag), was das Gateway ihr hinzufügt: ihre **Stages**,
@@ -165,12 +164,12 @@ Schlüssel und die Passwörter gehören den Benutzern.
 
 ### Persistenz {#persist}
 
-Wo das Gateway seine Administration hält (die Sitzungen, die Rollen, seine Observability, die wartenden
-Schreibvorgänge und die Änderungen von allem): seine Datenbank oder Datei, wer sie liest und schreibt, wer es sagt
+Der Tab **Persistenz** von **Einstellungen** (mit `roles` oder `persist`): wo das Gateway seine Administration hält
+(die Sitzungen, die Rollen, seine Observability, die wartenden Schreibvorgänge und die Änderungen von allem): seine Datenbank oder Datei, wer sie liest und schreibt, wer es sagt
 (*state.source der Konfiguration*, *standardmäßig: das SQLite des Volumes*, *die Administration*), wie oft die Replikas
 sie neu lesen, ob sie Pflicht ist und ob sie jetzt lesbar ist.
 
-- **Config:** das `lambdaORM.yaml` der Administration, in Monaco: Entitäten, Mapping und Quelle des Zustands, wie λORM
+- **Mapping:** das `lambdaORM.yaml` der Administration, in Monaco: Entitäten, Mapping und Quelle des Zustands, wie λORM
   sie benutzt. Mit `persist` lässt sich sein Mapping bearbeiten (die Tabelle jeder Entität und ihre Spalten):
   **Mapping speichern** kopiert den Zustand in die neuen Tabellen, und das Gateway startet neu.
 - **Verbindung** (mit `persist`): **Jetzt**, die aktuelle Datenbank, und **Eine andere Datenbank**: **Zustand kopieren
@@ -179,7 +178,7 @@ sie neu lesen, ob sie Pflicht ist und ob sie jetzt lesbar ist.
 
 ### Die Tools ihres MCP {#mcp}
 
-**KI › MCP** zeigt, was ein [KI-Agent](../ai/index.md) vom Gateway bekommt, auf drei Seiten. Eine Auswahl oben
+**Schnittstellen › KI › MCP** zeigt, was ein [KI-Agent](../ai/index.md) vom Gateway bekommt, auf drei Seiten. Eine Auswahl oben
 wählt das MCP: das der Administration oder das eines Schemas. Jede Seite ist eine Liste, als Raster oder als Karten
 (**Ansicht**), die das Suchfeld filtert.
 
@@ -198,7 +197,7 @@ wählt das MCP: das der Administration oder das eines Schemas. Jede Seite ist ei
 
 ### Die Endpoints {#tools}
 
-**Endpoints**: wo ein Client das Gateway erreicht, eine Seite für jeden Transport (**HTTP**, **HTTP SSE**,
+**Schnittstellen › Endpoints**: wo ein Client das Gateway erreicht, eine Seite für jeden Transport (**HTTP**, **HTTP SSE**,
 **WebSocket**, **MCP HTTP**). Die IDE erfährt sie vom Gateway (`GET /transports` seines `management`) oder aus
 **Andere URLs seiner Transporte**; einer, der nicht angeboten wird, sagt es.
 
@@ -247,7 +246,7 @@ behält das Token in diesem Tab des Browsers, und jede Anfrage trägt es, nie de
   einer anderen Sitzung (eine andere Person, eine andere IDE, die CLI über das Gateway) wird unter der Verbindung
   angekündigt, `modeler hat Orders in / geändert`, mit **Aktualisieren**.
 
-**Aktivität › Sitzungen** zeigt, wer verbunden ist, in zwei Tabs. Ein Schalter behält nur die **Verbundenen** oder
+**Sicherheit › Sitzungen** zeigt, wer verbunden ist, in zwei Tabs. Ein Schalter behält nur die **Verbundenen** oder
 **Alle**, und das Suchfeld filtert nach Benutzer, Client, Adresse oder Aktivität.
 
 - **Meine Sitzungen (n):** die deiner Zugangsdaten, diese markiert (**diese**).

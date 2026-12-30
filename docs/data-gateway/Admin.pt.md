@@ -27,7 +27,7 @@ orm:
           shop.modeler: { stages: [ '*' ], actions: [ config.*, domain.*, infrastructure.*, application.*, ddl, sourceCode.write, workbench.write ] }
 authorization:
   roles:                       # os papéis da administração: o que não é de um esquema
-    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin, settings ] }
   users:
     modeler: { roles: [ shop.shop.modeler ], keys: [ { name: modeler, value: $MODELER_KEY } ] }
     analyst: { roles: [ shop.shop.analyst ], keys: [ { name: analyst, value: $ANALYST_KEY } ] }
@@ -50,13 +50,14 @@ tem as suas:
 | `application.read` / `application.write` | sua seção `application` / alterá-la: seus [projetos](#projects), seus elementos, os testes das suas funções |
 | `state.read` | os arquivos de `data/` |
 | `sourceCode.read` / `sourceCode.write` | os arquivos de `src/` / gerar ali o código do domínio e removê-lo |
-| `workbench.write` | salvar consultas, scripts, diagramas e painéis nos workspaces, sem tocar no esquema |
+| `workbench.write` | salvar consultas, scripts, diagramas, painéis e testes de desempenho nos workspaces, sem tocar no esquema |
 | `ddl` | alterar a estrutura dos bancos de um stage (`push`, `drop`, `migrate`) |
 | `schema.admin` | criar e remover workspaces (um papel da administração) |
 | `session.admin` | ver todas as [sessões](Transports.md#sessions) de `management` (quem está conectado) e revogá-las (um papel da administração) |
 | `roles` | os [usuários e papéis](#roles), e quem pode entrar (`/admin/access`, `/admin/scopes`) (um papel da administração) |
 | `observability` | a [observabilidade](#observability) do gateway (um papel da administração) |
 | `persist` | [onde o estado é guardado](#persist) (um papel da administração) |
+| `settings` | (9.47.0) os [settings](#settings) do gateway, os seus [storages](#storages) e onde as suas [variáveis](Configuration.md#secrets) têm o seu valor; com `roles` também, a sua configuração inteira (um papel da administração) |
 
 Um `.write` dá o seu `.read`; com algum `.read` o esquema é visto, e o `lambdaORM.yaml` inteiro só com `config.read`
 (sem ela, as seções que pode ler). Os nomes da 5.0 (`schemaRead`, `schemaWrite`, `schemaAdmin`, `workbenchWrite`,
@@ -72,7 +73,7 @@ Cada pasta sob `orm.workspacePath` com um `lambdaORM.yaml` é um esquema, e sua 
 /workspaces/iot/v1/
   lambdaORM.yaml     o esquema
   .env               as variáveis das suas conexões
-  workbench/         o que é salvo: pastas, *.query.yaml, *.script.yaml, *.diagram.yaml
+  workbench/         o que é salvo: workbench.yaml, e projects/<nome>.yaml para cada projeto
   data/              exports
   src/domain/        o código do build (depois da 4.0.0: src/<language>/domain/)
   orm_state/         o estado do λORM e o registro de cada comando
@@ -131,19 +132,24 @@ mostrado** depois de definido. Alterá-las recarrega o esquema. Uma variável ta
 ## Um source a partir de um banco de dados {#schema-wizard}
 
 O [assistente de um source novo](../ide/SourceWizard.md) da IDE trabalha com estas rotas. Cada uma responde o que faria, e
-não grava nada: o esquema é gravado depois, como qualquer outra alteração.
+não grava nada, exceto `known-mock`, que cria o arquivo dos dados de exemplo: o esquema é gravado depois, como qualquer
+outra alteração.
 
 | Método | Rota | | Permissão |
 | --- | --- | --- | --- |
-| `GET` | `/admin/known-schemas` | os [produtos conhecidos](../schema/KnownSchemas.md), cada versão de um à parte (`name`, `version`, `category`, `description`, `license`…) | uma sessão de `management` |
-| `GET` | `/admin/known-schemas/{name}?version=` | um: seus bancos de dados, cada um com suas entidades; sem `version`, a mais nova | uma sessão de `management` |
+| `GET` | `/admin/known-schemas` | os [produtos conhecidos](../schema/KnownSchemas.md), cada versão de um à parte (`name`, `version`, `category`, `description`, `license`…; `dialects`, com `Mock` quando tem dados de exemplo; `public: true`, de uma fonte pública) | uma sessão de `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | um: seus bancos de dados, cada um com suas entidades e, de uma fonte pública, sua `connection`; e `mock`, quando tem dados de exemplo; sem `version`, a mais nova | uma sessão de `management` |
 | `POST` | `/admin/schema-wizard/structure` | as tabelas de um source, com suas colunas: da sua conexão, ou de `known: { name, version?, dialect? }`, ou de `openapi: { url }` ou `{ text }` | `infrastructure.write` (um esquema novo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/preview` | o `lambdaORM.yaml` com as tabelas e colunas escolhidas, seu diff e seus avisos | `config.write`, e `infrastructure.write` com uma conexão nova (um esquema novo, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/project` | as consultas de um produto conhecido, cada uma planejada sobre o que foi escolhido, com o motivo quando uma não pode ser | como `preview` |
+| `POST` | `/admin/workspaces/{schema}/known-mock` | cria os dados de exemplo de `known: { name, version? }`: um SQLite em `data/mock` do workspace. Responde sua `connection`, e `created: false` quando já existia | `infrastructure.write` |
 
 `structure` e `preview` recebem o `schema` para onde vão e o `source` (`{ name, dialect?, connection? }`, com as
 `variables` que ele usa), ou `known` ou `openapi`; `preview` também `stage`, `entities`, `columns`, `names`, `tablePrefix`
-(retirado dos nomes das entidades) e `entityPrefix` (colocado antes deles).
+(retirado dos nomes das entidades) e `entityPrefix` (colocado antes deles). `known.dialect: "Mock"` são os dados de
+exemplo do produto: o source é gravado com o SQLite de `known-mock`, criado antes de gravar o esquema. Com
+`onlySource: true` (9.42.0) `preview` adiciona o source de uma conexão nova sem entidades, e não se conecta a ela: para um
+motor sem tabelas que possam ser lidas.
 
 ## Os comandos {#the-commands}
 
@@ -238,16 +244,53 @@ Os scripts dos projetos são salvos e testados, mas REST, WebSocket e MCP ainda 
 
 ## O que é salvo {#workbench}
 
-Com `workbench.write`, as pastas, consultas, scripts, diagramas e painéis do explorador são salvos em `workbench/` de
-cada workspace, um arquivo por item, e todos com acesso ao esquema os veem (podem ser versionados com git junto ao
-esquema). Sem ela, ficam no navegador. Um arquivo escrito à mão também é um item; um que não é YAML válido é mostrado
-como tal e nunca é sobrescrito. Um workspace novo tem o seu `workbench/`.
+Com `workbench.write`, os projetos, pastas, consultas, scripts, diagramas, painéis e testes de desempenho do explorador
+são salvos em `workbench/` de cada workspace, e todos com acesso ao esquema os veem (podem ser versionados com git junto
+ao esquema). Sem ela, ficam no navegador. Um workspace novo tem o seu `workbench/`.
+
+A raiz nomeia os projetos e tem o que não está em nenhum deles; cada projeto é um arquivo, com tudo o que contém:
+
+```yaml
+# workbench/workbench.yaml
+projects:
+  - { name: Sales, file: projects/Sales.yaml }
+content:
+  - { type: query, name: Countries, id: 1f…, query: Countries }
+```
+
+```yaml
+# workbench/projects/Sales.yaml
+name: Sales
+id: 8c…
+description: Customers and their orders
+content:
+  - type: folder
+    name: By year
+    id: 2a…
+    content:
+      - { type: query, name: Orders, id: 77…, mode: query, query: "Orders.page(1, 10)", data: "{}", options: "{}" }
+  - { type: diagram, name: Model, id: 5b…, entities: [Orders, Customers] }
+  - { type: performanceTest, name: Load, id: 9e…, definition: "steps: …" }
+```
+
+- Podem ser escritos à mão: um elemento sem `id` tem como id o seu lugar até ser salvo, e `data` e `options` podem ser
+  YAML. O arquivo de um projeto é qualquer um de `workbench/` que a raiz nomeie; um que a raiz não nomeia não é lido.
+- Uma alteração grava só os arquivos cujo conteúdo muda. Um arquivo com algo que não se entende (não é YAML, um elemento
+  de outro tipo, um id que é de outro) é mostrado como um problema e nunca é gravado: a alteração que o gravaria é um
+  `409`.
+- **Até a 9.40** havia um arquivo por item (`Sales/By year/Orders.query.yaml`): eles continuam sendo lidos, e a primeira
+  alteração os converte neste formato, com os mesmos ids. Um gateway anterior à 9.41 não lê os arquivos novos.
+- Os relatórios dos testes de desempenho estão em `workbench/.reports/`, um arquivo cada um, os últimos 50 de cada teste.
+  São resultados: deixe-os fora do git.
 
 | Método | Rota | |
 | --- | --- | --- |
 | `GET` | `/admin/workbench` | o que está salvo em cada workspace que a credencial vê, cada item com a sua versão |
 | `PUT` | `/admin/workbench` | itens salvos, movidos ou renomeados, cada um com a versão com que foi lido (`412` quando mudou desde então) |
 | `POST` | `/admin/workbench/remove` | itens removidos, com as suas versões |
+| `GET` | `/admin/workbench/reports?schema=&test=` | (9.41.0) os relatórios de um teste de desempenho, o último primeiro |
+| `PUT` | `/admin/workbench/reports?schema=` | guarda um: `{ id, test, report, … }` |
+| `POST` | `/admin/workbench/reports/remove?schema=` | `{ test, ids? }`: esses, ou todos os do teste |
 
 As escritas tomam o lock do workspace (`.lambdaorm.lock`), de modo que duas escritas num workspace vão uma de cada vez.
 
@@ -322,7 +365,7 @@ papéis do λORM são alterados no `lambdaORM.yaml` (`infrastructure.write`).
 | `GET` / `PUT` / `DELETE` | `/admin/users[/{name}]` | os usuários / um adicionado ou alterado (`{ config: { roles, context, password, keys }, reason? }`) / removido |
 | `POST` | `/admin/users/{name}/keys` | `{ name }`: uma chave nova do usuário, mostrada uma vez |
 | `GET` / `PUT` / `DELETE` | `/admin/roles[/{name}]` | os papéis da administração (`{ config: { actions } }`) |
-| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | o que o gateway acrescenta a um papel do λORM de um esquema (`{ config: { stages, actions, maxRows, approval } }`); o nome é o `view.role` ou a view (`crm.company`), o caminho num só segmento (`iot%2Fv1`, `~` a raiz) |
+| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | o que o gateway acrescenta a um papel do λORM de um esquema (`{ config: { stages, actions, maxRows, maxTotalRows, maxBytes, maxQueriesPerMinute, timeout, approval } }`); o nome é o `view.role` ou a view (`crm.company`), o caminho num só segmento (`iot%2Fv1`, `~` a raiz) |
 | `POST` | `…/{name}/revert` | um usuário ou um papel de volta ao que o YAML diz |
 | `GET` | `/admin/changes` | quem mudou o quê, quando, antes e depois |
 | `GET` | `/admin/scopes` | os papéis do λORM (`view.role`), os stages e as entidades de cada esquema servido |
@@ -387,6 +430,47 @@ permissão `persist` é mudado:
   que já tem estado é recusado (`409`); um SQLite que tinha um é guardado à parte (`.bak-<hora>`); se a cópia falha, nada
   muda. Depois o gateway reinicia seu edge e recarrega os esquemas com a fonte nova; as sessões continuam (foram
   copiadas) e as tabelas antigas não são apagadas.
+
+## Os settings {#settings}
+
+Desde a 9.47.0. Com a ação `settings`, em `/admin/settings`. A configuração inteira diz quem são os usuários: para lê-la
+ou substituí-la também é preciso `roles` (**＋**).
+
+| Método | Rota | |
+| --- | --- | --- |
+| `GET` | `/admin/settings` | a versão, onde está o arquivo de configuração e se pode ser gravado, os esquemas, as seções que esperam o próximo início (`restart`) e onde uma credencial está escrita em vez de uma variável (`plainSecrets`) |
+| `GET` / `PUT` | `/admin/settings/config` | ＋ o `data-gateway.config.yaml` / substituído (`{ text, version }`; `412` quando mudou). Um com o qual o gateway não iniciaria é recusado (`422`) |
+| `GET` / `PUT` / `DELETE` | `/admin/settings/repository` | o [repositório](Configuration.md#repository); `POST …/test` diz se ele responde |
+| `GET` | `/admin/settings/variables` | as variáveis da configuração e de cada esquema: onde cada uma tem o seu valor (`from`: `file` da [implantação](Configuration.md#secrets), `environment`, `.env` ou `null`), quando mudou e se espera um reinício; nunca o valor |
+| `GET` | `/admin/settings/download` | ＋ um `.zip` com todos os arquivos da configuração |
+| `POST` | `/admin/settings/upload` | ＋ o corpo é um `.zip` como esse, ou um `data-gateway.config.yaml`: responde o que mudaria |
+| `POST` | `/admin/settings/pull` | ＋ o que o repositório mudaria |
+| `POST` | `/admin/settings/apply/{id}` | ＋ grava o que `upload` ou `pull` mostrou: tudo ou nada |
+| `POST` | `/admin/settings/push/preview`, `/admin/settings/push` | ＋ o que mudaria no repositório / um commit com isso (`{ message?, replace? }`) |
+
+Esses arquivos são o `data-gateway.config.yaml` e, em `schemas/<rota>/` (`schemas/_/` o da raiz), o workspace de cada
+esquema: o seu `lambdaORM.yaml`, os seus projetos e views, `data/`, `src/` e `workbench/`. Nunca o `.env`, o que o
+gateway grava para si mesmo (`.data-gateway/`, o estado, os logs, os relatórios), bancos de dados, arquivos de mais de 5
+MB, nem os usuários e papéis criados na administração, que estão no seu [estado](#persist).
+
+- **O que chega é visto antes.** `upload` e `pull` não gravam nada: respondem os arquivos que mudam, as variáveis sem
+  valor aqui e o que está errado. `apply` grava exatamente isso, se nada mudou enquanto isso (`409`). O que ele
+  substitui é guardado em `.data-gateway/settings/<data>.zip` dos workspaces.
+- Um esquema que não vem fica como está; um que é novo é servido na hora (precisa de `orm.workspacePath`).
+- **`push` não perde o trabalho dos outros:** quando o repositório tem mudanças que este gateway não trouxe com pull,
+  responde `409`, salvo com `replace: true`. Também não envia credenciais: uma escrita num arquivo em vez de uma
+  variável o interrompe (`422`, dizendo onde).
+- Os storages, o repositório e os esquemas são usados na hora. As outras seções, quando o gateway iniciar de novo.
+- **O arquivo precisa permitir a escrita.** Montado com `:ro`, como nos exemplos, pode ser lido, baixado e enviado ao
+  repositório, não alterado (`409`).
+
+## Os storages {#storages}
+
+`GET /admin/storages` responde os [storages](Configuration.md#storages), com os sources que usam cada um. `PUT
+/admin/storages/{name}` cria ou altera um, `DELETE` o tira da configuração (o que ele guarda continua lá), e `POST
+/admin/storages/test` grava um arquivo pequeno, o lê e o exclui. Um que um source usa não é removido nem renomeado, e
+não perde esse path (`409`). Precisam de `settings`; quem tem `infrastructure.read` ou `backup` vê só os nomes, para
+escolher um.
 
 ## Por MCP {#over-mcp}
 

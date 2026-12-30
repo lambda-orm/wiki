@@ -1,6 +1,6 @@
 # Bekannte Produkte {#known-schemas}
 
-λORM bringt die Schemas von **389 bekannten Produkten** mit, in 73 Kategorien: Identität (Keycloak), Observability
+λORM bringt die Schemas von **411 bekannten Produkten** mit, in 73 Kategorien: Identität (Keycloak), Observability
 (Grafana), ERP (Odoo), E-Learning (Moodle), E-Commerce, Abrechnung, DevOps, KI… Mit einem davon fragen Sie die Daten
 eines Produkts ab, das Sie bereits installiert haben, setzen sie in Beziehung zu Ihren eigenen Entitäten und geben ihnen
 Views und Rollen, ohne seine Tabellen zu modellieren.
@@ -14,19 +14,31 @@ Dasselbe Produkt kann bis zu dreimal vorhanden sein, mit unterschiedlichen Entit
 
 | Sein Name | Es wird gelesen | Wie viele |
 | --- | --- | --- |
-| `keycloak` | aus seiner **Datenbank** (PostgreSQL, MySQL, SQLite, MongoDB…: die, die das Produkt unterstützt) | 204 |
-| `keycloak_api` | über seine **REST-API**: eine [Source `Http`](HttpSource.md) | 169 |
-| `gitea_mcp` | über die Tools seines **MCP-Servers**: eine [Source `Mcp`](McpSource.md) | 16 |
+| `keycloak` | aus seiner **Datenbank** (PostgreSQL, MySQL, SQLite, MongoDB…: die, die das Produkt unterstützt) | 212 |
+| `keycloak_api` | über seine **REST-API**: eine [Source `Http`](HttpSource.md) | 181 |
+| `gitea_mcp` | über die Tools seines **MCP-Servers**: eine [Source `Mcp`](McpSource.md) | 18 |
 
-Die mit einem MCP-Server: `clickhouse`, `directus`, `gitea`, `grafana`, `kubernetes`, `mlflow`, `mongodb`, `n8n`,
-`netbox`, `sonarqube`, `superset`, `tempo`, `temporal`, `twenty`, `umami` und `victoriametrics`.
+Die mit einem MCP-Server: `aws_knowledge`, `clickhouse`, `directus`, `gitea`, `grafana`, `kubernetes`, `microsoft_learn`,
+`mlflow`, `mongodb`, `n8n`, `netbox`, `sonarqube`, `superset`, `tempo`, `temporal`, `twenty`, `umami` und
+`victoriametrics`.
 
-Ein Produkt kann mehrere Versionen haben (`keycloak` hat 14): Zählt man sie mit, sind es 409 Schemas. Einige gehören zu
+Ein Produkt kann mehrere Versionen haben (`keycloak` hat 14): Zählt man sie mit, sind es 431 Schemas. Einige gehören zu
 keinem Produkt, sondern sind ein allgemeines Modell eines Geschäfts (Zugangskontrolle, eine Klinik, ein Fuhrpark), um
 davon auszugehen.
 
 Die ganze Liste, mit dem, was jedes hat, steht im Assistenten der IDE (unten), nach Kategorie und mit einer Suche, und in
 der Antwort von `GET /admin/known-schemas` der Administration.
+
+## Öffentliche Quellen {#public}
+
+22 davon gehören nicht zu einem Produkt, das Sie installieren, sondern zu einem öffentlichen Dienst mit eigenen Daten: 8
+Datenbanken (Ensembl, Rfam, RNAcentral, FlyBase, der UCSC Genome Browser…), 12 APIs (Weltbank, USGS, GBIF, UniProt, openFDA,
+ClinicalTrials.gov…) und 2 MCP-Server (Microsoft Learn und AWS Knowledge). Ihr Schema enthält die Verbindung, die der Betreiber
+veröffentlicht: Nichts muss ausgefüllt werden, und ihre Beispielabfragen laufen, wie sie sind. Sie haben keine Beispieldaten, da
+sie eigene haben.
+
+Es sind gemeinsam genutzte Server, nur zum Lesen: Begrenzen Sie jede Abfrage, halten Sie wenige Verbindungen offen und lesen
+Sie die Nutzungsbedingungen jedes Dienstes.
 
 ## Eines zu einem Schema hinzufügen {#adding}
 

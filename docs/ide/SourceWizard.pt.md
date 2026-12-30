@@ -28,7 +28,7 @@ direita. A aba não é guardada com o workspace: fechá-la, ou recarregar a pág
 | Origem | Para | Seus passos |
 | --- | --- | --- |
 | **Conhecido** | o banco de dados, a API ou o servidor MCP de um produto que o λORM conhece: as suas entidades estão prontas, e nada precisa ser conectado | Origem → Versão e banco → Entidades e propriedades → Projeto → Conexão → Revisão |
-| **Desconhecido** | qualquer outro banco de dados, ou uma API REST com o seu documento OpenAPI (Swagger): as suas entidades são lidas dali | Origem → Conexão → Entidades → Propriedades → Revisão |
+| **Desconhecido** | qualquer outro banco de dados, ou uma API REST com o seu documento OpenAPI (Swagger): as suas entidades são lidas dali | Origem → Motor → Conexão → Entidades → Propriedades → Revisão |
 
 O link **preencher o formulário**, abaixo deles, abre o [formulário de um source](Sources.md) para o resto: uma API sem
 esse documento (`Http`, `Grpc`, `Mcp`), ou um source vazio.
@@ -37,7 +37,7 @@ esse documento (`Http`, `Grpc`, `Mcp`), ou um source vazio.
 
 ### 1. O produto {#known-product}
 
-O catálogo tem os 389 produtos de [Produtos conhecidos](../schema/KnownSchemas.md), como **Cartões** ou como **Lista**, em
+O catálogo tem os 411 produtos de [Produtos conhecidos](../schema/KnownSchemas.md), como **Cartões** ou como **Lista**, em
 páginas de 24, 48 ou 96 (as duas escolhas são lembradas). A busca procura no nome, na categoria e na descrição de todos
 eles.
 
@@ -45,7 +45,8 @@ eles.
 
 Cada um diz a sua categoria, o que é, os seus bancos de dados, a sua versão, a sua licença, o seu site e o seu
 repositório. Um produto pode aparecer mais de uma vez: `Keycloak` é lido do seu banco de dados, `Keycloak API` pela sua
-API REST, e um com `MCP` no nome pelas ferramentas do seu servidor MCP. As suas entidades são diferentes.
+API REST, e um com `MCP` no nome pelas ferramentas do seu servidor MCP. As suas entidades são diferentes. **Mock** marca
+os que têm dados de exemplo, e **Public** os [que qualquer um pode usar](#known-public).
 
 ### 2. Versão e banco {#known-version}
 
@@ -54,9 +55,27 @@ API REST, e um com `MCP` no nome pelas ferramentas do seu servidor MCP. As suas 
 | Campo | O que é |
 | --- | --- |
 | **Versão** | a que você tem instalada: as tabelas de um produto podem mudar de uma versão para outra. A mais nova, no início |
+| **Conectar a** | **Seu banco de dados** (ou sua API), ou [**Mock**](#known-mock), seus dados de exemplo |
 | **Banco de dados** | o motor em que está instalado, com quantas entidades tem ali |
 | **Nome do source** | o nome que terá no esquema |
 | **Prefixo das suas entidades** | opcional: com o que começa o nome de cada entidade deste source (`Keycloak` → `KeycloakUsers`), para que nenhuma se chame como uma de outro source. **Usar Keycloak, o sugerido** o preenche. As tabelas mantêm os seus nomes |
+
+#### Mock: seus dados de exemplo {#known-mock}
+
+Com **Mock (dados de exemplo)**, o source não precisa nem do produto nem de uma conexão: é um SQLite com dados
+fictícios, com as mesmas entidades e as consultas do seu projeto. Não há o passo Conexão; **Aplicar** cria o arquivo na
+pasta de dados do esquema (`data/mock/keycloak-26.8.4.sqlite`) e o source fica pronto para ser consultado. É um arquivo
+como o de qualquer outro SQLite: o que é gravado nele fica, e outro source do mesmo produto e versão usa o mesmo.
+
+É oferecido a partir do gateway 9.39.0 e da IDE 1.39.0.
+
+#### Public: com sua conexão {#known-public}
+
+Alguns são bancos de dados, APIs ou servidores MCP públicos que qualquer um pode usar, com os seus próprios dados: genomas
+(Ensembl, UCSC), proteínas (UniProt), terremotos (USGS), indicadores dos países (World Bank), taxas de câmbio
+(Frankfurter)… **Fontes públicas** mostra só eles. O seu passo **Conexão** já vem preenchido com a que quem os mantém
+publica, então o source pode ser consultado assim que é aplicado. São servidores compartilhados, só de leitura, alguns com
+um limite de chamadas: limite cada consulta, e leia os seus termos no seu site.
 
 ### 3. Entidades e propriedades {#known-entities}
 
@@ -109,17 +128,33 @@ projeto.
 
 ## Qualquer outro banco de dados {#unknown}
 
+### Motor {#unknown-engine}
+
+Os motores com que o λORM foi testado, em cartões em páginas de 20, 40 ou 60. Cada um diz o que é (relacional,
+documentos, chave-valor, busca, séries temporais, observabilidade…), a sua **licença** e o tipo dela (código aberto;
+código visível, com limites; comercial; um padrão aberto), e o que se toma dele. A busca procura em tudo isso.
+
+| Diz | O que o assistente faz |
+| --- | --- |
+| **Lê suas tabelas** | os passos abaixo: `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`, `SQLite`, `MongoDB`, `LibSQL`, `H2`, `CrateDB`, `Greenplum`, `TimescaleDB`, `GreptimeDB`, `FerretDB` |
+| **Do seu documento** | [uma API REST](#rest-api) |
+| **Só o seu source** | o motor não tem tabelas que possam ser lidas (`Redis`, `Cassandra`, `Elasticsearch`, `Prometheus`…): da sua conexão vai para a revisão, e adiciona o source com o seu mapping e o seu lugar no stage. As suas entidades são escritas depois, no [esquema](Administration.md#forms) |
+
+Um clique em um cartão o escolhe e segue adiante; **Escolher outro**, no passo seguinte, volta. É oferecido a partir do
+gateway 9.42.0.
+
 ### Conexão {#unknown-connection}
 
 ![A conexão de um source novo](images/ide-source-wizard-connection.png)
 
-O nome do source, o seu **Banco de dados** (o dialeto), o **Prefixo das suas entidades** opcional e a sua conexão, com o
-[formulário do seu dialeto](Sources.md#the-connection). **Testar** se conecta e diz em quantos ms.
+O nome do source, o **Prefixo das suas entidades** opcional e a sua conexão, com o
+[formulário do seu motor](Sources.md#the-connection): cada um pede o que o seu precisa. **Testar** se conecta e diz em
+quantos ms (de um motor sem tabelas, que o seu servidor é alcançado).
 
-**A senha** nunca vai para o `lambdaORM.yaml`: fica em uma variável do `.env` do workspace, cujo nome o assistente diz
-(`ORM_BILLING_PASSWORD`). Quando não pode ser separada do resto (está dentro de uma URL, ou em um cabeçalho), a conexão
-inteira vai para uma variável (`ORM_BILLING_CNX`). Um campo também pode ser tomado de uma variável que já existe, com o
-seu botão **${ }**.
+**A senha** (ou o token, ou a chave) nunca vai para o `lambdaORM.yaml`: fica em uma variável do `.env` do workspace,
+cujo nome o assistente diz (`ORM_BILLING_PASSWORD`). Quando não pode ser separada do resto (está dentro de uma URL, ou
+em um cabeçalho), a conexão inteira vai para uma variável (`ORM_BILLING_CNX`). Um campo também pode ser tomado de uma
+variável que já existe, com o seu botão **${ }**.
 
 ### Entidades {#unknown-entities}
 
@@ -150,8 +185,8 @@ tem as suas tabelas, então não é preciso fazer push de nada.
 
 ## Uma API REST {#rest-api}
 
-Com o banco de dados **Http**, as entidades vêm do documento OpenAPI da API (OpenAPI 3.x, ou Swagger 2.0; JSON ou YAML,
-até 10 MB): a sua URL, ou um arquivo com **Escolher um arquivo**. A API em si não é chamada.
+Com o motor **REST API (OpenAPI)** (`Http`), as entidades vêm do documento OpenAPI da API (OpenAPI 3.x, ou Swagger 2.0;
+JSON ou YAML, até 10 MB): a sua URL, ou um arquivo com **Escolher um arquivo**. A API em si não é chamada.
 
 ![O documento OpenAPI de uma API](images/ide-source-wizard-openapi.png)
 

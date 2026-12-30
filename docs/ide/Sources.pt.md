@@ -110,6 +110,8 @@ O que se executa sobre o banco só deste source (sobre todos os de um stage, est
 | [**pull…**](#pull) | traz suas tabelas ao esquema, e tira o que já não existe |
 | [**drop…**](#drop) | apaga suas tabelas |
 | [**introspect…**, **incorporate…**](#drop) | uma entidade a partir de um arquivo de dados |
+| **backup** | inicia um backup e mostra o seu andamento; para onde vão é dito na aba Backups |
+| **restore…** | lista seus backups completos: escolhe-se um, e o source em que é restaurado |
 
 ### push {#push}
 
@@ -146,3 +148,37 @@ JSON de dados: suas entidades no esquema deste source, suas tabelas criadas e su
 
 Cada comando mostra seu job abaixo do seu botão (em andamento, concluído, falhou) e, ao terminar, compara de novo se havia
 uma comparação.
+
+## Backups {#backups}
+
+As cópias deste source, dos motores que o λORM pode copiar, onde o source diz. **Destino…** o define
+(gateway e IDE 9.47.0 e 1.47.0): um dos [storages do gateway](Administration.md#storages), um dos seus paths (ou o próprio
+storage) e, opcionalmente, uma pasta dentro. Como o storage é alcançado só é dito na administração. É escrito no source, ao
+lado da sua conexão, e precisa de `infrastructure.write`. Um source que já tinha um destino próprio o mantém até que um
+storage seja escolhido. **Fazer backup** inicia um backup, e sua linha mostra o andamento: suas tabelas, linhas e tamanho.
+
+(gateway 9.48.0) **Destino…** também diz se os backups deste source são criptografados: como fazem o storage e o seu path, ou
+sempre ou nunca para este source. **Criptografar** começa como foi dito ali e pode ser mudado em cada backup, a menos que o
+storage só guarde os criptografados. **Compressão** funciona do mesmo jeito. A lista diz de cada backup quem o pediu, quanto
+demorou sem as pausas, sua compressão, sua criptografia e a referência das chaves que o abrem. Restaurar um criptografado
+pede sua chave privada, que é usada só para isso. Um que alguém alterou o diz e não é restaurado.
+
+| Botão | O que faz |
+| --- | --- |
+| **Parar** | o para e mantém as tabelas que terminou; **Retomar** continua. O que ele copia então já não é do mesmo instante, e ele o diz |
+| **Cancelar** | o para e exclui o que gravou |
+| **Restaurar…** | neste source, ou em outro do mesmo dialeto. Se ele já tem alguma das tabelas, não inicia, salvo com **Substituir as tabelas que já tem** (`destructive`) |
+| **Excluir…** | o exclui de onde está guardado (`destructive`) |
+
+A aba **Backups** de um [stage](Administration.md#stages) o faz para todos os seus sources de uma vez: iniciam juntos com o
+mesmo id, e são parados, retomados, cancelados e excluídos juntos. Cada source é restaurado na sua própria aba.
+
+Precisa da ação `backup`, e de `restore` para restaurar. Rodam no gateway: a página pode ser fechada.
+
+## Remover um source {#remove-a-source}
+
+**Excluir** pergunta o que vai com ele, com uma marca para cada parte e o que ela tem: suas **views e papéis**, seus
+**projetos** (seus arquivos também), suas **entidades** e seu **mapping**. Só é oferecido o que nada mais usa: um mapping de
+dois sources, ou um projeto que também trabalha com outras entidades, fica, e isso é dito. As entidades levam consigo suas
+views: uma view não pode nomear uma entidade que não existe. As regras do source nos stages sempre vão; o banco não é
+tocado. É a partir do gateway 9.40.0 e da IDE 1.40.0.

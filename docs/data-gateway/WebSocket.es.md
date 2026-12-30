@@ -93,6 +93,8 @@ Mensajes del servidor sin `id`:
 | `subscription.failed` | la consulta de una suscripción ya no puede correr | `subscription`, `error`, `message` |
 | `query.rows` | un lote de un `query.stream` de esta conexión | `id` (de su petición), `rows` |
 | `query.trace` | un evento de la [traza](Rest.md#trace) de un `query.stream` con `options.trace`, a medida que pasa | `id` (de su petición), `event` (`start` con el span, o `end` con su `id`, `durationMs` y `attributes`) |
+| `backup.started`, `backup.finished` | (9.45.0) empezó o terminó (completo, detenido, cancelado o con error) un backup o una restauración de un source; para quien tiene la acción `backup` | `schema`, `kind`, `moment`, `source`, `id`, `rows`, `error` |
+| `stageBackup.started`, `stageBackup.finished` | (9.45.0) empezó el backup de un stage, o terminaron todos sus sources | `schema`, `moment`, `stage`, `id`, `state`, `rows`, `sources`, `error` |
 | `workspace.changed` | cambió algo en el workspace del esquema (una conexión a la raíz: en cualquiera): `added`, `removed`, `schema`, `env` o `files` | `path`, `kind`, `files`, `at` |
 
 ```json

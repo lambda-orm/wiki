@@ -27,7 +27,7 @@ orm:
           shop.modeler: { stages: [ '*' ], actions: [ config.*, domain.*, infrastructure.*, application.*, ddl, sourceCode.write, workbench.write ] }
 authorization:
   roles:                       # the roles of the administration: what is not of a schema
-    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin, settings ] }
   users:
     modeler: { roles: [ shop.shop.modeler ], keys: [ { name: modeler, value: $MODELER_KEY } ] }
     analyst: { roles: [ shop.shop.analyst ], keys: [ { name: analyst, value: $ANALYST_KEY } ] }
@@ -50,13 +50,14 @@ actions are **never given by default**: a user has them only when one of its [ro
 | `application.read` / `application.write` | its section `application` / changing it: its [projects](#projects), their elements, the tests of their functions |
 | `state.read` | the files of `data/` |
 | `sourceCode.read` / `sourceCode.write` | the files of `src/` / generating the code of the domain there and removing it |
-| `workbench.write` | save queries, scripts, diagrams and panels in the workspaces, without touching the schema |
+| `workbench.write` | save queries, scripts, diagrams, panels and performance tests in the workspaces, without touching the schema |
 | `ddl` | change the structure of the databases of a stage (`push`, `drop`, `migrate`) |
 | `schema.admin` | create and remove workspaces (a role of the administration) |
 | `session.admin` | see every [session](Transports.md#sessions) of `management` (who is connected) and revoke them (a role of the administration) |
 | `roles` | the [users and roles](#roles), and who may come in (`/admin/access`, `/admin/scopes`) (a role of the administration) |
 | `observability` | the [observability](#observability) of the gateway (a role of the administration) |
 | `persist` | [where the state is kept](#persist) (a role of the administration) |
+| `settings` | (9.47.0) the [settings](#settings) of the gateway, its [storages](#storages) and where its [variables](Configuration.md#secrets) have their value; with `roles` too, its configuration whole (a role of the administration) |
 
 A `.write` gives its `.read`; with some `.read` the schema is seen, and the whole `lambdaORM.yaml` only with
 `config.read` (without it, the sections it may read). The names of 5.0 (`schemaRead`, `schemaWrite`, `schemaAdmin`,
@@ -72,7 +73,7 @@ Every folder under `orm.workspacePath` with a `lambdaORM.yaml` is a schema, and 
 /workspaces/iot/v1/
   lambdaORM.yaml     the schema
   .env               the variables of its connections
-  workbench/         what is saved: folders, *.query.yaml, *.script.yaml, *.diagram.yaml
+  workbench/         what is saved: workbench.yaml, and projects/<name>.yaml for each project
   data/              exports
   src/domain/        the code of build (after 4.0.0: src/<language>/domain/)
   orm_state/         the state of λORM and the record of each command
@@ -132,19 +133,24 @@ the gateway (`orm.schemas[].env`) or its environment, which wins over the `.env`
 ## A source from a database {#schema-wizard}
 
 The [wizard of a new source](../ide/SourceWizard.md) of the IDE works on these routes. Each one answers what it would do, and
-writes nothing: the schema is written afterwards, as any other change.
+writes nothing but `known-mock`, which makes the file of the sample data: the schema is written afterwards, as any other
+change.
 
 | Method | Route | | Permission |
 | --- | --- | --- | --- |
-| `GET` | `/admin/known-schemas` | the [known products](../schema/KnownSchemas.md), each version of one apart (`name`, `version`, `category`, `description`, `license`…) | a session of `management` |
-| `GET` | `/admin/known-schemas/{name}?version=` | one: its databases, each with its entities; without `version`, the newest | a session of `management` |
+| `GET` | `/admin/known-schemas` | the [known products](../schema/KnownSchemas.md), each version of one apart (`name`, `version`, `category`, `description`, `license`…; `dialects`, with `Mock` when it has sample data; `public: true`, of a public source) | a session of `management` |
+| `GET` | `/admin/known-schemas/{name}?version=` | one: its databases, each with its entities and, of a public source, its `connection`; and `mock`, when it has sample data; without `version`, the newest | a session of `management` |
 | `POST` | `/admin/schema-wizard/structure` | the tables of a source, with their columns: of its connection, or of `known: { name, version?, dialect? }`, or of `openapi: { url }` or `{ text }` | `infrastructure.write` (a new schema, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/preview` | the `lambdaORM.yaml` with the tables and columns chosen, its diff and its warnings | `config.write`, and `infrastructure.write` with a new connection (a new schema, `schema.admin`) |
 | `POST` | `/admin/schema-wizard/project` | the queries of a known product, each planned on what was chosen, with why one can't be | as `preview` |
+| `POST` | `/admin/workspaces/{schema}/known-mock` | makes the sample data of `known: { name, version? }`: a SQLite in `data/mock` of the workspace. Answers its `connection`, and `created: false` when it was there | `infrastructure.write` |
 
 `structure` and `preview` take the `schema` they go to and the `source` (`{ name, dialect?, connection? }`, with the
 `variables` it uses), or `known` or `openapi`; `preview` also `stage`, `entities`, `columns`, `names`, `tablePrefix` (left
-out of the names of the entities) and `entityPrefix` (put before them).
+out of the names of the entities) and `entityPrefix` (put before them). `known.dialect: "Mock"` is the sample data of the
+product: the source is written with the SQLite of `known-mock`, made before the schema is written. With `onlySource: true`
+(9.42.0) `preview` adds the source of a new connection without entities, and doesn't connect to it: for an engine without
+tables to read.
 
 ## The commands
 
@@ -238,16 +244,51 @@ the [named queries](Rest.md#named-queries).
 
 ## What is saved {#workbench}
 
-With `workbench.write`, the folders, queries, scripts, diagrams and panels of the explorer are saved in `workbench/` of
-each workspace, one file per item, and everyone with access to the schema sees them (they can be versioned with git
-next to the schema). Without it, they stay in the browser. A file written by hand is an item too; one that is not
-valid YAML is shown as such and never replaced. A new workspace has its `workbench/`.
+With `workbench.write`, the projects, folders, queries, scripts, diagrams, panels and performance tests of the explorer are saved in `workbench/` of
+each workspace, and everyone with access to the schema sees them (they can be versioned with git next to the schema). Without it, they stay in
+the browser. A new workspace has its `workbench/`.
+
+The root names the projects and has what is in none of them; each project is a file, with everything in it:
+
+```yaml
+# workbench/workbench.yaml
+projects:
+  - { name: Sales, file: projects/Sales.yaml }
+content:
+  - { type: query, name: Countries, id: 1f…, query: Countries }
+```
+
+```yaml
+# workbench/projects/Sales.yaml
+name: Sales
+id: 8c…
+description: Customers and their orders
+content:
+  - type: folder
+    name: By year
+    id: 2a…
+    content:
+      - { type: query, name: Orders, id: 77…, mode: query, query: "Orders.page(1, 10)", data: "{}", options: "{}" }
+  - { type: diagram, name: Model, id: 5b…, entities: [Orders, Customers] }
+  - { type: performanceTest, name: Load, id: 9e…, definition: "steps: …" }
+```
+
+- They can be written by hand: an element without `id` has its place as its id until it is saved, and `data` and `options` may be YAML. The file of
+  a project is any one of `workbench/` the root names; one that no root names isn't read.
+- A change writes only the files that have something else. A file with something that isn't understood (it isn't YAML, an element of another type, an
+  id that is another's) is shown as a problem and never written: the change that would write it is a `409`.
+- **Up to 9.40** there was a file by item (`Sales/By year/Orders.query.yaml`): they are still read, and the first change turns them into this, with the
+  same ids. A gateway before 9.41 doesn't read the new files.
+- The reports of the performance tests are in `workbench/.reports/`, a file each, the last 50 of each test. They are results: leave them out of git.
 
 | Method | Route | |
 | --- | --- | --- |
 | `GET` | `/admin/workbench` | what is saved in each workspace the credential sees, each item with its version |
 | `PUT` | `/admin/workbench` | items saved, moved or renamed, each with the version it was read with (`412` when it changed since) |
 | `POST` | `/admin/workbench/remove` | items removed, with their versions |
+| `GET` | `/admin/workbench/reports?schema=&test=` | (9.41.0) the reports of a performance test, the last one first |
+| `PUT` | `/admin/workbench/reports?schema=` | keeps one: `{ id, test, report, … }` |
+| `POST` | `/admin/workbench/reports/remove?schema=` | `{ test, ids? }`: those, or all of the test |
 
 The writes take the lock of the workspace (`.lambdaorm.lock`), so two writes to one workspace go one at a time.
 
@@ -321,7 +362,7 @@ too. The roles of λORM themselves are changed in the `lambdaORM.yaml` (`infrast
 | `GET` / `PUT` / `DELETE` | `/admin/users[/{name}]` | the users / one added or changed (`{ config: { roles, context, password, keys }, reason? }`) / removed |
 | `POST` | `/admin/users/{name}/keys` | `{ name }`: a new key of the user, shown once |
 | `GET` / `PUT` / `DELETE` | `/admin/roles[/{name}]` | the roles of the administration (`{ config: { actions } }`) |
-| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | what the gateway adds to a role of λORM of a schema (`{ config: { stages, actions, maxRows, approval } }`); the name is the `view.role` or the view (`crm.company`), the path in one segment (`iot%2Fv1`, `~` the root) |
+| `GET` / `PUT` / `DELETE` | `/admin/schemas/{path}/roles[/{name}]` | what the gateway adds to a role of λORM of a schema (`{ config: { stages, actions, maxRows, maxTotalRows, maxBytes, maxQueriesPerMinute, timeout, approval } }`); the name is the `view.role` or the view (`crm.company`), the path in one segment (`iot%2Fv1`, `~` the root) |
 | `POST` | `…/{name}/revert` | a user or a role back to what the YAML says |
 | `GET` | `/admin/changes` | who changed what, when, before and after |
 | `GET` | `/admin/scopes` | the roles of λORM (`view.role`), the stages and the entities of each schema served |
@@ -386,6 +427,45 @@ without its secrets. With the permission `persist` it is changed:
   the new. A new database that already has a state is refused (`409`); a SQLite that had one is kept aside
   (`.bak-<time>`); if the copy fails, nothing changes. Then the gateway restarts its edge and reloads the schemas with
   the new source; the sessions go on (they were copied), and the old tables are not removed.
+
+## The settings {#settings}
+
+Since 9.47.0. With the action `settings`, under `/admin/settings`. The whole configuration says who the users are: to read or
+to replace it, `roles` is needed too (**＋**).
+
+| Method | Route | |
+| --- | --- | --- |
+| `GET` | `/admin/settings` | the version, where the configuration file is and whether it can be written, the schemas, the sections that wait for the next start (`restart`) and where a credential is written instead of a variable (`plainSecrets`) |
+| `GET` / `PUT` | `/admin/settings/config` | ＋ the `data-gateway.config.yaml` / replaced (`{ text, version }`; `412` when it changed). One the gateway wouldn't start with is refused (`422`) |
+| `GET` / `PUT` / `DELETE` | `/admin/settings/repository` | the [repository](Configuration.md#repository); `POST …/test` says whether it answers |
+| `GET` | `/admin/settings/variables` | the variables of the configuration and of each schema: where each one has its value (`from`: `file` of the [deployment](Configuration.md#secrets), `environment`, `.env` or `null`), when it changed and whether it waits for a restart; never the value |
+| `GET` | `/admin/settings/download` | ＋ a `.zip` with every file of the configuration |
+| `POST` | `/admin/settings/upload` | ＋ the body is a `.zip` like that one, or a `data-gateway.config.yaml`: answers what would change |
+| `POST` | `/admin/settings/pull` | ＋ what the repository would change |
+| `POST` | `/admin/settings/apply/{id}` | ＋ writes what `upload` or `pull` showed: all of it or nothing |
+| `POST` | `/admin/settings/push/preview`, `/admin/settings/push` | ＋ what would change in the repository / a commit with it (`{ message?, replace? }`) |
+
+These files are the `data-gateway.config.yaml` and, in `schemas/<route>/` (`schemas/_/` the one at the root), the workspace of
+each schema: its `lambdaORM.yaml`, its projects and views, `data/`, `src/` and `workbench/`. Never the `.env`, what the
+gateway writes for itself (`.data-gateway/`, the state, the logs, the reports), databases, files over 5 MB, nor the users and
+roles created in the administration, which are in its [state](#persist).
+
+- **What comes is seen first.** `upload` and `pull` write nothing: they answer the files that change, the variables without a
+  value here and what is wrong. `apply` writes exactly that, if nothing changed meanwhile (`409`). What it replaces is kept in
+  `.data-gateway/settings/<date>.zip` of the workspaces.
+- A schema that doesn't come stays as it is; one that is new is served at once (it needs `orm.workspacePath`).
+- **`push` doesn't lose the work of others:** when the repository has changes this gateway hasn't pulled, it answers `409`, unless
+  `replace: true`. Nor does it send credentials: one written in a file instead of a variable stops it (`422`, saying where).
+- The storages, the repository and the schemas are used at once. The other sections, when the gateway starts again.
+- **The file has to be writable.** Mounted `:ro`, as in the examples, it can be read, downloaded and pushed, not changed
+  (`409`).
+
+## The storages {#storages}
+
+`GET /admin/storages` answers the [storages](Configuration.md#storages), with the sources that use each one.
+`PUT /admin/storages/{name}` creates or changes one, `DELETE` takes it out of the configuration (what it keeps stays there), and
+`POST /admin/storages/test` writes a small file, reads it and deletes it. One that a source uses isn't removed, nor renamed, nor
+loses that path (`409`). They need `settings`; who has `infrastructure.read` or `backup` sees only the names, to choose one.
 
 ## Over MCP
 

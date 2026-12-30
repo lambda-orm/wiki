@@ -482,6 +482,8 @@ FROM Countries c
 WHERE c.name LIKE 'Bra%'
 ```
 
+El texto es literal: ver [Comodines en el texto](#wildcards-in-the-text).
+
 ## includes {#includes}
 
 Devuelve `true` cuando el texto `value` contiene `text`; escrito como método, `p.subregion.includes("America")`. Con una lista en lugar de un texto, `includes` comprueba si la lista contiene un valor (ver [Comparación](Comparison.md#includes)).
@@ -534,6 +536,10 @@ WHERE c.CompanyName = 'O''Brien'
 -- MySQL, MariaDB
 WHERE c.CompanyName = 'O\'Brien'
 ```
+
+## Comodines en el texto {#wildcards-in-the-text}
+
+El texto que buscan `startsWith`, `endsWith` e `includes` es literal: un `%` o un `_` dentro de él es un carácter más, así que `p.name.includes("50%")` encuentra `50% off` y no `500 off`. En SQL se escapan (`LIKE … ESCAPE '!'`). Para usar comodines, escribe el patrón con `like`. Cassandra, Access, Derby y DolphinDB no los pueden escapar: ahí, `%` y `_` siguen siendo comodines.
 
 ## Soporte por base de datos {#database-support}
 

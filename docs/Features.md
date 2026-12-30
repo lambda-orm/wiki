@@ -1,6 +1,6 @@
 # Features
 
-An overview of what the Data Gateway does today (gateway 9.38.7), with links to the pages that describe each feature.
+An overview of what the Data Gateway does today (gateway 9.51.0), with links to the pages that describe each feature.
 The Data Gateway and λORM, its engine, are written in Rust: one binary in a Docker image. What is not available yet is
 at the [end](#not-yet).
 
@@ -20,6 +20,8 @@ at the [end](#not-yet).
   read a file straight from the storage.
 - [Several schemas per instance](data-gateway/Configuration.md), each at its own route, with its own variables and
   connections; a single schema can be at the root.
+- [The rows of a query to files](data-gateway/Rest.md#exports) of a storage of the gateway (a folder, an FTP or an S3): JSON Lines,
+  split, compressed and encrypted.
 - Each [transport](data-gateway/Transports.md) on its own port, which can come from a variable: a transport without a
   port is not exposed.
 
@@ -31,6 +33,8 @@ at the [end](#not-yet).
 - [Users and their roles](data-gateway/Security.md#roles): in each schema, a role of a view of λORM (entities,
   properties, rows); the gateway adds its [actions](data-gateway/Security.md#permissions) (`script`, `transaction`,
   `call`, `stage.export`, `stage.import`, `ddl`, the sections of the schema).
+- [Limits by role](data-gateway/Security.md#roles): the rows of a read, those with its includes, the size of an answer, the queries
+  per minute and the time of a query.
 - [The keys of the context a client chooses](data-gateway/Security.md#context) (`options.context`), checked by a query of
   the schema.
 - [Users and roles](data-gateway/Admin.md#roles) managed from the administration, over those of the configuration, with
@@ -49,21 +53,27 @@ at the [end](#not-yet).
   `seed`, `test`) as jobs, each running only what its preview showed.
 - The code of a domain for the clients: Node, Java (also with the annotations of JPA), Kotlin, C#, Python, Go and Rust
   (`dgw build -l <language>`).
-- [A source added step by step](ide/SourceWizard.md): from the database of a [known product](schema/KnownSchemas.md) (389 of
+- [A source added step by step](ide/SourceWizard.md): from the database of a [known product](schema/KnownSchemas.md) (411 of
   them: Keycloak, Grafana, Odoo…), any other database, or a REST API with its OpenAPI document, choosing its entities and
-  properties.
+  properties. Some products come with sample data, and some are public sources, ready to be queried.
+- [Backups](data-gateway/Rest.md#backups) of a source or of a whole [stage](data-gateway/Rest.md#stage-backups), to a
+  [storage](data-gateway/Configuration.md#storages): stopped and resumed, compressed, encrypted and signed, and restored in the
+  same source or in another one.
+- The [settings of the gateway](data-gateway/Admin.md#settings): its configuration seen and changed, and kept in a git repository.
 - The connections of the sources tested before they are saved, and the structure of the databases as λORM reads it.
 - The [history of a schema](data-gateway/Admin.md#history): every change of the administration, with who, before, after
   and its JSON Patch.
 - The [projects of the application](data-gateway/Admin.md#projects): their files and their elements (queries, scripts,
   functions…), a function or a script saved only if its tests pass.
-- The [workbench](data-gateway/Admin.md#workbench) of each workspace (folders, queries, scripts, diagrams, panels), and
+- The [workbench](data-gateway/Admin.md#workbench) of each workspace (projects, folders, queries, scripts, diagrams, panels,
+  performance tests), and
   the state of the IDE of each user, kept by the gateway.
 
 ## Operations
 
 - One binary in the Docker image [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), with
   the client of Oracle inside; the configuration mounted, never baked in.
+- [The secrets of the deployment](data-gateway/Configuration.md#secrets) in a folder: a password that rotates is used without a restart.
 - [Health probes](data-gateway/Operations.md) for Kubernetes.
 - [OpenTelemetry](data-gateway/Operations.md#opentelemetry): traces, metrics (by OTLP and at `/metrics` for Prometheus) and
   logs, with the standard `OTEL_*` variables; the trace of the caller (`traceparent`) goes on in the gateway and in λORM.
@@ -183,6 +193,6 @@ at the [end](#not-yet).
 
 ## Not available yet {#not-yet}
 
-The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, writes that wait for a person, the cache of results, rate limits,
+The gateway doesn't do these yet: queued executions (Kafka) and the delivery of the outbox, writes that wait for a person, the cache of results, rate limits by address,
 stateful MCP and the replicas together (Valkey). A queued execution or an approval is answered with `501`
 ([Not available yet](data-gateway/Comparison.md#not-yet)).

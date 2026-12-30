@@ -116,7 +116,11 @@ desenha as entidades da view ou do role, com uma marca em cada propriedade, e ta
 `childs` de outra entidade trazem: uma borda tracejada e, no seu cabeçalho, o que as traz. Suas linhas não mostram
 tipos: só `readExp` em uma propriedade que tem um; o cabeçalho de cada entidade diz o que a view ou o role diz dela
 (um role: `write`, `readExp`, `writeExp`; uma view: `filter`). **Procurar uma entidade** vai até a sua caixa, mantendo
-o zoom, e a mostra na grade de propriedades do formulário.
+o zoom, e mostra o que a view ou o role tem dela.
+
+O diagrama ocupa a aba inteira. Um clique em uma entidade ou em uma propriedade abre, sobre o seu lado direito, a grade
+de propriedades do que foi escolhido; o seu × a fecha, e a sua borda é arrastada para mudar o seu tamanho. **consulta do
+diagrama**, na barra acima das abas, abre uma consulta nova com as entidades que ele mostra.
 
 ## O diagrama de um stage {#the-diagram-of-a-stage}
 

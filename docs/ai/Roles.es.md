@@ -24,7 +24,7 @@ esquema, y un usuario por rol. Solo hay que darle una clave a cada usuario.
   borra columnas) lo corre una persona, y ningún agente aprueba escrituras.
 - `agent-security` cambia el modelo (`domain.write` para marcar `pii`, `infrastructure.write` para las vistas) pero no
   las bases: no tiene `ddl`.
-- Las tools que ve cada rol: *Administración › Seguridad › Autorización › Permisos* en el IDE, o [Tools](Tools.md).
+- Las tools que ve cada rol: *Administración › Seguridad › Permisos* en el IDE, o [Tools](Tools.md).
   Aproximadamente: analyst ≈ 30, security ≈ 45, modeler y performance ≈ 47, developer ≈ 50, admin todas.
 
 ## Qué rol {#which-role}
@@ -48,8 +48,8 @@ Los usuarios de los agentes **vienen sin clave**: ninguno puede entrar hasta que
 - **Del entorno del gateway**: `DATA_GATEWAY_AGENT_ANALYST_KEY`, `…_DEVELOPER_KEY`, `…_MODELER_KEY`,
   `…_PERFORMANCE_KEY`, `…_SECURITY_KEY`, `…_ADMIN_KEY`. Un usuario cuya variable no está definida no tiene clave.
   Generarlas como cualquier secreto (`openssl rand -hex 32`) y guardarlas con los otros secretos del despliegue.
-- **Desde el IDE**: *Administración › Usuarios*, el usuario, **Editar**, **Crear una key**: un nombre, y su valor, que
-  se muestra una sola vez.
+- **Desde el IDE**: *Administración › Seguridad › Usuarios*, el usuario, **Editar**, **Crear una key**: un nombre, y su
+  valor, que se muestra una sola vez.
 
 El agente la manda en `X-Api-Key` ([Conectar un agente](Connect.md)). Para cortar un agente, se deshabilita su clave (o
 su usuario): la petición siguiente falla con `401`.
@@ -101,7 +101,7 @@ La propiedad que filtra las filas (`country`) tiene que estar entre las que ve e
 Los roles `agents.*` son roles **de una vista de λORM**, `agents`. Un workspace nuevo se crea con ella; para uno que no la
 tiene:
 
-- **IDE**: *Administración › Seguridad › Autorización › Roles por schema*, el esquema, **Agregar la vista agents**;
+- **IDE**: *Administración › Seguridad › Roles por schema*, el esquema, **Agregar la vista agents**;
 - **MCP**: la tool `model_agents_view` (con `infrastructure.write`; `agent-security` la tiene);
 - **REST**: `POST /admin/workspaces/{path}/agents-view` de management.
 

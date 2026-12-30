@@ -56,6 +56,7 @@ Dieselbe Abfrage läuft auf jeder anderen Datenbank-Engine: Auf MySQL wird die P
 | update | Aktualisiert Datensätze; hat immer einen Filter. | UPDATE mit WHERE | [Update](Update.md) |
 | updateAll | Aktualisiert alle Datensätze einer Entität. | UPDATE ohne WHERE | [Update](Update.md) |
 | delete | Löscht Datensätze; hat immer einen Filter. | DELETE mit WHERE | [Delete](Delete.md) |
+| bulkDelete | Löscht eine Liste von Datensätzen anhand ihrer Primärschlüssel. | DELETE mit WHERE … IN | [Delete](Delete.md#delete-a-list) |
 | deleteAll | Löscht alle Datensätze einer Entität. | DELETE ohne WHERE | [Delete](Delete.md) |
 
 - Es gibt keine Methode für Joins: Ein INNER JOIN wird abgeleitet, wenn die Abfrage eine Beziehung durchläuft, wie in `p.category.name` (siehe [Join](Join.md)); liegt die verbundene Entität in einer anderen Quelle, wird die Abfrage quellenübergreifend gelöst (siehe [Abfragen über Quellen hinweg](CrossSource.md)).

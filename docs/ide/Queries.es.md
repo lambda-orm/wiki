@@ -88,7 +88,7 @@ pestaña (no en un script) y necesita solo `read`.
 
 ## Opciones {#options}
 
-Las opciones con las que se ejecuta la consulta, como **formulario** o como **JSON**:
+Las opciones con las que se ejecuta la consulta, en grupos según para qué sirven, como **formulario** o como **JSON**:
 
 | Opción | Qué es |
 | --- | --- |
@@ -127,7 +127,7 @@ ejecución:
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | ejecuta la consulta y muestra sus filas debajo de la barra | `read`, o `write` para una consulta que escribe |
 | **execute queued** | la envía a la cola de **tópico**, para ejecutarla después (todavía no disponible: el gateway responde 501) | `queue` |
-| **grabar en archivo…** | ejecuta la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)); una consulta, no un script | lo mismo que **run** |
+| **descargar .jsonl** | [graba en archivo](#save-to-file): ejecuta la consulta hacia uno o varios archivos JSON Lines; una consulta, no un script | lo mismo que **run** |
 | **trace** | una casilla, desmarcada por defecto: **run** pide también el trace de la consulta, y aparece la pestaña **trace** ([Trace](Trace.md)) | lo mismo que **run** |
 | **execute script** | ejecuta el script (el único allí) | `script`, y los scripts habilitados en el esquema |
 
@@ -170,7 +170,7 @@ da todas:
 | --- | --- |
 | `Primeras 20 filas de 5.000` | cuántas filas muestran las vistas, de cuántas tiene el resultado |
 | **descargar todo** | descarga todas las filas del resultado como **JSON**, **YAML** o **TXT (separado por tabulaciones)** |
-| **grabar en archivo(s)…** | ejecuta de nuevo la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)), no mientras lee |
+| **grabar en archivo(s)** | ejecuta de nuevo la consulta hacia uno o varios archivos JSON Lines ([abajo](#save-to-file)), no mientras lee |
 
 - La tabla dibuja solo las filas a la vista, así que recorre 100 000 filas como 50. Los números y las fechas siguen el
   formato regional de las [preferencias](index.md#the-window) (el valor tal como llegó, en su tooltip).
@@ -202,16 +202,19 @@ llegan (`leyendo… 35000 filas`), y el resultado no espera a la última.
 
 ## Grabar en archivo {#save-to-file}
 
-**grabar en archivo…**, junto a **run** (o **grabar en archivo(s)…** en el aviso de un resultado), ejecuta la consulta
-en streaming hacia archivos [JSON Lines](https://jsonlines.org/): una fila por línea, tal como las envía el gateway,
-sin guardarlas en el IDE. Abre antes un diálogo:
-
-![Grabar en archivo](images/ide-save-to-file.png)
+**descargar .jsonl**, junto a **run** (**grabar .jsonl** cuando pregunta el archivo; o **grabar en archivo(s)** en el
+aviso de un resultado), ejecuta la consulta en streaming hacia archivos [JSON Lines](https://jsonlines.org/): una fila por
+línea, tal como las envía el gateway, sin guardarlas en el IDE. Se ejecuta enseguida, con lo elegido en **opciones**, en su
+grupo **Grabar en archivo** (el navegador lo recuerda; el botón lo dice en breve:
+`descargar .jsonl.gz · filas por archivo: 100000`):
 
 | Opción | Qué hace |
 | --- | --- |
 | **comprimir (gzip)** | comprime cada archivo mientras se escribe (`.jsonl.gz`) |
 | **dividir en varios archivos** | un archivo nuevo cada **filas por archivo** (100 000 al empezar) o cada **MB por archivo** (100 al empezar; el tamaño antes de gzip) |
+| **directo a las descargas del navegador** | la de por defecto: no pregunta |
+| **preguntar el archivo (o la carpeta) cada vez** | un diálogo del navegador, donde lo tiene (Chrome, Edge) |
+| **en un storage del gateway** | el gateway escribe los archivos en uno de sus [storages](../data-gateway/Configuration.md#storages): [abajo](#save-to-storage) |
 | **nombres de los archivos** | los nombres que van a tener los archivos |
 
 Los archivos llevan el nombre de la entidad de la que parte la consulta y la hora: `Orders_20261213-093005.jsonl`, o
@@ -220,8 +223,10 @@ esquema).
 
 | Dónde | Cómo se escriben los archivos | Límite |
 | --- | --- | --- |
-| Chrome, Edge, el IDE de escritorio | un diálogo pregunta dónde (una carpeta, una vez, para varios archivos), y las filas van al disco a medida que llegan | ninguno |
-| Firefox, Safari | cada archivo queda en memoria hasta que termina, y luego se descarga | un archivo: 100 000 filas, se para ahí y lo dice; varios archivos: sin límite total, 100 000 filas cada uno como mucho |
+| a las descargas | las filas van al disco privado de la página a medida que llegan, y cada archivo a las descargas cuando termina | ninguno |
+| en un storage del gateway | los escribe el gateway, y no llega nada al navegador | ninguno; un archivo de más de 128 MB antes de comprimirse sigue en otro |
+| preguntando el archivo; el IDE de escritorio | las filas van al archivo a medida que llegan | ninguno |
+| a las descargas, en un navegador que no presta disco (algunas ventanas privadas) | cada archivo queda en memoria hasta que termina | un archivo: 100 000 filas, se para ahí y lo dice; varios archivos: sin límite total, 100 000 filas cada uno como mucho |
 
 100 000 empleados con 4 includes dan un archivo de 146 MB (15 MB con gzip), en unos 5 s.
 
@@ -231,6 +236,16 @@ esquema).
 - Una consulta que falla a mitad de camino deja su archivo con las filas escritas hasta ahí, y el resultado dice que
   está incompleto (`Incompleto: se grabaron 35000 filas antes del error en` el archivo). Una que falla antes de su
   primera fila no deja archivo.
+
+### En un storage del gateway {#save-to-storage}
+
+Se ofrece cuando el gateway tiene un storage y tu rol tiene la acción `export` (gateway 9.48.0). Eliges el **storage**, uno
+de sus **paths** y una carpeta adentro y, si no va a ser como dice el storage, la **compresión** y si van **cifrados**. Uno
+que exige cifrado no deja quitarlo.
+
+Los archivos van a la carpeta `exports` del esquema en ese lugar, y el resultado la dice entera, con su botón de copiar
+(`archive/daily/northwind/v1/exports/Orders_20261213-093005-1a2b3c4d_[1-3].jsonl.zst`). **parar** conserva las filas
+escritas. La página tiene que seguir abierta hasta que termine.
 
 ### La ruta del archivo {#the-path-of-the-file}
 

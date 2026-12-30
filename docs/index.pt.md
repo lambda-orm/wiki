@@ -80,7 +80,7 @@ mascarar: [Segurança com IA](ai/Security.md#mask). Para conectar um, e ver a su
 
 ## Sobre os produtos que você já usa {#known-products}
 
-O λORM traz os esquemas de **389 produtos conhecidos**, muitos deles open source: Keycloak, Grafana, Odoo, Moodle, Gitea… Com um deles, um
+O λORM traz os esquemas de **411 produtos conhecidos**, muitos deles open source: Keycloak, Grafana, Odoo, Moodle, Gitea… Com um deles, um
 agente ou um serviço consulta os dados de um produto que você já tem instalado, com os papéis que você lhe der e sem
 modelar as suas tabelas: [Produtos conhecidos](schema/KnownSchemas.md). Um exemplo completo, passo a passo:
 [Um agente sobre o Keycloak](ai/Keycloak.md).

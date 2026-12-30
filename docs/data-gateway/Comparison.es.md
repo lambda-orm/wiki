@@ -238,7 +238,7 @@ varios de ellos.
 
 \* En desarrollo: ver [el estado de cada dialecto](../schema/Engines.md#dialects).
 
-Y 389 [productos conocidos](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) vienen con su schema: sus entidades,
+Y 411 [productos conocidos](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) vienen con su schema: sus entidades,
 su mapping y consultas de ejemplo, para leerlos sin modelar sus tablas.
 
 Ver [λORM](LambdaOrm.md#dialects) y [Motores](../schema/Engines.md).
@@ -264,12 +264,12 @@ memoria de un lote. Ver [Rendimiento](../Performance.md).
 
 ## Todavía no disponible {#not-yet}
 
-Lo que el Data Gateway (9.38.7) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
+Lo que el Data Gateway (9.51.0) todavía no hace. Una sección de la configuración que no soporta se avisa en su log al
 arrancar, nunca se ignora en silencio.
 
 | Área | Todavía no disponible |
 | --- | --- |
-| Transportes | MCP con estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` y la compresión |
+| Transportes | MCP con estado (`Mcp-Session-Id`); `trustedProxies`, `rateLimit` (las consultas por minuto de un usuario son [de su rol](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams` y la compresión |
 | Seguridad | el vencimiento de las claves (`expiresAt`); auditar los inicios y cierres de sesión de `management` |
 | Administración | escribir archivos de `data/` y `src/`; `files.zip`; mover el estado a otra base o a otro mapping (`persist`); la observabilidad y el outbox desde la administración; recargar un schema cuando sus archivos cambian en el disco (solo lo recarga una escritura por la administración) |
 | Runtime | `queue` (ejecuciones encoladas, Kafka: 501), el despachador del `outbox` (λORM igual escribe sus eventos, y los listeners funcionan), aprobaciones de escrituras, `cache`, `cluster` (Valkey), `runtime` |

@@ -422,6 +422,21 @@ WHERE c1.CategoryID IN (?)
 ]
 ```
 
+## Paginierung innerhalb eines Includes wird nicht unterstützt {#pagination-inside-an-include-is-not-supported}
+
+`page`, `first` und `last` können nicht auf eine eingebundene Beziehung angewendet werden. Eine einzige Anweisung liest die verbundenen Datensätze aller Hauptdatensätze; die Seite würde also für alle zusammen gelten und nicht für die jedes einzelnen.
+
+```typescript
+// nicht unterstützt: die 2 teuersten Bestellungen jedes Kunden
+Customers.include(p => p.orders.sort(q => desc(q.freight)).page(1, 2).map(q => q))
+```
+
+Was sich verwenden lässt:
+
+- `page` auf der Hauptentität: `Customers.include(p => p.orders).sort(p => p.id).page(1, 10)` liest 10 Kunden mit allen ihren Bestellungen.
+- `filter`, `map`, `having` und `sort` auf der eingebundenen Beziehung, um weniger Datensätze oder nur ihre Summen zu laden.
+- Eine eigene Abfrage für die Seite der Datensätze eines Hauptdatensatzes: `Orders.filter(p => p.customerId == customerId).sort(p => desc(p.freight)).page(1, 2)`.
+
 ## Beziehungen in einer anderen Quelle {#relations-in-another-source}
 
 Die verbundene Entität kann sich in einer anderen Quelle (einer anderen Datenbank oder einem anderen Schema) des Stage befinden. Da jedes Include als separate Anweisung ausgeführt wird, funktioniert `include` quellenübergreifend in beliebiger Tiefe:

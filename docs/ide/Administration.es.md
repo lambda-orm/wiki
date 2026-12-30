@@ -24,6 +24,7 @@ Los permisos de administración van por sección del esquema, cada uno para leer
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; guardar en el [workbench](Projects.md) del gateway |
 | `schema.admin` | **Nuevo esquema**, **Eliminar** un esquema |
+| `settings` | los [Settings](#settings) del gateway, sus [Storages](#storages) y sus [Variables](#gateway-variables); con `roles`, también su configuración |
 
 Los esquemas se vuelven a leer cada 5 segundos (cada 60 mientras llegan los eventos del gateway): uno agregado,
 eliminado o recargado se muestra sin recargar la página, y una versión nueva que no arrancó muestra ⚠ con su motivo
@@ -160,6 +161,9 @@ solo **Guardar** lo escribe; otro nombre lo renombra.
   de los sources, × saca uno, **Agregar source** agrega uno.
 - **Config:** el stage como lo tiene el `lambdaORM.yaml`, en YAML.
 - **Acciones:** los comandos sobre todas las bases de datos del stage.
+- **Backups:** (gateway 9.45.0) los backups de todos sus sources a la vez, con cómo va cada uno: **Destino…** (a dónde van
+  los de cada source), **Hacer un backup**, **Detener**, **Reanudar**, **Cancelar…** y **Borrar…**. Cada source se
+  restaura desde [su propia pestaña](Sources.md). Necesita la acción `backup`; borrar uno, también `destructive`.
 
 ![Las reglas de un stage](images/ide-schema-stage.png)
 
@@ -173,6 +177,8 @@ solo **Guardar** lo escribe; otro nombre lo renombra.
 | **export → data/** | los datos del stage, a `data/` del workspace | se ejecuta enseguida |
 | **import…** | un archivo exportado al stage | pide el archivo, luego muestra las filas que va a escribir |
 | **seed…** | inserta las filas de los archivos de seed del stage que todavía no están | muestra sus archivos |
+| **backup** | un [backup](Sources.md) de todos sus sources | muestra cómo va cada uno |
+| **restore…** | restaura uno de sus backups | los lista; después, cuáles de sus sources |
 | **migrations** | el historial de las migraciones del stage: versión, source, aplicada o deshecha, cuándo y quién; **volver acá** en una versión aplicada ejecuta **migrate**, que deshace las posteriores | se ejecuta enseguida; **migrate** muestra las sentencias del deshacer |
 
 Para ejecutar una que muestra primero lo que va a hacer:
@@ -267,7 +273,8 @@ copia); el ◇ de su stage abre entonces el guardado. **Exportar** lo guarda com
 workspace, cada una **definida** o **no está en .env**, y dónde se usa. Sus valores nunca se muestran. Con
 `infrastructure.write`, **Valor nuevo** y **Definir**, **Eliminar**, y **Agregar** una nueva; cambiarlas recarga el
 esquema, sin reiniciar el gateway. Una variable también puede venir de la configuración o del entorno del gateway, que
-prevalece sobre el `.env`.
+prevalece sobre el `.env`, o de [un archivo del despliegue](../data-gateway/Configuration.md#secrets), que prevalece sobre
+todo y no se cambia acá.
 
 ![Variables](images/ide-schema-variables.png)
 
@@ -275,6 +282,54 @@ prevalece sobre el `.env`.
 
 **infrastructure → in → state → data** lista los archivos de `data/` del workspace (los exports guardados ahí, los datos de los stages):
 cada uno se abre en solo lectura, con los colores de su tipo.
+
+## Settings del gateway {#settings}
+
+**Administración → Settings**, con la acción `settings` (el gateway 9.47.0), en cinco pestañas:
+
+- **Información:** su versión, dónde está su configuración, sus esquemas y lo que espera al próximo arranque.
+- **Config:** el `data-gateway.config.yaml`, con la carpeta de cada esquema. Se verifica antes de escribirlo. Necesita
+  también `roles`.
+- **Repositorio:** el repositorio git donde se guarda la configuración: su dirección, su rama y su carpeta, y la variable
+  con su token. **Probar** dice si responde.
+- **Persistencia:** [dónde se guarda la administración](Connections.md#persist); necesita `roles` o `persist`, no
+  `settings`.
+- **Acciones**, sobre todos los archivos, los de la administración y los de cada esquema. Necesitan también `roles`:
+
+| Acción | Qué hace |
+| --- | --- |
+| **Pull** | trae la configuración desde el repositorio |
+| **Push** | la sube al repositorio, en un commit |
+| **Download** | un `.zip` con todos los archivos |
+| **Upload** | reemplaza la configuración con un `.zip` como ese, o con un `data-gateway.config.yaml` |
+
+Pull, push y upload muestran antes qué archivos cambian; no se escribe nada hasta confirmarlo. Qué hay y qué no hay en
+estos archivos está en [los settings del gateway](../data-gateway/Admin.md#settings).
+
+## Storages {#storages}
+
+**Administración → Storages** tiene dónde guarda archivos el gateway: una carpeta de su host, un FTP o un S3. Cada uno
+tiene sus pestañas:
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| **Información** | su nombre, dónde está, si cifra, y los sources que lo usan |
+| **Conexión** | cómo se llega a él. **Probar** escribe un archivo pequeño, lo lee y lo borra, con lo que está en la pantalla: también antes de guardarlo |
+| **Paths** | sus paths, cada uno con dónde queda, su compresión y su cifrado: como el storage, propio o ninguno |
+| **Compresión / Cifrado** | (gateway 9.48.0) el algoritmo que comprime, con su nivel; las claves públicas, la variable de la clave de firma y si se guarda solo lo cifrado; `lambdaorm backup-keys` crea las claves |
+
+En **Backups** de un source, **Destino…** ofrece solo estos storages, con sus paths y una carpeta adentro, sin pedir cómo
+se llega a ellos, y si los backups de ese source van cifrados y cómo se comprimen.
+
+## Variables del gateway {#gateway-variables}
+
+**Administración → Seguridad → Variables**, con la acción `settings`, lista las variables de la configuración y las de cada
+esquema: de dónde sale el valor de cada una (un archivo del despliegue, el entorno, el `.env` del esquema, o ningún lado)
+y cuándo cambió por última vez. El valor nunca se muestra.
+
+Una que viene de un archivo del despliegue se cambia ahí: los esquemas que la usan se vuelven a cargar solos. Cuando lo que
+la usa se lee solo al arrancar el gateway, la página dice que espera. Ver
+[los secretos del despliegue](../data-gateway/Configuration.md#secrets).
 
 ## Código fuente {#source-code}
 

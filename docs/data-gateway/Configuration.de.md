@@ -68,7 +68,7 @@ orm:
 | --- | --- | --- |
 | `transports` | die Transporte, die es bereitstellen; auf den anderen existieren seine Routen nicht (`404`) | alle bereitgestellten Transporte |
 | `authentication` | ersetzt die Authentifizierung (wie ein Benutzer hereinkommt) für dieses Schema, auf allen seinen Transporten | die des Transports, sonst die globale |
-| `authorization` | `roles`: was das Gateway seinen [Rollen von λORM](Security.md#roles) hinzufügt (`stages`, `actions`, `maxRows`, `approval`); `context`: die [Schlüssel des Kontexts](Security.md#context), die der Client wählt | keine Aktionen, die Stage des Schemas; keine Schlüssel |
+| `authorization` | `roles`: was das Gateway seinen [Rollen von λORM](Security.md#roles) hinzufügt (`stages`, `actions`, die Limits, `approval`); `context`: die [Schlüssel des Kontexts](Security.md#context), die der Client wählt | keine Aktionen, die Stage des Schemas; keine Schlüssel |
 | `env` | Variablen, die sein Worker erhält (siehe unten) | seine `.env` und die Basisvariablen |
 | `scripts` | `enabled` und die Limits für Skripte | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | Zeilenlimit und Tools seines MCP-Servers | `mcp` |
@@ -343,6 +343,134 @@ state:
   Mapping](Admin.md#persist), mit dem dorthin kopierten Zustand; gespeichert in `.data-gateway/persist.yaml`, über
   `state.source` und `state.mapping`.
 
+## Die Geheimnisse des Deployments {#secrets}
+
+Seit 9.47.0. Die Dateien der Konfiguration enthalten die Variablen (`$NAME`); das Deployment gibt ihnen ihre Werte. In der
+Umgebung braucht ein neuer Wert einen Neustart. In einem **Ordner mit Geheimnissen** nicht: eine Datei pro Variable, mit dem
+Namen der Variable und dem Wert als Inhalt. So binden Docker und Kubernetes sie ein, und so schreibt sie ein Agent von OpenBao
+oder Vault.
+
+| | |
+| --- | --- |
+| `DATA_GATEWAY_SECRETS_DIR` | der Ordner; ohne sie `/run/secrets`, wenn es ihn gibt. Ein angegebener, der nicht gelesen werden kann, stoppt den Start |
+
+- **Eine Variable nimmt ihren Wert** aus dem Ordner, dann aus der Umgebung des Gateways, dann aus der `.env` des Schemas.
+- **Der Ordner wird alle 2 Sekunden gelesen.** Ändert sich ein Geheimnis, werden die Schemas neu geladen, die es verwenden (in
+  ihrer `lambdaORM.yaml` oder im Storage ihrer Backups); die anderen bleiben unberührt. Das bisherige antwortet, bis das
+  neue bereit ist.
+- **Wenn eine Datenbank das Passwort ablehnt** oder nicht erreichbar ist, wird der Ordner sofort gelesen. Eine Abfrage wird
+  mit dem neuen Passwort wiederholt; ein Schreibvorgang nicht, weil ein Teil davon schon in einer anderen Source erledigt
+  sein kann: Er schlägt fehl, und der nächste funktioniert.
+- Die Storages und das Repository nehmen den neuen Wert, wenn sie das nächste Mal verwendet werden. Was nur beim Start des
+  Gateways gelesen wird (die Benutzer und ihre Schlüssel, `state`, die Transporte), arbeitet bis dahin mit dem vorherigen:
+  **Sicherheit → Variablen** der IDE sagt, welche warten.
+- Eine Datei, die verschwindet oder leer ist, ändert nichts: Der bisherige Wert gilt weiter.
+- Die Namen der geänderten Geheimnisse werden protokolliert, nie ihre Werte.
+
+Mit dem Agenten von [OpenBao](https://openbao.org) eine Vorlage pro Variable, in einem Ordner, den beide Container
+einbinden:
+
+```hcl
+template {
+  destination = "/run/secrets/SHOP_DB_PASSWORD"
+  contents    = "{{ with secret \"secret/data/shop\" }}{{ .Data.data.password }}{{ end }}"
+}
+```
+
+Binden Sie den **Ordner** ein, nicht jede Datei: Ein Agent ersetzt die Datei, und eine einzeln eingebundene bleibt die alte.
+
+Um das Passwort einer Datenbank ohne fehlgeschlagene Anfrage zu rotieren, verwenden Sie zwei Benutzer im Wechsel: Das neue
+Passwort bekommt der, der gerade nicht verwendet wird, und die Variable der Verbindung wechselt zu ihm. Mit nur einem Benutzer
+schlägt fehl, was zwischen der Änderung in der Datenbank und der im Ordner angefragt wird.
+
+## Die Storages {#storages}
+
+Seit 9.47.0. Wo das Gateway Dateien ablegt, an einer einzigen Stelle angegeben: Was sie verwendet, nennt nur einen Storage und
+einen seiner Pfade. Das sind die Backups und die [Abfragen, die in Dateien gehen](Rest.md#exports).
+
+```yaml
+storages:
+  - name: archive
+    type: s3                      # file | ftp | s3
+    bucket: acme-backups
+    region: eu-west-1
+    accessKeyId: $S3_KEY
+    secretAccessKey: $S3_SECRET
+    paths:
+      - { name: daily, path: backups/daily }
+  - name: disk
+    type: file                    # ein Ordner des Gateways: in einem Container ein eingebundenes Volume
+    path: /backups
+    paths:
+      - { name: daily, path: daily }
+```
+
+In der `lambdaORM.yaml` steht `backup: { storage: archive, path: daily, folder: erp/night }` einer Source. `path` ist der Name
+eines seiner Pfade (ohne ihn der Storage selbst) und `folder`, optional, ein Ordner darin. Jedes Schema hat dort seinen eigenen
+Ordner (`backups/daily/erp/night/<route>`). Die Pfade sind relativ zum Storage und verlassen ihn nie. Die Schlüssel jedes Typs
+stehen unten; seine Zugangsdaten sind immer Variablen.
+
+| `type` | Nötig | Optional |
+| --- | --- | --- |
+| `file` | `path` | |
+| `ftp` | `host` | `port`, `user` (`anonymous`), `password`, `path`, `tls` (`true`: FTPS) |
+| `s3` | `bucket` | `region` (`us-east-1`), `accessKeyId`, `secretAccessKey`, `path`; bei einem anderen S3 (MinIO, R2…) `endpoint` und `pathStyle` (`true` mit `endpoint`) |
+
+(9.48.0) Mit `encryption` wird verschlüsselt und signiert, was ein Storage aufbewahrt:
+
+```yaml
+    encryption:
+      recipients: [age1pq1…, age1pq1…]     # öffentliche Schlüssel: Betrieb und Wiederherstellung
+      signingKey: ${BACKUP_SIGNING_KEY}    # womit das Gateway signiert
+      trustedKeys: [ed25519:…]             # weitere akzeptierte Signaturen, um wiederherzustellen, was ein anderes erstellt hat
+      required: true                       # nichts wird unverschlüsselt aufbewahrt
+```
+
+`lambdaorm backup-keys` erzeugt die Schlüssel. Die privaten, die die Backups öffnen, sind nicht für das Gateway: Sie werden
+[beim Wiederherstellen](Rest.md#backup-encryption) angegeben. Ohne mindestens einen von ihnen kann niemand die Backups öffnen:
+Bewahren Sie einen offline auf.
+
+Es wird an drei Stellen angegeben, vom Allgemeinen zum Besonderen:
+
+| Wo | Was es sagt |
+| --- | --- |
+| der Storage | `encryption`: die Schlüssel und die Regel für alles, was darin aufbewahrt wird |
+| einer seiner Pfade | nichts: wie der Storage. `encryption: { … }`: seine eigenen Schlüssel oder seine eigene Regel; was er nicht sagt, kommt vom Storage. `encryption: false`: Er verschlüsselt nicht und signiert weiterhin |
+| `backup` einer Source | `encrypt: true` oder `false` für ihre Backups; ohne es, wie der Storage und der Pfad es sagen. Jedes Backup kann [es ändern](Rest.md#backup-encryption) |
+
+```yaml
+    paths:
+      - { name: daily, path: daily }
+      - { name: legal, path: legal, encryption: { recipients: [age1pq1…], required: true } }
+      - { name: public, path: public, encryption: false }
+```
+
+Die Komprimierung wird an denselben drei Stellen angegeben, mit `compression`: nur der Algorithmus (`zstd`) oder mit seiner
+Stufe (`{ algorithm: zstd, level: 9 }`). Die der Source geht der des Pfads vor, und diese der des Storage. Auch jedes Backup kann
+eine andere wählen.
+
+| `algorithm` | `level` | |
+| --- | --- | --- |
+| `gzip` | 1 bis 9, standardmäßig 1 | was verwendet wird, wenn nichts anderes angegeben ist |
+| `zstd` | 1 bis 19, standardmäßig 3 | braucht meist weniger Platz und weniger Zeit |
+| `none` | | für einen Storage, der schon komprimiert |
+
+Was oben `required` ist, lässt sich unten nicht lockern: Mit `required` im Storage wird ein Pfad mit `encryption: false`
+abgelehnt, und `encrypt: false` ebenso.
+
+## Das Repository {#repository}
+
+Seit 9.47.0. Ein Git-Repository mit der Konfiguration, für `pull` und `push` ([Einstellungen](Admin.md#settings)):
+
+```yaml
+repository:
+  url: https://github.com/acme/gateways.git
+  branch: main                    # Standard
+  folder: production              # standardmäßig seine Wurzel
+  username: git                   # Standard
+  password: $GIT_TOKEN
+```
+
 ## Dateien von Eigenschaften {#files}
 
 Eine Eigenschaft kann den Schlüssel einer Datei in einem Speicher halten (S3 — AWS oder
@@ -413,7 +541,7 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `audit.includeData` | `false` | `true` fügt die Parameter (`data`) hinzu, die personenbezogene Daten enthalten können |
 | `authentication` | `{ adapter: none }` | [Sicherheit](Security.md) |
 | `authentication.header` | `X-Api-Key` | der Header von `type: apikey` |
-| `authentication.adapter: jwt` | — | die Tokens eines Identitätsanbieters: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (Standard `roles`), `context` ([Sicherheit](Security.md#jwt)) |
+| `authentication.adapter: jwt` | — | die Tokens eines Identitätsanbieters: `issuer`, `audience`, `jwksUri`, `jwksHost` (9.44.0), `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (Standard `roles`), `principal.roles.map` (9.44.0), `context` ([Sicherheit](Security.md#jwt)) |
 | `authentication.type` / `header` | — | `local`: `apikey`, `bearer` oder `basic`; die Schlüssel und Passwörter gehören zu `authorization.users` (`keys`, `tokens`, `users` in einer Methode stoppen das Gateway) |
 | `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, eine Rolle der Administration), `context` (Variable → ein Text, eine Zahl oder ein Boolean), `password`, `keys` (`{ name, value }`) — [Benutzer](Security.md#users) |
 | `authentication.methods` | — | mehrere Authentifizierungen der Reihe nach: `jwt` und `local` ([Sicherheit](Security.md#jwt)) |
@@ -422,8 +550,8 @@ daher prüft das Gateway sie beim Signieren. Der Speicher muss den Origin der ID
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **noch nicht verfügbar**; der Valkey der [Replikas](#cluster) |
 | `files.storages.<name>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) oder `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [Dateien](#files) |
 | `files.properties.<Entität.Eigenschaft>` | — | der Speicher ihrer Dateien; auch `orm.schemas[].files` |
-| `authorization.roles.<name>` | — | eine Rolle der Administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [Rollen](Security.md#roles) |
-| `orm.schemas[].authorization.roles.<view.role>` | — | nach `view.role` oder nach View: `stages` (`'*'` jede), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [Rollen eines Schemas](Security.md#roles) |
+| `authorization.roles.<name>` | — | eine Rolle der Administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`; `'*'`) — [Rollen](Security.md#roles) |
+| `orm.schemas[].authorization.roles.<view.role>` | — | nach `view.role` oder nach View: `stages` (`'*'` jede), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` — [Rollen eines Schemas](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): ein Schlüssel des Kontexts, den der Client wählt, geprüft — [der Kontext](Security.md#context) |
 | `orm.schemas[].stage` | — | die Stage einer Rolle ohne `stages` |
 | `state.source` | das SQLite des Volumes | `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) und `connection` — [der Zustand](#state) |

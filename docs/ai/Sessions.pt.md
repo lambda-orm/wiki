@@ -2,7 +2,7 @@
 
 <span id="sessoes"></span>
 
-Tudo o que se conecta ao gateway com sua credencial aparece na IDE, em **Administração › Atividade ›
+Tudo o que se conecta ao gateway com sua credencial aparece na IDE, em **Administração › Segurança ›
 Sessões**: as pessoas na IDE e cada agente, com seu usuário e seus papéis.
 
 ## O que mostra uma sessão de um agente {#what-a-session-of-an-agent-shows}
@@ -44,8 +44,8 @@ Um agente não faz login: traz sua chave em cada requisição. O gateway agrupa 
 Uma sessão de um agente não tem **Fechar**: fechá-la não pararia a próxima requisição, que traz sua chave de novo. Para
 cortar um agente:
 
-- **desabilitar sua chave** (*Administração › Usuários*, o usuário, suas chaves de API) ou **seu usuário**: a próxima
-  requisição responde `401`;
+- **desabilitar sua chave** (*Administração › Segurança › Usuários*, o usuário, suas chaves de API) ou **seu usuário**: a
+  próxima requisição responde `401`;
 - **tirar uma permissão do seu papel**: o próximo `tools/list` não mostra a tool, e uma chamada responde `403`.
 
 ## O que fica do que um agente fez {#what-stays-of-what-an-agent-did}

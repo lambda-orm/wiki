@@ -60,7 +60,12 @@ orm:
         maxRows: 100                 # Zeilen, die das Modell bekommt
       authorization:
         roles:
-          shop.support.agent: { stages: [ default ], maxRows: 1000 }   # Zeilen, die er aus der Datenbank lesen darf
+          shop.support.agent:
+            stages: [ default ]
+            maxRows: 1000            # Zeilen, die er aus der Datenbank lesen darf
+            maxTotalRows: 10000      # dasselbe, mit denen der Includes
+            maxQueriesPerMinute: 60  # eine mehr ist ein Fehler, mit den Sekunden Wartezeit
+            timeout: 10s             # die längste Dauer einer Abfrage
 authorization:
   users:
     support-bot:
@@ -71,7 +76,8 @@ authorization:
 - **Eine [benannte Abfrage](../data-gateway/Mcp.md#named-queries) ist ein Tool** mit ihrer Beschreibung und ihren typisierten
   Parametern: Der Agent wählt, welche und mit welchen Werten, und schreibt keine eigene.
 - **`freeQueries` gilt nur für MCP.** Mit demselben Schlüssel nimmt die REST-API weiterhin freie Abfragen an, innerhalb der
-  Rolle. Die Rolle ist die Grenze, die auf jedem Transport gilt.
+  Rolle. Die Rolle ist die Grenze, die auf jedem Transport gilt, und ebenso ihre
+  [Limits](../data-gateway/Security.md#roles): Zeilen, Größe, Abfragen pro Minute und Dauer.
 - **Als letzte Barriere ein Benutzer der Datenbank, der nur liest**, auf den nötigen Tabellen.
 
 Um Daten frei zu analysieren, lassen Sie `freeQueries: true` und schneiden Sie die Rolle gut zu.

@@ -238,7 +238,7 @@ mehrerer davon lesen.
 
 \* In Entwicklung: siehe [den Stand jedes Dialekts](../schema/Engines.md#dialects).
 
-Und 389 [bekannte Produkte](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) kommen mit ihrem Schema: ihren
+Und 411 [bekannte Produkte](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) kommen mit ihrem Schema: ihren
 Entitäten, ihrem Mapping und Beispielabfragen, um sie zu lesen, ohne ihre Tabellen zu modellieren.
 
 Siehe [λORM](LambdaOrm.md#dialects) und [Engines](../schema/Engines.md).
@@ -264,12 +264,12 @@ Lesevorgang läuft als Stream mit dem Speicher eines Batches. Siehe [Performance
 
 ## Noch nicht verfügbar {#not-yet}
 
-Was das Data Gateway (9.38.7) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
+Was das Data Gateway (9.51.0) noch nicht tut. Ein Abschnitt der Konfiguration, den es nicht unterstützt, wird beim
 Start im Log gewarnt, nie still ignoriert.
 
 | Bereich | Noch nicht verfügbar |
 | --- | --- |
-| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`);  `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` und Kompression |
+| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`);  `trustedProxies`, `rateLimit` (die Abfragen pro Minute eines Benutzers gehören [zu seiner Rolle](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams` und Kompression |
 | Sicherheit | der Ablauf von Schlüsseln (`expiresAt`); das Audit der An- und Abmeldungen von `management` |
 | Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`;  das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
 | Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `cache`, `cluster` (Valkey), `runtime` |

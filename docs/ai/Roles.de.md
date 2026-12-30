@@ -24,7 +24,7 @@ Schema, und einen Benutzer pro Rolle. Man gibt jedem Benutzer nur einen Schlüss
   der Spalten entfernt), führt eine Person aus, und kein Agent genehmigt Schreibvorgänge.
 - `agent-security` ändert das Modell (`domain.write`, um `pii` zu markieren, `infrastructure.write` für die Views),
   aber nicht die Datenbanken: Er hat kein `ddl`.
-- Die Tools, die jede Rolle sieht: *Administration › Sicherheit › Autorisierung › Berechtigungen* in der IDE, oder
+- Die Tools, die jede Rolle sieht: *Administration › Sicherheit › Berechtigungen* in der IDE, oder
   [Tools](Tools.md). Ungefähr: analyst ≈ 30, security ≈ 45, modeler und performance ≈ 47, developer ≈ 50, admin alle.
 
 ## Welche Rolle {#which-role}
@@ -49,7 +49,7 @@ Die Benutzer der Agenten **kommen ohne Schlüssel**: Keiner kann herein, bis er 
   `…_PERFORMANCE_KEY`, `…_SECURITY_KEY`, `…_ADMIN_KEY`. Ein Benutzer, dessen Variable nicht definiert ist, hat keinen
   Schlüssel. Sie wie jedes Geheimnis erzeugen (`openssl rand -hex 32`) und bei den anderen Geheimnissen der Bereitstellung
   aufbewahren.
-- **Aus der IDE**: *Administration › Benutzer*, der Benutzer, **Bearbeiten**, **Schlüssel erstellen**: ein Name, und
+- **Aus der IDE**: *Administration › Sicherheit › Benutzer*, der Benutzer, **Bearbeiten**, **Schlüssel erstellen**: ein Name, und
   sein Wert, der nur einmal gezeigt wird.
 
 Der Agent sendet ihn in `X-Api-Key` ([Einen Agenten verbinden](Connect.md)). Um einen Agenten zu trennen, seinen
@@ -102,7 +102,7 @@ steht in seinem [Kontext](../schema/Context.md), den der Agent nicht ändern kan
 Die Rollen `agents.*` sind Rollen **einer View von λORM**, `agents`. Ein neuer Workspace wird mit ihr erstellt; für
 einen, der sie nicht hat:
 
-- **IDE**: *Administration › Sicherheit › Autorisierung › Rollen nach Schema*, das Schema, **Sicht agents hinzufügen**;
+- **IDE**: *Administration › Sicherheit › Rollen nach Schema*, das Schema, **Sicht agents hinzufügen**;
 - **MCP**: das Tool `model_agents_view` (mit `infrastructure.write`; `agent-security` hat es);
 - **REST**: `POST /admin/workspaces/{path}/agents-view` von management.
 

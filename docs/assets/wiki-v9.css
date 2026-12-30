@@ -1,0 +1,218 @@
+/* Mantener visibles los submenús del item activo */
+.wy-menu-vertical li.current > ul { display: block; }
+/* Resaltar mejor el activo */
+.wy-menu-vertical li.current > a { font-weight: 600; }
+/* (Opcional) Mantener posición de scroll agradable */
+.wy-side-scroll { scroll-behavior: auto; }
+/* ancho máximo cómodo del contenido */
+.wy-nav-content { max-width: 1200px; }
+
+/* caja del TOC generado por [TOC] */
+.toc, .toc ul { list-style: none; margin: 0; padding: 0; }
+.toc {
+  float: right;
+  width: 260px;
+  margin: 0 0 1rem 2rem;
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-left: 1px solid #e5e5e5;
+  padding-left: 1rem;
+  font-size: 0.95em;
+}
+.rst-content .toc a { text-decoration: none; }
+.rst-content .toc li { margin: .25rem 0; }
+
+/* En pantallas pequeñas, volverlo bloque normal */
+@media (max-width: 1100px) {
+  .toc { float: none; width: auto; position: static; max-height: none; border: 0; padding-left: 0; }
+}
+
+/* Code as in an editor (VS Code / Monaco): dark theme (hljs vs2015, mkdocs.yml) and a monospace font */
+.rst-content pre,
+.rst-content pre code,
+.rst-content code {
+  font-family: Menlo, Monaco, Consolas, "Cascadia Code", "Fira Code", "Courier New", monospace;
+}
+.rst-content pre {
+  background: #1e1e1e;
+  border: 1px solid #2d2d2d;
+  border-radius: 6px;
+  padding: 0;
+  margin: 0 0 1.5em;
+  overflow-x: auto;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+.rst-content pre code,
+.rst-content pre code.hljs,
+.rst-content pre .hljs {
+  display: block;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border: none;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 2;
+}
+/* the 3xpr script inside a template string (extra.js): its code coloured, not as one string */
+.rst-content pre code .embedded-script { color: #d4d4d4; }
+/* VS Code Dark+ colours that vs2015 leaves plain */
+.rst-content pre code .hljs-title.function_,
+.rst-content pre code .hljs-title.function_.invoke__ { color: #dcdcaa; }
+.rst-content pre code .hljs-property,
+.rst-content pre code .hljs-variable,
+.rst-content pre code .hljs-params { color: #9cdcfe; }
+.rst-content pre code .hljs-title.class_ { color: #4ec9b0; }
+.rst-content pre code .hljs-keyword.control { color: #c586c0; }
+
+/* the language selector, under the search box */
+.lang-switch { margin-top: .6em; font-size: .85em; }
+.lang-switch a { color: #fcfcfc; opacity: .75; margin: 0 .35em; }
+.lang-switch a.current { opacity: 1; font-weight: 700; text-decoration: underline; }
+
+/* the downloads of the IDE page (docs/ide/index.md, assets/downloads-v1.js) */
+.ide-downloads { margin: 1rem 0 1.5rem; }
+.ide-dl-version { font-weight: 600; margin-bottom: .5rem; }
+.ide-dl-primary { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rst-content a.ide-dl-button, a.ide-dl-button { display: inline-block; padding: .55rem 1rem; border-radius: 4px; background: #2980b9; color: #fff; font-weight: 600; text-decoration: none; }
+.rst-content a.ide-dl-button:hover, a.ide-dl-button:hover { background: #2472a4; color: #fff; }
+.ide-dl-platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.ide-dl-platform { border: 1px solid #e1e4e5; border-radius: 4px; padding: .5rem .9rem; }
+.ide-dl-platform h4 { margin: .25rem 0 .5rem; }
+.rst-content .ide-dl-platform ul { margin: 0 0 .25rem; list-style: none; }
+.rst-content .ide-dl-platform ul li { list-style: none; margin-left: 0; }
+.ide-dl-size, .ide-dl-muted { color: #6a6a6a; font-size: .9em; }
+.ide-dl-problem { color: #b94a48; }
+.ide-dl-table { overflow-x: auto; max-width: 100%; }
+.ide-dl-table table { border-collapse: collapse; width: 100%; }
+.ide-dl-table th, .ide-dl-table td { border-bottom: 1px solid #e1e4e5; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+.ide-dl-table td a.ide-dl-file { margin-right: .5rem; white-space: nowrap; }
+.ide-dl-notes { font-size: .95em; padding: .25rem 0 .5rem; }
+.ide-dl-tests, .ide-dl-latest-notes { margin: 1rem 0; }
+@media (max-width: 700px) {
+  .ide-dl-table th:nth-child(2), .ide-dl-table td:nth-child(2) { display: none; }
+}
+
+/* the groups of the side menu fold (wiki-v5.js) */
+.wy-menu-vertical > ul[hidden] { display: none; }
+.wy-menu-vertical p.caption .menu-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wy-menu-vertical p.caption .menu-group::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.wy-menu-vertical p.caption .menu-group[aria-expanded="true"]::after { transform: rotate(45deg); }
+.wy-menu-vertical p.caption .menu-group:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* the text of a table wraps instead of being cut at the right; the code in it stays whole */
+.wy-table-responsive table td, .wy-table-responsive table th { white-space: normal; }
+
+/* the methods of the REST API and the tools of the agents (hooks/api_blocks.py) */
+.http-method {
+  display: inline-block;
+  min-width: 3.6em;
+  padding: .1em .5em;
+  border-radius: 4px;
+  background: #5f6b76;
+  color: #fff;
+  font-family: Menlo, Monaco, Consolas, "Cascadia Code", "Fira Code", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: .02em;
+  text-align: center;
+}
+.http-get { background: #1b6fb3; }
+.http-post { background: #1e7d46; }
+.http-put { background: #a85b00; }
+.http-patch { background: #7a4fb5; }
+.http-delete { background: #b93333; }
+/* a method in a text */
+.rst-content code.http-route { display: inline-block; margin: 0 !important; overflow: visible; vertical-align: baseline; line-height: 1.5; max-width: 100%; box-sizing: border-box; padding: 2px 6px 2px 2px; border-radius: 4px; color: #2b3a47; white-space: normal; overflow-wrap: anywhere; }
+.rst-content code.http-route .http-method { min-width: 0; margin-right: 2px; padding: 0 .4em; font-size: 10.5px; line-height: 1.6; }
+
+.rst-content code.http-alone { display: inline; padding: 0; border: 0; background: none; }
+.rst-content code.http-alone .http-method { margin: 0; }
+
+.endpoints { margin: 0 0 1.5em; }
+.endpoint { margin: 0 0 8px; padding: 9px 14px; border: 1px solid #dfe4e8; border-left: 4px solid #5f6b76; border-radius: 6px; background: #fff; }
+.endpoint-get { border-left-color: #1b6fb3; }
+.endpoint-post { border-left-color: #1e7d46; }
+.endpoint-put { border-left-color: #a85b00; }
+.endpoint-patch { border-left-color: #7a4fb5; }
+.endpoint-delete { border-left-color: #b93333; }
+.endpoint-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.endpoint-path { min-width: 0; margin-left: 4px; }
+.rst-content .endpoint-path code { padding: 0; border: 0; background: none; color: #1f2d3a; font-size: 14px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.rst-content .endpoint-path code.http-route .http-method { margin-right: 6px; padding: .1em .5em; font-size: 12px; line-height: 1.7; }
+.endpoint-text { margin-top: 5px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+/* the bar that opens the section of an endpoint */
+.endpoint-bar { margin: 0 0 14px; background: #f6f8fa; }
+.endpoint-since { margin-left: auto; padding: 0 8px; border: 1px solid #c5cdd4; border-radius: 10px; color: #55616c; font-size: 12px; }
+
+.tool-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0 0 1.8em; }
+.tool-card { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; border: 1px solid #dfe4e8; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.rst-content .tool-name code { padding: 0; border: 0; background: none; color: #1b5e94; font-size: 14px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+.tool-text { margin: 5px 0 10px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* what each one needs, under its description */
+.rst-content ul.endpoint-details, .rst-content ul.tool-details { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 7px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.6; }
+.rst-content ul.tool-details { margin-top: auto; padding-top: 8px; border-top: 1px solid #edf0f2; gap: 3px 14px; }
+.rst-content ul.endpoint-details li, .rst-content ul.tool-details li { margin: 0; list-style: none; overflow-wrap: anywhere; }
+.endpoint-label, .tool-label { color: #5c6873; }
+.endpoint-label::after, .tool-label::after { content: ":"; }
+.rst-content .endpoint-details code, .rst-content .tool-details code { font-size: 12px; }
+.endpoint-flag, .tool-flag { padding: 0 8px; border-radius: 10px; background: #fdf0dc; color: #7a4a00; font-weight: 600; }
+
+/* a table: its titles on a grey band, all in the same letter, also those that are code; the first column names what the row is about, its code as a
+   name in blue without the red box */
+.rst-content table thead th {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  border-bottom: 2px solid #c3ced8;
+  background: #e9eef3;
+  color: #4a5864;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rst-content table thead th code { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+/* a table without titles has no band */
+.rst-content table thead:not(:has(th:not(:empty))) { display: none; }
+.rst-content table td:first-child code { padding: 0; border: 0; background: none; color: #1b5e94; font-size: 13.5px; font-weight: 600; }
+
+/* the expressions of λORM (wiki-v5.js) with the colours of Monaco: its theme vs in a text, vs-dark in a block */
+.rst-content code.expression { border-color: #e1e4e5; background: #fffffe; color: #000; }
+.rst-content table td:first-child code.expression { color: #000; font-weight: 400; }
+.expression .x-fn { color: #af00db; }
+.expression .x-name { color: #001188; }
+.expression .x-keyword { color: #0000ff; }
+.expression .x-string { color: #a31515; }
+.expression .x-number { color: #098658; }
+.expression .x-comment { color: #008000; }
+.rst-content pre .expression { color: #d4d4d4; }
+.rst-content pre .expression .x-fn { color: #c586c0; }
+.rst-content pre .expression .x-name { color: #74b0df; }
+.rst-content pre .expression .x-keyword { color: #569cd6; }
+.rst-content pre .expression .x-string { color: #ce9178; }
+.rst-content pre .expression .x-number { color: #b5cea8; }
+.rst-content pre .expression .x-comment { color: #608b4e; }

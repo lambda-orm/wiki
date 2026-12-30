@@ -1,21 +1,21 @@
 # Tools
 
-Das MCP eines Schemas hat **mehr als 50 Tools** (eines mehr pro benannter Abfrage), in Familien. **Ein Agent sieht nur die, die
+Das MCP eines Schemas hat **73 Tools** (eines mehr pro benannter Abfrage), in Familien. **Ein Agent sieht nur die, die
 seine Anmeldedaten benutzen dürfen**: Die Liste, die er von `tools/list` bekommt, hängt von seinen Rollen und der
 Konfiguration des Gateways ab. Jedes Tool hat ein Eingabe- und ein Ausgabeschema und Beispiele, damit das Modell weiß,
 was es senden soll und was es zurückbekommt.
 
-Die Liste steht auch in der IDE unter *Administration › Sicherheit › Autorisierung › Berechtigungen*: jedes Recht mit
+Die Liste steht auch in der IDE unter *Administration › Sicherheit › Berechtigungen*: jedes Recht mit
 den Tools, die es zeigt. Damit entscheidet man, was man einer Rolle gibt.
 
 ## Wer ein Tool sieht {#who-sees-a-tool}
 
 Ein Tool wird gelistet, wenn **alles** davon gilt:
 
-1. **Seine Anmeldedaten haben eines seiner Rechte** (Spalte *Recht*) im Schema: `read` und `write` kommen aus der View
+1. **Seine Anmeldedaten haben eines seiner Rechte** (*Recht*) im Schema: `read` und `write` kommen aus der View
    seiner Rolle (sie liest oder schreibt eine Entität), der Rest sind die `actions` seiner Rolle
    ([Aktionen](../data-gateway/Security.md#permissions)). *Alle Anmeldedaten*: `docs_search`, `docs_read`.
-2. **Die Konfiguration bietet es an** (Spalte *Braucht*):
+2. **Die Konfiguration bietet es an** (*Braucht*):
     - `mcp.workWrites: true` für die schreibenden Arbeits-Tools (Workbench, Modell, Projekte, `command_run`);
     - `freeQueries` (Standard `true`): mit `false` hat der Agent keine freien Abfragen, nur die benannten und das Schema;
     - `scripts.enabled`, `transactions.enabled` für Skripte und Transaktionen;
@@ -39,8 +39,8 @@ Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Ab
 | `orm_execute_script` | führt ein 3xpr-Skript aus (mehrere Abfragen, Logik) | `script` | ja | `freeQueries`, `scripts.enabled` |
 | `orm_call` | ruft eine Prozedur oder Funktion auf, die das Schema deklariert | `call` | ja |  |
 | `transaction_begin` | öffnet eine interaktive Transaktion (ihre id geht in `options.transaction`) | `transaction` | ja | `freeQueries`, `transactions.enabled` |
-| `transaction_commit` | bestätigt sie | `transaction` | ja | `freeQueries`, `transactions.enabled` |
-| `transaction_rollback` | macht sie rückgängig | `transaction` | ja | `freeQueries`, `transactions.enabled` |
+| `transaction_commit` | bestätigt eine interaktive Transaktion | `transaction` | ja | `freeQueries`, `transactions.enabled` |
+| `transaction_rollback` | macht eine interaktive Transaktion rückgängig | `transaction` | ja | `freeQueries`, `transactions.enabled` |
 | `queries_list` | die benannten Abfragen der Projekte | `read` |  |  |
 | `query_[<namespace>__]<name>` | ein Tool pro benannter Abfrage, ihre Parameter als Argumente | `read`, `write` |  | eine benannte Abfrage |
 
@@ -49,58 +49,89 @@ Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Ab
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
 | `orm_plan` | die Anweisungen, die eine Abfrage ausführen würde, pro Source | `read` |  | `freeQueries` |
-| `orm_metadata` | wo jedes Feld gelesen und geschrieben wird | `metadata.read` |  |  |
-| `orm_model` | die Form ihres Ergebnisses | `read` |  |  |
-| `orm_parameters` | die Parameter, die sie nimmt | `read` |  |  |
-| `orm_constraints` | die Einschränkungen, die sie prüft | `read` |  |  |
+| `orm_metadata` | wo jedes Feld einer Abfrage gelesen und geschrieben wird | `metadata.read` |  |  |
+| `orm_model` | die Form des Ergebnisses einer Abfrage: ihre Felder und deren Typen | `read` |  |  |
+| `orm_parameters` | die Parameter, die eine Abfrage nimmt, mit ihren Typen | `read` |  |  |
+| `orm_constraints` | die Einschränkungen, die eine Abfrage vor dem Schreiben prüft | `read` |  |  |
 
 ### Das Schema lesen {#schema}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
 | `schema_search` | Entitäten, Eigenschaften und Relationen nach einem Teil ihres Namens | `read` |  |  |
-| `schema_describe` | bis zu 30 Entitäten, kompakt | `read` |  |  |
-| `schema_entities` | die Entitäten, oder eine | `read` |  |  |
+| `schema_describe` | bis zu 30 Entitäten in kompakter Form: ihre Eigenschaften und ihre Relationen | `read` |  |  |
+| `schema_entities` | die Entitäten der Domäne, oder eine davon | `read` |  |  |
 | `schema_domain` | die ganze Domäne (groß) | `read` |  |  |
 | `schema_get` | das ganze Schema | `read` |  |  |
 | `schema_typings` | die TypeScript-Typen der Domäne | `read` |  |  |
-| `schema_enums` | die Enums | `read` |  |  |
-| `schema_sources` | die Sources | `read` |  |  |
-| `schema_mappings` | die Mappings | `read` |  |  |
-| `schema_views` | die Views | `read` |  |  |
-| `schema_stages` | die Stages | `read` |  |  |
-| `schema_version` | seine Version | `read` |  |  |
+| `schema_enums` | die Enums der Domäne, oder eines davon | `read` |  |  |
+| `schema_sources` | die Sources des Schemas, mit Name und Dialekt | `read` |  |  |
+| `schema_mappings` | die Mappings: von Entitäten zu Tabellen und Spalten | `read` |  |  |
+| `schema_views` | die Views des Schemas | `read` |  |  |
+| `schema_stages` | die Stages des Schemas, mit ihren Sources | `read` |  |  |
+| `schema_version` | die Version des Schemas | `read` |  |  |
 
 ### Stages {#stages}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
 | `stage_exists` | ob die Datenbanken einer Stage existieren | `read` |  |  |
-| `stage_export` | alle Zeilen einer Stage | `read` |  |  |
+| `stage_export` | alle Zeilen einer Stage | `stage.export` |  |  |
 | `stage_import` | lädt Zeilen in eine Stage | `stage.import` | ja |  |
+
+### Die Zeilen einer Abfrage in Dateien {#exports}
+
+| Tool | Was es tut | Recht | Schreibt | Braucht |
+| --- | --- | --- | --- | --- |
+| `export_storages` | die Storages, in denen die Zeilen einer Abfrage abgelegt werden können | `export` |  |  |
+| `export_query` | führt eine Abfrage aus und legt ihre Zeilen in Dateien eines Storage ab; es antwortet, wenn es fertig ist | `export` und `read` | ja | `mcp.workWrites` |
+
+### Backups {#backups}
+
+Von einer Source, die sagt, wohin sie gehen ([Backups](../data-gateway/Rest.md#backups)). Sie laufen im Gateway: Das Tool
+antwortet sofort, und `backup_get` sagt, wie es vorangeht. Ein [verschlüsseltes](../data-gateway/Rest.md#backup-encryption)
+Backup stellt eine Person wieder her, in der IDE oder über REST: Kein Tool nimmt einen privaten Schlüssel an.
+
+| Tool | Was es tut | Recht | Schreibt | Braucht |
+| --- | --- | --- | --- | --- |
+| `backup_list` | die Backups einer Source und wohin sie gehen | `backup` |  |  |
+| `backup_get` | wie ein Backup oder eine Wiederherstellung vorangeht | `backup` |  |  |
+| `backup_start` | startet das Backup einer Source und antwortet sofort mit seiner id | `backup` | ja | `mcp.workWrites` |
+| `backup_stop` | hält ein Backup an und behält, was es fertiggestellt hat | `backup` | ja | `mcp.workWrites` |
+| `backup_resume` | setzt ein angehaltenes Backup fort | `backup` | ja | `mcp.workWrites` |
+| `backup_cancel` | hält ein Backup an und löscht, was es geschrieben hat, oder bricht eine Wiederherstellung ab | `backup` (bei einer Wiederherstellung `restore`) | ja | `mcp.workWrites` |
+| `backup_restore` | stellt ein Backup in seiner Source wieder her, oder in einer anderen mit demselben Dialekt | `restore`; mit `replace` auch `destructive` | ja | `mcp.workWrites` |
+| `backup_delete` | löscht ein Backup einer Source | `backup` und `destructive` | ja | `mcp.workWrites` |
+| `stage_backup_list` | die Backups einer ganzen Stage | `backup` |  |  |
+| `stage_backup_get` | wie das Backup einer Stage vorangeht, mit jeder ihrer Sources | `backup` |  |  |
+| `stage_backup_start` | startet das Backup aller Sources einer Stage parallel, mit derselben id | `backup` | ja | `mcp.workWrites` |
+| `stage_backup_stop` | hält das Backup einer Stage an und behält, was jede Source fertiggestellt hat | `backup` | ja | `mcp.workWrites` |
+| `stage_backup_resume` | setzt die Sources des Backups einer Stage fort, die nicht abgeschlossen sind | `backup` | ja | `mcp.workWrites` |
+| `stage_backup_cancel` | bricht das Backup einer Stage ab; nichts wird behalten | `backup` | ja | `mcp.workWrites` |
+| `stage_backup_delete` | löscht das Backup einer Stage, von allen ihren Sources | `backup` und `destructive` | ja | `mcp.workWrites` |
 
 ### Das Gateway {#gateway}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
-| `gateway_whoami` | sein Benutzer, Rollen, Rechte, View und Stage | `read` |  |  |
-| `gateway_ping` | Ping | `read` |  |  |
+| `gateway_whoami` | wer die Anmeldedaten sind: Benutzer, Rollen, Rechte, View und Stage | `read` |  |  |
+| `gateway_ping` | prüft, ob das Gateway antwortet | `read` |  |  |
 | `gateway_version` | die Version des Gateways | `read` |  |  |
-| `gateway_health` | sein Zustand | `read` |  |  |
+| `gateway_health` | der Zustand des Gateways | `read` |  |  |
 
 ### Die Dokumentation {#docs}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
 | `docs_search` | sucht in den Leitfäden und der Dokumentation | alle Anmeldedaten |  |  |
-| `docs_read` | liest eine ihrer Seiten | alle Anmeldedaten |  |  |
+| `docs_read` | liest eine Seite der Anleitungen oder der Dokumentation | alle Anmeldedaten |  |  |
 
 ### Die Workbench {#workbench}
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
-| `workbench_list` | die Elemente: Abfragen, Skripte, Diagramme, Panels, Ordner | `read`, `workbench.write` |  |  |
-| `workbench_get` | ein Element, per id oder Pfad (`CRM/Presales/Orders`) | `read`, `workbench.write` |  |  |
+| `workbench_list` | die Elemente der Workbench: Abfragen, Skripte, Diagramme, Panels, Ordner | `read`, `workbench.write` |  |  |
+| `workbench_get` | ein Element der Workbench, nach id oder Pfad (`CRM/Presales/Orders`) | `read`, `workbench.write` |  |  |
 | `workbench_save` | erstellt oder ändert Elemente; die IDE zeigt sie sofort | `workbench.write` | ja | `mcp.workWrites` |
 | `workbench_remove` | entfernt Elemente (einen Ordner mit seinem Inhalt) | `workbench.write` | ja | `mcp.workWrites` |
 
@@ -120,12 +151,12 @@ Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Ab
 
 | Tool | Was es tut | Recht (eines) | Schreibt | Braucht |
 | --- | --- | --- | --- | --- |
-| `project_list` | die Projekte | `config.read`, `application.read` |  |  |
+| `project_list` | die Projekte des Schemas | `config.read`, `application.read` |  |  |
 | `project_get` | ein Projekt und seine Elemente | `config.read`, `application.read` |  |  |
 | `project_create` | erstellt ein Projekt | `application.write` | ja | `mcp.workWrites` |
-| `project_element_save` | eine benannte Abfrage, ein Skript oder eine Funktion, mit ihren Tests | `application.write` | ja | `mcp.workWrites` |
-| `project_element_rename` | benennt eines um (und was es nennt) | `application.write` | ja | `mcp.workWrites` |
-| `project_element_remove` | entfernt eines | `application.write` | ja | `mcp.workWrites` |
+| `project_element_save` | erstellt oder ändert eine benannte Abfrage, ein Skript oder eine Funktion, mit ihren Tests | `application.write` | ja | `mcp.workWrites` |
+| `project_element_rename` | benennt ein Element eines Projekts um, und was es nennt | `application.write` | ja | `mcp.workWrites` |
+| `project_element_remove` | entfernt ein Element eines Projekts | `application.write` | ja | `mcp.workWrites` |
 | `project_function_test` | führt die Tests der Funktionen aus | `application.write` | ja | `mcp.workWrites` |
 
 ### Befehle auf den Datenbanken {#commands}
@@ -134,9 +165,9 @@ Wenn Ihr Agent nur abfragt, genügen die ersten drei Familien: abfragen, eine Ab
 | --- | --- | --- | --- | --- |
 | `command_list` | die Befehle und welche die Anmeldedaten ausführen dürfen | `ddl`, `config.read` |  |  |
 | `command_preview` | was `push`, `pull`, `migrate`, `seed`, `import`, `drop`… ausführen würden, und eine `previewId` | `ddl`, `config.read` |  |  |
-| `command_run` | führt genau eine Vorschau aus | `ddl`, `destructive`, `write` | ja | `mcp.workWrites` |
+| `command_run` | führt genau das aus, was eine Vorschau gezeigt hat | `ddl`, `destructive`, `write` | ja | `mcp.workWrites` |
 | `job_list` | die Jobs der Befehle | `ddl`, `config.read` |  |  |
-| `job_get` | Zustand und Ergebnis eines Jobs | `ddl`, `config.read` |  |  |
+| `job_get` | der Zustand und das Ergebnis eines Jobs | `ddl`, `config.read` |  |  |
 
 - **Freie Abfragen.** `orm_execute` liest mit `read` und schreibt mit `write`; einer Rolle, die nur liest, wird es als
   „Nur-Lese-Abfragen mit diesen Anmeldedaten“ beschrieben.
@@ -190,29 +221,29 @@ Tools `admin_*` über alle Workspaces. Es braucht **eine Sitzung** von managemen
 danach der Header `X-Data-Gateway-Session`), die ein Client mit festem Header nicht öffnen kann: Für einen Agenten
 leisten die Arbeits-Tools des Schemas dasselbe mit dem Schlüssel. Die schreibenden brauchen `mcp.adminWrites: true`.
 
-| Tool | Titel | Recht (eines) | Schreibt |
+| Tool | Was es tut | Recht (eines) | Schreibt |
 | --- | --- | --- | --- |
-| `admin_me` | Wer bin ich | alle Anmeldedaten |  |
-| `admin_workspaces` | Workspaces | alle Anmeldedaten |  |
-| `admin_workspace_create` | Einen Workspace erstellen | `schema.admin` | ja (`mcp.adminWrites`) |
-| `admin_workspace_remove` | Einen Workspace entfernen | `schema.admin` | ja (`mcp.adminWrites`) |
-| `admin_schema_get` | Das Schema | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
-| `admin_schema_put` | Das Schema schreiben | `config.write` | ja (`mcp.adminWrites`) |
-| `admin_schema_patch` | Das Schema ändern | `domain.write`, `infrastructure.write`, `application.write`, `config.write` | ja (`mcp.adminWrites`) |
-| `admin_references` | Verweise | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
-| `admin_variables` | Variablen | `infrastructure.read` |  |
-| `admin_variables_set` | Variablen setzen | `infrastructure.write` | ja (`mcp.adminWrites`) |
-| `admin_files` | Dateien | `state.read`, `sourceCode.read` |  |
-| `admin_file_content` | Inhalt einer Datei | `state.read`, `sourceCode.read` |  |
-| `admin_commands` | Befehle | `ddl`, `config.read` |  |
-| `admin_command_preview` | Vorschau eines Befehls | `ddl`, `config.read` |  |
-| `admin_command_run` | Einen Befehl ausführen | `ddl`, `destructive`, `config.write`, `write` | ja (`mcp.adminWrites`) |
-| `admin_jobs` | Jobs | `ddl`, `config.read` |  |
-| `admin_job` | Job | `ddl`, `config.read` |  |
-| `admin_build` | Den Code erzeugen | `sourceCode.read` |  |
-| `admin_structure` | Struktur der Datenbanken | `infrastructure.read` |  |
-| `admin_sources_check` | Die Verbindungen prüfen | `infrastructure.read` |  |
-| `admin_connection_test` | Eine Verbindung testen | `infrastructure.write` | ja (`mcp.adminWrites`) |
-| `admin_validate` | Ein Schema prüfen | `config.read` |  |
-| `admin_expressions` | Ausdruckssprache | alle Anmeldedaten |  |
-| `admin_expression_check` | Einen Ausdruck prüfen | alle Anmeldedaten |  |
+| `admin_me` | wer die Anmeldedaten in der Verwaltung sind: ihre Rollen und was sie erlauben, pro Schema | alle Anmeldedaten |  |
+| `admin_workspaces` | die Workspaces, die die Anmeldedaten sehen können, mit ihrem Zustand | alle Anmeldedaten |  |
+| `admin_workspace_create` | erstellt einen Workspace, leer oder als Kopie eines anderen, und stellt ihn sofort bereit | `schema.admin` | ja (`mcp.adminWrites`) |
+| `admin_workspace_remove` | hält ein Schema an und verschiebt seinen Workspace nach `.trash` | `schema.admin` | ja (`mcp.adminWrites`) |
+| `admin_schema_get` | die `lambdaORM.yaml` eines Schemas und ihre Version | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
+| `admin_schema_put` | schreibt die ganze `lambdaORM.yaml`, wenn niemand sie seit dem Lesen geändert hat und sie gültig ist | `config.write` | ja (`mcp.adminWrites`) |
+| `admin_schema_patch` | ändert ein Element der `lambdaORM.yaml` (`set`, `add`, `remove`, `rename`) und behält den Rest | `domain.write`, `infrastructure.write`, `application.write`, `config.write` | ja (`mcp.adminWrites`) |
+| `admin_references` | wo ein Element des Schemas genannt wird (vor dem Umbenennen oder Entfernen) | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
+| `admin_variables` | die Variablen eines Schemas und ob sie gesetzt sind, nie ihre Werte | `infrastructure.read` |  |
+| `admin_variables_set` | setzt und entfernt Variablen eines Schemas und lädt es neu | `infrastructure.write` | ja (`mcp.adminWrites`) |
+| `admin_files` | die Dateien des Workspace eines Schemas, in einem Ordner | `state.read`, `sourceCode.read` |  |
+| `admin_file_content` | der Text einer Datei des Workspace | `state.read`, `sourceCode.read` |  |
+| `admin_commands` | die Befehle eines Schemas (`fetch`, `push`, `migrate`, `seed`…) und welche die Anmeldedaten ausführen dürfen | `ddl`, `config.read` |  |
+| `admin_command_preview` | was ein Befehl auf den Datenbanken ausführen würde: seine Anweisungen und eine `previewId`, um genau das auszuführen | `ddl`, `config.read` |  |
+| `admin_command_run` | führt einen Befehl aus; einer, der die Datenbanken ändert, führt nur aus, was seine Vorschau gezeigt hat | `ddl`, `destructive`, `config.write`, `write` | ja (`mcp.adminWrites`) |
+| `admin_jobs` | die Jobs der Befehle eines Schemas | `ddl`, `config.read` |  |
+| `admin_job` | der Zustand und das Ergebnis eines Jobs | `ddl`, `config.read` |  |
+| `admin_build` | erzeugt den Code der Domäne für eine Sprache: ihr Modell und ihre Repositories | `sourceCode.read` |  |
+| `admin_structure` | die Tabellen oder Collections der Sources, wie sie in den Datenbanken sind | `infrastructure.read` |  |
+| `admin_sources_check` | öffnet eine Verbindung jeder Source: welche sich öffneten, in wie vielen ms, und warum nicht | `infrastructure.read` |  |
+| `admin_connection_test` | testet eine noch nicht gespeicherte Verbindung: öffnet sie einmal und schließt sie | `infrastructure.write` | ja (`mcp.adminWrites`) |
+| `admin_validate` | prüft den Text einer `lambdaORM.yaml`, ohne ihn zu schreiben: seine Fehler und Warnungen | `config.read` |  |
+| `admin_expressions` | die Sprache der Ausdrücke: ihre Funktionen, Operatoren und Typen | alle Anmeldedaten |  |
+| `admin_expression_check` | prüft, ob ein Ausdruck gültig ist und nur die Variablen seines Kontexts verwendet | alle Anmeldedaten |  |

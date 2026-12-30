@@ -139,6 +139,7 @@ Others say how it runs:
 | `options` | What it does |
 | --- | --- |
 | `maxRows` | a read gives at most these rows; one more is an error |
+| `maxTotalRows` | a read brings at most these rows, with those of its includes; one more is an error |
 | `includeCacheSize` | how many children of includes of one a read keeps, so as not to read them again (200 000; `0`, none) |
 | `maxConnections`, `maxConnectionsPerSource` | how many connections the query takes at once, in all and of each source; with more, its includes are read in parallel. Without them, those the pools have free |
 | `transactional` | `true` in a transaction, `false` without one (each sentence commits on its own). Without it, λORM decides: a write of an aggregate and a script, yes; a read, no |
@@ -171,7 +172,7 @@ curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type
 
 ### Streaming {#streaming}
 
-`POST /{schema}/execute` with `Accept: application/x-ndjson` answers a read in streaming: one row per
+`POST /{schema}/execute` answers a read in streaming when the request sends `Accept: application/x-ndjson`: one row per
 line, as λORM reads them (a cursor of the database in PostgreSQL, MySQL and MongoDB), and a last line that says how it
 ended. The gateway never holds the whole result, and the client can use each row as it comes.
 
@@ -202,6 +203,32 @@ curl -N -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-T
 - Compressed batch by batch with `Accept-Encoding` (`br`, `gzip`). A client that closes the connection stops it: λORM
   closes its cursor.
 - Over [WebSocket](WebSocket.md#streaming), `query.stream` and `query.cancel`. MCP doesn't stream.
+
+### To files of a storage {#exports}
+
+(9.48.0) `POST /{schema}/exports` runs a query that only selects and leaves its rows in files of a [storage](Configuration.md#storages): the gateway
+writes them, and they don't go through who asks. It needs `read`, as the query, and the action `export`.
+
+```json
+{ "query": "Orders.include(p => p.details)", "data": {}, "options": { "stage": "default" },
+  "to": { "storage": "archive", "path": "daily", "folder": "monthly" },
+  "name": "Orders_20261228-101500", "split": { "rows": 100000 },
+  "compression": "zstd", "encrypt": true }
+```
+
+- `to`: a storage and, optional, one of its paths and a folder inside. The files go to `<path>/<folder>/<route>/exports`.
+- `split`, optional: a new file every so many `rows` or `bytes` (before they are compressed). A file never has more than 128 MB before it is compressed:
+  what is larger goes on in another.
+- `compression` and `encrypt`, optional: without them, as the storage and its path say. One that requires encryption refuses `encrypt: false` (`409`).
+- The files are [JSON Lines](https://jsonlines.org/): `Orders_20261228-101500-1a2b3c4d_1.jsonl.zst.age`. The gateway adds eight characters
+  to the name, so one never writes over another; `.gz` or `.zst` when compressed and `.age` when encrypted. An encrypted one is opened with
+  `age` or `rage` and the private key. They aren't signed.
+
+It answers in NDJSON how it goes, an event a line: `{"@start":{"id":…}}`, `{"@progress":{"rows":…,"files":…}}` and, at last, `{"@end":{…}}` with `place`,
+`files`, `rows`, `bytes`, `stopped`, `compression`, `encrypted` and `elapsedMs`; or `{"@error":{…}}`, whose `saved` says what there is of it.
+`POST /{schema}/exports/{id}/stop` ends it keeping the rows written, and so does closing the connection.
+
+`GET /{schema}/exports`: the storages it can go to, with their paths, their encryption and their compression, never where they are.
 
 ### The trace of an execution {#trace}
 
@@ -535,6 +562,71 @@ curl http://localhost:8080/entities/Categories -H "X-Api-Key: $KEY"
 }
 ```
 
+### The backups of a source {#backups}
+
+(9.45.0) To where the source says: a [storage of the gateway](Configuration.md#storages), `backup: { storage, path?, folder? }` (9.47.0), or a destination
+of its own, `backup: { type: file | ftp | s3, … }` (9.46.0; before, only in its connection), with the keys of the storages.
+
+| Method | Path | Does | Actions |
+| --- | --- | --- | --- |
+| `GET` | `/{schema}/sources/{source}/backups` | the backups, the last one first, where they go and the restores of this gateway | `backup` |
+| `POST` | `/{schema}/sources/{source}/backups` | starts one (`{ objects?, encrypt? }`) | `backup` |
+| `GET` | `/{schema}/sources/{source}/backups/{id}` | how it goes | `backup` |
+| `POST` | `/{schema}/sources/{source}/backups/{id}/stop` | stops it; what it finished is kept | `backup` |
+| `POST` | `/{schema}/sources/{source}/backups/{id}/resume` | goes on from the last whole object (`{ identity? }`) | `backup` |
+| `POST` | `/{schema}/sources/{source}/backups/{id}/cancel` | stops it and deletes what it wrote | `backup` |
+| `DELETE` | `/{schema}/sources/{source}/backups/{id}` | deletes one | `backup`, `destructive` |
+| `POST` | `/{schema}/sources/{source}/backups/{id}/restore` | restores it (`{ target?, replace?, objects?, identity?, unsigned? }`) | `restore`; with `replace` or `unsigned`, `destructive` |
+| `GET` | `/{schema}/sources/{source}/restores/{id}` | how a restore goes (`source`: the target) | `backup` |
+| `POST` | `/{schema}/sources/{source}/restores/{id}/cancel` | cancels a restore | `restore` |
+
+- Starting, resuming and restoring answer **202** at once, with the state: `running`, `stopping`, `stopped`,
+  `cancelling`, `cancelled`, `completed`, `failed`.
+- **409**: the source already has a backup or a restore running, the backup isn't in a state for that, or the database
+  already has objects of the backup and `replace` wasn't asked. **400**: the source has no backup (its dialect), or
+  doesn't say where they go.
+- A resumed backup is no longer of one instant: `consistent` is `false`.
+
+#### Encryption and signature {#backup-encryption}
+
+(9.48.0) With `encryption` in the [storage or its path](Configuration.md#storages), the backups are encrypted before they leave the gateway and signed.
+`encrypt` when starting one says whether it is encrypted; without it, as the source says (`backup.encrypt`) or, if it says nothing, as the storage and its
+path do. Not encrypted, it is only signed; where the encryption is required, `false` is refused (409). To restore an encrypted one, `identity`
+is its private key: it is used in memory, and neither kept nor written in the log. Use HTTPS.
+
+**Each backup says with what it was made**, also in the list and without opening it: `compression` (`{ algorithm, level }`), `encrypted`, and `encryption`:
+its algorithm and, in `keys`, the SHA256 of each public key it was encrypted for. `lambdaorm backup-keys` shows that same reference beside each key:
+the private one of any of them opens it. No key is written. One made by a gateway before 9.48.0 is of gzip.
+
+It also says `by`, who asked for it (the user or the key it was asked with, never what the request says), and `elapsedMs`, how long it took without the
+pauses between stopping and resuming it. The name is in sight where the backups are kept.
+
+`compression` when starting one chooses how it is compressed (`zstd`, or `{ "algorithm": "zstd", "level": 9 }`); without it, as its destination says.
+It is done before encrypting.
+
+The signature is checked before the database is touched. In a storage that signs, a backup without signature only comes back with `unsigned: true`
+(it needs `destructive`): a restore runs the sentences the backup brings. `encrypted` and `signature` (`valid`, `invalid`, `untrusted`) are in its state.
+
+### The backups of a stage {#stage-backups}
+
+(9.45.0) All its sources at once, each to its destination and with the same id.
+
+| Method | Path | Does | Actions |
+| --- | --- | --- | --- |
+| `GET` | `/{schema}/stages/{stage}/backups` | the backups of the stage, the last one first | `backup` |
+| `POST` | `/{schema}/stages/{stage}/backups` | starts all its sources in parallel (`{ encrypt? }`, 202) | `backup` |
+| `GET` | `/{schema}/stages/{stage}/backups/{id}` | how it goes: the totals, and each source in `sources` | `backup` |
+| `POST` | `/{schema}/stages/{stage}/backups/{id}/stop` | stops all of them; what each one finished is kept | `backup` |
+| `POST` | `/{schema}/stages/{stage}/backups/{id}/resume` | goes on with those that aren't completed (`{ identity? }`, 202) | `backup` |
+| `POST` | `/{schema}/stages/{stage}/backups/{id}/cancel` | cancels all of them: nothing is kept, neither of the ones that had finished | `backup` |
+| `DELETE` | `/{schema}/stages/{stage}/backups/{id}` | deletes it, of all its sources | `backup`, `destructive` |
+
+- **They all start or none does**: 400 if one doesn't say where it goes, 409 if one is busy. The
+  sources without backup (an API) are in `skipped`.
+- It is `completed` when every source is. If one fails, the others go on, and the stage can be resumed.
+- Each source is of its own instant: there is no common one to several databases.
+- A source is restored on its own, with the same id: `POST /{schema}/sources/{source}/backups/{id}/restore`.
+
 ### Large schemas
 
 With hundreds of entities, the whole domain is too much to read to write one query. `/search` finds names by part of
@@ -595,6 +687,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | domain | `GET /domain` | `schema_domain` | `schema.domain` | `read` |
 | entities | `GET /entities[/{entity}]` | `schema_entities` | `schema.entities`, `schema.entity` | `read` |
 | enums | `GET /enums[/{enum}]` | `schema_enums` | `schema.enums`, `schema.enum` | `read` |
+| backups | `/sources/{source}/backups…`, `/sources/{source}/restores…` | `backup_*` | `backups.*` | `backup`, `restore`, `destructive` |
+| backups of a stage | `/stages/{stage}/backups…` | `stage_backup_*` | `stageBackups.*` | `backup`, `destructive` |
 | sources | `GET /sources[/{source}]` | `schema_sources` | `schema.sources`, `schema.source` | `read` |
 | mappings | `GET /mappings[/{mapping}[/{entity}]]` | `schema_mappings` | `schema.mappings`, `schema.mapping`, `schema.entityMapping` | `read` |
 | views | `GET /views` | `schema_views` | `schema.views` | `read` |
@@ -624,6 +718,8 @@ On the [`management` transport](Transports.md#management) ([Administration](Admi
 | `GET` | `/admin/known-schemas[/{name}]` | the [known products](Admin.md#schema-wizard) | any |
 | `POST` | `/admin/schema-wizard/structure`, `…/preview`, `…/project` | the tables of a source, and the schema with the ones chosen ([a source from a database](Admin.md#schema-wizard)); nothing is written | `infrastructure.write`, `config.write` |
 | `POST` | `/admin/workspaces/{route}/references` | who uses an element | the `.read` of its section |
+| `GET` | `/admin/workspaces/{route}/sources/{source}/related` | what is only of a source: its rules in the stages, its entities, its mapping, and the views, roles and projects that work with nothing else; what others also use is said apart | `infrastructure.read`, `domain.read`, `application.read` |
+| `POST` | `/admin/workspaces/{route}/sources/{source}/remove` | removes a source, its rules in the stages, and what is chosen of what is only its own (`{ views?, projects?, entities?, mapping?, version? }`), in one write or nothing. The entities take their views with them; the files of the projects are deleted; 412 when the schema is not the `version` read. The databases are not touched | `infrastructure.write`; `domain.write` for the entities; `application.write` for the projects |
 | `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |
 | `GET` / `PUT` | `/admin/workspaces/{route}/variables` | the variables of the connections (never their value) / set or removed (`{ set?, remove? }`) | `infrastructure.read` / `infrastructure.write` |
 | `GET` | `/admin/workspaces/{route}/files?dir=`, `…/files/content?path=` | the files of `data/` and `src/` / the text of one (never `.env`, `orm_state/` or a hidden file) | `state.read` (`data/`), `sourceCode.read` (`src/`) |
@@ -643,6 +739,9 @@ The [history of a schema](Admin.md#history): `GET /admin/workspaces/{route}/hist
 The [users and roles](Admin.md#roles): `/admin/users`, `/admin/roles`, `/admin/schemas/{path}/roles`, `…/keys`,
 `…/revert`, `/admin/changes`, `/admin/access`, `/admin/scopes` (`roles`) and `/admin/state` (`roles` or `persist`);
 and of a session, `PUT /sessions/current/schemas/{schema}` ([Sessions](Transports.md#sessions)).
+
+The [settings](Admin.md#settings) of the gateway: `/admin/settings…`, and its [storages](Admin.md#storages): `/admin/storages…`
+(`settings`).
 
 The [projects of the application](Admin.md#projects): `GET …/projects`, `GET` / `PUT …/projects/{name}`
 and `…/project-file?file=` (the file of a project; `config.read` / `config.write`), `POST …/projects` (a new one),

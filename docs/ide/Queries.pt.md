@@ -87,7 +87,7 @@ e precisa só de `read`.
 
 ## Opções {#options}
 
-As opções com que a consulta roda, como **formulário** ou como **JSON**:
+As opções com que a consulta roda, em grupos conforme para que servem, como **formulário** ou como **JSON**:
 
 | Opção | O que é |
 | --- | --- |
@@ -125,7 +125,7 @@ execução:
 | --- | --- | --- |
 | **run** (Ctrl+Enter) | executa a consulta e mostra as suas linhas abaixo da barra | `read`, ou `write` para uma consulta que escreve |
 | **execute queued** | a envia à fila do **tópico**, para executar depois (ainda não disponível: o gateway responde 501) | `queue` |
-| **gravar em arquivo…** | executa a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)); uma consulta, não um script | o mesmo que **run** |
+| **baixar .jsonl** | [grava em arquivo](#save-to-file): executa a consulta para um ou vários arquivos JSON Lines; uma consulta, não um script | o mesmo que **run** |
 | **trace** | uma caixa, desmarcada por padrão: **run** pede também o trace da consulta, e aparece a aba **trace** ([Trace](Trace.md)) | o mesmo que **run** |
 | **execute script** | executa o script (o único ali) | `script`, e os scripts ativados no esquema |
 
@@ -165,7 +165,7 @@ Quando as visões mostram menos linhas do que o resultado tem, um aviso acima de
 | --- | --- |
 | `Primeiras 20 linhas de 5.000` | quantas linhas as visões mostram, de quantas o resultado tem |
 | **baixar tudo** | baixa todas as linhas do resultado como **JSON**, **YAML** ou **TXT (separado por tabulações)** |
-| **gravar em arquivo(s)…** | executa de novo a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)), não enquanto lê |
+| **gravar em arquivo(s)** | executa de novo a consulta para um ou vários arquivos JSON Lines ([abaixo](#save-to-file)), não enquanto lê |
 
 - A tabela desenha só as linhas à vista, então percorre 100 000 linhas como 50. Números e datas seguem o formato
   regional das [preferências](index.md#the-window) (o valor como veio, na sua dica).
@@ -195,16 +195,19 @@ chegam (`lendo… 35000 linhas`), e o resultado não espera a última.
 
 ## Gravar em arquivo {#save-to-file}
 
-**gravar em arquivo…**, ao lado de **run** (ou **gravar em arquivo(s)…** no aviso de um resultado), executa a consulta
-em streaming para arquivos [JSON Lines](https://jsonlines.org/): uma linha por registro, como o gateway as envia, sem
-guardá-las na IDE. Ele abre antes um diálogo:
-
-![Gravar em arquivo](images/ide-save-to-file.png)
+**baixar .jsonl**, ao lado de **run** (**gravar .jsonl** quando pergunta o arquivo; ou **gravar em arquivo(s)** no aviso
+de um resultado), executa a consulta em streaming para arquivos [JSON Lines](https://jsonlines.org/): uma linha por
+registro, como o gateway as envia, sem guardá-las na IDE. Executa na hora, com o que foi escolhido em **opções**, no grupo
+**Gravar em arquivo** (o navegador o lembra; o botão o diz de forma curta: `baixar .jsonl.gz · linhas por arquivo:
+100000`):
 
 | Opção | O que faz |
 | --- | --- |
 | **comprimir (gzip)** | comprime cada arquivo enquanto é escrito (`.jsonl.gz`) |
 | **dividir em vários arquivos** | um arquivo novo a cada **linhas por arquivo** (100 000 de início) ou a cada **MB por arquivo** (100 de início; o tamanho antes do gzip) |
+| **direto para os downloads do navegador** | a opção por padrão: não pergunta |
+| **perguntar o arquivo (ou a pasta) a cada vez** | um diálogo do navegador, onde ele o tem (Chrome, Edge) |
+| **num storage do gateway** | o gateway grava os arquivos em um dos seus [storages](../data-gateway/Configuration.md#storages): [abaixo](#save-to-storage) |
 | **nomes dos arquivos** | os nomes que os arquivos vão ter |
 
 Os arquivos levam o nome da entidade da qual a consulta parte e a hora: `Orders_20261213-093005.jsonl`, ou
@@ -213,8 +216,10 @@ esquema).
 
 | Onde | Como os arquivos são escritos | Limite |
 | --- | --- | --- |
-| Chrome, Edge, a IDE desktop | um diálogo pergunta onde (uma pasta, uma vez, para vários arquivos), e as linhas vão para o disco à medida que chegam | nenhum |
-| Firefox, Safari | cada arquivo fica na memória até terminar, e depois é baixado | um arquivo: 100 000 linhas, para aí e o diz; vários arquivos: sem limite total, 100 000 linhas cada um no máximo |
+| nos downloads | as linhas vão para o disco privado da página à medida que chegam, e cada arquivo para os downloads quando termina | nenhum |
+| num storage do gateway | o gateway os grava, e nada chega ao navegador | nenhum; um arquivo com mais de 128 MB antes de ser comprimido continua em outro |
+| perguntando o arquivo; a IDE desktop | as linhas vão para o arquivo à medida que chegam | nenhum |
+| nos downloads, em um navegador que não oferece um disco (algumas janelas privadas) | cada arquivo fica na memória até terminar | um arquivo: 100 000 linhas, para aí e o diz; vários arquivos: sem limite total, 100 000 linhas cada um no máximo |
 
 100 000 funcionários com 4 includes dão um arquivo de 146 MB (15 MB com gzip), em uns 5 s.
 
@@ -224,6 +229,16 @@ esquema).
 - Uma consulta que falha no meio deixa o seu arquivo com as linhas escritas até então, e o resultado diz que está
   incompleto (`Incompleto: 35000 linhas gravadas antes do erro em` o arquivo). Uma que falha antes da primeira linha
   não deixa arquivo.
+
+### Num storage do gateway {#save-to-storage}
+
+É oferecido quando o gateway tem um storage e o seu papel tem a ação `export` (gateway 9.48.0). Você escolhe o
+**storage**, um dos seus **paths** e uma pasta dentro e, se não for para ser como o storage diz, a **compressão** e se
+os arquivos são **criptografados**. Um que exige criptografia não deixa tirá-la.
+
+Os arquivos vão para a pasta `exports` do esquema nesse lugar, e o resultado o diz inteiro, com o seu botão de copiar
+(`archive/daily/northwind/v1/exports/Orders_20261213-093005-1a2b3c4d_[1-3].jsonl.zst`). **parar** mantém as linhas
+gravadas. A página precisa ficar aberta até terminar.
 
 ### O caminho do arquivo {#the-path-of-the-file}
 

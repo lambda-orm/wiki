@@ -59,13 +59,13 @@ Und wenn Sie programmieren: [Ihr eigener Agent](OwnAgent.md) in Python oder Node
    `agent-analyst` zum Abfragen, `agent-developer` zum Schreiben von Abfragen und Skripten, `agent-modeler` zum Ändern des
    Modells, …
 2. **Geben Sie seinem Benutzer einen Schlüssel**: die Variable `DATA_GATEWAY_AGENT_<ROLE>_KEY` des Gateways oder
-   *Administration › Benutzer* in der IDE ([Schlüssel](Roles.md#keys)).
+   *Administration › Sicherheit › Benutzer* in der IDE ([Schlüssel](Roles.md#keys)).
 3. **Prüfen Sie die View `agents`** des Schemas: Ein neuer Workspace hat sie; ein älterer bekommt sie mit einem Knopf oder
    einem Tool ([Die View agents](Roles.md#the-view-agents)). **Markieren Sie die personenbezogenen Daten mit `pii`**: Was
    nicht markiert ist, wird nicht maskiert.
 4. **Verbinden Sie den Agenten** mit diesem Schlüssel mit dem MCP des Schemas ([Einen Agenten verbinden](Connect.md)) und
    bitten Sie ihn um `gateway_whoami`: Es antwortet mit seinem Benutzer, seinen Rollen und seinen Rechten.
-5. **Beobachten Sie ihn** unter *Administration › Aktivität › Sitzungen* ([Sitzungen](Sessions.md)).
+5. **Beobachten Sie ihn** unter *Administration › Sicherheit › Sitzungen* ([Sitzungen](Sessions.md)).
 
 ```sh
 claude mcp add --transport http northwind http://localhost:8081/northwind/mcp --header "X-Api-Key: $AGENT_KEY"
@@ -95,7 +95,7 @@ Das Gateway ist ein [Model Context Protocol](https://modelcontextprotocol.io)-Se
 | **Die Rollen der Agenten** | jedes Gateway bringt sechs Benutzer für Agenten mit (analyst, developer, modeler, performance, security, admin) und ihre Rollen; ein neuer Workspace hat die View `agents` | [Rollen und Benutzer](Roles.md) |
 | **Sitzungen** | jeder verbundene Agent, mit Benutzer, Rollen, Client und dem, was er zuletzt aufgerufen hat | [Sitzungen](Sessions.md) |
 | **Die Dokumentation** | die Anleitungen und die Seiten dieses Wikis, vom Gateway selbst ausgeliefert, mit `docs_search` | [Dokumentation für den Agenten](Documentation.md) |
-| **Die Tools** | mehr als 50: abfragen, das Modell lesen, die Workbench, die Projekte, die Befehle; jedes erscheint nur für Zugangsdaten, die es nutzen dürfen | [Tools](Tools.md) |
+| **Die Tools** | 73: abfragen, das Modell lesen, die Workbench, die Projekte, die Befehle; jedes erscheint nur für Zugangsdaten, die es nutzen dürfen | [Tools](Tools.md) |
 
 !!! tip "Ein Server je Schema"
     Jedes Schema (und jede Version) ist im Client ein eigener MCP-Server: `northwind`, `iot-v1`, `iot-v2`. Die Tools

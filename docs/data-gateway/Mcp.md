@@ -20,36 +20,52 @@ One tool per operation of the schema, **writes included**: an agent can do what 
 credential allows it**. The descriptions and input schemas are generated when the schema starts and carry its domain
 (entities, properties, relations, enums), so the model knows what to query without a previous call.
 
-| Tool | Arguments | REST equivalent | Permission | Hint |
-| --- | --- | --- | --- | --- |
-| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) or `write`, by entity | read only with `read`; destructive with `write` |
-| `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destructive |
-| `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructive |
-| `orm_plan` | `query`, `options?` | `POST /plan` | `read` | read only |
-| `orm_metadata` | `query` | `POST /metadata` | `metadata.read` | read only |
-| `orm_model` | `query` | `POST /model` | `read` | read only |
-| `orm_parameters` | `query` | `POST /parameters` | `read` | read only |
-| `orm_constraints` | `query` | `POST /constraints` | `read` | read only |
-| `query_[<namespace>__]<query>` | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
-| `schema_get` | — | `GET /schema` | `read` | read only |
-| `schema_version` | — | `GET /schema/version` | `read` | read only |
-| `schema_domain` | — | `GET /domain` | `read` | read only |
-| `schema_entities` | `entity?` | `GET /entities[/{entity}]` | `read` | read only |
-| `schema_enums` | `enum?` | `GET /enums[/{enum}]` | `read` | read only |
-| `schema_sources` | `source?` | `GET /sources[/{source}]` | `read` | read only |
-| `schema_mappings` | `mapping?`, `entity?` | `GET /mappings…` | `read` | read only |
-| `schema_views` | — | `GET /views` | `read` | read only |
-| `schema_stages` | `stage?` | `GET /stages[/{stage}]` | `read` | read only |
-| `schema_search` | `text` | `GET /search?q=` | `read` | read only |
-| `schema_describe` | `entities` | `GET /describe?entities=` | `read` | read only |
-| `stage_exists` | `stage` | `GET /stages/{stage}/exists` | `read` | read only |
-| `stage_export` | `stage` | `GET /stages/{stage}/export` | `stage.export` | read only |
-| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructive |
-| `gateway_version` | — | `GET /version` | `read` | read only |
-| `gateway_health` | — | `GET /health` | `read` | read only |
-| `admin_schema_get` | — | `GET /admin/workspaces/{route}/schema` | `config.read` | read only |
-| `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | read only |
-| `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | read only |
+| Tool | What it does | Arguments | REST equivalent | Permission | Hint |
+| --- | --- | --- | --- | --- | --- |
+| `orm_execute` | runs a query (a select, or an insert/update/delete if its role writes) | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) or `write`, by entity | read only with `read`; destructive with `write` |
+| `orm_execute_script` | runs a 3xpr script (several queries, logic) | `script`, `data?`, `options?` | `POST /script` | `script` | destructive |
+| `orm_execute_queued` | runs a query in the background and sends its result to a topic (not available yet) | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructive |
+| `orm_plan` | the sentences a query would run, by source | `query`, `options?` | `POST /plan` | `read` | read only |
+| `orm_metadata` | where each field of a query is read and written | `query` | `POST /metadata` | `metadata.read` | read only |
+| `orm_model` | the shape of the result of a query: its fields and their types | `query` | `POST /model` | `read` | read only |
+| `orm_parameters` | the parameters a query takes, with their types | `query` | `POST /parameters` | `read` | read only |
+| `orm_constraints` | the constraints a query checks before it writes | `query` | `POST /constraints` | `read` | read only |
+| `query_[<namespace>__]<query>` | one tool per named query, its parameters as arguments | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
+| `schema_get` | the whole schema | — | `GET /schema` | `read` | read only |
+| `schema_version` | the version of the schema | — | `GET /schema/version` | `read` | read only |
+| `schema_domain` | the whole domain (large) | — | `GET /domain` | `read` | read only |
+| `schema_entities` | the entities of the domain, or one of them | `entity?` | `GET /entities[/{entity}]` | `read` | read only |
+| `schema_enums` | the enums of the domain, or one of them | `enum?` | `GET /enums[/{enum}]` | `read` | read only |
+| `schema_sources` | the sources of the schema, with their name and dialect | `source?` | `GET /sources[/{source}]` | `read` | read only |
+| `schema_mappings` | the mappings: from entities to tables and columns | `mapping?`, `entity?` | `GET /mappings…` | `read` | read only |
+| `schema_views` | the views of the schema | — | `GET /views` | `read` | read only |
+| `schema_stages` | the stages of the schema, with their sources | `stage?` | `GET /stages[/{stage}]` | `read` | read only |
+| `schema_search` | entities, properties and relations by part of their name | `text` | `GET /search?q=` | `read` | read only |
+| `schema_describe` | up to 30 entities in a compact form: their properties and their relations | `entities` | `GET /describe?entities=` | `read` | read only |
+| `export_storages` | the storages where the rows of a query can be left | — | `GET /exports` | `export` | read only |
+| `export_query` | runs a query and leaves its rows in files of a storage; it answers when it ends | `query`, `to`, `data?`, `options?`, `name?`, `split?`, `encrypt?`, `compression?` | `POST /exports` (it answers when it ends) | `export`, `read` | writes (`mcp.workWrites`) |
+| `backup_list` | the backups of a source and where they go | `source` | `GET /sources/{source}/backups` | `backup` | read only |
+| `backup_get` | how a backup or a restore goes | `source`, `id`, `kind?` | `GET /sources/{source}/backups/{id}` | `backup` | read only |
+| `backup_start` | starts the backup of a source, and answers at once with its id | `source`, `objects?`, `encrypt?`, `compression?` | `POST /sources/{source}/backups` | `backup` | writes (`mcp.workWrites`) |
+| `backup_stop` | stops a backup, keeping what it finished | `source`, `id` | `POST /sources/{source}/backups/{id}/stop` | `backup` | writes (`mcp.workWrites`) |
+| `backup_resume` | goes on with a stopped backup | `source`, `id` | `POST /sources/{source}/backups/{id}/resume` | `backup` | writes (`mcp.workWrites`) |
+| `backup_cancel` | stops a backup and deletes what it wrote, or cancels a restore | `source`, `id`, `kind?` | `POST /sources/{source}/backups/{id}/cancel` | `backup` | writes (`mcp.workWrites`) |
+| `backup_restore` | restores a backup in its source, or in another of the same dialect | `source`, `id`, `target?`, `replace?`, `objects?` | `POST /sources/{source}/backups/{id}/restore` | `restore` | destructive (`mcp.workWrites`) |
+| `backup_delete` | deletes a backup of a source | `source`, `id` | `DELETE /sources/{source}/backups/{id}` | `backup`, `destructive` | destructive (`mcp.workWrites`) |
+| `stage_backup_list` | the backups of a whole stage | `stage` | `GET /stages/{stage}/backups` | `backup` | read only |
+| `stage_backup_get` | how the backup of a stage goes, with each of its sources | `stage`, `id` | `GET /stages/{stage}/backups/{id}` | `backup` | read only |
+| `stage_backup_start` | starts the backup of all the sources of a stage in parallel, with the same id | `stage`, `encrypt?`, `compression?` | `POST /stages/{stage}/backups` | `backup` | writes (`mcp.workWrites`) |
+| `stage_backup_stop` | stops the backup of a stage, keeping what each source finished | `stage`, `id` | `POST /stages/{stage}/backups/{id}/stop` | `backup` | writes (`mcp.workWrites`) |
+| `stage_backup_resume` | goes on with the sources of the backup of a stage that aren't completed | `stage`, `id` | `POST /stages/{stage}/backups/{id}/resume` | `backup` | writes (`mcp.workWrites`) |
+| `stage_backup_cancel` | cancels the backup of a stage; nothing is kept | `stage`, `id` | `POST /stages/{stage}/backups/{id}/cancel` | `backup` | writes (`mcp.workWrites`) |
+| `stage_backup_delete` | deletes the backup of a stage, of all its sources | `stage`, `id` | `DELETE /stages/{stage}/backups/{id}` | `backup`, `destructive` | destructive (`mcp.workWrites`) |
+| `stage_exists` | whether a stage's databases exist | `stage` | `GET /stages/{stage}/exists` | `read` | read only |
+| `stage_export` | every row of a stage | `stage` | `GET /stages/{stage}/export` | `stage.export` | read only |
+| `stage_import` | loads rows into a stage | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructive |
+| `gateway_version` | the version of the gateway | — | `GET /version` | `read` | read only |
+| `gateway_health` | the health of the gateway | — | `GET /health` | `read` | read only |
+| `admin_schema_get` | the `lambdaORM.yaml` of a schema, and its version | — | `GET /admin/workspaces/{route}/schema` | `config.read` | read only |
+| `admin_validate` | validates the text of a `lambdaORM.yaml` without writing it: its errors and warnings | `text` | `POST /admin/validate` | `config.read` | read only |
 
 The `admin_*` tools are those of the MCP of `management` ([Tools](../ai/Tools.md#management)), and the tools of work of a schema (the workbench, the model, projects, commands) are in [Tools](../ai/Tools.md).
 

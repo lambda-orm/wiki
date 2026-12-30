@@ -8,7 +8,7 @@ Formular in einem Tab auf der rechten Seite.
 
 ```text
 northwind  http://data-gateway:9090         ⟳
-├─ Administration                           Benutzer · Sicherheit · Aktivität · Observability · Persistenz · AI · Endpoints
+├─ Administration                           Einstellungen · Sicherheit · Storages · Schnittstellen · Observability · Wartende Schreibvorgänge
 └─ Schemas                                  ihre Liste; Import und Export ihrer Workbench
    └─ northwind  default · default          sein Tab: View, Rolle, Stage, Verlauf, Aktionen   ⟳
       ├─ application                        ihr YAML; ihre Projekte             (application.read)
@@ -83,7 +83,7 @@ oder zu.
 | ein Stage | öffnet seine Ansicht ([Verwaltung](Administration.md#stages)) | ◇ sein [Diagramm](Administration.md#the-diagram-of-a-stage) |
 | ein Enum | öffnet sein Formular ([Verwaltung](Administration.md#forms)) | |
 | **variablen (.env)** | öffnet sie ([Verwaltung](Administration.md#variables)) | |
-| ein Ordner, eine Abfrage, ein Skript, ein Diagramm, ein Panel von **workbench** | öffnet es ([Workbench](Projects.md)); gezogen wandert es in einen anderen Ordner | **+** in einem Ordner, ✎ bearbeiten, 🗑 löschen |
+| ein Projekt (sein Symbol, eine Aktentasche), ein Ordner, eine Abfrage, ein Skript, ein Diagramm, ein Panel von **workbench** | öffnet es ([Workbench](Projects.md)); gezogen wandert es in einen anderen Ordner | **+** in einem Ordner, ✎ bearbeiten, 🗑 löschen |
 
 Ein Schema, das nicht gestartet ist, erscheint abgeblendet, mit seinem Zustand und seinem Grund (oder `Das Gateway
 nennt keinen Grund: siehe sein Log`), seiner **lambdaORM.yaml**, um es zu korrigieren, und, mit `schema.admin`, 🗑,

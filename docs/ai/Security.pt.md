@@ -55,7 +55,12 @@ orm:
         maxRows: 100                 # linhas que o modelo recebe
       authorization:
         roles:
-          shop.support.agent: { stages: [ default ], maxRows: 1000 }   # linhas que ele pode ler do banco
+          shop.support.agent:
+            stages: [ default ]
+            maxRows: 1000            # linhas que ele pode ler do banco
+            maxTotalRows: 10000      # o mesmo, com as dos includes
+            maxQueriesPerMinute: 60  # uma a mais é um erro, com os segundos a esperar
+            timeout: 10s             # o tempo máximo de uma consulta
 authorization:
   users:
     support-bot:
@@ -65,8 +70,9 @@ authorization:
 
 - **Uma [consulta nomeada](../data-gateway/Mcp.md#named-queries) é uma tool** com a sua descrição e os seus parâmetros
   tipados: o agente escolhe qual e com que valores, e não escreve a sua.
-- **`freeQueries` vale só para o MCP.** Com a mesma chave, a API REST continua aceitando consultas livres, dentro do papel. O
-  papel é o limite que vale em todos os transportes.
+- **`freeQueries` vale só para o MCP.** Com a mesma chave, a API REST continua aceitando consultas livres, dentro do
+  papel. O papel é o limite que vale em todos os transportes, e também os seus
+  [limites](../data-gateway/Security.md#roles): linhas, tamanho, consultas por minuto e tempo.
 - **Como última barreira, um usuário do banco que só lê**, sobre as tabelas necessárias.
 
 Para analisar dados com liberdade, deixe `freeQueries: true` e ajuste bem o papel.

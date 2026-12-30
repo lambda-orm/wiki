@@ -60,7 +60,7 @@ que un agente puede contar con `docs_search` + `docs_read`.
 
 En un esquema grande, `schema_search` y `schema_describe` leen solo lo necesario ([Tools](Tools.md#schema)).
 
-En el IDE, *Administración › AI › MCP › Resources* lista todos los resources del MCP de un esquema, como
+En el IDE, *Administración › Interfaces › IA › MCP › Resources* lista todos los resources del MCP de un esquema, como
 grilla o como tarjetas, filtrados por sus palabras: su URI, título, descripción, grupo y tipo. Un clic abre uno con su
 contenido (Markdown o JSON); una plantilla (`lambdaorm://entities/{entity}`) pide antes sus parámetros. Es lo que lee el
 agente, como lo lee el agente.
@@ -78,8 +78,8 @@ En Claude Code un prompt es un comando con barra: `/mcp__<servidor>__start`, con
 /mcp__northwind__start cuántos clientes hay por país, los diez primeros
 ```
 
-En el IDE, *Administración › AI › MCP › Prompts* los lista; se abre uno, se completan sus argumentos y **Obtener**
-muestra los mensajes como los recibe el agente.
+En el IDE, *Administración › Interfaces › IA › MCP › Prompts* los lista; se abre uno, se completan sus argumentos y
+**Obtener** muestra los mensajes como los recibe el agente.
 
 ## Prompts para tareas {#prompts-for-a-task}
 

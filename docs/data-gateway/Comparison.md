@@ -233,7 +233,7 @@ several of them.
 
 \* In development: see [the state of each dialect](../schema/Engines.md#dialects).
 
-And 389 [known products](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) come with their schema: their entities, their
+And 411 [known products](../schema/KnownSchemas.md) (Keycloak, Grafana, Odoo…) come with their schema: their entities, their
 mapping and example queries, to read them without modelling their tables.
 
 See [λORM](LambdaOrm.md#dialects) and [Engines](../schema/Engines.md).
@@ -259,12 +259,12 @@ See [Performance](../Performance.md).
 
 ## Not available yet {#not-yet}
 
-What the Data Gateway (9.38.7) doesn't do yet. A section of the configuration it doesn't support is warned about in its
+What the Data Gateway (9.51.0) doesn't do yet. A section of the configuration it doesn't support is warned about in its
 log when it starts, never silently ignored.
 
 | Area | Not available yet |
 | --- | --- |
-| Transports | stateful MCP (`Mcp-Session-Id`); `trustedProxies`, `rateLimit`, `server.maxConcurrent`, `server.maxStreams` and compression |
+| Transports | stateful MCP (`Mcp-Session-Id`); `trustedProxies`, `rateLimit` (the queries per minute of a user are [of its role](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams` and compression |
 | Security | the expiry of keys (`expiresAt`); auditing the logins and logouts of `management` |
 | Administration | writing files of `data/` and `src/`; `files.zip`; moving the state to another database or mapping (`persist`); the observability and the outbox from the administration; reloading a schema when its files change on disk (only a write through the administration reloads it) |
 | Runtime | `queue` (queued executions, Kafka: 501), the dispatcher of the `outbox` (λORM still writes its events, and listeners work), approvals of writes, `cache`, `cluster` (Valkey), `runtime` |

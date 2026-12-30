@@ -56,6 +56,7 @@ La misma consulta se ejecuta en cualquier otro motor de base de datos: en MySQL,
 | update | Actualiza registros; siempre tiene un filtro. | UPDATE con WHERE | [Update](Update.md) |
 | updateAll | Actualiza todos los registros de una entidad. | UPDATE sin WHERE | [Update](Update.md) |
 | delete | Elimina registros; siempre tiene un filtro. | DELETE con WHERE | [Delete](Delete.md) |
+| bulkDelete | Elimina una lista de registros por sus claves primarias. | DELETE con WHERE … IN | [Delete](Delete.md#delete-a-list) |
 | deleteAll | Elimina todos los registros de una entidad. | DELETE sin WHERE | [Delete](Delete.md) |
 
 - No hay un método para los joins: se deduce un INNER JOIN cuando la consulta navega por una relación, como en `p.category.name` (ver [Join](Join.md)); cuando la entidad relacionada está en otra fuente, la consulta se resuelve entre fuentes (ver [Consultas entre fuentes](CrossSource.md)).

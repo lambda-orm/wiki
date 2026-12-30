@@ -422,6 +422,21 @@ WHERE c1.CategoryID IN (?)
 ]
 ```
 
+## A paginação dentro de um include não é suportada {#pagination-inside-an-include-is-not-supported}
+
+`page`, `first` e `last` não podem ser usados em uma relação incluída. Uma só sentença lê os registros relacionados de todos os registros principais, então a página seria de todos eles juntos, e não dos de cada um.
+
+```typescript
+// not supported: the 2 dearest orders of each customer
+Customers.include(p => p.orders.sort(q => desc(q.freight)).page(1, 2).map(q => q))
+```
+
+O que pode ser usado:
+
+- `page` na entidade principal: `Customers.include(p => p.orders).sort(p => p.id).page(1, 10)` lê 10 clientes com todos os seus pedidos.
+- `filter`, `map`, `having` e `sort` na relação incluída, para trazer menos registros ou só os seus totais.
+- Uma consulta própria para a página dos registros de um registro principal: `Orders.filter(p => p.customerId == customerId).sort(p => desc(p.freight)).page(1, 2)`.
+
 ## Relações em outra fonte {#relations-in-another-source}
 
 A entidade relacionada pode estar em outra fonte (outro banco de dados ou esquema) do stage. Como cada include é executado como uma sentença separada, `include` funciona entre fontes em qualquer profundidade:

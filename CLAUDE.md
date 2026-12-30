@@ -14,6 +14,7 @@ headings of the current page; `overrides/main.html` adds the language selector),
 - `docs/` — Markdown source files (edit these)
 - `wiki/` — the generated HTML (`mkdocs build`); ignored by git: CI builds the site
 - `overrides/` — the theme's template overrides (the language selector)
+- `hooks/api_blocks.py` — how the build draws the REST methods and the MCP tools (see below)
 - `mkdocs.yml` — site configuration, navigation and the translations of the navigation
 - `requirements-docs.txt` — the pinned versions of MkDocs and the i18n plugin
 
@@ -37,6 +38,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt
 3. Commit `docs/` only. CI (`.github/workflows/static.yml`) builds the site with `mkdocs build --strict`, checks the
    README's links to the wiki (`scripts/check_wiki_links.py`) and, on a push to `main`, publishes it to GitHub Pages;
    pull requests build and check without publishing.
+
+## REST methods and MCP tools
+
+Write them in plain Markdown; `hooks/api_blocks.py` draws them in every language:
+
+- A table with the columns `Method | Route | description | …` (or `Route | description`, with `` `GET /ping` `` in it) is a list of
+  endpoints. A section of one endpoint starts with `` `POST /{schema}/plan` answers … ``.
+- A table with the columns `Tool | What it does | …` is a grid of cards, one row per tool: its description has to be understood
+  alone ("deletes a backup of a source", not "deletes one").
 
 ## Languages
 

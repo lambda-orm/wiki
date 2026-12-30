@@ -24,6 +24,7 @@ seu `.read`. Uma credencial com algum `.read` vê o esquema na administração. 
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; salvar no [workbench](Projects.md) do gateway |
 | `schema.admin` | **Novo esquema**, **Remover** um esquema |
+| `settings` | os [Settings](#settings) do gateway, os seus [Storages](#storages) e as suas [Variáveis](#gateway-variables); com `roles`, também a sua configuração |
 
 Os esquemas são lidos de novo a cada 5 segundos (a cada 60 enquanto chegam os eventos do gateway): um adicionado,
 removido ou recarregado aparece sem recarregar a página, e uma versão nova que não iniciou mostra ⚠ com o seu motivo
@@ -160,6 +161,9 @@ Um clique em um stage abre **Stage nome**. Ele é editado como um todo: o que se
   tira um, **Adicionar source** adiciona um.
 - **Config:** o stage como o `lambdaORM.yaml` o tem, em YAML.
 - **Ações:** os comandos sobre todos os bancos de dados do stage.
+- **Backups:** (gateway 9.45.0) os backups de todos os seus sources de uma vez, com o andamento de cada um: **Destino…**
+  (para onde vão os de cada source), **Fazer backup**, **Parar**, **Retomar**, **Cancelar…** e **Excluir…**. Cada source é
+  restaurado na [sua própria aba](Sources.md). Precisa da ação `backup`; excluir um, também de `destructive`.
 
 ![As regras de um stage](images/ide-schema-stage.png)
 
@@ -173,6 +177,8 @@ Um clique em um stage abre **Stage nome**. Ele é editado como um todo: o que se
 | **export → data/** | os dados do stage, para `data/` do workspace | executa na hora |
 | **import…** | um arquivo exportado no stage | pede o arquivo, depois mostra as linhas que vai gravar |
 | **seed…** | insere as linhas dos arquivos de seed do stage que ainda não estão lá | mostra os seus arquivos |
+| **backup** | um [backup](Sources.md) de todos os seus sources | mostra o andamento de cada um |
+| **restore…** | restaura um dos seus backups | os lista; depois, quais dos seus sources |
 | **migrations** | o histórico das migrations do stage: versão, source, aplicada ou desfeita, quando e quem; **voltar aqui** em uma versão aplicada executa **migrate**, que desfaz as posteriores | executa na hora; **migrate** mostra as sentenças do desfazer |
 
 Para executar uma que mostra antes o que vai fazer:
@@ -267,7 +273,8 @@ seu stage então abre o salvo. **Exportar** o salva como uma imagem.
 workspace, cada uma **definida** ou **não está no .env**, e onde é usada. Os seus valores nunca são mostrados. Com
 `infrastructure.write`, **Valor novo** e **Definir**, **Remover**, e **Adicionar** uma nova; alterá-las recarrega o
 esquema, sem reiniciar o gateway. Uma variável também pode vir da configuração ou do ambiente do gateway, que prevalece
-sobre o `.env`.
+sobre o `.env`, ou de [um arquivo da implantação](../data-gateway/Configuration.md#secrets), que prevalece sobre tudo e
+não é alterado aqui.
 
 ![Variáveis](images/ide-schema-variables.png)
 
@@ -275,6 +282,54 @@ sobre o `.env`.
 
 **infrastructure → in → state → data** lista os arquivos de `data/` do workspace (os exports salvos ali, os dados dos stages): cada um abre
 somente leitura, com as cores do seu tipo.
+
+## Settings do gateway {#settings}
+
+**Administração → Settings**, com a ação `settings` (o gateway 9.47.0), em cinco abas:
+
+- **Informação:** a sua versão, onde está a sua configuração, os seus esquemas, e o que espera o próximo início.
+- **Config:** o `data-gateway.config.yaml`, com a pasta de cada esquema. É verificado antes de ser gravado. Precisa também
+  de `roles`.
+- **Repositório:** o repositório git onde a configuração é guardada: o seu endereço, branch e pasta, e a variável com o
+  seu token. **Testar** diz se ele responde.
+- **Persistência:** [onde a administração é guardada](Connections.md#persist); precisa de `roles` ou `persist`, não de
+  `settings`.
+- **Ações**, sobre todos os arquivos, os da administração e os de cada esquema. Precisam também de `roles`:
+
+| Ação | O que faz |
+| --- | --- |
+| **Pull** | traz a configuração do repositório |
+| **Push** | a envia ao repositório, em um commit |
+| **Download** | um `.zip` com todos os arquivos |
+| **Upload** | substitui a configuração por um `.zip` como esse, ou por um `data-gateway.config.yaml` |
+
+Pull, push e upload mostram antes quais arquivos mudam; nada é gravado até ser confirmado. O que está e o que não está
+nesses arquivos: [os settings do gateway](../data-gateway/Admin.md#settings).
+
+## Storages {#storages}
+
+**Administração → Storages** tem onde o gateway guarda arquivos: uma pasta do seu host, um FTP ou um S3. Cada um tem as
+suas abas:
+
+| Aba | O que tem |
+| --- | --- |
+| **Informação** | o seu nome, onde fica, se criptografa, e os sources que o usam |
+| **Conexão** | como é alcançado. **Testar** escreve um arquivo pequeno, o lê e o exclui, com o que está na tela: também antes de salvá-lo |
+| **Paths** | os seus paths, cada um com onde fica, a sua compressão e a sua criptografia: como o storage, a própria ou nenhuma |
+| **Compressão / Criptografia** | (gateway 9.48.0) o algoritmo que comprime, com o seu nível; as chaves públicas, a variável da chave de assinatura e se só se guarda o que é criptografado; `lambdaorm backup-keys` cria as chaves |
+
+Em **Backups** de um source, **Destino…** só oferece estes storages, com os seus paths e uma pasta dentro, sem perguntar
+como são alcançados, e se os backups desse source são criptografados e como são comprimidos.
+
+## Variáveis do gateway {#gateway-variables}
+
+**Administração → Segurança → Variáveis**, com a ação `settings`, lista as variáveis da configuração e as de cada esquema:
+onde cada uma tem o seu valor (um arquivo da implantação, o ambiente, o `.env` do esquema, ou em lugar nenhum) e quando
+mudou pela última vez. O valor nunca é mostrado.
+
+Uma dada por um arquivo da implantação é alterada ali: os esquemas que a usam são carregados de novo sozinhos. Quando o
+que a usa só é lido quando o gateway inicia, a página diz que ela espera. Veja [os segredos da
+implantação](../data-gateway/Configuration.md#secrets).
 
 ## Código-fonte {#source-code}
 

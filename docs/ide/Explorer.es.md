@@ -8,7 +8,7 @@ una pestaña a la derecha.
 
 ```text
 northwind  http://data-gateway:9090         ⟳
-├─ Administración                           Usuarios · Seguridad · Actividad · Observabilidad · Persistencia · IA · Endpoints
+├─ Administración                           Settings · Seguridad · Storages · Interfaces · Observabilidad · Escrituras que esperan
 └─ Esquemas                                 la lista de ellos; importar y exportar su workbench
    └─ northwind  default · default          su pestaña: view, rol, stage, historial, acciones   ⟳
       ├─ application                        su YAML; sus proyectos             (application.read)
@@ -81,7 +81,7 @@ administración con página): un clic en su nombre abre su formulario, y solo su
 | un stage | abre su vista ([Administración](Administration.md#stages)) | ◇ su [diagrama](Administration.md#the-diagram-of-a-stage) |
 | un enum | abre su formulario ([Administración](Administration.md#forms)) | |
 | **variables (.env)** | las abre ([Administración](Administration.md#variables)) | |
-| una carpeta, una consulta, un script, un diagrama, un panel de **workbench** | lo abre ([Workbench](Projects.md)); arrastrado, pasa a otra carpeta | **+** en una carpeta, ✎ editar, 🗑 eliminar |
+| un proyecto (su ícono, un maletín), una carpeta, una consulta, un script, un diagrama, un panel de **workbench** | lo abre ([Workbench](Projects.md)); arrastrado, pasa a otra carpeta | **+** en una carpeta, ✎ editar, 🗑 eliminar |
 
 Un esquema que no arrancó se muestra atenuado, con su estado y su motivo (o `La gateway no da el motivo: mirá su log`),
 su **lambdaORM.yaml** para corregirlo y, con `schema.admin`, 🗑 para eliminarlo; uno cuya versión nueva no arrancó

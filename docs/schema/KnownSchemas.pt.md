@@ -1,6 +1,6 @@
 # Produtos conhecidos {#known-schemas}
 
-O λORM vem com os esquemas de **389 produtos conhecidos**, em 73 categorias: identidade (Keycloak), observabilidade
+O λORM vem com os esquemas de **411 produtos conhecidos**, em 73 categorias: identidade (Keycloak), observabilidade
 (Grafana), ERP (Odoo), e-learning (Moodle), e-commerce, faturamento, DevOps, IA… Com um deles você consulta os dados de um
 produto que já tem instalado, relaciona-o com as suas próprias entidades e lhe dá views e papéis, sem modelar as suas
 tabelas.
@@ -14,18 +14,29 @@ O mesmo produto pode aparecer até três vezes, com entidades e consultas difere
 
 | O seu nome | É lido | Quantos |
 | --- | --- | --- |
-| `keycloak` | do seu **banco de dados** (PostgreSQL, MySQL, SQLite, MongoDB…: os que o produto suporta) | 204 |
-| `keycloak_api` | pela sua **API REST**: um [source `Http`](HttpSource.md) | 169 |
-| `gitea_mcp` | pelas ferramentas do seu **servidor MCP**: um [source `Mcp`](McpSource.md) | 16 |
+| `keycloak` | do seu **banco de dados** (PostgreSQL, MySQL, SQLite, MongoDB…: os que o produto suporta) | 212 |
+| `keycloak_api` | pela sua **API REST**: um [source `Http`](HttpSource.md) | 181 |
+| `gitea_mcp` | pelas ferramentas do seu **servidor MCP**: um [source `Mcp`](McpSource.md) | 18 |
 
-Os que têm um servidor MCP: `clickhouse`, `directus`, `gitea`, `grafana`, `kubernetes`, `mlflow`, `mongodb`, `n8n`,
-`netbox`, `sonarqube`, `superset`, `tempo`, `temporal`, `twenty`, `umami` e `victoriametrics`.
+Os que têm um servidor MCP: `aws_knowledge`, `clickhouse`, `directus`, `gitea`, `grafana`, `kubernetes`,
+`microsoft_learn`, `mlflow`, `mongodb`, `n8n`, `netbox`, `sonarqube`, `superset`, `tempo`,
+`temporal`, `twenty`, `umami` e `victoriametrics`.
 
-Um produto pode ter várias versões (`keycloak` tem 14): contando-as, são 409 esquemas. Alguns não são de um produto, mas
+Um produto pode ter várias versões (`keycloak` tem 14): contando-as, são 431 esquemas. Alguns não são de um produto, mas
 um modelo genérico de um negócio (controle de acesso, uma clínica, uma frota), para começar a partir dele.
 
 A lista inteira, com o que cada um tem, está no assistente da IDE (abaixo), por categoria e com uma busca, e na resposta
 de `GET /admin/known-schemas` da administração.
+
+## Fontes públicas {#public}
+
+22 deles não são de um produto que se instala, mas de um serviço público com os seus próprios dados: 8 bancos de dados
+(Ensembl, Rfam, RNAcentral, FlyBase, o UCSC Genome Browser…), 12 APIs (World Bank, USGS, GBIF, UniProt, openFDA,
+ClinicalTrials.gov…) e 2 servidores MCP (Microsoft Learn e AWS Knowledge). O seu esquema tem a conexão que quem os mantém
+publica: não há nada a preencher, e as suas consultas de exemplo rodam como estão. Não têm dados de exemplo, porque têm os
+seus próprios.
+
+São servidores compartilhados, só de leitura: limite cada consulta, mantenha poucas conexões e leia os termos de cada um.
 
 ## Adicionar um a um esquema {#adding}
 

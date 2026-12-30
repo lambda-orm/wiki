@@ -482,6 +482,8 @@ FROM Countries c
 WHERE c.name LIKE 'Bra%'
 ```
 
+Der Text ist wörtlich: siehe [Platzhalter im Text](#wildcards-in-the-text).
+
 ## includes {#includes}
 
 Gibt `true` zurück, wenn der Text `value` den Text `text` enthält; als Methode geschrieben: `p.subregion.includes("America")`. Mit einer Liste statt eines Texts prüft `includes`, ob die Liste einen Wert enthält (siehe [Vergleich](Comparison.md#includes)).
@@ -534,6 +536,10 @@ WHERE c.CompanyName = 'O''Brien'
 -- MySQL, MariaDB
 WHERE c.CompanyName = 'O\'Brien'
 ```
+
+## Platzhalter im Text {#wildcards-in-the-text}
+
+Der Text, den `startsWith`, `endsWith` und `includes` suchen, ist wörtlich: Ein `%` oder ein `_` darin ist ein Zeichen wie jedes andere, sodass `p.name.includes("50%")` `50% off` findet und nicht `500 off`. In SQL werden sie maskiert (`LIKE … ESCAPE '!'`). Um Platzhalter zu verwenden, schreiben Sie das Muster mit `like`. Cassandra, Access, Derby und DolphinDB können sie nicht maskieren: Dort sind `%` und `_` weiterhin Platzhalter.
 
 ## Datenbankunterstützung {#database-support}
 

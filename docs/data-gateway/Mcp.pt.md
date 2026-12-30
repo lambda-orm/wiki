@@ -20,36 +20,52 @@ Uma ferramenta por operação do esquema, **escritas incluídas**: um agente pod
 credencial permitir**. As descrições e os esquemas de entrada são gerados quando o esquema inicia e trazem seu domínio
 (entidades, propriedades, relações, enums), de modo que o modelo sabe o que consultar sem uma chamada prévia.
 
-| Ferramenta | Argumentos | Equivalente REST | Permissão | Dica |
-| --- | --- | --- | --- | --- |
-| `orm_execute` | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) ou `write`, por entidade | somente leitura com `read`; destrutiva com `write` |
-| `orm_execute_script` | `script`, `data?`, `options?` | `POST /script` | `script` | destrutiva |
-| `orm_execute_queued` | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destrutiva |
-| `orm_plan` | `query`, `options?` | `POST /plan` | `read` | somente leitura |
-| `orm_metadata` | `query` | `POST /metadata` | `metadata.read` | somente leitura |
-| `orm_model` | `query` | `POST /model` | `read` | somente leitura |
-| `orm_parameters` | `query` | `POST /parameters` | `read` | somente leitura |
-| `orm_constraints` | `query` | `POST /constraints` | `read` | somente leitura |
-| `query_[<namespace>__]<query>` | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
-| `schema_get` | — | `GET /schema` | `read` | somente leitura |
-| `schema_version` | — | `GET /schema/version` | `read` | somente leitura |
-| `schema_domain` | — | `GET /domain` | `read` | somente leitura |
-| `schema_entities` | `entity?` | `GET /entities[/{entity}]` | `read` | somente leitura |
-| `schema_enums` | `enum?` | `GET /enums[/{enum}]` | `read` | somente leitura |
-| `schema_sources` | `source?` | `GET /sources[/{source}]` | `read` | somente leitura |
-| `schema_mappings` | `mapping?`, `entity?` | `GET /mappings…` | `read` | somente leitura |
-| `schema_views` | — | `GET /views` | `read` | somente leitura |
-| `schema_stages` | `stage?` | `GET /stages[/{stage}]` | `read` | somente leitura |
-| `schema_search` | `text` | `GET /search?q=` | `read` | somente leitura |
-| `schema_describe` | `entities` | `GET /describe?entities=` | `read` | somente leitura |
-| `stage_exists` | `stage` | `GET /stages/{stage}/exists` | `read` | somente leitura |
-| `stage_export` | `stage` | `GET /stages/{stage}/export` | `stage.export` | somente leitura |
-| `stage_import` | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destrutiva |
-| `gateway_version` | — | `GET /version` | `read` | somente leitura |
-| `gateway_health` | — | `GET /health` | `read` | somente leitura |
-| `admin_schema_get` | — | `GET /admin/workspaces/{rota}/schema` | `config.read` | somente leitura |
-| `admin_schema_validate` | `text` | `POST /admin/validate` | `config.read` | somente leitura |
-| `admin_stage_fetch` | `stage?` | `fetch` | `config.read` | somente leitura |
+| Ferramenta | O que faz | Argumentos | Equivalente REST | Permissão | Dica |
+| --- | --- | --- | --- | --- | --- |
+| `orm_execute` | roda uma consulta (um select, ou um insert/update/delete se seu papel escreve) | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) ou `write`, por entidade | somente leitura com `read`; destrutiva com `write` |
+| `orm_execute_script` | roda um script 3xpr (várias consultas, lógica) | `script`, `data?`, `options?` | `POST /script` | `script` | destrutiva |
+| `orm_execute_queued` | executa uma consulta em segundo plano e envia seu resultado a um topic (ainda não disponível) | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destrutiva |
+| `orm_plan` | as sentenças que uma consulta rodaria, por source | `query`, `options?` | `POST /plan` | `read` | somente leitura |
+| `orm_metadata` | onde cada campo de uma consulta é lido e gravado | `query` | `POST /metadata` | `metadata.read` | somente leitura |
+| `orm_model` | a forma do resultado de uma consulta: seus campos e seus tipos | `query` | `POST /model` | `read` | somente leitura |
+| `orm_parameters` | os parâmetros que uma consulta recebe, com seus tipos | `query` | `POST /parameters` | `read` | somente leitura |
+| `orm_constraints` | as restrições que uma consulta verifica antes de gravar | `query` | `POST /constraints` | `read` | somente leitura |
+| `query_[<namespace>__]<query>` | uma tool por consulta nomeada, seus parâmetros como argumentos | os parâmetros da consulta | `POST /queries/{name}` | `read` (ou `write` se ela grava) | somente leitura, ou destrutiva |
+| `schema_get` | o esquema inteiro | — | `GET /schema` | `read` | somente leitura |
+| `schema_version` | a versão do esquema | — | `GET /schema/version` | `read` | somente leitura |
+| `schema_domain` | o domínio inteiro (grande) | — | `GET /domain` | `read` | somente leitura |
+| `schema_entities` | as entidades do domínio, ou uma delas | `entity?` | `GET /entities[/{entity}]` | `read` | somente leitura |
+| `schema_enums` | os enums do domínio, ou um deles | `enum?` | `GET /enums[/{enum}]` | `read` | somente leitura |
+| `schema_sources` | os sources do esquema, com seu nome e dialeto | `source?` | `GET /sources[/{source}]` | `read` | somente leitura |
+| `schema_mappings` | os mappings: de entidades para tabelas e colunas | `mapping?`, `entity?` | `GET /mappings…` | `read` | somente leitura |
+| `schema_views` | as views do esquema | — | `GET /views` | `read` | somente leitura |
+| `schema_stages` | os stages do esquema, com seus sources | `stage?` | `GET /stages[/{stage}]` | `read` | somente leitura |
+| `schema_search` | entidades, propriedades e relações por parte do nome | `text` | `GET /search?q=` | `read` | somente leitura |
+| `schema_describe` | até 30 entidades em forma compacta: suas propriedades e suas relações | `entities` | `GET /describe?entities=` | `read` | somente leitura |
+| `export_storages` | os storages onde se podem deixar as linhas de uma consulta | — | `GET /exports` | `export` | somente leitura |
+| `export_query` | roda uma consulta e deixa suas linhas em arquivos de um storage; responde quando termina | `query`, `to`, `data?`, `options?`, `name?`, `split?`, `encrypt?`, `compression?` | `POST /exports` (responde quando termina) | `export`, `read` | grava (`mcp.workWrites`) |
+| `backup_list` | os backups de um source e para onde vão | `source` | `GET /sources/{source}/backups` | `backup` | somente leitura |
+| `backup_get` | o andamento de um backup ou de uma restauração | `source`, `id`, `kind?` | `GET /sources/{source}/backups/{id}` | `backup` | somente leitura |
+| `backup_start` | inicia o backup de um source, e responde na hora com seu id | `source`, `objects?`, `encrypt?`, `compression?` | `POST /sources/{source}/backups` | `backup` | grava (`mcp.workWrites`) |
+| `backup_stop` | para um backup, mantendo o que terminou | `source`, `id` | `POST /sources/{source}/backups/{id}/stop` | `backup` | grava (`mcp.workWrites`) |
+| `backup_resume` | continua um backup que foi parado | `source`, `id` | `POST /sources/{source}/backups/{id}/resume` | `backup` | grava (`mcp.workWrites`) |
+| `backup_cancel` | para um backup e exclui o que gravou, ou cancela uma restauração | `source`, `id`, `kind?` | `POST /sources/{source}/backups/{id}/cancel` | `backup` | grava (`mcp.workWrites`) |
+| `backup_restore` | restaura um backup no seu source, ou em outro do mesmo dialeto | `source`, `id`, `target?`, `replace?`, `objects?` | `POST /sources/{source}/backups/{id}/restore` | `restore` | destrutiva (`mcp.workWrites`) |
+| `backup_delete` | exclui um backup de um source | `source`, `id` | `DELETE /sources/{source}/backups/{id}` | `backup`, `destructive` | destrutiva (`mcp.workWrites`) |
+| `stage_backup_list` | os backups de um stage inteiro | `stage` | `GET /stages/{stage}/backups` | `backup` | somente leitura |
+| `stage_backup_get` | o andamento do backup de um stage, com o de cada um dos seus sources | `stage`, `id` | `GET /stages/{stage}/backups/{id}` | `backup` | somente leitura |
+| `stage_backup_start` | inicia o backup de todos os sources de um stage em paralelo, com o mesmo id | `stage`, `encrypt?`, `compression?` | `POST /stages/{stage}/backups` | `backup` | grava (`mcp.workWrites`) |
+| `stage_backup_stop` | para o backup de um stage, mantendo o que cada source terminou | `stage`, `id` | `POST /stages/{stage}/backups/{id}/stop` | `backup` | grava (`mcp.workWrites`) |
+| `stage_backup_resume` | continua os sources do backup de um stage que não estão concluídos | `stage`, `id` | `POST /stages/{stage}/backups/{id}/resume` | `backup` | grava (`mcp.workWrites`) |
+| `stage_backup_cancel` | cancela o backup de um stage; nada é mantido | `stage`, `id` | `POST /stages/{stage}/backups/{id}/cancel` | `backup` | grava (`mcp.workWrites`) |
+| `stage_backup_delete` | exclui o backup de um stage, de todos os seus sources | `stage`, `id` | `DELETE /stages/{stage}/backups/{id}` | `backup`, `destructive` | destrutiva (`mcp.workWrites`) |
+| `stage_exists` | se os bancos de um stage existem | `stage` | `GET /stages/{stage}/exists` | `read` | somente leitura |
+| `stage_export` | todas as linhas de um stage | `stage` | `GET /stages/{stage}/export` | `stage.export` | somente leitura |
+| `stage_import` | carrega linhas em um stage | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destrutiva |
+| `gateway_version` | a versão do gateway | — | `GET /version` | `read` | somente leitura |
+| `gateway_health` | o estado de saúde do gateway | — | `GET /health` | `read` | somente leitura |
+| `admin_schema_get` | o `lambdaORM.yaml` de um esquema, e sua versão | — | `GET /admin/workspaces/{rota}/schema` | `config.read` | somente leitura |
+| `admin_validate` | valida o texto de um `lambdaORM.yaml` sem escrevê-lo: seus erros e avisos | `text` | `POST /admin/validate` | `config.read` | somente leitura |
 
 As tools `admin_*` são as do MCP de `management` ([Tools](../ai/Tools.md#management)), e as tools de trabalho de um esquema (o workbench, o modelo, os projetos, os comandos) estão em [Tools](../ai/Tools.md).
 

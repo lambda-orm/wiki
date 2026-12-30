@@ -89,7 +89,7 @@ Schaltfläche des Tabs (nicht bei einem Skript) und braucht nur `read`.
 
 ## Optionen {#options}
 
-Die Optionen, mit denen die Abfrage läuft, als **Formular** oder als **JSON**:
+Die Optionen, mit denen die Abfrage läuft, nach ihrem Zweck gruppiert, als **Formular** oder als **JSON**:
 
 | Option | Was sie ist |
 | --- | --- |
@@ -128,7 +128,7 @@ letzten Ausführung:
 | --- | --- | --- |
 | **run** (Strg+Enter) | führt die Abfrage aus und zeigt ihre Zeilen unter der Leiste | `read`, oder `write` für eine Abfrage, die schreibt |
 | **execute queued** | stellt sie in die Warteschlange von **Topic**, um sie später auszuführen (noch nicht verfügbar: das Gateway antwortet 501) | `queue` |
-| **in Datei speichern…** | führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)); eine Abfrage, kein Skript | wie **run** |
+| **herunterladen .jsonl** | [speichert in eine Datei](#save-to-file): führt die Abfrage in eine oder mehrere JSON-Lines-Dateien aus; eine Abfrage, kein Skript | wie **run** |
 | **trace** | ein Häkchen, standardmäßig aus: **run** fragt auch nach dem Trace der Abfrage, und der Tab **trace** erscheint ([Trace](Trace.md)) | wie **run** |
 | **execute script** | führt das Skript aus (dort die einzige) | `script`, und Skripte im Schema aktiviert |
 
@@ -169,7 +169,7 @@ Zeigen die Ansichten weniger Zeilen, als das Ergebnis hat, sagt es ein Hinweis d
 | --- | --- |
 | `Erste 20 Zeilen von 5.000` | wie viele Zeilen die Ansichten zeigen, von wie vielen im Ergebnis |
 | **alles herunterladen** | lädt alle Zeilen des Ergebnisses als **JSON**, **YAML** oder **TXT (tabulatorgetrennt)** herunter |
-| **in Datei(en) speichern…** | führt die Abfrage erneut in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)), nicht während des Lesens |
+| **in Datei(en) speichern** | führt die Abfrage erneut in eine oder mehrere JSON-Lines-Dateien aus ([unten](#save-to-file)), nicht während des Lesens |
 
 - Die Tabelle zeichnet nur die sichtbaren Zeilen, sodass sie durch 100 000 Zeilen scrollt wie durch 50. Zahlen und
   Daten folgen dem regionalen Format der [Einstellungen](index.md#the-window) (der Wert, wie er kam, in seinem Tooltip).
@@ -201,16 +201,19 @@ kommen (`lese… 35000 Zeilen`), und das Ergebnis wartet nicht auf die letzte.
 
 ## In Datei speichern {#save-to-file}
 
-**in Datei speichern…**, neben **run** (oder **in Datei(en) speichern…** im Hinweis eines Ergebnisses), führt die
-Abfrage im Streaming in [JSON-Lines](https://jsonlines.org/)-Dateien aus: eine Zeile pro Datensatz, so wie das Gateway
-sie sendet, ohne sie in der IDE zu behalten. Es öffnet zuerst einen Dialog:
-
-![In Datei speichern](images/ide-save-to-file.png)
+**herunterladen .jsonl**, neben **run** (**speichern .jsonl**, wenn es nach der Datei fragt; oder **in Datei(en)
+speichern** im Hinweis eines Ergebnisses), führt die Abfrage im Streaming in [JSON-Lines](https://jsonlines.org/)-Dateien
+aus: eine Zeile pro Datensatz, so wie das Gateway sie sendet, ohne sie in der IDE zu behalten. Es läuft sofort, mit dem,
+was in den **Optionen** gewählt ist, in ihrer Gruppe **In Datei speichern** (der Browser merkt es sich; die Schaltfläche
+sagt es kurz: `herunterladen .jsonl.gz · Zeilen pro Datei: 100000`):
 
 | Option | Was sie tut |
 | --- | --- |
 | **komprimieren (gzip)** | komprimiert jede Datei beim Schreiben (`.jsonl.gz`) |
 | **auf mehrere Dateien aufteilen** | eine neue Datei alle **Zeilen pro Datei** (anfangs 100 000) oder alle **MB pro Datei** (anfangs 100; die Größe vor gzip) |
+| **direkt in die Downloads des Browsers** | die Vorgabe: Es fragt nicht |
+| **jedes Mal nach der Datei (oder dem Ordner) fragen** | ein Dialog des Browsers, wo es ihn gibt (Chrome, Edge) |
+| **in einem Storage des Gateways** | das Gateway schreibt die Dateien in einen seiner [Storages](../data-gateway/Configuration.md#storages): [unten](#save-to-storage) |
 | **Dateinamen** | die Namen, die die Dateien haben werden |
 
 Die Dateien heißen nach der Entität, von der die Abfrage ausgeht, und der Uhrzeit: `Orders_20261213-093005.jsonl`, oder
@@ -219,8 +222,10 @@ Schemas).
 
 | Wo | Wie die Dateien geschrieben werden | Grenze |
 | --- | --- | --- |
-| Chrome, Edge, die Desktop-IDE | ein Dialog fragt wohin (bei mehreren Dateien einmal nach einem Ordner), und die Zeilen gehen auf die Festplatte, sobald sie kommen | keine |
-| Firefox, Safari | jede Datei bleibt bis zu ihrem Ende im Speicher, dann wird sie heruntergeladen | eine Datei: 100 000 Zeilen, dort hält es an und sagt es; mehrere Dateien: keine Gesamtgrenze, höchstens 100 000 Zeilen pro Datei |
+| in die Downloads | die Zeilen gehen auf den privaten Speicherplatz der Seite auf der Festplatte, sobald sie kommen, und jede Datei an ihrem Ende in die Downloads | keine |
+| in einem Storage des Gateways | das Gateway schreibt sie, und nichts kommt in den Browser | keine; eine Datei mit mehr als 128 MB vor der Komprimierung geht in einer weiteren weiter |
+| mit Frage nach der Datei; die Desktop-IDE | die Zeilen gehen in die Datei, sobald sie kommen | keine |
+| in die Downloads, in einem Browser, der keinen Speicherplatz auf der Festplatte bereitstellt (manche privaten Fenster) | jede Datei bleibt bis zu ihrem Ende im Speicher | eine Datei: 100 000 Zeilen, dort hält es an und sagt es; mehrere Dateien: keine Gesamtgrenze, höchstens 100 000 Zeilen pro Datei |
 
 100 000 Mitarbeiter mit 4 Includes ergeben eine Datei von 146 MB (15 MB mit gzip), in etwa 5 s.
 
@@ -230,6 +235,16 @@ Schemas).
 - Eine Abfrage, die mittendrin fehlschlägt, lässt ihre Datei mit den bis dahin geschriebenen Zeilen, und das Ergebnis
   sagt, dass sie unvollständig ist (`Unvollständig: 35000 Zeilen vor dem Fehler gespeichert in` der Datei). Eine, die
   vor ihrer ersten Zeile fehlschlägt, hinterlässt keine Datei.
+
+### In einem Storage des Gateways {#save-to-storage}
+
+Es wird angeboten, wenn das Gateway einen Storage hat und deine Rolle die Aktion `export` (Gateway 9.48.0). Du wählst den
+**Storage**, einen seiner **Pfade** und einen Ordner darin und, wenn es nicht so sein soll, wie der Storage es vorgibt, die
+**Komprimierung** und ob sie **verschlüsselt** werden. Bei einem, der Verschlüsselung verlangt, lässt sie sich nicht abwählen.
+
+Die Dateien gehen in den Ordner `exports` des Schemas an diesem Ort, und das Ergebnis nennt ihn vollständig, mit seiner
+Kopier-Schaltfläche (`archive/daily/northwind/v1/exports/Orders_20261213-093005-1a2b3c4d_[1-3].jsonl.zst`). **stoppen** behält
+die geschriebenen Zeilen. Die Seite muss offen bleiben, bis es fertig ist.
 
 ### Der Pfad der Datei {#the-path-of-the-file}
 
