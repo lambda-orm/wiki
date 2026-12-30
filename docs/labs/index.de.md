@@ -138,7 +138,8 @@ den veröffentlichten Paketen; einige READMEs sind auf Spanisch.
   60 Millionen Zeilen, mit Blick auf Speicher und Pool, und das Gateway mit der IDE und Grafana (`npm run stress`,
   `npm run ide`). Sein Gateway wird aus dem Quellcode des Repositorys kompiliert, mit den Crates von λORM aus
   crates.io (der erste Start dauert einige Minuten); sein Vergleich mit JPA (`jpa/run.sh`) verwendet das Image
-  `flaviorita/data-gateway:latest`.
+  `flaviorita/data-gateway:latest`. [Seine Konfiguration](https://github.com/lambda-orm/data-gateway-lab-tpch-config) ist ein Beispiel für eine in einem
+  [Repository](../data-gateway/Configuration.md#repository): die Einstellungen des Gateways, das Schema und die Workbench.
 - **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): Das Gateway (`flaviorita/data-gateway:9.38.2`) und die IDE (beim Start aus dem Quellcode gebaut) auf
   den Datenbanken von Ilusor Cloud, mit seinem Schema, seinen Views, Rollen und Benutzern, dazu Observability
   (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) und Performancetests. Es braucht die Datenbanken von Ilusor Cloud:
