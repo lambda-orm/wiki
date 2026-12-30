@@ -4,8 +4,8 @@ Dieselben Abfragen auf demselben PostgreSQL aus **Rust**: λORM mit seinem [Clie
 Gateway, und Diesel und SeaORM, direkt auf der Datenbank. Wie λORM in den anderen Sprachen abschneidet, steht unter
 [Performance](../../Performance.md#clients-and-orms).
 
-Gemessen am 29.12.2026 mit Versionen des Gateways und der Clients, die **noch nicht veröffentlicht** sind: mit den
-veröffentlichten sind die Zeiten andere.
+Gemessen am 29.12.2026 mit dem veröffentlichten Gateway, 9.50.0. Die Clients haben Verbesserungen, die **noch nicht
+veröffentlicht** sind: mit den veröffentlichten sind die Zeiten andere.
 
 ## Was verglichen wird {#compared}
 
@@ -29,18 +29,18 @@ geometrische Mittel der Abfragen jeder Art, in Klammern der kleinste und der gr�
 
 | Art der Abfrage | Was es ist | Was es zeigt | λORM / Diesel | λORM / SeaORM |
 | --- | --- | --- | ---: | ---: |
-| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **2,2×** (1,2× – 4,1×) | **1,7×** (0,9× – 3,0×) |
-| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **1,0×** (0,8× – 1,3×) | **0,8×** (0,7× – 1,0×) |
+| Lesevorgänge | ein Aufruf pro Zeile, oder wenige Zeilen | was jeder Aufruf kostet: hier wiegt der Weg durch das Gateway am meisten | **2,0×** (1,3× – 3,7×) | **1,6×** (1,0× – 2,5×) |
+| Schwere Abfragen | 100 000 Zeilen, und 1 000 000 in Batches | wie schnell die Zeilen dekodiert und zu Objekten werden | **1,0×** (0,8× – 1,2×) | **0,8×** (0,7× – 1,0×) |
 | Gruppierungen | Summen: die Datenbank macht die Arbeit | dass die Anweisung so gut ist wie die des ORM | **1,0×** (1,0× – 1,0×) | **1,0×** (0,9× – 1,0×) |
-| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,1×** (1,0× – 1,2×) | **1,1×** (1,0× – 1,1×) |
-| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **1,4×** (0,5× – 2,9×) | **0,8×** (0,4× – 1,8×) |
-| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **1,4×** (0,8× – 3,1×) | **1,4×** (0,7× – 2,4×) |
+| Joins | flache Zeilen mit Spalten mehrerer Tabellen | Berichte und Listen: Spalten der verbundenen Entitäten, ohne ihre Objekte | **1,1×** (1,0× – 1,1×) | **1,1×** (1,0× – 1,1×) |
+| Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt | **1,3×** (0,5× – 2,7×) | **0,7×** (0,4× – 1,5×) |
+| Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht | **1,4×** (1,0× – 3,2×) | **1,3×** (0,7× – 2,2×) |
 
 - **Etwa gleich wie Diesel**, mit weniger als 20 % Unterschied: Schwere Abfragen, Gruppierungen und Joins.
-- **λORM ist langsamer als Diesel**: Lesevorgänge (2,2×), Includes (1,4×) und Includes mit vielen Ebenen (1,4×).
-- **λORM ist schneller als SeaORM**: Includes (0,8×).
+- **λORM ist langsamer als Diesel**: Lesevorgänge (2,0×), Includes (1,3×) und Includes mit vielen Ebenen (1,4×).
+- **λORM ist schneller als SeaORM**: Includes (0,7×).
 - **Etwa gleich wie SeaORM**, mit weniger als 20 % Unterschied: Schwere Abfragen, Gruppierungen und Joins.
-- **λORM ist langsamer als SeaORM**: Lesevorgänge (1,7×) und Includes mit vielen Ebenen (1,4×).
+- **λORM ist langsamer als SeaORM**: Lesevorgänge (1,6×) und Includes mit vielen Ebenen (1,3×).
 
 ### Abfrage für Abfrage {#by-query}
 
@@ -49,31 +49,31 @@ In Millisekunden, der Median nach dem Aufwärmen: **weniger ist besser**.
 | Abfrage | Was sie liest | λORM | Diesel | SeaORM | λORM / Diesel | λORM / SeaORM |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Lesevorgänge** |  |  |  |  |  |  |
-| [`read.find`](#queries-read-find) | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 39,0 | 9,5 | 13,1 | 4,1× | 3,0× |
-| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 Positionen mit ihren 16 Spalten | 3,4 | 1,6 | 2,1 | 2,1× | 1,6× |
-| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 Positionen mit ihren 16 Spalten | 17,8 | 14,3 | 18,8 | 1,2× | 0,9× |
+| [`read.find`](#queries-read-find) | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 35,5 | 9,7 | 14,3 | 3,7× | 2,5× |
+| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 Positionen mit ihren 16 Spalten | 3,3 | 1,9 | 2,1 | 1,7× | 1,6× |
+| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 Positionen mit ihren 16 Spalten | 20,9 | 16,3 | 20,0 | 1,3× | 1,0× |
 | **Schwere Abfragen** |  |  |  |  |  |  |
-| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 Positionen mit ihren 16 Spalten | 171 | 159 | 194 | 1,1× | 0,9× |
-| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 Positionen mit 3 Spalten | 31,0 | 39,9 | 47,3 | 0,8× | 0,7× |
-| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 1 263 | 969 | 1 251 | 1,3× | 1,0× |
+| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 Positionen mit ihren 16 Spalten | 189 | 166 | 217 | 1,1× | 0,9× |
+| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 Positionen mit 3 Spalten | 32,0 | 41,0 | 47,9 | 0,8× | 0,7× |
+| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 1 318 | 1 117 | 1 324 | 1,2× | 1,0× |
 | **Gruppierungen** |  |  |  |  |  |  |
-| [`group.pricing`](#queries-group-pricing) | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 271 | 1 268 | 1 392 | 1,0× | 0,9× |
-| [`group.join`](#queries-group-join) | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 258 | 2 216 | 2 277 | 1,0× | 1,0× |
-| [`group.many`](#queries-group-many) | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 433 | 432 | 436 | 1,0× | 1,0× |
+| [`group.pricing`](#queries-group-pricing) | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 419 | 1 415 | 1 530 | 1,0× | 0,9× |
+| [`group.join`](#queries-group-join) | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 382 | 2 354 | 2 334 | 1,0× | 1,0× |
+| [`group.many`](#queries-group-many) | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 459 | 455 | 455 | 1,0× | 1,0× |
 | **Joins** |  |  |  |  |  |  |
-| [`join.detail`](#queries-join-detail) | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 88,1 | 73,3 | 80,2 | 1,2× | 1,1× |
-| [`join.filter`](#queries-join-filter) | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 70,3 | 67,1 | 66,5 | 1,0× | 1,1× |
-| [`join.top`](#queries-join-top) | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 203 | 204 | 198 | 1,0× | 1,0× |
+| [`join.detail`](#queries-join-detail) | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 91,8 | 81,0 | 85,1 | 1,1× | 1,1× |
+| [`join.filter`](#queries-join-filter) | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 73,1 | 71,1 | 66,7 | 1,0× | 1,1× |
+| [`join.top`](#queries-join-top) | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 212 | 208 | 214 | 1,0× | 1,0× |
 | **Includes** |  |  |  |  |  |  |
-| [`include.one`](#queries-include-one) | 10 000 Bestellungen mit ihrem Kunden | 77,7 | 26,6 | 43,9 | 2,9× | 1,8× |
-| [`include.many`](#queries-include-many) | 10 000 Bestellungen mit ihren 40 000 Positionen | 108 | 79,3 | 219 | 1,4× | 0,5× |
-| [`include.lazy`](#queries-include-lazy) | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 7,3 | 15,4 | 20,5 | 0,5× | 0,4× |
-| [`include.lazy.batch`](#queries-include-lazy-batch) | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 7,1 | 3,6 | 5,3 | 2,0× | 1,3× |
+| [`include.one`](#queries-include-one) | 10 000 Bestellungen mit ihrem Kunden | 73,9 | 27,0 | 48,0 | 2,7× | 1,5× |
+| [`include.many`](#queries-include-many) | 10 000 Bestellungen mit ihren 40 000 Positionen | 98,5 | 84,7 | 240 | 1,2× | 0,4× |
+| [`include.lazy`](#queries-include-lazy) | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 7,5 | 14,1 | 21,1 | 0,5× | 0,4× |
+| [`include.lazy.batch`](#queries-include-lazy-batch) | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 6,9 | 4,3 | 6,9 | 1,6× | 1,0× |
 | **Includes mit vielen Ebenen** |  |  |  |  |  |  |
-| [`deep.chain`](#queries-deep-chain) | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 131 | 122 | 84,1 | 1,1× | 1,6× |
-| [`deep.tree.100`](#queries-deep-tree-100) | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 77,7 | 24,8 | 33,0 | 3,1× | 2,4× |
-| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 287 | 221 | 389 | 1,3× | 0,7× |
-| [`deep.five`](#queries-deep-five) | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 161 | 190 | 118 | 0,8× | 1,4× |
+| [`deep.chain`](#queries-deep-chain) | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 131 | 134 | 86,3 | 1,0× | 1,5× |
+| [`deep.tree.100`](#queries-deep-tree-100) | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 76,9 | 24,2 | 35,0 | 3,2× | 2,2× |
+| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 302 | 230 | 417 | 1,3× | 0,7× |
+| [`deep.five`](#queries-deep-five) | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 169 | 174 | 132 | 1,0× | 1,3× |
 
 ### Viele Aufrufe gleichzeitig {#concurrency}
 
@@ -81,10 +81,10 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 
 | Aufrufe gleichzeitig | λORM | Diesel | SeaORM |
 | ---: | ---: | ---: | ---: |
-| 1 | 1 834 | 2 347 | 2 670 |
-| 8 | 9 990 | 5 382 | 8 460 |
-| 32 | 11 646 | 5 256 | 8 333 |
-| 128 | 11 330 | 5 270 | 8 122 |
+| 1 | 1 745 | 2 236 | 2 806 |
+| 8 | 9 868 | 5 322 | 8 306 |
+| 32 | 11 637 | 5 157 | 8 245 |
+| 128 | 11 272 | 5 138 | 8 074 |
 
 ### Roundtrips, CPU und Speicher {#memory}
 
@@ -94,26 +94,26 @@ sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der hö
 
 | Abfrage | λORM: Roundtrips | Diesel: Roundtrips | SeaORM: Roundtrips | λORM: CPU | Diesel: CPU | SeaORM: CPU | λORM: MB | Diesel: MB | SeaORM: MB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 | 500 | 500 | 47,9 | 10,6 | 20,7 | 19 | 19 | 18 |
-| `read.rows.1k` | 1 | 1 | 1 | 3,6 | 1,9 | 2,5 | 19 | 19 | 20 |
-| `read.rows.10k` | 1 | 1 | 1 | 33,0 | 17,5 | 22,6 | 31 | 29 | 36 |
-| `read.rows.100k` | 1 | 1 | 1 | 379 | 188 | 229 | 144 | 122 | 104 |
-| `read.columns.100k` | 1 | 1 | 1 | 79,0 | 49,4 | 69,4 | 28 | 29 | 57 |
-| `read.stream.1m` | 1 | 1 | 1 | 3 725 | 1 876 | 2 042 | 22 | 18 | 18 |
-| `group.pricing` | 1 | 1 | 1 | 3 849 | 3 876 | 4 048 | 18 | 19 | 18 |
-| `group.join` | 1 | 1 | 1 | 2 359 | 2 298 | 2 317 | 19 | 19 | 19 |
-| `group.many` | 1 | 1 | 1 | 1 060 | 1 015 | 1 057 | 27 | 27 | 34 |
-| `join.detail` | 1 | 1 | 1 | 267 | 213 | 220 | 35 | 33 | 30 |
-| `join.filter` | 1 | 1 | 1 | 217 | 186 | 188 | 19 | 19 | 19 |
-| `join.top` | 1 | 1 | 1 | 556 | 564 | 556 | 19 | 19 | 19 |
-| `include.one` | 1 | 1 | 1 | 58,6 | 59,3 | 51,5 | 44 | 34 | 31 |
-| `include.many` | 1 | 2 | 2 | 195 | 127 | 511 | 62 | 62 | 65 |
-| `include.lazy` | 1 | 504 | 504 | 9,3 | 17,3 | 27,7 | 21 | 20 | 21 |
-| `include.lazy.batch` | 1 | 2 | 2 | 9,2 | 4,2 | 6,5 | 21 | 21 | 23 |
-| `deep.chain` | 1 | 1 | 9 | 151 | 222 | 96,7 | 77 | 77 | 99 |
-| `deep.tree.100` | 1 | 3 | 7 | 54,1 | 29,2 | 39,5 | 32 | 28 | 38 |
-| `deep.tree.1k` | 1 | 3 | 7 | 519 | 326 | 699 | 146 | 105 | 224 |
-| `deep.five` | 1 | 2 | 7 | 194 | 312 | 137 | 70 | 65 | 82 |
+| `read.find` | 500 | 500 | 500 | 45,6 | 11,2 | 22,1 | 19 | 19 | 19 |
+| `read.rows.1k` | 1 | 1 | 1 | 3,5 | 2,1 | 2,6 | 20 | 20 | 21 |
+| `read.rows.10k` | 1 | 1 | 1 | 35,5 | 20,3 | 23,7 | 32 | 29 | 36 |
+| `read.rows.100k` | 1 | 1 | 1 | 376 | 201 | 249 | 144 | 124 | 174 |
+| `read.columns.100k` | 1 | 1 | 1 | 72,2 | 51,0 | 68,7 | 29 | 30 | 64 |
+| `read.stream.1m` | 1 | 1 | 1 | 3 865 | 2 114 | 2 170 | 22 | 19 | 19 |
+| `group.pricing` | 1 | 1 | 1 | 4 275 | 4 295 | 4 588 | 19 | 20 | 19 |
+| `group.join` | 1 | 1 | 1 | 2 457 | 2 406 | 2 414 | 19 | 20 | 19 |
+| `group.many` | 1 | 1 | 1 | 1 119 | 1 107 | 1 087 | 28 | 29 | 39 |
+| `join.detail` | 1 | 1 | 1 | 274 | 224 | 232 | 31 | 34 | 38 |
+| `join.filter` | 1 | 1 | 1 | 214 | 192 | 191 | 20 | 21 | 19 |
+| `join.top` | 1 | 1 | 1 | 585 | 577 | 606 | 19 | 20 | 19 |
+| `include.one` | 1 | 1 | 1 | 62,9 | 60,5 | 54,8 | 44 | 35 | 31 |
+| `include.many` | 1 | 2 | 2 | 202 | 139 | 532 | 57 | 63 | 68 |
+| `include.lazy` | 1 | 504 | 504 | 9,6 | 15,8 | 28,8 | 21 | 21 | 22 |
+| `include.lazy.batch` | 1 | 2 | 2 | 9,5 | 4,9 | 8,1 | 21 | 22 | 24 |
+| `deep.chain` | 1 | 1 | 9 | 152 | 227 | 99,9 | 78 | 78 | 102 |
+| `deep.tree.100` | 1 | 3 | 7 | 54,7 | 29,9 | 41,4 | 33 | 29 | 39 |
+| `deep.tree.1k` | 1 | 3 | 7 | 600 | 340 | 726 | 151 | 105 | 148 |
+| `deep.five` | 1 | 2 | 7 | 208 | 310 | 145 | 71 | 67 | 82 |
 
 ## Ohne Gateway: λORM als Bibliothek {#library}
 
@@ -129,9 +129,8 @@ let orders: Vec<Order> = orm
     .await?;
 ```
 
-`execute_as` ist noch nicht veröffentlicht: es kommt nach der Version 0.3.8 des Crates. In Millisekunden, der Median
-von 5 Prozessen mit 2 CPUs, auf PostgreSQL: **weniger ist besser**. `execute` ist das der 0.3.8, das einen `Value` pro
-Zeile liefert.
+`execute_as` gibt es im Crate ab der Version 0.3.9. In Millisekunden, der Median von 5 Prozessen mit 2 CPUs, auf
+PostgreSQL: **weniger ist besser**. `execute` ist das der 0.3.8, das einen `Value` pro Zeile liefert.
 
 | Abfrage | Was sie liest | `execute` | `execute_as` | Diesel | `execute_as` / Diesel |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -163,42 +162,42 @@ Programm, mit demselben Pool von 10 Verbindungen. In Millisekunden, **weniger is
 
 | Abfrage | Was sie liest | λORM | Diesel | λORM / Diesel |
 | --- | --- | ---: | ---: | ---: |
-| `read.find` | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 11,0 | 9,6 | 1,1× |
-| `read.rows.1k` | 1 000 Positionen mit ihren 16 Spalten | 2,2 | 1,5 | 1,5× |
-| `read.rows.10k` | 10 000 Positionen mit ihren 16 Spalten | 14,1 | 13,7 | 1,0× |
-| `read.rows.100k` | 100 000 Positionen mit ihren 16 Spalten | 148 | 152 | 1,0× |
-| `read.columns.100k` | 100 000 Positionen mit 3 Spalten | 36,2 | 42,5 | 0,9× |
-| `read.stream.1m` | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 1 510 | 946 | 1,6× |
-| `group.pricing` | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 265 | 1 288 | 1,0× |
-| `group.join` | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 306 | 2 275 | 1,0× |
-| `group.many` | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 437 | 445 | 1,0× |
-| `join.detail` | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 79,0 | 80,8 | 1,0× |
-| `join.filter` | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 66,2 | 65,1 | 1,0× |
-| `join.top` | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 205 | 204 | 1,0× |
-| `include.one` | 10 000 Bestellungen mit ihrem Kunden | 31,5 | 24,8 | 1,3× |
-| `include.many` | 10 000 Bestellungen mit ihren 40 000 Positionen | 89,9 | 78,2 | 1,1× |
-| `include.lazy` | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 5,7 | 13,3 | 0,4× |
-| `include.lazy.batch` | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 7,0 | 5,3 | 1,3× |
-| `deep.chain` | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 86,8 | 126 | 0,7× |
-| `deep.tree.100` | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 31,7 | 22,8 | 1,4× |
-| `deep.tree.1k` | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 304 | 225 | 1,4× |
-| `deep.five` | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 127 | 184 | 0,7× |
+| `read.find` | 500 Bestellungen über ihren Schlüssel, je ein Aufruf | 11,3 | 10,1 | 1,1× |
+| `read.rows.1k` | 1 000 Positionen mit ihren 16 Spalten | 2,3 | 1,6 | 1,4× |
+| `read.rows.10k` | 10 000 Positionen mit ihren 16 Spalten | 14,4 | 15,3 | 0,9× |
+| `read.rows.100k` | 100 000 Positionen mit ihren 16 Spalten | 151 | 168 | 0,9× |
+| `read.columns.100k` | 100 000 Positionen mit 3 Spalten | 49,3 | 41,1 | 1,2× |
+| `read.stream.1m` | 1 000 000 Positionen mit ihren 16 Spalten, in Batches | 1 516 | 1 096 | 1,4× |
+| `group.pricing` | Q1 von TPC-H: 10 Summen über 5 900 000 Positionen, in 4 Gruppen | 1 407 | 1 391 | 1,0× |
+| `group.join` | der Umsatz eines Jahres nach Nation des Lieferanten: 5 Tabellen, 5 Gruppen | 2 376 | 2 315 | 1,0× |
+| `group.many` | die Summen der Kunden mit mindestens 10 Bestellungen: rund 77 000 Gruppen | 452 | 457 | 1,0× |
+| `join.detail` | 20 000 Positionen mit Spalten aus 6 Tabellen, in flachen Zeilen | 77,4 | 82,2 | 0,9× |
+| `join.filter` | die Positionen eines Monats, eines Segments und einer Marke: Filter auf anderen Tabellen | 65,9 | 66,2 | 1,0× |
+| `join.top` | Q3 von TPC-H: die 10 noch nicht versandten Bestellungen mit dem höchsten Erlös | 212 | 205 | 1,0× |
+| `include.one` | 10 000 Bestellungen mit ihrem Kunden | 27,4 | 25,5 | 1,1× |
+| `include.many` | 10 000 Bestellungen mit ihren 40 000 Positionen | 85,2 | 89,8 | 0,9× |
+| `include.lazy` | 500 Bestellungen, und die Positionen jeder bei Gebrauch (LAZY) | 5,7 | 14,6 | 0,4× |
+| `include.lazy.batch` | dasselbe, mit den Positionen aller Bestellungen auf einmal angefragt | 5,5 | 3,7 | 1,5× |
+| `deep.chain` | 10 000 Positionen mit Bestellung, Kunde, Teil und Lieferant, bis zu den Regionen: 4 Ebenen zu eins | 87,2 | 124 | 0,7× |
+| `deep.tree.100` | 100 Kunden mit Nation, Region, Bestellungen, Positionen, Teilen und Lieferanten: 4 Ebenen, 13 000 Objekte | 33,6 | 24,1 | 1,4× |
+| `deep.tree.1k` | 1 000 Kunden, derselbe Baum: 130 000 Objekte | 318 | 232 | 1,4× |
+| `deep.five` | 20 Lieferanten mit ihren 12 000 Positionen, dem Teil, der Bestellung, deren Kunde, Nation und Region: 5 Ebenen | 130 | 181 | 0,7× |
 
 Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **mehr ist besser**.
 
 | Aufrufe gleichzeitig | λORM | Diesel |
 | ---: | ---: | ---: |
-| 1 | 3 219 | 2 340 |
-| 8 | 7 726 | 5 440 |
-| 32 | 7 662 | 5 289 |
-| 128 | 7 535 | 5 215 |
+| 1 | 3 214 | 2 237 |
+| 8 | 7 707 | 5 312 |
+| 32 | 7 603 | 5 181 |
+| 128 | 7 510 | 5 187 |
 
-- **Mit `execute` braucht λORM etwa so lange wie Diesel**, außer beim Lesen weniger Zeilen (bis zum 1,5-Fachen), bei
-  der Million in Batches (1,6-Fache) und bei den Bäumen aus Listen (1,4-Fache).
+- **Mit `execute` braucht λORM etwa so lange wie Diesel**, außer bei 1 000 Zeilen (1,4-Fache), bei der Million in
+  Batches (1,4-Fache) und bei den Bäumen aus Listen (1,4-Fache).
 - **Die Ketten von Zu-eins-Beziehungen sind mit λORM schneller** (0,7-Fache bei `deep.chain` und `deep.five`): es
   liest jeden Kunden, jede Nation oder jedes Teil einmal, und ein `JOIN` bringt sie in jeder Zeile erneut.
-- **Ab 8 gleichzeitigen Aufrufen beantwortet λORM rund 40 % mehr** als Diesel.
-- **Was das Gateway kostet**, liegt in den kleinen Aufrufen: `read.find` braucht 39,0 ms durch das Gateway, und 11,0
+- **Ab 8 gleichzeitigen Aufrufen beantwortet λORM rund 45 % mehr** als Diesel.
+- **Was das Gateway kostet**, liegt in den kleinen Aufrufen: `read.find` braucht 35,5 ms durch das Gateway, und 11,3
   ohne.
 
 ## Wie jeder liest {#how}
@@ -214,8 +213,8 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 
 ## Die Bedingungen {#conditions}
 
-- **Versionen**: lambdaorm 0.3.8, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99); Gateway 9.49.0 mit noch nicht
-  veröffentlichten Änderungen; PostgreSQL 17.
+- **Versionen**: lambdaorm-data-gateway-client 0.10.0, lambdaorm 0.3.9, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99);
+  Gateway 9.50.0; PostgreSQL 17.
 - **Daten**: TPC-H mit Scale Factor 1: 6 000 000 Positionen, 1 500 000 Bestellungen und 150 000 Kunden.
 - **Ressourcen**: das Programm hat 2 CPUs und 4 GB; das Gateway und die Datenbank je 4 CPUs und 4 GB, auf eigenen
   Kernen. Alle nutzen höchstens 10 Verbindungen zur Datenbank.
