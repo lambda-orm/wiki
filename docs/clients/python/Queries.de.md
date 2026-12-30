@@ -100,7 +100,7 @@ beverages = gw.query("Northwind.categoryByName", {"name": "Beverages"})
 | | |
 | --- | --- |
 | `queries()` | die, die die Anmeldedaten nutzen dürfen, jede mit `name`, `description`, `parameters`, `model` und `writes` (nie ihr Text) |
-| `query(name, data, options, factory=)` | führt eine über ihren Namen aus: `POST /queries/{name}` bei REST, das Tool `query_<Projekt>__<Abfrage>` bei MCP |
+| `query(name, data, options, factory=)` | führt eine über ihren Namen aus: `POST /queries/{name}` bei REST, das Tool `query_[<namespace>__]<Abfrage>` bei MCP |
 
 Das Gateway führt über den Namen nur die Elemente vom `type: query` aus; ein Skript eines Projekts wird aus einem
 Skript mit `orm.executeQuery` aufgerufen ([Skript](../../usage/Script.md#a-script-with-a-name-in-a-project)). Benannte

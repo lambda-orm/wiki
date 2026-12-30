@@ -106,7 +106,7 @@ var beverages = await gw.QueryAsync<List<Category>>("Northwind.categoryByName", 
 | | |
 | --- | --- |
 | `QueriesAsync()` | `List<NamedQuery>`: as que a credencial pode usar, cada uma com `Name`, `Description`, `Parameters`, `Model` e `Writes` (nunca seu texto) |
-| `QueryAsync(name, data, options)`, `QueryAsync<T>(…)` | executa uma pelo nome: `POST /queries/{name}` no REST, a ferramenta `query_<projeto>__<consulta>` no MCP |
+| `QueryAsync(name, data, options)`, `QueryAsync<T>(…)` | executa uma pelo nome: `POST /queries/{name}` no REST, a ferramenta `query_[<namespace>__]<consulta>` no MCP |
 
 O gateway executa por nome só os elementos de `type: query`; um script de um projeto é chamado de um script com
 `orm.executeQuery` ([Script](../../usage/Script.md#a-script-with-a-name-in-a-project)). As consultas nomeadas em cada

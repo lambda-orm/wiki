@@ -133,7 +133,7 @@ const customers = await gateway.query('Northwind.customersOf', { country: 'Germa
 ```
 
 `queries()` answers `{ name, description?, parameters, model, writes }` for each one. `query(name, data?, options?)`
-runs one; over MCP it calls the tool `query_<namespace>__<query>` (a tool name has no dot). Through the gateway, `query()`
+runs one; over MCP it calls the tool `query_[<namespace>__]<query>` (a tool name has no dot). Through the gateway, `query()`
  runs only the elements of `type: query`. A script of a project is called from another script with
 `orm.executeQuery(name, data, options)`, and it is blocked until its tests pass
 ([a script in a project](../../usage/Script.md#a-script-with-a-name-in-a-project)).

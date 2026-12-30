@@ -86,6 +86,10 @@ genügt der Schlüssel, und bei mehr als einem läuft es in einer Transaktion. E
 await gateway.execute('Categories.bulkDelete()', [{ id: 9 }, { id: 10 }]) // die Anzahl der gelöschten Datensätze
 ```
 
+- Ein Datensatz, den es nicht gibt oder der zweimal in der Liste steht, zählt nicht.
+- Mit einem `include` werden die mitgesendeten Kinder jedes Datensatzes vor ihm gelöscht: `Orders.bulkDelete().include(p => p.details)`.
+- Bei einer [Rolle](../schema/Roles.md), deren Schreibvorgänge einen Filter haben, werden nur die Datensätze dieses Filters gelöscht.
+
 ## Codebeispiel {#code-example}
 
 Löscht eine Bestellung mit ihren Positionen und gibt die Anzahl der gelöschten Bestellungen aus.

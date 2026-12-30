@@ -91,7 +91,7 @@ auch mit dem Metamodell der Entität geschrieben werden, vom Compiler geprüft: 
 | `upsert(entity, include?)` | Fügt einen Datensatz ein oder aktualisiert ihn, wenn einer mit demselben Primärschlüssel existiert ([Upsert](../queries/Insert.md#upsert)). |
 | `bulkMerge(entities, include?)` | Fügt mehrere Datensätze ein oder aktualisiert sie. |
 | `delete(entity, include?)` | Löscht einen Datensatz. |
-| `bulkDelete(entities, include?)` | Löscht mehrere Datensätze. |
+| `bulkDelete(entities, include?)` | Löscht mehrere Datensätze über ihren Primärschlüssel und gibt zurück, wie viele ([bulkDelete](../queries/Delete.md#delete-a-list)). |
 | `deleteAll(data, filter?, include?)` | Löscht alle Datensätze, die den Filter erfüllen (oder alle der Entität). |
 | `list(data, filter?, include?)` | Gibt die Datensätze zurück, die den Filter erfüllen. |
 | `distinct(data, filter?, include?)` | Gibt die verschiedenen Datensätze zurück, die den Filter erfüllen. |
