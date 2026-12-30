@@ -11,7 +11,7 @@ código, use el que use. Es síncrono: scripts, notebooks, servicios con hilos.
 | Import | `lambdaorm_gateway` (el cliente, los repositorios), `lambdaorm_gateway.typed` (las consultas tipadas), `lambdaorm_gateway.admin` (el cliente de administración) |
 | Runtime | Python 3.10 o posterior |
 | Dependencias | [websockets](https://websockets.readthedocs.io) ≥ 12, para los transportes sobre WebSocket; HTTP es el de la biblioteca estándar |
-| Código | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) del repositorio del Data Gateway (MIT) |
+| Código | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) del repositorio del Data Gateway (Elastic License 2.0) |
 
 ```sh
 pip install lambdaorm-data-gateway-client

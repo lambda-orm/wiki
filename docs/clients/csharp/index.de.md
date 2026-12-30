@@ -11,7 +11,7 @@ Ergebnis, derselbe Fehler denselben Code, egal welchen man nutzt.
 | Namespaces | `LambdaOrm.DataGateway` (der Client, die Repositories, der Admin-Client), `LambdaOrm.DataGateway.Typed` (die typisierten Abfragen) |
 | Laufzeit | .NET 8 oder neuer |
 | Abhängigkeiten | keine: `HttpClient`, `ClientWebSocket` und `System.Text.Json` |
-| Quellcode | [packages/client-csharp](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-csharp) im Repository des Data Gateways (MIT) |
+| Quellcode | [packages/client-csharp](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-csharp) im Repository des Data Gateways (Elastic License 2.0) |
 
 ```sh
 dotnet add package LambdaOrm.DataGateway.Client

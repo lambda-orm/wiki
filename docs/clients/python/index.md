@@ -11,7 +11,7 @@ whichever you use. It is synchronous: scripts, notebooks, services with threads.
 | Import | `lambdaorm_gateway` (the client, the repositories), `lambdaorm_gateway.typed` (the typed queries), `lambdaorm_gateway.admin` (the admin client) |
 | Runtime | Python 3.10 or later |
 | Dependencies | [websockets](https://websockets.readthedocs.io) ≥ 12, for the transports over WebSocket; HTTP is the standard library's |
-| Source | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) of the repository of the Data Gateway (MIT) |
+| Source | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) of the repository of the Data Gateway (Elastic License 2.0) |
 
 ```sh
 pip install lambdaorm-data-gateway-client
