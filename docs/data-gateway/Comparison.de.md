@@ -290,3 +290,6 @@ Schreibvorgänge, die über sie laufen.
 
 Das Data Gateway passt, wenn mehrere Anwendungen, in mehreren Sprachen, und KI-Agenten eine Domäne über eine oder
 mehrere Datenbanken teilen, mit einer Abfragesprache und einem Satz Rollen.
+
+Wie sich die Arbeit zwischen dem Gateway und den Diensten, die es nutzen, verteilt, und ihre Grenzen:
+[Gateway oder ORM](GatewayOrOrm.md).

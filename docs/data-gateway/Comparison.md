@@ -282,3 +282,5 @@ available yet. The [subscriptions](Changes.md#subscriptions) work: each replica 
 
 The Data Gateway fits when several applications, in several languages, and AI agents share one domain over one or
 several databases, with one query language and one set of roles.
+
+How the work splits between the gateway and the services that consume it, and its limits: [Gateway or ORM](GatewayOrOrm.md).
