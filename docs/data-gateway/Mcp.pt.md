@@ -118,7 +118,7 @@ apenas para um papel que grava.
 
 ### Esquemas grandes {#large-schemas}
 
-Quando o domínio não cabe na descrição de `orm_execute` (o Cloud da Ilusor: 192 entidades, 389 KB em JSON), a
+Quando o domínio não cabe na descrição de `orm_execute` (um de 192 entidades ocupa 389 KB em JSON), a
 descrição dá os nomes das entidades e aponta para duas ferramentas, para que o modelo leia só o que precisa:
 
 - `schema_search { text }`: as entidades, propriedades e relações cujo nome contém o texto, uma linha cada

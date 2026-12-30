@@ -71,13 +71,13 @@ authorization:
     admin: { actions: [ roles, observability, persist, schema.admin, session.admin, settings ] }
   users:
     ana:
-      roles: [ ilusor.crm.company, northwind.default, admin ]
+      roles: [ acme.crm.company, northwind.default, admin ]
       context: { companyId: 12 }           # der Kontext von λORM seiner Anfragen (optional)
       password: ${ANA_PASSWORD_HASH}       # um mit seinem Namen und Passwort hereinzukommen (optional)
       keys:                                # seine API-Schlüssel (optional, einer oder mehrere)
         - { name: ana-ci, value: ${ANA_KEY} }
     flavio:
-      roles: [ admin, ilusor.* ]           # jede View und Rolle von ilusor
+      roles: [ admin, acme.* ]           # jede View und Rolle von acme
       password: ${FLAVIO_PASSWORD}
 ```
 
@@ -92,10 +92,10 @@ Die Namen seiner Rollen:
 
 | Was | Wie | Beispiele |
 | --- | --- | --- |
-| Eine Rolle eines Schemas | `<schema>.<view>.<role>`, oder `<schema>.<view>` für eine View ohne Rollen | `ilusor.crm.company`, `iot/v1.iot.customer`, `northwind.shop` |
+| Eine Rolle eines Schemas | `<schema>.<view>.<role>`, oder `<schema>.<view>` für eine View ohne Rollen | `acme.crm.company`, `iot/v1.iot.customer`, `northwind.shop` |
 | Alles in einem Schema | `<schema>.default`: `default.owner` von λORM, die ganze Domäne, jede Stage und Aktion | `northwind.default` |
-| Jede Rolle einer View | `<schema>.<view>.*` | `ilusor.catalog.*` |
-| Jede View und Rolle eines Schemas | `<schema>.*` (auch `default.owner`) | `ilusor.*` |
+| Jede Rolle einer View | `<schema>.<view>.*` | `acme.catalog.*` |
+| Jede View und Rolle eines Schemas | `<schema>.*` (auch `default.owner`) | `acme.*` |
 | Eine Rolle des Schemas an der Wurzel | `/.<view>.<role>` | `/.crm.company` |
 | Eine Rolle der Administration | ohne Punkt | `admin` |
 
@@ -182,7 +182,7 @@ kennt, fügt ihr das Gateway in `orm.schemas[].authorization.roles` hinzu, unter
 ```yaml
 orm:
   schemas:
-    - path: ilusor
+    - path: acme
       authorization:
         roles:
           crm.company:                     # eine Rolle von λORM: view.role
@@ -240,7 +240,7 @@ orm:
 
 | | Rolle eines Schemas | Rolle der Administration (`authorization.roles`) |
 | --- | --- | --- |
-| Angegeben als | `ilusor.crm.company` | `admin` |
+| Angegeben als | `acme.crm.company` | `admin` |
 | Was sie mit den Daten tut | die Rolle von λORM (`lambdaORM.yaml`) | nichts |
 | `stages`, `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` | `orm.schemas[].authorization.roles` | — |
 | `actions` | die des Schemas | die des Gateways: `roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings` |
@@ -293,12 +293,12 @@ In jedem Schema arbeitet ein Benutzer mit **einer** seiner Rollen von λORM und 
   ([REST](Rest.md#state-of-a-schema)); **`GET /admin/me`** (von `management`, beliebige Zugangsdaten über sich selbst)
   dasselbe für jedes Schema ([Administration](Admin.md#access)).
 
-| ana (`ilusor.crm.company`, `northwind.default`) | Verlangt | Rolle | Was |
+| ana (`acme.crm.company`, `northwind.default`) | Verlangt | Rolle | Was |
 | --- | --- | --- | --- |
-| in `ilusor` | keine Stage | `crm.company` | die Stage `default`; die Entitäten von `crm.company` mit ihrem `readExp` (`companyId == 12`); die Aktion `approve` |
+| in `acme` | keine Stage | `crm.company` | die Stage `default`; die Entitäten von `crm.company` mit ihrem `readExp` (`companyId == 12`); die Aktion `approve` |
 | in `northwind` | keine Stage | `default` | alles |
 | in `iot` | irgendetwas | — | `403`: keine Rolle in `iot` |
-| in `ilusor` | die Stage `staging` | `crm.company` | `403`: seine Rolle hat sie nicht |
+| in `acme` | die Stage `staging` | `crm.company` | `403`: seine Rolle hat sie nicht |
 
 ## Der Kontext {#context}
 
@@ -309,13 +309,13 @@ Claims seines [Tokens](#jwt). Ein `default: context.username` des Schemas (etwa 
 für die Schlüssel, die das Schema ihn wählen lässt.
 
 **Die Schlüssel, die der Client wählt**: manche Schlüssel gehören zu jeder Anfrage, nicht zur Identität.
-In `iot` von Ilusor arbeitet ein Benutzer an **einem** Standort zur Zeit, den er wählt. Das Gateway nimmt ihn aus
+In einer View `iot` etwa arbeitet ein Benutzer an **einem** Standort zur Zeit, den er wählt. Das Gateway nimmt ihn aus
 `options.context` **nur, wenn das Schema ihn deklariert**, und **nur, wenn er die Prüfung besteht**:
 
 ```yaml
 orm:
   schemas:
-    - path: ilusor
+    - path: acme
       authorization:
         context:
           locationId:

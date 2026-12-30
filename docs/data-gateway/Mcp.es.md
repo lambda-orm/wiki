@@ -118,7 +118,7 @@ que escribe solo a un rol que escribe.
 
 ### Esquemas grandes {#large-schemas}
 
-Cuando el dominio no entra en la descripción de `orm_execute` (el Cloud de Ilusor: 192 entidades, 389 KB en JSON), la
+Cuando el dominio no entra en la descripción de `orm_execute` (uno de 192 entidades ocupa 389 KB en JSON), la
 descripción da los nombres de las entidades y apunta a dos herramientas, para que el modelo lea solo lo que necesita:
 
 - `schema_search { text }`: las entidades, propiedades y relaciones cuyo nombre contiene el texto, una línea cada una

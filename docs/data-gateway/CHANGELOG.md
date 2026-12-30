@@ -963,7 +963,7 @@ with `permissions`, `views` and `schemas`; keys in the methods) stops the gatewa
 ([From 5.0](Security.md#from-5-0)).
 
 - **[Users](Security.md#users)** (`authorization.users`): their `roles`, of each schema as `<schema>.<view>.<role>` of
-  λORM (`ilusor.crm.company`; `ilusor.default`, everything), one or several by schema, or of the administration
+  λORM (`acme.crm.company`; `acme.default`, everything), one or several by schema, or of the administration
   (`admin`); the wildcards `<schema>.<view>.*` (every role of a view) and `<schema>.*` (every view and role of the
   schema). Their `context`, a `password` and their API `keys`. A JWT brings its user and its roles
   (`principal.roles.claim`).
@@ -1192,7 +1192,7 @@ tools and fields, and some answers change status (below).
 
 **Features:**
 
-- **Large schemas** (Ilusor's Cloud: 192 entities, the domain 389 KB as JSON):
+- **Large schemas** (192 entities, the domain 389 KB as JSON):
     - MCP: a domain that doesn't fit in the description of `orm_execute` gives the names of its entities and points to
       two new tools, `schema_search { text }` (entities, properties and relations by part of their name, compact;
       `Areas.type` only in Areas; the closest names when nothing matches) and `schema_describe { entities }` (some
@@ -1204,7 +1204,7 @@ tools and fields, and some answers change status (below).
   and as data, `suggestions: [{ name, didYouMean }]`, in the body of REST, `error.data` of WebSocket and
   `structuredContent` of MCP.
 - **MCP errors** carry `structuredContent` with the name, status and database code that REST and WebSocket answer.
-- **From `@lambdaorm/lib` 3.8.0:** relations of several fields (`from: [locationId, areaId]`), and Ilusor's model:
+- **From `@lambdaorm/lib` 3.8.0:** relations of several fields (`from: [locationId, areaId]`), and a large model:
   reads with includes without a transaction and MongoDB `transactions: false` (FerretDB), includes by a `uuid` key
   with several parents, UUIDs read from MongoDB as text, `fetch` with `uuid` and `character(n)` columns and the
   PostgreSQL catalog across schemas and partitions.

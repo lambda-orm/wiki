@@ -120,7 +120,7 @@ Abfrage, die schreibt, nur für eine Rolle, die schreibt.
 
 ### Große Schemas {#large-schemas}
 
-Passt die Domäne nicht in die Beschreibung von `orm_execute` (Ilusors Cloud: 192 Entitäten, 389 KB als JSON), nennt
+Passt die Domäne nicht in die Beschreibung von `orm_execute` (eine mit 192 Entitäten hat 389 KB als JSON), nennt
 die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das Modell nur liest, was es braucht:
 
 - `schema_search { text }`: die Entitäten, Eigenschaften und Beziehungen, deren Name den Text enthält, je eine Zeile
