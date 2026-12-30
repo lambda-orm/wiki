@@ -138,7 +138,8 @@ pacotes publicados; alguns README estão em espanhol.
   milhões de linhas, observando a memória e o pool, e o gateway com a IDE e o Grafana (`npm run stress`,
   `npm run ide`). Seu gateway é compilado a partir do código do repositório, com as crates do λORM do crates.io (o
   primeiro início leva alguns minutos); sua comparação com JPA (`jpa/run.sh`) usa a imagem
-  `flaviorita/data-gateway:latest`.
+  `flaviorita/data-gateway:latest`. [Sua configuração](https://github.com/lambda-orm/data-gateway-lab-tpch-config) é um exemplo de uma guardada em um
+  [repositório](../data-gateway/Configuration.md#repository): os ajustes do gateway, o esquema e o workbench.
 - **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): O gateway (`flaviorita/data-gateway:9.38.2`) e a IDE (construída a partir do código ao iniciar) sobre
   os bancos do Ilusor Cloud, com seu schema, views, papéis e usuários, mais observabilidade (Prometheus, OpenTelemetry,
   Tempo, Loki, Grafana) e testes de desempenho. Precisa dos bancos do Ilusor Cloud: sem eles não roda.
@@ -153,8 +154,8 @@ pacotes publicados; alguns README estão em espanhol.
 - **[Concorrência](https://github.com/lambda-orm/data-gateway/tree/main/lab/concurrency)** (`lab/concurrency`): Muitas consultas diferentes ao mesmo tempo contra o gateway de uma imagem, cada vez mais, até onde ele
   deixa de responder bem, sobre uma loja com seu próprio PostgreSQL. Aceita também consultas próprias (`./lab.sh up`,
   `./lab.sh run`). Precisa de Docker, Node.js e Rust.
-- **[RNAcentral](https://github.com/lambda-orm/data-gateway/tree/main/lab/rnacentral)** (`lab/rnacentral`): O gateway e o IDE sobre um banco público real, o PostgreSQL do RNAcentral (EMBL-EBI), só de leitura:
-  para testar o [assistente do IDE](../ide/SourceWizard.md) que toma as entidades de um banco, com um usuário para cada
+- **[RNAcentral](https://github.com/lambda-orm/data-gateway/tree/main/lab/rnacentral)** (`lab/rnacentral`): O gateway e a IDE sobre um banco público real, o PostgreSQL do RNAcentral (EMBL-EBI), só de leitura:
+  para testar o [assistente da IDE](../ide/SourceWizard.md) que toma as entidades de um banco, com um usuário para cada
   papel (`lab/rnacentral/lab.sh start`). Precisa de acesso à internet.
 - **[Dois gateways](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways)** (`lab/two-gateways`): O gateway em Rust (`flaviorita/data-gateway:9.38.2`) e o anterior em Node.js lado a lado, sobre o mesmo
-  Northwind, e um IDE com uma conexão a cada um.
+  Northwind, e uma IDE com uma conexão a cada um.
