@@ -120,8 +120,12 @@ Fensters. Es zeichnet die Entitäten der View oder der Rolle, mit einem Haken an
 die ein Muster (`Case*`) oder die `childs` einer anderen Entität mitbringen: ein gestrichelter Rand und in ihrem
 Kopf, was sie mitbringt. Ihre Zeilen zeigen keine Typen: nur `readExp` an einer Eigenschaft, die eines hat; der
 Kopf jeder Entität sagt, was die View oder die Rolle über sie sagt (eine Rolle: `write`, `readExp`, `writeExp`;
-eine View: `filter`). **Entität suchen** geht zu ihrer Box, mit behaltenem Zoom, und zeigt sie im
-Eigenschaftsraster des Formulars.
+eine View: `filter`). **Entität suchen** geht zu ihrer Box, mit behaltenem Zoom, und zeigt, was die
+View oder die Rolle von ihr hat.
+
+Das Diagramm hat den ganzen Tab. Ein Klick auf eine Entität oder auf eine Eigenschaft öffnet über seiner rechten Seite
+das Eigenschaftsraster der Auswahl; sein × schließt es, und sein Rand wird gezogen, um die Breite zu ändern.
+**Abfrage des Diagramms**, in der Leiste über den Tabs, öffnet eine neue Abfrage mit den Entitäten, die es zeigt.
 
 ## Das Diagramm eines Stage {#the-diagram-of-a-stage}
 

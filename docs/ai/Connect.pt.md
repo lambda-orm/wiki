@@ -7,7 +7,7 @@ transporte, em `{basePath}/{schema}/mcp`; com um só esquema na raiz, em `{baseP
 
 | | De onde vem |
 | --- | --- |
-| **A URL** | a porta de `transports.mcpHttp` (ou `mcpWebSocket`) do gateway, seu `basePath` e a rota do esquema: `http://localhost:8081/northwind/mcp`. A IDE a mostra em *Administração › Endpoints › MCP HTTP* |
+| **A URL** | a porta de `transports.mcpHttp` (ou `mcpWebSocket`) do gateway, seu `basePath` e a rota do esquema: `http://localhost:8081/northwind/mcp`. A IDE a mostra em *Administração › Interfaces › Endpoints › MCP HTTP* |
 | **Uma chave** | a chave de um usuário, de preferência um dos [agentes](Roles.md) (`agent-analyst`, `agent-developer`, …): de uma variável do gateway ou criada na IDE ([Chaves](Roles.md#keys)) |
 | **O header** | `X-Api-Key: <chave>`. Com um gateway que aceita tokens de um provedor de identidade: `Authorization: Bearer <JWT>` ([Segurança](../data-gateway/Security.md#authentication)) |
 
@@ -62,8 +62,8 @@ stage.
   "permissions": ["read", "script"] }
 ```
 
-A partir daí a conexão aparece na IDE, *Administração › Atividade › Sessões* ([Sessões](Sessions.md)). Para testar as
-tools sem um agente: *Administração › IA › MCP › Tools* na IDE: um esquema, uma tool, seu **Request** e
+A partir daí a conexão aparece na IDE, *Administração › Segurança › Sessões* ([Sessões](Sessions.md)). Para testar as
+tools sem um agente: *Administração › Interfaces › IA › MCP › Tools* na IDE: um esquema, uma tool, seu **Request** e
 **Executar** ([IDE](../ide/Connections.md#mcp)).
 
 ## O que o agente recebe ao se conectar
@@ -80,7 +80,7 @@ tools sem um agente: *Administração › IA › MCP › Tools* na IDE: um esque
 
 | O que se vê | Por quê | O que fazer |
 | --- | --- | --- |
-| `401` / o cliente não conecta | sem chave, uma errada ou uma chave desabilitada | verificar o header; na IDE, *Administração › Usuários*, o usuário e suas chaves |
+| `401` / o cliente não conecta | sem chave, uma errada ou uma chave desabilitada | verificar o header; na IDE, *Administração › Segurança › Usuários*, o usuário e suas chaves |
 | Conecta mas falta uma tool | seu papel não tem a permissão, a configuração a esconde (`mcp.workWrites`, `freeQueries`, `tools.exclude`) ou o cliente guardou uma lista velha | [Tools](Tools.md#who-sees-a-tool); reconectar o cliente |
 | `the credential "…" does not have the "…" permission` | a tool é listada mas falta a ação para esse stage ou entidade | dar a ação ao papel, ou usar outro papel |
 | `"…" may not read Customers` | sua view não dá essa entidade (a view de um agente: `agents`) | [A view agents](Roles.md#the-view-agents) |

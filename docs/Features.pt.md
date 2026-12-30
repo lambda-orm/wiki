@@ -1,6 +1,6 @@
 # Funcionalidades {#features}
 
-Uma visão geral do que o Data Gateway faz hoje (gateway 9.38.7), com links para as páginas que descrevem cada
+Uma visão geral do que o Data Gateway faz hoje (gateway 9.51.0), com links para as páginas que descrevem cada
 funcionalidade. O Data Gateway e o λORM, o seu motor, são escritos em Rust: um binário numa imagem Docker. O que ainda
 não está disponível está no [fim](#not-yet).
 
@@ -20,6 +20,8 @@ não está disponível está no [fim](#not-yet).
   enviar e ler um arquivo direto do armazenamento.
 - [Vários esquemas por instância](data-gateway/Configuration.md), cada um na sua própria rota, com as suas próprias
   variáveis e conexões; um esquema único pode ficar na raiz.
+- [As linhas de uma consulta para arquivos](data-gateway/Rest.md#exports) de um storage do gateway (uma pasta, um FTP ou
+  um S3): JSON Lines, divididos, comprimidos e criptografados.
 - Cada [transporte](data-gateway/Transports.md) na sua própria porta, que pode vir de uma variável: um transporte sem
   porta não é exposto.
 
@@ -31,6 +33,8 @@ não está disponível está no [fim](#not-yet).
 - [Usuários e seus papéis](data-gateway/Security.md#roles): em cada esquema, um papel de uma view do λORM (entidades,
   propriedades, linhas); o gateway acrescenta as suas [ações](data-gateway/Security.md#permissions) (`script`,
   `transaction`, `call`, `stage.export`, `stage.import`, `ddl`, as seções do esquema).
+- [Limites por papel](data-gateway/Security.md#roles): as linhas de uma leitura, essas mais as dos seus includes,
+  o tamanho de uma resposta, as consultas por minuto e o tempo de uma consulta.
 - [As chaves do contexto que um cliente escolhe](data-gateway/Security.md#context) (`options.context`), verificadas por
   uma consulta do esquema.
 - [Usuários e papéis](data-gateway/Admin.md#roles) geridos pela administração, sobre os da configuração, com cada
@@ -51,19 +55,27 @@ não está disponível está no [fim](#not-yet).
   (`dgw build -l <linguagem>`).
 - As conexões das fontes testadas antes de serem salvas, e a estrutura dos bancos de dados como o λORM a lê.
 - [Um source adicionado passo a passo](ide/SourceWizard.md): do banco de dados de um
-  [produto conhecido](schema/KnownSchemas.md) (389 deles: Keycloak, Grafana, Odoo…), de qualquer outro banco de dados, ou
-  de uma API REST com o seu documento OpenAPI, escolhendo as suas entidades e propriedades.
+  [produto conhecido](schema/KnownSchemas.md) (411 deles: Keycloak, Grafana, Odoo…), de qualquer outro banco de dados, ou
+  de uma API REST com o seu documento OpenAPI, escolhendo as suas entidades e propriedades. Alguns produtos vêm com dados
+  de exemplo, e alguns são fontes públicas, prontas para consultar.
+- [Backups](data-gateway/Rest.md#backups) de um source ou de um [stage](data-gateway/Rest.md#stage-backups) inteiro, em um
+  [storage](data-gateway/Configuration.md#storages): parados e retomados, comprimidos, criptografados e assinados, e
+  restaurados no mesmo source ou em outro.
+- Os [settings do gateway](data-gateway/Admin.md#settings): a sua configuração vista e alterada, e guardada em um
+  repositório git.
 - O [histórico de um esquema](data-gateway/Admin.md#history): cada mudança da administração, com quem, antes, depois e
   o seu JSON Patch.
 - Os [projetos da aplicação](data-gateway/Admin.md#projects): os seus arquivos e os seus elementos (consultas, scripts,
   funções…), uma função ou um script salvo só se os seus testes passam.
-- O [workbench](data-gateway/Admin.md#workbench) de cada workspace (pastas, consultas, scripts, diagramas, painéis), e o
-  estado da IDE de cada usuário, guardados pelo gateway.
+- O [workbench](data-gateway/Admin.md#workbench) de cada workspace (projetos, pastas, consultas, scripts, diagramas,
+  painéis, testes de desempenho), e o estado da IDE de cada usuário, guardados pelo gateway.
 
 ## Operação {#operations}
 
 - Um binário na imagem Docker [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway), com o
   cliente do Oracle dentro; a configuração montada, nunca embutida na imagem.
+- [Os segredos da implantação](data-gateway/Configuration.md#secrets) em uma pasta: uma senha que é trocada passa a ser
+  usada sem reiniciar.
 - [Sondas de saúde](data-gateway/Operations.md) para Kubernetes.
 - [OpenTelemetry](data-gateway/Operations.md#opentelemetry): traces, métricas (por OTLP e em `/metrics` para o Prometheus)
   e logs, com as variáveis `OTEL_*` padrão; o trace de quem chama (`traceparent`) continua no gateway e no λORM.
@@ -183,6 +195,6 @@ não está disponível está no [fim](#not-yet).
 
 ## Ainda não disponível {#not-yet}
 
-O gateway ainda não faz isto: execuções em fila (Kafka) e a entrega do outbox, escritas que esperam por uma
-pessoa, o cache de resultados, os limites de taxa, o MCP com estado e as réplicas juntas (Valkey). Uma execução em fila
-ou uma aprovação são respondidas com `501` ([Ainda não disponível](data-gateway/Comparison.md#not-yet)).
+O gateway ainda não faz isto: execuções em fila (Kafka) e a entrega do outbox, escritas que esperam por uma pessoa, o
+cache de resultados, os limites de taxa por endereço, o MCP com estado e as réplicas juntas (Valkey). Uma execução em
+fila ou uma aprovação são respondidas com `501` ([Ainda não disponível](data-gateway/Comparison.md#not-yet)).

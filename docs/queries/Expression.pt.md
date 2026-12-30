@@ -56,6 +56,7 @@ A mesma consulta é executada em qualquer outro mecanismo de banco de dados: no 
 | update | Atualiza registros; sempre tem um filtro. | UPDATE com WHERE | [Update](Update.md) |
 | updateAll | Atualiza todos os registros de uma entidade. | UPDATE sem WHERE | [Update](Update.md) |
 | delete | Exclui registros; sempre tem um filtro. | DELETE com WHERE | [Delete](Delete.md) |
+| bulkDelete | Exclui uma lista de registros por suas chaves primárias. | DELETE com WHERE … IN | [Delete](Delete.md#delete-a-list) |
 | deleteAll | Exclui todos os registros de uma entidade. | DELETE sem WHERE | [Delete](Delete.md) |
 
 - Não há método para joins: um INNER JOIN é deduzido quando a consulta navega por uma relação, como em `p.category.name` (veja [Join](Join.md)); quando a entidade relacionada está em outra fonte, a consulta é resolvida entre fontes (veja [Consultas entre fontes](CrossSource.md)).

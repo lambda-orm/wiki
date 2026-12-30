@@ -1,20 +1,20 @@
 # Tools
 
-O MCP de um esquema tem **mais de 50 tools** (uma a mais por consulta nomeada), em famílias. **Um agente vê só as que sua
+O MCP de um esquema tem **73 tools** (uma a mais por consulta nomeada), em famílias. **Um agente vê só as que sua
 credencial pode usar**: a lista que recebe de `tools/list` depende dos seus papéis e da configuração do gateway. Cada
 tool tem um esquema de entrada, um de saída e exemplos, assim o modelo sabe o que enviar e o que recebe.
 
-A lista também está na IDE, *Administração › Segurança › Autorização › Permissões*: cada permissão com as tools que
+A lista também está na IDE, *Administração › Segurança › Permissões*: cada permissão com as tools que
 mostra. Serve para decidir o que dar a um papel.
 
 ## Quem vê uma tool {#who-sees-a-tool}
 
 Uma tool é listada quando **tudo** isto vale:
 
-1. **Sua credencial tem uma das suas permissões** (coluna *Permissão*) no esquema: `read` e `write` vêm da view do seu
+1. **Sua credencial tem uma das suas permissões** (*Permissão*) no esquema: `read` e `write` vêm da view do seu
    papel (lê ou escreve alguma entidade), o resto são as `actions` do seu papel
    ([Ações](../data-gateway/Security.md#permissions)). *Toda credencial*: `docs_search`, `docs_read`.
-2. **A configuração a oferece** (coluna *Precisa*):
+2. **A configuração a oferece** (*Precisa*):
     - `mcp.workWrites: true` para as tools de trabalho que escrevem (workbench, modelo, projetos, `command_run`);
     - `freeQueries` (padrão `true`): com `false` o agente não tem consultas livres, só as nomeadas e o esquema;
     - `scripts.enabled`, `transactions.enabled` para scripts e transações;
@@ -38,8 +38,8 @@ Se o seu agente só consulta, bastam as três primeiras famílias: consultar, ol
 | `orm_execute_script` | roda um script 3xpr (várias consultas, lógica) | `script` | sim | `freeQueries`, `scripts.enabled` |
 | `orm_call` | chama um procedimento ou função que o esquema declara | `call` | sim |  |
 | `transaction_begin` | abre uma transação interativa (seu id vai em `options.transaction`) | `transaction` | sim | `freeQueries`, `transactions.enabled` |
-| `transaction_commit` | a confirma | `transaction` | sim | `freeQueries`, `transactions.enabled` |
-| `transaction_rollback` | a desfaz | `transaction` | sim | `freeQueries`, `transactions.enabled` |
+| `transaction_commit` | confirma uma transação interativa | `transaction` | sim | `freeQueries`, `transactions.enabled` |
+| `transaction_rollback` | desfaz uma transação interativa | `transaction` | sim | `freeQueries`, `transactions.enabled` |
 | `queries_list` | as consultas nomeadas dos projetos | `read` |  |  |
 | `query_[<namespace>__]<name>` | uma tool por consulta nomeada, seus parâmetros como argumentos | `read`, `write` |  | uma consulta nomeada |
 
@@ -48,58 +48,89 @@ Se o seu agente só consulta, bastam as três primeiras famílias: consultar, ol
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
 | `orm_plan` | as sentenças que uma consulta rodaria, por source | `read` |  | `freeQueries` |
-| `orm_metadata` | onde cada campo é lido e escrito | `metadata.read` |  |  |
-| `orm_model` | a forma do seu resultado | `read` |  |  |
-| `orm_parameters` | os parâmetros que recebe | `read` |  |  |
-| `orm_constraints` | as restrições que verifica | `read` |  |  |
+| `orm_metadata` | onde cada campo de uma consulta é lido e gravado | `metadata.read` |  |  |
+| `orm_model` | a forma do resultado de uma consulta: seus campos e seus tipos | `read` |  |  |
+| `orm_parameters` | os parâmetros que uma consulta recebe, com seus tipos | `read` |  |  |
+| `orm_constraints` | as restrições que uma consulta verifica antes de gravar | `read` |  |  |
 
 ### Ler o esquema {#schema}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
 | `schema_search` | entidades, propriedades e relações por parte do nome | `read` |  |  |
-| `schema_describe` | até 30 entidades, compactas | `read` |  |  |
-| `schema_entities` | as entidades, ou uma | `read` |  |  |
+| `schema_describe` | até 30 entidades em forma compacta: suas propriedades e suas relações | `read` |  |  |
+| `schema_entities` | as entidades do domínio, ou uma delas | `read` |  |  |
 | `schema_domain` | o domínio inteiro (grande) | `read` |  |  |
 | `schema_get` | o esquema inteiro | `read` |  |  |
 | `schema_typings` | os tipos TypeScript do domínio | `read` |  |  |
-| `schema_enums` | os enums | `read` |  |  |
-| `schema_sources` | os sources | `read` |  |  |
-| `schema_mappings` | os mappings | `read` |  |  |
-| `schema_views` | as views | `read` |  |  |
-| `schema_stages` | os stages | `read` |  |  |
-| `schema_version` | sua versão | `read` |  |  |
+| `schema_enums` | os enums do domínio, ou um deles | `read` |  |  |
+| `schema_sources` | os sources do esquema, com seu nome e dialeto | `read` |  |  |
+| `schema_mappings` | os mappings: de entidades para tabelas e colunas | `read` |  |  |
+| `schema_views` | as views do esquema | `read` |  |  |
+| `schema_stages` | os stages do esquema, com seus sources | `read` |  |  |
+| `schema_version` | a versão do esquema | `read` |  |  |
 
 ### Stages {#stages}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
 | `stage_exists` | se os bancos de um stage existem | `read` |  |  |
-| `stage_export` | todas as linhas de um stage | `read` |  |  |
+| `stage_export` | todas as linhas de um stage | `stage.export` |  |  |
 | `stage_import` | carrega linhas em um stage | `stage.import` | sim |  |
+
+### As linhas de uma consulta para arquivos {#exports}
+
+| Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
+| --- | --- | --- | --- | --- |
+| `export_storages` | os storages onde se podem deixar as linhas de uma consulta | `export` |  |  |
+| `export_query` | roda uma consulta e deixa suas linhas em arquivos de um storage; responde quando termina | `export` e `read` | sim | `mcp.workWrites` |
+
+### Backups {#backups}
+
+De um source que diz para onde eles vão ([Backups](../data-gateway/Rest.md#backups)). Rodam no gateway: a tool
+responde na hora, e `backup_get` dá o andamento. Um backup [criptografado](../data-gateway/Rest.md#backup-encryption) é
+restaurado por uma pessoa, na IDE ou por REST: nenhuma tool recebe uma chave privada.
+
+| Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
+| --- | --- | --- | --- | --- |
+| `backup_list` | os backups de um source e para onde vão | `backup` |  |  |
+| `backup_get` | o andamento de um backup ou de uma restauração | `backup` |  |  |
+| `backup_start` | inicia o backup de um source, e responde na hora com seu id | `backup` | sim | `mcp.workWrites` |
+| `backup_stop` | para um backup, mantendo o que terminou | `backup` | sim | `mcp.workWrites` |
+| `backup_resume` | continua um backup que foi parado | `backup` | sim | `mcp.workWrites` |
+| `backup_cancel` | para um backup e exclui o que gravou, ou cancela uma restauração | `backup` (de uma restauração, `restore`) | sim | `mcp.workWrites` |
+| `backup_restore` | restaura um backup no seu source, ou em outro do mesmo dialeto | `restore`; com `replace`, também `destructive` | sim | `mcp.workWrites` |
+| `backup_delete` | exclui um backup de um source | `backup` e `destructive` | sim | `mcp.workWrites` |
+| `stage_backup_list` | os backups de um stage inteiro | `backup` |  |  |
+| `stage_backup_get` | o andamento do backup de um stage, com o de cada um dos seus sources | `backup` |  |  |
+| `stage_backup_start` | inicia o backup de todos os sources de um stage em paralelo, com o mesmo id | `backup` | sim | `mcp.workWrites` |
+| `stage_backup_stop` | para o backup de um stage, mantendo o que cada source terminou | `backup` | sim | `mcp.workWrites` |
+| `stage_backup_resume` | continua os sources do backup de um stage que não estão concluídos | `backup` | sim | `mcp.workWrites` |
+| `stage_backup_cancel` | cancela o backup de um stage; nada é mantido | `backup` | sim | `mcp.workWrites` |
+| `stage_backup_delete` | exclui o backup de um stage, de todos os seus sources | `backup` e `destructive` | sim | `mcp.workWrites` |
 
 ### O gateway {#gateway}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
-| `gateway_whoami` | seu usuário, papéis, permissões, view e stage | `read` |  |  |
-| `gateway_ping` | ping | `read` |  |  |
+| `gateway_whoami` | quem é a credencial: seu usuário, papéis, permissões, view e stage | `read` |  |  |
+| `gateway_ping` | verifica se o gateway responde | `read` |  |  |
 | `gateway_version` | a versão do gateway | `read` |  |  |
-| `gateway_health` | sua saúde | `read` |  |  |
+| `gateway_health` | o estado de saúde do gateway | `read` |  |  |
 
 ### A documentação {#docs}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
 | `docs_search` | busca nos guias e na documentação | toda credencial |  |  |
-| `docs_read` | lê uma de suas páginas | toda credencial |  |  |
+| `docs_read` | lê uma página dos guias ou da documentação | toda credencial |  |  |
 
 ### O workbench {#workbench}
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
-| `workbench_list` | os itens: consultas, scripts, diagramas, painéis, pastas | `read`, `workbench.write` |  |  |
-| `workbench_get` | um item, por id ou caminho (`CRM/Presales/Orders`) | `read`, `workbench.write` |  |  |
+| `workbench_list` | os itens do workbench: consultas, scripts, diagramas, painéis, pastas | `read`, `workbench.write` |  |  |
+| `workbench_get` | um item do workbench, por id ou caminho (`CRM/Presales/Orders`) | `read`, `workbench.write` |  |  |
 | `workbench_save` | cria ou altera itens; a IDE os mostra na hora | `workbench.write` | sim | `mcp.workWrites` |
 | `workbench_remove` | remove itens (uma pasta com o que tem) | `workbench.write` | sim | `mcp.workWrites` |
 
@@ -119,12 +150,12 @@ Se o seu agente só consulta, bastam as três primeiras famílias: consultar, ol
 
 | Tool | O que faz | Permissão (alguma) | Escreve | Precisa |
 | --- | --- | --- | --- | --- |
-| `project_list` | os projetos | `config.read`, `application.read` |  |  |
+| `project_list` | os projetos do esquema | `config.read`, `application.read` |  |  |
 | `project_get` | um projeto e seus elementos | `config.read`, `application.read` |  |  |
 | `project_create` | cria um projeto | `application.write` | sim | `mcp.workWrites` |
-| `project_element_save` | uma consulta nomeada, um script ou uma função, com seus testes | `application.write` | sim | `mcp.workWrites` |
-| `project_element_rename` | renomeia um (e o que o nomeia) | `application.write` | sim | `mcp.workWrites` |
-| `project_element_remove` | remove um | `application.write` | sim | `mcp.workWrites` |
+| `project_element_save` | cria ou altera uma consulta nomeada, um script ou uma função, com seus testes | `application.write` | sim | `mcp.workWrites` |
+| `project_element_rename` | renomeia um elemento de um projeto, e o que o nomeia | `application.write` | sim | `mcp.workWrites` |
+| `project_element_remove` | remove um elemento de um projeto | `application.write` | sim | `mcp.workWrites` |
 | `project_function_test` | roda os testes das funções | `application.write` | sim | `mcp.workWrites` |
 
 ### Comandos sobre os bancos {#commands}
@@ -133,9 +164,9 @@ Se o seu agente só consulta, bastam as três primeiras famílias: consultar, ol
 | --- | --- | --- | --- | --- |
 | `command_list` | os comandos e quais a credencial pode rodar | `ddl`, `config.read` |  |  |
 | `command_preview` | o que rodariam `push`, `pull`, `migrate`, `seed`, `import`, `drop`…, e um `previewId` | `ddl`, `config.read` |  |  |
-| `command_run` | roda exatamente uma prévia | `ddl`, `destructive`, `write` | sim | `mcp.workWrites` |
+| `command_run` | roda exatamente o que uma prévia mostrou | `ddl`, `destructive`, `write` | sim | `mcp.workWrites` |
 | `job_list` | os jobs dos comandos | `ddl`, `config.read` |  |  |
-| `job_get` | o estado e o resultado de um | `ddl`, `config.read` |  |  |
+| `job_get` | o estado e o resultado de um job | `ddl`, `config.read` |  |  |
 
 - **Consultas livres.** `orm_execute` lê com `read` e escreve com `write`; para um papel que só lê é descrita como
   "consultas somente leitura com esta credencial".
@@ -187,29 +218,29 @@ Além do MCP de cada esquema, o transporte `management` (a API da IDE) tem o seu
 header `X-Data-Gateway-Session`), que um cliente configurado com um header fixo não consegue abrir: para um agente, as
 tools de trabalho do esquema fazem o mesmo com a chave. As que escrevem precisam de `mcp.adminWrites: true`.
 
-| Tool | Título | Permissão (alguma) | Escreve |
+| Tool | O que faz | Permissão (alguma) | Escreve |
 | --- | --- | --- | --- |
-| `admin_me` | Quem sou | toda credencial |  |
-| `admin_workspaces` | Workspaces | toda credencial |  |
-| `admin_workspace_create` | Criar um workspace | `schema.admin` | sim (`mcp.adminWrites`) |
-| `admin_workspace_remove` | Remover um workspace | `schema.admin` | sim (`mcp.adminWrites`) |
-| `admin_schema_get` | O esquema | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
-| `admin_schema_put` | Escrever o esquema | `config.write` | sim (`mcp.adminWrites`) |
-| `admin_schema_patch` | Alterar o esquema | `domain.write`, `infrastructure.write`, `application.write`, `config.write` | sim (`mcp.adminWrites`) |
-| `admin_references` | Referências | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
-| `admin_variables` | Variáveis | `infrastructure.read` |  |
-| `admin_variables_set` | Alterar variáveis | `infrastructure.write` | sim (`mcp.adminWrites`) |
-| `admin_files` | Arquivos | `state.read`, `sourceCode.read` |  |
-| `admin_file_content` | Conteúdo de um arquivo | `state.read`, `sourceCode.read` |  |
-| `admin_commands` | Comandos | `ddl`, `config.read` |  |
-| `admin_command_preview` | Prévia de um comando | `ddl`, `config.read` |  |
-| `admin_command_run` | Rodar um comando | `ddl`, `destructive`, `config.write`, `write` | sim (`mcp.adminWrites`) |
-| `admin_jobs` | Jobs | `ddl`, `config.read` |  |
-| `admin_job` | Job | `ddl`, `config.read` |  |
-| `admin_build` | Gerar o código | `sourceCode.read` |  |
-| `admin_structure` | Estrutura dos bancos | `infrastructure.read` |  |
-| `admin_sources_check` | Verificar as conexões | `infrastructure.read` |  |
-| `admin_connection_test` | Testar uma conexão | `infrastructure.write` | sim (`mcp.adminWrites`) |
-| `admin_validate` | Validar um esquema | `config.read` |  |
-| `admin_expressions` | Linguagem de expressões | toda credencial |  |
-| `admin_expression_check` | Verificar uma expressão | toda credencial |  |
+| `admin_me` | quem é a credencial na administração: seus papéis e o que permitem, por esquema | toda credencial |  |
+| `admin_workspaces` | os workspaces que a credencial pode ver, com seu estado | toda credencial |  |
+| `admin_workspace_create` | cria um workspace, vazio ou como cópia de outro, e o serve na hora | `schema.admin` | sim (`mcp.adminWrites`) |
+| `admin_workspace_remove` | para um esquema e move seu workspace para `.trash` | `schema.admin` | sim (`mcp.adminWrites`) |
+| `admin_schema_get` | o `lambdaORM.yaml` de um esquema, e sua versão | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
+| `admin_schema_put` | escreve o `lambdaORM.yaml` inteiro, se ninguém o alterou desde que foi lido e é válido | `config.write` | sim (`mcp.adminWrites`) |
+| `admin_schema_patch` | altera um elemento do `lambdaORM.yaml` (`set`, `add`, `remove`, `rename`), mantendo o resto | `domain.write`, `infrastructure.write`, `application.write`, `config.write` | sim (`mcp.adminWrites`) |
+| `admin_references` | onde um elemento do esquema é nomeado (antes de renomeá-lo ou removê-lo) | `config.read`, `domain.read`, `infrastructure.read`, `application.read` |  |
+| `admin_variables` | as variáveis de um esquema e se têm valor, nunca seus valores | `infrastructure.read` |  |
+| `admin_variables_set` | define e remove variáveis de um esquema, e o recarrega | `infrastructure.write` | sim (`mcp.adminWrites`) |
+| `admin_files` | os arquivos do workspace de um esquema, em uma pasta | `state.read`, `sourceCode.read` |  |
+| `admin_file_content` | o texto de um arquivo do workspace | `state.read`, `sourceCode.read` |  |
+| `admin_commands` | os comandos de um esquema (`fetch`, `push`, `migrate`, `seed`…) e quais a credencial pode rodar | `ddl`, `config.read` |  |
+| `admin_command_preview` | o que um comando rodaria nos bancos: suas sentenças, e um `previewId` para rodar exatamente isso | `ddl`, `config.read` |  |
+| `admin_command_run` | roda um comando; um que altera os bancos roda só o que sua prévia mostrou | `ddl`, `destructive`, `config.write`, `write` | sim (`mcp.adminWrites`) |
+| `admin_jobs` | os jobs dos comandos de um esquema | `ddl`, `config.read` |  |
+| `admin_job` | o estado e o resultado de um job | `ddl`, `config.read` |  |
+| `admin_build` | gera o código do domínio para uma linguagem: seu modelo e seus repositórios | `sourceCode.read` |  |
+| `admin_structure` | as tabelas ou coleções dos sources, como estão nos bancos | `infrastructure.read` |  |
+| `admin_sources_check` | abre uma conexão de cada source: quais abriram, em quantos ms, e por que não | `infrastructure.read` |  |
+| `admin_connection_test` | testa uma conexão que ainda não foi salva: abre-a uma vez e a fecha | `infrastructure.write` | sim (`mcp.adminWrites`) |
+| `admin_validate` | valida o texto de um `lambdaORM.yaml` sem escrevê-lo: seus erros e avisos | `config.read` |  |
+| `admin_expressions` | a linguagem das expressões: suas funções, operadores e tipos | toda credencial |  |
+| `admin_expression_check` | verifica se uma expressão é válida e usa só as variáveis do seu contexto | toda credencial |  |

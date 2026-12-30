@@ -117,6 +117,8 @@ antwortet, erscheint darunter.
 | [**pull…**](#pull) | übernimmt ihre Tabellen ins Schema und nimmt heraus, was nicht mehr da ist |
 | [**drop…**](#drop) | löscht ihre Tabellen |
 | [**introspect…**, **incorporate…**](#drop) | eine Entität aus einer Datendatei |
+| **backup** | startet ein Backup und zeigt, wie es vorangeht; wohin sie gehen, wird im Tab Backups gesagt |
+| **restore…** | listet ihre vollständigen Backups: Eines wird gewählt, und die Source, in der es wiederhergestellt wird |
 
 ### push {#push}
 
@@ -155,3 +157,42 @@ und ihre Zeilen importiert, mit ihrer Vorschau.
 
 Jeder Befehl zeigt seinen Job unter seiner Schaltfläche (läuft, fertig, fehlgeschlagen) und vergleicht am Ende erneut,
 wenn es einen Vergleich gab.
+
+## Backups {#backups}
+
+Die Kopien dieser Source, bei den Engines, die λORM kopieren kann, dort, wo die Source es sagt. **Ziel…** legt es fest
+(Gateway und IDE 9.47.0 und 1.47.0): einer der [Storages des Gateways](Administration.md#storages), einer seiner Pfade
+(oder der Storage selbst) und, optional, ein Ordner darin. Wie der Storage erreicht wird, steht nur in der Administration.
+Es wird in die Source geschrieben, neben ihre Verbindung, und braucht `infrastructure.write`. Eine Source, die schon ein
+eigenes Ziel hatte, behält es, bis ein Storage gewählt wird. **Jetzt sichern** startet ein Backup, und seine Zeile sagt,
+wie es vorangeht: seine Tabellen, Zeilen und Größe.
+
+(Gateway 9.48.0) **Ziel…** legt auch fest, ob die Backups dieser Source verschlüsselt werden: wie der Storage und sein Pfad
+es tun, oder immer oder nie für diese Source. **Verschlüsseln** beginnt so, wie es dort steht, und lässt sich bei jedem
+Backup ändern, außer der Storage bewahrt nur verschlüsselte auf. **Komprimierung** funktioniert genauso. Die Liste sagt von
+jedem Backup, wer es angefordert hat, wie lange es ohne seine Pausen gedauert hat, seine Komprimierung, seine
+Verschlüsselung und die Referenz der Schlüssel, die es öffnen. Ein verschlüsseltes wiederherzustellen fragt nach seinem
+privaten Schlüssel, der nur dafür verwendet wird. Eines, das jemand verändert hat, sagt es und wird nicht
+wiederhergestellt.
+
+| Schaltfläche | Was sie tut |
+| --- | --- |
+| **Anhalten** | hält es an und behält die Tabellen, die es fertiggestellt hat; **Fortsetzen** macht weiter. Was es dann kopiert, ist nicht mehr vom selben Zeitpunkt, und es sagt es |
+| **Abbrechen** | hält es an und löscht, was es geschrieben hat |
+| **Wiederherstellen…** | in dieser Source, oder in einer anderen desselben Dialekts. Hat sie schon eine der Tabellen, startet es nicht, außer mit **Vorhandene Tabellen ersetzen** (`destructive`) |
+| **Löschen…** | löscht es dort, wo es aufbewahrt wird (`destructive`) |
+
+Der Tab **Backups** eines [Stage](Administration.md#stages) macht es für alle seine Sources auf einmal: Sie starten zusammen
+mit derselben id und werden zusammen angehalten, fortgesetzt, abgebrochen und gelöscht. Jede Source wird aus ihrem eigenen
+Tab wiederhergestellt.
+
+Es braucht die Aktion `backup`, und `restore` zum Wiederherstellen. Sie laufen im Gateway: Die Seite kann geschlossen
+werden.
+
+## Eine Source entfernen {#remove-a-source}
+
+**Löschen** fragt, was mit ihr geht, mit einem Haken für jeden Teil und dem, was er hat: ihre **Views und Rollen**, ihre
+**Projekte** (auch deren Dateien), ihre **Entitäten** und ihr **Mapping**. Nur was sonst nichts verwendet, wird angeboten:
+Ein Mapping von zwei Sources, oder ein Projekt, das auch mit anderen Entitäten arbeitet, bleibt, und es wird gesagt. Die
+Entitäten nehmen ihre Views mit: Eine View kann keine Entität nennen, die es nicht gibt. Die Regeln der Source in den
+Stages gehen immer; die Datenbank bleibt unberührt. Es gibt sie ab dem Gateway 9.40.0 und der IDE 1.40.0.

@@ -24,6 +24,7 @@ Aktionen der Rollen eines Schemas; `schema.admin` gehört zu den Rollen der Admi
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; in der [Workbench](Projects.md) des Gateways speichern |
 | `schema.admin` | **Neues Schema**, **Entfernen** eines Schemas |
+| `settings` | die [Einstellungen](#settings) des Gateways, seine [Storages](#storages) und seine [Variablen](#gateway-variables); mit `roles` auch seine Konfiguration |
 
 Die Schemas werden alle 5 Sekunden neu gelesen (alle 60, solange die Ereignisse des Gateways ankommen): Ein
 hinzugefügtes, entferntes oder neu geladenes erscheint, ohne die Seite neu zu laden, und eine neue Version, die nicht
@@ -166,6 +167,9 @@ auch in den anderen, und ein einziges **Speichern** schreibt ihn; ein anderer Na
   Reihenfolge der Sources, × entfernt eine, **Source hinzufügen** fügt eine hinzu.
 - **Config:** der Stage, wie die `lambdaORM.yaml` ihn hat, in YAML.
 - **Aktionen:** die Befehle auf allen Datenbanken des Stage.
+- **Backups:** (Gateway 9.45.0) die Backups aller seiner Sources auf einmal, mit dem Stand jedes einzelnen: **Ziel…** (wohin die
+  jeder Source gehen), **Jetzt sichern**, **Anhalten**, **Fortsetzen**, **Abbrechen…** und **Löschen…**. Jede Source wird aus
+  [ihrem eigenen Tab](Sources.md) wiederhergestellt. Es braucht die Aktion `backup`; eines zu löschen auch `destructive`.
 
 ![Die Regeln eines Stage](images/ide-schema-stage.png)
 
@@ -179,6 +183,8 @@ auch in den anderen, und ein einziges **Speichern** schreibt ihn; ein anderer Na
 | **export → data/** | die Daten des Stage, nach `data/` des Workspace | läuft sofort |
 | **import…** | eine Exportdatei in den Stage | fragt nach der Datei, dann zeigt sie die Zeilen, die sie schreibt |
 | **seed…** | fügt die Zeilen der Seed-Dateien des Stage ein, die noch nicht vorhanden sind | zeigt seine Dateien |
+| **backup** | ein [Backup](Sources.md) aller seiner Sources | zeigt, wie jedes vorangeht |
+| **restore…** | stellt eines seiner Backups wieder her | listet sie auf; dann, welche seiner Sources |
 | **migrations** | der Verlauf der Migrationen des Stage: Version, Source, angewendet oder rückgängig gemacht, wann und von wem; **hierher zurück** bei einer angewendeten Version führt **migrate** aus, das die späteren rückgängig macht | läuft sofort; **migrate** zeigt die Anweisungen des Rückgängigmachens |
 
 Um eine auszuführen, die vorher zeigt, was sie tun wird:
@@ -282,7 +288,8 @@ Kopie); das ◇ seines Stage öffnet dann das gespeicherte. **Exportieren** spei
 `.env` des Workspace, jede **definiert** oder **nicht in .env**, und wo sie verwendet wird. Ihre Werte werden nie
 angezeigt. Mit `infrastructure.write` **Neuer Wert** und **Setzen**, **Entfernen**, und **Hinzufügen** einer neuen;
 eine Änderung lädt das Schema neu, ohne das Gateway neu zu starten. Eine Variable kann auch aus der Konfiguration
-oder der Umgebung des Gateways kommen, die Vorrang vor der `.env` hat.
+oder der Umgebung des Gateways kommen, die Vorrang vor der `.env` hat, oder aus
+[einer Datei des Deployments](../data-gateway/Configuration.md#secrets), die Vorrang vor allem hat und hier nicht geändert wird.
 
 ![Variablen](images/ide-schema-variables.png)
 
@@ -290,6 +297,54 @@ oder der Umgebung des Gateways kommen, die Vorrang vor der `.env` hat.
 
 **infrastructure → in → state → data** listet die Dateien von `data/` des Workspace (die dort gespeicherten Exporte, die Daten der
 Stages): Jede öffnet sich schreibgeschützt, mit den Farben ihres Typs.
+
+## Einstellungen des Gateways {#settings}
+
+**Administration → Einstellungen**, mit der Aktion `settings` (das Gateway 9.47.0), in fünf Tabs:
+
+- **Informationen:** seine Version, wo seine Konfiguration liegt, seine Schemas und was auf den nächsten Start wartet.
+- **Config:** die `data-gateway.config.yaml`, mit dem Ordner jedes Schemas. Sie wird vor dem Schreiben geprüft. Sie braucht
+  auch `roles`.
+- **Repository:** das Git-Repository, in dem die Konfiguration aufbewahrt wird: seine Adresse, sein Branch und sein Ordner und
+  die Variable mit seinem Token. **Testen** sagt, ob es antwortet.
+- **Persistenz:** [wo die Administration aufbewahrt wird](Connections.md#persist); sie braucht `roles` oder `persist`, nicht
+  `settings`.
+- **Aktionen**, auf allen Dateien, denen der Administration und denen jedes Schemas. Sie brauchen auch `roles`:
+
+| Aktion | Was sie tut |
+| --- | --- |
+| **Pull** | holt die Konfiguration aus dem Repository |
+| **Push** | lädt sie in das Repository hoch, in einem Commit |
+| **Download** | ein `.zip` mit allen Dateien |
+| **Upload** | ersetzt die Konfiguration durch ein solches `.zip` oder durch eine `data-gateway.config.yaml` |
+
+Pull, Push und Upload zeigen zuerst, welche Dateien sich ändern; nichts wird geschrieben, bis es bestätigt ist. Was in diesen
+Dateien steht und was nicht, steht in [den Einstellungen des Gateways](../data-gateway/Admin.md#settings).
+
+## Storages {#storages}
+
+**Administration → Storages** zeigt, wo das Gateway Dateien ablegt: ein Ordner seines Hosts, ein FTP oder ein S3. Jeder hat seine
+Tabs:
+
+| Tab | Was er hat |
+| --- | --- |
+| **Informationen** | seinen Namen, seinen Speicherort, ob er verschlüsselt, und die Sources, die ihn verwenden |
+| **Verbindung** | wie er erreicht wird. **Testen** schreibt eine kleine Datei, liest und löscht sie, mit den Werten auf dem Bildschirm: auch bevor er gespeichert ist |
+| **Pfade** | seine Pfade, jeder mit seinem Speicherort, seiner Komprimierung und seiner Verschlüsselung: wie der Storage, eigene oder keine |
+| **Komprimierung / Verschlüsselung** | (Gateway 9.48.0) der Algorithmus, der komprimiert, mit seiner Stufe; die öffentlichen Schlüssel, die Variable des Signaturschlüssels und ob nur Verschlüsseltes aufbewahrt wird; `lambdaorm backup-keys` erzeugt die Schlüssel |
+
+In **Backups** einer Source bietet **Ziel…** nur diese Storages an, mit ihren Pfaden und einem Ordner darin, ohne zu fragen, wie
+sie erreicht werden, und ob die Backups dieser Source verschlüsselt und wie sie komprimiert werden.
+
+## Variablen des Gateways {#gateway-variables}
+
+**Administration → Sicherheit → Variablen**, mit der Aktion `settings`, listet die Variablen der Konfiguration und die jedes
+Schemas: woher jede ihren Wert hat (eine Datei des Deployments, die Umgebung, die `.env` des Schemas, oder nirgendwoher) und wann
+er sich zuletzt geändert hat. Der Wert wird nie gezeigt.
+
+Eine, die aus einer Datei des Deployments kommt, wird dort geändert: Die Schemas, die sie verwenden, werden von selbst neu
+geladen. Wenn das, was sie verwendet, nur beim Start des Gateways gelesen wird, sagt die Seite, dass sie wartet. Siehe
+[die Geheimnisse des Deployments](../data-gateway/Configuration.md#secrets).
 
 ## Quellcode {#source-code}
 

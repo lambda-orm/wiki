@@ -1,8 +1,8 @@
 # Workbench
 
 Was du von einem Schema aufbewahrst, unter **workbench** im [Explorer](Explorer.md): Projekte, Ordner, Abfragen,
-Skripte, Diagramme und Panels. Ein Projekt ist ein Ordner auf oberster Ebene; Ordner lassen sich verschachteln, um
-das Gespeicherte zu ordnen. Bewahre dort die Abfragen auf, die du wieder ausführst, die Diagramme, die die Domäne
+Skripte, Diagramme, Panels und Leistungstests. Ein Projekt ist ein Ordner auf oberster Ebene, in einer eigenen Datei
+aufbewahrt; Ordner lassen sich verschachteln, um das Gespeicherte zu ordnen. Bewahre dort die Abfragen auf, die du wieder ausführst, die Diagramme, die die Domäne
 erklären, und die [Diagramme der Stages](Administration.md#the-diagram-of-a-stage), jedes mit einem Namen und einer
 Beschreibung.
 
@@ -28,7 +28,7 @@ Ein **Panel** ist ein Raster von Karten, jede eine Abfrage und wie ihr Ergebnis 
 Werte: keine, alle numerischen) oder ein **Kreis**. **+ Karte** fügt eine hinzu und öffnet ihr Formular (**Titel**,
 **Abfrage**, **Daten**, **Angezeigt als**, ihre Spalten und **Breit**, zwei Spalten des Rasters); **✎** öffnet sie
 wieder. **Aktualisieren** führt alle aus, **Automatisch aktualisieren** alle 30 s bis 15 min; **Speichern** legt das
-Panel im Workbench ab (`<name>.panel.yaml`). Die Karten laufen mit den Anmeldedaten der Connection: ihre View und ihre
+Panel im Workbench ab. Die Karten laufen mit den Anmeldedaten der Connection: ihre View und ihre
 Berechtigungen.
 
 ![Ein Panel](images/ide-panel.png)
@@ -62,10 +62,14 @@ mit diesem Namen.`). Die Beschreibung erscheint, wenn der Mauszeiger über dem E
 
 | Die Zugangsdaten haben | Das Gespeicherte geht in | Gesehen von |
 | --- | --- | --- |
-| `workbench.write` | den Ordner `workbench/` des Workspace des Schemas, im Gateway: eine Datei pro Element (`sales/German orders.query.yaml`, `model.diagram.yaml`) | allen, die dieses Schema nutzen, aus jedem Browser oder der Desktop-App |
+| `workbench.write` | den Ordner `workbench/` des Workspace des Schemas, im Gateway: `workbench.yaml`, mit dem, was außerhalb jedes Projekts liegt, und den Namen der Projekte, und eine Datei für jedes (`projects/Sales.yaml`) | allen, die dieses Schema nutzen, aus jedem Browser oder der Desktop-App |
 | kein `workbench.write` | **diesen Browser**, in seinen Speicher, getrennt nach Gateway und Zugangsdaten | nur diesem Browser auf diesem Gerät, mit diesen Zugangsdaten |
 
-Im Workspace wird erkannt, wenn zwei Personen dasselbe Element gleichzeitig speichern: Der zweiten wird gesagt, dass
+**Die Leistungstests und ihre Berichte** (die letzten 50 von jedem) gehen auch dorthin, mit dem Gateway 9.41.0 oder
+neuer; die, die du in diesem Browser hattest, werden beim ersten Mal von selbst hochgeladen. Mit einem älteren bleiben
+sie im Browser.
+
+Zwei Personen können gleichzeitig im selben Projekt arbeiten. Speichern beide dasselbe Element, wird der zweiten gesagt, dass
 jemand anderes es inzwischen geändert hat, und das Element wird neu gelesen. Was jemand anderes speichert, erscheint
 sofort. Dateien von `workbench/`, die nicht gelesen werden können, werden unter der Verbindung aufgelistet, um sie von
 Hand zu korrigieren.

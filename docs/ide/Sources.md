@@ -105,6 +105,8 @@ under it.
 | [**pull…**](#pull) | brings its tables into the schema, and takes out what is gone |
 | [**drop…**](#drop) | drops its tables |
 | [**introspect…**, **incorporate…**](#drop) | an entity from a data file |
+| **backup** | starts a backup and shows how it goes; where they go is said in the tab Backups |
+| **restore…** | lists its whole backups: one is chosen, and the source it is restored in |
 
 ### push {#push}
 
@@ -141,3 +143,35 @@ its entities into the schema of this source, its tables created and its rows imp
 
 Each command shows its job under its button (running, done, failed) and, when it ends, compares again if there was a
 comparison.
+
+## Backups {#backups}
+
+The copies of this source, of the engines λORM can copy, where the source says. **Destination…** says it
+(gateway and IDE 9.47.0 and 1.47.0): one of the [storages of the gateway](Administration.md#storages), one of its paths (or the storage itself) and,
+optionally, a folder inside. How the storage is reached is only said in the administration. It is written in the source, beside
+its connection, and needs `infrastructure.write`. A source that already had a destination of its own keeps it until a storage is
+chosen. **Back up now** starts a backup, and its row says how it goes: its tables, rows and size.
+
+(gateway 9.48.0) **Destination…** also says whether the backups of this source are encrypted: as the storage and its path do, or always or never for
+this source. **Encrypt** starts as said there and can be changed in each backup, unless the storage only keeps encrypted ones. **Compression** works the
+same way. The list says of each backup who asked for it, how long it took without its pauses, its compression, its encryption and the reference of the keys that open it. Restoring an encrypted one asks for its private key, which is used only for that. One that somebody changed says so and isn't restored.
+
+| Button | What it does |
+| --- | --- |
+| **Stop** | stops it and keeps the tables it finished; **Resume** goes on. What it copies then is no longer of the same instant, and it says so |
+| **Cancel** | stops it and deletes what it wrote |
+| **Restore…** | in this source, or in another one of the same dialect. If it already has any of the tables it doesn't start, unless **Replace the tables it already has** (`destructive`) |
+| **Delete…** | deletes it from where it is kept (`destructive`) |
+
+The tab **Backups** of a [stage](Administration.md#stages) does it for all its sources at once: they start together with the
+same id, and are stopped, resumed, cancelled and deleted together. Each source is restored from its own tab.
+
+It needs the action `backup`, and `restore` to restore. They run in the gateway: the page can be closed.
+
+## Remove a source {#remove-a-source}
+
+**Remove** asks what goes with it, with a check for each part and what it has: its **views and roles**, its **projects**
+(their files too), its **entities** and its **mapping**. Only what nothing else uses is offered: a mapping of two
+sources, or a project that also works with other entities, stays, and it is said. The entities take their views with
+them: a view can't name an entity that is not there. The rules of the source in the stages always go; the database is
+not touched. It is from the gateway 9.40.0 and the IDE 1.40.0.

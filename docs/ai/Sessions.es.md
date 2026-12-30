@@ -1,7 +1,7 @@
 # Sesiones {#sessions}
 
 <span id="sesiones"></span>Todo lo que se conecta al gateway con su credencial aparece en el IDE, en
-**Administración › Actividad › Sesiones**: las personas en el IDE y cada agente, con su usuario y sus
+**Administración › Seguridad › Sesiones**: las personas en el IDE y cada agente, con su usuario y sus
 roles.
 
 ## Qué muestra una sesión de un agente {#what-a-session-of-an-agent-shows}
@@ -39,8 +39,8 @@ roles.
 <span id="cortar-un-agente"></span>Una sesión de un agente no tiene **Cerrar**: cerrarla no frenaría la petición siguiente, que trae su clave otra vez.
 Para cortar un agente:
 
-- **deshabilitar su clave** (*Administración › Usuarios*, el usuario, sus claves de API) o **su usuario**: la petición
-  siguiente responde `401`;
+- **deshabilitar su clave** (*Administración › Seguridad › Usuarios*, el usuario, sus claves de API) o **su usuario**:
+  la petición siguiente responde `401`;
 - **quitarle un permiso a su rol**: el `tools/list` siguiente no muestra la tool, y una llamada responde `403`.
 
 ## Qué queda de lo que hizo un agente {#what-stays-of-what-an-agent-did}

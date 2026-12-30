@@ -65,7 +65,7 @@ Los usuarios del gateway están en `authorization.users`, por nombre:
 ```yaml
 authorization:
   roles:                                   # los roles de la administración: lo que no es de un esquema
-    admin: { actions: [ roles, observability, persist, schema.admin, session.admin ] }
+    admin: { actions: [ roles, observability, persist, schema.admin, session.admin, settings ] }
   users:
     ana:
       roles: [ ilusor.crm.company, northwind.default, admin ]
@@ -121,12 +121,14 @@ authentication:
       issuer: https://auth.example.com/realms/shop          # iss; sus claves se descubren desde él (OIDC)
       audience: data-gateway                                # aud
       # jwksUri: https://…/certs                            # si el descubrimiento no está
+      # jwksHost: issuer                                    # jwksUri es una dirección interna: se pide como el emisor (9.44.0)
       # algorithms: [ RS256, ES256 ]                        # por defecto RS256, ES256, PS256
       # clockTolerance: 30s
       principal:
         name: preferred_username                            # el claim del nombre (por defecto sub)
         roles:
           claim: realm_access.roles                         # una lista, o un texto separado por espacios (como scope)
+          # map: { shop_admin: [shop.shop.support, admin] } # los roles del proveedor, por sus propios nombres (9.44.0)
       context:                                              # claim → variable del contexto de λORM
         tenant: tenant_id
         region: address.region
@@ -142,6 +144,13 @@ authentication:
   **contexto**: lo que leen los [filtros de filas de los roles](#views), los valores por defecto y las condiciones del
   esquema (`context.tenant`). Un claim puede ser un camino (`address.region`) o un nombre con puntos o una URL, como
   los nombra Auth0 (`https://example.com/roles`).
+- **Los roles del proveedor con nombres propios** (9.44.0): algunos no permiten un nombre con puntos, o ya tienen sus
+  roles. `principal.roles.map` dice qué es cada uno acá, un rol o una lista:
+  `map: { shop_admin: [shop.shop.support, admin] }`. Uno que no está en el mapa se toma con su propio nombre, como sin él.
+  Un rol del mapa que el gateway no tiene se ignora: conviene revisar los nombres.
+- **Un proveedor al que se llega por una dirección interna** (9.44.0): `jwksUri: http://authgear:3000/oauth2/jwks` con
+  `jwksHost: issuer`, para uno que solo responde como su dirección pública: las claves se piden con el `Host` y el
+  `X-Forwarded-Proto` del emisor. `jwksHost` también puede ser un host.
 - **El token es la única fuente:** no se miran los usuarios de `authorization.users`, ni siquiera uno con el mismo
   nombre. Un token sin un rol para el esquema de la petición es `403` ahí.
 - `principal.permissions` y `principal.views` (5.0) detienen el gateway: el claim de los roles es
@@ -187,8 +196,27 @@ orm:
 | `stages` | los stages que puede usar; el primero, el de quien no elige; `'*'` todos los del esquema | el stage del esquema (`orm.schemas[].stage`, o su primero) |
 | `actions` | las [acciones](#permissions) del esquema que puede hacer (`script`, `stage.import`, `domain.write`…) | ninguna |
 | `maxRows` | el máximo de filas que puede traer una lectura (`options.maxRows`: menos, nunca más); en toda lectura, una más es `422 TooManyRowsError` | sin límite |
+| `maxTotalRows` | (9.51.0) el máximo de filas que una lectura puede traer de las bases de datos, sumando las de todos sus includes (`options.maxTotalRows`: menos, nunca más); una más es `422 TooManyRowsError`, y el resto no se lee | sin límite |
+| `maxBytes` | (9.51.0) la respuesta más grande, medida como JSON sea cual sea su formato: bytes, o `512KB`, `1MB`; más es `413 ResponseTooLargeError` | sin límite |
+| `maxQueriesPerMinute` | (9.51.0) las consultas que cada usuario puede ejecutar en un minuto (1 a 100 000), por todos los transportes juntos; una más es `429 TooManyQueriesError`, con `Retry-After` | sin límite |
+| `timeout` | (9.51.0) el tiempo máximo de una consulta: ms, o `500ms`, `10s`, `1m`; más es `504 TimeoutError`. Nunca más que `server.timeout` | `server.timeout` |
 | `approval: writes` | sus escrituras [esperan a una persona](#approvals) | no esperan |
 
+- **Los límites son del usuario.** Con varios roles en el esquema, cada límite es el menos restrictivo de ellos, trabaje
+  con el rol que trabaje; si uno de sus roles no lo tiene, no hay límite. `default.owner` no tiene ninguno. `whoami` los
+  dice.
+- **Qué cuenta como una consulta:** `execute` (también en streaming y en una transacción), una consulta con nombre, un
+  procedimiento, un script (una, ejecute lo que ejecute adentro) y una exportación, cuyas filas también tienen los demás
+  límites. No cuentan un plan, el esquema ni los avisos de cambios. La cuenta está en la memoria de cada gateway: con
+  varias instancias, cada una lleva la suya.
+- **`maxRows` o `maxTotalRows`:** 1000 clientes con sus pedidos y las líneas de cada uno son 1000 filas para el primero y
+  decenas de miles para el segundo. Una fila que comparten muchos (el proveedor de muchos productos) cuenta cada vez que
+  se lee, no cada vez que se muestra.
+- **`maxBytes`** no se aplica a las escrituras. En streaming, y en el formato binario de una lectura grande, el error llega
+  después de algunas filas. Un script o un procedimiento que lo supera ya se ejecutó: lo que escribió queda escrito.
+- **`timeout`** también cuenta en streaming, desde que empieza hasta su última fila. Cuando se cumple, PostgreSQL, MySQL,
+  MariaDB, SQL Server y Oracle la terminan también en la base de datos (Oracle, una que espera un bloqueo, solo cuando el
+  bloqueo se libera, y no escribe nada); en otras puede seguir un rato.
 - **`maxRows` vale para toda lectura** (antes, solo entre fuentes): la base de datos trae como mucho
   `maxRows + 1` filas y una más es `422 TooManyRowsError` (`details: { entity, maxRows }`), nunca un corte en silencio.
   Una lectura de un rol así que antes de 8.2.0 respondía todas las filas ahora responde `422`: pida una página
@@ -209,8 +237,8 @@ orm:
 | --- | --- | --- |
 | Se da como | `ilusor.crm.company` | `admin` |
 | Qué hace con los datos | el rol de λORM (`lambdaORM.yaml`) | nada |
-| `stages`, `maxRows`, `approval` | `orm.schemas[].authorization.roles` | — |
-| `actions` | las del esquema | las del gateway: `roles`, `observability`, `persist`, `schema.admin`, `session.admin` |
+| `stages`, `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` | `orm.schemas[].authorization.roles` | — |
+| `actions` | las del esquema | las del gateway: `roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings` |
 
 ## Lo que decide λORM {#views}
 
@@ -306,7 +334,7 @@ orm:
 | `keys`, `tokens` o `users` en un método `local`, cada uno con sus `roles` y `context` | un usuario de `authorization.users` con sus `roles`, `context`, `password` y `keys`; el método conserva `adapter`, `type` y `header` |
 | un rol de `authorization.roles` con `permissions` y `views` | un rol de una vista en el `lambdaORM.yaml` (`infrastructure.views[].roles`), y el usuario con `roles: [<schema>.<view>.<role>]` |
 | `schemas`, `stages`, `maxRows`, `approval` de un rol | `orm.schemas[].authorization.roles.<view.role>` (o `.<view>`): `stages`, `actions`, `maxRows`, `approval` |
-| los permisos de la administración en un rol | las acciones de un rol de `authorization.roles` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`), o de un rol de un esquema |
+| los permisos de la administración en un rol | las acciones de un rol de `authorization.roles` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`), o de un rol de un esquema |
 | `principal.permissions.claim` de un método `jwt` | `principal.roles.claim`: el claim nombra `<schema>.<view>.<role>` y los roles de la administración |
 | `schemaRead` | `config.read`, `domain.read`, `infrastructure.read`, `application.read`, `state.read` o `sourceCode.read` |
 | `schemaWrite` | `config.write`, `domain.write`, `infrastructure.write` o `application.write` |
@@ -337,11 +365,14 @@ entidad, y cada consulta se verifica entidad por entidad ([arriba](#views)). Las
 | `call` | un esquema | los procedimientos y funciones de las bases que declara el esquema (`POST /call/{name}`, `procedure.call`, `orm_call`) |
 | `metadata.read` | un esquema | la [metadata](Rest.md#metadata) completa de una consulta: sus sources, el mapping, las expresiones que leen y escriben cada campo y los filtros de su view (`POST /metadata`, `query.metadata`, `orm_metadata`) |
 | `stage.export` | un esquema | exportar un stage (todas las filas, no las de un rol de λORM) |
+| `export` | un esquema | (9.48.0) dejar las filas de una consulta en [archivos de un storage](Rest.md#exports); también necesita `read` |
 | `stage.import` | un esquema | importar un stage; los comandos `import` y `seed` |
 | `ddl` | un esquema | cambiar la estructura de las bases de un stage (`push`, `drop`, `migrate`) |
 | `destructive` | un esquema | con `ddl`, un push o una migración que pierde datos (`allowDestructive`) |
+| `backup` | un esquema | (9.45.0) ver, empezar, detener, reanudar y cancelar los [backups](Rest.md#backups) de los sources y de los [stages](Rest.md#stage-backups) de sus roles; borrar uno necesita también `destructive` |
+| `restore` | un esquema | (9.45.0) restaurar un backup en un source; reemplazar las tablas que ya tiene, o aceptar uno sin firma, necesita también `destructive` |
 | `approve` | un esquema | aprobar o rechazar las [escrituras que esperan](#approvals), nunca las propias |
-| `workbench.write` | un esquema | guardar consultas, scripts y diagramas en los workspaces, sin tocar el esquema |
+| `workbench.write` | un esquema | guardar consultas, scripts, diagramas, paneles y tests de performance en los workspaces, sin tocar el esquema |
 | `config.read` / `config.write` | un esquema | el `lambdaORM.yaml` entero, su validación, su historial y las herramientas `admin_*` de MCP / reemplazarlo, `pull`, `introspect`, `incorporate`, y el nombre y la descripción del esquema |
 | `domain.read` / `domain.write` | un esquema | su sección `domain` (entidades, abstracts, enums) / cambiarla |
 | `infrastructure.read` / `infrastructure.write` | un esquema | su sección `infrastructure` (mappings, sources, stages, vistas y sus roles, las variables de sus conexiones, el outbox) / cambiarla |
@@ -352,6 +383,7 @@ entidad, y cada consulta se verifica entidad por entidad ([arriba](#views)). Las
 | `observability` | la administración | la [observabilidad](Admin.md#observability) |
 | `persist` | la administración | [dónde se guarda el estado](Admin.md#persist) |
 | `schema.admin` | la administración | crear y eliminar workspaces |
+| `settings` | la administración | (9.47.0) los [settings](Admin.md#settings), los storages y de dónde sale el valor de las variables; con `roles`, la configuración entera |
 | `session.admin` | la administración | listar todas las [sesiones](Transports.md#sessions) de `management` y revocar las de otros usuarios (sin ella, un usuario ve y cierra solo las suyas) |
 
 - Un `.write` da su `.read`. Con algún `.read` el esquema se ve en el explorador del IDE; el `lambdaORM.yaml` entero
@@ -447,6 +479,10 @@ de `management` (login, logout) y la cola (`executeQueued`) todavía no se audit
 | Tamaño de un cuerpo | `server.requestBodySize` | `413` |
 | Tamaño de una respuesta | `server.maxResponseBytes` | `413`: usar `.page(1, n)` o agregar en la consulta (se comprueba mientras se serializa) |
 | Filas de una lectura | el `maxRows` del [rol](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
+| Filas de una lectura con sus includes | el `maxTotalRows` del [rol](#roles), `options.maxTotalRows` | `422 TooManyRowsError` (`details: { entity, maxTotalRows }`) |
+| Tamaño de una respuesta, por rol | el `maxBytes` del [rol](#roles) | `413 ResponseTooLargeError` (`details: { maxBytes }`) |
+| Consultas de un usuario en un minuto | el `maxQueriesPerMinute` del [rol](#roles) | `429 TooManyQueriesError` con `Retry-After` (`details: { maxQueriesPerMinute, retryAfter }`) |
+| Tiempo de una consulta, por rol | el `timeout` del [rol](#roles) | `504 TimeoutError` (`details: { timeout }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (longitud) o un error del script |
 | Filas de un resultado para MCP | `mcp.maxRows` | se corta, con una indicación ([MCP](Mcp.md#results-and-errors)); `orm_execute` no lee el resto |
 | Filas y tiempo de una [consulta con nombre](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
@@ -479,10 +515,10 @@ Una petición fallida responde un status que un cliente puede mapear y un cuerpo
 | `404` | un nombre que el esquema no tiene (una entidad, enum, source, mapping, stage), un esquema no expuesto en ese transporte, una ruta desconocida |
 | `409` | una violación de clave única o foránea (Postgres `23505`, `23503`; MySQL `ER_DUP_ENTRY`, `ER_NO_REFERENCED_ROW_2`, `ER_ROW_IS_REFERENCED_2`); en la administración, un workspace ocupado, un comando en curso o sin su vista previa, un `push` que puede perder datos sin `allowDestructive` (`DestructiveChangeError`, `details.changes`) |
 | `412`, `428` | administración: alguien lo cambió desde que se leyó; una escritura sin la versión que cambia |
-| `413` | un cuerpo, una respuesta o un script demasiado grandes |
-| `422` | administración: el esquema no sería válido (`details.issues`, cada uno en su línea), una función o un script de un [proyecto](Admin.md#projects) no pasó sus tests (`FunctionTestsError`, `details.tests`) o el esquema no inicia con un cambio (`SchemaStartError`); una consulta entre sources con más filas de las que puede traer a memoria (`CrossSourceError`); una lectura por encima del `maxRows` de su rol o de una consulta con nombre (`TooManyRowsError`); una [lectura en streaming](Rest.md#streaming) de una escritura o de una consulta que λORM resuelve en memoria (`StreamNotSupportedError`) |
-| `429` | límite de tasa, o demasiadas operaciones simultáneas en el esquema |
+| `413` | un cuerpo, una respuesta o un script demasiado grandes; una respuesta que supera el `maxBytes` de su rol (`ResponseTooLargeError`) |
+| `422` | administración: el esquema no sería válido (`details.issues`, cada uno en su línea), una función o un script de un [proyecto](Admin.md#projects) no pasó sus tests (`FunctionTestsError`, `details.tests`) o el esquema no inicia con un cambio (`SchemaStartError`); una consulta entre sources con más filas de las que puede traer a memoria (`CrossSourceError`); una lectura por encima del `maxRows` o del `maxTotalRows` de su rol, o del `maxRows` de una consulta con nombre (`TooManyRowsError`); una [lectura en streaming](Rest.md#streaming) de una escritura o de una consulta que λORM resuelve en memoria (`StreamNotSupportedError`) |
+| `429` | límite de tasa, demasiadas operaciones simultáneas en el esquema, o más consultas por minuto de las que permite su rol (`TooManyQueriesError`) |
 | `503` | el esquema no está `ready` (`SchemaUnavailableError`: arrancando, en error, reiniciándose); una source que el gateway no alcanza, o cuya variable de conexión no está definida (`ConnectionError`); el emisor de los tokens no se puede alcanzar |
-| `504` | la operación tardó más que `server.timeout` (`TimeoutError`) |
+| `504` | la operación tardó más que `server.timeout`, o que el `timeout` de su rol (`TimeoutError`) |
 | *n* | un script ejecutó `throw { status: n, message }` (400–599) |
 | `500` | cualquier otro caso |

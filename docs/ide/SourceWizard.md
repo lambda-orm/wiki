@@ -27,7 +27,7 @@ right. The tab is not kept with the workspace: closing it, or reloading the page
 | Origin | For | Its steps |
 | --- | --- | --- |
 | **Known** | the database, the API or the MCP server of a product λORM knows: its entities are ready, and nothing has to be connected | Origin → Version and database → Entities and properties → Project → Connection → Review |
-| **Unknown** | any other database, or a REST API with its OpenAPI document (Swagger): its entities are read from it | Origin → Connection → Entities → Properties → Review |
+| **Unknown** | any other database, or a REST API with its OpenAPI document (Swagger): its entities are read from it | Origin → Engine → Connection → Entities → Properties → Review |
 
 The link **fill in its form**, under them, opens the [form of a source](Sources.md) for the rest: an API without that
 document (`Http`, `Grpc`, `Mcp`), or an empty source.
@@ -36,7 +36,7 @@ document (`Http`, `Grpc`, `Mcp`), or an empty source.
 
 ### 1. The product {#known-product}
 
-The catalogue has the 389 products of [Known products](../schema/KnownSchemas.md), as **Cards** or as a **List**, by
+The catalogue has the 411 products of [Known products](../schema/KnownSchemas.md), as **Cards** or as a **List**, by
 pages of 24, 48 or 96 (both choices are remembered). The search looks in the name, the category and the description of
 all of them.
 
@@ -44,7 +44,8 @@ all of them.
 
 Each one says its category, what it is, its databases, its version, its license, its site and its repository. A
 product can be there more than once: `Keycloak` is read from its database, `Keycloak API` by its REST API, and one with
-`MCP` in its name by the tools of its MCP server. Their entities are different.
+`MCP` in its name by the tools of its MCP server. Their entities are different. **Mock** marks the ones with sample data, and
+**Public** the [ones anyone can use](#known-public).
 
 ### 2. Version and database {#known-version}
 
@@ -53,9 +54,27 @@ product can be there more than once: `Keycloak` is read from its database, `Keyc
 | Field | What it is |
 | --- | --- |
 | **Version** | the one you have installed: the tables of a product may change from one version to another. The newest one, at first |
+| **Connect to** | **Its database** (or its API), or [**Mock**](#known-mock), its sample data |
 | **Database** | the engine it is installed on, with how many entities it has there |
 | **Name of the source** | the name it will have in the schema |
 | **Prefix of its entities** | optional: what the name of every entity of this source starts with (`Keycloak` → `KeycloakUsers`), so that none is called as one of another source. **Use Keycloak, the suggested one** fills it. The tables keep their names |
+
+#### Mock: its sample data {#known-mock}
+
+With **Mock (sample data)**, the source needs neither the product nor a connection: it is a SQLite with made-up data, with
+the same entities and the queries of its project. There is no Connection step; **Apply** makes the file in the data folder
+of the schema (`data/mock/keycloak-26.8.4.sqlite`) and the source is ready to be queried. It is a file as any other
+SQLite: what is written on it stays, and another source of the same product and version uses the same one.
+
+It is offered from the gateway 9.39.0 and the IDE 1.39.0.
+
+#### Public: with its connection {#known-public}
+
+Some are public databases, APIs or MCP servers that anyone can use, with their own data: genomes (Ensembl, UCSC), proteins
+(UniProt), earthquakes (USGS), indicators of the countries (World Bank), exchange rates (Frankfurter)… **Public sources**
+shows only them. Their step **Connection** is already filled in with the one that whoever runs them publishes, so the
+source can be queried as soon as it is applied. They are shared servers that only read, some with a limit of calls:
+bound each query, and read their terms in their site.
 
 ### 3. Entities and properties {#known-entities}
 
@@ -106,14 +125,30 @@ closes the tab; the schema reloads with the new source. If the project can't be 
 
 ## Any other database {#unknown}
 
+### Engine {#unknown-engine}
+
+The engines λORM was tested with, in cards by pages of 20, 40 or 60. Each one says what it is (relational, documents,
+key-value, search, time series, observability…), its **license** and the type of it (open source; source available, with
+limits; commercial; an open standard), and what is taken from it. The search looks in all of that.
+
+| It says | What the wizard does |
+| --- | --- |
+| **Reads its tables** | the steps below: `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`, `SQLite`, `MongoDB`, `LibSQL`, `H2`, `CrateDB`, `Greenplum`, `TimescaleDB`, `GreptimeDB`, `FerretDB` |
+| **From its document** | [a REST API](#rest-api) |
+| **Only its source** | the engine has no tables that can be read (`Redis`, `Cassandra`, `Elasticsearch`, `Prometheus`…): from its connection it goes to the review, and adds the source with its mapping and its place in the stage. Its entities are written afterwards, in the [schema](Administration.md#forms) |
+
+A click on a card chooses it and goes on; **Choose another**, in the next step, comes back. It is offered from the
+gateway 9.42.0.
+
 ### Connection {#unknown-connection}
 
 ![The connection of a new source](images/ide-source-wizard-connection.png)
 
-The name of the source, its **Database** (the dialect), the optional **Prefix of its entities** and its connection, with
-the [form of its dialect](Sources.md#the-connection). **Test** connects and says in how many ms.
+The name of the source, the optional **Prefix of its entities** and its connection, with
+the [form of its engine](Sources.md#the-connection): each one asks what its own needs. **Test** connects and says in how many ms
+(of an engine without tables, that its server is reached).
 
-**The password** never goes to the `lambdaORM.yaml`: it is kept in a variable of the `.env` of the workspace, whose name
+**The password** (or the token, or the key) never goes to the `lambdaORM.yaml`: it is kept in a variable of the `.env` of the workspace, whose name
 the wizard says (`ORM_BILLING_PASSWORD`). When it can't be told apart from the rest (it is inside a URL, or in a
 header), the whole connection goes to a variable (`ORM_BILLING_CNX`). A field can also be taken from a variable that is
 there, with its button **${ }**.
@@ -147,7 +182,7 @@ their tables, so nothing has to be pushed.
 
 ## A REST API {#rest-api}
 
-With the database **Http**, the entities come from the OpenAPI document of the API (OpenAPI 3.x, or Swagger 2.0; JSON or
+With the engine **REST API (OpenAPI)** (`Http`), the entities come from the OpenAPI document of the API (OpenAPI 3.x, or Swagger 2.0; JSON or
 YAML, up to 10 MB): its URL, or a file with **Choose a file**. The API itself is not called.
 
 ![The OpenAPI document of an API](images/ide-source-wizard-openapi.png)

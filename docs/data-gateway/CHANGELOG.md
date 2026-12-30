@@ -6,6 +6,137 @@ Data Gateway, written in Rust, with [λORM](LambdaOrm.md) inside. Each version i
 
 ## Versions
 
+### 9.51.0 (2026-12-30)
+
+- **Limits by role**, besides `maxRows`: `maxTotalRows`, the rows of a read with those of its includes (`422 TooManyRowsError`); `maxBytes`, the largest answer (`413 ResponseTooLargeError`); `maxQueriesPerMinute`, of each user and by every
+  transport together (`429 TooManyQueriesError`, with `Retry-After`); and `timeout`, the most time of a query (`504 TimeoutError`). `whoami` tells them.
+- **Of several roles in a schema, the least restrictive limit applies**, also `maxRows`: before, that of the role it was working with. If one of its
+  roles doesn't have a limit, the user has none.
+- **A query that passes its time ends in the database too** (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle): before, it went on to its end and
+  kept its connection, and a few of them left the others without any.
+- `Retry-After` says the seconds to wait when they are known.
+- **Answers up to 40 ms sooner**: the last piece of an answer waited until the client acknowledged the one before, which Linux delays. The connections
+  of the gateway now send each piece at once (`TCP_NODELAY`).
+- λORM 0.3.10.
+
+### 9.50.0 (2026-12-29)
+
+- **A view can exclude the primary key, and any other key** (λORM 0.3.9): `{ name: id, exclude: true }`. λORM still uses it to join the
+  includes, but it isn't returned and it can't be named in a query. A write by that key, or with includes joined by it, is an error. Who
+  subscribes to that entity gets no notice of the writes that carry keys. Before, the whole schema was rejected.
+- **The rows in binary** (`Accept: application/vnd.lambdaorm.rows`, `docs/ROWS_FORMAT.md`) of `execute`, `queries/{name}`, the reads in
+  streaming and those of an interactive transaction: 100 000 rows of 16 columns are 11 MB instead of 37 of JSON, and they are sent while they are
+  encoded. Only for who asks for it: the clients of Java, Go, C# and Rust do. Without that `Accept` nothing changes.
+- **A large `execute` of PostgreSQL is encoded while its rows come from the database**, and each part of them is freed: they are no longer all in
+  memory. In binary the client gets the first ones at once; in JSON the answer waits for the end, to keep its status, its `ETag` and its
+  `Content-Length`. Not in the reads with includes, nor in the named queries and the transactions.
+- A small answer in JSON is written without passing by another thread.
+
+### 9.49.0 (2026-12-28)
+
+- **The rows of a query to files of a storage, by MCP**: `export_storages` and `export_query`, for results too large for an agent to read. They need the
+  action `export`, and the second one `mcp.workWrites`.
+
+### 9.48.0 (2026-12-28)
+
+- **Encrypted and signed backups**, the same for every engine (λORM 0.3.8): `encryption` of a storage, with the public keys, the key that signs and
+  whether nothing is kept without encryption. `encrypt` when starting one; `identity`, its private key, when restoring it: it isn't kept.
+- **The encryption by storage, by path or by source**: a path has its own `encryption`, or `false`; the `backup` of a source says `encrypt`; and each
+  backup can change it. What the storage requires can't be loosened below.
+- **The compression can be chosen**: `none`, `gzip` or `zstd`, with its level, by storage, path, source or backup. Without choosing it, gzip as before.
+- **Each backup says with what it was made**: `compression`, and `encryption` with its algorithm and the reference of the keys that open it;
+  `by`, who asked for it, and `elapsedMs`, how long it took.
+- **The signature is checked before the database is touched**: a backup that was changed, or that somebody else made, isn't restored. In a storage with
+  `encryption`, one from before needs `unsigned: true` and the action `destructive`.
+- **The rows of a query to files of a storage** (`POST /{schema}/exports`): one or several, split by rows or by size, compressed and encrypted as the storage
+  and its path say. The gateway writes them, without going through the browser. It needs the new action `export` of a role; those with `'*'` have it.
+- By MCP the backups are started, encrypted or not; no tool takes a private key.
+
+### 9.47.0 (2026-12-28)
+
+- **Passwords that rotate without a restart**: a folder of secrets of the deployment (`DATA_GATEWAY_SECRETS_DIR`, `/run/secrets` by default), a file for each
+  variable. When one changes, only the schemas that use it are loaded again; when a database refuses the password, the folder is read at once
+  and a query is run again. The folder wins over the environment and the `.env`: **a gateway that already has a `/run/secrets` uses it**.
+- **Where each variable has its value** (`GET /admin/settings/variables`), of the configuration and of each schema, never the value.
+- **Storages** (`storages`): a folder, an FTP or an S3 with its paths, said once. A source says `backup: { storage, path, folder }`: a path of the storage, and a folder inside it, both optional.
+- **The settings of the gateway** in the administration (`/admin/settings`): its configuration read and written, a git repository for it
+  (`repository`), and `pull`, `push`, `download` and `upload` of all its files, showing first what changes.
+- **The action `settings`** of a role of the administration. Its configuration whole also needs `roles`.
+- The image has `git`.
+
+### 9.46.0 (2026-12-28)
+
+- **Where the backups of a source go is of the source** (`backup: { type: file | ftp | s3, … }`), beside its connection: it is said also when the
+  connection is a variable. Its values can be variables of the `.env`. The `backup` of a connection still works.
+
+### 9.45.0 (2026-12-28)
+
+- **Backups of the sources**, and their restore: to a folder of the gateway, an FTP or an S3 (`backup` in the connection of the source), through
+  its connection, without tools of the engine. Started, followed, stopped, resumed, cancelled, restored and deleted by REST
+  (`/{schema}/sources/{source}/backups`, in the Swagger), by WebSocket (`backups.*`) and by MCP (`backup_*`).
+- **Backups of a stage**: all its sources in parallel and with the same id, started, stopped, resumed and cancelled together
+  (`/{schema}/stages/{stage}/backups`, `stageBackups.*`, `stage_backup_*`).
+- **The actions `backup` and `restore`** of a role; what loses data also needs `destructive`. A role with all the actions (`'*'`) has them.
+- The WebSocket of management tells `backup.started` and `backup.finished` (of a stage, `stageBackup.*`), and a listener of a project can be
+  `on: [backup, restore, stageBackup]`.
+
+### 9.44.0 (2026-12-28)
+
+- **The roles of an identity provider with names of its own**: `principal.roles.map` of `adapter: jwt` says which roles of the gateway each one gives
+  (`map: { shop_admin: [shop.shop.support, admin] }`). One that isn't in the map is taken with its own name, as before.
+- **The keys of a provider reached at an internal address**: `jwksHost: issuer` asks `jwksUri` as the public address of the issuer, for one
+  that answers no other.
+
+### 9.43.0 (2026-12-27)
+
+- **22 public sources among the known schemas**: databases (Ensembl, Rfam, RNAcentral, UCSC, FlyBase), APIs (World Bank, USGS, GBIF, UniProt,
+  openFDA…) and MCP servers (Microsoft Learn, AWS Knowledge) that anyone can use, with their connection and without a mock.
+  `GET /admin/known-schemas` marks them with `public`, and `GET /admin/known-schemas/{name}` gives their `connection`.
+- **A known MCP server keeps its tools and parameters** when the wizard adds it: they were lost.
+- λORM 0.3.4: `items` of a source takes a place in a list, for the APIs that answer `[page, rows]`.
+
+### 9.42.0 (2026-12-27)
+
+- **A source of an engine without tables to read** (`Redis`, `Cassandra`, `Elasticsearch`, `Prometheus`…) can be added by the wizard:
+  `POST /admin/schema-wizard/preview` with `onlySource: true` adds it with its mapping and its place in the stage, without entities.
+- **The test of a connection works with every engine**: one that isn't asked in SQL was sent a `SELECT 1`. Now its server is
+  reached, by its url, its endpoint or its host; `FerretDB` is pinged as MongoDB.
+- λORM 0.3.3, with the stores of telemetry (`Loki`, `Tempo`, `Prometheus`…), and the driver of `Cassandra` and `ScyllaDB`, that wasn't in it.
+
+### 9.41.0 (2026-12-26)
+
+- **The workbench is kept in a file for its root and one for each project** (`workbench/workbench.yaml`, `workbench/projects/<name>.yaml`), as the
+  application of a schema and its projects; it was a file by item. What there is is still read, and the first change turns it into this, with
+  the same ids: a gateway before this one doesn't read it then. A file with something that isn't understood is never written.
+- **The performance tests are kept in the workbench**, and their reports in `workbench/.reports/` (`/admin/workbench/reports`): they were only in
+  the browser. `GET /admin/workbench` says which `kinds` it keeps. In the MCP, `performanceTest` in `workbench_save`, `_list` and `_get`.
+- A diagram saved keeps the order of its fields and the ones it hides: they were lost.
+
+### 9.40.0 (2026-12-26)
+
+- **A source removed with what is only its own**: `GET /admin/workspaces/{route}/sources/{source}/related` says which entities,
+  mapping, views, roles and projects nothing else uses, and `POST …/remove` removes the source, its rules in the stages and
+  what the body chooses (`views`, `projects`, `entities`, `mapping`), all in one write or nothing.
+
+### 9.39.1 (2026-12-25)
+
+- **Different queries, one after another, no longer wait for the state of the gateway**: each time a connection changed of query,
+  what it was doing was written to the state before the answer (with the SQLite of the volume, some 12 ms each, one at a
+  time). It is written apart, every 10 s at most, with the last one.
+
+### 9.39.0 (2026-12-25)
+
+- **The known products can be tried with their sample data (mock)**, without the product nor a connection: `known.dialect: "Mock"`
+  in the routes of the wizard, and `POST /admin/workspaces/{schema}/known-mock`, which makes its SQLite in `data/mock` of the
+  workspace. `/admin/known-schemas` says which have it (`Mock` in `dialects`), and with how many entities (`mock`). The IDE offers
+  it from 1.39.0.
+
+### 9.38.8 (2026-12-25)
+
+- λORM 0.3.2.
+- **`page`, `first` and `last` inside an include are a `400` that says so**: they would be of the rows of all the parents, not of each
+  one.
+
 ### 9.38.7 (2026-12-25)
 
 - λORM 0.3.1.

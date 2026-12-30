@@ -31,7 +31,7 @@ oder die Seite neu zu laden verwirft, was gewählt war.
 | Herkunft | Für | Ihre Schritte |
 | --- | --- | --- |
 | **Bekannt** | die Datenbank, die API oder den MCP-Server eines Produkts, das λORM kennt: Seine Entitäten sind fertig, und nichts muss verbunden werden | Herkunft → Version und Datenbank → Entitäten und Eigenschaften → Projekt → Verbindung → Prüfung |
-| **Unbekannt** | jede andere Datenbank, oder eine REST-API mit ihrem OpenAPI-Dokument (Swagger): Ihre Entitäten werden daraus gelesen | Herkunft → Verbindung → Entitäten → Eigenschaften → Prüfung |
+| **Unbekannt** | jede andere Datenbank, oder eine REST-API mit ihrem OpenAPI-Dokument (Swagger): Ihre Entitäten werden daraus gelesen | Herkunft → Datenbanksystem → Verbindung → Entitäten → Eigenschaften → Prüfung |
 
 Der Link **das Formular ausfüllen**, darunter, öffnet das [Formular einer Source](Sources.md) für den Rest: eine
 API ohne dieses Dokument (`Http`, `Grpc`, `Mcp`), oder eine leere Source.
@@ -40,7 +40,7 @@ API ohne dieses Dokument (`Http`, `Grpc`, `Mcp`), oder eine leere Source.
 
 ### 1. Das Produkt {#known-product}
 
-Der Katalog hat die 389 Produkte von [Bekannte Produkte](../schema/KnownSchemas.md), als **Karten** oder als
+Der Katalog hat die 411 Produkte von [Bekannte Produkte](../schema/KnownSchemas.md), als **Karten** oder als
 **Liste**, in Seiten von 24, 48 oder 96 (beide Entscheidungen werden gemerkt). Die Suche sucht im Namen, in der
 Kategorie und in der Beschreibung aller Produkte.
 
@@ -49,6 +49,7 @@ Kategorie und in der Beschreibung aller Produkte.
 Jedes nennt seine Kategorie, was es ist, seine Datenbanken, seine Version, seine Lizenz, seine Website und sein
 Repository. Ein Produkt kann mehrmals vorkommen: `Keycloak` wird aus seiner Datenbank gelesen, `Keycloak API` über seine
 REST-API und eines mit `MCP` im Namen über die Tools seines MCP-Servers. Ihre Entitäten sind unterschiedlich.
+**Mock** markiert die mit Beispieldaten, und **Public** die, [die alle verwenden können](#known-public).
 
 ### 2. Version und Datenbank {#known-version}
 
@@ -57,9 +58,28 @@ REST-API und eines mit `MCP` im Namen über die Tools seines MCP-Servers. Ihre E
 | Feld | Was es ist |
 | --- | --- |
 | **Version** | die, die du installiert hast: Die Tabellen eines Produkts können sich von einer Version zur anderen ändern. Anfangs die neueste |
+| **Verbinden mit** | **Ihre Datenbank** (oder seine API), oder [**Mock**](#known-mock), seine Beispieldaten |
 | **Datenbank** | die Engine, auf der es installiert ist, mit der Anzahl der Entitäten, die es dort hat |
 | **Name des Source** | der Name, den sie im Schema haben wird |
 | **Präfix seiner Entitäten** | optional: womit der Name jeder Entität dieser Source beginnt (`Keycloak` → `KeycloakUsers`), damit keine heißt wie eine einer anderen Source. **Keycloak verwenden (Vorschlag)** füllt es aus. Die Tabellen behalten ihre Namen |
+
+#### Mock: seine Beispieldaten {#known-mock}
+
+Mit **Mock (Beispieldaten)** braucht die Source weder das Produkt noch eine Verbindung: Sie ist ein SQLite mit erfundenen
+Daten, mit denselben Entitäten und den Abfragen ihres Projekts. Den Schritt Verbindung gibt es nicht; **Anwenden** legt
+die Datei im Datenordner des Schemas an (`data/mock/keycloak-26.8.4.sqlite`), und die Source kann sofort abgefragt
+werden. Es ist eine Datei wie jedes andere SQLite: Was darin geschrieben wird, bleibt, und eine andere Source desselben
+Produkts und derselben Version verwendet dieselbe.
+
+Es wird ab dem Gateway 9.39.0 und der IDE 1.39.0 angeboten.
+
+#### Öffentliche: mit ihrer Verbindung {#known-public}
+
+Einige sind öffentliche Datenbanken, APIs oder MCP-Server, die alle verwenden können, mit ihren eigenen Daten: Genome
+(Ensembl, UCSC), Proteine (UniProt), Erdbeben (USGS), Indikatoren der Länder (Weltbank), Wechselkurse (Frankfurter)…
+**Öffentliche Quellen** zeigt nur sie. Ihr Schritt **Verbindung** ist schon mit der ausgefüllt, die der Betreiber
+veröffentlicht, sodass die Source abgefragt werden kann, sobald sie angewendet ist. Es sind gemeinsam genutzte Server, nur
+zum Lesen, manche mit einem Limit für Aufrufe: Begrenze jede Abfrage, und lies ihre Nutzungsbedingungen auf ihrer Website.
 
 ### 3. Entitäten und Eigenschaften {#known-entities}
 
@@ -113,15 +133,30 @@ die Source schon geschrieben, und **Anwenden** versucht nur das Projekt erneut.
 
 ## Jede andere Datenbank {#unknown}
 
+### Datenbanksystem {#unknown-engine}
+
+Die Systeme, mit denen λORM getestet wurde, als Karten in Seiten von 20, 40 oder 60. Jedes sagt, was es ist (relational,
+Dokumente, Schlüssel-Wert, Suche, Zeitreihen, Observability…), seine **Lizenz** und deren Art (Open Source; Quellcode
+einsehbar, mit Grenzen; kommerziell; ein offener Standard) und was daraus übernommen wird. Die Suche sucht in all dem.
+
+| Es sagt | Was der Assistent tut |
+| --- | --- |
+| **Liest die Tabellen** | die Schritte unten: `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`, `SQLite`, `MongoDB`, `LibSQL`, `H2`, `CrateDB`, `Greenplum`, `TimescaleDB`, `GreptimeDB`, `FerretDB` |
+| **Aus dem Dokument** | [eine REST-API](#rest-api) |
+| **Nur der Source** | das System hat keine lesbaren Tabellen (`Redis`, `Cassandra`, `Elasticsearch`, `Prometheus`…): Von seiner Verbindung geht es zur Prüfung, und er fügt die Source mit ihrem Mapping und ihrem Platz im Stage hinzu. Ihre Entitäten werden danach geschrieben, im [Schema](Administration.md#forms) |
+
+Ein Klick auf eine Karte wählt es und geht weiter; **Anderes wählen**, im nächsten Schritt, kehrt zurück. Es wird ab dem
+Gateway 9.42.0 angeboten.
+
 ### Verbindung {#unknown-connection}
 
 ![Die Verbindung einer neuen Source](images/ide-source-wizard-connection.png)
 
-Der Name der Source, ihre **Datenbank** (der Dialekt), das optionale **Präfix seiner Entitäten** und ihre
-Verbindung, mit dem [Formular ihres Dialekts](Sources.md#the-connection). **Testen** verbindet und sagt, in wie
-vielen ms.
+Der Name der Source, das optionale **Präfix seiner Entitäten** und ihre Verbindung, mit dem
+[Formular ihres Systems](Sources.md#the-connection): Jedes fragt nach dem, was seine Verbindung braucht. **Testen**
+verbindet und sagt, in wie vielen ms (bei einem System ohne Tabellen, dass sein Server erreicht wird).
 
-**Das Passwort** kommt nie in die `lambdaORM.yaml`: Es steht in einer Variablen der `.env` des Workspace, deren
+**Das Passwort** (oder das Token oder der Schlüssel) kommt nie in die `lambdaORM.yaml`: Es steht in einer Variablen der `.env` des Workspace, deren
 Namen der Assistent nennt (`ORM_BILLING_PASSWORD`). Wenn es sich nicht vom Rest trennen lässt (es steht in einer
 URL oder in einem Header), kommt die ganze Verbindung in eine Variable (`ORM_BILLING_CNX`). Ein Feld kann auch aus
 einer vorhandenen Variablen genommen werden, mit seiner Schaltfläche **${ }**.
@@ -155,8 +190,8 @@ Datenbank hat ihre Tabellen schon, also ist kein push nötig.
 
 ## Eine REST-API {#rest-api}
 
-Mit der Datenbank **Http** kommen die Entitäten aus dem OpenAPI-Dokument der API (OpenAPI 3.x oder Swagger 2.0;
-JSON oder YAML, bis zu 10 MB): seine URL, oder eine Datei mit **Datei wählen**. Die API selbst wird nicht
+Mit dem System **REST API (OpenAPI)** (`Http`) kommen die Entitäten aus dem OpenAPI-Dokument der API (OpenAPI 3.x
+oder Swagger 2.0; JSON oder YAML, bis zu 10 MB): seine URL, oder eine Datei mit **Datei wählen**. Die API selbst wird nicht
 aufgerufen.
 
 ![Das OpenAPI-Dokument einer API](images/ide-source-wizard-openapi.png)

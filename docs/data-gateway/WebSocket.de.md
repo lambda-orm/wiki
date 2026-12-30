@@ -94,6 +94,8 @@ Nachrichten des Servers ohne `id`:
 | `subscription.failed` | die Abfrage eines Abonnements kann nicht mehr laufen | `subscription`, `error`, `message` |
 | `query.rows` | ein Batch eines `query.stream` dieser Verbindung | `id` (seiner Anfrage), `rows` |
 | `query.trace` | ein Ereignis des [Traces](Rest.md#trace) eines `query.stream` mit `options.trace`, sobald es geschieht | `id` (seiner Anfrage), `event` (`start` mit dem Span, oder `end` mit seiner `id`, `durationMs` und `attributes`) |
+| `backup.started`, `backup.finished` | (9.45.0) ein Backup oder eine Wiederherstellung einer Source hat begonnen oder ist beendet (abgeschlossen, angehalten, abgebrochen, fehlgeschlagen); an die, die die Aktion `backup` haben | `schema`, `kind`, `moment`, `source`, `id`, `rows`, `error` |
+| `stageBackup.started`, `stageBackup.finished` | (9.45.0) das Backup einer Stage hat begonnen, oder alle ihre Sources sind beendet | `schema`, `moment`, `stage`, `id`, `state`, `rows`, `sources`, `error` |
 | `workspace.changed` | im Workspace des Schemas hat sich etwas geändert (eine Verbindung zur Wurzel: in jedem): `added`, `removed`, `schema`, `env` oder `files` | `path`, `kind`, `files`, `at` |
 
 ```json

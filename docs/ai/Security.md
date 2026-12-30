@@ -56,7 +56,12 @@ orm:
         maxRows: 100                 # rows the model receives
       authorization:
         roles:
-          shop.support.agent: { stages: [ default ], maxRows: 1000 }   # rows it may read from the database
+          shop.support.agent:
+            stages: [ default ]
+            maxRows: 1000            # rows it may read from the database
+            maxTotalRows: 10000      # the same, with those of the includes
+            maxQueriesPerMinute: 60  # one more is an error, with the seconds to wait
+            timeout: 10s             # the most time of a query
 authorization:
   users:
     support-bot:
@@ -67,7 +72,8 @@ authorization:
 - **A [named query](../data-gateway/Mcp.md#named-queries) is a tool** with its description and its typed parameters: the
   agent chooses which one and with what values, and doesn't write its own.
 - **`freeQueries` applies only to MCP.** With the same key, the REST API still takes free queries, within the role. The
-  role is the limit that holds on every transport.
+  role is the limit that holds on every transport, and so are its [limits](../data-gateway/Security.md#roles): rows, size, queries
+  per minute and time.
 - **As the last barrier, a user of the database that only reads**, on the tables it needs.
 
 To analyse data freely, leave `freeQueries: true` and narrow the role well.

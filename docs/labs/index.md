@@ -5,7 +5,7 @@ configuration of the gateway, a `docker-compose.yaml` with the gateway and its d
 application, step by step in its README. They use the image `flaviorita/data-gateway` and `dgw`; how they are set up is in
 [Usage](../usage/Usage.md#run-the-gateway).
 
-The labs of each client are in the [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs) repository;
+The labs of each client are in the [data-gateway-labs](https://github.com/lambda-orm/data-gateway-labs) repository, with the [tests](#tests);
 some larger ones, made to test the gateway, are in the [data-gateway repository](#labs-of-the-data-gateway-repository).
 
 ## dgw {#dgw}
@@ -48,11 +48,85 @@ its language.
 | 12-introspect | The command `introspect` from the application: the entities of some data in the schema. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/12-introspect) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/12-introspect) |
 | 13-incorporate | The command `incorporate` from the application: entities, tables and data, then queried. | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/node/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/kotlin/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/csharp/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/python/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/go/13-incorporate) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/rust/13-incorporate) |
 
-Java also has three labs of JPA:
+Java also has two labs of JPA:
 
 - [JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): Jakarta Persistence 3.2 with the provider of the Data Gateway instead of Hibernate and JDBC; `dgw build -l java --jpa` writes the entities.
 - [Spring Data JPA](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/21-spring-data-jpa): a Spring Boot application with `JpaRepository`, derived queries and `@Transactional` on the gateway, through the starter of its provider.
-- [Client, JPA and Hibernate](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java): the same queries from Java with the client of λORM, with its JPA provider and with Hibernate, with the results and the conditions.
+
+## Tests {#tests}
+
+The folder [test](https://github.com/lambda-orm/data-gateway-labs/tree/main/test) of data-gateway-labs has the automatic tests of the gateway. Each one runs in Docker with one
+command, by itself, and leaves a report: they are also labs to see the gateway with your engine or your language.
+
+```sh
+./test/dialects/postgres/start --wait     # one test, about 30 seconds
+./test/all                                # the dialects and the clients, with a summary: about an hour
+```
+
+They need only Docker with Compose, `bash` and `flock` (Linux). [The cases](https://github.com/lambda-orm/data-gateway-labs/blob/main/test/CASES.md) says what each one runs and what it has to answer.
+
+### The engines {#tests-engines}
+
+[test/dialects](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects): the same 78 cases on 22 database engines.
+
+| Engine | What it checks |
+| --- | --- |
+| [PostgreSQL 17](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/postgres) | the reference of the relational engines |
+| [MySQL 8.4](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/mysql) | its types, and at most 65 535 parameters in a statement |
+| [MariaDB 11.4](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/mariadb) | that it answers the same as MySQL, with its own dialect |
+| [SQL Server 2022](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/sqlserver) | its paging, its types and its errors |
+| [Oracle 23ai Free](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/oracle) | its reserved names, its dates, and an empty text that is a null |
+| [MongoDB 7](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/mongodb) | the queries as aggregation pipelines, the relations as `$lookup`, and transactions |
+| [TimescaleDB](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/timescaledb) | that the extension changes nothing of what works on PostgreSQL |
+| [Greenplum 7](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/greenplum) | the protocol of PostgreSQL on a distributed engine, that doesn't check the foreign keys |
+| [CrateDB 5.10](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/cratedb) | the protocol of PostgreSQL without transactions, and writes that are read a second later |
+| [H2 2.3](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/h2) | the protocol of PostgreSQL on an engine of Java |
+| [libSQL](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/libsql) | the dialect of SQLite over HTTP, with its limit in the size of an answer |
+| [FerretDB 2.1](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/ferretdb) | the protocol of MongoDB on top of PostgreSQL |
+| [Redis 7](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/redis) | that λORM filters, sorts and aggregates by itself on a key-value engine |
+| [Valkey 8](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/valkey) | that it answers the same as Redis |
+| [etcd 3.5](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/etcd) | the same on the key-value engine of Kubernetes |
+| [CouchDB 3.4](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/couchdb) | documents over HTTP, with their revisions |
+| [Couchbase 7.6](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/couchbase) | documents in a keyspace, through its query service |
+| [Elasticsearch 8.17](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/elasticsearch) | an index of search as a database: its mapping and its refresh |
+| [OpenSearch 2.18](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/opensearch) | that it answers the same as Elasticsearch |
+| [Solr 9.7](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/solr) | a core of search: its schema and its commits |
+| [DynamoDB (dynamodb-local)](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/dynamodb) | tables by key, with the version AWS gives to develop |
+| [Azure Cosmos DB (emulator)](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/dialects/cosmosdb) | documents in a container, with its emulator |
+
+### The languages {#tests-languages}
+
+| Test | What it shows | dgw | Node.js | Java | JPA | Kotlin | C# | Python | Go | Rust |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [clients](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients) | the 78 cases with each client: every one gives the same result | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/dgw) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/node) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/java) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/java-jpa) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/kotlin) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/csharp) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/python) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/go) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/clients/rust) |
+| [performance](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance) | large queries, up to a million rows: the time, the memory and the CPU of each language | — | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/node) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/java-client) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/java-jpa) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/kotlin) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/csharp) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/python) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/go) | [lab](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/performance/rust) |
+
+### The comparison with other ORMs {#tests-comparison}
+
+[test/comparison](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison): the same queries with λORM and with the ORMs of each language. The results are in
+[Performance](../Performance.md) and in the comparison of each client.
+
+| Lab | Against | Results |
+| --- | --- | --- |
+| [Java](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java) | Hibernate, and the JPA provider of the gateway | [comparison](../clients/java/Comparison.md) |
+| [Java, writes](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/java-writes) | the writes with the client, with JPA and with Hibernate | [comparison](../clients/java/Comparison.md) |
+| [Node.js](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/node) | Prisma, TypeORM | [comparison](../clients/node/Comparison.md) |
+| [Python](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/python) | SQLAlchemy | [comparison](../clients/python/Comparison.md) |
+| [C#](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/csharp) | EF Core | [comparison](../clients/csharp/Comparison.md) |
+| [Go](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/go) | GORM | [comparison](../clients/go/Comparison.md) |
+| [Rust](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/rust) | Diesel, SeaORM | [comparison](../clients/rust/Comparison.md) |
+| [Rust, λORM inside the program](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/comparison/rust-direct) | λORM as an ORM of Rust, without the gateway | [comparison](../clients/rust/Comparison.md) |
+
+### Concurrency {#tests-concurrency}
+
+[test/concurrency](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/concurrency): many calls at the same time against one or several replicas, behind a balancer.
+
+| Lab | What it shows |
+| --- | --- |
+| [load](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/concurrency/load) | one replica with more and more calls at the same time: how much it answers well |
+| [scale](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/concurrency/scale) | the same load with 1, 2 and 4 replicas: how much more they answer |
+| [elastic](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/concurrency/elastic) | with a constant load, replicas are added, taken out and killed: the gateway changes its size without a stop |
+| [consistency](https://github.com/lambda-orm/data-gateway-labs/tree/main/test/concurrency/consistency) | writes at the same time on the same data, from 3 replicas: nothing is lost nor duplicated |
 
 ## Labs of the data-gateway repository {#labs-of-the-data-gateway-repository}
 
@@ -75,3 +149,11 @@ packages alone; some READMEs are in Spanish.
   and on Hibernate, against the same PostgreSQL, with a report side by side (`lab/spring-jpa/run.sh`). It needs the
   provider installed from the repository (`client-java`); the gateway is `flaviorita/data-gateway:latest`
   (`DATA_GATEWAY_IMAGE` for another tag).
+- **[Concurrency](https://github.com/lambda-orm/data-gateway/tree/main/lab/concurrency)** (`lab/concurrency`): Many different queries at the same time against the gateway of an image, more and more, up to
+  where it stops answering well, on a shop with its own PostgreSQL. It takes your own queries too (`./lab.sh up`,
+  `./lab.sh run`). It needs Docker, Node.js and Rust.
+- **[RNAcentral](https://github.com/lambda-orm/data-gateway/tree/main/lab/rnacentral)** (`lab/rnacentral`): The gateway and the IDE on a real public database, the PostgreSQL of RNAcentral (EMBL-EBI), read
+  only: to try the [wizard of the IDE](../ide/SourceWizard.md) that takes the entities from a database, with a user for
+  each role (`lab/rnacentral/lab.sh start`). It needs access to the internet.
+- **[Two gateways](https://github.com/lambda-orm/data-gateway/tree/main/lab/two-gateways)** (`lab/two-gateways`): The gateway in Rust (`flaviorita/data-gateway:9.38.2`) and the former one in Node.js side by side
+  on the same Northwind, and one IDE with a connection to each.

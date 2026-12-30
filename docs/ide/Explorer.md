@@ -8,7 +8,7 @@ in a tab on the right.
 
 ```text
 northwind  http://data-gateway:9090         ⟳
-├─ Administration                           Users · Security · Activity · Observability · Persist · AI · Endpoints
+├─ Administration                           Settings · Security · Storages · Interfaces · Observability · Writes that wait
 └─ Schemas                                  the list of them; import and export of their workbench
    └─ northwind  default · default          its tab: view, role, stage, history, actions   ⟳
       ├─ application                        its YAML; its projects              (application.read)
@@ -80,7 +80,7 @@ with a page): a click on its name opens its form, and only its chevron unfolds o
 | a stage | opens its view ([Administration](Administration.md#stages)) | ◇ its [diagram](Administration.md#the-diagram-of-a-stage) |
 | an enum | opens its form ([Administration](Administration.md#forms)) | |
 | **variables (.env)** | opens them ([Administration](Administration.md#variables)) | |
-| a folder, a query, a script, a diagram, a panel of **workbench** | opens it ([Workbench](Projects.md)); dragged, it moves to another folder | **+** in a folder, ✎ edit, 🗑 delete |
+| a project (its icon, a briefcase), a folder, a query, a script, a diagram, a panel of **workbench** | opens it ([Workbench](Projects.md)); dragged, it moves to another folder | **+** in a folder, ✎ edit, 🗑 delete |
 
 A schema that didn't start shows muted, with its state and its reason (or `The gateway gives no reason: see its log`),
 its **lambdaORM.yaml** to fix it and, with `schema.admin`, 🗑 to remove it; one whose new version didn't start shows ⚠

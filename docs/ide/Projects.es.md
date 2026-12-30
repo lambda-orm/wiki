@@ -1,9 +1,10 @@
 # Workbench {#workbench}
 
 Lo que guardas de un esquema, bajo **workbench** en el [explorador](Explorer.md): proyectos, carpetas, consultas,
-scripts, diagramas y paneles. Un proyecto es una carpeta en la raíz; las carpetas se anidan para organizar lo guardado.
-Guarda ahí las consultas que vuelves a ejecutar, los diagramas que explican el dominio y los
-[diagramas de los stages](Administration.md#the-diagram-of-a-stage), cada uno con un nombre y una descripción.
+scripts, diagramas, paneles y tests de performance. Un proyecto es una carpeta en la raíz, guardada en un archivo
+propio; las carpetas se anidan para organizar lo guardado. Guarda ahí las consultas que vuelves a ejecutar, los
+diagramas que explican el dominio y los [diagramas de los stages](Administration.md#the-diagram-of-a-stage), cada uno
+con un nombre y una descripción.
 
 ## Agregar {#adding}
 
@@ -24,7 +25,7 @@ Un **panel** es una grilla de tarjetas, cada una una consulta y cómo se muestra
 valor), una **tabla**, **barras** o **líneas** (una columna de etiquetas y las de los valores: ninguna, todas las
 numéricas) o una **torta**. **+ Tarjeta** agrega una y abre su formulario (**Título**, **Consulta**, **Datos**, **Se
 muestra como**, sus columnas y **Ancha**, dos columnas de la grilla); **✎** la vuelve a abrir. **Actualizar** las corre
-todas, **Actualizar solo** cada 30 s a 15 min; **Guardar** guarda el panel en el workbench (`<nombre>.panel.yaml`). Las
+todas, **Actualizar solo** cada 30 s a 15 min; **Guardar** guarda el panel en el workbench. Las
 tarjetas corren con la credencial de la conexión: su vista y sus permisos.
 
 ![Un panel](images/ide-panel.png)
@@ -57,11 +58,14 @@ puntero está sobre el elemento.
 
 | La credencial tiene | Lo guardado va a | Lo ve |
 | --- | --- | --- |
-| `workbench.write` | la carpeta `workbench/` del workspace del esquema, en el gateway: un archivo por elemento (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todo el que usa ese esquema, desde cualquier navegador o la aplicación de escritorio |
+| `workbench.write` | la carpeta `workbench/` del workspace del esquema, en el gateway: `workbench.yaml`, con lo que está fuera de todo proyecto y los nombres de los proyectos, y un archivo por cada uno (`projects/Sales.yaml`) | todo el que usa ese esquema, desde cualquier navegador o la aplicación de escritorio |
 | sin `workbench.write` | **este navegador**, en su almacenamiento, aparte para cada gateway y credencial | solo este navegador en este dispositivo, con esa credencial |
 
-En el workspace, se detecta que dos personas guardan el mismo elemento a la vez: a la segunda se le dice que otra
-persona lo cambió mientras tanto, y el elemento se vuelve a leer. Lo que guarda otra persona se ve enseguida. Los
+**Los tests de performance y sus reportes** (los últimos 50 de cada uno) también van ahí, con el gateway 9.41.0 o
+posterior; los que tenías en este navegador suben solos la primera vez. Con uno anterior, quedan en el navegador.
+
+Dos personas pueden trabajar en el mismo proyecto a la vez. Si las dos guardan el mismo elemento, a la segunda se le dice
+que otra persona lo cambió mientras tanto, y el elemento se vuelve a leer. Lo que guarda otra persona se ve enseguida. Los
 archivos de `workbench/` que no se pueden leer se listan debajo de la conexión, para corregirlos a mano.
 
 En el navegador:

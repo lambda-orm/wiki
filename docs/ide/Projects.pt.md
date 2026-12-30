@@ -1,7 +1,8 @@
 # Workbench {#workbench}
 
 O que você guarda de um esquema, sob **workbench** no [explorador](Explorer.md): projetos, pastas, consultas,
-scripts, diagramas e painéis. Um projeto é uma pasta no topo; as pastas se aninham para organizar o que está salvo.
+scripts, diagramas, painéis e testes de desempenho. Um projeto é uma pasta no topo, guardada em um arquivo próprio; as
+pastas se aninham para organizar o que está salvo.
 Guarde ali as consultas que você executa de novo, os diagramas que explicam o domínio e os [diagramas dos
 stages](Administration.md#the-diagram-of-a-stage), cada um com um nome e uma descrição.
 
@@ -24,8 +25,8 @@ Um **painel** é uma grade de cartões, cada um uma consulta e como seu resultad
 **número** (seu primeiro valor), uma **tabela**, **barras** ou **linhas** (uma coluna de rótulos e as dos valores:
 nenhuma, todas as numéricas) ou uma **pizza**. **+ Cartão** adiciona um e abre seu formulário (**Título**,
 **Consulta**, **Dados**, **Mostrado como**, suas colunas e **Larga**, duas colunas da grade); **✎** o abre de novo.
-**Atualizar** roda todos, **Atualizar sozinho** a cada 30 s a 15 min; **Salvar** guarda o painel no workbench
-(`<nome>.panel.yaml`). Os cartões rodam com a credencial da connection: sua view e suas permissões.
+**Atualizar** roda todos, **Atualizar sozinho** a cada 30 s a 15 min; **Salvar** guarda o painel no workbench.
+Os cartões rodam com a credencial da connection: sua view e suas permissões.
 
 ![Um painel](images/ide-panel.png)
 
@@ -57,12 +58,15 @@ ponteiro está sobre o item.
 
 | A credencial tem | O que é salvo vai para | Visto por |
 | --- | --- | --- |
-| `workbench.write` | a pasta `workbench/` do workspace do esquema, no gateway: um arquivo por item (`sales/German orders.query.yaml`, `model.diagram.yaml`) | todos que usam esse esquema, de qualquer navegador ou do aplicativo de desktop |
+| `workbench.write` | a pasta `workbench/` do workspace do esquema, no gateway: `workbench.yaml`, com o que está fora de qualquer projeto e os nomes dos projetos, e um arquivo para cada um (`projects/Sales.yaml`) | todos que usam esse esquema, de qualquer navegador ou do aplicativo de desktop |
 | sem `workbench.write` | **este navegador**, no seu armazenamento, separado para cada gateway e credencial | só este navegador neste dispositivo, com essa credencial |
 
-No workspace, duas pessoas salvando o mesmo item ao mesmo tempo é detectado: a segunda é avisada de que outra pessoa o
-alterou enquanto isso, e o item é lido de novo. O que outra pessoa salva aparece na hora. Os arquivos de `workbench/`
-que não podem ser lidos são listados sob a conexão, para corrigi-los à mão.
+**Os testes de desempenho e os seus relatórios** (os últimos 50 de cada um) também vão para lá, com o gateway 9.41.0 ou
+posterior; os que você tinha neste navegador sobem sozinhos na primeira vez. Com um anterior, ficam no navegador.
+
+Duas pessoas podem trabalhar no mesmo projeto ao mesmo tempo. Se as duas salvam o mesmo item, a segunda é avisada de que
+outra pessoa o alterou enquanto isso, e o item é lido de novo. O que outra pessoa salva aparece na hora. Os arquivos de
+`workbench/` que não podem ser lidos são listados sob a conexão, para corrigi-los à mão.
 
 No navegador:
 

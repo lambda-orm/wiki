@@ -56,14 +56,14 @@ E se você programa: [o seu próprio agente](OwnAgent.md) em Python ou Node.js, 
 1. **Escolha um papel** para o agente conforme o que ele tem de fazer ([Papéis e usuários](Roles.md#which-role)):
    `agent-analyst` para consultar, `agent-developer` para escrever consultas e scripts, `agent-modeler` para mudar o
    modelo, …
-2. **Dê uma chave ao seu usuário**: a variável `DATA_GATEWAY_AGENT_<ROLE>_KEY` do gateway, ou *Administração › Usuários*
-   na IDE ([Chaves](Roles.md#keys)).
+2. **Dê uma chave ao seu usuário**: a variável `DATA_GATEWAY_AGENT_<ROLE>_KEY` do gateway, ou *Administração › Segurança ›
+   Usuários* na IDE ([Chaves](Roles.md#keys)).
 3. **Verifique a view `agents`** do esquema: um workspace novo já a traz; um anterior a recebe com um botão ou uma tool
    ([A view agents](Roles.md#the-view-agents)). **Marque os dados pessoais com `pii`**: o que não está marcado não é
    mascarado.
 4. **Conecte o agente** ao MCP do esquema com essa chave ([Conectar um agente](Connect.md)) e peça-lhe `gateway_whoami`:
    ele responde o seu usuário, os seus papéis e as suas permissões.
-5. **Acompanhe-o** em *Administração › Atividade › Sessões* ([Sessões](Sessions.md)).
+5. **Acompanhe-o** em *Administração › Segurança › Sessões* ([Sessões](Sessions.md)).
 
 ```sh
 claude mcp add --transport http northwind http://localhost:8081/northwind/mcp --header "X-Api-Key: $AGENT_KEY"
@@ -92,7 +92,7 @@ Code, Claude Desktop, Cursor ou um próprio).
 | **Os papéis dos agentes** | todo gateway traz seis usuários para agentes (analyst, developer, modeler, performance, security, admin) e os seus papéis; um workspace novo traz a view `agents` | [Papéis e usuários](Roles.md) |
 | **Sessões** | cada agente conectado, com o seu usuário, os seus papéis, o seu cliente e a última coisa que chamou | [Sessões](Sessions.md) |
 | **A documentação** | os guias e as páginas desta wiki, servidos pelo próprio gateway, com `docs_search` | [Documentação para o agente](Documentation.md) |
-| **As tools** | mais de 50: consultar, ler o modelo, o workbench, os projetos, os comandos; cada uma só aparece para uma credencial que pode usá-la | [Tools](Tools.md) |
+| **As tools** | 73: consultar, ler o modelo, o workbench, os projetos, os comandos; cada uma só aparece para uma credencial que pode usá-la | [Tools](Tools.md) |
 
 !!! tip "Um servidor por esquema"
     Cada esquema (e cada versão) é um servidor MCP distinto no cliente: `northwind`, `iot-v1`, `iot-v2`. As tools descrevem

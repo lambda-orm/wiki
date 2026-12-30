@@ -58,7 +58,12 @@ orm:
         maxRows: 100                 # filas que recibe el modelo
       authorization:
         roles:
-          shop.support.agent: { stages: [ default ], maxRows: 1000 }   # filas que puede leer de la base
+          shop.support.agent:
+            stages: [ default ]
+            maxRows: 1000            # filas que puede leer de la base
+            maxTotalRows: 10000      # lo mismo, sumando las de los includes
+            maxQueriesPerMinute: 60  # una más es un error, con los segundos que hay que esperar
+            timeout: 10s             # el tiempo máximo de una consulta
 authorization:
   users:
     support-bot:
@@ -69,7 +74,8 @@ authorization:
 - **Una [consulta con nombre](../data-gateway/Mcp.md#named-queries) es una tool** con su descripción y sus parámetros
   tipados: el agente elige cuál y con qué valores, y no escribe la suya.
 - **`freeQueries` vale solo para MCP.** Con la misma clave, la API REST sigue aceptando consultas libres, dentro del rol.
-  El rol es el límite que vale en todos los transportes.
+  El rol es el límite que vale en todos los transportes, y también lo son sus
+  [límites](../data-gateway/Security.md#roles): filas, tamaño, consultas por minuto y tiempo.
 - **Como última barrera, un usuario de la base que solo lee**, sobre las tablas que hacen falta.
 
 Para analizar datos con libertad, deja `freeQueries: true` y ajusta bien el rol.

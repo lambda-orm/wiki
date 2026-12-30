@@ -24,6 +24,7 @@ schema; `schema.admin` is of the roles of the administration ([Connections](Conn
 | `stage.import` | **import**, **seed**, **incorporate** |
 | `workbench.write` | **export → data/**; saving in the [workbench](Projects.md) of the gateway |
 | `schema.admin` | **New schema**, **Remove** a schema |
+| `settings` | the [Settings](#settings) of the gateway, its [Storages](#storages) and its [Variables](#gateway-variables); with `roles`, also its configuration |
 
 The schemas are read again every 5 seconds (every 60 while the events of the gateway arrive): one added, removed or
 reloaded shows without reloading the page, and a new version that didn't start shows ⚠ with its reason while the
@@ -157,6 +158,9 @@ A click on a stage opens **Stage name**. It is edited as a whole: what is change
   takes one out, **Add source** adds one.
 - **Config:** the stage as the `lambdaORM.yaml` has it, in YAML.
 - **Actions:** the commands on all the databases of the stage.
+- **Backups:** (gateway 9.45.0) the backups of all its sources at once, with how each one goes: **Destination…** (where the ones of each source go), **Back up now**, **Stop**,
+  **Resume**, **Cancel…** and **Delete…**. Each source is restored from [its own tab](Sources.md). It needs the action
+  `backup`; deleting one, `destructive` too.
 
 ![The rules of a stage](images/ide-schema-stage.png)
 
@@ -170,6 +174,8 @@ A click on a stage opens **Stage name**. It is edited as a whole: what is change
 | **export → data/** | the data of the stage, to `data/` of the workspace | runs at once |
 | **import…** | an export file into the stage | asks for the file, then shows the rows it will write |
 | **seed…** | inserts the rows of the seed files of the stage that are not there yet | shows its files |
+| **backup** | a [backup](Sources.md) of all its sources | shows how each one goes |
+| **restore…** | restores one of its backups | lists them; then, which of its sources |
 | **migrations** | the history of the migrations of the stage: version, source, applied or undone, when and who; **go back here** on an applied version runs **migrate**, which undoes the later ones | runs at once; **migrate** shows the sentences of the undo |
 
 To run one that shows first what it will do:
@@ -263,7 +269,7 @@ an image.
 workspace, each one **defined** or **not in .env**, and where it is used. Their values are never shown. With
 `infrastructure.write`, **New value** and **Set**, **Remove**, and **Add** a new one; changing them reloads the schema, without
 restarting the gateway. A variable may also come from the configuration or the environment of the gateway, which wins
-over the `.env`.
+over the `.env`, or from [a file of the deployment](../data-gateway/Configuration.md#secrets), which wins over all and isn't changed here.
 
 ![Variables](images/ide-schema-variables.png)
 
@@ -271,6 +277,50 @@ over the `.env`.
 
 **infrastructure → in → state → data** lists the files of `data/` of the workspace (the exports saved there, the data of the stages): each
 one opens read only, with the colours of its type.
+
+## Settings of the gateway {#settings}
+
+**Administration → Settings**, with the action `settings` (the gateway 9.47.0), in five tabs:
+
+- **Information:** its version, where its configuration is, its schemas, and what waits for the next start.
+- **Config:** the `data-gateway.config.yaml`, with the folder of each schema. It is checked before it is written. It needs `roles` too.
+- **Repository:** the git repository where the configuration is kept: its address, branch and folder, and the variable with its
+  token. **Test** says whether it answers.
+- **Persist:** [where the administration is kept](Connections.md#persist); it needs `roles` or `persist`, not `settings`.
+- **Actions**, over all the files, those of the administration and those of each schema. They need `roles` too:
+
+| Action | What it does |
+| --- | --- |
+| **Pull** | brings the configuration from the repository |
+| **Push** | uploads it to the repository, in a commit |
+| **Download** | a `.zip` with all the files |
+| **Upload** | replaces the configuration with a `.zip` like that one, or with a `data-gateway.config.yaml` |
+
+Pull, push and upload show first which files change; nothing is written until it is confirmed. What is and isn't in these files, in
+[the settings of the gateway](../data-gateway/Admin.md#settings).
+
+## Storages {#storages}
+
+**Administration → Storages** has where the gateway keeps files: a folder of its host, an FTP or an S3. Each one has its tabs:
+
+| Tab | What it has |
+| --- | --- |
+| **Information** | its name, where it is, whether it encrypts, and the sources that use it |
+| **Connection** | how it is reached. **Test** writes a small file, reads it and deletes it, with what is on the screen: also before it is saved |
+| **Paths** | its paths, each with where it is, its compression and its encryption: as the storage, its own or none |
+| **Compression / Encryption** | (gateway 9.48.0) the algorithm that compresses, with its level; the public keys, the variable of the signing key and whether only what is encrypted is kept; `lambdaorm backup-keys` makes the keys |
+
+In **Backups** of a source, **Destination…** only offers these storages, with their paths and a folder inside,
+without asking how they are reached, and whether the backups of that source are encrypted and how they are compressed.
+
+## Variables of the gateway {#gateway-variables}
+
+**Administration → Security → Variables**, with the action `settings`, lists the variables of the configuration and those of each schema: where each
+one has its value (a file of the deployment, the environment, the `.env` of the schema, or nowhere) and when it last changed. The value is
+never shown.
+
+One given by a file of the deployment is changed there: the schemas that use it are loaded again on their own. When what uses it is only read
+when the gateway starts, the page says that it waits. See [the secrets of the deployment](../data-gateway/Configuration.md#secrets).
 
 ## Source code {#source-code}
 

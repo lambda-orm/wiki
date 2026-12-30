@@ -28,7 +28,7 @@ PKCE cujas redirect URIs aceitem a IDE (`…/oidc-callback.html` da IDE, e `http
 servidor da IDE o alcança, então sua origem vai em `DATA_GATEWAY_IDE_TARGETS` ([Implantação](Deploying.md)).
 
 **Mostrar** mostra a chave digitada. **Testar** abre uma sessão e a fecha em seguida: `Conectado como admin ·
-data-gateway 9.38.7`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
+data-gateway 9.51.0`, ou por que não conseguiu. **Conectar** adiciona a conexão e abre a sua página.
 
 ![Nova conexão](images/ide-new-connection.png)
 
@@ -73,23 +73,22 @@ administrar; o que precisa de uma permissão que ela não tem não aparece:
 ```text
 northwind  http://data-gateway:9090
 ├─ Administração
-│  ├─ Usuários                 (roles)        cada usuário um nó
-│  ├─ Segurança                (roles)
-│  │  ├─ Autenticação          como se entra
-│  │  └─ Autorização
-│  │     ├─ Papéis             os papéis de administração, cada um um nó
-│  │     ├─ Papéis por schema  cada esquema: seus papéis do λORM, com o que o gateway lhes acrescenta
-│  │     └─ Permissões         as ações que existem, quem as tem e as ferramentas que mostram
-│  ├─ Atividade
+│  ├─ Settings                 suas abas, conforme suas permissões: Informação · Config · Repositório · Persistência · Ações
+│  ├─ Segurança                quem entra e o que pode fazer
+│  │  ├─ Usuários              (roles)        cada usuário um nó
+│  │  ├─ Papéis                (roles)        os papéis de administração, cada um um nó
+│  │  ├─ Papéis por schema     (roles)        cada esquema: seus papéis do λORM, com o que o gateway lhes acrescenta
+│  │  ├─ Permissões            (roles)        as ações que existem, quem as tem e as ferramentas que mostram
+│  │  ├─ Autenticação          (roles)        como se entra
 │  │  ├─ Sessões               quem está conectado
-│  │  └─ Escritas que aguardam (se o gateway o tiver)
+│  │  └─ Variáveis             (settings)     onde cada uma tem seu valor
+│  ├─ Storages                 (settings)     onde guarda arquivos, cada storage um nó
+│  ├─ Interfaces               como é usado de fora
+│  │  ├─ Endpoints             HTTP · HTTP SSE · WebSocket · MCP HTTP
+│  │  └─ IA
+│  │     └─ MCP                Tools · Resources · Prompts
 │  ├─ Observabilidade          (observability)   Métricas · Logs · Traces (se o gateway o tiver)
-│  ├─ Persistência             (roles ou persist)
-│  │  ├─ Config                seu lambdaORM.yaml
-│  │  └─ Conexão               (persist)
-│  ├─ AI
-│  │  └─ MCP                   Tools · Resources · Prompts
-│  └─ Endpoints                HTTP · HTTP SSE · WebSocket · MCP HTTP
+│  └─ Escritas que aguardam    (se o gateway o tiver)
 └─ Esquemas
    └─ northwind
 ```
@@ -99,15 +98,15 @@ como todo o resto: **Editar**, **Salvar**, **Cancelar**, **Excluir**, **Voltar �
 busca para filtrar uma lista. **Novo usuário**, **Nova API key**, **Novo papel de administração** e **Novo papel em** um
 esquema estão no **+**.
 
-Tudo sob **Usuários** e **Segurança** precisa de `roles` (e data-gateway ≥ 9.14); uma mudança vale na hora, e ninguém dá
-um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado aqui fica no seu estado e prevalece
-sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas alterações**: quem mudou o quê e quando.
-Ver [Segurança](../data-gateway/Security.md).
+Os usuários, a autenticação e a autorização precisam de `roles` (e data-gateway ≥ 9.14); uma mudança vale na hora, e
+ninguém dá um papel ou uma ação que não tem. O que vem da configuração do gateway e é mudado aqui fica no seu estado e
+prevalece sobre a configuração; **Voltar à configuração** o desfaz. Cada página tem **Suas alterações**: quem mudou o
+quê e quando. Ver [Segurança](../data-gateway/Security.md).
 
 ### Usuários {#users}
 
-**Usuários** lista os usuários do gateway: **Usuário**, **Papéis**, **Senha** e quantas **API keys**, e se cada um é
-*da configuração* ou *da administração*. Os marcados **Dos agentes de IA (o gateway)** (`agent-analyst`,
+**Segurança › Usuários** lista os usuários do gateway: **Usuário**, **Papéis**, **Senha** e quantas **API keys**, e se
+cada um é *da configuração* ou *da administração*. Os marcados **Dos agentes de IA (o gateway)** (`agent-analyst`,
 `agent-developer`…) vêm com o gateway para os [agentes de IA](../ai/Roles.md), sem chave até que uma seja criada. Cada
 usuário é um nó próprio:
 
@@ -127,11 +126,11 @@ aqui. Ver [usuários](../data-gateway/Security.md#users).
 
 ### Papéis {#roles}
 
-**Segurança › Autorização** tem três nós:
+O que cada um pode fazer está em três nós de **Segurança**:
 
 - **Papéis**: os **Papéis de administração**, um papel por linha e uma ação do gateway por coluna (`roles`,
-  `observability`, `persist`, `schema.admin`, `session.admin`). Cada papel é um nó, com uma caixa por ação. Não dão
-  nada nos dados de um esquema.
+  `observability`, `persist`, `schema.admin`, `session.admin`, `settings`). Cada papel é um nó, com uma caixa por
+  ação. Não dão nada nos dados de um esquema.
 - **Papéis por schema**: um nó por esquema, com seus papéis. Sua página lista, por papel do
   λORM (`view.role`, ou uma view para cada um dos seus papéis sem entrada), o que o gateway lhe acrescenta: seus
   **Stages**, suas **Ações** e seu **Máximo de linhas**; `default` (`default.owner`) tem tudo e não pode ser alterado.
@@ -156,11 +155,12 @@ seu usuário e dos seus papéis) com seu **Contexto**. Nunca um segredo: as keys
 
 ### Persistência {#persist}
 
-Onde o gateway guarda sua administração (as sessões, os papéis, sua observabilidade, as escritas que aguardam e as
-mudanças de cada um): seu banco ou arquivo, quem o lê e grava, quem o diz (*state.source da configuração*, *por padrão:
-o SQLite do volume*, *a administração*), a cada quanto as réplicas o releem, se é obrigatório e se pode ser lido agora.
+A aba **Persistência** de **Settings** (com `roles` ou `persist`): onde o gateway guarda sua administração (as sessões,
+os papéis, sua observabilidade, as escritas que aguardam e as mudanças de cada um): seu banco ou arquivo, quem o lê e
+grava, quem o diz (*state.source da configuração*, *por padrão: o SQLite do volume*, *a administração*), a cada quanto
+as réplicas o releem, se é obrigatório e se pode ser lido agora.
 
-- **Config:** o `lambdaORM.yaml` da administração, no Monaco: as entidades, o mapping e a fonte do estado como o λORM os
+- **Mapping:** o `lambdaORM.yaml` da administração, no Monaco: as entidades, o mapping e a fonte do estado como o λORM os
   usa. Com `persist` seu mapping pode ser editado (a tabela de cada entidade e suas colunas): **Salvar o mapping** copia
   o estado para as tabelas novas e o gateway reinicia.
 - **Conexão** (com `persist`): **Agora**, o banco do momento, e **Outro banco**: **Copiar o estado e mover** o copia ali
@@ -169,9 +169,9 @@ o SQLite do volume*, *a administração*), a cada quanto as réplicas o releem, 
 
 ### As ferramentas do seu MCP {#mcp}
 
-**IA › MCP** mostra o que um [agente de IA](../ai/index.md) recebe do gateway, em três páginas. Uma lista em cima escolhe
-o MCP: o da administração ou o de um esquema. Cada página é uma lista, como grade ou como cartões (**Visualização**), que
-a caixa de busca filtra.
+**Interfaces › IA › MCP** mostra o que um [agente de IA](../ai/index.md) recebe do gateway, em três páginas. Uma lista
+em cima escolhe o MCP: o da administração ou o de um esquema. Cada página é uma lista, como grade ou como cartões
+(**Visualização**), que a caixa de busca filtra.
 
 ![As ferramentas de um MCP](images/ide-mcp-tools.png)
 
@@ -187,9 +187,9 @@ a caixa de busca filtra.
 
 ### Os endpoints {#tools}
 
-**Endpoints**: onde um cliente alcança o gateway, uma página para cada transporte (**HTTP**, **HTTP SSE**, **WebSocket**,
-**MCP HTTP**). A IDE os descobre pelo gateway (`GET /transports` do seu `management`), ou por **Outras URLs dos seus
-transportes**; um que não está exposto o diz.
+**Interfaces › Endpoints**: onde um cliente alcança o gateway, uma página para cada transporte (**HTTP**, **HTTP SSE**,
+**WebSocket**, **MCP HTTP**). A IDE os descobre pelo gateway (`GET /transports` do seu `management`), ou por **Outras
+URLs dos seus transportes**; um que não está exposto o diz.
 
 ![O endpoint de HTTP](images/ide-endpoint-http.png)
 
@@ -235,7 +235,7 @@ token naquela aba do navegador, e cada requisição o leva, nunca a chave.
   que muda, ou algo salvo por outra pessoa, aparece na hora. Uma mudança feita por outra sessão (outra pessoa, outra
   IDE, a CLI através do gateway) é anunciada sob a conexão, `modeler alterou Orders em /`, com **Atualizar**.
 
-**Atividade › Sessões** mostra quem está conectado, em duas abas. Um seletor deixa só as **Conectadas** ou **Todas**, e a
+**Segurança › Sessões** mostra quem está conectado, em duas abas. Um seletor deixa só as **Conectadas** ou **Todas**, e a
 caixa de busca filtra por usuário, cliente, endereço ou atividade.
 
 - **Minhas sessões (n):** as da sua credencial, esta marcada (**esta**).

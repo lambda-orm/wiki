@@ -136,7 +136,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.38.7
+    image: flaviorita/data-gateway:9.51.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -153,7 +153,7 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.38.1
+    image: flaviorita/data-gateway-ide:1.49.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -314,7 +314,7 @@ Se abre `http://localhost:8090`: el IDE se abre en una **Nueva conexión**. Se c
 
 **Probar** dice quién es la clave; **Conectar** agrega la conexión. Su página muestra quién es la clave ahí: su rol en el
 esquema, lo que lee y escribe y sus acciones. Su API REST, su WebSocket y su
-MCP se prueban desde **Administración › Endpoints** en el explorador.
+MCP se prueban desde **Administración › Interfaces › Endpoints** en el explorador.
 
 A la izquierda, el **explorador**: la conexión, su esquema, el dominio, sus entidades con sus propiedades y relaciones. El
 **+** de la barra → **Nueva consulta** pide su nombre y la abre, en el esquema `/`: se escribe (el editor completa las entidades y propiedades mientras se escribe), sus datos, y se pulsa **execute**

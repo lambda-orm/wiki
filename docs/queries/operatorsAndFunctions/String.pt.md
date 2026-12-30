@@ -482,6 +482,8 @@ FROM Countries c
 WHERE c.name LIKE 'Bra%'
 ```
 
+O texto é literal: veja [Curingas no texto](#wildcards-in-the-text).
+
 ## includes {#includes}
 
 Devolve `true` quando o texto `value` contém `text`; escrita como método, `p.subregion.includes("America")`. Com uma lista em vez de um texto, `includes` verifica se a lista contém um valor (veja [Comparação](Comparison.md#includes)).
@@ -534,6 +536,10 @@ WHERE c.CompanyName = 'O''Brien'
 -- MySQL, MariaDB
 WHERE c.CompanyName = 'O\'Brien'
 ```
+
+## Curingas no texto {#wildcards-in-the-text}
+
+O texto que `startsWith`, `endsWith` e `includes` procuram é literal: um `%` ou um `_` nele é um caractere como outro qualquer, então `p.name.includes("50%")` encontra `50% off` e não `500 off`. Em SQL eles são escapados (`LIKE … ESCAPE '!'`). Para usar curingas, escreva o padrão com `like`. Cassandra, Access, Derby e DolphinDB não podem escapá-los: neles, `%` e `_` continuam sendo curingas.
 
 ## Suporte nos bancos de dados {#database-support}
 

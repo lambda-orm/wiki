@@ -115,8 +115,12 @@ después de **Información**, **Config** y **Lista**), tan ancha como su formula
 ventana. Dibuja las entidades de la view o del rol, con una casilla en cada propiedad, y también las que trae un patrón (`Case*`) o los `childs` de otra entidad: un borde
 punteado y, en su cabecera, lo que las trae. Sus filas no muestran tipos: solo `readExp` en una propiedad que lo tiene;
 la cabecera de cada entidad dice lo que la view o el rol dice de ella (un rol: `write`, `readExp`, `writeExp`; una
-view: `filter`). **Buscar una entidad** va a su caja, manteniendo el zoom, y la muestra en la grilla de propiedades del
-formulario.
+view: `filter`). **Buscar una entidad** va a su caja, manteniendo el zoom, y muestra lo que la view o el rol tiene de
+ella.
+
+El diagrama ocupa toda la pestaña. Un clic en una entidad o en una propiedad abre, sobre su lado derecho, la grilla de
+propiedades de lo elegido; su × la cierra, y su borde se arrastra para cambiar su ancho. **consulta del diagrama**, en la
+barra sobre las pestañas, abre una consulta nueva con las entidades que muestra.
 
 ## El diagrama de un stage {#the-diagram-of-a-stage}
 

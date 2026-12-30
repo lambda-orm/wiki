@@ -135,7 +135,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.38.7
+    image: flaviorita/data-gateway:9.51.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -152,7 +152,7 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-9090}:9090"
 
   ide:
-    image: flaviorita/data-gateway-ide:1.38.1
+    image: flaviorita/data-gateway-ide:1.49.0
     environment:
       DATA_GATEWAY_IDE_TARGETS: "http://data-gateway:9090,http://data-gateway:8080,http://data-gateway:8081,http://data-gateway:8083"
     ports:
@@ -313,7 +313,7 @@ Open `http://localhost:8090`: the IDE opens on a **New connection**. Fill it in:
 
 **Test** says who the key is; **Connect** adds the connection. Its page shows who the key is there: its role in the
 schema, what it reads and writes and its actions. Its REST API, WebSocket and
-MCP can be tried from **Administration › Endpoints** in the explorer.
+MCP can be tried from **Administration › Interfaces › Endpoints** in the explorer.
 
 On the left, the **explorer**: the connection, its schema, the domain, its entities with their properties and relations. The
 **+** of the bar → **New query** asks for its name and opens it, on the schema `/`: write it (the editor completes the entities and properties as you type), its data, and **execute**

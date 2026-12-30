@@ -64,7 +64,7 @@ What a schema can adjust:
 | --- | --- | --- |
 | `transports` | the transports that expose it; on the others its routes don't exist (`404`) | every exposed transport |
 | `authentication` | replaces the authentication (how a user comes in) for this schema, on all its transports | the transport's, else the global one |
-| `authorization` | `roles`: what the gateway adds to its [roles of λORM](Security.md#roles) (`stages`, `actions`, `maxRows`, `approval`); `context`: the [keys of the context](Security.md#context) the client chooses | no actions, the stage of the schema; no keys |
+| `authorization` | `roles`: what the gateway adds to its [roles of λORM](Security.md#roles) (`stages`, `actions`, the limits, `approval`); `context`: the [keys of the context](Security.md#context) the client chooses | no actions, the stage of the schema; no keys |
 | `env` | variables its worker receives (below) | its `.env` and the base variables |
 | `scripts` | `enabled` and the limits of scripts | `scripts` |
 | `mcp.maxRows`, `mcp.tools` | row limit and tools of its MCP server | `mcp` |
@@ -335,6 +335,128 @@ state:
 - **From the administration** (not available yet; permission `persist`): [another database or another mapping](Admin.md#persist),
   with the state copied there; kept in `.data-gateway/persist.yaml`, over `state.source` and `state.mapping`.
 
+## The secrets of the deployment {#secrets}
+
+Since 9.47.0. The files of the configuration keep the variables (`$NAME`); the deployment gives their values. In the environment, a new
+value needs a restart. In a **folder of secrets**, it doesn't: a file for each variable, its name the one of the variable and its
+content the value. It is what Docker and Kubernetes mount, and what an agent of OpenBao or Vault writes.
+
+| | |
+| --- | --- |
+| `DATA_GATEWAY_SECRETS_DIR` | the folder; without it, `/run/secrets` if there is one. One that is said and can't be read stops the start |
+
+- **A variable takes its value** from the folder, then from the environment of the gateway, then from the `.env` of the schema.
+- **The folder is read every 2 seconds.** When a secret changes, the schemas that use it (in their `lambdaORM.yaml`, or in the storage of
+  their backups) are loaded again, and the others aren't touched. The one there was serves until the new one is ready.
+- **When a database refuses the password,** or can't be reached, the folder is read at once. A query is run again with the new password; a write
+  isn't, because part of it may have been done in another source: it fails, and the next one works.
+- The storages and the repository take the new value the next time they are used. What is read only when the gateway starts (the users and
+  their keys, `state`, the transports) goes on with the previous one until then:
+  **Security → Variables** of the IDE says which ones wait.
+- A file that disappears or is empty changes nothing: the value there was goes on.
+- The names of the secrets that changed are logged, never their values.
+
+With the agent of [OpenBao](https://openbao.org), a template for each variable, in a folder that both containers mount:
+
+```hcl
+template {
+  destination = "/run/secrets/SHOP_DB_PASSWORD"
+  contents    = "{{ with secret \"secret/data/shop\" }}{{ .Data.data.password }}{{ end }}"
+}
+```
+
+Mount the **folder**, not each file: an agent replaces the file, and a file mounted on its own stays the old one.
+
+To rotate the password of a database without a failed request, have two users and alternate them: the new password is given to the one
+that isn't in use, and the variable of the connection changes to it. With only one user, what fails is what is asked between the change in the
+database and the one in the folder.
+
+## The storages {#storages}
+
+Since 9.47.0. Where the gateway keeps files, said once: what uses them only names a storage and one of its paths: the backups, and
+the [queries that go to files](Rest.md#exports).
+
+```yaml
+storages:
+  - name: archive
+    type: s3                      # file | ftp | s3
+    bucket: acme-backups
+    region: eu-west-1
+    accessKeyId: $S3_KEY
+    secretAccessKey: $S3_SECRET
+    paths:
+      - { name: daily, path: backups/daily }
+  - name: disk
+    type: file                    # a folder of the gateway: in a container, a mounted volume
+    path: /backups
+    paths:
+      - { name: daily, path: daily }
+```
+
+In the `lambdaORM.yaml`, `backup: { storage: archive, path: daily, folder: erp/night }` of a source. `path` is the name of one of
+its paths (without it, the storage itself) and `folder`, optional, a folder inside. Each schema has its own folder there
+(`backups/daily/erp/night/<route>`). The paths are relative to the storage and never leave it. The keys of each type
+are below; its credentials, always variables.
+
+| `type` | Needed | Optional |
+| --- | --- | --- |
+| `file` | `path` | |
+| `ftp` | `host` | `port`, `user` (`anonymous`), `password`, `path`, `tls` (`true`: FTPS) |
+| `s3` | `bucket` | `region` (`us-east-1`), `accessKeyId`, `secretAccessKey`, `path`; of another S3 (MinIO, R2…), `endpoint` and `pathStyle` (`true` with `endpoint`) |
+
+(9.48.0) With `encryption`, what a storage keeps is encrypted and signed:
+
+```yaml
+    encryption:
+      recipients: [age1pq1…, age1pq1…]     # public keys: operation and recovery
+      signingKey: ${BACKUP_SIGNING_KEY}    # with which the gateway signs
+      trustedKeys: [ed25519:…]             # other signatures it accepts, to restore what another one made
+      required: true                       # nothing is kept without encryption
+```
+
+`lambdaorm backup-keys` makes the keys. The private ones that open the backups are not for the gateway: they are given
+[when restoring](Rest.md#backup-encryption). Without any of them nobody can open the backups: keep one offline.
+
+It is said in three places, from the general to the particular:
+
+| Where | What it says |
+| --- | --- |
+| the storage | `encryption`: the keys and the rule of all that is kept in it |
+| a path of it | nothing: as the storage. `encryption: { … }`: its own keys or rule, and what it doesn't say is of the storage. `encryption: false`: it doesn't encrypt, and still signs |
+| `backup` of a source | `encrypt: true` or `false` for its backups; without it, as the storage and the path say. Each backup can [change it](Rest.md#backup-encryption) |
+
+```yaml
+    paths:
+      - { name: daily, path: daily }
+      - { name: legal, path: legal, encryption: { recipients: [age1pq1…], required: true } }
+      - { name: public, path: public, encryption: false }
+```
+
+The compression is said in the same three places, with `compression`: the algorithm alone (`zstd`) or with its level
+(`{ algorithm: zstd, level: 9 }`). The one of the source counts over the one of the path, and that one over the one of the storage. Each backup can
+choose another one too.
+
+| `algorithm` | `level` | |
+| --- | --- | --- |
+| `gzip` | 1 to 9, 1 by default | what is used when nothing says it |
+| `zstd` | 1 to 19, 3 by default | it usually takes less space and less time |
+| `none` | | for a storage that already compresses |
+
+What is `required` above can't be loosened below: with `required` in the storage, a path with `encryption: false` is refused, and `encrypt: false` too.
+
+## The repository {#repository}
+
+Since 9.47.0. A git repository with the configuration, for `pull` and `push` ([Settings](Admin.md#settings)):
+
+```yaml
+repository:
+  url: https://github.com/acme/gateways.git
+  branch: main                    # by default
+  folder: production              # by default, its root
+  username: git                   # by default
+  password: $GIT_TOKEN
+```
+
 ## Files of properties {#files}
 
 A property can keep the key of a file in a storage (S3 — AWS, or another with its
@@ -405,7 +527,7 @@ to upload and read.
 | `audit.includeData` | `false` | `true` adds the parameters (`data`), which can have personal data |
 | `authentication` | `{ adapter: none }` | [Security](Security.md) |
 | `authentication.header` | `X-Api-Key` | the header of `type: apikey` |
-| `authentication.adapter: jwt` | — | the tokens of an identity provider: `issuer`, `audience`, `jwksUri`, `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (default `roles`), `context` ([Security](Security.md#jwt)) |
+| `authentication.adapter: jwt` | — | the tokens of an identity provider: `issuer`, `audience`, `jwksUri`, `jwksHost` (9.44.0), `secret`, `algorithms`, `clockTolerance`, `principal.name`, `principal.roles.claim` (default `roles`), `principal.roles.map` (9.44.0), `context` ([Security](Security.md#jwt)) |
 | `authentication.type` / `header` | — | `local`: `apikey`, `bearer` or `basic`; the keys and passwords are of `authorization.users` (`keys`, `tokens`, `users` in a method stop the gateway) |
 | `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, a role of the administration), `context` (variable → a text, a number or a boolean), `password`, `keys` (`{ name, value }`) — [users](Security.md#users) |
 | `authentication.methods` | — | several authentications in order: `jwt` and `local` ([Security](Security.md#jwt)) |
@@ -414,8 +536,8 @@ to upload and read.
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **not available yet**; the Valkey of the [replicas](#cluster) |
 | `files.storages.<name>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) or `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [files](#files) |
 | `files.properties.<Entity.property>` | — | the storage of its files; also `orm.schemas[].files` |
-| `authorization.roles.<name>` | — | a role of the administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`; `'*'`) — [roles](Security.md#roles) |
-| `orm.schemas[].authorization.roles.<view.role>` | — | by `view.role` or by view: `stages` (`'*'` every one), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `approval` — [roles of a schema](Security.md#roles) |
+| `authorization.roles.<name>` | — | a role of the administration: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`; `'*'`) — [roles](Security.md#roles) |
+| `orm.schemas[].authorization.roles.<view.role>` | — | by `view.role` or by view: `stages` (`'*'` every one), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` — [roles of a schema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): a key of the context the client chooses, checked — [the context](Security.md#context) |
 | `orm.schemas[].stage` | — | the stage of a role without `stages` |
 | `state.source` | the SQLite of the volume | `dialect` (`SQLite`, `PostgreSQL`, `MySQL`, `MariaDB`, `SqlServer`, `Oracle`) and `connection` — [the state](#state) |

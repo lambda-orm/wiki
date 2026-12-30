@@ -8,7 +8,7 @@ Wurzel unter `{basePath}/mcp`.
 
 | | Woher es kommt |
 | --- | --- |
-| **Die URL** | der Port von `transports.mcpHttp` (oder `mcpWebSocket`) des Gateways, sein `basePath` und die Route des Schemas: `http://localhost:8081/northwind/mcp`. Die IDE zeigt sie unter *Administration › Endpoints › MCP HTTP* |
+| **Die URL** | der Port von `transports.mcpHttp` (oder `mcpWebSocket`) des Gateways, sein `basePath` und die Route des Schemas: `http://localhost:8081/northwind/mcp`. Die IDE zeigt sie unter *Administration › Schnittstellen › Endpoints › MCP HTTP* |
 | **Einen Schlüssel** | den Schlüssel eines Benutzers, am besten eines der [Agenten](Roles.md) (`agent-analyst`, `agent-developer`, …): aus einer Variable des Gateways oder in der IDE erstellt ([Schlüssel](Roles.md#keys)) |
 | **Den Header** | `X-Api-Key: <Schlüssel>`. Mit einem Gateway, das Tokens eines Identitätsanbieters annimmt: `Authorization: Bearer <JWT>` ([Sicherheit](../data-gateway/Security.md#authentication)) |
 
@@ -63,9 +63,9 @@ seiner View und seiner Stage.
   "permissions": ["read", "script"] }
 ```
 
-Ab dann erscheint die Verbindung in der IDE unter *Administration › Aktivität › Sitzungen* ([Sitzungen](Sessions.md)).
-Um die Tools ohne Agenten auszuprobieren: *Administration › KI › MCP › Tools* in der IDE: ein Schema,
-ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)).
+Ab dann erscheint die Verbindung in der IDE unter *Administration › Sicherheit › Sitzungen* ([Sitzungen](Sessions.md)).
+Um die Tools ohne Agenten auszuprobieren: *Administration › Schnittstellen › KI › MCP › Tools* in der IDE: ein
+Schema, ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)).
 
 ## Was der Agent beim Verbinden bekommt
 
@@ -81,7 +81,7 @@ ein Tool, seine **Request** und **Ausführen** ([IDE](../ide/Connections.md#mcp)
 
 | Was man sieht | Warum | Was tun |
 | --- | --- | --- |
-| `401` / der Client verbindet sich nicht | kein Schlüssel, ein falscher oder ein deaktivierter | den Header prüfen; in der IDE *Administration › Benutzer*, der Benutzer und seine Schlüssel |
+| `401` / der Client verbindet sich nicht | kein Schlüssel, ein falscher oder ein deaktivierter | den Header prüfen; in der IDE *Administration › Sicherheit › Benutzer*, der Benutzer und seine Schlüssel |
 | Er verbindet sich, aber ein Tool fehlt | seiner Rolle fehlt das Recht, die Konfiguration verbirgt es (`mcp.workWrites`, `freeQueries`, `tools.exclude`) oder der Client hat eine alte Liste | [Tools](Tools.md#who-sees-a-tool); den Client neu verbinden |
 | `the credential "…" does not have the "…" permission` | das Tool wird gelistet, aber die Aktion fehlt für diese Stage oder Entität | der Rolle die Aktion geben oder eine andere Rolle benutzen |
 | `"…" may not read Customers` | seine View gibt diese Entität nicht (die View eines Agenten: `agents`) | [Die View agents](Roles.md#the-view-agents) |

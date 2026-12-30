@@ -62,7 +62,7 @@ kann sich ein Agent auf `docs_search` + `docs_read` verlassen.
 
 In einem großen Schema lesen `schema_search` und `schema_describe` nur das Nötige ([Tools](Tools.md#schema)).
 
-In der IDE listet *Administration › KI › MCP › Resources* alle Ressourcen des MCP eines Schemas, als Raster
+In der IDE listet *Administration › Schnittstellen › KI › MCP › Resources* alle Ressourcen des MCP eines Schemas, als Raster
 oder als Karten, gefiltert nach ihren Wörtern: URI, Titel, Beschreibung, Gruppe und Typ. Ein Klick öffnet eine mit
 ihrem Inhalt (Markdown oder JSON); eine Vorlage (`lambdaorm://entities/{entity}`) fragt zuerst nach ihren Parametern.
 Es ist, was der Agent liest, so wie er es liest.
@@ -80,7 +80,7 @@ In Claude Code ist ein Prompt ein Slash-Befehl: `/mcp__<server>__start`, mit der
 /mcp__northwind__start wie viele Kunden gibt es pro Land, die ersten zehn
 ```
 
-In der IDE listet *Administration › KI › MCP › Prompts* sie auf; einen öffnen, seine Argumente ausfüllen, und **Holen**
+In der IDE listet *Administration › Schnittstellen › KI › MCP › Prompts* sie auf; einen öffnen, seine Argumente ausfüllen, und **Holen**
 zeigt die Nachrichten so, wie der Agent sie bekommt.
 
 ## Prompts für Aufgaben {#prompts-for-a-task}

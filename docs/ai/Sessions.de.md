@@ -1,7 +1,7 @@
 # Sitzungen
 
 Alles, was sich mit seinen Anmeldedaten mit dem Gateway verbindet, erscheint in der IDE unter
-**Administration › Aktivität › Sitzungen**: die Personen in der IDE und jeder
+**Administration › Sicherheit › Sitzungen**: die Personen in der IDE und jeder
 Agent, mit seinem Benutzer und seinen Rollen.
 
 ## Was eine Sitzung eines Agenten zeigt
@@ -39,8 +39,8 @@ einer Sitzung zusammen:
 Eine Sitzung eines Agenten hat kein **Schließen**: Sie zu schließen hielte die nächste Anfrage nicht auf, die seinen
 Schlüssel wieder mitbringt. Um einen Agenten zu trennen:
 
-- **seinen Schlüssel deaktivieren** (*Administration › Benutzer*, der Benutzer, seine API-Schlüssel) oder **seinen
-  Benutzer**: Die nächste Anfrage antwortet `401`;
+- **seinen Schlüssel deaktivieren** (*Administration › Sicherheit › Benutzer*, der Benutzer, seine API-Schlüssel)
+  oder **seinen Benutzer**: Die nächste Anfrage antwortet `401`;
 - **seiner Rolle ein Recht nehmen**: Das nächste `tools/list` zeigt das Tool nicht mehr, und ein Aufruf antwortet `403`.
 
 ## Was von dem bleibt, was ein Agent getan hat
