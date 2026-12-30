@@ -162,8 +162,8 @@ Die Kunden und die Lieferanten gehören zu einer Nation, und die Nation zu einer
 | Includes | Entitäten mit einer Beziehung | wie die Kinder gelesen werden: in einer Abfrage, in wenigen, oder in einer pro Elternobjekt |
 | Includes mit vielen Ebenen | Entitäten mit Beziehungen über 4 und 5 Ebenen | ein ganzes Dokument, wie es ein Bildschirm oder eine API braucht |
 
-Gemessen am 29.12.2026 mit dem veröffentlichten Gateway, 9.50.0. Die Clients haben Verbesserungen, die **noch nicht
-veröffentlicht** sind: mit den veröffentlichten sind die Zeiten andere.
+Gemessen am 29.12.2026 mit dem Gateway 9.50.0 und den Clients, wie sie am Tag darauf veröffentlicht wurden: die
+Versionen stehen [auf jeder Seite](clients/index.md).
 
 Das Wievielfache der Zeit des ORM λORM braucht: **weniger als 1 heißt, dass λORM schneller ist**. In der letzten
 Spalte, das Wievielfache seiner Aufrufe pro Sekunde: dort ist **mehr besser**.

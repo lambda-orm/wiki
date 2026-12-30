@@ -52,6 +52,15 @@ Daten, die kein JSON sind, ergeben `ErrorCode::Invalid`; ein Ergebnis, das sich 
 `ErrorCode::Internal`. Die ganze Sprache: [Select](../../queries/Select.md), [Insert](../../queries/Insert.md), [Update](../../queries/Update.md),
 [Delete](../../queries/Delete.md), [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## Wie die Zeilen ankommen {#rows}
+
+Seit 0.11.0, mit einem Gateway ≥ 9.50.0 und über `http(s)://`, kommen die Zeilen binär an (`application/vnd.lambdaorm.rows`) und gehen
+direkt in den Typ des Programms: `execute_as`, die benannten Abfragen, die Transaktionen und `stream`. Es ist nichts zu ändern: Die Werte sind dieselben wie mit JSON, und mit einem
+älteren Gateway, über WebSocket und über MCP ist es JSON.
+
+Das `Deserialize` des Typs dekodiert sie, wenn die Antwort vollständig ist. Um die Zeilen zu haben, während sie ankommen, dient
+[`stream`](Streams.md#stream).
+
 ## Die Optionen einer Abfrage {#options}
 
 `QueryOptions` (`None`: die Standardwerte); jedes Feld ist eine `Option`:

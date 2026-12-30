@@ -113,6 +113,8 @@ GatewayOptions.builder().basic("ana", System.getenv("ANA_PASSWORD")).build()
 | `.truncatedRows()` | desactivado | MCP: una lista cortada en el `mcp.maxRows` del gateway da sus filas (`{ rows, truncated, … }`) en lugar del error `TRUNCATED`. Desactivado por defecto: un programa nunca recibe datos incompletos sin saberlo |
 | `.traceparent(supplier)` | el span actual de OpenTelemetry | el contexto de la traza de cada petición ([abajo](#trace)) |
 | `.httpClient(client)` | uno de la conexión, HTTP/1.1 | el `java.net.http.HttpClient` de REST, MCP y los WebSockets: un proxy, un `SSLContext`, un executor propio |
+| `.objectMapper(mapper)` | el del cliente, que conoce `java.time` | (0.12.0) un mapper de Jackson propio, para leer y escribir sus clases |
+| `.sharedObjects()` | solo los records | (0.12.0) un objeto que está en varias filas es uno en todas ([Cómo llegan las filas](Queries.md#rows)) |
 | `.build()` | | las opciones |
 
 `GatewayOptions.defaults()` es `builder().build()`: la credencial del entorno y nada más.
@@ -153,6 +155,8 @@ nada**: sin `traceparent(…)`, el cliente envía el de `Span.current()` cuando 
   no fija su hilo portador.
 - Los listeners de `on` y `subscribe` corren en el hilo que lee el socket: no deben bloquear
   ([Streams](Streams.md#notifications)).
+- Por `http://`, sin un proxy ni un `HttpClient` propio, las peticiones de hasta 16 KB van por sockets que el cliente mantiene abiertos (desde
+  la 0.12.0): una lectura por clave tarda cerca de la mitad. Las demás van por `java.net.http`.
 - `close()` cierra el socket o la sesión MCP (try-with-resources). Una `Transaction` o un `RowStream` abiertos deberían
   cerrarse antes.
 

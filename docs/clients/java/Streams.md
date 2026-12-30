@@ -17,6 +17,10 @@ rows a batch at a time as the gateway reads them, never the whole result in memo
 result in memory as JSON. The answer is complete before the first row, so an error comes before any of them; it is also of
 a transaction.
 
+`gw.readRows(query, data, options, row -> …)` (0.12.0) does the same, but gives each row while the others arrive: the fastest for a large
+result. An error of the query still comes before any row; one of the connection may come after some of them. Of a transaction:
+`tx.readRows(query, data, row -> …)`.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {

@@ -4,8 +4,7 @@ Dieselben Abfragen auf demselben PostgreSQL aus **Rust**: λORM mit seinem [Clie
 Gateway, und Diesel und SeaORM, direkt auf der Datenbank. Wie λORM in den anderen Sprachen abschneidet, steht unter
 [Performance](../../Performance.md#clients-and-orms).
 
-Gemessen am 29.12.2026 mit dem veröffentlichten Gateway, 9.50.0. Die Clients haben Verbesserungen, die **noch nicht
-veröffentlicht** sind: mit den veröffentlichten sind die Zeiten andere.
+Gemessen am 29.12.2026 mit dem Gateway 9.50.0 und dem Client, wie er am Tag darauf veröffentlicht wurde.
 
 ## Was verglichen wird {#compared}
 
@@ -213,7 +212,7 @@ Aufrufe pro Sekunde einer [Mischung aus 5 kleinen Abfragen](#queries-mix): **meh
 
 ## Die Bedingungen {#conditions}
 
-- **Versionen**: lambdaorm-data-gateway-client 0.10.0, lambdaorm 0.3.9, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99);
+- **Versionen**: lambdaorm-data-gateway-client 0.11.0, lambdaorm 0.3.9, Diesel 2.4.1, SeaORM 2.0.4 (Rust 1.99);
   Gateway 9.50.0; PostgreSQL 17.
 - **Daten**: TPC-H mit Scale Factor 1: 6 000 000 Positionen, 1 500 000 Bestellungen und 150 000 Kunden.
 - **Ressourcen**: das Programm hat 2 CPUs und 4 GB; das Gateway und die Datenbank je 4 CPUs und 4 GB, auf eigenen

@@ -156,6 +156,9 @@ A `DataGatewayClient` reaches the data ports of the gateway (`http`, `webSocket`
 
 - **One connection for the application**, opened once and shared: a `DataGatewayClient` can run many operations at
   once, on any transport. The [first program](index.md#step-by-step) opens it the first time it is needed.
+- **Over `http(s)://` the calls keep their connections open** (`node:http`, since 0.14.0). They still go by `fetch` for a stream, to follow
+  a redirection, with `NODE_USE_ENV_PROXY`, and when the program changed `fetch` or its dispatcher (a proxy, its certificates, a mock of the
+  tests). An instrumentation of OpenTelemetry sees them as calls of `http`.
 - **`close()`** ends it: it closes the socket of a WebSocket, and ends the session of MCP when the server kept one (REST holds nothing). Close it when
   the application ends.
 - **A WebSocket that closes is not opened again**: the operations fail with the code `transport` (`the connection was

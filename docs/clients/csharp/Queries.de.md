@@ -34,6 +34,15 @@ Abfragesprache, ihre Klauseln und Funktionen stehen unter [Abfragen](../../queri
 [select](../../queries/Select.md), [include](../../queries/Include.md), [Gruppierung](../../queries/Grouping.md),
 [insert](../../queries/Insert.md), [update](../../queries/Update.md), [delete](../../queries/Delete.md).
 
+## Wie die Zeilen ankommen {#rows}
+
+Seit 0.11.0, mit einem Gateway ≥ 9.50.0 und über `http(s)://`, kommen die Zeilen binär an (`application/vnd.lambdaorm.rows`) und gehen
+direkt in den Typ des Programms: `ExecuteAsync<T>`, die benannten Abfragen, die Transaktionen und `StreamAsync<T>`. Es ist nichts zu ändern: Die Werte sind dieselben wie mit JSON, und mit einem
+älteren Gateway, über WebSocket und über MCP ist es JSON.
+
+Sie werden dekodiert, während sie ankommen, die ganze Antwort liegt also nicht im Speicher. Typen mit Konvertern, Polymorphie oder
+`required`-Eigenschaften liest weiterhin `System.Text.Json`, mit denselben Werten.
+
 ## Die Optionen einer Abfrage {#options}
 
 `QueryOptions` ist ein Record: Jede Eigenschaft ist optional, und `null` ist der Standard des Gateways.

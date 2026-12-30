@@ -4,8 +4,7 @@ Dieselben Abfragen auf demselben PostgreSQL aus **C#**: λORM mit seinem [Client
 Gateway, und EF Core, direkt auf der Datenbank. Wie λORM in den anderen Sprachen abschneidet, steht unter
 [Performance](../../Performance.md#clients-and-orms).
 
-Gemessen am 29.12.2026 mit dem veröffentlichten Gateway, 9.50.0. Die Clients haben Verbesserungen, die **noch nicht
-veröffentlicht** sind: mit den veröffentlichten sind die Zeiten andere.
+Gemessen am 29.12.2026 mit dem Gateway 9.50.0 und dem Client, wie er am Tag darauf veröffentlicht wurde.
 
 ## Was verglichen wird {#compared}
 
@@ -122,7 +121,7 @@ sendet. Die CPU, in ms, summiert Programm, Gateway und Datenbank. MB ist der hö
 
 ## Die Bedingungen {#conditions}
 
-- **Versionen**: LambdaOrm.DataGateway.Client 0.10.0, EF Core 10.0.16 with Npgsql 10.0.4 (.NET 10); Gateway 9.50.0;
+- **Versionen**: LambdaOrm.DataGateway.Client 0.11.0, EF Core 10.0.16 with Npgsql 10.0.4 (.NET 10); Gateway 9.50.0;
   PostgreSQL 17.
 - **Daten**: TPC-H mit Scale Factor 1: 6 000 000 Positionen, 1 500 000 Bestellungen und 150 000 Kunden.
 - **Ressourcen**: das Programm hat 2 CPUs und 4 GB; das Gateway und die Datenbank je 4 CPUs und 4 GB, auf eigenen

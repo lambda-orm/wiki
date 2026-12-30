@@ -33,6 +33,15 @@ clauses and its functions are in [Queries](../../queries/Query-Language.md): [se
 [include](../../queries/Include.md), [grouping](../../queries/Grouping.md), [insert](../../queries/Insert.md),
 [update](../../queries/Update.md), [delete](../../queries/Delete.md).
 
+## How the rows arrive {#rows}
+
+Since 0.11.0, with a gateway ≥ 9.50.0 and over `http(s)://`, the rows come in binary (`application/vnd.lambdaorm.rows`) and go straight
+into the type of the program: `ExecuteAsync<T>`, the named queries, the transactions and `StreamAsync<T>`. There is nothing to change: the values are the same as with JSON, and with an
+older gateway, over WebSocket and over MCP it is JSON.
+
+They are decoded while they arrive, so the whole answer is not in memory. The types with converters, polymorphism or `required`
+properties are still read by `System.Text.Json`, with the same values.
+
 ## The options of a query {#options}
 
 `QueryOptions` is a record: every property is optional, and `null` is the default of the gateway.

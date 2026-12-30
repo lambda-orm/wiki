@@ -90,6 +90,7 @@ gw, err := gateway.Connect(ctx, "https://gw.example.com/northwind",
 | `WithHeader(name, value)` | | jeder weitere Header, bei jeder Anfrage (und beim Handshake eines WebSockets) |
 | `WithTraceparent(f)` | der Span von OpenTelemetry im `ctx` | der W3C-Kontext des Traces jeder Anfrage ([unten](#traceparent)) |
 | `WithTruncatedRows()` | | MCP: Eine bei `mcp.maxRows` abgeschnittene Liste liefert ihre abgeschnittenen Zeilen (`{ rows, truncated, … }`) statt des Fehlers `truncated` |
+| `WithHTTPClient(client)` | einer, den alle Verbindungen teilen | (0.14.0) ein `http.Client` des Programms: sein Proxy, seine Zertifikate oder sein Pool. Sein `Timeout` gilt für die ganze Antwort, auch eines Streams: `WithTimeout` nutzen |
 
 ### Stage, View und Kontext {#stage-view-context}
 
@@ -131,4 +132,5 @@ Sitzungen: Das Paket `admin` verbindet sich mit `admin.New("http://localhost:909
 - `gw.Close()` schließt den Socket oder die MCP-Sitzung. Einmal aufrufen, wenn das Programm endet (`defer gw.Close()`).
 - Ein `*Client` bedient alle Goroutinen. Ein WebSocket trägt die Anfragen aller über einen Socket; die Listener von
   `On` und `Subscribe` laufen auf der Goroutine, die ihn liest, und dürfen nicht blockieren.
+- Über `http(s)://` hält er bis zu 256 freie Verbindungen pro Gateway (seit 0.14.0), sodass viele gleichzeitige Aufrufe sie wiederverwenden.
 - Bricht ein WebSocket ab, schlagen seine offenen Operationen mit dem Code `transport` fehl: neu verbinden.

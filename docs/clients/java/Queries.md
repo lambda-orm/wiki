@@ -39,6 +39,19 @@ JsonNode count = gw.execute("Products.update(p => ({ price: p.price * 1.1 })).fi
 A read of λORM leaves out the properties whose value is null, `""` or `[]`: map your classes so that a missing
 property is null (Jackson does it by default), or ask for them with `includeNull` and `includeEmpty`.
 
+## How the rows arrive {#rows}
+
+Since 0.12.0, with a gateway ≥ 9.50.0 and over `http(s)://`, the rows come in binary (`application/vnd.lambdaorm.rows`) and go straight
+into your classes: `execute`, the named queries, the transactions and the streams. There is nothing to change: the values are the same as with JSON, and with an
+older gateway, over WebSocket and over MCP it is JSON.
+
+They are read while they arrive. For large results:
+
+- An object that is in several rows (the customer of its orders) comes once. A **record** is then the same object in all of them; a
+  class that can change is one for each row, unless `.sharedObjects()` says they can be shared.
+- The dates of `java.time` need no module of Jackson. A field with its own `@JsonDeserialize` works, but it is slower.
+- To go through the rows without keeping them: [`readRows`](Streams.md#stream).
+
 ## The options of a query {#options}
 
 `QueryOptions` is a builder; null takes the options of the connection.

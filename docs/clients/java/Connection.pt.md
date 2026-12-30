@@ -113,6 +113,8 @@ GatewayOptions.builder().basic("ana", System.getenv("ANA_PASSWORD")).build()
 | `.truncatedRows()` | desligado | MCP: uma lista cortada no `mcp.maxRows` do gateway dá suas linhas (`{ rows, truncated, … }`) em vez do erro `TRUNCATED`. Desligado por padrão: um programa nunca recebe dados incompletos sem saber |
 | `.traceparent(supplier)` | o span atual do OpenTelemetry | o contexto do trace de cada requisição ([abaixo](#trace)) |
 | `.httpClient(client)` | um da conexão, HTTP/1.1 | o `java.net.http.HttpClient` do REST, do MCP e dos WebSockets: um proxy, um `SSLContext`, um executor próprio |
+| `.objectMapper(mapper)` | o do cliente, que conhece `java.time` | (0.12.0) um mapper do Jackson próprio, para ler e escrever suas classes |
+| `.sharedObjects()` | só os records | (0.12.0) um objeto que está em várias linhas é um em todas ([Como as linhas chegam](Queries.md#rows)) |
 | `.build()` | | as opções |
 
 `GatewayOptions.defaults()` é `builder().build()`: a credencial do ambiente e nada mais.
@@ -153,6 +155,8 @@ dá.
   prende sua thread portadora.
 - Os listeners de `on` e `subscribe` rodam na thread que lê o socket: não devem bloquear
   ([Streams](Streams.md#notifications)).
+- Por `http://`, sem um proxy nem um `HttpClient` próprio, as requisições de até 16 KB vão por sockets que o cliente mantém abertos (desde a
+  0.12.0): uma leitura por chave leva cerca da metade. As outras vão por `java.net.http`.
 - `close()` fecha o socket ou a sessão MCP (try-with-resources). Uma `Transaction` ou um `RowStream` abertos devem ser
   fechados antes.
 

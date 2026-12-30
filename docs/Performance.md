@@ -155,8 +155,8 @@ nation, and the nation of a region.
 | Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent |
 | Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it |
 
-Measured on 2026-12-29 with the published gateway, 9.50.0. The clients have improvements that **are not published
-yet**: with the published ones the times are others.
+Measured on 2026-12-29 with the gateway 9.50.0 and the clients as they were published the day after: the versions
+are [in each page](clients/index.md).
 
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. In the last column, how many
 times its calls per second: there **more is better**.

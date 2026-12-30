@@ -49,6 +49,15 @@ Um resultado que não se decodifica em `T` é um erro com o código `internal`. 
 [Select](../../queries/Select.md), [Insert](../../queries/Insert.md), [Update](../../queries/Update.md),
 [Delete](../../queries/Delete.md), [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## Como as linhas chegam {#rows}
+
+Desde a 0.14.0, com um gateway ≥ 9.50.0 e por `http(s)://`, as linhas chegam em binário (`application/vnd.lambdaorm.rows`) e vão
+direto para o tipo do programa: `ExecuteInto`, as consultas nomeadas, as transações e `Stream`. Não há nada a mudar: os valores são os mesmos que com JSON, e com um
+gateway anterior, por WebSocket e por MCP é JSON.
+
+São decodificadas enquanto chegam, então a resposta inteira não fica em memória. As tags de `encoding/json` e um `UnmarshalJSON`
+próprio são respeitados.
+
 ## As opções de uma consulta {#options}
 
 `*gateway.QueryOptions` (`nil`: os padrões):

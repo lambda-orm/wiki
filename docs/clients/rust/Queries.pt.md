@@ -52,6 +52,15 @@ Dados que não são JSON são `ErrorCode::Invalid`; um resultado que não se dec
 a linguagem: [Select](../../queries/Select.md), [Insert](../../queries/Insert.md), [Update](../../queries/Update.md),
 [Delete](../../queries/Delete.md), [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## Como as linhas chegam {#rows}
+
+Desde a 0.11.0, com um gateway ≥ 9.50.0 e por `http(s)://`, as linhas chegam em binário (`application/vnd.lambdaorm.rows`) e vão
+direto para o tipo do programa: `execute_as`, as consultas nomeadas, as transações e `stream`. Não há nada a mudar: os valores são os mesmos que com JSON, e com um
+gateway anterior, por WebSocket e por MCP é JSON.
+
+São decodificadas pelo `Deserialize` do tipo, quando a resposta está completa. Para ter as linhas enquanto chegam, use
+[`stream`](Streams.md#stream).
+
 ## As opções de uma consulta {#options}
 
 `QueryOptions` (`None`: os padrões); cada campo é um `Option`:

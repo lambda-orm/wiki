@@ -51,6 +51,15 @@ Data that is not JSON is `ErrorCode::Invalid`; a result that doesn't decode into
 language: [Select](../../queries/Select.md), [Insert](../../queries/Insert.md), [Update](../../queries/Update.md),
 [Delete](../../queries/Delete.md), [Include](../../queries/Include.md), [Grouping](../../queries/Grouping.md).
 
+## How the rows arrive {#rows}
+
+Since 0.11.0, with a gateway ≥ 9.50.0 and over `http(s)://`, the rows come in binary (`application/vnd.lambdaorm.rows`) and go straight
+into the type of the program: `execute_as`, the named queries, the transactions and `stream`. There is nothing to change: the values are the same as with JSON, and with an
+older gateway, over WebSocket and over MCP it is JSON.
+
+They are decoded by the `Deserialize` of the type, when the answer is complete. To have the rows while they arrive, use
+[`stream`](Streams.md#stream).
+
 ## The options of a query {#options}
 
 `QueryOptions` (`None`: the defaults); every field is an `Option`:
