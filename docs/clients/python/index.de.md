@@ -11,7 +11,7 @@ denselben Code, egal welchen man nutzt. Er ist synchron: Skripte, Notebooks, Die
 | Import | `lambdaorm_gateway` (der Client, die Repositories), `lambdaorm_gateway.typed` (die typisierten Abfragen), `lambdaorm_gateway.admin` (der Admin-Client) |
 | Laufzeit | Python 3.10 oder neuer |
 | Abhängigkeiten | [websockets](https://websockets.readthedocs.io) ≥ 12, für die Transporte über WebSocket; HTTP kommt aus der Standardbibliothek |
-| Quellcode | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) im Repository des Data Gateways (Elastic License 2.0) |
+| Quellcode | [packages/client-python](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-python) im Repository des Data Gateways (Apache License 2.0) |
 
 ```sh
 pip install lambdaorm-data-gateway-client

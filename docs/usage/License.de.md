@@ -12,13 +12,17 @@ Diese Seite ist eine Zusammenfassung, keine Rechtsberatung: Maßgeblich ist der 
 |---|---|
 | Das Data Gateway (`flaviorita/data-gateway`) und seine Engine, λORM | [Elastic License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE) (ELv2) |
 | Die Data Gateway IDE (Web und Desktop) und `@lambdaorm/ui` | Elastic License 2.0 |
-| Die Clients: Node.js, Java (und sein JPA-Provider), C#, Python, Go, Rust | Elastic License 2.0 |
+| Die Clients: Node.js, Java (und sein JPA-Provider), C#, Python, Go, Rust | [Apache License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-node/LICENSE) |
 | Die Kommandozeile `dgw` | Elastic License 2.0 |
 | Dieses Wiki | [MIT](https://github.com/lambda-orm/wiki/blob/main/LICENSE) |
 
 Ihre Anwendungen dürfen die Clients enthalten, auch wenn Sie sie verkaufen: Der Code Ihrer Anwendung, der das Gateway
 aufruft, gehört Ihnen, unter der Lizenz Ihrer Wahl. Der enthaltene Client behält seine eigene Lizenz, von der eine
 Kopie beiliegen muss.
+
+Die Clients sind Open Source: Die Apache License 2.0 erlaubt auch, sie zu ändern und als Teil eines Dienstes anzubieten.
+Der Rest dieser Seite betrifft das, was unter der Elastic License 2.0 steht. Der Node.js-Client hat eine Abhängigkeit
+unter dieser Lizenz, `@lambdaorm/base` (die Typen von λORM).
 
 ## Was die Elastic License 2.0 erlaubt {#allowed}
 
@@ -63,4 +67,5 @@ nicht abdeckt, schreibt dem Autor, **Flavio Lionel Rita**, in den [GitHub Discus
 Die Lizenz gilt für die ab Dezember 2026 veröffentlichten Versionen. Früher veröffentlichte Versionen behalten die
 Lizenz, unter der sie veröffentlicht wurden (die PolyForm Noncommercial License 1.0.0, davor MIT), wie es in ihrer
 eigenen `LICENSE` und in den Metadaten ihres Pakets steht. Die unter MIT veröffentlichten Versionen der Clients
-und von `dgw` bleiben unter MIT.
+und von `dgw` bleiben unter MIT, und die unter der Elastic License 2.0 veröffentlichten Versionen der Clients behalten
+diese.

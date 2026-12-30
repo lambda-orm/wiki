@@ -212,4 +212,4 @@ Problemas e pedidos vão nas
 O Data Gateway, o seu IDE e o λORM são source-available sob a [Elastic License 2.0](https://github.com/lambda-orm/data-gateway/blob/main/LICENSE) (ELv2): podem ser usados,
 modificados e redistribuídos gratuitamente, também em produtos comerciais e em produção, mas não oferecidos a terceiros
 como serviço gerenciado (hosted ou managed). Para oferecê-los como serviço gerenciado, escreva ao autor no
-[GitHub Discussions](https://github.com/lambda-orm/wiki/discussions). Os clientes e o `dgw` têm a mesma licença. O que a licença permite: [Licença](usage/License.md).
+[GitHub Discussions](https://github.com/lambda-orm/wiki/discussions). O `dgw` tem a mesma licença; os clientes, a Apache License 2.0. O que a licença permite: [Licença](usage/License.md).
