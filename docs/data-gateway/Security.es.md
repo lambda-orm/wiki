@@ -68,13 +68,13 @@ authorization:
     admin: { actions: [ roles, observability, persist, schema.admin, session.admin, settings ] }
   users:
     ana:
-      roles: [ ilusor.crm.company, northwind.default, admin ]
+      roles: [ acme.crm.company, northwind.default, admin ]
       context: { companyId: 12 }           # el contexto de λORM de sus peticiones (opcional)
       password: ${ANA_PASSWORD_HASH}       # para entrar con su nombre y password (opcional)
       keys:                                # sus API keys (opcional, una o varias)
         - { name: ana-ci, value: ${ANA_KEY} }
     flavio:
-      roles: [ admin, ilusor.* ]           # todas las vistas y roles de ilusor
+      roles: [ admin, acme.* ]           # todas las vistas y roles de acme
       password: ${FLAVIO_PASSWORD}
 ```
 
@@ -89,10 +89,10 @@ Los nombres de sus roles:
 
 | Qué | Cómo | Ejemplos |
 | --- | --- | --- |
-| Un rol de un esquema | `<schema>.<view>.<role>`, o `<schema>.<view>` para una vista sin roles | `ilusor.crm.company`, `iot/v1.iot.customer`, `northwind.shop` |
+| Un rol de un esquema | `<schema>.<view>.<role>`, o `<schema>.<view>` para una vista sin roles | `acme.crm.company`, `iot/v1.iot.customer`, `northwind.shop` |
 | Todo en un esquema | `<schema>.default`: `default.owner` de λORM, todo el dominio, todos los stages y acciones | `northwind.default` |
-| Todos los roles de una vista | `<schema>.<view>.*` | `ilusor.catalog.*` |
-| Todas las vistas y roles de un esquema | `<schema>.*` (también `default.owner`) | `ilusor.*` |
+| Todos los roles de una vista | `<schema>.<view>.*` | `acme.catalog.*` |
+| Todas las vistas y roles de un esquema | `<schema>.*` (también `default.owner`) | `acme.*` |
 | Un rol del esquema en la raíz | `/.<view>.<role>` | `/.crm.company` |
 | Un rol de la administración | sin punto | `admin` |
 
@@ -177,7 +177,7 @@ propiedades y filas lee y escribe ([abajo](#views)). Lo que λORM no conoce, el 
 ```yaml
 orm:
   schemas:
-    - path: ilusor
+    - path: acme
       authorization:
         roles:
           crm.company:                     # un rol de λORM: view.role
@@ -235,7 +235,7 @@ orm:
 
 | | Rol de un esquema | Rol de la administración (`authorization.roles`) |
 | --- | --- | --- |
-| Se da como | `ilusor.crm.company` | `admin` |
+| Se da como | `acme.crm.company` | `admin` |
 | Qué hace con los datos | el rol de λORM (`lambdaORM.yaml`) | nada |
 | `stages`, `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` | `orm.schemas[].authorization.roles` | — |
 | `actions` | las del esquema | las del gateway: `roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings` |
@@ -286,12 +286,12 @@ En cada esquema un usuario trabaja con **uno** de sus roles de λORM y un stage 
   **`GET /admin/me`** (de `management`, cualquier credencial sobre sí misma) lo mismo para cada esquema
   ([Administración](Admin.md#access)).
 
-| ana (`ilusor.crm.company`, `northwind.default`) | Pide | Rol | Qué |
+| ana (`acme.crm.company`, `northwind.default`) | Pide | Rol | Qué |
 | --- | --- | --- | --- |
-| en `ilusor` | ningún stage | `crm.company` | el stage `default`; las entidades de `crm.company` con su `readExp` (`companyId == 12`); la acción `approve` |
+| en `acme` | ningún stage | `crm.company` | el stage `default`; las entidades de `crm.company` con su `readExp` (`companyId == 12`); la acción `approve` |
 | en `northwind` | ningún stage | `default` | todo |
 | en `iot` | cualquier cosa | — | `403`: ningún rol en `iot` |
-| en `ilusor` | el stage `staging` | `crm.company` | `403`: su rol no lo tiene |
+| en `acme` | el stage `staging` | `crm.company` | `403`: su rol no lo tiene |
 
 ## El contexto {#context}
 
@@ -301,14 +301,14 @@ su [token](#jwt). Un `default: context.username` del esquema (un abstracto `Audi
 llena con él, y un cliente no puede reemplazarlo: su `options.context` se descarta, salvo las claves que el esquema le
 deja elegir.
 
-**Las claves que elige el cliente**: algunas claves son de cada petición, no de la identidad. En `iot`
-de Ilusor un usuario trabaja sobre **una** ubicación a la vez, que elige él. El gateway la toma de `options.context`
+**Las claves que elige el cliente**: algunas claves son de cada petición, no de la identidad. En una
+vista `iot`, por ejemplo, un usuario trabaja sobre **una** ubicación a la vez, que elige él. El gateway la toma de `options.context`
 **solo si el esquema la declara** y **solo si se verifica**:
 
 ```yaml
 orm:
   schemas:
-    - path: ilusor
+    - path: acme
       authorization:
         context:
           locationId:

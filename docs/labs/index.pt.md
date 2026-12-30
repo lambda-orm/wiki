@@ -140,9 +140,6 @@ pacotes publicados; alguns README estão em espanhol.
   primeiro início leva alguns minutos); sua comparação com JPA (`jpa/run.sh`) usa a imagem
   `flaviorita/data-gateway:latest`. [Sua configuração](https://github.com/lambda-orm/data-gateway-lab-tpch-config) é um exemplo de uma guardada em um
   [repositório](../data-gateway/Configuration.md#repository): os ajustes do gateway, o esquema e o workbench.
-- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): O gateway (`flaviorita/data-gateway:9.38.2`) e a IDE (construída a partir do código ao iniciar) sobre
-  os bancos do Ilusor Cloud, com seu schema, views, papéis e usuários, mais observabilidade (Prometheus, OpenTelemetry,
-  Tempo, Loki, Grafana) e testes de desempenho. Precisa dos bancos do Ilusor Cloud: sem eles não roda.
 - **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): O gateway (`flaviorita/data-gateway` 9.38.2) e a IDE (`flaviorita/data-gateway-ide` 1.38.1) em
   Kubernetes com Helm, sobre PostgreSQL com o banco `employees` da Neon, com a infraestrutura criada com Terraform e
   Ansible. **Em construção**: hoje funcionam o lab em Docker e seu destino `k3s`; os destinos do Azure estão

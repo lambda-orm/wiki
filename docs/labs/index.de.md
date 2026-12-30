@@ -140,10 +140,6 @@ den veröffentlichten Paketen; einige READMEs sind auf Spanisch.
   crates.io (der erste Start dauert einige Minuten); sein Vergleich mit JPA (`jpa/run.sh`) verwendet das Image
   `flaviorita/data-gateway:latest`. [Seine Konfiguration](https://github.com/lambda-orm/data-gateway-lab-tpch-config) ist ein Beispiel für eine in einem
   [Repository](../data-gateway/Configuration.md#repository): die Einstellungen des Gateways, das Schema und die Workbench.
-- **[Ilusor](https://github.com/lambda-orm/data-gateway/tree/main/lab/ilusor)** (`lab/ilusor`): Das Gateway (`flaviorita/data-gateway:9.38.2`) und die IDE (beim Start aus dem Quellcode gebaut) auf
-  den Datenbanken von Ilusor Cloud, mit seinem Schema, seinen Views, Rollen und Benutzern, dazu Observability
-  (Prometheus, OpenTelemetry, Tempo, Loki, Grafana) und Performancetests. Es braucht die Datenbanken von Ilusor Cloud:
-  ohne sie läuft es nicht.
 - **[neondatabase](https://github.com/lambda-orm/data-gateway/tree/main/lab/neondatabase)** (`lab/neondatabase`): Das Gateway (`flaviorita/data-gateway` 9.38.2) und die IDE (`flaviorita/data-gateway-ide` 1.38.1) in
   Kubernetes mit Helm, auf PostgreSQL mit der Datenbank `employees` von Neon, die Infrastruktur mit Terraform und
   Ansible. **Im Aufbau**: Heute funktionieren das Lab in Docker und sein Ziel `k3s`; die Azure-Ziele sind geplant.
