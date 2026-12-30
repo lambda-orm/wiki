@@ -119,7 +119,7 @@ Verbindung.
 | `update(&entity, include) -> Result<i64>` | aktualisiert eine Entität über ihren Schlüssel: die Zeilen |
 | `merge(&entity, include) -> Result<i64>`, `bulk_merge(&[entity], include)` | aktualisiert oder fügt ein, was fehlt |
 | `upsert(&entity, include) -> Result<i64>` | fügt ein oder aktualisiert: die Zeilen |
-| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | löscht über die Schlüssel |
+| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | löscht über die Schlüssel; `bulk_delete` antwortet die Anzahl der gelöschten Zeilen (`i64`; Gateway ≥ 9.38.7) |
 | `list(data) -> Result<Vec<T>>` | alle Entitäten, in `T` gelesen |
 | `execute(query, data)`, `execute_as::<R>(query, data)` | eine Abfrage nach dem Namen der Entität: `.filter(p => p.id == id)` |
 | `query() -> Query<T>` | eine Abfrage über ihre Klauseln ([unten](#query)) |

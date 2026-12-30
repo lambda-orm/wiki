@@ -41,7 +41,7 @@ Mit `transports.http.basePath: /data-gateway` liegt jede Route darunter: `/data-
 | `GET` | `/version` | `{ "version" }`, die Version des Gateways | nein |
 | `GET` | `/schemas` | jedes Schema mit seinem Zustand | nein |
 | `GET` | `/transports` | die Transporte des Gateways: Port, Base-Path, wie ein Schema erreicht wird, sein Dokument ([Transporte](Transports.md#http)) | nein |
-| `GET` | `/openapi.json` | das OpenAPI-3-Dokument (mit `swagger.enabled`) | nein |
+| `GET` | `/openapi.json` | das OpenAPI-3-Dokument | nein |
 
 Mit einem einzigen Schema an der Wurzel treten dessen eigene Routen (unten) an die Stelle von `/ping`, `/health` und
 `/version`, und `/whoami` liegt ebenfalls an der Wurzel.
@@ -161,8 +161,8 @@ Seite an (`.page(1, n)`) oder lesen Sie es [im Streaming](#streaming).
 { "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
 ```
 
-Ein Ergebnis größer als `server.maxResponseBytes` ist `413`; das wird während der Serialisierung erkannt, dort,
-wo es das Limit überschreitet.
+Ein Ergebnis größer als das `maxBytes` der [Rolle](Security.md#roles) ist `413 ResponseTooLargeError`. Ein Limit für das ganze Gateway
+(`server.maxResponseBytes`) ist noch nicht verfügbar.
 
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -424,6 +424,36 @@ curl -X POST http://localhost:8080/script -H "X-Api-Key: $KEY" -H "Content-Type:
 
 Ein Skript kann den Status der Antwort mit `throw { status, message }` bestimmen.
 
+### call {#call}
+
+`POST /{schema}/call/{name}` ruft eine Prozedur oder Funktion der Datenbank auf, die das Schema deklariert
+([`domain.procedures`](../schema/SchemaDefinition-Domain.md#procedure)), über ihren Namen in der Domain. Body `{ parameters?, options? }`: die Parameter nach Namen, oder eine
+Liste in der Reihenfolge, in der das Schema sie deklariert. Es benötigt die Aktion `call`.
+
+```sh
+curl -X POST http://localhost:8080/call/countCustomers -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{ "parameters": { "country": "Germany" } }'
+# {"out":{"total":2},"outList":[null,2],"rows":[]}
+```
+
+Die Antwort enthält die Ausgabeparameter nach Namen (`out`) und nach Position (`outList`), die Zeilen (`rows`) und den Wert
+(`value`) einer Funktion.
+
+### Interaktive Transaktionen {#transactions}
+
+Mehrere Anfragen in einer [Transaktion](../usage/Transaction.md): Jedes `execute` oder `script` trägt ihre `id` im Header
+`X-Data-Gateway-Transaction`. Sie benötigen `transactions.enabled` (sonst `403`) und die Aktion `transaction`.
+
+| Methode | Pfad | Was sie tut |
+| --- | --- | --- |
+| `POST` | `/{schema}/transactions` | beginnt eine: `{ stage?, view? }` → `{ id, stage, view, expiresAt }` |
+| `POST` | `/{schema}/transactions/{id}/commit` | übernimmt, was in ihr getan wurde |
+| `POST` | `/{schema}/transactions/{id}/rollback` | macht es rückgängig |
+
+Eine Anweisung nach der anderen: eine weitere währenddessen ergibt `409 TransactionBusyError`. Zu viele offene ergeben
+`429 TooManyTransactionsError`, und eine beendete, abgelaufene oder fremde `404`. Die Limits stehen in der
+[Konfiguration](Configuration.md#reference).
+
 ### execute-queued {#execute-queued}
 
 !!! note "Hinweis"
@@ -492,10 +522,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   nicht aufgelistet, und ihre Zeilen sind die seiner Rolle.
 - Sie läuft als `execute`: Eine Abfrage, die schreibt, benötigt `write`, und das [Audit](Security.md#audit) nennt ihren
   `name`.
-- Ihre Limits, zusätzlich zu denen des Gateways: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
-  in der [Konfiguration](Configuration.md#reference), nach ihrem Namen; mehr Zeilen ergeben `422 TooManyRowsError`
-  (`details: { query, maxRows }`), länger ergibt `504`. Die Datenbank bringt höchstens `maxRows + 1` Zeilen,
-  nicht alle, um sie zu zählen.
+- Ihre Limits sind die ihrer [Rolle](Security.md#roles) und die des Gateways. Eigene Limits (`orm.schemas[].queries`) sind noch nicht
+  verfügbar: Das Gateway warnt beim Start davor und ignoriert sie.
 - Über [WebSocket](WebSocket.md#methods) `queries.list` und `queries.execute`; über [MCP](Mcp.md#named-queries) je ein
   Tool `query_[<namespace>__]<query>` (`query_Northwind__customersOf`: Ein Tool-Name hat keinen Punkt).
 - Die Skripte der Projekte (`type: script`) werden über die [Administration](Admin.md#projects) gespeichert und
@@ -690,6 +718,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (Selects) / `write` |
 | [Streaming](#streaming) | `POST /execute` mit `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | Skript | `POST /script` | `orm_execute_script` | `query.script` | `script` |
+| [Prozeduren](#call) | `POST /call/{name}` | `orm_call` | `procedure.call` | `call` |
+| [Transaktionen](#transactions) | `POST /transactions`, `…/{id}/commit`, `…/{id}/rollback` | `transaction_*` | `transaction.*` | `transaction` |
 | Ausführung in der Warteschlange (noch nicht verfügbar) | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |
 | metadata | `POST /metadata` | `orm_metadata` | `query.metadata` | `metadata.read` |
@@ -736,6 +766,10 @@ Auf dem [`management`-Transport](Transports.md#management) ([Administration](Adm
 | `GET` | `/admin/known-schemas[/{name}]` | die [bekannten Produkte](Admin.md#schema-wizard) | jede |
 | `POST` | `/admin/schema-wizard/structure`, `…/preview`, `…/project` | die Tabellen einer Source, und das Schema mit den gewählten ([eine Source aus einer Datenbank](Admin.md#schema-wizard)); nichts wird geschrieben | `infrastructure.write`, `config.write` |
 | `POST` | `/admin/workspaces/{route}/references` | wer ein Element verwendet | das `.read` seines Abschnitts |
+| `POST` | `/admin/workspaces/{route}/sources/check` | öffnet eine Verbindung jeder Source des Schemas: welche sich öffnete, in welcher Zeit, und warum nicht (`{ stage?, sources?, timeout? }`) | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/sources/test` | dasselbe für eine noch nicht gespeicherte Verbindung (`{ dialect, connection, name?, timeout? }`) | `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/structure?stage=`, `…/sources/{source}/structure?stage=` | die Tabellen, Spalten, Schlüssel und Relationen, die die Datenbanken eines Stage oder einer Source jetzt haben; nichts wird geschrieben | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/agents-view` | fügt dem Schema die [View der Agenten](../ai/Roles.md) hinzu; `added: false`, wenn es sie schon hat | `infrastructure.write` |
 | `GET` | `/admin/workspaces/{route}/sources/{source}/related` | was nur zu einer Source gehört: ihre Regeln in den Stages, ihre Entitäten, ihr Mapping und die Views, Rollen und Projekte, die mit nichts anderem arbeiten; was auch andere verwenden, wird gesondert genannt | `infrastructure.read`, `domain.read`, `application.read` |
 | `POST` | `/admin/workspaces/{route}/sources/{source}/remove` | entfernt eine Source, ihre Regeln in den Stages und, was von dem gewählt ist, das nur ihr gehört (`{ views?, projects?, entities?, mapping?, version? }`), in einem einzigen Schreibvorgang oder gar nichts. Die Entitäten nehmen ihre Views mit; die Dateien der Projekte werden gelöscht; 412, wenn das Schema nicht die gelesene `version` ist. Die Datenbanken bleiben unberührt | `infrastructure.write`; `domain.write` für die Entitäten; `application.write` für die Projekte |
 | `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |

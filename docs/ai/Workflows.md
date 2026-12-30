@@ -64,7 +64,7 @@ The other commands the same way: `pull` / `introspect` to bring the structure of
 
 *"Save a script that closes the expired opportunities"* — `agent-developer`
 
-1. Try it inside a transaction: `transaction_begin` → `orm_execute_script` with `options.transaction` →
+1. Try it inside a transaction: `transaction_begin` → `orm_execute_script` with its argument `transaction` →
    look at the result → `transaction_rollback`.
 2. `workbench_save` `{ kind: "query", mode: "script", name, folder, script }` (a query: `mode: "query"`, `query`,
    `data`).

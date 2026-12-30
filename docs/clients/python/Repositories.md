@@ -68,7 +68,7 @@ in_test = Repository(client, "Countries", stage="test", factory=Country.from_jso
 | `merge(entity, *include)` | `int`: updates or inserts |
 | `upsert(entity, *include)` | `int`: inserts or updates |
 | `delete(entity, *include)` | `int`: deletes an entity by its key |
-| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | deletes, or merges, several |
+| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | deletes, or merges, several; `bulk_delete` answers the number of rows deleted (`int`; gateway ≥ 9.38.7) |
 | `list(data)` | every entity |
 | `execute(query, data, factory=)` | runs a query given after the name of the entity: `.filter(p => p.id == id)` |
 | `query()` | a [query by its clauses](#query) |

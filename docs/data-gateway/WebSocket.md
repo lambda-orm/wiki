@@ -42,11 +42,15 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `general.version` | — | `GET /version` |
 | `general.health` | — | `GET /health` |
 | `general.ping` | — | `GET /ping` |
+| `general.whoami` | — | `GET /whoami` |
 | `gateway.schemas` | — (only at the root) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
 | `query.stream` | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` with `Accept: application/x-ndjson` ([streaming](#streaming)) |
 | `query.cancel` | `id` (of the `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
+| `procedure.call` | `name`, `parameters?`, `options?` | `POST /call/{name}` |
+| `transaction.begin` | `stage?`, `view?` | `POST /transactions` |
+| `transaction.commit` / `transaction.rollback` | `id` | `POST /transactions/{id}/commit`, `…/rollback` |
 | `queries.list` | — | `GET /queries` |
 | `queries.execute` | `name` (`[namespace.]name`), `data?`, `options?` | `POST /queries/{name}` |
 | `approvals.status` (not available yet) | `id` | `GET /approvals/{id}` ([writes that wait](Security.md#approvals)) |
@@ -71,6 +75,15 @@ The `params` are the body (or the route parameters) of the equivalent REST metho
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
+| `backups.list` / `backups.get` | `source` / `source`, `id`, `kind?` | `GET /sources/{source}/backups[/{id}]` (the action `backup`) |
+| `backups.start` | `source`, `objects?`, `encrypt?`, `compression?` | `POST /sources/{source}/backups` |
+| `backups.stop` / `backups.resume` / `backups.cancel` | `source`, `id` | `POST /sources/{source}/backups/{id}/stop`, `…/resume`, `…/cancel` |
+| `backups.restore` | `source`, `id`, `target?`, `replace?`, `objects?`, `identity?`, `unsigned?` | `POST /sources/{source}/backups/{id}/restore` |
+| `backups.delete` | `source`, `id` | `DELETE /sources/{source}/backups/{id}` |
+| `stageBackups.list` / `stageBackups.get` | `stage` / `stage`, `id` | `GET /stages/{stage}/backups[/{id}]` |
+| `stageBackups.start` | `stage`, `encrypt?`, `compression?` | `POST /stages/{stage}/backups` |
+| `stageBackups.stop` / `stageBackups.resume` / `stageBackups.cancel` | `stage`, `id` | `POST /stages/{stage}/backups/{id}/stop`, `…/resume`, `…/cancel` |
+| `stageBackups.delete` | `stage`, `id` | `DELETE /stages/{stage}/backups/{id}` |
 | `subscribe.entity` | `entity` | `GET /subscribe?entity=` ([Data changes](Changes.md#subscriptions)) |
 | `subscribe.query` | `query` or `name`, `data?` | `GET /subscribe?query=` / `?name=` |
 | `unsubscribe` | `subscription` | — |
@@ -85,8 +98,8 @@ Messages from the server without an `id`:
 
 | Notification | When | Params |
 | --- | --- | --- |
-| `queue.completed` | an execution queued with `query.executeQueued` and `notify: true` on this connection ended | `queueId`, `ok: true`, `rows` (sent to the topic) |
-| `queue.failed` | that execution failed | `queueId`, `ok: false`, `error` |
+| `queue.completed` | (not available yet) an execution queued with `query.executeQueued` and `notify: true` on this connection ended | `queueId`, `ok: true`, `rows` (sent to the topic) |
+| `queue.failed` | (not available yet) that execution failed | `queueId`, `ok: false`, `error` |
 | `schema.statusChanged` | the schema of the connection went to `error` / `restarting`, or back to `ready` | `path`, `status`, `reason`, `pending` |
 | `data.changed` | a write of an entity of a `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
 | `query.changed` | the result of a `subscribe.query` changed | `subscription`, `result` |

@@ -66,7 +66,7 @@ Die anderen Befehle genauso: `pull` / `introspect`, um die Struktur der Datenban
 
 *„Speichere ein Skript, das die abgelaufenen Opportunities schließt“* — `agent-developer`
 
-1. Es in einer Transaktion ausprobieren: `transaction_begin` → `orm_execute_script` mit `options.transaction` → das
+1. Es in einer Transaktion ausprobieren: `transaction_begin` → `orm_execute_script` mit seinem Argument `transaction` → das
    Ergebnis ansehen → `transaction_rollback`.
 2. `workbench_save` `{ kind: "query", mode: "script", name, folder, script }` (eine Abfrage: `mode: "query"`, `query`,
    `data`).

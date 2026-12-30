@@ -65,7 +65,7 @@ Los otros comandos igual: `pull` / `introspect` para traer al modelo la estructu
 
 *"Guarda un script que cierre las oportunidades vencidas"* — `agent-developer`
 
-1. Probarlo dentro de una transacción: `transaction_begin` → `orm_execute_script` con `options.transaction` → mirar el
+1. Probarlo dentro de una transacción: `transaction_begin` → `orm_execute_script` con su argumento `transaction` → mirar el
    resultado → `transaction_rollback`.
 2. `workbench_save` `{ kind: "query", mode: "script", name, folder, script }` (una consulta: `mode: "query"`, `query`,
    `data`).

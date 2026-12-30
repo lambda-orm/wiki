@@ -1,6 +1,6 @@
 # JPA {#jpa}
 
-Die JPA-Provider (0.2.2, in [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
+Die JPA-Provider (0.4.0, in [`packages/client-java/jpa`](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-java/jpa))
 sind Provider für Jakarta Persistence auf dem Java-Client: der `EntityManager` einer Anwendung führt Abfragen und
 Skripte von λORM über das Gateway aus, anstelle eines Providers auf JDBC wie Hibernate oder EclipseLink, und ohne JDBC,
 Treiber oder `DataSource`. Das Gateway weiß nichts von JPA: das Schema, seine Quellen, Views und Berechtigungen sind
@@ -21,7 +21,7 @@ Ein Artefakt pro Version von Jakarta Persistence; derselbe Code darin, dieselbe 
 <dependency>
   <groupId>io.github.lambda-orm</groupId>
   <artifactId>data-gateway-jpa-3.2</artifactId>
-  <version>0.2.2</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 
@@ -107,6 +107,8 @@ der Klassen.
 | `lambdaorm.gateway.transactions` | `auto` (Standard), `script` oder `interactive` ([unten](#transactions)) |
 | `lambdaorm.gateway.validation` | `strict` (Standard) oder `lenient`: eine Klasse mit einem Problem gegenüber der Domäne wird ausgelassen statt eines Fehlers beim Start, und ihre Nutzung scheitert mit Begründung |
 | `lambdaorm.gateway.batchSize` | wie viele `LAZY`-Collections ein Lesen auf einmal liest (50) |
+| `lambdaorm.gateway.lazyToOne` | (0.3.0) `true`: Eine `LAZY`-Relation zu einem wird nicht mit ihrer Entität gelesen; ihr Feld ist `null`, bis ein `JOIN FETCH`, ein Entity Graph oder `PersistenceUnitUtil.load` sie liest (standardmäßig `false`) |
+| `lambdaorm.gateway.readOnly` | (0.4.0) ein Hint einer Abfrage, `true`: Ihre Entitäten sind nur zum Lesen, brauchen weniger Speicher, und ihre Änderungen werden nicht geschrieben; für große Lesevorgänge |
 | `lambdaorm.gateway.logValues` | `true`: das Log der Abfragen zeigt ihre Werte (standardmäßig maskiert) |
 | `lambdaorm.gateway.listeners` | eine `Function<Class<?>, Object>`, die die Instanzen der Entity-Listener liefert (die Beans von Spring) |
 | `lambdaorm.gateway.traceparent` | der Kontext der Trace jeder Anfrage: ein `Supplier<String>` (in der Map), oder `opentelemetry` für den aktuellen Span von OpenTelemetry (seine API im Classpath) |

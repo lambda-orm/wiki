@@ -24,12 +24,17 @@ credential allows it**. The descriptions and input schemas are generated when th
 | --- | --- | --- | --- | --- | --- |
 | `orm_execute` | runs a query (a select, or an insert/update/delete if its role writes) | `query`, `data?`, `options?` | `POST /execute` | `read` (selects) or `write`, by entity | read only with `read`; destructive with `write` |
 | `orm_execute_script` | runs a 3xpr script (several queries, logic) | `script`, `data?`, `options?` | `POST /script` | `script` | destructive |
+| `orm_call` | calls a procedure or function the schema declares | `name`, `parameters?`, `options?` | `POST /call/{name}` | `call` | destructive |
+| `transaction_begin` | opens an interactive transaction (its id goes in the argument `transaction`) | `stage?`, `view?` | `POST /transactions` | `transaction` | writes (`transactions.enabled`) |
+| `transaction_commit` | commits an interactive transaction | `id` | `POST /transactions/{id}/commit` | `transaction` | destructive (`transactions.enabled`) |
+| `transaction_rollback` | rolls an interactive transaction back | `id` | `POST /transactions/{id}/rollback` | `transaction` | writes (`transactions.enabled`) |
 | `orm_execute_queued` | runs a query in the background and sends its result to a topic (not available yet) | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destructive |
 | `orm_plan` | the sentences a query would run, by source | `query`, `options?` | `POST /plan` | `read` | read only |
 | `orm_metadata` | where each field of a query is read and written | `query` | `POST /metadata` | `metadata.read` | read only |
 | `orm_model` | the shape of the result of a query: its fields and their types | `query` | `POST /model` | `read` | read only |
 | `orm_parameters` | the parameters a query takes, with their types | `query` | `POST /parameters` | `read` | read only |
 | `orm_constraints` | the constraints a query checks before it writes | `query` | `POST /constraints` | `read` | read only |
+| `queries_list` | the named queries of the projects | — | `GET /queries` | `read` | read only |
 | `query_[<namespace>__]<query>` | one tool per named query, its parameters as arguments | the parameters of the query | `POST /queries/{name}` | `read` (or `write` if it writes) | read only, or destructive |
 | `schema_get` | the whole schema | — | `GET /schema` | `read` | read only |
 | `schema_version` | the version of the schema | — | `GET /schema/version` | `read` | read only |
@@ -40,6 +45,7 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `schema_mappings` | the mappings: from entities to tables and columns | `mapping?`, `entity?` | `GET /mappings…` | `read` | read only |
 | `schema_views` | the views of the schema | — | `GET /views` | `read` | read only |
 | `schema_stages` | the stages of the schema, with their sources | `stage?` | `GET /stages[/{stage}]` | `read` | read only |
+| `schema_typings` | the TypeScript types of the domain | — | `GET /typings` | `read` | read only |
 | `schema_search` | entities, properties and relations by part of their name | `text` | `GET /search?q=` | `read` | read only |
 | `schema_describe` | up to 30 entities in a compact form: their properties and their relations | `entities` | `GET /describe?entities=` | `read` | read only |
 | `export_storages` | the storages where the rows of a query can be left | — | `GET /exports` | `export` | read only |
@@ -64,6 +70,8 @@ credential allows it**. The descriptions and input schemas are generated when th
 | `stage_import` | loads rows into a stage | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destructive |
 | `gateway_version` | the version of the gateway | — | `GET /version` | `read` | read only |
 | `gateway_health` | the health of the gateway | — | `GET /health` | `read` | read only |
+| `gateway_ping` | checks that the gateway answers | — | `GET /ping` | `read` | read only |
+| `gateway_whoami` | who the credential is: its user, roles, permissions, view and stage | — | `GET /whoami` | `read` | read only |
 | `admin_schema_get` | the `lambdaORM.yaml` of a schema, and its version | — | `GET /admin/workspaces/{route}/schema` | `config.read` | read only |
 | `admin_validate` | validates the text of a `lambdaORM.yaml` without writing it: its errors and warnings | `text` | `POST /admin/validate` | `config.read` | read only |
 
@@ -139,7 +147,7 @@ description gives the names of the entities and points to two tools, so the mode
 
   A write, a query across sources and `orm_execute_script` are cut after they ran, with their whole `total`. It
   applies only to MCP: it protects the model's context. The database is protected by the `maxRows` of the
-  [role](Security.md#roles), `server.maxResponseBytes` and `server.timeout`.
+  [role](Security.md#roles), its `maxBytes` and `server.timeout`.
 - A read over the `maxRows` of the role is `TooManyRowsError` (`isError: true`, with
   `details: { entity, maxRows }` and how to ask for less).
 - An error of λORM (syntax, an unknown entity, a constraint, a disabled script) or a missing action or access answers

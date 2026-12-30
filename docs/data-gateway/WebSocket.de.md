@@ -43,11 +43,15 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `general.version` | — | `GET /version` |
 | `general.health` | — | `GET /health` |
 | `general.ping` | — | `GET /ping` |
+| `general.whoami` | — | `GET /whoami` |
 | `gateway.schemas` | — (nur an der Wurzel) | `GET /schemas` |
 | `query.execute` | `query`, `data?`, `options?` | `POST /execute` |
 | `query.stream` | `query`, `data?`, `options?` (`batchSize`) | `POST /execute` mit `Accept: application/x-ndjson` ([Streaming](#streaming)) |
 | `query.cancel` | `id` (des `query.stream`) | — |
 | `query.script` | `script`, `data?`, `options?` | `POST /script` |
+| `procedure.call` | `name`, `parameters?`, `options?` | `POST /call/{name}` |
+| `transaction.begin` | `stage?`, `view?` | `POST /transactions` |
+| `transaction.commit` / `transaction.rollback` | `id` | `POST /transactions/{id}/commit`, `…/rollback` |
 | `queries.list` | — | `GET /queries` |
 | `queries.execute` | `name` (`[namespace.]name`), `data?`, `options?` | `POST /queries/{name}` |
 | `approvals.status` (noch nicht verfügbar) | `id` | `GET /approvals/{id}` ([wartende Schreibvorgänge](Security.md#approvals)) |
@@ -72,6 +76,15 @@ Die `params` entsprechen dem Body (oder den Routenparametern) der entsprechenden
 | `stage.exists` | `stage` | `GET /stages/{stage}/exists` |
 | `stage.export` | `stage` | `GET /stages/{stage}/export` |
 | `stage.import` | `stage`, `data` | `POST /stages/{stage}/import` |
+| `backups.list` / `backups.get` | `source` / `source`, `id`, `kind?` | `GET /sources/{source}/backups[/{id}]` (die Aktion `backup`) |
+| `backups.start` | `source`, `objects?`, `encrypt?`, `compression?` | `POST /sources/{source}/backups` |
+| `backups.stop` / `backups.resume` / `backups.cancel` | `source`, `id` | `POST /sources/{source}/backups/{id}/stop`, `…/resume`, `…/cancel` |
+| `backups.restore` | `source`, `id`, `target?`, `replace?`, `objects?`, `identity?`, `unsigned?` | `POST /sources/{source}/backups/{id}/restore` |
+| `backups.delete` | `source`, `id` | `DELETE /sources/{source}/backups/{id}` |
+| `stageBackups.list` / `stageBackups.get` | `stage` / `stage`, `id` | `GET /stages/{stage}/backups[/{id}]` |
+| `stageBackups.start` | `stage`, `encrypt?`, `compression?` | `POST /stages/{stage}/backups` |
+| `stageBackups.stop` / `stageBackups.resume` / `stageBackups.cancel` | `stage`, `id` | `POST /stages/{stage}/backups/{id}/stop`, `…/resume`, `…/cancel` |
+| `stageBackups.delete` | `stage`, `id` | `DELETE /stages/{stage}/backups/{id}` |
 | `subscribe.entity` | `entity` | `GET /subscribe?entity=` ([Datenänderungen](Changes.md#subscriptions)) |
 | `subscribe.query` | `query` oder `name`, `data?` | `GET /subscribe?query=` / `?name=` |
 | `unsubscribe` | `subscription` | — |
@@ -86,8 +99,8 @@ Nachrichten des Servers ohne `id`:
 
 | Benachrichtigung | Wann | Parameter |
 | --- | --- | --- |
-| `queue.completed` | eine mit `query.executeQueued` und `notify: true` auf dieser Verbindung eingereihte Ausführung ist beendet | `queueId`, `ok: true`, `rows` (an das Topic gesendet) |
-| `queue.failed` | diese Ausführung ist fehlgeschlagen | `queueId`, `ok: false`, `error` |
+| `queue.completed` | (noch nicht verfügbar) eine mit `query.executeQueued` und `notify: true` auf dieser Verbindung eingereihte Ausführung ist beendet | `queueId`, `ok: true`, `rows` (an das Topic gesendet) |
+| `queue.failed` | (noch nicht verfügbar) diese Ausführung ist fehlgeschlagen | `queueId`, `ok: false`, `error` |
 | `schema.statusChanged` | das Schema der Verbindung ist in den Zustand `error` / `restarting` oder zurück zu `ready` gewechselt | `path`, `status`, `reason`, `pending` |
 | `data.changed` | ein Schreibvorgang einer Entität eines `subscribe.entity` | `subscription`, `entity`, `action`, `keys?`, `count?` |
 | `query.changed` | das Ergebnis eines `subscribe.query` hat sich geändert | `subscription`, `result` |

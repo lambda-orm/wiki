@@ -39,7 +39,7 @@ Con `transports.http.basePath: /data-gateway`, todas las rutas quedan bajo ella:
 | `GET` | `/version` | `{ "version" }`, la versión del gateway | no |
 | `GET` | `/schemas` | cada esquema con su estado | no |
 | `GET` | `/transports` | los transportes del gateway: puerto, base path, cómo se llega a un esquema, su documento ([Transportes](Transports.md#http)) | no |
-| `GET` | `/openapi.json` | el documento OpenAPI 3 (con `swagger.enabled`) | no |
+| `GET` | `/openapi.json` | el documento OpenAPI 3 | no |
 
 Con un único esquema en la raíz, sus propias rutas (abajo) ocupan el lugar de `/ping`, `/health` y `/version`, y
 `/whoami` también está en la raíz.
@@ -159,8 +159,8 @@ mucho `maxRows + 1` filas, y una más es `422 TooManyRowsError`, nunca un corte 
 { "error": "TooManyRowsError", "message": "…", "details": { "entity": "Orders", "maxRows": 5000 } }
 ```
 
-Un resultado mayor que `server.maxResponseBytes` es `413`; se detecta mientras se serializa, donde pasa el
-límite.
+Un resultado mayor que el `maxBytes` del [rol](Security.md#roles) es `413 ResponseTooLargeError`. Un límite para todo el gateway
+(`server.maxResponseBytes`) todavía no está disponible.
 
 ```sh
 curl -X POST http://localhost:8080/execute -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -417,6 +417,36 @@ curl -X POST http://localhost:8080/script -H "X-Api-Key: $KEY" -H "Content-Type:
 
 Un script puede elegir el status de la respuesta con `throw { status, message }`.
 
+### call {#call}
+
+`POST /{schema}/call/{name}` llama a un procedimiento o una función de la base que el esquema declara ([`domain.procedures`](../schema/SchemaDefinition-Domain.md#procedure)),
+por su nombre en el dominio. Cuerpo `{ parameters?, options? }`: los parámetros por nombre, o una lista en el orden en que
+los declara el esquema. Necesita la acción `call`.
+
+```sh
+curl -X POST http://localhost:8080/call/countCustomers -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{ "parameters": { "country": "Germany" } }'
+# {"out":{"total":2},"outList":[null,2],"rows":[]}
+```
+
+Responde los parámetros de salida por nombre (`out`) y por posición (`outList`), las filas (`rows`) y el valor (`value`) de
+una función.
+
+### Transacciones interactivas {#transactions}
+
+Varias peticiones en una sola [transacción](../usage/Transaction.md): cada `execute` o `script` de ella lleva su `id` en la
+cabecera `X-Data-Gateway-Transaction`. Necesitan `transactions.enabled` (si no, `403`) y la acción `transaction`.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `POST` | `/{schema}/transactions` | inicia una: `{ stage?, view? }` → `{ id, stage, view, expiresAt }` |
+| `POST` | `/{schema}/transactions/{id}/commit` | confirma lo que se hizo en ella |
+| `POST` | `/{schema}/transactions/{id}/rollback` | lo deshace |
+
+Una sentencia a la vez: otra mientras tanto es `409 TransactionBusyError`. Demasiadas abiertas es
+`429 TooManyTransactionsError`, y una que terminó, venció o es de otro usuario, `404`. Los límites están en la
+[configuración](Configuration.md#reference).
+
 ### execute-queued {#execute-queued}
 
 !!! note "Nota"
@@ -485,10 +515,8 @@ curl -X POST http://localhost:8080/queries/Northwind.customersOf -H "X-Api-Key: 
   filas son las de su rol.
 - Se ejecuta como `execute`: una consulta que escribe necesita `write`, y la [auditoría](Security.md#audit) dice su
   `name`.
-- Sus límites, además de los del gateway: `orm.schemas[].queries: { Northwind.customersOf: { maxRows: 100, timeout: 5s } }`
-  en la [configuración](Configuration.md#reference), por su nombre; más filas es `422 TooManyRowsError`
-  (`details: { query, maxRows }`), más tiempo es `504`. La base de datos trae como mucho `maxRows + 1`
-  filas, no todas para contarlas.
+- Sus límites son los de su [rol](Security.md#roles) y los del gateway. Los límites propios (`orm.schemas[].queries`) todavía no están
+  disponibles: el gateway avisa de ellos al arrancar y los ignora.
 - Por [WebSocket](WebSocket.md#methods), `queries.list` y `queries.execute`; por [MCP](Mcp.md#named-queries), una
   herramienta `query_[<namespace>__]<query>` cada una (`query_Northwind__customersOf`: el nombre de una herramienta no
   tiene punto).
@@ -680,6 +708,8 @@ curl -X POST http://localhost:8080/stages/default/import -H "X-Api-Key: $BACKEND
 | execute | `POST /execute` | `orm_execute` | `query.execute` | `read` (selects) / `write` |
 | [streaming](#streaming) | `POST /execute` con `Accept: application/x-ndjson` | — | `query.stream`, `query.cancel` | `read` |
 | script | `POST /script` | `orm_execute_script` | `query.script` | `script` |
+| [procedimientos](#call) | `POST /call/{name}` | `orm_call` | `procedure.call` | `call` |
+| [transacciones](#transactions) | `POST /transactions`, `…/{id}/commit`, `…/{id}/rollback` | `transaction_*` | `transaction.*` | `transaction` |
 | ejecución encolada (todavía no disponible) | `POST /execute-queued` | `orm_execute_queued` | `query.executeQueued` | `queue` |
 | plan | `POST /plan` | `orm_plan` | `query.plan` | `read` |
 | metadata | `POST /metadata` | `orm_metadata` | `query.metadata` | `metadata.read` |
@@ -726,6 +756,10 @@ En el [transporte `management`](Transports.md#management) ([Administración](Adm
 | `GET` | `/admin/known-schemas[/{name}]` | los [productos conocidos](Admin.md#schema-wizard) | cualquiera |
 | `POST` | `/admin/schema-wizard/structure`, `…/preview`, `…/project` | las tablas de un source, y el esquema con las elegidas ([un source desde una base de datos](Admin.md#schema-wizard)); no se escribe nada | `infrastructure.write`, `config.write` |
 | `POST` | `/admin/workspaces/{route}/references` | quién usa un elemento | el `.read` de su sección |
+| `POST` | `/admin/workspaces/{route}/sources/check` | abre una conexión de cada source del esquema: cuál abrió, en cuánto tiempo, y por qué no (`{ stage?, sources?, timeout? }`) | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/sources/test` | lo mismo para una conexión que todavía no se guardó (`{ dialect, connection, name?, timeout? }`) | `infrastructure.write` |
+| `GET` | `/admin/workspaces/{route}/structure?stage=`, `…/sources/{source}/structure?stage=` | las tablas, columnas, claves y relaciones que tienen ahora las bases de un stage, o de un source; no se escribe nada | `infrastructure.read` |
+| `POST` | `/admin/workspaces/{route}/agents-view` | agrega al esquema la [vista de los agentes](../ai/Roles.md); `added: false` cuando ya la tiene | `infrastructure.write` |
 | `GET` | `/admin/workspaces/{route}/sources/{source}/related` | lo que es solo de un source: sus reglas en los stages, sus entidades, su mapping, y las vistas, roles y proyectos que no trabajan con nada más; lo que usan también otros se dice aparte | `infrastructure.read`, `domain.read`, `application.read` |
 | `POST` | `/admin/workspaces/{route}/sources/{source}/remove` | quita un source, sus reglas en los stages, y lo que se elija de lo que es solo suyo (`{ views?, projects?, entities?, mapping?, version? }`), en una sola escritura o nada. Las entidades se llevan sus vistas; los archivos de los proyectos se borran; 412 cuando el esquema no es la `version` leída. Las bases de datos no se tocan | `infrastructure.write`; `domain.write` para las entidades; `application.write` para los proyectos |
 | `POST` | `/admin/validate` | `{ text }` → `{ valid, issues }` | `config.read` |

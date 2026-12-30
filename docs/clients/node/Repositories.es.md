@@ -108,7 +108,8 @@ await countries.delete(arg!)
 | `updateAll(data, map, filter?, include?)` | `Entity.updateAll(map).filter(filter)` | filas cambiadas |
 | `merge(entity, include?)`, `upsert(entity, include?)` | `Entity.merge()`, `Entity.upsert()` | filas cambiadas |
 | `delete(entity, include?)` | `Entity.delete()`, por su clave primaria | filas borradas |
-| `bulkDelete(entities, include?)`, `bulkMerge(entities, include?)` | `Entity.bulkDelete()`, `Entity.bulkMerge()` | lo que responde λORM |
+| `bulkDelete(entities, include?)` | `Entity.bulkDelete()` | el número de filas borradas (`number`; gateway ≥ 9.38.7) |
+| `bulkMerge(entities, include?)` | `Entity.bulkMerge()` | lo que responde λORM |
 | `deleteAll(data, filter?, include?)` | `Entity.deleteAll().filter(filter)`: sin filtro, todas las filas | filas borradas |
 | `list(data, filter?, include?)` | `Entity.filter(filter).include(include)` | las entidades |
 | `distinct(data, filter?, include?)` | `Entity.distinct()…` | las filas |

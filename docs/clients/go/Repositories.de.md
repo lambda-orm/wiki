@@ -89,7 +89,7 @@ erzeugten Code. `RepositoryOptions{Stage, View}` legt fest, wo seine Abfragen la
 | `Update(ctx, entity, include...)` | aktualisiert eine Entität über ihren Schlüssel: die Zeilen |
 | `Merge(ctx, entity, include...)`, `BulkMerge(ctx, entities, include...)` | aktualisiert oder fügt ein, was fehlt |
 | `Upsert(ctx, entity, include...)` | fügt ein oder aktualisiert: die Zeilen |
-| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | löscht über die Schlüssel |
+| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | löscht über die Schlüssel; `BulkDelete` antwortet die Anzahl der gelöschten Zeilen (`int64`; Gateway ≥ 9.38.7) |
 | `List(ctx, data)` | alle Entitäten, in `T` gelesen |
 | `Execute(ctx, query, data)` | eine Abfrage nach dem Namen der Entität: `.filter(p => p.id == id)` |
 | `Query()` | eine Abfrage über ihre Klauseln ([unten](#query)) |

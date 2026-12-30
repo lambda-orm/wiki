@@ -269,9 +269,9 @@ Start im Log gewarnt, nie still ignoriert.
 
 | Bereich | Noch nicht verfügbar |
 | --- | --- |
-| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`);  `trustedProxies`, `rateLimit` (die Abfragen pro Minute eines Benutzers gehören [zu seiner Rolle](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams` und Kompression |
+| Transporte | zustandsbehaftetes MCP (`Mcp-Session-Id`);  `trustedProxies`, `rateLimit` (die Abfragen pro Minute eines Benutzers gehören [zu seiner Rolle](Security.md#roles)), `server.maxConcurrent`, `server.maxStreams`, `server.maxResponseBytes`, `mcp.pageSize` und Kompression; das Abschalten von Swagger oder AsyncAPI |
 | Sicherheit | der Ablauf von Schlüsseln (`expiresAt`); das Audit der An- und Abmeldungen von `management` |
-| Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`;  das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
+| Administration | das Schreiben von Dateien in `data/` und `src/`; `files.zip`; wie lange ein Befehl dauern darf (`admin.commandTimeoutMs`), und eigene Limits einer benannten Abfrage (`orm.schemas[].queries`); das Verschieben des Zustands in eine andere Datenbank oder ein anderes Mapping (`persist`); die Observability und die Outbox aus der Administration; das Neuladen eines Schemas, wenn sich seine Dateien auf der Platte ändern (nur ein Schreibvorgang über die Administration lädt es neu) |
 | Laufzeit | `queue` (eingereihte Ausführungen, Kafka: 501), der Dispatcher der `outbox` (λORM schreibt seine Events weiterhin, und Listener funktionieren), Freigaben von Schreibvorgängen, `cache`, `cluster` (Valkey), `runtime` |
 
 CQRS mit einem [Listener](../schema/SchemaExample-Listener.md) funktioniert. [CQRS mit Kafka](../usage/CqrsKafka.md) ist

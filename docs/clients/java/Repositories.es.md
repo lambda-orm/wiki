@@ -59,7 +59,7 @@ y la vista de la conexión, `RepositoryOptions.view(view)` una vista del esquema
 | `merge(entity)` | `long` | actualiza o inserta |
 | `upsert(entity)` | `long` | inserta o actualiza |
 | `delete(entity)`, `delete(entity, include)` | `long` | borra una entidad por su clave, con sus relaciones |
-| `bulkDelete(entities)` | `JsonNode` | borra varias por sus claves |
+| `bulkDelete(entities)`, `bulkDelete(entities, include)` | `long` | borra varias por sus claves; responde el número de filas borradas (gateway ≥ 9.38.7) |
 | `bulkMerge(entities)` | `JsonNode` | actualiza o inserta varias |
 | `list()` | `List<T>` | todas las entidades |
 | `execute(query, data)` | `JsonNode` | una consulta de la entidad dada después de su nombre: `".filter(p => p.id == id)"` |

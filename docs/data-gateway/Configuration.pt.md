@@ -156,9 +156,9 @@ runtime:
 
 server:
   timeout: 120000                  # ms per request, message or tool call
-  maxConcurrent: 64                # simultaneous operations per schema; above it, 429
+  maxConcurrent: 64                # not available yet: simultaneous operations per schema; above it, 429
   requestBodySize: 14MB
-  maxResponseBytes: 256MB          # 0 = no limit
+  maxResponseBytes: 256MB          # not available yet: 0 = no limit
   compression: { enabled: true, threshold: 8KB }   # br or gzip, as the client accepts (http, management)
   keepAliveTimeout: 65000          # ms an idle connection stays open: longer than the balancer's
 
@@ -190,7 +190,7 @@ scripts: { enabled: true, maxLength: 20000, timeoutMs: 30000, maxIterations: 100
 mcp:
   name: data-gateway
   tools: { include: [], exclude: [] }
-  pageSize: 50
+  pageSize: 50                     # not available yet
   maxRows: 500
 
 transports:
@@ -506,7 +506,8 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `orm.watch.intervalMs` / `debounceMs` | `5000` / `300` | **ainda não disponível**; a varredura dos workspaces; quanto as mudanças são agrupadas |
 | `admin.enabled` | — | **removida na 4.0.0** (avisada e ignorada): a [administração](Admin.md) fica ligada quando `transports.management` tem uma porta |
 | `admin.allowAnonymous` | `false` | com `authentication: none`, qualquer um administra (só desenvolvimento local) |
-| `admin.commandTimeoutMs` / `maxFileBytes` | `600000` / `2MB` | quanto um comando pode demorar; o maior arquivo gravado |
+| `admin.maxFileBytes` | `2MB` | o maior arquivo gravado |
+| `admin.commandTimeoutMs` | `1800000` | **ainda não disponível**; quanto um comando pode demorar: hoje, sempre 30 minutos |
 | `admin.model` | `update` | **ainda não disponível**; 8.1.0: o `model.ts` de cada workspace (`src/node/domain`, o do `dgw build`) mantido em dia com seu domínio, escrito cada vez que uma versão do esquema inicia: `update` reescreve o que estiver lá, `create` também o escreve quando não há nenhum, `off` nunca. Os repositórios não são tocados |
 | `runtime.transports` | `shared` | **ainda não disponível**; todos os transportes em um único edge worker; `thread` e `process` geram um aviso e rodam como `shared` |
 | `runtime.schemas` | `thread` | **ainda não disponível**; `thread` / `process` |
@@ -518,7 +519,7 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `runtime.restart.initialDelayMs` / `maxDelayMs` | `1000` / `300000` | **ainda não disponível**; espera crescente entre reinícios |
 | `runtime.env.isolate` / `passthrough` | `true` / `[]` | **ainda não disponível** |
 | `server.timeout` | `120000` | por requisição HTTP, mensagem WebSocket e chamada de ferramenta MCP; acima dele, `504` |
-| `server.maxConcurrent` | `64` | operações simultâneas por esquema; acima disso, `429`; `0` = sem limite |
+| `server.maxConcurrent` | `64` | **ainda não disponível**; operações simultâneas por esquema; acima disso, `429`; `0` = sem limite |
 | `server.maxStreams` | `0` | **ainda não disponível**; leituras em streaming abertas ao mesmo tempo em cada worker de um esquema; acima disso, `429 TooManyRequestsError` com `Retry-After` na hora, contadas em `data_gateway_throttled_total`; `0` = sem limite. Cada stream ocupa uma conexão do pool enquanto dura: deixe-o abaixo do `max` do pool. Também por esquema |
 | `server.requestBodySize` | `14MB` | |
 | `server.maxResponseBytes` | `256MB` | **ainda não disponível**; acima disso, `413`; `0` = sem limite. Verificado enquanto o resultado é serializado, linha a linha |
@@ -536,10 +537,11 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `authorization.users.<name>` | — | `roles` (`<schema>.<view>.<role>`, `<schema>.<view>.*`, `<schema>.*`, um papel da administração), `context` (variável → um texto, um número ou um booleano), `password`, `keys` (`{ name, value }`) — [usuários](Security.md#users) |
 | `authentication.methods` | — | várias autenticações em ordem: `jwt` e `local` ([Segurança](Security.md#jwt)) |
 | `orm.schemas[].view` | `default` | o papel do λORM (`view.role`) de quem chama sem papéis (`adapter: none`) |
-| `orm.schemas[].queries.<name>` | — | `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries), pelo seu nome `[namespace.]name` |
+| `orm.schemas[].queries.<name>` | — | **ainda não disponível**; `maxRows`, `timeout` de uma [consulta nomeada](Rest.md#named-queries), pelo seu nome `[namespace.]name` |
 | `cluster.valkey.url` / `prefix` | — / `data-gateway` | **ainda não disponível**; o Valkey das [réplicas](#cluster) |
 | `files.storages.<nome>` | — | `type: s3` (`bucket`, `region`, `endpoint`, `accessKeyId`, `secretAccessKey`) ou `type: azureBlob` (`account`, `container`, `accountKey`, `endpoint`); `prefix`, `maxBytes` (10MB), `types`, `expires` (5m) — [arquivos](#files) |
 | `files.properties.<Entidade.propriedade>` | — | o armazenamento dos seus arquivos; também `orm.schemas[].files` |
+| `authorization.agents` | `true` | `false`: sem os [usuários dos agentes](../ai/Roles.md) nem o papel `agent_admin`; `orm.schemas[].authorization.agents`, sem os seus papéis em um esquema |
 | `authorization.roles.<name>` | — | um papel da administração: `actions` (`roles`, `observability`, `persist`, `schema.admin`, `session.admin`, `settings`; `'*'`) — [papéis](Security.md#roles) |
 | `orm.schemas[].authorization.roles.<view.role>` | — | por `view.role` ou por view: `stages` (`'*'` todos), `actions` (`'*'`, `<prefix>.*`), `maxRows`, `maxTotalRows`, `maxBytes`, `maxQueriesPerMinute`, `timeout`, `approval` — [papéis de um esquema](Security.md#roles) |
 | `orm.schemas[].authorization.context.<key>` | — | `query`, `ttl` (`60`): uma chave do contexto que o cliente escolhe, verificada — [o contexto](Security.md#context) |
@@ -561,17 +563,22 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `rateLimit.windowMs` / `rateLimit.max` | `30000` / `600` | **ainda não disponível**; `http` e `mcpHttp`, por endereço do cliente; `max: 0` o desativa. Antes da 8.2.0 `max` era `30` |
 | `scripts.enabled` | `false` | `POST /script` e sua ferramenta e seu método |
 | `scripts.maxLength` / `timeoutMs` / `maxIterations` | `20000` / `30000` / `100000` | uma requisição pode pedir menos, nunca mais |
-| `mcp.name` | `data-gateway` | o nome dos servidores MCP; cada um adiciona sua rota |
+| `transactions.enabled` | `false` | as [transações interativas](../usage/Transaction.md); o papel também precisa da ação `transaction` |
+| `transactions.idleTimeout` / `maxLifetime` | `30s` / `5m` | sem requisições, e no total: depois é desfeita |
+| `transactions.maxPerCredential` / `maxTotal` | `5` / `100` | abertas ao mesmo tempo por um usuário, e em um esquema |
+| `mcp.name` | `lambdaorm-data-gateway` | o nome dos servidores MCP dos esquemas; o de management é sempre `data-gateway-management` |
 | `mcp.tools.include` / `exclude` | `[]` / `[]` | nomes de [ferramentas](Mcp.md#tools) |
-| `mcp.pageSize` | `50` | página de `tools/list` e `resources/list` |
+| `mcp.pageSize` | `50` | **ainda não disponível**; página de `tools/list` e `resources/list`: hoje cada lista vem inteira |
 | `mcp.maxRows` | `500` | linhas de `orm_execute` / `orm_execute_script`; `0` = sem limite. `orm_execute` lê no máximo `maxRows + 1` ([MCP](Mcp.md#results-and-errors)) |
 | `mcp.freeQueries` | `true` | `false`: um agente só com as [consultas nomeadas](Mcp.md#named-queries); também por esquema |
+| `mcp.workWrites` | `false` | `true`: o MCP de um esquema também tem as [tools que escrevem](Mcp.md#tools) (modelo, projetos, workbench, comandos, backups, exportações) |
+| `mcp.adminWrites` | `false` | `true`: o MCP de management também tem as suas tools que escrevem |
 | `transports.http.trustedProxies` / `transports.mcpHttp.trustedProxies` | `[]` | **ainda não disponível**; endereços ou redes (CIDR) cujo `X-Forwarded-For` é aceito: o balanceador, para que o limite de taxa vá pelo endereço de cada cliente |
 | `transports.<t>.port` | **nenhum** | sem porta, o transporte não é exposto |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | um prefixo antes da rota do esquema (`/data-gateway`), atrás de um ingress com um caminho |
-| `transports.<t>.maxConnections` | `100` | `webSocket`, `mcpWebSocket`, e os streams SSE e as sessões stateful de `mcpHttp` |
-| `transports.http.swagger.enabled` | `true` | `/doc` e `/api-docs` |
+| `transports.<t>.maxConnections` | `1000` | as conexões ao mesmo tempo de `webSocket` e `mcpWebSocket`; uma a mais é `503` |
+| `transports.http.swagger.enabled` | `true` | **ainda não disponível**; `/doc` e `/api-docs`; hoje são sempre servidos |
 | `transports.http.ui` | — | **removida na 4.0.0** (avisada e ignorada): a [UI](../ide/index.md) é o data-gateway-ide |
 | `transports.management.port` | **nenhum** | a API da [IDE](../ide/index.md) e a [administração](Admin.md) ([Transportes](Transports.md#management)) |
 | `transports.management.sessions.idleTimeout` / `maxLifetime` | `30m` / `12h` | quando uma [sessão](Transports.md#sessions) termina: sem requisições, e depois do login; `30s`, `30m`, `12h`, `7d` ou milissegundos |
@@ -580,5 +587,5 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `transports.management.trustedProxies` | `[]` | **ainda não disponível**; endereços ou redes (CIDR) cujo `X-Forwarded-For` é aceito: a IDE, para que se veja o endereço do navegador |
 | `transports.mcpHttp.legacySse` | `false` | além do Streamable HTTP, o antigo HTTP+SSE para clientes antigos |
 | `transports.mcpHttp.stateful` | `false` | Streamable HTTP sem estado: qualquer réplica responde a qualquer requisição; `true` (MCP com estado) **ainda não está disponível** |
-| `transports.<ws>.asyncapi.enabled` | `true` | `GET /asyncapi` e `/asyncapi.json` de `webSocket` e `mcpWebSocket` |
+| `transports.<ws>.asyncapi.enabled` | `true` | **ainda não disponível**; `GET /asyncapi` e `/asyncapi.json` de `webSocket` e `mcpWebSocket`; hoje são sempre servidos |
 | `observability` | — | OpenTelemetry, [acima](#observability); as variáveis `OTEL_*` prevalecem sobre ela |

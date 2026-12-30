@@ -37,7 +37,7 @@ If your agent only queries, you need the first three families: query, look at a 
 | `orm_execute` | runs a query (a select, or an insert/update/delete if its role writes) | `read`, `write` | yes | `freeQueries` |
 | `orm_execute_script` | runs a 3xpr script (several queries, logic) | `script` | yes | `freeQueries`, `scripts.enabled` |
 | `orm_call` | calls a procedure or function the schema declares | `call` | yes |  |
-| `transaction_begin` | opens an interactive transaction (its id goes in `options.transaction`) | `transaction` | yes | `freeQueries`, `transactions.enabled` |
+| `transaction_begin` | opens an interactive transaction (its id goes in the argument `transaction`) | `transaction` | yes | `freeQueries`, `transactions.enabled` |
 | `transaction_commit` | commits an interactive transaction | `transaction` | yes | `freeQueries`, `transactions.enabled` |
 | `transaction_rollback` | rolls an interactive transaction back | `transaction` | yes | `freeQueries`, `transactions.enabled` |
 | `queries_list` | the named queries of the projects | `read` |  |  |

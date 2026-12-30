@@ -117,7 +117,7 @@ connection.
 | `update(&entity, include) -> Result<i64>` | updates an entity by its key: the rows |
 | `merge(&entity, include) -> Result<i64>`, `bulk_merge(&[entity], include)` | updates, or inserts what isn't there |
 | `upsert(&entity, include) -> Result<i64>` | inserts or updates: the rows |
-| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | deletes by the keys |
+| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | deletes by the keys; `bulk_delete` answers the number of rows deleted (`i64`; gateway ≥ 9.38.7) |
 | `list(data) -> Result<Vec<T>>` | every entity, read into `T` |
 | `execute(query, data)`, `execute_as::<R>(query, data)` | a query given after the name of the entity: `.filter(p => p.id == id)` |
 | `query() -> Query<T>` | a query by its clauses ([below](#query)) |

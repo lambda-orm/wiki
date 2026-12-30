@@ -88,7 +88,7 @@ criado sem código gerado. `RepositoryOptions{Stage, View}` é onde suas consult
 | `Update(ctx, entity, include...)` | atualiza uma entidade pela chave: as linhas |
 | `Merge(ctx, entity, include...)`, `BulkMerge(ctx, entities, include...)` | atualiza, ou insere o que não está |
 | `Upsert(ctx, entity, include...)` | insere ou atualiza: as linhas |
-| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | apaga pelas chaves |
+| `Delete(ctx, entity, include...)`, `BulkDelete(ctx, entities, include...)` | apaga pelas chaves; `BulkDelete` responde o número de linhas apagadas (`int64`; gateway ≥ 9.38.7) |
 | `List(ctx, data)` | todas as entidades, lidas em `T` |
 | `Execute(ctx, query, data)` | uma consulta dada depois do nome da entidade: `.filter(p => p.id == id)` |
 | `Query()` | uma consulta por suas cláusulas ([abaixo](#query)) |

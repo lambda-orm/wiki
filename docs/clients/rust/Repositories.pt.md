@@ -118,7 +118,7 @@ conexão.
 | `update(&entity, include) -> Result<i64>` | atualiza uma entidade pela chave: as linhas |
 | `merge(&entity, include) -> Result<i64>`, `bulk_merge(&[entity], include)` | atualiza, ou insere o que não está |
 | `upsert(&entity, include) -> Result<i64>` | insere ou atualiza: as linhas |
-| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | apaga pelas chaves |
+| `delete(&entity, include) -> Result<i64>`, `bulk_delete(&[entity], include)` | apaga pelas chaves; `bulk_delete` responde o número de linhas apagadas (`i64`; gateway ≥ 9.38.7) |
 | `list(data) -> Result<Vec<T>>` | todas as entidades, lidas em `T` |
 | `execute(query, data)`, `execute_as::<R>(query, data)` | uma consulta dada depois do nome da entidade: `.filter(p => p.id == id)` |
 | `query() -> Query<T>` | uma consulta por suas cláusulas ([abaixo](#query)) |

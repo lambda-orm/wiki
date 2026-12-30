@@ -34,6 +34,7 @@ Nicht aufgeführte Entitäten und Eigenschaften werden auf eine Tabelle oder Spa
 | name     | Name des Mappings.                                         | ja       |
 | entities | Entitäts-Mappings.                                         |          |
 | extends  | Name eines Mappings, dessen Entitäts-Mappings dieses erbt.  |          |
+| procedures | Die Namen der [Prozeduren und Funktionen](SchemaDefinition-Domain.md#procedure) in der Datenbank, und die ihrer Parameter. | |
 
 ### Entitäts-Mapping {#entity-mapping}
 

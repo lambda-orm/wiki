@@ -108,7 +108,8 @@ await countries.delete(arg!)
 | `updateAll(data, map, filter?, include?)` | `Entity.updateAll(map).filter(filter)` | rows changed |
 | `merge(entity, include?)`, `upsert(entity, include?)` | `Entity.merge()`, `Entity.upsert()` | rows changed |
 | `delete(entity, include?)` | `Entity.delete()`, by its primary key | rows deleted |
-| `bulkDelete(entities, include?)`, `bulkMerge(entities, include?)` | `Entity.bulkDelete()`, `Entity.bulkMerge()` | what λORM answers |
+| `bulkDelete(entities, include?)` | `Entity.bulkDelete()` | the number of rows deleted (`number`; gateway ≥ 9.38.7) |
+| `bulkMerge(entities, include?)` | `Entity.bulkMerge()` | what λORM answers |
 | `deleteAll(data, filter?, include?)` | `Entity.deleteAll().filter(filter)`: without a filter, every row | rows deleted |
 | `list(data, filter?, include?)` | `Entity.filter(filter).include(include)` | the entities |
 | `distinct(data, filter?, include?)` | `Entity.distinct()…` | the rows |

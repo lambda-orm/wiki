@@ -59,7 +59,7 @@ var inTest = new Repository<Country>(client, "Countries", new RepositoryOptions 
 | `MergeAsync(entity, include)` | `long`: aktualisiert oder fügt ein |
 | `UpsertAsync(entity, include)` | `long`: fügt ein oder aktualisiert |
 | `DeleteAsync(entity, include)` | `long`: löscht eine Entität über ihren Schlüssel |
-| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | löscht bzw. mergt mehrere |
+| `BulkDeleteAsync(entities, include)`, `BulkMergeAsync(entities, include)` | löscht bzw. mergt mehrere; `BulkDeleteAsync` antwortet die Anzahl der gelöschten Zeilen (`long`; Gateway ≥ 9.38.7) |
 | `ListAsync(data)` | `List<T>`: alle Entitäten |
 | `ExecuteAsync(query, data)` | führt eine Abfrage aus, die nach dem Namen der Entität folgt: `.filter(p => p.id == id)` |
 | `Query()` | eine [Abfrage über ihre Klauseln](#query) |

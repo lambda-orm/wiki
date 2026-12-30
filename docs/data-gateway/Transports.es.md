@@ -35,7 +35,6 @@ transports:
   http:
     port: 8080
     basePath: /data-gateway   # optional
-    swagger: { enabled: true }   # /doc and /api-docs (Swagger UI, OpenAPI 3)
     trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer: its X-Forwarded-For gives the client's address
 ```
 
@@ -110,7 +109,6 @@ transports:
   webSocket:
     port: 8083
     maxConnections: 100
-    asyncapi: { enabled: true }   # GET /asyncapi, /asyncapi.json
 ```
 
 - El upgrade se autentica con los mismos headers que REST. **Un navegador** no puede enviar headers en un WebSocket:
@@ -155,6 +153,7 @@ transports:
 | --- | --- | --- | --- |
 | `POST` | `/sessions` | el **login**: la credencial en sus headers habituales → `201 { id, token, credential, permissions, createdAt, idleTimeoutMs, expiresAt }` | cualquier credencial válida |
 | `GET` / `DELETE` | `/sessions/current` | la sesión del token / el **logout** | la sesión |
+| `POST` | `/sessions/current/renew` | sigue con la sesión con una credencial nueva del mismo usuario, en sus cabeceras habituales (un JWT renovado en su proveedor) | la sesión |
 | `PUT` | `/sessions/current/schemas/{schema}` | el rol y el stage con que trabaja en un esquema, `{ view, stage }` (`{}` los olvida), para todo lo que la sesión le pide ([Seguridad](Security.md#choice)) | uno de sus roles (otro, `403`) |
 | `GET` | `/sessions` | las sesiones del mismo usuario; con `?all=true`, todas | `all` necesita `session.admin` |
 | `DELETE` | `/sessions/{id}` | revoca una sesión | la propia, o `session.admin` |

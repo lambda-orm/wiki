@@ -34,6 +34,7 @@ Entities and properties that are not listed are mapped to a table or column with
 | name     | Name of the mapping.                                       | yes      |
 | entities | Entity mappings.                                           |          |
 | extends  | Name of a mapping whose entity mappings this one inherits. |          |
+| procedures | The names in the database of the [procedures and functions](SchemaDefinition-Domain.md#procedure), and of their parameters. | |
 
 ### Entity Mapping {#entity-mapping}
 

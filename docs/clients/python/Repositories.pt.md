@@ -68,7 +68,7 @@ in_test = Repository(client, "Countries", stage="test", factory=Country.from_jso
 | `merge(entity, *include)` | `int`: atualiza ou insere |
 | `upsert(entity, *include)` | `int`: insere ou atualiza |
 | `delete(entity, *include)` | `int`: apaga uma entidade pela chave |
-| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | apaga, ou mescla, várias |
+| `bulk_delete(entities, *include)`, `bulk_merge(entities, *include)` | apaga, ou mescla, várias; `bulk_delete` responde o número de linhas apagadas (`int`; gateway ≥ 9.38.7) |
 | `list(data)` | todas as entidades |
 | `execute(query, data, factory=)` | executa uma consulta dada depois do nome da entidade: `.filter(p => p.id == id)` |
 | `query()` | uma [consulta por suas cláusulas](#query) |

@@ -8,6 +8,7 @@ relations and constraints. The whole file and its other sections are in [Definit
 | enums    | The enums of the model.        |
 | entities | The entities of the model.     |
 | abstracts | The abstract entities: only used as a base for other entities (see [Abstract and extends](#abstract-and-extends-in-entity)). |
+| procedures | The procedures and functions of the database that can be called (see [Procedures and functions](#procedure)). |
 
 - An **enum** can be used as the type of a property.
 - An **entity** is defined with its properties, relations, keys, indexes and constraints.
@@ -538,3 +539,66 @@ domain:
         - message: endDate cannot be less than startDate
           condition: startDate<=endDate
 ```
+
+## Procedures and functions {#procedure}
+
+The procedures and functions of the database that can be called. Only the ones declared here can be: there is no SQL of the
+client.
+
+| Key | Description | Required |
+|---|---|:---:|
+| name | Its name in the domain. | yes |
+| kind | `procedure` (the default) or `function`. | |
+| parameters | Each one with its `name`, `type` (`string` by default) and `mode`: `in` (the default), `out` or `inout`. Those of a function are `in`. | |
+| result | The entity of the rows it answers, when it answers rows. | |
+| returns | The type of the value of a function. | |
+
+Their names in the database, and those of their parameters, go in the [mapping](SchemaDefinition-Infrastructure.md#mapping):
+
+```yaml
+domain:
+  procedures:
+    - name: countCustomers
+      parameters:
+        - name: country
+        - name: total
+          type: integer
+          mode: out
+    - name: customersOf
+      kind: function
+      parameters:
+        - name: country
+      result: Customers
+    - name: withTax
+      kind: function
+      parameters:
+        - name: price
+          type: decimal
+      returns: decimal
+infrastructure:
+  mappings:
+    - name: shop
+      procedures:
+        - name: countCustomers
+          mapping: sp_count_customers
+          parameters:
+            - name: country
+              mapping: p_country
+            - name: total
+              mapping: p_total
+        - name: customersOf
+          mapping: customers_of
+        - name: withTax
+          mapping: with_tax
+```
+
+They are called with [`POST /call/{name}`](../data-gateway/Rest.md#call), and their role needs the action `call`. A function can
+also be used by its name inside a query, and runs in the database:
+
+```ts
+Customers.filter(p => p.id == 1).map(p => ({ name: p.name, total: withTax(p.id) }))
+```
+
+They work on PostgreSQL, MySQL, MariaDB, SQL Server and Oracle. The rows of a procedure come from its last parameter in
+PostgreSQL (`OUT refcursor`) and in Oracle (`SYS_REFCURSOR`), which isn't declared. In SQL Server, a function used in a query
+is mapped with its schema (`dbo.with_tax`). The other engines answer an error.

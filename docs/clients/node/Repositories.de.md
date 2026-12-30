@@ -108,7 +108,8 @@ await countries.delete(arg!)
 | `updateAll(data, map, filter?, include?)` | `Entity.updateAll(map).filter(filter)` | geänderte Zeilen |
 | `merge(entity, include?)`, `upsert(entity, include?)` | `Entity.merge()`, `Entity.upsert()` | geänderte Zeilen |
 | `delete(entity, include?)` | `Entity.delete()`, über den Primärschlüssel | gelöschte Zeilen |
-| `bulkDelete(entities, include?)`, `bulkMerge(entities, include?)` | `Entity.bulkDelete()`, `Entity.bulkMerge()` | was λORM antwortet |
+| `bulkDelete(entities, include?)` | `Entity.bulkDelete()` | die Anzahl der gelöschten Zeilen (`number`; Gateway ≥ 9.38.7) |
+| `bulkMerge(entities, include?)` | `Entity.bulkMerge()` | was λORM antwortet |
 | `deleteAll(data, filter?, include?)` | `Entity.deleteAll().filter(filter)`: ohne Filter jede Zeile | gelöschte Zeilen |
 | `list(data, filter?, include?)` | `Entity.filter(filter).include(include)` | die Entitäten |
 | `distinct(data, filter?, include?)` | `Entity.distinct()…` | die Zeilen |

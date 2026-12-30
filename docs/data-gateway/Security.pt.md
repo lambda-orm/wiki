@@ -475,7 +475,6 @@ Os comandos `push`, `drop` e `import` da [administração](Admin.md#the-commands
 | Operações simultâneas por esquema | `server.maxConcurrent` (ainda não disponível) | `429` com `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Tempo de uma operação | `server.timeout` | `504 TimeoutError`, a operação é abandonada |
 | Tamanho de um corpo | `server.requestBodySize` | `413` |
-| Tamanho de uma resposta | `server.maxResponseBytes` | `413`: use `.page(1, n)` ou agregue na consulta (verificado enquanto é serializada) |
 | Linhas de uma leitura | o `maxRows` do [papel](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Linhas de uma leitura com os seus includes | o `maxTotalRows` do [papel](#roles), `options.maxTotalRows` | `422 TooManyRowsError` (`details: { entity, maxTotalRows }`) |
 | Tamanho de uma resposta, por papel | o `maxBytes` do [papel](#roles) | `413 ResponseTooLargeError` (`details: { maxBytes }`) |
@@ -483,7 +482,6 @@ Os comandos `push`, `drop` e `import` da [administração](Admin.md#the-commands
 | Tempo de uma consulta, por papel | o `timeout` do [papel](#roles) | `504 TimeoutError` (`details: { timeout }`) |
 | Scripts | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (tamanho) ou um erro do script |
 | Linhas de um resultado para o MCP | `mcp.maxRows` | cortado, com uma dica ([MCP](Mcp.md#results-and-errors)); `orm_execute` não lê o resto |
-| Linhas e tempo de uma [consulta nomeada](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Erros {#errors}
 

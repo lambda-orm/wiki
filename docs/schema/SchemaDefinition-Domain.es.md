@@ -8,6 +8,7 @@ relaciones y restricciones. El archivo completo y sus otras secciones están en 
 | enums    | Los enums del modelo.          |
 | entities | Las entidades del modelo.      |
 | abstracts | Las entidades abstractas: solo se usan como base de otras entidades (ver [Abstract y extends](#abstract-and-extends-in-entity)). |
+| procedures | Los procedimientos y funciones de la base que se pueden llamar (ver [Procedimientos y funciones](#procedure)). |
 
 - Un **enum** se puede usar como tipo de una propiedad.
 - Una **entidad** se define con sus propiedades, relaciones, claves, índices y restricciones.
@@ -540,3 +541,66 @@ domain:
         - message: endDate cannot be less than startDate
           condition: startDate<=endDate
 ```
+
+## Procedimientos y funciones {#procedure}
+
+Los procedimientos y funciones de la base que se pueden llamar. Solo se pueden llamar los declarados aquí: no hay SQL del
+cliente.
+
+| Clave | Descripción | Obligatorio |
+|---|---|:---:|
+| name | Su nombre en el dominio. | sí |
+| kind | `procedure` (por defecto) o `function`. | |
+| parameters | Cada uno con su `name`, `type` (`string` por defecto) y `mode`: `in` (por defecto), `out` o `inout`. Los de una función son `in`. | |
+| result | La entidad de las filas que responde, cuando responde filas. | |
+| returns | El tipo del valor de una función. | |
+
+Sus nombres en la base, y los de sus parámetros, van en el [mapping](SchemaDefinition-Infrastructure.md#mapping):
+
+```yaml
+domain:
+  procedures:
+    - name: countCustomers
+      parameters:
+        - name: country
+        - name: total
+          type: integer
+          mode: out
+    - name: customersOf
+      kind: function
+      parameters:
+        - name: country
+      result: Customers
+    - name: withTax
+      kind: function
+      parameters:
+        - name: price
+          type: decimal
+      returns: decimal
+infrastructure:
+  mappings:
+    - name: shop
+      procedures:
+        - name: countCustomers
+          mapping: sp_count_customers
+          parameters:
+            - name: country
+              mapping: p_country
+            - name: total
+              mapping: p_total
+        - name: customersOf
+          mapping: customers_of
+        - name: withTax
+          mapping: with_tax
+```
+
+Se llaman con [`POST /call/{name}`](../data-gateway/Rest.md#call), y el rol necesita la acción `call`. Una función se puede usar
+además por su nombre dentro de una consulta, y se ejecuta en la base:
+
+```ts
+Customers.filter(p => p.id == 1).map(p => ({ name: p.name, total: withTax(p.id) }))
+```
+
+Funcionan en PostgreSQL, MySQL, MariaDB, SQL Server y Oracle. Las filas de un procedimiento salen de su último parámetro en
+PostgreSQL (`OUT refcursor`) y en Oracle (`SYS_REFCURSOR`), que no se declara. En SQL Server, una función usada en una consulta
+se mapea con su schema (`dbo.with_tax`). Los demás motores responden un error.

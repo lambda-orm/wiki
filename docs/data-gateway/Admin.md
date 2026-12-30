@@ -16,7 +16,6 @@ transports:
   management:
     port: 9090               # without a port, no administration (and no IDE)
 admin:
-  commandTimeoutMs: 600000   # how long a command may take
   maxFileBytes: 2MB          # the largest file that can be written
 orm:
   schemas:
@@ -179,8 +178,8 @@ minutes, and only while the `lambdaORM.yaml` is the one it was made with (otherw
 command of the same schema while one runs answers `409 BusyError`. Each job leaves its record in
 `orm_state/jobs/`; `push`, `drop`, `import`, `migrate` and `seed` are [audited](Security.md#audit). A `push` or a
 `migrate` whose preview lists changes that can lose data (a narrower type, a shorter length) runs them only with
-`"allowDestructive": true`; without it the job fails with `DestructiveChangeError`. `admin.commandTimeoutMs` (10 minutes)
-limits how long one may take.
+`"allowDestructive": true`; without it the job fails with `DestructiveChangeError`. One may take up to
+30 minutes.
 
 Over the API, a command is a preview and then a job:
 

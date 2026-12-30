@@ -489,7 +489,6 @@ die Sitzungen von `management` (Login, Logout) und die Warteschlange (`executeQu
 | Gleichzeitige Operationen pro Schema | `server.maxConcurrent` (noch nicht verfügbar) | `429` mit `Retry-After` (MCP: `isError`; WebSocket: `status: 429`) |
 | Dauer einer Operation | `server.timeout` | `504 TimeoutError`, die Operation wird abgebrochen |
 | Größe eines Bodys | `server.requestBodySize` | `413` |
-| Größe einer Antwort | `server.maxResponseBytes` | `413`: Verwenden Sie `.page(1, n)` oder aggregieren Sie in der Abfrage (während der Serialisierung geprüft) |
 | Zeilen einer Lesung | das `maxRows` der [Rolle](#roles), `options.maxRows` | `422 TooManyRowsError` (`details: { entity, maxRows }`) |
 | Zeilen einer Lesung mit ihren Includes | das `maxTotalRows` der [Rolle](#roles), `options.maxTotalRows` | `422 TooManyRowsError` (`details: { entity, maxTotalRows }`) |
 | Größe einer Antwort, pro Rolle | das `maxBytes` der [Rolle](#roles) | `413 ResponseTooLargeError` (`details: { maxBytes }`) |
@@ -497,7 +496,6 @@ die Sitzungen von `management` (Login, Logout) und die Warteschlange (`executeQu
 | Dauer einer Abfrage, pro Rolle | das `timeout` der [Rolle](#roles) | `504 TimeoutError` (`details: { timeout }`) |
 | Skripte | `scripts.maxLength`, `timeoutMs`, `maxIterations` | `413 ScriptTooLongError` (Länge) oder ein Fehler des Skripts |
 | Zeilen eines Ergebnisses für MCP | `mcp.maxRows` | abgeschnitten, mit einem Hinweis ([MCP](Mcp.md#results-and-errors)); `orm_execute` liest den Rest nicht |
-| Zeilen und Dauer einer [benannten Abfrage](Rest.md#named-queries) | `orm.schemas[].queries.<name>.maxRows` / `timeout` | `422 TooManyRowsError` (`details: { query, maxRows }`) / `504` |
 
 ## Fehler {#errors}
 

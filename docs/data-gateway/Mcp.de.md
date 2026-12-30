@@ -25,12 +25,17 @@ was es abfragen kann.
 | --- | --- | --- | --- | --- | --- |
 | `orm_execute` | führt eine Abfrage aus (ein select, oder ein insert/update/delete, wenn seine Rolle schreibt) | `query`, `data?`, `options?` | `POST /execute` | `read` (Selects) oder `write`, pro Entität | nur lesend mit `read`; destruktiv mit `write` |
 | `orm_execute_script` | führt ein 3xpr-Skript aus (mehrere Abfragen, Logik) | `script`, `data?`, `options?` | `POST /script` | `script` | destruktiv |
+| `orm_call` | ruft eine Prozedur oder Funktion auf, die das Schema deklariert | `name`, `parameters?`, `options?` | `POST /call/{name}` | `call` | destruktiv |
+| `transaction_begin` | öffnet eine interaktive Transaktion (ihre id steht im Argument `transaction`) | `stage?`, `view?` | `POST /transactions` | `transaction` | schreibt (`transactions.enabled`) |
+| `transaction_commit` | bestätigt eine interaktive Transaktion | `id` | `POST /transactions/{id}/commit` | `transaction` | destruktiv (`transactions.enabled`) |
+| `transaction_rollback` | macht eine interaktive Transaktion rückgängig | `id` | `POST /transactions/{id}/rollback` | `transaction` | schreibt (`transactions.enabled`) |
 | `orm_execute_queued` | führt eine Abfrage im Hintergrund aus und sendet ihr Ergebnis an ein Topic (noch nicht verfügbar) | `topic`, `query`, `data?`, `chunk?`, `options?` | `POST /execute-queued` | `queue` | destruktiv |
 | `orm_plan` | die Anweisungen, die eine Abfrage ausführen würde, pro Source | `query`, `options?` | `POST /plan` | `read` | nur lesend |
 | `orm_metadata` | wo jedes Feld einer Abfrage gelesen und geschrieben wird | `query` | `POST /metadata` | `metadata.read` | nur lesend |
 | `orm_model` | die Form des Ergebnisses einer Abfrage: ihre Felder und deren Typen | `query` | `POST /model` | `read` | nur lesend |
 | `orm_parameters` | die Parameter, die eine Abfrage nimmt, mit ihren Typen | `query` | `POST /parameters` | `read` | nur lesend |
 | `orm_constraints` | die Einschränkungen, die eine Abfrage vor dem Schreiben prüft | `query` | `POST /constraints` | `read` | nur lesend |
+| `queries_list` | die benannten Abfragen der Projekte | — | `GET /queries` | `read` | nur lesend |
 | `query_[<namespace>__]<query>` | ein Tool pro benannter Abfrage, ihre Parameter als Argumente | die Parameter der Abfrage | `POST /queries/{name}` | `read` (oder `write`, wenn sie schreibt) | nur lesend oder destruktiv |
 | `schema_get` | das ganze Schema | — | `GET /schema` | `read` | nur lesend |
 | `schema_version` | die Version des Schemas | — | `GET /schema/version` | `read` | nur lesend |
@@ -41,6 +46,7 @@ was es abfragen kann.
 | `schema_mappings` | die Mappings: von Entitäten zu Tabellen und Spalten | `mapping?`, `entity?` | `GET /mappings…` | `read` | nur lesend |
 | `schema_views` | die Views des Schemas | — | `GET /views` | `read` | nur lesend |
 | `schema_stages` | die Stages des Schemas, mit ihren Sources | `stage?` | `GET /stages[/{stage}]` | `read` | nur lesend |
+| `schema_typings` | die TypeScript-Typen der Domäne | — | `GET /typings` | `read` | nur lesend |
 | `schema_search` | Entitäten, Eigenschaften und Relationen nach einem Teil ihres Namens | `text` | `GET /search?q=` | `read` | nur lesend |
 | `schema_describe` | bis zu 30 Entitäten in kompakter Form: ihre Eigenschaften und ihre Relationen | `entities` | `GET /describe?entities=` | `read` | nur lesend |
 | `export_storages` | die Storages, in denen die Zeilen einer Abfrage abgelegt werden können | — | `GET /exports` | `export` | nur lesend |
@@ -65,6 +71,8 @@ was es abfragen kann.
 | `stage_import` | lädt Zeilen in eine Stage | `stage`, `data` | `POST /stages/{stage}/import` | `stage.import` | destruktiv |
 | `gateway_version` | die Version des Gateways | — | `GET /version` | `read` | nur lesend |
 | `gateway_health` | der Zustand des Gateways | — | `GET /health` | `read` | nur lesend |
+| `gateway_ping` | prüft, ob das Gateway antwortet | — | `GET /ping` | `read` | nur lesend |
+| `gateway_whoami` | wer die Anmeldedaten sind: Benutzer, Rollen, Rechte, View und Stage | — | `GET /whoami` | `read` | nur lesend |
 | `admin_schema_get` | die `lambdaORM.yaml` eines Schemas und ihre Version | — | `GET /admin/workspaces/{route}/schema` | `config.read` | nur lesend |
 | `admin_validate` | prüft den Text einer `lambdaORM.yaml`, ohne ihn zu schreiben: seine Fehler und Warnungen | `text` | `POST /admin/validate` | `config.read` | nur lesend |
 
@@ -143,7 +151,7 @@ die Beschreibung die Namen der Entitäten und verweist auf zwei Tools, damit das
 
   Ein Schreibvorgang, eine Abfrage über Quellen hinweg und `orm_execute_script` werden nach ihrer Ausführung
   abgeschnitten, mit ihrem ganzen `total`. Dies gilt nur für MCP: Es schützt den Kontext des Modells. Die Datenbank wird
-  durch das `maxRows` der [Rolle](Security.md#roles), `server.maxResponseBytes` und `server.timeout` geschützt.
+  durch das `maxRows` der [Rolle](Security.md#roles), ihr `maxBytes` und `server.timeout` geschützt.
 - Eine Lesung über dem `maxRows` der Rolle ist `TooManyRowsError` (`isError: true`, mit
   `details: { entity, maxRows }` und wie man weniger anfordert).
 - Ein Fehler von λORM (Syntax, eine unbekannte Entität, ein Constraint, ein deaktiviertes Skript) oder eine fehlende

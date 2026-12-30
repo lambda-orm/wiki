@@ -13,6 +13,10 @@ beiden Seiten ([Lesen im Streaming](../index.md#stream)).
 | `stream.nextBatch(Order.class)` → `List<Order>` | der nächste Batch in eine Klasse dekodiert; `null` am Ende |
 | `stream.close()` | hält ihn an: vor seinem Ende hält auch das Lesen im Gateway an |
 
+`gw.forEachRow(query, data, options, row -> …)` (0.11.0) führt eine Abfrage aus und gibt ihre Zeilen einzeln, ohne das
+ganze Ergebnis als JSON im Speicher. Die Antwort ist vor der ersten Zeile vollständig, ein Fehler kommt also vor jeder
+Zeile; auch eine Transaktion hat es.
+
 ```java
 try (RowStream s = gw.stream("Orders.include(p => p.details)", null, new QueryOptions().batchSize(500))) {
 	for (List<Order> batch; (batch = s.nextBatch(Order.class)) != null; ) {
