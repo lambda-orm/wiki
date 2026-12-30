@@ -155,24 +155,24 @@ nation, and the nation of a region.
 | Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent |
 | Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it |
 
-Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
-published ones the times are others.
+Measured on 2026-12-29 with the published gateway, 9.50.0. The clients have improvements that **are not published
+yet**: with the published ones the times are others.
 
 How many times the time of the ORM λORM takes: **less than 1 is that λORM is faster**. In the last column, how many
 times its calls per second: there **more is better**.
 
 | Language | Which | Reads | Heavy queries | Groups | Joins | Includes | Includes of many levels | Calls per second, 32 at once |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Java](clients/java/Comparison.md) | λORM / Hibernate | 1.6× | 0.6× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
-| [Java](clients/java/Comparison.md) | JPA of λORM / Hibernate | 1.5× | 0.6× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
-| [Node.js](clients/node/Comparison.md) | λORM / Prisma | 1.2× | 0.8× | 1.0× | 0.9× | 0.6× | 0.8× | 2.2× |
-| [Node.js](clients/node/Comparison.md) | λORM / TypeORM | 1.1× | 0.8× | 1.0× | 1.1× | 0.6× | 0.7× | 2.8× |
-| [Python](clients/python/Comparison.md) | λORM / SQLAlchemy | 0.9× | 0.8× | 1.0× | 1.2× | 0.5× | 0.7× | 3.2× |
-| [C#](clients/csharp/Comparison.md) | λORM / EF Core | 1.4× | 1.1× | 1.0× | 1.1× | 0.5× | 0.5× | 3.4× |
-| [Go](clients/go/Comparison.md) | λORM / GORM | 1.2× | 0.4× | 1.0× | 1.0× | 0.7× | 0.7× | 2.0× |
-| [Rust](clients/rust/Comparison.md) | λORM / Diesel | 2.2× | 1.0× | 1.0× | 1.1× | 1.4× | 1.4× | 2.2× |
-| [Rust](clients/rust/Comparison.md) | λORM / SeaORM | 1.7× | 0.8× | 1.0× | 1.1× | 0.8× | 1.4× | 1.4× |
-| [Rust, without the gateway](clients/rust/Comparison.md#library) | λORM `execute` / Diesel | 1.2× | 1.1× | 1.0× | 1.0× | 1.0× | 1.0× | 1.4× |
+| [Java](clients/java/Comparison.md) | λORM / Hibernate | 1.6× | 0.7× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
+| [Java](clients/java/Comparison.md) | JPA of λORM / Hibernate | 1.3× | 0.7× | 1.0× | 1.1× | 0.8× | 0.8× | 1.3× |
+| [Node.js](clients/node/Comparison.md) | λORM / Prisma | 1.2× | 0.5× | 1.0× | 0.9× | 0.5× | 0.9× | 2.2× |
+| [Node.js](clients/node/Comparison.md) | λORM / TypeORM | 1.1× | 0.6× | 1.0× | 1.1× | 0.5× | 0.7× | 2.4× |
+| [Python](clients/python/Comparison.md) | λORM / SQLAlchemy | 0.8× | 0.9× | 1.0× | 1.2× | 0.5× | 0.7× | 3.2× |
+| [C#](clients/csharp/Comparison.md) | λORM / EF Core | 1.4× | 1.2× | 1.0× | 1.1× | 0.4× | 0.5× | 3.5× |
+| [Go](clients/go/Comparison.md) | λORM / GORM | 1.0× | 0.4× | 1.0× | 1.1× | 0.5× | 0.7× | 2.0× |
+| [Rust](clients/rust/Comparison.md) | λORM / Diesel | 2.0× | 1.0× | 1.0× | 1.1× | 1.3× | 1.4× | 2.3× |
+| [Rust](clients/rust/Comparison.md) | λORM / SeaORM | 1.6× | 0.8× | 1.0× | 1.1× | 0.7× | 1.3× | 1.4× |
+| [Rust, without the gateway](clients/rust/Comparison.md#library) | λORM `execute` / Diesel | 1.1× | 1.1× | 1.0× | 1.0× | 0.9× | 1.0× | 1.5× |
 | [Rust, without the gateway](clients/rust/Comparison.md#library) | λORM `execute_as` / Diesel | 0.9× | 0.7× | — | — | 0.6× | 0.5× | — |
 
 The last two rows are λORM **directly as an ORM of Rust**, without the gateway: `execute`, that gives a value per row,
@@ -181,22 +181,21 @@ without the groups, the joins nor the concurrency.
 
 - **The includes are the best of λORM**: one request brings the whole tree. It is faster than the ORM in all the
   languages, except against Diesel, and against SeaORM in the ones of many levels.
-- **Reading one row in each call is its weak point** (`read.find`), against the fastest ORMs: Hibernate, GORM, Diesel
-  and SeaORM. It is the price of HTTP and of the gateway. A query that brings all the rows pays it once.
+- **Reading one row in each call is its weak point** (`read.find`), against almost all the ORMs: only against EF Core
+  it is even, and against SQLAlchemy it wins. It is the price of HTTP and of the gateway. A query that brings all the
+  rows pays it once.
 - **When the database does the work, all take about the same**: the groups, and most of the joins.
 - **With 32 calls at once λORM answers more** than all the ORMs.
 - **Through the gateway, Diesel is faster in Rust**. [Without the gateway](clients/rust/Comparison.md#library), λORM
   as a library, with `execute_as`, is on a par with it or ahead in almost all.
 
-The times of Node.js are of an earlier run of the same day, with the published client: they are less comparable with
-the other languages.
-
 ### What the improvements gave {#improvements}
 
-How many times the time of an earlier run of the same day, without the last improvements of the gateway and of the
-clients, each one takes: **less than 1 is that it is faster now**. In the last column, how many times the calls per
-second: there **more is better**. The ORMs did not change: what they gain is the machine, that was busier before.
-**Only what λORM gains above its ORM is of the improvements.**
+Measured in the morning of 2026-12-29, in other runs than the results of above. How many times the time of an earlier
+run of the same day, without the last improvements of the gateway and of the clients, each one takes: **less than 1 is
+that it is faster now**. In the last column, how many times the calls per second: there **more is better**. The ORMs
+did not change: what they gain is the machine, that was busier before. **Only what λORM gains above its ORM is of the
+improvements.**
 
 | Language | Which | Reads | Heavy queries | Includes | Includes of many levels | Calls per second, 32 at once |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -219,7 +218,7 @@ second: there **more is better**. The ORMs did not change: what they gain is the
   [its page](clients/java/Comparison.md#before-and-now).
 - **The memory** to read 100 000 rows goes from 1 060 MB to 144 in C#, from 626 to 144 in Rust, and from 182 to 130 in
   Go.
-- **Node.js** is not in the table: its client was not measured again yet.
+- **Node.js** is not in the table: in those runs its client had no change yet.
 
 ### The clients side by side {#clients-side-by-side}
 
@@ -228,38 +227,38 @@ work for all: the difference is in the client and in its language.
 
 | Query | What it reads | [Java](clients/java/Comparison.md) | [Node.js](clients/node/Comparison.md) | [Python](clients/python/Comparison.md) | [C#](clients/csharp/Comparison.md) | [Go](clients/go/Comparison.md) | [Rust](clients/rust/Comparison.md) | [Rust, without the gateway](clients/rust/Comparison.md#library) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 orders, one call each, by their key | 38.3 | 99.9 | 75.7 | 41.8 | 49.2 | 39.0 | 11.0 |
-| `read.rows.1k` | 1 000 lines with their 16 columns | 4.7 | 4.7 | 6.8 | 2.9 | 3.3 | 3.4 | 2.2 |
-| `read.rows.10k` | 10 000 lines with their 16 columns | 25.3 | 35.8 | 58.6 | 14.7 | 14.3 | 17.8 | 14.1 |
-| `read.rows.100k` | 100 000 lines with their 16 columns | 218 | 419 | 592 | 103 | 109 | 171 | 148 |
-| `read.columns.100k` | 100 000 lines with 3 columns | 28.4 | 82.4 | 118 | 39.0 | 29.7 | 31.0 | 36.2 |
-| `read.stream.1m` | 1 000 000 lines with their 16 columns, by batches | 2 228 | 2 674 | 5 644 | 1 267 | 1 290 | 1 263 | 1 510 |
-| `group.pricing` | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 252 | 1 492 | 1 268 | 1 287 | 1 255 | 1 271 | 1 265 |
-| `group.join` | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 289 | 2 385 | 2 276 | 2 310 | 2 276 | 2 258 | 2 306 |
-| `group.many` | the totals of the customers with 10 orders or more: some 77 000 groups | 434 | 482 | 504 | 435 | 442 | 433 | 437 |
-| `join.detail` | 20 000 lines with columns of 6 tables, in flat rows | 85.5 | 119 | 132 | 81.6 | 80.0 | 88.1 | 79.0 |
-| `join.filter` | the lines of a month, a segment and a brand: the filters are of other tables | 76.5 | 77.7 | 75.1 | 72.1 | 71.6 | 70.3 | 66.2 |
-| `join.top` | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 197 | 208 | 200 | 192 | 202 | 203 | 205 |
-| `include.one` | 10 000 orders with their customer | 39.3 | 51.5 | 81.1 | 35.4 | 70.9 | 77.7 | 31.5 |
-| `include.many` | 10 000 orders with their 40 000 lines | 144 | 168 | 326 | 92.5 | 74.1 | 108 | 89.9 |
-| `include.lazy` | 500 orders, and the lines of each when they are used (LAZY) | 9.1 | 11.5 | 17.5 | 7.7 | 6.5 | 7.3 | 5.7 |
-| `include.lazy.batch` | the same, with the lines of all the orders asked for together | 12.3 | 11.6 | 16.1 | 5.9 | 6.3 | 7.1 | 7.0 |
-| `deep.chain` | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 98.9 | 165 | 339 | 97.3 | 76.3 | 131 | 86.8 |
-| `deep.tree.100` | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 38.9 | 48.6 | 75.3 | 32.7 | 32.9 | 77.7 | 31.7 |
-| `deep.tree.1k` | 1 000 customers, the same tree: 130 000 objects | 284 | 480 | 774 | 280 | 237 | 287 | 304 |
-| `deep.five` | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 182 | 320 | 113 | 126 | 161 | 127 |
+| `read.find` | 500 orders, one call each, by their key | 39.7 | 83.2 | 79.1 | 43.2 | 58.2 | 35.5 | 11.3 |
+| `read.rows.1k` | 1 000 lines with their 16 columns | 4.7 | 5.0 | 7.6 | 2.9 | 3.1 | 3.3 | 2.3 |
+| `read.rows.10k` | 10 000 lines with their 16 columns | 25.0 | 25.3 | 64.0 | 13.6 | 15.2 | 20.9 | 14.4 |
+| `read.rows.100k` | 100 000 lines with their 16 columns | 230 | 294 | 655 | 118 | 106 | 189 | 151 |
+| `read.columns.100k` | 100 000 lines with 3 columns | 38.4 | 53.3 | 132 | 40.0 | 29.5 | 32.0 | 49.3 |
+| `read.stream.1m` | 1 000 000 lines with their 16 columns, by batches | 2 350 | 1 644 | 6 240 | 1 359 | 1 337 | 1 318 | 1 516 |
+| `group.pricing` | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 420 | 1 378 | 1 382 | 1 458 | 1 443 | 1 419 | 1 407 |
+| `group.join` | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 344 | 2 356 | 2 368 | 2 383 | 2 342 | 2 382 | 2 376 |
+| `group.many` | the totals of the customers with 10 orders or more: some 77 000 groups | 453 | 473 | 529 | 457 | 452 | 459 | 452 |
+| `join.detail` | 20 000 lines with columns of 6 tables, in flat rows | 88.0 | 98.6 | 134 | 87.8 | 83.7 | 91.8 | 77.4 |
+| `join.filter` | the lines of a month, a segment and a brand: the filters are of other tables | 78.4 | 76.8 | 78.7 | 78.4 | 79.0 | 73.1 | 65.9 |
+| `join.top` | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 213 | 220 | 215 | 220 | 217 | 212 | 212 |
+| `include.one` | 10 000 orders with their customer | 48.7 | 42.3 | 85.6 | 32.6 | 35.1 | 73.9 | 27.4 |
+| `include.many` | 10 000 orders with their 40 000 lines | 139 | 152 | 344 | 76.6 | 66.1 | 98.5 | 85.2 |
+| `include.lazy` | 500 orders, and the lines of each when they are used (LAZY) | 12.1 | 12.0 | 17.1 | 6.0 | 6.2 | 7.5 | 5.7 |
+| `include.lazy.batch` | the same, with the lines of all the orders asked for together | 9.7 | 10.2 | 19.4 | 7.2 | 6.2 | 6.9 | 5.5 |
+| `deep.chain` | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 102 | 155 | 367 | 99.8 | 79.4 | 131 | 87.2 |
+| `deep.tree.100` | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 42.2 | 47.8 | 79.9 | 33.7 | 34.2 | 76.9 | 33.6 |
+| `deep.tree.1k` | 1 000 customers, the same tree: 130 000 objects | 319 | 447 | 824 | 272 | 266 | 302 | 318 |
+| `deep.five` | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 167 | 342 | 106 | 129 | 169 | 130 |
 
 Calls per second of a mix of 5 small queries, with 32 at once from one program: **more is better**.
 
 | Language | λORM | ORM |
 | --- | ---: | --- |
-| [Java](clients/java/Comparison.md) | 11 025 | Hibernate 8 421 |
-| [Node.js](clients/node/Comparison.md) | 5 550 | Prisma 2 545 · TypeORM 1 993 |
-| [Python](clients/python/Comparison.md) | 2 683 | SQLAlchemy 842 |
-| [C#](clients/csharp/Comparison.md) | 11 292 | EF Core 3 301 |
-| [Go](clients/go/Comparison.md) | 11 218 | GORM 5 687 |
-| [Rust](clients/rust/Comparison.md) | 11 646 | Diesel 5 256 · SeaORM 8 333 |
-| [Rust, without the gateway](clients/rust/Comparison.md#library) | 7 662 | Diesel 5 289 |
+| [Java](clients/java/Comparison.md) | 11 052 | Hibernate 8 474 |
+| [Node.js](clients/node/Comparison.md) | 5 636 | Prisma 2 605 · TypeORM 2 383 |
+| [Python](clients/python/Comparison.md) | 2 591 | SQLAlchemy 821 |
+| [C#](clients/csharp/Comparison.md) | 11 243 | EF Core 3 218 |
+| [Go](clients/go/Comparison.md) | 11 165 | GORM 5 520 |
+| [Rust](clients/rust/Comparison.md) | 11 637 | Diesel 5 157 · SeaORM 8 245 |
+| [Rust, without the gateway](clients/rust/Comparison.md#library) | 7 603 | Diesel 5 181 |
 
 The conditions, the same in all of them, are in the page of each language, as
 [Java](clients/java/Comparison.md#conditions). Every result is checked against DuckDB. It is one run on one machine:

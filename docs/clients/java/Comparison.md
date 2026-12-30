@@ -4,8 +4,8 @@ The same queries on the same PostgreSQL from **Java**: λORM with its [client](i
 [JPA provider](Jpa.md), both over HTTP through the Data Gateway, and Hibernate, straight to the database. How λORM
 does in the other languages is in [Performance](../../Performance.md#clients-and-orms).
 
-Measured on 2026-12-29 with versions of the gateway and of the clients that **are not published yet**: with the
-published ones the times are others.
+Measured on 2026-12-29 with the published gateway, 9.50.0. The clients have improvements that **are not published
+yet**: with the published ones the times are others.
 
 ## What is compared {#compared}
 
@@ -28,21 +28,21 @@ queries of each type, and between brackets the lowest and the highest.
 
 | Type of query | What it is | What it shows | λORM / Hibernate | JPA of λORM / Hibernate |
 | --- | --- | --- | ---: | ---: |
-| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.6×** (0.7× – 3.6×) | **1.5×** (0.6× – 4.2×) |
-| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.6×** (0.4× – 0.8×) | **0.6×** (0.5× – 0.9×) |
-| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (1.0× – 1.0×) | **1.0×** (1.0× – 1.0×) |
-| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **1.1×** (1.0× – 1.2×) | **1.1×** (1.0× – 1.2×) |
-| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.8×** (0.5× – 1.1×) | **0.8×** (0.6× – 1.1×) |
-| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.8×** (0.6× – 1.0×) | **0.8×** (0.7× – 1.1×) |
+| Reads | one call for each row, or a few rows | what each call costs: the way through the gateway weighs the most here | **1.6×** (0.7× – 3.8×) | **1.3×** (0.6× – 3.8×) |
+| Heavy queries | 100 000 rows, and 1 000 000 by batches | how fast the rows are decoded and turned into objects | **0.7×** (0.4× – 1.2×) | **0.7×** (0.5× – 1.1×) |
+| Groups | totals: the database does the work | that the sentence is as good as the one of the ORM | **1.0×** (1.0× – 1.0×) | **1.0×** (1.0× – 1.1×) |
+| Joins | flat rows with columns of several tables | reports and lists: columns of the related entities, without their objects | **1.1×** (1.0× – 1.1×) | **1.1×** (1.1× – 1.1×) |
+| Includes | entities with one relation | how the children are read: in one query, in a few, or in one per parent | **0.8×** (0.5× – 1.3×) | **0.8×** (0.4× – 1.8×) |
+| Includes of many levels | entities with relations of 4 and 5 levels | a whole document, as a screen or an API needs it | **0.8×** (0.7× – 1.0×) | **0.8×** (0.7× – 0.9×) |
 
-- **λORM is faster than Hibernate**: heavy queries (0.6×), includes (0.8×) and includes of many levels (0.8×).
+- **λORM is faster than Hibernate**: heavy queries (0.7×), includes (0.8×) and includes of many levels (0.8×).
 - **About the same as Hibernate**, less than 20 % apart: groups and joins.
 - **λORM is slower than Hibernate**: reads (1.6×).
-- **JPA costs about the same as the client**: it is faster in `read.stream.1m` and `deep.chain`, and slower in
-  `read.rows.100k` and `include.lazy`.
+- **JPA costs about the same as the client**: it is faster in `read.stream.1m` and `include.many`, and slower in
+  `read.rows.100k`.
 - **A read by its key takes 0.08 ms with λORM and 0.02 with Hibernate**, that has no gateway in the middle. One query
   that brings the 500 rows pays the request once.
-- **JPA by batches takes 1.9 GB** in `read.stream.1m`, more than the client (390 MB) and Hibernate (395 MB).
+- **JPA by batches takes 1.8 GB** in `read.stream.1m`, more than the client (336 MB) and Hibernate (403 MB).
 - **Many calls at once**: with one thread Hibernate answers more than double, with 8 they are about equal, and from 32
   on λORM answers 1.2 to 1.3 times as many.
 
@@ -53,31 +53,31 @@ In milliseconds, the median after warming up: **less is better**.
 | Query | What it reads | λORM | JPA of λORM | Hibernate | λORM / Hibernate | JPA of λORM / Hibernate |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Reads** |  |  |  |  |  |  |
-| [`read.find`](#queries-read-find) | 500 orders, one call each, by their key | 38.3 | 44.0 | 10.6 | 3.6× | 4.2× |
-| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 lines with their 16 columns | 4.7 | 4.5 | 3.2 | 1.5× | 1.4× |
-| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 lines with their 16 columns | 25.3 | 19.0 | 34.2 | 0.7× | 0.6× |
+| [`read.find`](#queries-read-find) | 500 orders, one call each, by their key | 39.7 | 39.5 | 10.4 | 3.8× | 3.8× |
+| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 lines with their 16 columns | 4.7 | 3.7 | 3.4 | 1.4× | 1.1× |
+| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 lines with their 16 columns | 25.0 | 19.9 | 34.2 | 0.7× | 0.6× |
 | **Heavy queries** |  |  |  |  |  |  |
-| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 lines with their 16 columns | 218 | 260 | 500 | 0.4× | 0.5× |
-| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 lines with 3 columns | 28.4 | 32.8 | 35.5 | 0.8× | 0.9× |
-| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 lines with their 16 columns, by batches | 2 228 | 1 644 | 3 267 | 0.7× | 0.5× |
+| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 lines with their 16 columns | 230 | 335 | 540 | 0.4× | 0.6× |
+| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 lines with 3 columns | 38.4 | 35.3 | 32.9 | 1.2× | 1.1× |
+| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 lines with their 16 columns, by batches | 2 350 | 1 777 | 3 570 | 0.7× | 0.5× |
 | **Groups** |  |  |  |  |  |  |
-| [`group.pricing`](#queries-group-pricing) | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 252 | 1 276 | 1 275 | 1.0× | 1.0× |
-| [`group.join`](#queries-group-join) | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 289 | 2 290 | 2 266 | 1.0× | 1.0× |
-| [`group.many`](#queries-group-many) | the totals of the customers with 10 orders or more: some 77 000 groups | 434 | 435 | 431 | 1.0× | 1.0× |
+| [`group.pricing`](#queries-group-pricing) | Q1 of TPC-H: 10 totals of 5 900 000 lines, in 4 groups | 1 420 | 1 502 | 1 416 | 1.0× | 1.1× |
+| [`group.join`](#queries-group-join) | the sales of a year by the nation of the supplier: 5 tables, 5 groups | 2 344 | 2 349 | 2 329 | 1.0× | 1.0× |
+| [`group.many`](#queries-group-many) | the totals of the customers with 10 orders or more: some 77 000 groups | 453 | 466 | 476 | 1.0× | 1.0× |
 | **Joins** |  |  |  |  |  |  |
-| [`join.detail`](#queries-join-detail) | 20 000 lines with columns of 6 tables, in flat rows | 85.5 | 83.8 | 80.6 | 1.1× | 1.0× |
-| [`join.filter`](#queries-join-filter) | the lines of a month, a segment and a brand: the filters are of other tables | 76.5 | 74.7 | 64.3 | 1.2× | 1.2× |
-| [`join.top`](#queries-join-top) | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 197 | 210 | 202 | 1.0× | 1.0× |
+| [`join.detail`](#queries-join-detail) | 20 000 lines with columns of 6 tables, in flat rows | 88.0 | 84.4 | 79.5 | 1.1× | 1.1× |
+| [`join.filter`](#queries-join-filter) | the lines of a month, a segment and a brand: the filters are of other tables | 78.4 | 77.9 | 69.1 | 1.1× | 1.1× |
+| [`join.top`](#queries-join-top) | Q3 of TPC-H: the 10 orders not sent yet with the highest revenue | 213 | 235 | 214 | 1.0× | 1.1× |
 | **Includes** |  |  |  |  |  |  |
-| [`include.one`](#queries-include-one) | 10 000 orders with their customer | 39.3 | 33.2 | 36.0 | 1.1× | 0.9× |
-| [`include.many`](#queries-include-many) | 10 000 orders with their 40 000 lines | 144 | 134 | 200 | 0.7× | 0.7× |
-| [`include.lazy`](#queries-include-lazy) | 500 orders, and the lines of each when they are used (LAZY) | 9.1 | 12.4 | 19.2 | 0.5× | 0.6× |
-| [`include.lazy.batch`](#queries-include-lazy-batch) | the same, and Hibernate with `default_batch_fetch_size` = 50 | 12.3 | 11.6 | 11.0 | 1.1× | 1.1× |
+| [`include.one`](#queries-include-one) | 10 000 orders with their customer | 48.7 | 66.2 | 37.1 | 1.3× | 1.8× |
+| [`include.many`](#queries-include-many) | 10 000 orders with their 40 000 lines | 139 | 114 | 261 | 0.5× | 0.4× |
+| [`include.lazy`](#queries-include-lazy) | 500 orders, and the lines of each when they are used (LAZY) | 12.1 | 10.5 | 18.7 | 0.6× | 0.6× |
+| [`include.lazy.batch`](#queries-include-lazy-batch) | the same, and Hibernate with `default_batch_fetch_size` = 50 | 9.7 | 10.3 | 9.5 | 1.0× | 1.1× |
 | **Includes of many levels** |  |  |  |  |  |  |
-| [`deep.chain`](#queries-deep-chain) | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 98.9 | 73.1 | 106 | 0.9× | 0.7× |
-| [`deep.tree.100`](#queries-deep-tree-100) | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 38.9 | 45.4 | 40.6 | 1.0× | 1.1× |
-| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 customers, the same tree: 130 000 objects | 284 | 325 | 441 | 0.6× | 0.7× |
-| [`deep.five`](#queries-deep-five) | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 134 | 164 | 0.8× | 0.8× |
+| [`deep.chain`](#queries-deep-chain) | 10 000 lines with their order, customer, part and supplier, up to the regions: 4 levels to one | 102 | 99.3 | 122 | 0.8× | 0.8× |
+| [`deep.tree.100`](#queries-deep-tree-100) | 100 customers with their nation, region, orders, lines, parts and suppliers: 4 levels, 13 000 objects | 42.2 | 37.7 | 42.2 | 1.0× | 0.9× |
+| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 customers, the same tree: 130 000 objects | 319 | 330 | 427 | 0.7× | 0.8× |
+| [`deep.five`](#queries-deep-five) | 20 suppliers with their 12 000 lines, the part, the order, its customer, nation and region: 5 levels | 127 | 135 | 181 | 0.7× | 0.7× |
 
 ### Many calls at once {#concurrency}
 
@@ -85,10 +85,10 @@ Calls per second of a [mix of 5 small queries](#queries-mix): **more is better**
 
 | Calls at once | λORM | JPA of λORM | Hibernate |
 | ---: | ---: | ---: | ---: |
-| 1 | 1 856 | 1 726 | 4 148 |
-| 8 | 9 412 | 9 299 | 10 589 |
-| 32 | 11 025 | 10 758 | 8 421 |
-| 128 | 10 643 | 9 894 | 7 960 |
+| 1 | 1 824 | 1 818 | 4 072 |
+| 8 | 9 484 | 9 266 | 10 314 |
+| 32 | 11 052 | 10 736 | 8 474 |
+| 128 | 10 576 | 9 931 | 8 351 |
 
 ### Trips, CPU and memory {#memory}
 
@@ -98,26 +98,26 @@ better in all.**
 
 | Query | λORM: trips | JPA of λORM: trips | Hibernate: trips | λORM: CPU | JPA of λORM: CPU | Hibernate: CPU | λORM: MB | JPA of λORM: MB | Hibernate: MB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 | 500 | 500 | 82.5 | 88.5 | 13.6 | 127 | 163 | 273 |
-| `read.rows.1k` | 1 | 1 | 1 | 6.1 | 5.6 | 6.6 | 323 | 227 | 369 |
-| `read.rows.10k` | 1 | 1 | 1 | 58.0 | 49.2 | 43.5 | 475 | 567 | 619 |
-| `read.rows.100k` | 1 | 1 | 1 | 518 | 755 | 738 | 1 193 | 2 836 | 2 699 |
-| `read.columns.100k` | 1 | 1 | 1 | 87.2 | 114 | 57.9 | 298 | 542 | 517 |
-| `read.stream.1m` | 1 | 1 | 1 | 5 212 | 4 963 | 3 664 | 390 | 1 949 | 395 |
-| `group.pricing` | 1 | 1 | 1 | 3 835 | 3 866 | 3 858 | 71 | 104 | 215 |
-| `group.join` | 1 | 1 | 1 | 2 396 | 2 368 | 2 332 | 71 | 104 | 231 |
-| `group.many` | 1 | 1 | 1 | 1 073 | 1 102 | 1 033 | 106 | 145 | 341 |
-| `join.detail` | 1 | 1 | 1 | 288 | 279 | 232 | 294 | 184 | 277 |
-| `join.filter` | 1 | 1 | 1 | 218 | 222 | 190 | 107 | 118 | 232 |
-| `join.top` | 1 | 1 | 1 | 574 | 573 | 576 | 73 | 103 | 211 |
-| `include.one` | 1 | 1 | 1 | 68.8 | 67.5 | 89.0 | 265 | 1 055 | 608 |
-| `include.many` | 1 | 1 | 1 | 257 | 243 | 413 | 816 | 1 801 | 1 933 |
-| `include.lazy` | 1 | 3 | 504 | 12.9 | 22.2 | 26.5 | 225 | 233 | 301 |
-| `include.lazy.batch` | 1 | 3 | 12 | 16.9 | 19.8 | 21.8 | 250 | 268 | 407 |
-| `deep.chain` | 1 | 1 | 1 | 183 | 151 | 244 | 639 | 799 | 759 |
-| `deep.tree.100` | 1 | 1 | 2 | 64.8 | 61.8 | 55.6 | 213 | 359 | 492 |
-| `deep.tree.1k` | 1 | 1 | 2 | 587 | 682 | 871 | 1 150 | 2 225 | 1 228 |
-| `deep.five` | 1 | 1 | 1 | 221 | 211 | 381 | 499 | 1 125 | 711 |
+| `read.find` | 500 | 500 | 500 | 77.8 | 86.7 | 13.6 | 124 | 162 | 250 |
+| `read.rows.1k` | 1 | 1 | 1 | 5.7 | 5.5 | 5.5 | 245 | 261 | 395 |
+| `read.rows.10k` | 1 | 1 | 1 | 54.3 | 49.8 | 44.0 | 376 | 542 | 550 |
+| `read.rows.100k` | 1 | 1 | 1 | 509 | 715 | 779 | 1 198 | 2 109 | 2 437 |
+| `read.columns.100k` | 1 | 1 | 1 | 87.2 | 112 | 46.2 | 193 | 444 | 576 |
+| `read.stream.1m` | 1 | 1 | 1 | 5 454 | 5 173 | 4 000 | 336 | 1 810 | 403 |
+| `group.pricing` | 1 | 1 | 1 | 4 317 | 4 440 | 4 349 | 73 | 103 | 222 |
+| `group.join` | 1 | 1 | 1 | 2 446 | 2 402 | 2 409 | 72 | 103 | 226 |
+| `group.many` | 1 | 1 | 1 | 1 135 | 1 175 | 1 129 | 109 | 146 | 315 |
+| `join.detail` | 1 | 1 | 1 | 292 | 285 | 232 | 250 | 191 | 300 |
+| `join.filter` | 1 | 1 | 1 | 224 | 227 | 199 | 107 | 118 | 239 |
+| `join.top` | 1 | 1 | 1 | 604 | 626 | 598 | 74 | 103 | 228 |
+| `include.one` | 1 | 1 | 1 | 71.0 | 71.5 | 85.5 | 290 | 1 044 | 1 066 |
+| `include.many` | 1 | 1 | 1 | 270 | 274 | 443 | 795 | 1 671 | 2 129 |
+| `include.lazy` | 1 | 3 | 504 | 17.1 | 17.9 | 25.3 | 205 | 227 | 297 |
+| `include.lazy.batch` | 1 | 3 | 12 | 14.7 | 16.5 | 15.6 | 283 | 203 | 419 |
+| `deep.chain` | 1 | 1 | 1 | 194 | 153 | 259 | 545 | 989 | 741 |
+| `deep.tree.100` | 1 | 1 | 2 | 67.3 | 60.5 | 64.8 | 268 | 556 | 532 |
+| `deep.tree.1k` | 1 | 1 | 2 | 727 | 811 | 804 | 688 | 1 641 | 1 424 |
+| `deep.five` | 1 | 1 | 1 | 233 | 231 | 431 | 385 | 804 | 651 |
 
 ### With a network {#network}
 
@@ -153,9 +153,10 @@ and only the database is far. In milliseconds, measured on 2026-12-28.
 
 ### Before and now {#before-and-now}
 
-The published versions (gateway 9.44.0, client 0.11.0, JPA provider 0.4.0) against the ones with the improvements, not
-published yet. Measured on 2026-12-28, in another run than the results of above. In milliseconds, **less is better**;
-the last rows are calls per second, **more is better**.
+The published versions (gateway 9.44.0, client 0.11.0, JPA provider 0.4.0) against the ones with the improvements: the
+ones of the gateway are in 9.50.0, and the ones of the client and the provider are not published yet. Measured on
+2026-12-28, in another run than the results of above. In milliseconds, **less is better**; the last rows are calls per
+second, **more is better**.
 
 | Query | Client: before | Client: now | JPA: before | JPA: now |
 | --- | ---: | ---: | ---: | ---: |
@@ -195,7 +196,7 @@ the last rows are calls per second, **more is better**.
 ## The conditions {#conditions}
 
 - **Versions**: data-gateway-client 0.11.0, data-gateway-jpa-3.2 0.4.0, Hibernate 7.4.18.Final (Java 21); gateway
-  9.49.0 with changes not published yet; PostgreSQL 17.
+  9.50.0; PostgreSQL 17.
 - **Data**: TPC-H at scale factor 1: 6 000 000 lines, 1 500 000 orders and 150 000 customers.
 - **Resources**: the program has 2 CPUs and 4 GB; the gateway and the database, 4 CPUs and 4 GB each, on their own
   cores. All of them use 10 connections to the database at most.
