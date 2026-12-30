@@ -16,7 +16,7 @@ Er braucht Node 22 oder neuer und funktioniert aus einem ES-Modul (`import`) und
 einzigen Abhängigkeiten sind `@lambdaorm/base` (die Typen von λORM: `Queryable`, `QueryOptions`, `Metadata`…) und
 `3xpr`; ein Modell der Domäne braucht nichts weiter. Der Quellcode liegt in
 [packages/client-node](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-node) des Repositorys des
-Gateways, unter der MIT-Lizenz.
+Gateways, unter der Elastic License 2.0.
 
 ## Versionen und Kompatibilität {#versions}
 

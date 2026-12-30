@@ -16,7 +16,7 @@ Precisa do Node 22 ou posterior, e funciona a partir de um módulo ES (`import`)
 dependências são `@lambdaorm/base` (os tipos de λORM: `Queryable`, `QueryOptions`, `Metadata`…) e `3xpr`; um modelo do
 domínio não precisa de mais nada. O código está em
 [packages/client-node](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-node) do repositório do
-gateway, sob a licença MIT.
+gateway, sob a Elastic License 2.0.
 
 ## Versões e compatibilidade {#versions}
 

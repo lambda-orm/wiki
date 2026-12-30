@@ -11,7 +11,7 @@ código, qualquer que seja o usado.
 | Namespaces | `LambdaOrm.DataGateway` (o cliente, os repositórios, o cliente de administração), `LambdaOrm.DataGateway.Typed` (as consultas tipadas) |
 | Runtime | .NET 8 ou posterior |
 | Dependências | nenhuma: `HttpClient`, `ClientWebSocket` e `System.Text.Json` |
-| Código | [packages/client-csharp](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-csharp) do repositório do Data Gateway (MIT) |
+| Código | [packages/client-csharp](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-csharp) do repositório do Data Gateway (Elastic License 2.0) |
 
 ```sh
 dotnet add package LambdaOrm.DataGateway.Client

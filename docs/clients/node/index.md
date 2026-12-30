@@ -16,7 +16,7 @@ It needs Node 22 or later, and works from an ES module (`import`) and from Commo
 dependencies are `@lambdaorm/base` (the types of λORM: `Queryable`, `QueryOptions`, `Metadata`…) and `3xpr`; a model
 of the domain needs nothing else. The source is in
 [packages/client-node](https://github.com/lambda-orm/data-gateway/tree/main/packages/client-node) of the repository of
-the gateway, under the MIT license.
+the gateway, under the Elastic License 2.0.
 
 ## Versions and compatibility {#versions}
 
