@@ -94,6 +94,14 @@ What a compiler writes for an import (`model_1.Countries` of tsc in CommonJS, `(
 `import_x.count` of esbuild) is taken away before the query goes. `queryText(query)` gives the text that would be sent;
 `lambdaText(source)` and `cleanLambda(text)` are the steps it uses.
 
+## How the rows arrive {#rows}
+
+Since 0.17.0, with a gateway ≥ 9.50.0 and over `http(s)://`, the rows come in binary (`application/vnd.lambdaorm.rows`) in `execute`, the
+named queries, the repositories and the interactive transactions. The large reads and the includes take from 20 to 40 % less time, with less memory;
+one row in each call, the same. There is nothing to change: the values are the ones of the JSON (the dates are still texts).
+
+An older gateway answers JSON, and so do the reads in streaming, the scripts, WebSocket and MCP.
+
 ## Plan and metadata {#metadata}
 
 What a query would do, without running it:

@@ -1,6 +1,6 @@
 # Cliente de Node.js {#node}
 
-[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.14.0) es
+[`@lambdaorm/data-gateway-client-node`](https://www.npmjs.com/package/@lambdaorm/data-gateway-client-node) (0.17.0) es
 el cliente de Node.js del Data Gateway: una API sobre todos los transportes, elegido por el esquema de la cadena de
 conexión, con las consultas, los repositorios y los tipos del modelo de λORM. La misma consulta da el mismo resultado,
 y el mismo error el mismo código, sea cual sea el transporte. λORM y el Data Gateway están escritos en Rust: la aplicación no abre las bases de
@@ -35,6 +35,7 @@ versión posterior; lo que el gateway no tiene responde un error, nunca una dife
 | `whoami()`, `queries()`, `schema.typings()` sobre WebSocket y MCP | 0.8.0 | 9.6 |
 | Las funciones de λORM tipadas para las lambdas (`count`, `desc`…), `normalize()` | 0.9.0 | 9.6 |
 | El cliente de administración sobre el MCP de management (`{ transport: 'mcp' }`) | 0.10.0 | 9.6 |
+| Las filas en binario por `http(s)://` | 0.17.0 | 9.50 |
 
 El gateway sirve REST (`http://`), WebSocket (`ws://`) y MCP: Streamable HTTP (`mcp+http://`), el antiguo HTTP+SSE
 (`mcp+sse://`) y MCP sobre WebSocket (`mcp+ws://`); las suscripciones (`subscribe`) y los archivos (`files`) desde la

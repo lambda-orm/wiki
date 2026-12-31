@@ -97,6 +97,14 @@ Was ein Compiler für einen Import schreibt (`model_1.Countries` von tsc in Comm
 `import_x.count` von esbuild), wird entfernt, bevor die Abfrage geht. `queryText(query)` gibt den Text, der gesendet
 würde; `lambdaText(source)` und `cleanLambda(text)` sind die Schritte, die es nutzt.
 
+## Wie die Zeilen ankommen {#rows}
+
+Seit 0.17.0, mit einem Gateway ≥ 9.50.0 und über `http(s)://`, kommen die Zeilen binär an (`application/vnd.lambdaorm.rows`): bei `execute`, den
+benannten Abfragen, den Repositorys und den interaktiven Transaktionen. Die großen Lesungen und die Includes brauchen 20 bis 40 % weniger Zeit und weniger Speicher;
+eine Zeile pro Aufruf, dasselbe. Es ist nichts zu ändern: Die Werte sind die des JSON (ein Datum ist weiterhin ein Text).
+
+Ein älteres Gateway antwortet mit JSON, ebenso die Lesungen im Streaming, die Skripte, WebSocket und MCP.
+
 ## Plan und Metadaten {#metadata}
 
 Was eine Abfrage täte, ohne sie auszuführen:
