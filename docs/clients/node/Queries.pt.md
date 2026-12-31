@@ -94,6 +94,14 @@ O que um compilador escreve para um import (`model_1.Countries` do tsc em Common
 `import_x.count` do esbuild) é removido antes de a consulta ir. `queryText(query)` dá o texto que seria enviado;
 `lambdaText(source)` e `cleanLambda(text)` são os passos que usa.
 
+## Como chegam as linhas {#rows}
+
+Desde a 0.17.0, com um gateway ≥ 9.50.0 e por `http(s)://`, as linhas chegam em binário (`application/vnd.lambdaorm.rows`) em `execute`, nas
+consultas nomeadas, nos repositórios e nas transações interativas. As leituras grandes e os includes levam de 20 a 40 % menos tempo, com menos memória;
+uma linha em cada chamada, o mesmo. Não há nada a mudar: os valores são os do JSON (as datas continuam sendo textos).
+
+Um gateway anterior responde JSON, e também as leituras em streaming, os scripts, WebSocket e MCP.
+
 ## Plano e metadados {#metadata}
 
 O que uma consulta faria, sem executá-la:

@@ -167,8 +167,8 @@ veces sus llamadas por segundo: ahí **más es mejor**.
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Java](clients/java/Comparison.md) | λORM / Hibernate | 1,0× | 0,4× | 1,0× | 1,0× | 0,4× | 0,6× | 1,3× |
 | [Java](clients/java/Comparison.md) | JPA de λORM / Hibernate | 1,2× | 0,6× | 1,0× | 1,1× | 0,7× | 0,8× | 1,3× |
-| [Node.js](clients/node/Comparison.md) | λORM / Prisma | 0,9× | 0,6× | 1,0× | 0,9× | 0,5× | 0,9× | 3,8× |
-| [Node.js](clients/node/Comparison.md) | λORM / TypeORM | 0,9× | 0,6× | 1,0× | 1,1× | 0,6× | 0,7× | 4,1× |
+| [Node.js](clients/node/Comparison.md) | λORM / Prisma | 0,8× | 0,4× | 1,0× | 0,9× | 0,3× | 0,6× | 4,5× |
+| [Node.js](clients/node/Comparison.md) | λORM / TypeORM | 0,8× | 0,4× | 1,0× | 1,1× | 0,4× | 0,5× | 4,8× |
 | [Python](clients/python/Comparison.md) | λORM / SQLAlchemy | 0,9× | 0,8× | 1,0× | 1,1× | 0,5× | 0,7× | 3,2× |
 | [C#](clients/csharp/Comparison.md) | λORM / EF Core | 1,6× | 1,2× | 1,0× | 1,1× | 0,4× | 0,4× | 3,5× |
 | [Go](clients/go/Comparison.md) | λORM / GORM | 1,1× | 0,5× | 1,0× | 1,0× | 0,5× | 0,6× | 2,0× |
@@ -229,33 +229,33 @@ mismo trabajo para todos: la diferencia está en el cliente y en su lenguaje.
 
 | Consulta | Qué lee | [Java](clients/java/Comparison.md) | [Node.js](clients/node/Comparison.md) | [Python](clients/python/Comparison.md) | [C#](clients/csharp/Comparison.md) | [Go](clients/go/Comparison.md) | [Rust](clients/rust/Comparison.md) | [Rust, sin el gateway](clients/rust/Comparison.md#library) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 pedidos por su clave, una llamada cada uno | 39,2 | 47,0 | 67,8 | 40,1 | 47,5 | 35,4 | 11,2 |
-| `read.rows.1k` | 1 000 líneas con sus 16 columnas | 3,4 | 3,9 | 8,5 | 3,4 | 3,8 | 3,6 | 2,1 |
-| `read.rows.10k` | 10 000 líneas con sus 16 columnas | 12,6 | 22,7 | 55,3 | 11,3 | 12,8 | 17,6 | 15,1 |
-| `read.rows.100k` | 100 000 líneas con sus 16 columnas | 98,3 | 274 | 582 | 107 | 108 | 175 | 143 |
-| `read.columns.100k` | 100 000 líneas con 3 columnas | 28,7 | 49,8 | 114 | 40,0 | 38,7 | 30,1 | 49,6 |
-| `read.stream.1m` | 1 000 000 de líneas con sus 16 columnas, por lotes | 1 246 | 1 564 | 5 637 | 1 259 | 1 286 | 1 291 | 1 458 |
-| `group.pricing` | Q1 de TPC-H: 10 totales de 5 900 000 líneas, en 4 grupos | 1 267 | 1 252 | 1 260 | 1 263 | 1 262 | 1 264 | 1 245 |
-| `group.join` | las ventas de un año por nación del proveedor: 5 tablas, 5 grupos | 2 271 | 2 254 | 2 218 | 2 251 | 2 236 | 2 229 | 2 264 |
-| `group.many` | los totales de los clientes con 10 pedidos o más: unos 77 000 grupos | 421 | 450 | 499 | 431 | 432 | 424 | 430 |
-| `join.detail` | 20 000 líneas con columnas de 6 tablas, en filas planas | 78,9 | 95,8 | 123 | 83,8 | 80,0 | 85,7 | 79,9 |
-| `join.filter` | las líneas de un mes, un segmento y una marca: los filtros son de otras tablas | 73,0 | 74,3 | 75,4 | 74,4 | 76,3 | 73,0 | 64,1 |
-| `join.top` | Q3 de TPC-H: los 10 pedidos sin enviar de mayor ingreso | 203 | 208 | 202 | 207 | 203 | 207 | 200 |
-| `include.one` | 10 000 pedidos con su cliente | 26,2 | 41,4 | 79,0 | 31,1 | 28,2 | 32,2 | 25,7 |
-| `include.many` | 10 000 pedidos con sus 40 000 líneas | 60,4 | 144 | 315 | 73,8 | 63,7 | 97,9 | 95,0 |
-| `include.lazy` | 500 pedidos, y las líneas de cada uno al usarlas (LAZY) | 5,6 | 10,2 | 17,1 | 5,7 | 6,4 | 7,1 | 5,5 |
-| `include.lazy.batch` | lo mismo, con las líneas de todos los pedidos pedidas juntas | 7,2 | 9,5 | 16,8 | 6,2 | 7,6 | 6,8 | 5,9 |
-| `deep.chain` | 10 000 líneas con su pedido, cliente, parte y proveedor, hasta las regiones: 4 niveles a uno | 84,5 | 156 | 337 | 93,8 | 75,7 | 84,9 | 86,2 |
-| `deep.tree.100` | 100 clientes con su nación, región, pedidos, líneas, partes y proveedores: 4 niveles, 13 000 objetos | 30,5 | 43,2 | 72,9 | 33,0 | 30,7 | 34,4 | 33,8 |
-| `deep.tree.1k` | 1 000 clientes, el mismo árbol: 130 000 objetos | 214 | 436 | 772 | 266 | 222 | 288 | 310 |
-| `deep.five` | 20 proveedores con sus 12 000 líneas, la parte, el pedido, su cliente, nación y región: 5 niveles | 88,0 | 167 | 330 | 102 | 92,9 | 114 | 129 |
+| `read.find` | 500 pedidos por su clave, una llamada cada uno | 39,2 | 48,4 | 67,8 | 40,1 | 47,5 | 35,4 | 11,2 |
+| `read.rows.1k` | 1 000 líneas con sus 16 columnas | 3,4 | 3,1 | 8,5 | 3,4 | 3,8 | 3,6 | 2,1 |
+| `read.rows.10k` | 10 000 líneas con sus 16 columnas | 12,6 | 16,1 | 55,3 | 11,3 | 12,8 | 17,6 | 15,1 |
+| `read.rows.100k` | 100 000 líneas con sus 16 columnas | 98,3 | 168 | 582 | 107 | 108 | 175 | 143 |
+| `read.columns.100k` | 100 000 líneas con 3 columnas | 28,7 | 33,8 | 114 | 40,0 | 38,7 | 30,1 | 49,6 |
+| `read.stream.1m` | 1 000 000 de líneas con sus 16 columnas, por lotes | 1 246 | 1 601 | 5 637 | 1 259 | 1 286 | 1 291 | 1 458 |
+| `group.pricing` | Q1 de TPC-H: 10 totales de 5 900 000 líneas, en 4 grupos | 1 267 | 1 309 | 1 260 | 1 263 | 1 262 | 1 264 | 1 245 |
+| `group.join` | las ventas de un año por nación del proveedor: 5 tablas, 5 grupos | 2 271 | 2 301 | 2 218 | 2 251 | 2 236 | 2 229 | 2 264 |
+| `group.many` | los totales de los clientes con 10 pedidos o más: unos 77 000 grupos | 421 | 443 | 499 | 431 | 432 | 424 | 430 |
+| `join.detail` | 20 000 líneas con columnas de 6 tablas, en filas planas | 78,9 | 93,3 | 123 | 83,8 | 80,0 | 85,7 | 79,9 |
+| `join.filter` | las líneas de un mes, un segmento y una marca: los filtros son de otras tablas | 73,0 | 74,5 | 75,4 | 74,4 | 76,3 | 73,0 | 64,1 |
+| `join.top` | Q3 de TPC-H: los 10 pedidos sin enviar de mayor ingreso | 203 | 204 | 202 | 207 | 203 | 207 | 200 |
+| `include.one` | 10 000 pedidos con su cliente | 26,2 | 30,3 | 79,0 | 31,1 | 28,2 | 32,2 | 25,7 |
+| `include.many` | 10 000 pedidos con sus 40 000 líneas | 60,4 | 86,5 | 315 | 73,8 | 63,7 | 97,9 | 95,0 |
+| `include.lazy` | 500 pedidos, y las líneas de cada uno al usarlas (LAZY) | 5,6 | 6,9 | 17,1 | 5,7 | 6,4 | 7,1 | 5,5 |
+| `include.lazy.batch` | lo mismo, con las líneas de todos los pedidos pedidas juntas | 7,2 | 7,9 | 16,8 | 6,2 | 7,6 | 6,8 | 5,9 |
+| `deep.chain` | 10 000 líneas con su pedido, cliente, parte y proveedor, hasta las regiones: 4 niveles a uno | 84,5 | 87,5 | 337 | 93,8 | 75,7 | 84,9 | 86,2 |
+| `deep.tree.100` | 100 clientes con su nación, región, pedidos, líneas, partes y proveedores: 4 niveles, 13 000 objetos | 30,5 | 36,0 | 72,9 | 33,0 | 30,7 | 34,4 | 33,8 |
+| `deep.tree.1k` | 1 000 clientes, el mismo árbol: 130 000 objetos | 214 | 292 | 772 | 266 | 222 | 288 | 310 |
+| `deep.five` | 20 proveedores con sus 12 000 líneas, la parte, el pedido, su cliente, nación y región: 5 niveles | 88,0 | 124 | 330 | 102 | 92,9 | 114 | 129 |
 
 Llamadas por segundo de una mezcla de 5 consultas chicas, con 32 a la vez desde un programa: **más es mejor**.
 
 | Lenguaje | λORM | ORM |
 | --- | ---: | --- |
 | [Java](clients/java/Comparison.md) | 11 531 | Hibernate 8 867 |
-| [Node.js](clients/node/Comparison.md) | 10 305 | Prisma 2 729 · TypeORM 2 515 |
+| [Node.js](clients/node/Comparison.md) | 11 810 | Prisma 2 645 · TypeORM 2 484 |
 | [Python](clients/python/Comparison.md) | 2 717 | SQLAlchemy 855 |
 | [C#](clients/csharp/Comparison.md) | 11 571 | EF Core 3 351 |
 | [Go](clients/go/Comparison.md) | 11 409 | GORM 5 709 |
