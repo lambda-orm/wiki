@@ -337,6 +337,11 @@ Owner-Rolle des Schemas), mit Stage und View der Unit: das Gateway fügt die Ent
 des Stages hinzu und wendet ihre DDL an; die Skripte (`create-target`, `drop-target`) bekommen ihr SQL. Ein Skript als
 Quelle (`create-script-source`, `sql-load-script-source`) ist SQL des Clients: ein Fehler.
 
+## Was unterstützt wird {#support}
+
+Jede Funktion von JPA, mit dem, was geht, was nicht und was man stattdessen tut:
+[JPA: was unterstützt wird](JpaSupport.md).
+
 ## Labs {#labs}
 
 [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): JPA 3.2 mit dem Provider, die

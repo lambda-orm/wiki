@@ -331,6 +331,10 @@ the unit: the gateway adds the entities and their mappings to the sources of the
 scripts (`create-target`, `drop-target`) get its SQL. A script as a source (`create-script-source`,
 `sql-load-script-source`) is SQL of the client: an error.
 
+## What is supported {#support}
+
+Each feature of JPA, with what works, what does not and what to do instead: [JPA: what is supported](JpaSupport.md).
+
 ## Labs {#labs}
 
 [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): JPA 3.2 with the provider,

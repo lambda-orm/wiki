@@ -331,6 +331,11 @@ acrescenta as entidades e seus mappings às fontes do stage e aplica sua DDL; os
 `drop-target`) recebem seu SQL. Um script como fonte (`create-script-source`, `sql-load-script-source`) é SQL do
 cliente: um erro.
 
+## O que é suportado {#support}
+
+Cada característica do JPA, com o que funciona, o que não e o que fazer no lugar:
+[JPA: o que é suportado](JpaSupport.md).
+
 ## Labs {#labs}
 
 [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): JPA 3.2 com o provedor, as

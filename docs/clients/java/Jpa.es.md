@@ -333,6 +333,11 @@ del esquema), con el stage y la vista de la unidad: el gateway agrega las entida
 stage y aplica su DDL; los scripts (`create-target`, `drop-target`) reciben su SQL. Un script como fuente
 (`create-script-source`, `sql-load-script-source`) es SQL del cliente: un error.
 
+## Qué está soportado {#support}
+
+Cada característica de JPA, con lo que funciona, lo que no y qué hacer en su lugar:
+[JPA: qué está soportado](JpaSupport.md).
+
 ## Labs {#labs}
 
 [20-jpa](https://github.com/lambda-orm/data-gateway-labs/tree/main/labs/java/20-jpa): JPA 3.2 con el proveedor, las

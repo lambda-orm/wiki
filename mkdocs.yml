@@ -159,6 +159,7 @@ plugins:
             Build: Build
             Scripting: Skripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: was unterstützt wird'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -286,6 +287,7 @@ plugins:
             Build: Build
             Scripting: Scripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: qué está soportado'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -416,6 +418,7 @@ plugins:
             Build: Build
             Scripting: Scripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: o que é suportado'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -610,6 +613,7 @@ nav:
           - Administration: clients/java/Admin.md
           - Errors: clients/java/Errors.md
           - JPA: clients/java/Jpa.md
+          - 'JPA: what is supported': clients/java/JpaSupport.md
           - Spring Boot: clients/java/Spring.md
           - Kotlin: clients/java/Kotlin.md
           - Comparison: clients/java/Comparison.md
