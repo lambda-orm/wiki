@@ -4,7 +4,7 @@ As mesmas consultas no mesmo PostgreSQL a partir de **C#**: λORM com o seu [cli
 Gateway, e EF Core, direto no banco de dados. Como o λORM se sai nas outras linguagens está em
 [Desempenho](../../Performance.md#clients-and-orms).
 
-Medido em 2026-12-29 com o gateway 9.50.0 e o cliente tal como foi publicado no dia seguinte.
+Medido em 2026-12-31 com as versões publicadas do gateway, 9.52.1, e do cliente.
 
 ## O que se compara {#compared}
 
@@ -26,16 +26,16 @@ consultas de cada tipo, e entre parênteses a menor e a maior.
 
 | Tipo de consulta | O que é | O que mostra | λORM / EF Core |
 | --- | --- | --- | ---: |
-| Leituras | uma chamada por linha, ou poucas linhas | o que custa cada chamada: aqui é onde mais pesa a passagem pelo gateway | **1,4×** (0,9× – 2,2×) |
+| Leituras | uma chamada por linha, ou poucas linhas | o que custa cada chamada: aqui é onde mais pesa a passagem pelo gateway | **1,6×** (1,0× – 3,4×) |
 | Consultas pesadas | 100 000 linhas, e 1 000 000 por lotes | quão rápido as linhas são decodificadas e viram objetos | **1,2×** (0,9× – 1,4×) |
 | Agrupamentos | totais: o banco faz o trabalho | que a sentença é tão boa quanto a do ORM | **1,0×** (1,0× – 1,0×) |
-| Joins | linhas planas com colunas de várias tabelas | relatórios e listagens: colunas das entidades relacionadas, sem seus objetos | **1,1×** (1,0× – 1,2×) |
-| Includes | entidades com uma relação | como os filhos são lidos: em uma consulta, em poucas, ou em uma por pai | **0,4×** (0,1× – 1,0×) |
-| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | um documento inteiro, como uma tela ou uma API precisa | **0,5×** (0,4× – 0,6×) |
+| Joins | linhas planas com colunas de várias tabelas | relatórios e listagens: colunas das entidades relacionadas, sem seus objetos | **1,1×** (1,0× – 1,1×) |
+| Includes | entidades com uma relação | como os filhos são lidos: em uma consulta, em poucas, ou em uma por pai | **0,4×** (0,1× – 1,2×) |
+| Includes de muitos níveis | entidades com relações de 4 e 5 níveis | um documento inteiro, como uma tela ou uma API precisa | **0,4×** (0,4× – 0,5×) |
 
-- **O λORM é mais rápido que EF Core**: includes (0,4×) e includes de muitos níveis (0,5×).
+- **O λORM é mais rápido que EF Core**: includes (0,4×) e includes de muitos níveis (0,4×).
 - **Mais ou menos igual a EF Core**, com menos de 20 % de diferença: consultas pesadas, agrupamentos e joins.
-- **O λORM é mais lento que EF Core**: leituras (1,4×).
+- **O λORM é mais lento que EF Core**: leituras (1,6×).
 
 ### Consulta por consulta {#by-query}
 
@@ -44,31 +44,31 @@ Em milissegundos, a mediana depois de aquecer: **menos é melhor**.
 | Consulta | O que lê | λORM | EF Core | λORM / EF Core |
 | --- | --- | ---: | ---: | ---: |
 | **Leituras** |  |  |  |  |
-| [`read.find`](#queries-read-find) | 500 pedidos pela sua chave, uma chamada cada um | 43,2 | 48,4 | 0,9× |
-| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 linhas com suas 16 colunas | 2,9 | 1,3 | 2,2× |
-| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 linhas com suas 16 colunas | 13,6 | 10,7 | 1,3× |
+| [`read.find`](#queries-read-find) | 500 pedidos pela sua chave, uma chamada cada um | 40,1 | 35,2 | 1,1× |
+| [`read.rows.1k`](#queries-read-rows-1k) | 1 000 linhas com suas 16 colunas | 3,4 | 1,0 | 3,4× |
+| [`read.rows.10k`](#queries-read-rows-1k) | 10 000 linhas com suas 16 colunas | 11,3 | 11,0 | 1,0× |
 | **Consultas pesadas** |  |  |  |  |
-| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 linhas com suas 16 colunas | 118 | 129 | 0,9× |
-| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 linhas com 3 colunas | 40,0 | 33,0 | 1,2× |
-| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 de linhas com suas 16 colunas, por lotes | 1 359 | 956 | 1,4× |
+| [`read.rows.100k`](#queries-read-rows-1k) | 100 000 linhas com suas 16 colunas | 107 | 119 | 0,9× |
+| [`read.columns.100k`](#queries-read-columns-100k) | 100 000 linhas com 3 colunas | 40,0 | 30,6 | 1,3× |
+| [`read.stream.1m`](#queries-read-stream-1m) | 1 000 000 de linhas com suas 16 colunas, por lotes | 1 259 | 889 | 1,4× |
 | **Agrupamentos** |  |  |  |  |
-| [`group.pricing`](#queries-group-pricing) | Q1 do TPC-H: 10 totais de 5 900 000 linhas, em 4 grupos | 1 458 | 1 491 | 1,0× |
-| [`group.join`](#queries-group-join) | as vendas de um ano por nação do fornecedor: 5 tabelas, 5 grupos | 2 383 | 2 323 | 1,0× |
-| [`group.many`](#queries-group-many) | os totais dos clientes com 10 pedidos ou mais: uns 77 000 grupos | 457 | 466 | 1,0× |
+| [`group.pricing`](#queries-group-pricing) | Q1 do TPC-H: 10 totais de 5 900 000 linhas, em 4 grupos | 1 263 | 1 253 | 1,0× |
+| [`group.join`](#queries-group-join) | as vendas de um ano por nação do fornecedor: 5 tabelas, 5 grupos | 2 251 | 2 223 | 1,0× |
+| [`group.many`](#queries-group-many) | os totais dos clientes com 10 pedidos ou mais: uns 77 000 grupos | 431 | 430 | 1,0× |
 | **Joins** |  |  |  |  |
-| [`join.detail`](#queries-join-detail) | 20 000 linhas com colunas de 6 tabelas, em linhas planas | 87,8 | 76,2 | 1,2× |
-| [`join.filter`](#queries-join-filter) | as linhas de um mês, um segmento e uma marca: os filtros são de outras tabelas | 78,4 | 69,4 | 1,1× |
-| [`join.top`](#queries-join-top) | Q3 do TPC-H: os 10 pedidos não enviados de maior receita | 220 | 218 | 1,0× |
+| [`join.detail`](#queries-join-detail) | 20 000 linhas com colunas de 6 tabelas, em linhas planas | 83,8 | 77,0 | 1,1× |
+| [`join.filter`](#queries-join-filter) | as linhas de um mês, um segmento e uma marca: os filtros são de outras tabelas | 74,4 | 67,4 | 1,1× |
+| [`join.top`](#queries-join-top) | Q3 do TPC-H: os 10 pedidos não enviados de maior receita | 207 | 198 | 1,0× |
 | **Includes** |  |  |  |  |
-| [`include.one`](#queries-include-one) | 10 000 pedidos com seu cliente | 32,6 | 35,2 | 0,9× |
-| [`include.many`](#queries-include-many) | 10 000 pedidos com suas 40 000 linhas | 76,6 | 172 | 0,4× |
-| [`include.lazy`](#queries-include-lazy) | 500 pedidos, e as linhas de cada um ao usá-las (LAZY) | 6,0 | 106 | 0,1× |
-| [`include.lazy.batch`](#queries-include-lazy-batch) | o mesmo, com as linhas de todos os pedidos pedidas juntas | 7,2 | 7,0 | 1,0× |
+| [`include.one`](#queries-include-one) | 10 000 pedidos com seu cliente | 31,1 | 36,1 | 0,9× |
+| [`include.many`](#queries-include-many) | 10 000 pedidos com suas 40 000 linhas | 73,8 | 160 | 0,5× |
+| [`include.lazy`](#queries-include-lazy) | 500 pedidos, e as linhas de cada um ao usá-las (LAZY) | 5,7 | 81,7 | 0,1× |
+| [`include.lazy.batch`](#queries-include-lazy-batch) | o mesmo, com as linhas de todos os pedidos pedidas juntas | 6,2 | 5,2 | 1,2× |
 | **Includes de muitos níveis** |  |  |  |  |
-| [`deep.chain`](#queries-deep-chain) | 10 000 linhas com seu pedido, cliente, peça e fornecedor, até as regiões: 4 níveis para um | 99,8 | 159 | 0,6× |
-| [`deep.tree.100`](#queries-deep-tree-100) | 100 clientes com sua nação, região, pedidos, linhas, peças e fornecedores: 4 níveis, 13 000 objetos | 33,7 | 79,1 | 0,4× |
-| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 clientes, a mesma árvore: 130 000 objetos | 272 | 747 | 0,4× |
-| [`deep.five`](#queries-deep-five) | 20 fornecedores com suas 12 000 linhas, a peça, o pedido, seu cliente, nação e região: 5 níveis | 106 | 246 | 0,4× |
+| [`deep.chain`](#queries-deep-chain) | 10 000 linhas com seu pedido, cliente, peça e fornecedor, até as regiões: 4 níveis para um | 93,8 | 212 | 0,4× |
+| [`deep.tree.100`](#queries-deep-tree-100) | 100 clientes com sua nação, região, pedidos, linhas, peças e fornecedores: 4 níveis, 13 000 objetos | 33,0 | 71,1 | 0,5× |
+| [`deep.tree.1k`](#queries-deep-tree-100) | 1 000 clientes, a mesma árvore: 130 000 objetos | 266 | 724 | 0,4× |
+| [`deep.five`](#queries-deep-five) | 20 fornecedores com suas 12 000 linhas, a peça, o pedido, seu cliente, nação e região: 5 níveis | 102 | 237 | 0,4× |
 
 ### Muitas chamadas ao mesmo tempo {#concurrency}
 
@@ -76,10 +76,10 @@ Chamadas por segundo de uma [mistura de 5 consultas pequenas](#queries-mix): **m
 
 | Chamadas ao mesmo tempo | λORM | EF Core |
 | ---: | ---: | ---: |
-| 1 | 1 866 | 1 300 |
-| 8 | 10 038 | 3 294 |
-| 32 | 11 243 | 3 218 |
-| 128 | 11 072 | 3 267 |
+| 1 | 1 900 | 1 363 |
+| 8 | 10 314 | 3 404 |
+| 32 | 11 571 | 3 351 |
+| 128 | 11 316 | 3 441 |
 
 ### Viagens, CPU e memória {#memory}
 
@@ -88,26 +88,26 @@ soma a do programa, a do gateway e a do banco. MB é a memória máxima do progr
 
 | Consulta | λORM: viagens | EF Core: viagens | λORM: CPU | EF Core: CPU | λORM: MB | EF Core: MB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `read.find` | 500 | 500 | 96,6 | 129 | 84 | 125 |
-| `read.rows.1k` | 1 | 1 | 3,6 | 3,8 | 78 | 125 |
-| `read.rows.10k` | 1 | 1 | 34,1 | 29,7 | 137 | 163 |
-| `read.rows.100k` | 1 | 1 | 365 | 305 | 146 | 201 |
-| `read.columns.100k` | 1 | 1 | 121 | 90,5 | 90 | 140 |
-| `read.stream.1m` | 1 | 1 | 3 447 | 2 829 | 76 | 121 |
-| `group.pricing` | 1 | 1 | 4 435 | 4 500 | 57 | 107 |
-| `group.join` | 1 | 1 | 2 495 | 2 429 | 57 | 109 |
-| `group.many` | 1 | 1 | 1 177 | 1 188 | 88 | 137 |
-| `join.detail` | 1 | 1 | 294 | 255 | 113 | 160 |
-| `join.filter` | 1 | 1 | 244 | 232 | 80 | 127 |
-| `join.top` | 1 | 1 | 633 | 631 | 64 | 109 |
-| `include.one` | 1 | 1 | 72,8 | 103 | 128 | 164 |
-| `include.many` | 1 | 1 | 207 | 370 | 162 | 173 |
-| `include.lazy` | 1 | 504 | 9,8 | 232 | 72 | 146 |
-| `include.lazy.batch` | 1 | 2 | 10,6 | 13,7 | 71 | 133 |
-| `deep.chain` | 1 | 1 | 188 | 454 | 160 | 188 |
-| `deep.tree.100` | 1 | 1 | 59,7 | 176 | 89 | 132 |
-| `deep.tree.1k` | 1 | 1 | 679 | 1 768 | 225 | 226 |
-| `deep.five` | 1 | 1 | 218 | 499 | 160 | 184 |
+| `read.find` | 500 | 500 | 93,4 | 100 | 85 | 125 |
+| `read.rows.1k` | 1 | 1 | 3,6 | 3,4 | 79 | 126 |
+| `read.rows.10k` | 1 | 1 | 30,8 | 31,1 | 134 | 164 |
+| `read.rows.100k` | 1 | 1 | 345 | 265 | 153 | 201 |
+| `read.columns.100k` | 1 | 1 | 114 | 76,1 | 91 | 139 |
+| `read.stream.1m` | 1 | 1 | 3 196 | 2 672 | 76 | 122 |
+| `group.pricing` | 1 | 1 | 3 844 | 3 839 | 57 | 106 |
+| `group.join` | 1 | 1 | 2 365 | 2 304 | 57 | 108 |
+| `group.many` | 1 | 1 | 1 090 | 1 102 | 87 | 137 |
+| `join.detail` | 1 | 1 | 281 | 249 | 122 | 162 |
+| `join.filter` | 1 | 1 | 226 | 218 | 80 | 127 |
+| `join.top` | 1 | 1 | 595 | 593 | 65 | 114 |
+| `include.one` | 1 | 1 | 69,9 | 99,6 | 128 | 166 |
+| `include.many` | 1 | 1 | 204 | 359 | 161 | 173 |
+| `include.lazy` | 1 | 504 | 9,6 | 195 | 73 | 152 |
+| `include.lazy.batch` | 1 | 2 | 9,5 | 11,7 | 72 | 133 |
+| `deep.chain` | 1 | 1 | 179 | 561 | 157 | 185 |
+| `deep.tree.100` | 1 | 1 | 57,6 | 172 | 90 | 133 |
+| `deep.tree.1k` | 1 | 1 | 655 | 1 685 | 232 | 216 |
+| `deep.five` | 1 | 1 | 211 | 489 | 158 | 185 |
 
 ## Como cada um lê {#how}
 
@@ -119,7 +119,7 @@ soma a do programa, a do gateway e a do banco. MB é a memória máxima do progr
 
 ## As condições {#conditions}
 
-- **Versões**: LambdaOrm.DataGateway.Client 0.11.0, EF Core 10.0.16 with Npgsql 10.0.4 (.NET 10); gateway 9.50.0;
+- **Versões**: LambdaOrm.DataGateway.Client 0.13.0, EF Core 10.0.16 with Npgsql 10.0.4 (.NET 10); gateway 9.52.1;
   PostgreSQL 17.
 - **Dados**: TPC-H com scale factor 1: 6 000 000 de linhas, 1 500 000 pedidos e 150 000 clientes.
 - **Recursos**: o programa tem 2 CPUs e 4 GB; o gateway e o banco, 4 CPUs e 4 GB cada um, em seus próprios núcleos.
