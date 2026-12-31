@@ -285,13 +285,15 @@ cada uno se abre en solo lectura, con los colores de su tipo.
 
 ## Settings del gateway {#settings}
 
-**Administración → Settings**, con la acción `settings` (el gateway 9.47.0), en cinco pestañas:
+**Administración → Settings**, con la acción `settings` (el gateway 9.47.0), en seis pestañas:
 
 - **Información:** su versión, dónde está su configuración, sus esquemas y lo que espera al próximo arranque.
 - **Config:** el `data-gateway.config.yaml`, con la carpeta de cada esquema. Se verifica antes de escribirlo. Necesita
   también `roles`.
-- **Repositorio:** el repositorio git donde se guarda la configuración: su dirección, su rama y su carpeta, y la variable
-  con su token. **Probar** dice si responde.
+- **Repositorio de configuración:** dónde se [guarda la configuración](../data-gateway/Configuration.md#repository): su tipo, cómo se llega a él, y si cada archivo se guarda
+  comprimido y cifrado. **Probar** dice si responde, y si la configuración está ahí.
+- **Vault:** dónde se buscan primero los [valores de las variables](../data-gateway/Configuration.md#vault): su tipo, su dirección y cómo entra el gateway. **Probar** dice los nombres de
+  sus variables, nunca sus valores.
 - **Persistencia:** [dónde se guarda la administración](Connections.md#persist); necesita `roles` o `persist`, no
   `settings`.
 - **Acciones**, sobre todos los archivos, los de la administración y los de cada esquema. Necesitan también `roles`:
@@ -305,6 +307,18 @@ cada uno se abre en solo lectura, con los colores de su tipo.
 
 Pull, push y upload muestran antes qué archivos cambian; no se escribe nada hasta confirmarlo. Qué hay y qué no hay en
 estos archivos está en [los settings del gateway](../data-gateway/Admin.md#settings).
+
+Las credenciales del repositorio y del vault se escriben como variable (`$GIT_TOKEN`), nunca su valor. Lo que da el despliegue (`DATA_GATEWAY_REPOSITORY_*`,
+`DATA_GATEWAY_VAULT_*`) aquí solo se ve: cada pestaña dice cuál de los dos es el caso. **Primer arranque de un gateway**, al final de ambas, tiene esas variables escritas
+con lo que se completó, para copiarlas al despliegue de un [gateway sin archivos](../data-gateway/Configuration.md#start-from-the-repository).
+
+!!! note "Todavía no disponible"
+    La pestaña **Vault**, los tipos de repositorio distintos de git, su compresión y su cifrado, y el arranque desde el repositorio necesitan un gateway posterior al
+    9.52.2, que todavía no está publicado.
+
+![El repositorio de la configuración](images/ide-settings-repository.png)
+
+![El vault](images/ide-settings-vault.png)
 
 ## Storages {#storages}
 
@@ -348,12 +362,21 @@ antes: se van sus archivos, también los repositorios escritos a mano).
 
 ## Nuevo esquema, eliminar un esquema {#new-schema-remove-a-schema}
 
-Con `schema.admin`, el **+** de la barra → **Nuevo esquema**: su **Ruta** (`sales/v1`), **Nombre** y
-**Descripción**, partiendo de **un esquema vacío** o de **una copia de** otro: `Esquema sales/v1 creado: arranca en un
-momento`. Un gateway cuyo esquema está en la raíz (`/`) sirve solo ese.
+Con `schema.admin`, el **+** de la barra → **Nuevo esquema** abre una pestaña con sus pasos:
 
-Un esquema vacío recibe sus sources y entidades con el [asistente de un source nuevo](SourceWizard.md): desde un producto
-que λORM conoce, desde una base de datos que ya existe o desde una API REST.
+| Paso | Qué pide |
+| --- | --- |
+| **Esquema** | su **Ruta** (`sales/v1`), su **Nombre** y su **Descripción** |
+| **Partir de** | **Una base de datos o un producto conocido**, **Una copia de otro esquema** o **Vacío** |
+| **Source** | solo para el primero: los pasos del [asistente de un source nuevo](SourceWizard.md), hasta su revisión |
+| **Resumen** | lo que se creó: su estado, sus entidades, sources, stages, vistas y variables. **Abrir el esquema** abre su pestaña |
+
+El esquema se crea con **Crear y continuar**, antes que su source: **Más tarde** deja el source para otro momento, y el resumen ofrece agregarlo.
+Un gateway cuyo esquema está en la raíz (`/`) sirve solo ese.
+
+![Un esquema nuevo: de qué parte](images/ide-schema-wizard.png)
+
+![El resumen del esquema nuevo](images/ide-schema-wizard-summary.png)
 
 **Eliminar**, en la barra, de un esquema (o el 🗑 de un esquema que no arrancó) lo elimina, después de escribir su ruta: su
 workspace va a `.trash` del volumen, no se borra nada, y se cierran sus pestañas.

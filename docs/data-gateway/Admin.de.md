@@ -455,6 +455,7 @@ zu lesen oder zu ersetzen, braucht es auch `roles` (**＋**).
 | `GET` | `/admin/settings` | die Version, wo die Konfigurationsdatei liegt und ob sie geschrieben werden kann, die Schemas, die Abschnitte, die auf den nächsten Start warten (`restart`), und wo Zugangsdaten statt einer Variable stehen (`plainSecrets`) |
 | `GET` / `PUT` | `/admin/settings/config` | ＋ die `data-gateway.config.yaml` / ersetzt (`{ text, version }`; `412`, wenn sie sich geändert hat). Eine, mit der das Gateway nicht starten würde, wird abgelehnt (`422`) |
 | `GET` / `PUT` / `DELETE` | `/admin/settings/repository` | das [Repository](Configuration.md#repository); `POST …/test` sagt, ob es antwortet |
+| `GET` / `PUT` / `DELETE` | `/admin/settings/vault` | der [Vault](Configuration.md#vault); `POST …/test` nennt die Namen seiner Variablen, nie ihre Werte (**noch nicht verfügbar**: ein Gateway nach 9.52.2) |
 | `GET` | `/admin/settings/variables` | die Variablen der Konfiguration und jedes Schemas: woher jede ihren Wert hat (`from`: `file` des [Deployments](Configuration.md#secrets), `environment`, `.env` oder `null`), wann er sich geändert hat und ob er auf einen Neustart wartet; nie der Wert |
 | `GET` | `/admin/settings/download` | ＋ ein `.zip` mit allen Dateien der Konfiguration |
 | `POST` | `/admin/settings/upload` | ＋ der Body ist ein solches `.zip` oder eine `data-gateway.config.yaml`: antwortet, was sich ändern würde |

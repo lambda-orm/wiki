@@ -1,7 +1,7 @@
 # Workbench {#workbench}
 
 Lo que guardas de un esquema, bajo **workbench** en el [explorador](Explorer.md): proyectos, carpetas, consultas,
-scripts, diagramas, paneles y tests de performance. Un proyecto es una carpeta en la raíz, guardada en un archivo
+scripts, diagramas, paneles y [tests de performance](PerformanceTests.md). Un proyecto es una carpeta en la raíz, guardada en un archivo
 propio; las carpetas se anidan para organizar lo guardado. Guarda ahí las consultas que vuelves a ejecutar, los
 diagramas que explican el dominio y los [diagramas de los stages](Administration.md#the-diagram-of-a-stage), cada uno
 con un nombre y una descripción.

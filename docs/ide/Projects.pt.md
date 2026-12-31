@@ -1,7 +1,7 @@
 # Workbench {#workbench}
 
 O que você guarda de um esquema, sob **workbench** no [explorador](Explorer.md): projetos, pastas, consultas,
-scripts, diagramas, painéis e testes de desempenho. Um projeto é uma pasta no topo, guardada em um arquivo próprio; as
+scripts, diagramas, painéis e [testes de desempenho](PerformanceTests.md). Um projeto é uma pasta no topo, guardada em um arquivo próprio; as
 pastas se aninham para organizar o que está salvo.
 Guarde ali as consultas que você executa de novo, os diagramas que explicam o domínio e os [diagramas dos
 stages](Administration.md#the-diagram-of-a-stage), cada um com um nome e uma descrição.

@@ -218,6 +218,18 @@ Além do MCP de cada esquema, o transporte `management` (a API da IDE) tem o seu
 header `X-Data-Gateway-Session`), que um cliente configurado com um header fixo não consegue abrir: para um agente, as
 tools de trabalho do esquema fazem o mesmo com a chave. As que escrevem precisam de `mcp.adminWrites: true`.
 
+Chega-se a ele por três transportes, todos na porta de `management` e sempre ativos (os dois últimos desde a 9.52.0):
+
+| Transporte | Rota |
+| --- | --- |
+| Streamable HTTP | `POST /admin/mcp` |
+| HTTP+SSE (MCP 2024-11-05) | `GET /admin/sse`, cujo primeiro evento diz para onde enviar as mensagens por POST (`/admin/messages?sessionId=…`) |
+| WebSocket | `ws://…/admin/mcp`; um navegador envia a sua sessão no subprotocolo `lambdaorm.session.<token>` |
+
+Uma conexão que fica aberta vive enquanto a sua sessão: cada mensagem a renova, e quando ela termina (o seu logout, a sua
+revogação, a sua inatividade) o stream termina e o WebSocket se fecha com o código 4401. As abertas ao mesmo tempo são limitadas por
+`maxConnections` de `management`.
+
 | Tool | O que faz | Permissão (alguma) | Escreve |
 | --- | --- | --- | --- |
 | `admin_me` | quem é a credencial na administração: seus papéis e o que permitem, por esquema | toda credencial |  |

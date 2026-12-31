@@ -331,13 +331,9 @@ the unit: the gateway adds the entities and their mappings to the sources of the
 scripts (`create-target`, `drop-target`) get its SQL. A script as a source (`create-script-source`,
 `sql-load-script-source`) is SQL of the client: an error.
 
-## The TCK {#tck}
+## What is supported {#support}
 
-The TCK of Jakarta Persistence 3.2.1 (Java SE, `RESOURCE_LOCAL`) on the provider: **1984 of 2130 pass (93%)**. All of
-the entity graphs, callbacks, derived ids, enums, inheritance, the metamodel API, relationships, `se.entityManager` and
-`resource_local` pass. Most of the failures are the schema generation from SQL scripts of the client (which the
-gateway doesn't run), the second-level cache, and some cases of Criteria and JPQL. The status by area:
-[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-java/jpa/tck/TCK_STATUS.md).
+Each feature of JPA, with what works, what does not and what to do instead: [JPA: what is supported](JpaSupport.md).
 
 ## Labs {#labs}
 

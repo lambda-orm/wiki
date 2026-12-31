@@ -10,7 +10,24 @@ Gateway mit Zugangsdaten, die nur lesen, und mit anderen, die verwalten.
 
 ## Eine neue Verbindung {#a-new-connection}
 
-Das **+** der [Leiste](index.md#the-bar) → **Neue Verbindung**:
+Das **+** der [Leiste](index.md#the-bar) → **Neue Verbindung** öffnet einen Tab mit seinen Schritten. Zu jedem kann man zurückgehen, und der letzte speichert die Verbindung:
+
+| Schritt | Was er abfragt |
+| --- | --- |
+| **Gateway** | seinen Namen und die Adresse seines `management` |
+| **Zugang** | die Zugangsdaten. **Testen** sagt, wer man ist: `Verbunden als admin · data-gateway 9.52.2`, oder warum es nicht ging |
+| **Vault** | wo das Gateway [die Werte seiner Variablen sucht](../data-gateway/Configuration.md#vault) |
+| **Konfigurations-Repository** | wo seine [Konfiguration aufbewahrt wird](../data-gateway/Configuration.md#repository) |
+| **Variablen** | die der Konfiguration und der Schemas, wo jede ihren Wert hat, und die ohne Wert |
+| **Zusammenfassung** | alles zusammen, mit dem Zustand seiner Schemas. **Verbindung hinzufügen** speichert sie und öffnet ihre Seite |
+
+**Vault**, **Konfigurations-Repository** und **Variablen** sind Einstellungen des Gateways, nicht der Verbindung: Was dort gespeichert wird, bleibt in ihm. Sie sind für
+Zugangsdaten mit der Aktion [`settings`](Administration.md#settings); ohne sie geht der Assistent vom Zugang zur Zusammenfassung und sagt es.
+
+!!! note "Noch nicht verfügbar"
+    Der Vault und die anderen Arten von Repository als Git brauchen ein Gateway nach 9.52.2, das noch nicht veröffentlicht ist.
+
+Die ersten beiden Schritte fragen ab:
 
 | Feld | Was es ist |
 | --- | --- |
@@ -28,11 +45,17 @@ braucht einen öffentlichen Client mit PKCE, dessen Redirect-URIs die IDE annehm
 `http://127.0.0.1:*` für die Desktop-App); der Server der IDE erreicht ihn, daher gehört sein Origin in
 `DATA_GATEWAY_IDE_TARGETS` ([Bereitstellung](Deploying.md)).
 
-**Anzeigen** zeigt den eingegebenen Schlüssel. **Testen** öffnet eine Sitzung und schließt sie sofort wieder: `Verbunden
-als admin · data-gateway 9.51.0`, oder warum es nicht ging. **Verbinden** fügt die Verbindung hinzu und öffnet ihre
-Seite.
+**Anzeigen** zeigt den eingegebenen Schlüssel. Zugangsdaten, die nicht hineinkommen, lassen sich trotzdem hinzufügen (**Ohne Test hinzufügen**), für ein Gateway, das noch nicht läuft.
 
 ![Neue Verbindung](images/ide-new-connection.png)
+
+![Der Zugang einer neuen Verbindung](images/ide-connection-access.png)
+
+![Der Vault eines Gateways](images/ide-connection-vault.png)
+
+![Die Variablen](images/ide-connection-variables.png)
+
+![Die Zusammenfassung](images/ide-connection-summary.png)
 
 Die Verbindung bleibt im Browser (in der Desktop-App in deren Daten); ihre Schemas, Workspaces und das, was darin
 gespeichert ist, liegen im Gateway.
@@ -178,9 +201,9 @@ sie neu lesen, ob sie Pflicht ist und ob sie jetzt lesbar ist.
 
 ### Die Tools ihres MCP {#mcp}
 
-**Schnittstellen › KI › MCP** zeigt, was ein [KI-Agent](../ai/index.md) vom Gateway bekommt, auf drei Seiten. Eine Auswahl oben
-wählt das MCP: das der Administration oder das eines Schemas. Jede Seite ist eine Liste, als Raster oder als Karten
-(**Ansicht**), die das Suchfeld filtert.
+**Schnittstellen › KI › MCP** zeigt, was ein [KI-Agent](../ai/index.md) vom Gateway bekommt. Es hat einen Knoten für jedes MCP: **Administration**, das des
+`management`, und eines pro Schema. Jeder klappt auf in seine **Verbindung** (seine URLs und die Konfiguration eines Clients), **Tools**, **Resources** und **Prompts**. Das sind Listen,
+als Raster oder als Karten (**Ansicht**), die das Suchfeld filtert.
 
 ![Die Tools eines MCP](images/ide-mcp-tools.png)
 
@@ -198,20 +221,24 @@ wählt das MCP: das der Administration oder das eines Schemas. Jede Seite ist ei
 ### Die Endpoints {#tools}
 
 **Schnittstellen › Endpoints**: wo ein Client das Gateway erreicht, eine Seite für jeden Transport (**HTTP**, **HTTP SSE**,
-**WebSocket**, **MCP HTTP**). Die IDE erfährt sie vom Gateway (`GET /transports` seines `management`) oder aus
+**WebSocket**, **MCP HTTP**, **MCP HTTP SSE**). Die IDE erfährt sie vom Gateway (`GET /transports` seines `management`) oder aus
 **Andere URLs seiner Transporte**; einer, der nicht angeboten wird, sagt es.
 
 ![Der Endpoint von HTTP](images/ide-endpoint-http.png)
 
-![Die Definition des WebSocket](images/ide-endpoint-websocket.png)
+![Der WebSocket, in einem Tab geöffnet](images/ide-endpoint-websocket.png)
+
+![Das MCP eines Schemas, in einem Tab geöffnet](images/ide-endpoint-mcp.png)
 
 - **Verbindung:** seine URL, wie man sich authentifiziert, die Schemas, die diese Zugangsdaten nutzen dürfen, und ein
   Beispiel zum Kopieren. Bei MCP die Konfiguration eines Clients.
 - **Definition:** das OpenAPI-Dokument von **HTTP** und **HTTP SSE**, jede Methode mit **Try it out**; das AsyncAPI-Dokument von
   **WebSocket**: seine Server, seine Operationen und deren Nachrichten.
-- **Ausprobieren** (▶ der Leiste), bei **WebSocket** und **MCP HTTP**: ein **Schema** und **Verbinden**, dann die Anfrage
-  (JSON-RPC) mit **Senden** (Strg+Enter) und die gesendeten und empfangenen Nachrichten (die letzten 200); bei MCP eines
-  seiner Tools, dessen Argumente und **Aufrufen**.
+- **In der IDE öffnen** öffnet ihn in einem Tab zum Ausprobieren, mit den Zugangsdaten der Verbindung: Swagger von **HTTP** und **HTTP SSE**, die Methoden des
+  **WebSocket** und die Tools, Resources und Prompts von **MCP HTTP** und **MCP HTTP SSE**, jeder über seinen eigenen Transport. Der Filter, **Ansicht**, **Ausführen** und
+  **Leeren** sind die der Leiste.
+- **Im Browser öffnen** öffnet dieselbe Seite, [die das Gateway ausliefert](../data-gateway/Transports.md#pages), in einem Tab des Browsers. Sie braucht ein Gateway ≥ 9.52.0 und
+  dessen [`publicUrl`](../data-gateway/Transports.md#pages), wenn der Browser es nicht unter dem Host der Verbindung erreicht.
 
 ### Observability {#observability}
 

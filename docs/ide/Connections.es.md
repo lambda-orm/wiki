@@ -10,7 +10,24 @@ con una credencial que solo lee y otra que administra.
 
 ## Una conexión nueva {#a-new-connection}
 
-El **+** de la [barra](index.md#the-bar) → **Nueva conexión**:
+El **+** de la [barra](index.md#the-bar) → **Nueva conexión** abre una pestaña con sus pasos. Se puede volver a cualquiera, y la conexión se guarda en el último:
+
+| Paso | Qué pide |
+| --- | --- |
+| **Gateway** | su nombre y la dirección de su `management` |
+| **Acceso** | la credencial. **Probar** dice quién es: `Conectado como admin · data-gateway 9.52.2`, o por qué no pudo entrar |
+| **Vault** | dónde [busca el gateway los valores de sus variables](../data-gateway/Configuration.md#vault) |
+| **Repositorio de configuración** | dónde se [guarda su configuración](../data-gateway/Configuration.md#repository) |
+| **Variables** | las que usan la configuración y los esquemas, dónde tiene su valor cada una, y las que no lo tienen |
+| **Resumen** | todo lo anterior, con el estado de sus esquemas. **Agregar la conexión** la guarda y abre su página |
+
+**Vault**, **Repositorio de configuración** y **Variables** son la configuración del gateway, no de la conexión: lo que se guarda en ellos queda en él.
+Son para una credencial con la acción [`settings`](Administration.md#settings); sin ella, el asistente pasa del acceso al resumen y lo dice.
+
+!!! note "Todavía no disponible"
+    El vault y los tipos de repositorio distintos de git necesitan un gateway posterior al 9.52.2, que todavía no está publicado.
+
+Los dos primeros pasos piden:
 
 | Campo | Qué es |
 | --- | --- |
@@ -28,10 +45,17 @@ sesión del proveedor. El proveedor necesita un cliente público con PKCE cuyas 
 (`…/oidc-callback.html` del IDE, y `http://127.0.0.1:*` para la app de escritorio); el servidor del IDE lo alcanza, así
 que su origen va en `DATA_GATEWAY_IDE_TARGETS` ([Despliegue](Deploying.md)).
 
-**Mostrar** muestra la clave que se escribió. **Probar** abre una sesión y la cierra enseguida: `Conectado como admin ·
-data-gateway 9.51.0`, o por qué no pudo. **Conectar** agrega la conexión y abre su página.
+**Mostrar** muestra la clave que se escribió. Una credencial que no puede entrar se puede agregar igual (**Agregarla sin probarla**), para un gateway que todavía no está levantado.
 
 ![Nueva conexión](images/ide-new-connection.png)
+
+![El acceso de una conexión nueva](images/ide-connection-access.png)
+
+![El vault de un gateway](images/ide-connection-vault.png)
+
+![Las variables](images/ide-connection-variables.png)
+
+![El resumen](images/ide-connection-summary.png)
 
 La conexión queda en el navegador (en la aplicación de escritorio, en sus datos); sus esquemas, workspaces y lo que se
 guarda en ellos están en el gateway.
@@ -171,9 +195,9 @@ administración*), cada cuánto lo releen las réplicas, si es obligatorio y si 
 
 ### Las tools de su MCP {#mcp}
 
-**Interfaces › IA › MCP** muestra lo que un [agente de IA](../ai/index.md) recibe del gateway, en tres páginas. Un combo
-arriba elige el MCP: el de la administración o el de un esquema. Cada página es una lista, como grilla o como tarjetas
-(**Visualización**), que filtra la caja de búsqueda.
+**Interfaces › IA › MCP** muestra lo que un [agente de IA](../ai/index.md) recibe del gateway. Tiene un nodo por cada MCP: **Administración**, el del
+`management`, y uno por esquema. Cada uno se despliega en su **Conexión** (sus URLs y la configuración de un cliente), **Tools**, **Resources** y **Prompts**. Son listas, como
+grilla o como tarjetas (**Visualización**), que filtra la caja de búsqueda.
 
 ![Las tools de un MCP](images/ide-mcp-tools.png)
 
@@ -190,20 +214,24 @@ arriba elige el MCP: el de la administración o el de un esquema. Cada página e
 ### Los endpoints {#tools}
 
 **Interfaces › Endpoints**: dónde llega un cliente al gateway, una página por cada transporte (**HTTP**, **HTTP SSE**,
-**WebSocket**, **MCP HTTP**). El IDE los conoce por el gateway (`GET /transports` de su `management`), o por **Otras
+**WebSocket**, **MCP HTTP**, **MCP HTTP SSE**). El IDE los conoce por el gateway (`GET /transports` de su `management`), o por **Otras
 URLs de sus transportes**; uno que no está expuesto lo dice.
 
 ![El endpoint de HTTP](images/ide-endpoint-http.png)
 
-![La definición del WebSocket](images/ide-endpoint-websocket.png)
+![El WebSocket, abierto en una pestaña](images/ide-endpoint-websocket.png)
+
+![El MCP de un esquema, abierto en una pestaña](images/ide-endpoint-mcp.png)
 
 - **Conexión:** su URL, cómo se autentica, los esquemas que puede usar esta credencial, y un ejemplo para copiar. En MCP,
   la configuración de un cliente.
 - **Definición:** el documento OpenAPI de **HTTP** y de **HTTP SSE**, cada método con **Try it out**; el documento AsyncAPI de
   **WebSocket**: sus servidores, sus operaciones y los mensajes de cada una.
-- **Probar** (▶ de la barra), en **WebSocket** y **MCP HTTP**: un **Esquema** y **Conectar**, luego el pedido (JSON-RPC)
-  con **Enviar** (Ctrl+Enter) y los mensajes enviados y recibidos (los últimos 200); en MCP, una de sus tools, sus
-  argumentos y **Llamar**.
+- **Abrir en el IDE** lo abre en una pestaña para probarlo, con la credencial de la conexión: Swagger de **HTTP** y de **HTTP SSE**, los métodos del
+  **WebSocket**, y las tools, resources y prompts de **MCP HTTP** y de **MCP HTTP SSE**, cada uno por su propio transporte. El filtro, **Visualización**, **Ejecutar** y
+  **Limpiar** son los de la barra.
+- **Abrir en el navegador** abre la misma página [que sirve el gateway](../data-gateway/Transports.md#pages) en una pestaña del navegador. Necesita un gateway ≥ 9.52.0, y
+  su [`publicUrl`](../data-gateway/Transports.md#pages) cuando el navegador no lo alcanza en el host de la conexión.
 
 ### Observabilidad {#observability}
 

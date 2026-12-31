@@ -333,13 +333,10 @@ del esquema), con el stage y la vista de la unidad: el gateway agrega las entida
 stage y aplica su DDL; los scripts (`create-target`, `drop-target`) reciben su SQL. Un script como fuente
 (`create-script-source`, `sql-load-script-source`) es SQL del cliente: un error.
 
-## El TCK {#tck}
+## Qué está soportado {#support}
 
-El TCK de Jakarta Persistence 3.2.1 (Java SE, `RESOURCE_LOCAL`) sobre el proveedor: **pasan 1984 de 2130 (93 %)**.
-Pasan enteros los entity graphs, callbacks, ids derivados, enums, herencia, la API del metamodelo, las relaciones,
-`se.entityManager` y `resource_local`. La mayoría de los fallos son la generación del esquema desde scripts SQL del
-cliente (que el gateway no ejecuta), la caché de segundo nivel y algunos casos de Criteria y JPQL. El estado por área:
-[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-java/jpa/tck/TCK_STATUS.md).
+Cada característica de JPA, con lo que funciona, lo que no y qué hacer en su lugar:
+[JPA: qué está soportado](JpaSupport.md).
 
 ## Labs {#labs}
 

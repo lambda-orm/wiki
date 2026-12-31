@@ -337,13 +337,10 @@ Owner-Rolle des Schemas), mit Stage und View der Unit: das Gateway fügt die Ent
 des Stages hinzu und wendet ihre DDL an; die Skripte (`create-target`, `drop-target`) bekommen ihr SQL. Ein Skript als
 Quelle (`create-script-source`, `sql-load-script-source`) ist SQL des Clients: ein Fehler.
 
-## Das TCK {#tck}
+## Was unterstützt wird {#support}
 
-Das TCK von Jakarta Persistence 3.2.1 (Java SE, `RESOURCE_LOCAL`) auf dem Provider: **1984 von 2130 bestehen (93 %)**.
-Entity Graphs, Callbacks, abgeleitete IDs, Enums, Vererbung, die Metamodel-API, Relationen, `se.entityManager` und
-`resource_local` bestehen vollständig. Die meisten Fehlschläge sind die Schemagenerierung aus SQL-Skripten des Clients
-(die das Gateway nicht ausführt), der Second-Level-Cache und einige Fälle von Criteria und JPQL. Der Stand je Bereich:
-[TCK_STATUS.md](https://github.com/lambda-orm/data-gateway/blob/main/packages/client-java/jpa/tck/TCK_STATUS.md).
+Jede Funktion von JPA, mit dem, was geht, was nicht und was man stattdessen tut:
+[JPA: was unterstützt wird](JpaSupport.md).
 
 ## Labs {#labs}
 

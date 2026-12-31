@@ -30,7 +30,8 @@ conexão**:
 | **Autenticação** | **API key**, **Header** `X-Api-Key`, **Chave** `reader-demo-key` |
 | **Lembrar a chave neste navegador** | marcado, para que não seja pedida de novo |
 
-**Testar** diz quem é a chave e a versão do gateway; **Conectar** adiciona a conexão.
+O endereço é o primeiro passo, **Gateway**, e a chave o segundo, **Acesso**: **Testar** diz quem é a chave e a versão do gateway. **Próximo** leva ao resumo, onde
+**Adicionar a conexão** a guarda. Uma chave que administra o gateway tem [mais passos](Connections.md#a-new-connection).
 
 ![Nova conexão](images/ide-new-connection.png)
 

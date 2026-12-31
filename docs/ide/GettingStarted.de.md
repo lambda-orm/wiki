@@ -30,7 +30,8 @@ Mit der [Desktop-App](Download.md) statt der Web-IDE veröffentlichst du diesen 
 | **Authentifizierung** | **API-Schlüssel**, **Header** `X-Api-Key`, **Schlüssel** `reader-demo-key` |
 | **Schlüssel in diesem Browser merken** | angehakt, damit er nicht erneut abgefragt wird |
 
-**Testen** sagt, wer der Schlüssel ist, und die Version des Gateways; **Verbinden** fügt die Verbindung hinzu.
+Die Adresse ist der erste Schritt, **Gateway**, der Schlüssel der zweite, **Zugang**: **Testen** sagt, wer der Schlüssel ist, und die Version des Gateways. **Weiter** führt zur Zusammenfassung,
+wo **Verbindung hinzufügen** sie speichert. Ein Schlüssel, der das Gateway verwaltet, hat [weitere Schritte](Connections.md#a-new-connection).
 
 ![Neue Verbindung](images/ide-new-connection.png)
 

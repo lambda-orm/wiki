@@ -159,6 +159,7 @@ plugins:
             Build: Build
             Scripting: Skripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: was unterstützt wird'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -191,6 +192,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramme
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Leistungstests
             Deploying: Bereitstellung
             In your own application: In deiner eigenen Anwendung
             Queries: Abfragen
@@ -286,6 +289,7 @@ plugins:
             Build: Build
             Scripting: Scripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: qué está soportado'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -318,6 +322,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Tests de performance
             Deploying: Despliegue
             In your own application: En tu propia aplicación
             Queries: Consultas
@@ -416,6 +422,7 @@ plugins:
             Build: Build
             Scripting: Scripting
             JPA: JPA
+            'JPA: what is supported': 'JPA: o que é suportado'
             Spring Boot: Spring Boot
             Kotlin: Kotlin
             λORM: λORM
@@ -448,6 +455,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Testes de desempenho
             Deploying: Implantação
             In your own application: Na sua própria aplicação
             Queries: Consultas
@@ -567,6 +576,7 @@ nav:
       - Getting started: ide/GettingStarted.md
       - Connections: ide/Connections.md
       - Explorer: ide/Explorer.md
+      - Dashboards: ide/Dashboards.md
       - Application: ide/Application.md
       - Entities: ide/Entities.md
       - Sources: ide/Sources.md
@@ -577,6 +587,7 @@ nav:
       - Query wizard: ide/QueryWizard.md
       - Diagrams: ide/Diagrams.md
       - Workbench: ide/Projects.md
+      - Performance tests: ide/PerformanceTests.md
       - Administration: ide/Administration.md
       - Deploying: ide/Deploying.md
       - In your own application: ide/Embedding.md
@@ -610,6 +621,7 @@ nav:
           - Administration: clients/java/Admin.md
           - Errors: clients/java/Errors.md
           - JPA: clients/java/Jpa.md
+          - 'JPA: what is supported': clients/java/JpaSupport.md
           - Spring Boot: clients/java/Spring.md
           - Kotlin: clients/java/Kotlin.md
           - Comparison: clients/java/Comparison.md

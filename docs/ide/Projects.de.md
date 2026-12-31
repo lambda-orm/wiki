@@ -1,7 +1,7 @@
 # Workbench
 
 Was du von einem Schema aufbewahrst, unter **workbench** im [Explorer](Explorer.md): Projekte, Ordner, Abfragen,
-Skripte, Diagramme, Panels und Leistungstests. Ein Projekt ist ein Ordner auf oberster Ebene, in einer eigenen Datei
+Skripte, Diagramme, Panels und [Leistungstests](PerformanceTests.md). Ein Projekt ist ein Ordner auf oberster Ebene, in einer eigenen Datei
 aufbewahrt; Ordner lassen sich verschachteln, um das Gespeicherte zu ordnen. Bewahre dort die Abfragen auf, die du wieder ausführst, die Diagramme, die die Domäne
 erklären, und die [Diagramme der Stages](Administration.md#the-diagram-of-a-stage), jedes mit einem Namen und einer
 Beschreibung.
