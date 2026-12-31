@@ -461,6 +461,89 @@ repository:
   password: $GIT_TOKEN
 ```
 
+### Outros lugares onde guardá-la {#repository-types}
+
+!!! note "Ainda não disponível"
+    O que segue, até o início a partir do repositório, e o [vault](#vault) precisam de um gateway posterior ao 9.52.2, que ainda não foi publicado.
+
+`type` diz onde a configuração é guardada; sem ele, `git`:
+
+| `type` | Os seus campos | |
+| --- | --- | --- |
+| `git` | `url`, `branch`, `username`, `password` | cada `push` é um commit |
+| `spring-cloud-config` | `url`, `application`, `profile` (`default`), `label` (`main`), `username`, `password` | somente leitura: as mudanças vão para o repositório que esse servidor serve |
+| `s3` | `bucket`, `region`, `accessKeyId`, `secretAccessKey`, `sessionToken`, `endpoint`, `pathStyle` | S3, ou o que fala a sua API |
+| `azure-blob` | `account`, `container`, `accountKey` ou `sasToken`, `endpoint` | o token (SAS) precisa ler, escrever, excluir e listar |
+| `google-cloud-storage` | `bucket`, `serviceAccountKey`, `endpoint` | a chave é o JSON inteiro que o Google dá |
+| `ftp` | `host`, `port`, `user`, `password`, `tls` | |
+| `sftp` | `host`, `port`, `user`, `password` ou `privateKey` (`passphrase`), `hostKey` | sem o `hostKey`, o teste diz qual o servidor tem, e nada é enviado a ele |
+| `directory` | `path` | uma pasta onde o gateway é executado: um volume. Ela precisa existir |
+
+Todos os tipos têm também:
+
+- `folder`: o caminho da configuração nele. Ali estão `data-gateway.config.yaml` e `schemas/<rota>/`, e tudo é lido dali.
+- `compress: true`: cada arquivo é guardado comprimido (zstd).
+- `encrypt: true`: cada arquivo é guardado criptografado (age) com a chave de `encryptionKey`, uma variável. **Nova chave**, na IDE, cria uma: guarde uma cópia,
+  pois sem ela ninguém abre a configuração. Os nomes dos arquivos não são criptografados.
+
+Uma credencial é sempre uma variável: uma escrita no arquivo impede o `push`.
+
+### Iniciar a partir do repositório {#start-from-the-repository}
+
+Um gateway pode trazer a sua configuração antes de lê-la, de duas maneiras:
+
+- **`repository.loadOnStart: true`**, no arquivo que ele tem. O repositório também precisa dizê-lo, pois o seu arquivo substitui este.
+- **A partir da sua implantação**, para um gateway sem arquivos: as variáveis `DATA_GATEWAY_REPOSITORY_*`, uma para cada campo (`DATA_GATEWAY_REPOSITORY_SECRET_ACCESS_KEY`).
+  Elas têm prioridade sobre `repository` do arquivo, e a IDE as mostra sem alterá-las.
+
+```sh
+DATA_GATEWAY_REPOSITORY_TYPE=git
+DATA_GATEWAY_REPOSITORY_URL=https://github.com/acme/gateways.git
+DATA_GATEWAY_REPOSITORY_FOLDER=production
+DATA_GATEWAY_REPOSITORY_PASSWORD='$GIT_TOKEN'       # o seu valor, ou o nome da variável que o tem
+```
+
+Os arquivos vão para onde sempre estão, então o arquivo da configuração e `orm.workspacePath` precisam poder ser escritos. Em um volume, eles são a
+última cópia boa:
+
+- Se o repositório não responde em 30 s, ou tem algo com que o gateway não iniciaria, ele inicia com essa cópia, e o log e a IDE o
+  dizem. Sem uma cópia, não inicia.
+- O que foi alterado aqui e não enviado não é substituído.
+- O que é substituído fica em `.data-gateway/settings`. Uma mudança no repositório é usada no próximo início, ou com `pull`.
+
+## O vault {#vault}
+
+O gateway pode procurar os valores das suas variáveis em um vault. Os valores dele vêm primeiro; o que ele não tem é procurado na
+[pasta de segredos](#secrets), no ambiente e no `.env` do esquema. Ficam só na memória.
+
+```yaml
+vault:
+  type: hashicorp            # HashiCorp Vault ou OpenBao
+  url: https://vault.acme.com:8200
+  path: data-gateway/production
+  auth: approle              # token (padrão), approle ou kubernetes
+  roleId: data-gateway
+  secretId: $VAULT_SECRET_ID
+```
+
+| `type` | Os seus campos | As variáveis |
+| --- | --- | --- |
+| `hashicorp` | `url`, `path`; `mount`, `kvVersion`, `namespace` | as chaves do segredo `path` |
+| `aws-secrets-manager` | `region`, `path`; `endpoint` | as que estão dentro do segredo `path` |
+| `azure-key-vault` | `url`; `path` ou `prefix` | as que estão dentro do segredo `path` ou, sem ele, um segredo para cada uma |
+| `google-secret-manager` | `project`; `path` ou `prefix`, `endpoint` | o mesmo |
+
+- Um segredo com as variáveis dentro as tem em JSON, ou em linhas `NOME=valor`. Com um segredo para cada uma, `-` é lido como `_`: com `prefix: gw-`,
+  `gw-LAB-GIT-TOKEN` é `LAB_GIT_TOKEN`.
+- **Em uma nuvem**, `auth` é `identity`, a que a nuvem dá à máquina ou ao pod, que não precisa de credencial; ou `credential`, com as suas chaves.
+- **`refresh`** diz de quanto em quanto tempo ele é lido de novo: `30s`, ou `5m` em uma nuvem, onde cada leitura é paga. Os esquemas cuja variável mudou são
+  carregados de novo, sem reiniciar. Se o vault deixa de responder, os valores que havia continuam.
+- **O que abre o vault não pode estar nele:** a sua credencial é uma variável da implantação. Um gateway sem arquivos toma dali o vault inteiro, em `DATA_GATEWAY_VAULT_TYPE`,
+  `_URL`, `_PATH`, `_AUTH`, `_TOKEN`…, e então a credencial do repositório pode estar no vault.
+- Um que não responde é esperado por 15 s, e depois o gateway não inicia; uma credencial recusada o detém na hora.
+
+**Repositório de configuração** e **Vault**, nos [settings da IDE](../ide/Administration.md#settings), preenchem tudo isso e o testam.
+
 ## Arquivos de propriedades {#files}
 
 Uma propriedade pode guardar a chave de um arquivo num armazenamento (S3 — AWS ou outro
@@ -577,7 +660,8 @@ gateway os confere ao assinar. O armazenamento deve permitir a origem da IDE (CO
 | `transports.<t>.port` | **nenhum** | sem porta, o transporte não é exposto |
 | `transports.<t>.host` | `0.0.0.0` | |
 | `transports.<t>.basePath` | `''` | um prefixo antes da rota do esquema (`/data-gateway`), atrás de um ingress com um caminho |
-| `transports.<t>.maxConnections` | `1000` | as conexões ao mesmo tempo de `webSocket` e `mcpWebSocket`; uma a mais é `503` |
+| `transports.<t>.publicUrl` | — | onde quem está fora alcança o transporte, com o seu base path (`https://api.example.com/data`): o que a IDE mostra e abre (9.52.0). Sem ele, o host da conexão da IDE e a porta |
+| `transports.<t>.maxConnections` | `1000` | as conexões ao mesmo tempo de `webSocket` e `mcpWebSocket`, e em `management` as do WebSocket e do HTTP+SSE do seu MCP; uma a mais é `503` |
 | `transports.http.swagger.enabled` | `true` | **ainda não disponível**; `/doc` e `/api-docs`; hoje são sempre servidos |
 | `transports.http.ui` | — | **removida na 4.0.0** (avisada e ignorada): a [UI](../ide/index.md) é o data-gateway-ide |
 | `transports.management.port` | **nenhum** | a API da [IDE](../ide/index.md) e a [administração](Admin.md) ([Transportes](Transports.md#management)) |

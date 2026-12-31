@@ -25,6 +25,32 @@ seus clientes precisam: `http` para aplicações, `mcpHttp` para agentes de IA, 
 - **Nenhum transporte responde CORS**: uma aplicação web chama o gateway pelo seu próprio backend, como
   faz a [IDE](../ide/index.md).
 
+## Uma página para testar cada um {#pages}
+
+Desde a 9.52.0. Em um navegador, a raiz de um transporte (`{basePath}/`) é uma página para testá-lo, com a credencial escrita nela, que fica
+na sua memória:
+
+| Transporte | A sua página |
+| --- | --- |
+| `http` | Swagger UI, também os Server-Sent Events |
+| `webSocket` | cada método com os seus parâmetros, um exemplo e a sua resposta; e as notificações |
+| `mcpHttp`, `mcpWebSocket` | as tools, os resources e os prompts de cada esquema, executados como faz um agente; com `?transport=sse`, pelo HTTP+SSE de `mcpHttp` (`legacySse`) |
+
+![A página do WebSocket](images/page-websocket.png)
+
+![A página de MCP](images/page-mcp.png)
+
+Só para quem aceita `text/html`: um cliente ou um health check recebe o de sempre. **Abrir no navegador** da
+[IDE](../ide/Connections.md#tools) a abre com a credencial da sua conexão (nunca na URL). Onde o navegador não alcança o gateway pelo host da conexão da
+IDE e pela porta (Docker, Kubernetes, um ingress), diga onde se vê cada transporte:
+
+```yaml
+transports:
+  mcpHttp:
+    port: 8081
+    publicUrl: https://mcp.example.com   # com o seu base path, se tiver
+```
+
 ## http {#http}
 
 A API REST: todas as operações do λORM sobre um esquema (consultas, scripts, o esquema, stages), além das rotas do
@@ -38,7 +64,7 @@ transports:
     trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer: its X-Forwarded-For gives the client's address
 ```
 
-- `GET /doc` (e `/api-docs`; `/` redireciona para lá) serve o Swagger UI com o documento OpenAPI, cujos servidores
+- `GET /doc` (e `/api-docs`, e `/` em um navegador) serve o Swagger UI com o documento OpenAPI, cujos servidores
   são as rotas dos esquemas. Seu botão **Authorize** pede a credencial conforme os esquemas estão configurados: uma API
   key em seu header, um bearer token ou um usuário e senha. `GET /openapi.json` é o documento em si.
 - `/ping`, `/health`, `/metrics`, `/version`, `/schemas`, `/transports` e a documentação não precisam de credencial
@@ -53,9 +79,9 @@ transports:
 
 ```json
 [
-  { "name": "http", "port": 8080, "basePath": "", "docs": "/openapi.json" },
-  { "name": "webSocket", "port": 8083, "basePath": "", "schemaPath": "/{schema}", "docs": "/asyncapi.json" },
-  { "name": "mcpHttp", "port": 8081, "basePath": "", "schemaPath": "/{schema}/mcp" }
+  { "name": "http", "port": 8080, "basePath": "", "page": "/", "docs": "/openapi.json" },
+  { "name": "webSocket", "port": 8083, "basePath": "", "page": "/", "schemaPath": "/{schema}", "docs": "/asyncapi.json" },
+  { "name": "mcpHttp", "port": 8081, "basePath": "", "page": "/", "schemaPath": "/{schema}/mcp" }
 ]
 ```
 

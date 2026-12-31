@@ -16,7 +16,7 @@ Es gibt sie auf zwei Arten, dieselbe App und dieselbe Version:
 - **Die Web-IDE**, das Image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide),
   neben den Gateways bereitgestellt und im Browser genutzt ([In einem Container](#in-a-container)).
 
-Die aktuelle Version ist **1.49.0** ([Download](Download.md), [was neu
+Die aktuelle Version ist **1.51.0** ([Download](Download.md), [was neu
 ist](https://github.com/lambda-orm/data-gateway/blob/main/packages/ide/CHANGELOG.md)). Sie arbeitet mit dem Data
 Gateway (Image `flaviorita/data-gateway`); der [Assistent einer neuen Source](SourceWizard.md) und das Diagramm
 eines Stage brauchen data-gateway ≥ 9.38.0.
@@ -31,6 +31,7 @@ eines Stage brauchen data-gateway ≥ 9.38.0.
 | [Erste Schritte](GettingStarted.md) | von der ersten Verbindung zu einer Abfrage, einer Abfrage des Assistenten und einem Diagramm, mit Northwind |
 | [Verbindungen](Connections.md) | eine Verbindung zu einem Gateway, ihre Zugangsdaten und ihre Administration: Benutzer, Rollen, Sitzungen, wo der Zustand liegt, die Tools ihres MCP und ihre Endpoints |
 | [Explorer](Explorer.md) | der Baum der Verbindungen und ihrer Schemas, sein Filter, die Tabs |
+| [Dashboards](Dashboards.md) | die Verbindungen in einem Diagramm: ihre Schemas, Stages und Sources, und wer was darf: ihre Views, Rollen und Benutzer |
 | [Entitäten](Entities.md) | die Ansicht einer Entität: Eigenschaften, Beziehungen, Schlüssel, Einschränkungen, ihre Zeilen, ihr Diagramm und ihr Verlauf |
 | [Sources](Sources.md) | die Ansicht einer Source: ihre Verbindung (ein Formular je Dialekt, eine Variable oder JSON) und **Testen**, ihre Tabellen, das Diagramm ihrer Datenbank mit dem Modell verglichen, push, pull und drop nur auf ihr |
 | [Neue Source](SourceWizard.md) | der Assistent, der eine Source hinzufügt: aus einem bekannten Produkt, jeder anderen Datenbank oder einer REST-API, mit der Wahl ihrer Entitäten und Eigenschaften |
@@ -39,6 +40,7 @@ eines Stage brauchen data-gateway ≥ 9.38.0.
 | [Diagramme](Diagrams.md) | die Diagramme der Domäne: gespeichert, bearbeitet, rückgängig gemacht, gefiltert, die Felder und Beziehungen jeder Box, die Beschreibungen, exportiert |
 | [Anwendung](Application.md) | die Projekte der application: ihre Abfragen, Scripts, Listener, Tasks und Funktionen, ihre Formulare, Tests und Namen, die Hilfe der Editoren |
 | [Workbench](Projects.md) | Projekte, Ordner, gespeicherte Abfragen, Skripte, Diagramme und Panels; wo sie aufbewahrt werden, Export und Import |
+| [Leistungstests](PerformanceTests.md) | Tests, die gespeicherte Abfragen und Skripte ausführen, viele gleichzeitig, mit ihren Grenzwerten, live und mit ihren Berichten |
 | [Verwaltung](Administration.md) | die Schemas, aus der IDE bearbeitet: ihre Tabs, YAML und Formulare, Stages und ihre Befehle, Mappings, Views und Rollen, Variablen, Code, Verlauf, neue Schemas |
 | [Bereitstellen](Deploying.md) | die Web-IDE in einem Container, ihre Ziele, wo sie läuft und wie sie ein Gateway erreicht |
 | [In deiner eigenen Anwendung](Embedding.md) | die Komponenten von `@lambdaorm/ui` in einer React-Anwendung |
@@ -68,12 +70,13 @@ die, die für ihn nicht gelten, sind deaktiviert. Passen sie nicht, nimmt sie ei
 | **λORM Data Gateway ▾** | das Menü der App: **Einstellungen**, **Wiki** (diese Dokumentation, in der Sprache der IDE), **Aktualisieren** und **Über** |
 | ◫ | zeigt oder verbirgt den Explorer |
 | **+** | erstellt: eine Verbindung, ein Schema und, im Schema des aktiven Tabs, alles aus seiner Administration, application, domain, infrastructure und workbench. Es ist nur da, was die Zugangsdaten schreiben dürfen |
+| **Dashboards** | die [Dashboards](Dashboards.md) der Verbindungen: **Übersicht** und **Rollen** |
 | bearbeiten, speichern (Strg+S), speichern unter…, alles speichern, abbrechen, umbenennen, löschen | von dem, was der Tab zeigt: eine Abfrage, ein Diagramm, ein Element des Schemas, ein Benutzer… |
 | rückgängig, wiederholen | von dem, was bearbeitet wird |
 | kopieren, formatieren, Assistent | bei einer Abfrage |
-| die Werkzeuge eines Diagramms | auswählen, verschieben, Zoom, filtern… ([Diagramme](Diagrams.md#in-a-diagram)) |
 | **Ansicht** (das Auge) | wie das, was der Tab zeigt, zu sehen ist: eine Liste als Raster oder als Karten, die Details und die Anordnung eines Diagramms, die Form eines Ergebnisses |
 | **Importieren**, **Exportieren** | was der Tab aufnehmen kann oder als was er gespeichert werden kann: das YAML eines Elements, ein Text, ein Diagramm als Bild, ein Ergebnis, die Zeilen einer Entität, die workbench der Schemas |
+| die Werkzeuge eines Diagramms | auswählen, verschieben, Zoom, filtern… ([Diagramme](Diagrams.md#in-a-diagram)) |
 | **das Suchfeld** | sucht in dem, was der Tab zeigt: in den Entitäten eines Diagramms, den Zeilen einer Liste oder dem Text einer Abfrage, eines Skripts oder eines YAML (Enter und Umschalt+Enter gehen durch die Treffer) |
 | **Hilfe** (?) | die Seiten dieses Wikis über das, was der Tab zeigt: wie es in der IDE geht, und was es in λORM ist |
 

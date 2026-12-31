@@ -135,6 +135,8 @@ die Source schon geschrieben, und **Anwenden** versucht nur das Projekt erneut.
 
 ### Datenbanksystem {#unknown-engine}
 
+![Die Engines](images/ide-source-wizard-engine.png)
+
 Die Systeme, mit denen λORM getestet wurde, als Karten in Seiten von 20, 40 oder 60. Jedes sagt, was es ist (relational,
 Dokumente, Schlüssel-Wert, Suche, Zeitreihen, Observability…), seine **Lizenz** und deren Art (Open Source; Quellcode
 einsehbar, mit Grenzen; kommerziell; ein offener Standard) und was daraus übernommen wird. Die Suche sucht in all dem.

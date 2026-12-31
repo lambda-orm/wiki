@@ -300,13 +300,15 @@ Stages): Jede öffnet sich schreibgeschützt, mit den Farben ihres Typs.
 
 ## Einstellungen des Gateways {#settings}
 
-**Administration → Einstellungen**, mit der Aktion `settings` (das Gateway 9.47.0), in fünf Tabs:
+**Administration → Einstellungen**, mit der Aktion `settings` (das Gateway 9.47.0), in sechs Tabs:
 
 - **Informationen:** seine Version, wo seine Konfiguration liegt, seine Schemas und was auf den nächsten Start wartet.
 - **Config:** die `data-gateway.config.yaml`, mit dem Ordner jedes Schemas. Sie wird vor dem Schreiben geprüft. Sie braucht
   auch `roles`.
-- **Repository:** das Git-Repository, in dem die Konfiguration aufbewahrt wird: seine Adresse, sein Branch und sein Ordner und
-  die Variable mit seinem Token. **Testen** sagt, ob es antwortet.
+- **Konfigurations-Repository:** wo die [Konfiguration aufbewahrt wird](../data-gateway/Configuration.md#repository): seine Art, wie es erreicht wird und ob jede Datei
+  komprimiert und verschlüsselt abgelegt wird. **Testen** sagt, ob es antwortet und ob die Konfiguration dort ist.
+- **Vault:** wo die [Werte der Variablen](../data-gateway/Configuration.md#vault) zuerst gesucht werden: seine Art, seine Adresse und wie sich das Gateway anmeldet. **Testen** nennt die Namen
+  seiner Variablen, nie ihre Werte.
 - **Persistenz:** [wo die Administration aufbewahrt wird](Connections.md#persist); sie braucht `roles` oder `persist`, nicht
   `settings`.
 - **Aktionen**, auf allen Dateien, denen der Administration und denen jedes Schemas. Sie brauchen auch `roles`:
@@ -320,6 +322,18 @@ Stages): Jede öffnet sich schreibgeschützt, mit den Farben ihres Typs.
 
 Pull, Push und Upload zeigen zuerst, welche Dateien sich ändern; nichts wird geschrieben, bis es bestätigt ist. Was in diesen
 Dateien steht und was nicht, steht in [den Einstellungen des Gateways](../data-gateway/Admin.md#settings).
+
+Die Zugangsdaten des Repositorys und des Vaults werden als Variable geschrieben (`$GIT_TOKEN`), nie ihr Wert. Was das Deployment vorgibt (`DATA_GATEWAY_REPOSITORY_*`,
+`DATA_GATEWAY_VAULT_*`), ist hier nur zu sehen: Jeder Tab sagt, welcher der beiden Fälle vorliegt. **Erster Start eines Gateways**, am Ende von beiden, schreibt diese Variablen
+aus dem Ausgefüllten, um sie in das Deployment eines [Gateways ohne Dateien](../data-gateway/Configuration.md#start-from-the-repository) zu kopieren.
+
+!!! note "Noch nicht verfügbar"
+    Der Tab **Vault**, die anderen Arten von Repository als Git, ihre Komprimierung und Verschlüsselung und der Start aus dem Repository brauchen ein Gateway nach
+    9.52.2, das noch nicht veröffentlicht ist.
+
+![Das Repository der Konfiguration](images/ide-settings-repository.png)
+
+![Der Vault](images/ide-settings-vault.png)
 
 ## Storages {#storages}
 
@@ -364,12 +378,21 @@ Dateien öffnen sich schreibgeschützt. Jeder Knoten hat ⤓ **als .zip herunter
 
 ## Neues Schema, ein Schema entfernen {#new-schema-remove-a-schema}
 
-Mit `schema.admin` das **+** der Leiste → **Neues Schema**: seine **Route** (`sales/v1`), **Name** und
-**Beschreibung**, beginnend mit **einem leeren Schema** oder **einer Kopie von** einem anderen: `Schema sales/v1
-erstellt: es startet gleich`. Ein Gateway, dessen Schema an der Wurzel (`/`) liegt, bedient nur dieses eine.
+Mit `schema.admin` öffnet das **+** der Leiste → **Neues Schema** einen Tab mit seinen Schritten:
 
-Ein leeres Schema bekommt seine Sources und Entitäten mit dem [Assistenten einer neuen Source](SourceWizard.md):
-aus einem Produkt, das λORM kennt, aus einer Datenbank, die schon existiert, oder aus einer REST-API.
+| Schritt | Was er abfragt |
+| --- | --- |
+| **Schema** | seine **Route** (`sales/v1`), seinen **Namen** und seine **Beschreibung** |
+| **Ausgangspunkt** | **Eine Datenbank oder ein bekanntes Produkt**, **Eine Kopie eines anderen Schemas** oder **Leer** |
+| **Source** | nur beim ersten: die Schritte des [Assistenten einer neuen Source](SourceWizard.md), bis zu seiner Prüfung |
+| **Zusammenfassung** | was erstellt wurde: sein Zustand, seine Entitäten, Sources, Stages, Views und Variablen. **Schema öffnen** öffnet seinen Tab |
+
+Das Schema wird mit **Erstellen und fortfahren** erstellt, vor seiner Source: **Später** verschiebt die Source, und die Zusammenfassung bietet an, sie hinzuzufügen.
+Ein Gateway, dessen Schema an der Wurzel (`/`) liegt, bedient nur dieses eine.
+
+![Ein neues Schema: womit es beginnt](images/ide-schema-wizard.png)
+
+![Die Zusammenfassung des neuen Schemas](images/ide-schema-wizard-summary.png)
 
 **Löschen**, in der Leiste, eines Schemas (oder das 🗑 eines Schemas, das nicht gestartet ist) entfernt es,
 nachdem seine Route eingegeben wurde: Sein Workspace kommt nach `.trash` des Volumes, nichts wird gelöscht, und seine

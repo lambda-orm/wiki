@@ -34,7 +34,7 @@ northwind  http://data-gateway:9090         ⟳
       │     ├─ sources
       │     ├─ stages                       cada stage: ◇ o seu diagrama
       │     └─ variáveis (.env)
-      └─ workbench                          projetos, pastas, consultas, scripts, diagramas e painéis
+      └─ workbench                          projetos, pastas, consultas, scripts, diagramas, painéis e testes de desempenho
 ```
 
 ![O explorador](images/ide-explorer.png)

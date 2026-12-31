@@ -128,6 +128,8 @@ cierra la pestaña; el esquema se recarga con el source nuevo. Si el proyecto no
 
 ### Motor {#unknown-engine}
 
+![Los motores](images/ide-source-wizard-engine.png)
+
 Los motores con los que se probó λORM, en tarjetas, en páginas de 20, 40 o 60. Cada uno dice qué es (relacional,
 documentos, clave-valor, búsqueda, series temporales, observabilidad…), su **licencia** y de qué tipo es (código abierto;
 código visible, con límites; comercial; un estándar abierto), y qué se toma de él. La búsqueda mira en todo eso.

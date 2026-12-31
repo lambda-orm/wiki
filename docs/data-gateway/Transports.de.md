@@ -25,6 +25,32 @@ einzige Verbindung und Benachrichtigungen möchte, `management` nur dort, wo die
 - **Kein Transport beantwortet CORS**: Eine Webanwendung ruft das Gateway aus ihrem eigenen Backend auf, wie
   es die [IDE](../ide/index.md) tut.
 
+## Eine Seite, um jeden auszuprobieren {#pages}
+
+Seit 9.52.0. Im Browser ist die Wurzel eines Transports (`{basePath}/`) eine Seite, um ihn auszuprobieren, mit den darin eingegebenen Zugangsdaten, die in ihrem
+Speicher bleiben:
+
+| Transport | Seine Seite |
+| --- | --- |
+| `http` | Swagger UI, auch die Server-Sent Events |
+| `webSocket` | jede Methode mit ihren Parametern, einem Beispiel und ihrer Antwort; und die Benachrichtigungen |
+| `mcpHttp`, `mcpWebSocket` | die Tools, Resources und Prompts jedes Schemas, ausgeführt wie von einem Agenten; mit `?transport=sse` über das HTTP+SSE von `mcpHttp` (`legacySse`) |
+
+![Die Seite des WebSocket](images/page-websocket.png)
+
+![Die Seite von MCP](images/page-mcp.png)
+
+Nur für den, der `text/html` akzeptiert: Ein Client oder ein Health Check bekommt dasselbe wie immer. **Im Browser öffnen** der
+[IDE](../ide/Connections.md#tools) öffnet sie mit den Zugangsdaten ihrer Verbindung (nie in der URL). Wo der Browser das Gateway nicht über den Host der Verbindung der
+IDE und den Port erreicht (Docker, Kubernetes, ein Ingress), gib an, wo jeder Transport zu sehen ist:
+
+```yaml
+transports:
+  mcpHttp:
+    port: 8081
+    publicUrl: https://mcp.example.com   # mit seinem Base Path, falls er einen hat
+```
+
 ## http {#http}
 
 Die REST API: alle Operationen von λORM auf einem Schema (Abfragen, Skripte, das Schema, Stages) sowie die Routen des
@@ -38,7 +64,7 @@ transports:
     trustedProxies: [ 10.0.0.0/8 ]   # not available yet: the balancer: its X-Forwarded-For gives the client's address
 ```
 
-- `GET /doc` (und `/api-docs`; `/` leitet dorthin weiter) stellt Swagger UI mit dem OpenAPI-Dokument bereit, dessen
+- `GET /doc` (und `/api-docs` und `/` im Browser) stellt Swagger UI mit dem OpenAPI-Dokument bereit, dessen
   Server die Routen der Schemas sind. Die Schaltfläche **Authorize** fragt die Zugangsdaten so ab, wie die Schemas
   konfiguriert sind: einen API-Key in seinem Header, ein Bearer-Token oder Benutzer und Passwort. `GET /openapi.json` ist
   das Dokument selbst.
@@ -55,9 +81,9 @@ transports:
 
 ```json
 [
-  { "name": "http", "port": 8080, "basePath": "", "docs": "/openapi.json" },
-  { "name": "webSocket", "port": 8083, "basePath": "", "schemaPath": "/{schema}", "docs": "/asyncapi.json" },
-  { "name": "mcpHttp", "port": 8081, "basePath": "", "schemaPath": "/{schema}/mcp" }
+  { "name": "http", "port": 8080, "basePath": "", "page": "/", "docs": "/openapi.json" },
+  { "name": "webSocket", "port": 8083, "basePath": "", "page": "/", "schemaPath": "/{schema}", "docs": "/asyncapi.json" },
+  { "name": "mcpHttp", "port": 8081, "basePath": "", "page": "/", "schemaPath": "/{schema}/mcp" }
 ]
 ```
 

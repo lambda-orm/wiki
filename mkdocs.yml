@@ -192,6 +192,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramme
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Leistungstests
             Deploying: Bereitstellung
             In your own application: In deiner eigenen Anwendung
             Queries: Abfragen
@@ -320,6 +322,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Tests de performance
             Deploying: Despliegue
             In your own application: En tu propia aplicación
             Queries: Consultas
@@ -451,6 +455,8 @@ plugins:
             Trace: Trace
             Diagrams: Diagramas
             Workbench: Workbench
+            Dashboards: Dashboards
+            Performance tests: Testes de desempenho
             Deploying: Implantação
             In your own application: Na sua própria aplicação
             Queries: Consultas
@@ -570,6 +576,7 @@ nav:
       - Getting started: ide/GettingStarted.md
       - Connections: ide/Connections.md
       - Explorer: ide/Explorer.md
+      - Dashboards: ide/Dashboards.md
       - Application: ide/Application.md
       - Entities: ide/Entities.md
       - Sources: ide/Sources.md
@@ -580,6 +587,7 @@ nav:
       - Query wizard: ide/QueryWizard.md
       - Diagrams: ide/Diagrams.md
       - Workbench: ide/Projects.md
+      - Performance tests: ide/PerformanceTests.md
       - Administration: ide/Administration.md
       - Deploying: ide/Deploying.md
       - In your own application: ide/Embedding.md

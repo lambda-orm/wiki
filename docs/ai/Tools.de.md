@@ -221,6 +221,18 @@ Tools `admin_*` über alle Workspaces. Es braucht **eine Sitzung** von managemen
 danach der Header `X-Data-Gateway-Session`), die ein Client mit festem Header nicht öffnen kann: Für einen Agenten
 leisten die Arbeits-Tools des Schemas dasselbe mit dem Schlüssel. Die schreibenden brauchen `mcp.adminWrites: true`.
 
+Es ist über drei Transporte erreichbar, alle am Port von `management` und immer an (die letzten beiden seit 9.52.0):
+
+| Transport | Route |
+| --- | --- |
+| Streamable HTTP | `POST /admin/mcp` |
+| HTTP+SSE (MCP 2024-11-05) | `GET /admin/sse`, dessen erstes Ereignis nennt, wohin die Nachrichten per POST gehen (`/admin/messages?sessionId=…`) |
+| WebSocket | `ws://…/admin/mcp`; ein Browser sendet seine Sitzung im Subprotokoll `lambdaorm.session.<token>` |
+
+Eine offene Verbindung lebt so lange wie ihre Sitzung: Jede Nachricht erneuert sie, und wenn sie endet (Abmeldung, Widerruf,
+Inaktivität), endet der Stream und der WebSocket schließt mit dem Code 4401. Wie viele gleichzeitig offen sind, begrenzt
+`maxConnections` von `management`.
+
 | Tool | Was es tut | Recht (eines) | Schreibt |
 | --- | --- | --- | --- |
 | `admin_me` | wer die Anmeldedaten in der Verwaltung sind: ihre Rollen und was sie erlauben, pro Schema | alle Anmeldedaten |  |

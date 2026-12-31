@@ -130,6 +130,8 @@ projeto.
 
 ### Motor {#unknown-engine}
 
+![Os motores](images/ide-source-wizard-engine.png)
+
 Os motores com que o λORM foi testado, em cartões em páginas de 20, 40 ou 60. Cada um diz o que é (relacional,
 documentos, chave-valor, busca, séries temporais, observabilidade…), a sua **licença** e o tipo dela (código aberto;
 código visível, com limites; comercial; um padrão aberto), e o que se toma dele. A busca procura em tudo isso.

@@ -440,6 +440,7 @@ ou substituí-la também é preciso `roles` (**＋**).
 | `GET` | `/admin/settings` | a versão, onde está o arquivo de configuração e se pode ser gravado, os esquemas, as seções que esperam o próximo início (`restart`) e onde uma credencial está escrita em vez de uma variável (`plainSecrets`) |
 | `GET` / `PUT` | `/admin/settings/config` | ＋ o `data-gateway.config.yaml` / substituído (`{ text, version }`; `412` quando mudou). Um com o qual o gateway não iniciaria é recusado (`422`) |
 | `GET` / `PUT` / `DELETE` | `/admin/settings/repository` | o [repositório](Configuration.md#repository); `POST …/test` diz se ele responde |
+| `GET` / `PUT` / `DELETE` | `/admin/settings/vault` | o [vault](Configuration.md#vault); `POST …/test` diz os nomes das suas variáveis, nunca os seus valores (**ainda não disponível**: um gateway posterior ao 9.52.2) |
 | `GET` | `/admin/settings/variables` | as variáveis da configuração e de cada esquema: onde cada uma tem o seu valor (`from`: `file` da [implantação](Configuration.md#secrets), `environment`, `.env` ou `null`), quando mudou e se espera um reinício; nunca o valor |
 | `GET` | `/admin/settings/download` | ＋ um `.zip` com todos os arquivos da configuração |
 | `POST` | `/admin/settings/upload` | ＋ o corpo é um `.zip` como esse, ou um `data-gateway.config.yaml`: responde o que mudaria |
