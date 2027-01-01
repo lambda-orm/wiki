@@ -327,9 +327,8 @@ Die Zugangsdaten des Repositorys und des Vaults werden als Variable geschrieben 
 `DATA_GATEWAY_VAULT_*`), ist hier nur zu sehen: Jeder Tab sagt, welcher der beiden Fälle vorliegt. **Erster Start eines Gateways**, am Ende von beiden, schreibt diese Variablen
 aus dem Ausgefüllten, um sie in das Deployment eines [Gateways ohne Dateien](../data-gateway/Configuration.md#start-from-the-repository) zu kopieren.
 
-!!! note "Noch nicht verfügbar"
-    Der Tab **Vault**, die anderen Arten von Repository als Git, ihre Komprimierung und Verschlüsselung und der Start aus dem Repository brauchen ein Gateway nach
-    9.52.2, das noch nicht veröffentlicht ist.
+!!! note "Seit 9.53.0"
+    Der Tab **Vault**, die anderen Arten von Repository als Git, ihre Komprimierung und Verschlüsselung und der Start aus dem Repository brauchen ein Gateway ab 9.53.0.
 
 ![Das Repository der Konfiguration](images/ide-settings-repository.png)
 

@@ -137,7 +137,7 @@ services:
       retries: 30
 
   data-gateway:
-    image: flaviorita/data-gateway:9.52.2
+    image: flaviorita/data-gateway:9.53.0
     depends_on:
       postgres: { condition: service_healthy }
     environment:

@@ -312,9 +312,8 @@ Las credenciales del repositorio y del vault se escriben como variable (`$GIT_TO
 `DATA_GATEWAY_VAULT_*`) aquí solo se ve: cada pestaña dice cuál de los dos es el caso. **Primer arranque de un gateway**, al final de ambas, tiene esas variables escritas
 con lo que se completó, para copiarlas al despliegue de un [gateway sin archivos](../data-gateway/Configuration.md#start-from-the-repository).
 
-!!! note "Todavía no disponible"
-    La pestaña **Vault**, los tipos de repositorio distintos de git, su compresión y su cifrado, y el arranque desde el repositorio necesitan un gateway posterior al
-    9.52.2, que todavía no está publicado.
+!!! note "Desde la 9.53.0"
+    La pestaña **Vault**, los tipos de repositorio distintos de git, su compresión y su cifrado, y el arranque desde el repositorio necesitan un gateway 9.53.0 o posterior.
 
 ![El repositorio de la configuración](images/ide-settings-repository.png)
 

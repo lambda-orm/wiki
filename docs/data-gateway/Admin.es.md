@@ -443,7 +443,7 @@ para leerla o reemplazarla hace falta también `roles` (**＋**).
 | `GET` | `/admin/settings` | la versión, dónde está el archivo de configuración y si se puede escribir, los esquemas, las secciones que esperan al próximo arranque (`restart`) y dónde hay una credencial escrita en lugar de una variable (`plainSecrets`) |
 | `GET` / `PUT` | `/admin/settings/config` | ＋ el `data-gateway.config.yaml` / reemplazado (`{ text, version }`; `412` cuando cambió). Uno con el que el gateway no arrancaría se rechaza (`422`) |
 | `GET` / `PUT` / `DELETE` | `/admin/settings/repository` | el [repositorio](Configuration.md#repository); `POST …/test` dice si responde |
-| `GET` / `PUT` / `DELETE` | `/admin/settings/vault` | el [vault](Configuration.md#vault); `POST …/test` dice los nombres de sus variables, nunca sus valores (**todavía no disponible**: un gateway posterior al 9.52.2) |
+| `GET` / `PUT` / `DELETE` | `/admin/settings/vault` | el [vault](Configuration.md#vault); `POST …/test` dice los nombres de sus variables, nunca sus valores (desde la 9.53.0) |
 | `GET` | `/admin/settings/variables` | las variables de la configuración y de cada esquema: de dónde sale el valor de cada una (`from`: `file` del [despliegue](Configuration.md#secrets), `environment`, `.env` o `null`), cuándo cambió y si espera un reinicio; nunca el valor |
 | `GET` | `/admin/settings/download` | ＋ un `.zip` con todos los archivos de la configuración |
 | `POST` | `/admin/settings/upload` | ＋ el cuerpo es un `.zip` como ese, o un `data-gateway.config.yaml`: responde qué cambiaría |

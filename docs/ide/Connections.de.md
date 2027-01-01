@@ -15,7 +15,7 @@ Das **+** der [Leiste](index.md#the-bar) → **Neue Verbindung** öffnet einen T
 | Schritt | Was er abfragt |
 | --- | --- |
 | **Gateway** | seinen Namen und die Adresse seines `management` |
-| **Zugang** | die Zugangsdaten. **Testen** sagt, wer man ist: `Verbunden als admin · data-gateway 9.52.2`, oder warum es nicht ging |
+| **Zugang** | die Zugangsdaten. **Testen** sagt, wer man ist: `Verbunden als admin · data-gateway 9.53.0`, oder warum es nicht ging |
 | **Vault** | wo das Gateway [die Werte seiner Variablen sucht](../data-gateway/Configuration.md#vault) |
 | **Konfigurations-Repository** | wo seine [Konfiguration aufbewahrt wird](../data-gateway/Configuration.md#repository) |
 | **Variablen** | die der Konfiguration und der Schemas, wo jede ihren Wert hat, und die ohne Wert |
@@ -24,8 +24,8 @@ Das **+** der [Leiste](index.md#the-bar) → **Neue Verbindung** öffnet einen T
 **Vault**, **Konfigurations-Repository** und **Variablen** sind Einstellungen des Gateways, nicht der Verbindung: Was dort gespeichert wird, bleibt in ihm. Sie sind für
 Zugangsdaten mit der Aktion [`settings`](Administration.md#settings); ohne sie geht der Assistent vom Zugang zur Zusammenfassung und sagt es.
 
-!!! note "Noch nicht verfügbar"
-    Der Vault und die anderen Arten von Repository als Git brauchen ein Gateway nach 9.52.2, das noch nicht veröffentlicht ist.
+!!! note "Seit 9.53.0"
+    Der Vault und die anderen Arten von Repository als Git brauchen ein Gateway ab 9.53.0.
 
 Die ersten beiden Schritte fragen ab:
 
