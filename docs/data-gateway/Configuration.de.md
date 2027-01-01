@@ -473,8 +473,8 @@ repository:
 
 ### Andere Orte, um sie aufzubewahren {#repository-types}
 
-!!! note "Noch nicht verfügbar"
-    Das Folgende, bis zum Start aus dem Repository, und der [Vault](#vault) brauchen ein Gateway nach 9.52.2, das noch nicht veröffentlicht ist.
+!!! note "Seit 9.53.0"
+    Das Folgende, bis zum Start aus dem Repository, und der [Vault](#vault) brauchen ein Gateway ab 9.53.0.
 
 `type` sagt, wo die Konfiguration aufbewahrt wird; ohne ihn `git`:
 

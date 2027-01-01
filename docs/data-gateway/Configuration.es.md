@@ -466,8 +466,8 @@ repository:
 
 ### Otros lugares donde guardarla {#repository-types}
 
-!!! note "Todavía no disponible"
-    Lo que sigue, hasta el arranque desde el repositorio, y el [vault](#vault) necesitan un gateway posterior al 9.52.2, que todavía no está publicado.
+!!! note "Desde la 9.53.0"
+    Lo que sigue, hasta el arranque desde el repositorio, y el [vault](#vault) necesitan un gateway 9.53.0 o posterior.
 
 `type` dice dónde se guarda la configuración; sin él, `git`:
 

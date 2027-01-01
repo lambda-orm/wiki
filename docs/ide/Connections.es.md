@@ -15,7 +15,7 @@ El **+** de la [barra](index.md#the-bar) → **Nueva conexión** abre una pesta�
 | Paso | Qué pide |
 | --- | --- |
 | **Gateway** | su nombre y la dirección de su `management` |
-| **Acceso** | la credencial. **Probar** dice quién es: `Conectado como admin · data-gateway 9.52.2`, o por qué no pudo entrar |
+| **Acceso** | la credencial. **Probar** dice quién es: `Conectado como admin · data-gateway 9.53.0`, o por qué no pudo entrar |
 | **Vault** | dónde [busca el gateway los valores de sus variables](../data-gateway/Configuration.md#vault) |
 | **Repositorio de configuración** | dónde se [guarda su configuración](../data-gateway/Configuration.md#repository) |
 | **Variables** | las que usan la configuración y los esquemas, dónde tiene su valor cada una, y las que no lo tienen |
@@ -24,8 +24,8 @@ El **+** de la [barra](index.md#the-bar) → **Nueva conexión** abre una pesta�
 **Vault**, **Repositorio de configuración** y **Variables** son la configuración del gateway, no de la conexión: lo que se guarda en ellos queda en él.
 Son para una credencial con la acción [`settings`](Administration.md#settings); sin ella, el asistente pasa del acceso al resumen y lo dice.
 
-!!! note "Todavía no disponible"
-    El vault y los tipos de repositorio distintos de git necesitan un gateway posterior al 9.52.2, que todavía no está publicado.
+!!! note "Desde la 9.53.0"
+    El vault y los tipos de repositorio distintos de git necesitan un gateway 9.53.0 o posterior.
 
 Los dos primeros pasos piden:
 
