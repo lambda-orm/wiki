@@ -1,6 +1,6 @@
 # Download
 
-The current version is **1.51.0**; the box below reads the versions published on GitHub. A version may come out first
+The current version is **1.52.0**; the box below reads the versions published on GitHub. A version may come out first
 without the files of some system, usually macOS: **The latest versions** includes the last one with them.
 
 <div id="ide-downloads" class="ide-downloads" aria-live="polite" data-repo="lambda-orm/data-gateway" data-tag-prefix="ide-v"
