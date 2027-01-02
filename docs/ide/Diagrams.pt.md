@@ -47,7 +47,7 @@ Um diagrama salvo tem duas abas: **Informação** (o seu nome, descrição, tipo
 
 | Para | Faça |
 | --- | --- |
-| organizá-lo | ele é organizado quando abre ([ELK](https://eclipse.dev/elk/)); **Visualização** → **Organizar** o organiza de novo de uma de seis formas: **Camadas, da esquerda para a direita**, **Camadas, de cima para baixo**, **Forças**, **Distribuído**, **Árvore** ou **Grade** (a mesma de novo o organiza outra vez; a que está em uso aparece marcada) |
+| organizá-lo | ele é organizado quando abre ([ELK](https://eclipse.dev/elk/)); **Visualização** → **Organizar** o organiza de novo de uma de seis formas: **Camadas, da esquerda para a direita**, **Camadas, de cima para baixo**, **Forças**, **Distribuído**, **Árvore** ou **Grade** (a mesma de novo o organiza outra vez; a que está em uso aparece marcada). Um modelo de centenas de entidades que em camadas seria uma coluna muito alta abre como **Grade**, legível, na entidade com mais relações; o botão que o ajusta à janela o mostra inteiro |
 | mover uma caixa ou uma linha | arraste-a, para qualquer lugar (também à esquerda do desenho ou acima dele); uma linha mantém as suas pontas nas linhas dos campos que une; um duplo clique em uma linha a recoloca |
 | selecionar várias | Shift ou Ctrl e clique, ou Shift e arrastar o fundo (com a ferramenta **selecionar**, arrastar o fundo seleciona); Ctrl+A todas, Esc nenhuma; arrastar uma move todas |
 | adicionar entidades | o **+** de uma caixa: as suas tabelas relacionadas que não estão no diagrama, para marcar, depois **adicionar**; ou **Entidades…** |

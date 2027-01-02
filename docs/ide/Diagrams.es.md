@@ -47,7 +47,7 @@ Un diagrama guardado tiene dos pestañas: **Información** (su nombre, descripci
 
 | Para | Haz |
 | --- | --- |
-| acomodarlo | se acomoda al abrirse ([ELK](https://eclipse.dev/elk/)); **Visualización** → **Acomodar** lo vuelve a acomodar de una de seis formas: **Capas, de izquierda a derecha**, **Capas, de arriba hacia abajo**, **Fuerzas**, **Distribuido**, **Árbol** o **Grilla** (la misma otra vez lo acomoda de nuevo; la que se usa está marcada) |
+| acomodarlo | se acomoda al abrirse ([ELK](https://eclipse.dev/elk/)); **Visualización** → **Acomodar** lo vuelve a acomodar de una de seis formas: **Capas, de izquierda a derecha**, **Capas, de arriba hacia abajo**, **Fuerzas**, **Distribuido**, **Árbol** o **Grilla** (la misma otra vez lo acomoda de nuevo; la que se usa está marcada). Un modelo de cientos de entidades que en capas sería una columna muy alta se abre como **Grilla**, legible, en la entidad con más relaciones; el botón que lo ajusta a la ventana lo muestra entero |
 | mover una caja o una línea | arrástrala, a cualquier lugar (también a la izquierda del dibujo o arriba); una línea mantiene sus extremos en las filas de los campos que une; un doble clic en una línea la vuelve a su lugar |
 | seleccionar varias | Shift o Ctrl y clic, o Shift y arrastrar el fondo (con la herramienta **seleccionar**, arrastrar el fondo selecciona); Ctrl+A todas, Esc ninguna; arrastrar una las mueve a todas |
 | agregar entidades | el **+** de una caja: sus tablas relacionadas que no están en el diagrama, para marcar, luego **agregar**; o **Entidades…** |

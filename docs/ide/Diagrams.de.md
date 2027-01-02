@@ -49,7 +49,7 @@ jedes mit seinem Tooltip:
 
 | Um | Tu |
 | --- | --- |
-| es anzuordnen | es wird beim Öffnen angeordnet ([ELK](https://eclipse.dev/elk/)); **Ansicht** → **Anordnen** ordnet es auf eine von sechs Arten neu an: **Ebenen, von links nach rechts**, **Ebenen, von oben nach unten**, **Kräfte**, **Verteilt**, **Baum** oder **Raster** (dieselbe noch einmal ordnet es neu an; die verwendete ist abgehakt) |
+| es anzuordnen | es wird beim Öffnen angeordnet ([ELK](https://eclipse.dev/elk/)); **Ansicht** → **Anordnen** ordnet es auf eine von sechs Arten neu an: **Ebenen, von links nach rechts**, **Ebenen, von oben nach unten**, **Kräfte**, **Verteilt**, **Baum** oder **Raster** (dieselbe noch einmal ordnet es neu an; die verwendete ist abgehakt). Ein Modell mit Hunderten Entitäten, das in Ebenen eine sehr hohe Spalte wäre, öffnet sich als **Raster**, lesbar, auf der Entität mit den meisten Beziehungen; die Schaltfläche, die es an das Fenster anpasst, zeigt es ganz |
 | eine Box oder eine Linie zu verschieben | ziehe sie, überallhin (auch links von der Zeichnung oder darüber); eine Linie hält ihre Enden an den Zeilen der Felder, die sie verbindet; ein Doppelklick auf eine Linie setzt sie zurück |
 | mehrere auszuwählen | Umschalt oder Strg und Klick, oder Umschalt und den Hintergrund ziehen (mit dem Werkzeug **auswählen** wählt das Ziehen des Hintergrunds aus); Strg+A alle, Esc keine; eine zu ziehen verschiebt sie alle |
 | Entitäten hinzuzufügen | das **+** einer Box: ihre verwandten Tabellen, die nicht im Diagramm sind, zum Anhaken, dann **hinzufügen**; oder **Entitäten…** |

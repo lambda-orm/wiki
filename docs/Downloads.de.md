@@ -7,7 +7,7 @@ Desktop-App und die Web-IDE), `dgw` (die Kommandozeile des Gateways) und die Cli
 | --- | --- | --- |
 | [Data Gateway](#data-gateway) | Docker Hub: [`flaviorita/data-gateway`](https://hub.docker.com/r/flaviorita/data-gateway) | `docker pull flaviorita/data-gateway:9.53.0` |
 | [Data Gateway IDE, Desktop](#ide-desktop) | GitHub-Releases `ide-v*` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=ide-v&expanded=true) | Linux `.AppImage` / `.deb`, Windows `.exe`, macOS `.dmg` |
-| [Data Gateway IDE, Web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.51.0` |
+| [Data Gateway IDE, Web](#ide-web) | Docker Hub: [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/data-gateway-ide) | `docker pull flaviorita/data-gateway-ide:1.52.0` |
 | [dgw, die Kommandozeile](#dgw) | GitHub-Releases `packages/cli/v*` von [`lambda-orm/data-gateway`](https://github.com/lambda-orm/data-gateway/releases?q=packages%2Fcli&expanded=true) | ein Binary oder `go install github.com/lambda-orm/data-gateway/packages/cli/cmd/dgw@latest` |
 | [Die Clients](#clients) | npm, Maven Central, NuGet, PyPI, der Go-Proxy, crates.io | Node.js, Java, C#, Python, Go, Rust |
 
@@ -45,7 +45,7 @@ Das Image [`flaviorita/data-gateway-ide`](https://hub.docker.com/r/flaviorita/da
 `linux/arm64`), mit denselben Versionen wie die Desktop-App:
 
 ```sh
-docker pull flaviorita/data-gateway-ide:1.51.0
+docker pull flaviorita/data-gateway-ide:1.52.0
 ```
 
 Es stellt die IDE bereit und erreicht die in `DATA_GATEWAY_IDE_TARGETS` aufgeführten Gateways: [Bereitstellung](ide/Deploying.md#the-web-ide).
